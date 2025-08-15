@@ -1,0 +1,53 @@
+GITOPS:
+  project: vo3lk3r-minimal-api
+  description: Minimal FastAPI‑Service mit CI/CD, Security‑Scans, Docker‑Deploy
+  providers:
+    - type: github
+      org: Vo3lk3r
+      visibility: private
+  stack:
+    language: python
+    framework: fastapi
+    package_manager: poetry
+    testing: pytest
+    lint: ruff
+    format: black
+  services:
+    - name: api
+      port: 8000
+      docker: true
+      health: /health
+      env:
+        - APP_ENV=dev
+      secrets:
+        - DATABASE_URL
+      db: sqlite
+      cache: none
+  cicd:
+    targets: actions
+    jobs: [build, test, lint, scan, release, deploy]
+    coverage_min: 85
+  deploy:
+    strategy: bluegreen
+    targets:
+      - type: docker-compose
+        region: eu-central
+        domain: api.local.test
+  docs: mkdocs
+  notifications:
+    telegram: true
+    slack: false
+  license: MIT
+  safe:
+    require_pin: true
+    pin: 7391
+  extras:
+    generate_openapi: true
+    semantic_release: true
+    renovate: true
+    codeql: true
+    cosign: true
+    sbom: true
+    slsa: true
+    precommit: true
+    opa_policies: true
