@@ -30,7 +30,7 @@ jobs:
       - name: Build report.md
         run: |
           ts="$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-          echo "# Vo3lk3r – Combined Report" > report.md
+          echo "# Vo3lk3r - Combined Report" > report.md
           echo "- Zeitpunkt: $ts" >> report.md
           echo "- Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${{ github.event.workflow_run.id }}" >> report.md
           echo "" >> report.md
