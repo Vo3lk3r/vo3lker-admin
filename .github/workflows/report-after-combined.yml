@@ -1,0 +1,48 @@
+name: Report After Combined
+on:
+  workflow_run:
+    workflows: ["Backup and Audit"]
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  summarize:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo checkout
+        uses: actions/checkout@v4
+
+      - name: List latest artifacts (combined run)
+        id: art
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runId = context.payload.workflow_run.id;
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId
+            });
+            core.setOutput('artifacts', JSON.stringify(data.artifacts));
+
+      - name: Build report.md
+        run: |
+          ts="$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+          echo "# Vo3lk3r – Combined Report" > report.md
+          echo "- Zeitpunkt: $ts" >> report.md
+          echo "- Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${{ github.event.workflow_run.id }}" >> report.md
+          echo "" >> report.md
+          echo "## Artefakte" >> report.md
+          echo '${{ steps.art.outputs.artifacts }}' | jq -r '.[] | "- \(.name) (\(.size_in_bytes) Bytes)"' >> report.md
+
+      - name: Commit report
+        run: |
+          mkdir -p reports
+          mv report.md "reports/report-$(date -u +'%Y%m%d-%H%M%S').md"
+          git config user.name "vo3lker-bot"
+          git config user.email "janv92@gmx.de"
+          git add reports/
+          git commit -m "chore(report): add combined run report"
+          git push
