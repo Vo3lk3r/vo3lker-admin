@@ -1,0 +1,12 @@
+name: Backup and Audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backup:
+    uses: ./.github/workflows/backup-all.yml
+  audit:
+    needs: backup
+    uses: ./.github/workflows/audit.yml
