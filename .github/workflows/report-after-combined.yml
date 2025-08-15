@@ -41,7 +41,7 @@ jobs:
         run: |
           mkdir -p reports
           mv report.md "reports/report-$(date -u +'%Y%m%d-%H%M%S').md"
-          git config user.name "vo3lker-bot"
+          git config user.name "Vo3lk3r-bot"
           git config user.email "janv92@gmx.de"
           git add reports/
           git commit -m "chore(report): add combined run report"
