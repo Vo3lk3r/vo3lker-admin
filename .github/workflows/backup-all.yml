@@ -1,0 +1,26 @@
+name: Backup All Repos
+on:
+  schedule: [{ cron: "25 2 * * *" }]
+  workflow_dispatch:
+permissions: { contents: read, actions: read }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Liste holen
+        run: |
+          gh repo list --limit 1000 --json fullName -q '.[].fullName' > repos.txt
+        env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+      - name: Mirror + ZIP
+        run: |
+          mkdir backups
+          while read r; do
+            d=$(echo "$r" | tr '/' '_')
+            git clone --mirror "https://github.com/$r" "backups/${d}.git"
+            git -C "backups/${d}.git" gc --aggressive --prune=now
+            (cd backups && zip -r "${d}.zip" "${d}.git")
+            rm -rf "backups/${d}.git"
+          done < repos.txt
+      - name: Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with: { name: github-backups, path: backups/*.zip }
