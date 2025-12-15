@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
