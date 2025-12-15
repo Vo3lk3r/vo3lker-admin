@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PDF: Behördenbrief (Template)",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+      "args": [
+        "--template",
+        "behoerde"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "PDF: Produktblatt (Template)",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+      "args": [
+        "--template",
+        "produkt"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "PDF: Report (Template)",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+      "args": [
+        "--template",
+        "report"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

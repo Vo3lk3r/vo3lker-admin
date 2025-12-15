@@ -1,0 +1,23 @@
+{
+  "title": "Produktblatt",
+  "meta": {
+    "version": "1.0"
+  },
+  "product": {
+    "name": "Vo3lk3r – PDF-Produkt",
+    "subtitle": "Kurzbeschreibung / Nutzen",
+    "price": "€ 0,00",
+    "audience": "Für: [Zielgruppe]"
+  },
+  "highlights": [
+    "Nutzen 1 (klar)",
+    "Nutzen 2 (klar)",
+    "Nutzen 3 (klar)"
+  ],
+  "contents": [
+    "Kapitel / Abschnitt 1",
+    "Kapitel / Abschnitt 2",
+    "Kapitel / Abschnitt 3"
+  ],
+  "cta": "Call-to-Action: Jetzt herunterladen / kaufen"
+}

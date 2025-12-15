@@ -1,0 +1,60 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Python: create venv (.venv)",
+      "type": "shell",
+      "command": "python -m venv .venv",
+      "problemMatcher": []
+    },
+    {
+      "label": "Python: upgrade pip",
+      "type": "shell",
+      "command": "python -m pip install -U pip",
+      "problemMatcher": []
+    },
+    {
+      "label": "Python: install requirements",
+      "type": "shell",
+      "command": "python -m pip install -r requirements.txt",
+      "problemMatcher": []
+    },
+    {
+      "label": "Python: run (module)",
+      "type": "shell",
+      "command": "python -m your_module_here",
+      "problemMatcher": []
+    },
+    {
+      "label": "Python: pytest",
+      "type": "shell",
+      "command": "python -m pytest -q",
+      "problemMatcher": []
+    },
+    {
+      "label": "Node: npm install",
+      "type": "shell",
+      "command": "npm ci",
+      "problemMatcher": []
+    },
+    {
+      "label": "Node: dev",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Node: test",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Node: build",
+      "type": "shell",
+      "command": "npm run build",
+      "problemMatcher": []
+    }
+  ]
+}

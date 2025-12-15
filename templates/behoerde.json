@@ -1,0 +1,35 @@
+{
+  "title": "Behördenbrief",
+  "meta": {
+    "version": "1.0"
+  },
+  "from": {
+    "name": "Jan Völker",
+    "street": "Straße Nr.",
+    "zip_city": "PLZ Ort",
+    "phone": "Telefon",
+    "email": "E-Mail"
+  },
+  "to": {
+    "org": "Jobcenter / Behörde",
+    "dept": "Abteilung",
+    "street": "Straße Nr.",
+    "zip_city": "PLZ Ort"
+  },
+  "subject": "Betreff: [kurz & klar]",
+  "reference": "Aktenzeichen/Kundennr.: [optional]",
+  "body": [
+    "Sehr geehrte Damen und Herren,",
+    "",
+    "hiermit teile ich Ihnen Folgendes mit / stelle ich folgenden Antrag:",
+    "",
+    "- Punkt 1",
+    "- Punkt 2",
+    "- Punkt 3",
+    "",
+    "Mit freundlichen Grüßen",
+    "",
+    "Jan Völker"
+  ],
+  "footer": "Anlagen: [optional]"
+}

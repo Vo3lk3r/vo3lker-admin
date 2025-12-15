@@ -1,0 +1,30 @@
+{
+  "title": "Report",
+  "meta": {
+    "version": "1.0"
+  },
+  "report": {
+    "name": "Vo3lk3r – Status Report",
+    "period": "Zeitraum: [z.B. Woche 50]",
+    "owner": "Owner: Jan Völker"
+  },
+  "kpis": [
+    {
+      "name": "Output (PDFs)",
+      "value": "0"
+    },
+    {
+      "name": "Content Pieces",
+      "value": "0"
+    },
+    {
+      "name": "Leads / Sales",
+      "value": "0"
+    }
+  ],
+  "notes": [
+    "Top-Fokus: [1 Satz]",
+    "Blocker: [1 Satz]",
+    "Nächster Schritt: [1 Satz]"
+  ]
+}

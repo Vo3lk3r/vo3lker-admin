@@ -1,0 +1,60 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "pdfTemplate",
+      "type": "pickString",
+      "description": "PDF Template auswählen",
+      "options": ["behoerde", "produkt", "report"]
+    }
+  ],
+  "tasks": [
+    {
+      "label": "PDF: Template auswählen (Master)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+        "--template",
+        "${input:pdfTemplate}"
+      ],
+      "problemMatcher": [],
+      "group": "build"
+    },
+
+    {
+      "label": "PDF: Behördenbrief (Template)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+        "--template",
+        "behoerde"
+      ],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "PDF: Produktblatt (Template)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+        "--template",
+        "produkt"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "PDF: Report (Template)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+        "--template",
+        "report"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

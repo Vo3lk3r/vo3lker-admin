@@ -1,0 +1,22 @@
+# Vo3lk3r VS Code One-Click PDF Pack
+
+Ziel: **1 Klick = neues PDF** im Ordner `out/`.
+
+## Install
+1) Entpacke `.vscode` in deinen Projekt-Root (da wo `requirements.txt` liegt).
+2) Öffne VS Code mit **File > Open Folder** -> Projekt-Root.
+
+## One-Click
+### Option A (echter 1-Klick-Workflow)
+- Links auf **Run & Debug** (Play-Icon)
+- Oben Konfiguration: **PDF: Generate (Python make_pdf.py)**
+- **Grünen Play-Button** klicken
+-> Beim nächsten Mal ist es wirklich nur noch: **Play**.
+
+### Option B (Build Task)
+- Menü **Terminal > Run Build Task**
+oder Tastatur: **Ctrl+Shift+B**
+-> Task ist auf **PDF: Generate (make_pdf.py)** gesetzt.
+
+## Falls requirements fehlen
+- `Terminal > Run Task` -> **PDF: Install requirements.txt**

@@ -1,0 +1,6 @@
+Report generated at 2025-12-15T22:40:54.846874
+Project root: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check
+Input file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\data\input.txt
+Characters: 0
+Lines: 0
+Preview:

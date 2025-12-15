@@ -1,0 +1,9 @@
+Report generated at 2025-12-15T21:36:03.948273
+Project root: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check
+Characters in input.txt: 61
+Lines in input.txt: 3
+First 200 characters:
+Dies ist ein Test.
+Zweite Zeile.
+Dritte Zeile mit mehr Text.
+

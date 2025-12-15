@@ -1,0 +1,11 @@
+Report generated at 2025-12-15T22:10:02.828774
+Project root: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check
+Input file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\data\input.txt
+Output dir: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output
+Characters: 61
+Lines: 3
+First 200 characters:
+Dies ist ein Test.
+Zweite Zeile.
+Dritte Zeile mit mehr Text.
+

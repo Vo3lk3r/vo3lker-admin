@@ -1,0 +1,1990 @@
+Auflistung der Ordnerpfade für Volume OS
+Volumeseriennummer : 4C69-C00E
+C:.
+¦   .gitignore
+¦   check.ps1
+¦   folder_structure.txt
+¦   README.md
+¦   requirements.txt
+¦   RUN_PDF.cmd
+¦   RUN_PDF.ps1
+¦   
++---.venv
+¦   ¦   pyvenv.cfg
+¦   ¦   
+¦   +---Include
+¦   +---Lib
+¦   ¦   +---site-packages
+¦   ¦       +---charset_normalizer
+¦   ¦       ¦   ¦   api.py
+¦   ¦       ¦   ¦   cd.py
+¦   ¦       ¦   ¦   constant.py
+¦   ¦       ¦   ¦   legacy.py
+¦   ¦       ¦   ¦   md.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   md.py
+¦   ¦       ¦   ¦   md__mypyc.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   models.py
+¦   ¦       ¦   ¦   py.typed
+¦   ¦       ¦   ¦   utils.py
+¦   ¦       ¦   ¦   version.py
+¦   ¦       ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---cli
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---__pycache__
+¦   ¦       ¦           api.cpython-312.pyc
+¦   ¦       ¦           cd.cpython-312.pyc
+¦   ¦       ¦           constant.cpython-312.pyc
+¦   ¦       ¦           legacy.cpython-312.pyc
+¦   ¦       ¦           md.cpython-312.pyc
+¦   ¦       ¦           models.cpython-312.pyc
+¦   ¦       ¦           utils.cpython-312.pyc
+¦   ¦       ¦           version.cpython-312.pyc
+¦   ¦       ¦           __init__.cpython-312.pyc
+¦   ¦       ¦           __main__.cpython-312.pyc
+¦   ¦       ¦           
+¦   ¦       +---charset_normalizer-3.4.4.dist-info
+¦   ¦       ¦   ¦   entry_points.txt
+¦   ¦       ¦   ¦   INSTALLER
+¦   ¦       ¦   ¦   METADATA
+¦   ¦       ¦   ¦   RECORD
+¦   ¦       ¦   ¦   top_level.txt
+¦   ¦       ¦   ¦   WHEEL
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---licenses
+¦   ¦       ¦           LICENSE
+¦   ¦       ¦           
+¦   ¦       +---PIL
+¦   ¦       ¦   ¦   AvifImagePlugin.py
+¦   ¦       ¦   ¦   BdfFontFile.py
+¦   ¦       ¦   ¦   BlpImagePlugin.py
+¦   ¦       ¦   ¦   BmpImagePlugin.py
+¦   ¦       ¦   ¦   BufrStubImagePlugin.py
+¦   ¦       ¦   ¦   ContainerIO.py
+¦   ¦       ¦   ¦   CurImagePlugin.py
+¦   ¦       ¦   ¦   DcxImagePlugin.py
+¦   ¦       ¦   ¦   DdsImagePlugin.py
+¦   ¦       ¦   ¦   EpsImagePlugin.py
+¦   ¦       ¦   ¦   ExifTags.py
+¦   ¦       ¦   ¦   features.py
+¦   ¦       ¦   ¦   FitsImagePlugin.py
+¦   ¦       ¦   ¦   FliImagePlugin.py
+¦   ¦       ¦   ¦   FontFile.py
+¦   ¦       ¦   ¦   FpxImagePlugin.py
+¦   ¦       ¦   ¦   FtexImagePlugin.py
+¦   ¦       ¦   ¦   GbrImagePlugin.py
+¦   ¦       ¦   ¦   GdImageFile.py
+¦   ¦       ¦   ¦   GifImagePlugin.py
+¦   ¦       ¦   ¦   GimpGradientFile.py
+¦   ¦       ¦   ¦   GimpPaletteFile.py
+¦   ¦       ¦   ¦   GribStubImagePlugin.py
+¦   ¦       ¦   ¦   Hdf5StubImagePlugin.py
+¦   ¦       ¦   ¦   IcnsImagePlugin.py
+¦   ¦       ¦   ¦   IcoImagePlugin.py
+¦   ¦       ¦   ¦   Image.py
+¦   ¦       ¦   ¦   ImageChops.py
+¦   ¦       ¦   ¦   ImageCms.py
+¦   ¦       ¦   ¦   ImageColor.py
+¦   ¦       ¦   ¦   ImageDraw.py
+¦   ¦       ¦   ¦   ImageDraw2.py
+¦   ¦       ¦   ¦   ImageEnhance.py
+¦   ¦       ¦   ¦   ImageFile.py
+¦   ¦       ¦   ¦   ImageFilter.py
+¦   ¦       ¦   ¦   ImageFont.py
+¦   ¦       ¦   ¦   ImageGrab.py
+¦   ¦       ¦   ¦   ImageMath.py
+¦   ¦       ¦   ¦   ImageMode.py
+¦   ¦       ¦   ¦   ImageMorph.py
+¦   ¦       ¦   ¦   ImageOps.py
+¦   ¦       ¦   ¦   ImagePalette.py
+¦   ¦       ¦   ¦   ImagePath.py
+¦   ¦       ¦   ¦   ImageQt.py
+¦   ¦       ¦   ¦   ImageSequence.py
+¦   ¦       ¦   ¦   ImageShow.py
+¦   ¦       ¦   ¦   ImageStat.py
+¦   ¦       ¦   ¦   ImageText.py
+¦   ¦       ¦   ¦   ImageTk.py
+¦   ¦       ¦   ¦   ImageTransform.py
+¦   ¦       ¦   ¦   ImageWin.py
+¦   ¦       ¦   ¦   ImImagePlugin.py
+¦   ¦       ¦   ¦   ImtImagePlugin.py
+¦   ¦       ¦   ¦   IptcImagePlugin.py
+¦   ¦       ¦   ¦   Jpeg2KImagePlugin.py
+¦   ¦       ¦   ¦   JpegImagePlugin.py
+¦   ¦       ¦   ¦   JpegPresets.py
+¦   ¦       ¦   ¦   McIdasImagePlugin.py
+¦   ¦       ¦   ¦   MicImagePlugin.py
+¦   ¦       ¦   ¦   MpegImagePlugin.py
+¦   ¦       ¦   ¦   MpoImagePlugin.py
+¦   ¦       ¦   ¦   MspImagePlugin.py
+¦   ¦       ¦   ¦   PaletteFile.py
+¦   ¦       ¦   ¦   PalmImagePlugin.py
+¦   ¦       ¦   ¦   PcdImagePlugin.py
+¦   ¦       ¦   ¦   PcfFontFile.py
+¦   ¦       ¦   ¦   PcxImagePlugin.py
+¦   ¦       ¦   ¦   PdfImagePlugin.py
+¦   ¦       ¦   ¦   PdfParser.py
+¦   ¦       ¦   ¦   PixarImagePlugin.py
+¦   ¦       ¦   ¦   PngImagePlugin.py
+¦   ¦       ¦   ¦   PpmImagePlugin.py
+¦   ¦       ¦   ¦   PsdImagePlugin.py
+¦   ¦       ¦   ¦   PSDraw.py
+¦   ¦       ¦   ¦   py.typed
+¦   ¦       ¦   ¦   QoiImagePlugin.py
+¦   ¦       ¦   ¦   report.py
+¦   ¦       ¦   ¦   SgiImagePlugin.py
+¦   ¦       ¦   ¦   SpiderImagePlugin.py
+¦   ¦       ¦   ¦   SunImagePlugin.py
+¦   ¦       ¦   ¦   TarIO.py
+¦   ¦       ¦   ¦   TgaImagePlugin.py
+¦   ¦       ¦   ¦   TiffImagePlugin.py
+¦   ¦       ¦   ¦   TiffTags.py
+¦   ¦       ¦   ¦   WalImageFile.py
+¦   ¦       ¦   ¦   WebPImagePlugin.py
+¦   ¦       ¦   ¦   WmfImagePlugin.py
+¦   ¦       ¦   ¦   XbmImagePlugin.py
+¦   ¦       ¦   ¦   XpmImagePlugin.py
+¦   ¦       ¦   ¦   XVThumbImagePlugin.py
+¦   ¦       ¦   ¦   _avif.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _avif.pyi
+¦   ¦       ¦   ¦   _binary.py
+¦   ¦       ¦   ¦   _deprecate.py
+¦   ¦       ¦   ¦   _imaging.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _imaging.pyi
+¦   ¦       ¦   ¦   _imagingcms.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _imagingcms.pyi
+¦   ¦       ¦   ¦   _imagingft.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _imagingft.pyi
+¦   ¦       ¦   ¦   _imagingmath.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _imagingmath.pyi
+¦   ¦       ¦   ¦   _imagingmorph.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _imagingmorph.pyi
+¦   ¦       ¦   ¦   _imagingtk.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _imagingtk.pyi
+¦   ¦       ¦   ¦   _tkinter_finder.py
+¦   ¦       ¦   ¦   _typing.py
+¦   ¦       ¦   ¦   _util.py
+¦   ¦       ¦   ¦   _version.py
+¦   ¦       ¦   ¦   _webp.cp312-win_amd64.pyd
+¦   ¦       ¦   ¦   _webp.pyi
+¦   ¦       ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---__pycache__
+¦   ¦       ¦           AvifImagePlugin.cpython-312.pyc
+¦   ¦       ¦           BdfFontFile.cpython-312.pyc
+¦   ¦       ¦           BlpImagePlugin.cpython-312.pyc
+¦   ¦       ¦           BmpImagePlugin.cpython-312.pyc
+¦   ¦       ¦           BufrStubImagePlugin.cpython-312.pyc
+¦   ¦       ¦           ContainerIO.cpython-312.pyc
+¦   ¦       ¦           CurImagePlugin.cpython-312.pyc
+¦   ¦       ¦           DcxImagePlugin.cpython-312.pyc
+¦   ¦       ¦           DdsImagePlugin.cpython-312.pyc
+¦   ¦       ¦           EpsImagePlugin.cpython-312.pyc
+¦   ¦       ¦           ExifTags.cpython-312.pyc
+¦   ¦       ¦           features.cpython-312.pyc
+¦   ¦       ¦           FitsImagePlugin.cpython-312.pyc
+¦   ¦       ¦           FliImagePlugin.cpython-312.pyc
+¦   ¦       ¦           FontFile.cpython-312.pyc
+¦   ¦       ¦           FpxImagePlugin.cpython-312.pyc
+¦   ¦       ¦           FtexImagePlugin.cpython-312.pyc
+¦   ¦       ¦           GbrImagePlugin.cpython-312.pyc
+¦   ¦       ¦           GdImageFile.cpython-312.pyc
+¦   ¦       ¦           GifImagePlugin.cpython-312.pyc
+¦   ¦       ¦           GimpGradientFile.cpython-312.pyc
+¦   ¦       ¦           GimpPaletteFile.cpython-312.pyc
+¦   ¦       ¦           GribStubImagePlugin.cpython-312.pyc
+¦   ¦       ¦           Hdf5StubImagePlugin.cpython-312.pyc
+¦   ¦       ¦           IcnsImagePlugin.cpython-312.pyc
+¦   ¦       ¦           IcoImagePlugin.cpython-312.pyc
+¦   ¦       ¦           Image.cpython-312.pyc
+¦   ¦       ¦           ImageChops.cpython-312.pyc
+¦   ¦       ¦           ImageCms.cpython-312.pyc
+¦   ¦       ¦           ImageColor.cpython-312.pyc
+¦   ¦       ¦           ImageDraw.cpython-312.pyc
+¦   ¦       ¦           ImageDraw2.cpython-312.pyc
+¦   ¦       ¦           ImageEnhance.cpython-312.pyc
+¦   ¦       ¦           ImageFile.cpython-312.pyc
+¦   ¦       ¦           ImageFilter.cpython-312.pyc
+¦   ¦       ¦           ImageFont.cpython-312.pyc
+¦   ¦       ¦           ImageGrab.cpython-312.pyc
+¦   ¦       ¦           ImageMath.cpython-312.pyc
+¦   ¦       ¦           ImageMode.cpython-312.pyc
+¦   ¦       ¦           ImageMorph.cpython-312.pyc
+¦   ¦       ¦           ImageOps.cpython-312.pyc
+¦   ¦       ¦           ImagePalette.cpython-312.pyc
+¦   ¦       ¦           ImagePath.cpython-312.pyc
+¦   ¦       ¦           ImageQt.cpython-312.pyc
+¦   ¦       ¦           ImageSequence.cpython-312.pyc
+¦   ¦       ¦           ImageShow.cpython-312.pyc
+¦   ¦       ¦           ImageStat.cpython-312.pyc
+¦   ¦       ¦           ImageText.cpython-312.pyc
+¦   ¦       ¦           ImageTk.cpython-312.pyc
+¦   ¦       ¦           ImageTransform.cpython-312.pyc
+¦   ¦       ¦           ImageWin.cpython-312.pyc
+¦   ¦       ¦           ImImagePlugin.cpython-312.pyc
+¦   ¦       ¦           ImtImagePlugin.cpython-312.pyc
+¦   ¦       ¦           IptcImagePlugin.cpython-312.pyc
+¦   ¦       ¦           Jpeg2KImagePlugin.cpython-312.pyc
+¦   ¦       ¦           JpegImagePlugin.cpython-312.pyc
+¦   ¦       ¦           JpegPresets.cpython-312.pyc
+¦   ¦       ¦           McIdasImagePlugin.cpython-312.pyc
+¦   ¦       ¦           MicImagePlugin.cpython-312.pyc
+¦   ¦       ¦           MpegImagePlugin.cpython-312.pyc
+¦   ¦       ¦           MpoImagePlugin.cpython-312.pyc
+¦   ¦       ¦           MspImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PaletteFile.cpython-312.pyc
+¦   ¦       ¦           PalmImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PcdImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PcfFontFile.cpython-312.pyc
+¦   ¦       ¦           PcxImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PdfImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PdfParser.cpython-312.pyc
+¦   ¦       ¦           PixarImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PngImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PpmImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PsdImagePlugin.cpython-312.pyc
+¦   ¦       ¦           PSDraw.cpython-312.pyc
+¦   ¦       ¦           QoiImagePlugin.cpython-312.pyc
+¦   ¦       ¦           report.cpython-312.pyc
+¦   ¦       ¦           SgiImagePlugin.cpython-312.pyc
+¦   ¦       ¦           SpiderImagePlugin.cpython-312.pyc
+¦   ¦       ¦           SunImagePlugin.cpython-312.pyc
+¦   ¦       ¦           TarIO.cpython-312.pyc
+¦   ¦       ¦           TgaImagePlugin.cpython-312.pyc
+¦   ¦       ¦           TiffImagePlugin.cpython-312.pyc
+¦   ¦       ¦           TiffTags.cpython-312.pyc
+¦   ¦       ¦           WalImageFile.cpython-312.pyc
+¦   ¦       ¦           WebPImagePlugin.cpython-312.pyc
+¦   ¦       ¦           WmfImagePlugin.cpython-312.pyc
+¦   ¦       ¦           XbmImagePlugin.cpython-312.pyc
+¦   ¦       ¦           XpmImagePlugin.cpython-312.pyc
+¦   ¦       ¦           XVThumbImagePlugin.cpython-312.pyc
+¦   ¦       ¦           _binary.cpython-312.pyc
+¦   ¦       ¦           _deprecate.cpython-312.pyc
+¦   ¦       ¦           _tkinter_finder.cpython-312.pyc
+¦   ¦       ¦           _typing.cpython-312.pyc
+¦   ¦       ¦           _util.cpython-312.pyc
+¦   ¦       ¦           _version.cpython-312.pyc
+¦   ¦       ¦           __init__.cpython-312.pyc
+¦   ¦       ¦           __main__.cpython-312.pyc
+¦   ¦       ¦           
+¦   ¦       +---pillow-12.0.0.dist-info
+¦   ¦       ¦   ¦   INSTALLER
+¦   ¦       ¦   ¦   METADATA
+¦   ¦       ¦   ¦   RECORD
+¦   ¦       ¦   ¦   REQUESTED
+¦   ¦       ¦   ¦   top_level.txt
+¦   ¦       ¦   ¦   WHEEL
+¦   ¦       ¦   ¦   zip-safe
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---licenses
+¦   ¦       ¦           LICENSE
+¦   ¦       ¦           
+¦   ¦       +---pip
+¦   ¦       ¦   ¦   py.typed
+¦   ¦       ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   __pip-runner__.py
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---_internal
+¦   ¦       ¦   ¦   ¦   build_env.py
+¦   ¦       ¦   ¦   ¦   cache.py
+¦   ¦       ¦   ¦   ¦   configuration.py
+¦   ¦       ¦   ¦   ¦   exceptions.py
+¦   ¦       ¦   ¦   ¦   main.py
+¦   ¦       ¦   ¦   ¦   pyproject.py
+¦   ¦       ¦   ¦   ¦   self_outdated_check.py
+¦   ¦       ¦   ¦   ¦   wheel_builder.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---cli
+¦   ¦       ¦   ¦   ¦   ¦   autocompletion.py
+¦   ¦       ¦   ¦   ¦   ¦   base_command.py
+¦   ¦       ¦   ¦   ¦   ¦   cmdoptions.py
+¦   ¦       ¦   ¦   ¦   ¦   command_context.py
+¦   ¦       ¦   ¦   ¦   ¦   index_command.py
+¦   ¦       ¦   ¦   ¦   ¦   main.py
+¦   ¦       ¦   ¦   ¦   ¦   main_parser.py
+¦   ¦       ¦   ¦   ¦   ¦   parser.py
+¦   ¦       ¦   ¦   ¦   ¦   progress_bars.py
+¦   ¦       ¦   ¦   ¦   ¦   req_command.py
+¦   ¦       ¦   ¦   ¦   ¦   spinners.py
+¦   ¦       ¦   ¦   ¦   ¦   status_codes.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           autocompletion.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           base_command.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           cmdoptions.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           command_context.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           index_command.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           main.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           main_parser.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           parser.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           progress_bars.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           req_command.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           spinners.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           status_codes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---commands
+¦   ¦       ¦   ¦   ¦   ¦   cache.py
+¦   ¦       ¦   ¦   ¦   ¦   check.py
+¦   ¦       ¦   ¦   ¦   ¦   completion.py
+¦   ¦       ¦   ¦   ¦   ¦   configuration.py
+¦   ¦       ¦   ¦   ¦   ¦   debug.py
+¦   ¦       ¦   ¦   ¦   ¦   download.py
+¦   ¦       ¦   ¦   ¦   ¦   freeze.py
+¦   ¦       ¦   ¦   ¦   ¦   hash.py
+¦   ¦       ¦   ¦   ¦   ¦   help.py
+¦   ¦       ¦   ¦   ¦   ¦   index.py
+¦   ¦       ¦   ¦   ¦   ¦   inspect.py
+¦   ¦       ¦   ¦   ¦   ¦   install.py
+¦   ¦       ¦   ¦   ¦   ¦   list.py
+¦   ¦       ¦   ¦   ¦   ¦   lock.py
+¦   ¦       ¦   ¦   ¦   ¦   search.py
+¦   ¦       ¦   ¦   ¦   ¦   show.py
+¦   ¦       ¦   ¦   ¦   ¦   uninstall.py
+¦   ¦       ¦   ¦   ¦   ¦   wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           cache.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           check.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           completion.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           configuration.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           debug.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           download.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           freeze.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           hash.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           help.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           index.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           inspect.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           install.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           list.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           lock.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           search.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           show.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           uninstall.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---distributions
+¦   ¦       ¦   ¦   ¦   ¦   base.py
+¦   ¦       ¦   ¦   ¦   ¦   installed.py
+¦   ¦       ¦   ¦   ¦   ¦   sdist.py
+¦   ¦       ¦   ¦   ¦   ¦   wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           base.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           installed.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           sdist.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---index
+¦   ¦       ¦   ¦   ¦   ¦   collector.py
+¦   ¦       ¦   ¦   ¦   ¦   package_finder.py
+¦   ¦       ¦   ¦   ¦   ¦   sources.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           collector.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           package_finder.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           sources.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---locations
+¦   ¦       ¦   ¦   ¦   ¦   base.py
+¦   ¦       ¦   ¦   ¦   ¦   _distutils.py
+¦   ¦       ¦   ¦   ¦   ¦   _sysconfig.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           base.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _distutils.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _sysconfig.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---metadata
+¦   ¦       ¦   ¦   ¦   ¦   base.py
+¦   ¦       ¦   ¦   ¦   ¦   pkg_resources.py
+¦   ¦       ¦   ¦   ¦   ¦   _json.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---importlib
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _compat.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _dists.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _envs.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           _compat.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           _dists.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           _envs.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           base.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           pkg_resources.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _json.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---models
+¦   ¦       ¦   ¦   ¦   ¦   candidate.py
+¦   ¦       ¦   ¦   ¦   ¦   direct_url.py
+¦   ¦       ¦   ¦   ¦   ¦   format_control.py
+¦   ¦       ¦   ¦   ¦   ¦   index.py
+¦   ¦       ¦   ¦   ¦   ¦   installation_report.py
+¦   ¦       ¦   ¦   ¦   ¦   link.py
+¦   ¦       ¦   ¦   ¦   ¦   pylock.py
+¦   ¦       ¦   ¦   ¦   ¦   scheme.py
+¦   ¦       ¦   ¦   ¦   ¦   search_scope.py
+¦   ¦       ¦   ¦   ¦   ¦   selection_prefs.py
+¦   ¦       ¦   ¦   ¦   ¦   target_python.py
+¦   ¦       ¦   ¦   ¦   ¦   wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           candidate.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           direct_url.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           format_control.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           index.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           installation_report.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           link.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           pylock.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scheme.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           search_scope.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           selection_prefs.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           target_python.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---network
+¦   ¦       ¦   ¦   ¦   ¦   auth.py
+¦   ¦       ¦   ¦   ¦   ¦   cache.py
+¦   ¦       ¦   ¦   ¦   ¦   download.py
+¦   ¦       ¦   ¦   ¦   ¦   lazy_wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   session.py
+¦   ¦       ¦   ¦   ¦   ¦   utils.py
+¦   ¦       ¦   ¦   ¦   ¦   xmlrpc.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           auth.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           cache.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           download.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           lazy_wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           session.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           utils.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           xmlrpc.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---operations
+¦   ¦       ¦   ¦   ¦   ¦   check.py
+¦   ¦       ¦   ¦   ¦   ¦   freeze.py
+¦   ¦       ¦   ¦   ¦   ¦   prepare.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---build
+¦   ¦       ¦   ¦   ¦   ¦   ¦   build_tracker.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   metadata.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   metadata_editable.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   wheel_editable.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           build_tracker.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           metadata.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           metadata_editable.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           wheel_editable.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---install
+¦   ¦       ¦   ¦   ¦   ¦   ¦   wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           check.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           freeze.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           prepare.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---req
+¦   ¦       ¦   ¦   ¦   ¦   constructors.py
+¦   ¦       ¦   ¦   ¦   ¦   req_dependency_group.py
+¦   ¦       ¦   ¦   ¦   ¦   req_file.py
+¦   ¦       ¦   ¦   ¦   ¦   req_install.py
+¦   ¦       ¦   ¦   ¦   ¦   req_set.py
+¦   ¦       ¦   ¦   ¦   ¦   req_uninstall.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           constructors.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           req_dependency_group.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           req_file.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           req_install.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           req_set.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           req_uninstall.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---resolution
+¦   ¦       ¦   ¦   ¦   ¦   base.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---legacy
+¦   ¦       ¦   ¦   ¦   ¦   ¦   resolver.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           resolver.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---resolvelib
+¦   ¦       ¦   ¦   ¦   ¦   ¦   base.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   candidates.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   factory.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   found_candidates.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   provider.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   reporter.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   requirements.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   resolver.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           base.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           candidates.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           factory.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           found_candidates.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           provider.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           reporter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           requirements.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           resolver.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           base.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---utils
+¦   ¦       ¦   ¦   ¦   ¦   appdirs.py
+¦   ¦       ¦   ¦   ¦   ¦   compat.py
+¦   ¦       ¦   ¦   ¦   ¦   compatibility_tags.py
+¦   ¦       ¦   ¦   ¦   ¦   datetime.py
+¦   ¦       ¦   ¦   ¦   ¦   deprecation.py
+¦   ¦       ¦   ¦   ¦   ¦   direct_url_helpers.py
+¦   ¦       ¦   ¦   ¦   ¦   egg_link.py
+¦   ¦       ¦   ¦   ¦   ¦   entrypoints.py
+¦   ¦       ¦   ¦   ¦   ¦   filesystem.py
+¦   ¦       ¦   ¦   ¦   ¦   filetypes.py
+¦   ¦       ¦   ¦   ¦   ¦   glibc.py
+¦   ¦       ¦   ¦   ¦   ¦   hashes.py
+¦   ¦       ¦   ¦   ¦   ¦   logging.py
+¦   ¦       ¦   ¦   ¦   ¦   misc.py
+¦   ¦       ¦   ¦   ¦   ¦   packaging.py
+¦   ¦       ¦   ¦   ¦   ¦   retry.py
+¦   ¦       ¦   ¦   ¦   ¦   subprocess.py
+¦   ¦       ¦   ¦   ¦   ¦   temp_dir.py
+¦   ¦       ¦   ¦   ¦   ¦   unpacking.py
+¦   ¦       ¦   ¦   ¦   ¦   urls.py
+¦   ¦       ¦   ¦   ¦   ¦   virtualenv.py
+¦   ¦       ¦   ¦   ¦   ¦   wheel.py
+¦   ¦       ¦   ¦   ¦   ¦   _jaraco_text.py
+¦   ¦       ¦   ¦   ¦   ¦   _log.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           appdirs.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           compat.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           compatibility_tags.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           datetime.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           deprecation.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           direct_url_helpers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           egg_link.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           entrypoints.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filesystem.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filetypes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           glibc.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           hashes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           logging.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           misc.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           packaging.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           retry.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           subprocess.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           temp_dir.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           unpacking.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           urls.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           virtualenv.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           wheel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _jaraco_text.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _log.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---vcs
+¦   ¦       ¦   ¦   ¦   ¦   bazaar.py
+¦   ¦       ¦   ¦   ¦   ¦   git.py
+¦   ¦       ¦   ¦   ¦   ¦   mercurial.py
+¦   ¦       ¦   ¦   ¦   ¦   subversion.py
+¦   ¦       ¦   ¦   ¦   ¦   versioncontrol.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           bazaar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           git.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           mercurial.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           subversion.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           versioncontrol.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           build_env.cpython-312.pyc
+¦   ¦       ¦   ¦           cache.cpython-312.pyc
+¦   ¦       ¦   ¦           configuration.cpython-312.pyc
+¦   ¦       ¦   ¦           exceptions.cpython-312.pyc
+¦   ¦       ¦   ¦           main.cpython-312.pyc
+¦   ¦       ¦   ¦           pyproject.cpython-312.pyc
+¦   ¦       ¦   ¦           self_outdated_check.cpython-312.pyc
+¦   ¦       ¦   ¦           wheel_builder.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---_vendor
+¦   ¦       ¦   ¦   ¦   README.rst
+¦   ¦       ¦   ¦   ¦   vendor.txt
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---cachecontrol
+¦   ¦       ¦   ¦   ¦   ¦   adapter.py
+¦   ¦       ¦   ¦   ¦   ¦   cache.py
+¦   ¦       ¦   ¦   ¦   ¦   controller.py
+¦   ¦       ¦   ¦   ¦   ¦   filewrapper.py
+¦   ¦       ¦   ¦   ¦   ¦   heuristics.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.txt
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   serialize.py
+¦   ¦       ¦   ¦   ¦   ¦   wrapper.py
+¦   ¦       ¦   ¦   ¦   ¦   _cmd.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---caches
+¦   ¦       ¦   ¦   ¦   ¦   ¦   file_cache.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   redis_cache.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           file_cache.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           redis_cache.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           adapter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           cache.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           controller.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filewrapper.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           heuristics.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           serialize.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           wrapper.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _cmd.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---certifi
+¦   ¦       ¦   ¦   ¦   ¦   cacert.pem
+¦   ¦       ¦   ¦   ¦   ¦   core.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           core.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---dependency_groups
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.txt
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   _implementation.py
+¦   ¦       ¦   ¦   ¦   ¦   _lint_dependency_groups.py
+¦   ¦       ¦   ¦   ¦   ¦   _pip_wrapper.py
+¦   ¦       ¦   ¦   ¦   ¦   _toml_compat.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           _implementation.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _lint_dependency_groups.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _pip_wrapper.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _toml_compat.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---distlib
+¦   ¦       ¦   ¦   ¦   ¦   compat.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.txt
+¦   ¦       ¦   ¦   ¦   ¦   resources.py
+¦   ¦       ¦   ¦   ¦   ¦   scripts.py
+¦   ¦       ¦   ¦   ¦   ¦   t32.exe
+¦   ¦       ¦   ¦   ¦   ¦   t64-arm.exe
+¦   ¦       ¦   ¦   ¦   ¦   t64.exe
+¦   ¦       ¦   ¦   ¦   ¦   util.py
+¦   ¦       ¦   ¦   ¦   ¦   w32.exe
+¦   ¦       ¦   ¦   ¦   ¦   w64-arm.exe
+¦   ¦       ¦   ¦   ¦   ¦   w64.exe
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           compat.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           resources.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scripts.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           util.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---distro
+¦   ¦       ¦   ¦   ¦   ¦   distro.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           distro.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---idna
+¦   ¦       ¦   ¦   ¦   ¦   codec.py
+¦   ¦       ¦   ¦   ¦   ¦   compat.py
+¦   ¦       ¦   ¦   ¦   ¦   core.py
+¦   ¦       ¦   ¦   ¦   ¦   idnadata.py
+¦   ¦       ¦   ¦   ¦   ¦   intranges.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.md
+¦   ¦       ¦   ¦   ¦   ¦   package_data.py
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   uts46data.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           codec.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           compat.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           core.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           idnadata.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           intranges.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           package_data.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           uts46data.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---msgpack
+¦   ¦       ¦   ¦   ¦   ¦   COPYING
+¦   ¦       ¦   ¦   ¦   ¦   exceptions.py
+¦   ¦       ¦   ¦   ¦   ¦   ext.py
+¦   ¦       ¦   ¦   ¦   ¦   fallback.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           exceptions.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           ext.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           fallback.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---packaging
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.APACHE
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.BSD
+¦   ¦       ¦   ¦   ¦   ¦   markers.py
+¦   ¦       ¦   ¦   ¦   ¦   metadata.py
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   requirements.py
+¦   ¦       ¦   ¦   ¦   ¦   specifiers.py
+¦   ¦       ¦   ¦   ¦   ¦   tags.py
+¦   ¦       ¦   ¦   ¦   ¦   utils.py
+¦   ¦       ¦   ¦   ¦   ¦   version.py
+¦   ¦       ¦   ¦   ¦   ¦   _elffile.py
+¦   ¦       ¦   ¦   ¦   ¦   _manylinux.py
+¦   ¦       ¦   ¦   ¦   ¦   _musllinux.py
+¦   ¦       ¦   ¦   ¦   ¦   _parser.py
+¦   ¦       ¦   ¦   ¦   ¦   _structures.py
+¦   ¦       ¦   ¦   ¦   ¦   _tokenizer.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---licenses
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _spdx.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           _spdx.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           markers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           metadata.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           requirements.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           specifiers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           tags.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           utils.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           version.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _elffile.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _manylinux.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _musllinux.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _parser.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _structures.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _tokenizer.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---pkg_resources
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---platformdirs
+¦   ¦       ¦   ¦   ¦   ¦   android.py
+¦   ¦       ¦   ¦   ¦   ¦   api.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   macos.py
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   unix.py
+¦   ¦       ¦   ¦   ¦   ¦   version.py
+¦   ¦       ¦   ¦   ¦   ¦   windows.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           android.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           api.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           macos.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           unix.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           version.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           windows.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---pygments
+¦   ¦       ¦   ¦   ¦   ¦   console.py
+¦   ¦       ¦   ¦   ¦   ¦   filter.py
+¦   ¦       ¦   ¦   ¦   ¦   formatter.py
+¦   ¦       ¦   ¦   ¦   ¦   lexer.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   modeline.py
+¦   ¦       ¦   ¦   ¦   ¦   plugin.py
+¦   ¦       ¦   ¦   ¦   ¦   regexopt.py
+¦   ¦       ¦   ¦   ¦   ¦   scanner.py
+¦   ¦       ¦   ¦   ¦   ¦   sphinxext.py
+¦   ¦       ¦   ¦   ¦   ¦   style.py
+¦   ¦       ¦   ¦   ¦   ¦   token.py
+¦   ¦       ¦   ¦   ¦   ¦   unistring.py
+¦   ¦       ¦   ¦   ¦   ¦   util.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---filters
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---formatters
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _mapping.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           _mapping.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---lexers
+¦   ¦       ¦   ¦   ¦   ¦   ¦   python.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _mapping.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           python.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           _mapping.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---styles
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _mapping.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           _mapping.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           console.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           formatter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           lexer.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           modeline.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           plugin.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           regexopt.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scanner.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           sphinxext.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           style.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           token.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           unistring.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           util.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---pyproject_hooks
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   _impl.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---_in_process
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _in_process.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           _in_process.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           _impl.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---requests
+¦   ¦       ¦   ¦   ¦   ¦   adapters.py
+¦   ¦       ¦   ¦   ¦   ¦   api.py
+¦   ¦       ¦   ¦   ¦   ¦   auth.py
+¦   ¦       ¦   ¦   ¦   ¦   certs.py
+¦   ¦       ¦   ¦   ¦   ¦   compat.py
+¦   ¦       ¦   ¦   ¦   ¦   cookies.py
+¦   ¦       ¦   ¦   ¦   ¦   exceptions.py
+¦   ¦       ¦   ¦   ¦   ¦   help.py
+¦   ¦       ¦   ¦   ¦   ¦   hooks.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   models.py
+¦   ¦       ¦   ¦   ¦   ¦   packages.py
+¦   ¦       ¦   ¦   ¦   ¦   sessions.py
+¦   ¦       ¦   ¦   ¦   ¦   status_codes.py
+¦   ¦       ¦   ¦   ¦   ¦   structures.py
+¦   ¦       ¦   ¦   ¦   ¦   utils.py
+¦   ¦       ¦   ¦   ¦   ¦   _internal_utils.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __version__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           adapters.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           api.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           auth.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           certs.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           compat.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           cookies.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           exceptions.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           help.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           hooks.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           models.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           packages.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           sessions.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           status_codes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           structures.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           utils.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _internal_utils.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __version__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---resolvelib
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   providers.py
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   reporters.py
+¦   ¦       ¦   ¦   ¦   ¦   structs.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---resolvers
+¦   ¦       ¦   ¦   ¦   ¦   ¦   abstract.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   criterion.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   exceptions.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   resolution.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           abstract.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           criterion.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           exceptions.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           resolution.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           providers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           reporters.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           structs.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---rich
+¦   ¦       ¦   ¦   ¦   ¦   abc.py
+¦   ¦       ¦   ¦   ¦   ¦   align.py
+¦   ¦       ¦   ¦   ¦   ¦   ansi.py
+¦   ¦       ¦   ¦   ¦   ¦   bar.py
+¦   ¦       ¦   ¦   ¦   ¦   box.py
+¦   ¦       ¦   ¦   ¦   ¦   cells.py
+¦   ¦       ¦   ¦   ¦   ¦   color.py
+¦   ¦       ¦   ¦   ¦   ¦   color_triplet.py
+¦   ¦       ¦   ¦   ¦   ¦   columns.py
+¦   ¦       ¦   ¦   ¦   ¦   console.py
+¦   ¦       ¦   ¦   ¦   ¦   constrain.py
+¦   ¦       ¦   ¦   ¦   ¦   containers.py
+¦   ¦       ¦   ¦   ¦   ¦   control.py
+¦   ¦       ¦   ¦   ¦   ¦   default_styles.py
+¦   ¦       ¦   ¦   ¦   ¦   diagnose.py
+¦   ¦       ¦   ¦   ¦   ¦   emoji.py
+¦   ¦       ¦   ¦   ¦   ¦   errors.py
+¦   ¦       ¦   ¦   ¦   ¦   filesize.py
+¦   ¦       ¦   ¦   ¦   ¦   file_proxy.py
+¦   ¦       ¦   ¦   ¦   ¦   highlighter.py
+¦   ¦       ¦   ¦   ¦   ¦   json.py
+¦   ¦       ¦   ¦   ¦   ¦   jupyter.py
+¦   ¦       ¦   ¦   ¦   ¦   layout.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   live.py
+¦   ¦       ¦   ¦   ¦   ¦   live_render.py
+¦   ¦       ¦   ¦   ¦   ¦   logging.py
+¦   ¦       ¦   ¦   ¦   ¦   markup.py
+¦   ¦       ¦   ¦   ¦   ¦   measure.py
+¦   ¦       ¦   ¦   ¦   ¦   padding.py
+¦   ¦       ¦   ¦   ¦   ¦   pager.py
+¦   ¦       ¦   ¦   ¦   ¦   palette.py
+¦   ¦       ¦   ¦   ¦   ¦   panel.py
+¦   ¦       ¦   ¦   ¦   ¦   pretty.py
+¦   ¦       ¦   ¦   ¦   ¦   progress.py
+¦   ¦       ¦   ¦   ¦   ¦   progress_bar.py
+¦   ¦       ¦   ¦   ¦   ¦   prompt.py
+¦   ¦       ¦   ¦   ¦   ¦   protocol.py
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   region.py
+¦   ¦       ¦   ¦   ¦   ¦   repr.py
+¦   ¦       ¦   ¦   ¦   ¦   rule.py
+¦   ¦       ¦   ¦   ¦   ¦   scope.py
+¦   ¦       ¦   ¦   ¦   ¦   screen.py
+¦   ¦       ¦   ¦   ¦   ¦   segment.py
+¦   ¦       ¦   ¦   ¦   ¦   spinner.py
+¦   ¦       ¦   ¦   ¦   ¦   status.py
+¦   ¦       ¦   ¦   ¦   ¦   style.py
+¦   ¦       ¦   ¦   ¦   ¦   styled.py
+¦   ¦       ¦   ¦   ¦   ¦   syntax.py
+¦   ¦       ¦   ¦   ¦   ¦   table.py
+¦   ¦       ¦   ¦   ¦   ¦   terminal_theme.py
+¦   ¦       ¦   ¦   ¦   ¦   text.py
+¦   ¦       ¦   ¦   ¦   ¦   theme.py
+¦   ¦       ¦   ¦   ¦   ¦   themes.py
+¦   ¦       ¦   ¦   ¦   ¦   traceback.py
+¦   ¦       ¦   ¦   ¦   ¦   tree.py
+¦   ¦       ¦   ¦   ¦   ¦   _cell_widths.py
+¦   ¦       ¦   ¦   ¦   ¦   _emoji_codes.py
+¦   ¦       ¦   ¦   ¦   ¦   _emoji_replace.py
+¦   ¦       ¦   ¦   ¦   ¦   _export_format.py
+¦   ¦       ¦   ¦   ¦   ¦   _extension.py
+¦   ¦       ¦   ¦   ¦   ¦   _fileno.py
+¦   ¦       ¦   ¦   ¦   ¦   _inspect.py
+¦   ¦       ¦   ¦   ¦   ¦   _log_render.py
+¦   ¦       ¦   ¦   ¦   ¦   _loop.py
+¦   ¦       ¦   ¦   ¦   ¦   _null_file.py
+¦   ¦       ¦   ¦   ¦   ¦   _palettes.py
+¦   ¦       ¦   ¦   ¦   ¦   _pick.py
+¦   ¦       ¦   ¦   ¦   ¦   _ratio.py
+¦   ¦       ¦   ¦   ¦   ¦   _spinners.py
+¦   ¦       ¦   ¦   ¦   ¦   _stack.py
+¦   ¦       ¦   ¦   ¦   ¦   _timer.py
+¦   ¦       ¦   ¦   ¦   ¦   _win32_console.py
+¦   ¦       ¦   ¦   ¦   ¦   _windows.py
+¦   ¦       ¦   ¦   ¦   ¦   _windows_renderer.py
+¦   ¦       ¦   ¦   ¦   ¦   _wrap.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   __main__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           abc.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           align.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           ansi.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           bar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           box.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           cells.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           color.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           color_triplet.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           columns.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           console.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           constrain.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           containers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           control.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           default_styles.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           diagnose.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           emoji.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           errors.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filesize.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           file_proxy.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           highlighter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           json.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           jupyter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           layout.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           live.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           live_render.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           logging.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           markup.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           measure.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           padding.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           pager.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           palette.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           panel.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           pretty.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           progress.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           progress_bar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           prompt.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           protocol.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           region.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           repr.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           rule.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scope.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           screen.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           segment.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           spinner.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           status.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           style.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           styled.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           syntax.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           table.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           terminal_theme.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           text.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           theme.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           themes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           traceback.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           tree.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _cell_widths.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _emoji_codes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _emoji_replace.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _export_format.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _extension.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _fileno.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _inspect.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _log_render.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _loop.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _null_file.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _palettes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _pick.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _ratio.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _spinners.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _stack.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _timer.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _win32_console.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _windows.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _windows_renderer.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _wrap.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __main__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---tomli
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   _parser.py
+¦   ¦       ¦   ¦   ¦   ¦   _re.py
+¦   ¦       ¦   ¦   ¦   ¦   _types.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           _parser.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _re.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _types.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---tomli_w
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   _writer.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           _writer.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---truststore
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE
+¦   ¦       ¦   ¦   ¦   ¦   py.typed
+¦   ¦       ¦   ¦   ¦   ¦   _api.py
+¦   ¦       ¦   ¦   ¦   ¦   _macos.py
+¦   ¦       ¦   ¦   ¦   ¦   _openssl.py
+¦   ¦       ¦   ¦   ¦   ¦   _ssl_constants.py
+¦   ¦       ¦   ¦   ¦   ¦   _windows.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           _api.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _macos.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _openssl.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _ssl_constants.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _windows.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---urllib3
+¦   ¦       ¦   ¦   ¦   ¦   connection.py
+¦   ¦       ¦   ¦   ¦   ¦   connectionpool.py
+¦   ¦       ¦   ¦   ¦   ¦   exceptions.py
+¦   ¦       ¦   ¦   ¦   ¦   fields.py
+¦   ¦       ¦   ¦   ¦   ¦   filepost.py
+¦   ¦       ¦   ¦   ¦   ¦   LICENSE.txt
+¦   ¦       ¦   ¦   ¦   ¦   poolmanager.py
+¦   ¦       ¦   ¦   ¦   ¦   request.py
+¦   ¦       ¦   ¦   ¦   ¦   response.py
+¦   ¦       ¦   ¦   ¦   ¦   _collections.py
+¦   ¦       ¦   ¦   ¦   ¦   _version.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---contrib
+¦   ¦       ¦   ¦   ¦   ¦   ¦   appengine.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ntlmpool.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   pyopenssl.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   securetransport.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   socks.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   _appengine_environ.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---_securetransport
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   bindings.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   low_level.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦   ¦           bindings.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦   ¦           low_level.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           appengine.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           ntlmpool.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           pyopenssl.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           securetransport.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           socks.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           _appengine_environ.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---packages
+¦   ¦       ¦   ¦   ¦   ¦   ¦   six.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---backports
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   makefile.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   weakref_finalize.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦   ¦           makefile.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦   ¦           weakref_finalize.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           six.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---util
+¦   ¦       ¦   ¦   ¦   ¦   ¦   connection.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   proxy.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   queue.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   request.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   response.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   retry.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ssltransport.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ssl_.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   ssl_match_hostname.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   timeout.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   url.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   wait.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦   ¦           connection.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           proxy.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           queue.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           request.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           response.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           retry.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           ssltransport.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           ssl_.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           ssl_match_hostname.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           timeout.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           url.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           wait.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦   ¦           
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           connection.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           connectionpool.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           exceptions.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           fields.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filepost.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           poolmanager.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           request.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           response.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _collections.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _version.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---__pycache__
+¦   ¦       ¦           __init__.cpython-312.pyc
+¦   ¦       ¦           __main__.cpython-312.pyc
+¦   ¦       ¦           __pip-runner__.cpython-312.pyc
+¦   ¦       ¦           
+¦   ¦       +---pip-25.3.dist-info
+¦   ¦       ¦   ¦   entry_points.txt
+¦   ¦       ¦   ¦   INSTALLER
+¦   ¦       ¦   ¦   METADATA
+¦   ¦       ¦   ¦   RECORD
+¦   ¦       ¦   ¦   REQUESTED
+¦   ¦       ¦   ¦   WHEEL
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---licenses
+¦   ¦       ¦       ¦   AUTHORS.txt
+¦   ¦       ¦       ¦   LICENSE.txt
+¦   ¦       ¦       ¦   
+¦   ¦       ¦       +---src
+¦   ¦       ¦           +---pip
+¦   ¦       ¦               +---_vendor
+¦   ¦       ¦                   +---cachecontrol
+¦   ¦       ¦                   ¦       LICENSE.txt
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---certifi
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---dependency_groups
+¦   ¦       ¦                   ¦       LICENSE.txt
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---distlib
+¦   ¦       ¦                   ¦       LICENSE.txt
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---distro
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---idna
+¦   ¦       ¦                   ¦       LICENSE.md
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---msgpack
+¦   ¦       ¦                   ¦       COPYING
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---packaging
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       LICENSE.APACHE
+¦   ¦       ¦                   ¦       LICENSE.BSD
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---pkg_resources
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---platformdirs
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---pygments
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---pyproject_hooks
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---requests
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---resolvelib
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---rich
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---tomli
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---tomli_w
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---truststore
+¦   ¦       ¦                   ¦       LICENSE
+¦   ¦       ¦                   ¦       
+¦   ¦       ¦                   +---urllib3
+¦   ¦       ¦                           LICENSE.txt
+¦   ¦       ¦                           
+¦   ¦       +---pypdf
+¦   ¦       ¦   ¦   constants.py
+¦   ¦       ¦   ¦   errors.py
+¦   ¦       ¦   ¦   filters.py
+¦   ¦       ¦   ¦   pagerange.py
+¦   ¦       ¦   ¦   papersizes.py
+¦   ¦       ¦   ¦   py.typed
+¦   ¦       ¦   ¦   types.py
+¦   ¦       ¦   ¦   xmp.py
+¦   ¦       ¦   ¦   _cmap.py
+¦   ¦       ¦   ¦   _doc_common.py
+¦   ¦       ¦   ¦   _encryption.py
+¦   ¦       ¦   ¦   _font.py
+¦   ¦       ¦   ¦   _page.py
+¦   ¦       ¦   ¦   _page_labels.py
+¦   ¦       ¦   ¦   _protocols.py
+¦   ¦       ¦   ¦   _reader.py
+¦   ¦       ¦   ¦   _utils.py
+¦   ¦       ¦   ¦   _version.py
+¦   ¦       ¦   ¦   _writer.py
+¦   ¦       ¦   ¦   _xobj_image_helpers.py
+¦   ¦       ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---annotations
+¦   ¦       ¦   ¦   ¦   _base.py
+¦   ¦       ¦   ¦   ¦   _markup_annotations.py
+¦   ¦       ¦   ¦   ¦   _non_markup_annotations.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           _base.cpython-312.pyc
+¦   ¦       ¦   ¦           _markup_annotations.cpython-312.pyc
+¦   ¦       ¦   ¦           _non_markup_annotations.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---generic
+¦   ¦       ¦   ¦   ¦   _appearance_stream.py
+¦   ¦       ¦   ¦   ¦   _base.py
+¦   ¦       ¦   ¦   ¦   _data_structures.py
+¦   ¦       ¦   ¦   ¦   _files.py
+¦   ¦       ¦   ¦   ¦   _fit.py
+¦   ¦       ¦   ¦   ¦   _image_inline.py
+¦   ¦       ¦   ¦   ¦   _link.py
+¦   ¦       ¦   ¦   ¦   _outline.py
+¦   ¦       ¦   ¦   ¦   _rectangle.py
+¦   ¦       ¦   ¦   ¦   _utils.py
+¦   ¦       ¦   ¦   ¦   _viewerpref.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           _appearance_stream.cpython-312.pyc
+¦   ¦       ¦   ¦           _base.cpython-312.pyc
+¦   ¦       ¦   ¦           _data_structures.cpython-312.pyc
+¦   ¦       ¦   ¦           _files.cpython-312.pyc
+¦   ¦       ¦   ¦           _fit.cpython-312.pyc
+¦   ¦       ¦   ¦           _image_inline.cpython-312.pyc
+¦   ¦       ¦   ¦           _link.cpython-312.pyc
+¦   ¦       ¦   ¦           _outline.cpython-312.pyc
+¦   ¦       ¦   ¦           _rectangle.cpython-312.pyc
+¦   ¦       ¦   ¦           _utils.cpython-312.pyc
+¦   ¦       ¦   ¦           _viewerpref.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---_codecs
+¦   ¦       ¦   ¦   ¦   adobe_glyphs.py
+¦   ¦       ¦   ¦   ¦   core_fontmetrics.py
+¦   ¦       ¦   ¦   ¦   pdfdoc.py
+¦   ¦       ¦   ¦   ¦   std.py
+¦   ¦       ¦   ¦   ¦   symbol.py
+¦   ¦       ¦   ¦   ¦   zapfding.py
+¦   ¦       ¦   ¦   ¦   _codecs.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           adobe_glyphs.cpython-312.pyc
+¦   ¦       ¦   ¦           core_fontmetrics.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfdoc.cpython-312.pyc
+¦   ¦       ¦   ¦           std.cpython-312.pyc
+¦   ¦       ¦   ¦           symbol.cpython-312.pyc
+¦   ¦       ¦   ¦           zapfding.cpython-312.pyc
+¦   ¦       ¦   ¦           _codecs.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---_crypt_providers
+¦   ¦       ¦   ¦   ¦   _base.py
+¦   ¦       ¦   ¦   ¦   _cryptography.py
+¦   ¦       ¦   ¦   ¦   _fallback.py
+¦   ¦       ¦   ¦   ¦   _pycryptodome.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           _base.cpython-312.pyc
+¦   ¦       ¦   ¦           _cryptography.cpython-312.pyc
+¦   ¦       ¦   ¦           _fallback.cpython-312.pyc
+¦   ¦       ¦   ¦           _pycryptodome.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---_text_extraction
+¦   ¦       ¦   ¦   ¦   _text_extractor.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---_layout_mode
+¦   ¦       ¦   ¦   ¦   ¦   _fixed_width_page.py
+¦   ¦       ¦   ¦   ¦   ¦   _font.py
+¦   ¦       ¦   ¦   ¦   ¦   _text_state_manager.py
+¦   ¦       ¦   ¦   ¦   ¦   _text_state_params.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           _fixed_width_page.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _font.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _text_state_manager.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           _text_state_params.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           _text_extractor.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---__pycache__
+¦   ¦       ¦           constants.cpython-312.pyc
+¦   ¦       ¦           errors.cpython-312.pyc
+¦   ¦       ¦           filters.cpython-312.pyc
+¦   ¦       ¦           pagerange.cpython-312.pyc
+¦   ¦       ¦           papersizes.cpython-312.pyc
+¦   ¦       ¦           types.cpython-312.pyc
+¦   ¦       ¦           xmp.cpython-312.pyc
+¦   ¦       ¦           _cmap.cpython-312.pyc
+¦   ¦       ¦           _doc_common.cpython-312.pyc
+¦   ¦       ¦           _encryption.cpython-312.pyc
+¦   ¦       ¦           _font.cpython-312.pyc
+¦   ¦       ¦           _page.cpython-312.pyc
+¦   ¦       ¦           _page_labels.cpython-312.pyc
+¦   ¦       ¦           _protocols.cpython-312.pyc
+¦   ¦       ¦           _reader.cpython-312.pyc
+¦   ¦       ¦           _utils.cpython-312.pyc
+¦   ¦       ¦           _version.cpython-312.pyc
+¦   ¦       ¦           _writer.cpython-312.pyc
+¦   ¦       ¦           _xobj_image_helpers.cpython-312.pyc
+¦   ¦       ¦           __init__.cpython-312.pyc
+¦   ¦       ¦           
+¦   ¦       +---pypdf-6.4.2.dist-info
+¦   ¦       ¦   ¦   INSTALLER
+¦   ¦       ¦   ¦   METADATA
+¦   ¦       ¦   ¦   RECORD
+¦   ¦       ¦   ¦   REQUESTED
+¦   ¦       ¦   ¦   WHEEL
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---licenses
+¦   ¦       ¦           LICENSE
+¦   ¦       ¦           
+¦   ¦       +---reportlab
+¦   ¦       ¦   ¦   rl_config.py
+¦   ¦       ¦   ¦   rl_settings.py
+¦   ¦       ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   
+¦   ¦       ¦   +---fonts
+¦   ¦       ¦   ¦       00readme.txt
+¦   ¦       ¦   ¦       bitstream-vera-license.txt
+¦   ¦       ¦   ¦       callig15.afm
+¦   ¦       ¦   ¦       callig15.pfb
+¦   ¦       ¦   ¦       cobo____.pfb
+¦   ¦       ¦   ¦       cob_____.pfb
+¦   ¦       ¦   ¦       com_____.pfb
+¦   ¦       ¦   ¦       coo_____.pfb
+¦   ¦       ¦   ¦       DarkGarden-changelog.txt
+¦   ¦       ¦   ¦       DarkGarden-copying-gpl.txt
+¦   ¦       ¦   ¦       DarkGarden-copying.txt
+¦   ¦       ¦   ¦       DarkGarden-readme.txt
+¦   ¦       ¦   ¦       DarkGarden.sfd
+¦   ¦       ¦   ¦       DarkGardenMK.afm
+¦   ¦       ¦   ¦       DarkGardenMK.pfb
+¦   ¦       ¦   ¦       hb-test.ttf
+¦   ¦       ¦   ¦       sy______.pfb
+¦   ¦       ¦   ¦       Vera.ttf
+¦   ¦       ¦   ¦       VeraBd.ttf
+¦   ¦       ¦   ¦       VeraBI.ttf
+¦   ¦       ¦   ¦       VeraIt.ttf
+¦   ¦       ¦   ¦       zd______.pfb
+¦   ¦       ¦   ¦       zx______.pfb
+¦   ¦       ¦   ¦       zy______.pfb
+¦   ¦       ¦   ¦       _abi____.pfb
+¦   ¦       ¦   ¦       _ab_____.pfb
+¦   ¦       ¦   ¦       _ai_____.pfb
+¦   ¦       ¦   ¦       _a______.pfb
+¦   ¦       ¦   ¦       _ebi____.pfb
+¦   ¦       ¦   ¦       _eb_____.pfb
+¦   ¦       ¦   ¦       _ei_____.pfb
+¦   ¦       ¦   ¦       _er_____.pfb
+¦   ¦       ¦   ¦       
+¦   ¦       ¦   +---graphics
+¦   ¦       ¦   ¦   ¦   renderbase.py
+¦   ¦       ¦   ¦   ¦   renderPDF.py
+¦   ¦       ¦   ¦   ¦   renderPM.py
+¦   ¦       ¦   ¦   ¦   renderPS.py
+¦   ¦       ¦   ¦   ¦   renderSVG.py
+¦   ¦       ¦   ¦   ¦   shapes.py
+¦   ¦       ¦   ¦   ¦   svgpath.py
+¦   ¦       ¦   ¦   ¦   testdrawings.py
+¦   ¦       ¦   ¦   ¦   testshapes.py
+¦   ¦       ¦   ¦   ¦   transform.py
+¦   ¦       ¦   ¦   ¦   utils.py
+¦   ¦       ¦   ¦   ¦   widgetbase.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---barcode
+¦   ¦       ¦   ¦   ¦   ¦   code128.py
+¦   ¦       ¦   ¦   ¦   ¦   code39.py
+¦   ¦       ¦   ¦   ¦   ¦   code93.py
+¦   ¦       ¦   ¦   ¦   ¦   common.py
+¦   ¦       ¦   ¦   ¦   ¦   dmtx.py
+¦   ¦       ¦   ¦   ¦   ¦   eanbc.py
+¦   ¦       ¦   ¦   ¦   ¦   ecc200datamatrix.py
+¦   ¦       ¦   ¦   ¦   ¦   fourstate.py
+¦   ¦       ¦   ¦   ¦   ¦   lto.py
+¦   ¦       ¦   ¦   ¦   ¦   qr.py
+¦   ¦       ¦   ¦   ¦   ¦   qrencoder.py
+¦   ¦       ¦   ¦   ¦   ¦   test.py
+¦   ¦       ¦   ¦   ¦   ¦   usps.py
+¦   ¦       ¦   ¦   ¦   ¦   usps4s.py
+¦   ¦       ¦   ¦   ¦   ¦   widgets.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           code128.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           code39.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           code93.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           common.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           dmtx.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           eanbc.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           ecc200datamatrix.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           fourstate.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           lto.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           qr.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           qrencoder.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           test.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           usps.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           usps4s.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           widgets.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---charts
+¦   ¦       ¦   ¦   ¦   ¦   areas.py
+¦   ¦       ¦   ¦   ¦   ¦   axes.py
+¦   ¦       ¦   ¦   ¦   ¦   barcharts.py
+¦   ¦       ¦   ¦   ¦   ¦   dotbox.py
+¦   ¦       ¦   ¦   ¦   ¦   doughnut.py
+¦   ¦       ¦   ¦   ¦   ¦   legends.py
+¦   ¦       ¦   ¦   ¦   ¦   linecharts.py
+¦   ¦       ¦   ¦   ¦   ¦   lineplots.py
+¦   ¦       ¦   ¦   ¦   ¦   markers.py
+¦   ¦       ¦   ¦   ¦   ¦   piecharts.py
+¦   ¦       ¦   ¦   ¦   ¦   slidebox.py
+¦   ¦       ¦   ¦   ¦   ¦   spider.py
+¦   ¦       ¦   ¦   ¦   ¦   textlabels.py
+¦   ¦       ¦   ¦   ¦   ¦   utils.py
+¦   ¦       ¦   ¦   ¦   ¦   utils3d.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           areas.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           axes.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           barcharts.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           dotbox.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           doughnut.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           legends.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           linecharts.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           lineplots.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           markers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           piecharts.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           slidebox.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           spider.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           textlabels.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           utils.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           utils3d.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---samples
+¦   ¦       ¦   ¦   ¦   ¦   bubble.py
+¦   ¦       ¦   ¦   ¦   ¦   clustered_bar.py
+¦   ¦       ¦   ¦   ¦   ¦   clustered_column.py
+¦   ¦       ¦   ¦   ¦   ¦   excelcolors.py
+¦   ¦       ¦   ¦   ¦   ¦   exploded_pie.py
+¦   ¦       ¦   ¦   ¦   ¦   filled_radar.py
+¦   ¦       ¦   ¦   ¦   ¦   linechart_with_markers.py
+¦   ¦       ¦   ¦   ¦   ¦   line_chart.py
+¦   ¦       ¦   ¦   ¦   ¦   radar.py
+¦   ¦       ¦   ¦   ¦   ¦   runall.py
+¦   ¦       ¦   ¦   ¦   ¦   scatter.py
+¦   ¦       ¦   ¦   ¦   ¦   scatter_lines.py
+¦   ¦       ¦   ¦   ¦   ¦   scatter_lines_markers.py
+¦   ¦       ¦   ¦   ¦   ¦   simple_pie.py
+¦   ¦       ¦   ¦   ¦   ¦   stacked_bar.py
+¦   ¦       ¦   ¦   ¦   ¦   stacked_column.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           bubble.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           clustered_bar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           clustered_column.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           excelcolors.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           exploded_pie.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           filled_radar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           linechart_with_markers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           line_chart.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           radar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           runall.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scatter.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scatter_lines.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           scatter_lines_markers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           simple_pie.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           stacked_bar.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           stacked_column.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---widgets
+¦   ¦       ¦   ¦   ¦   ¦   adjustableArrow.py
+¦   ¦       ¦   ¦   ¦   ¦   eventcal.py
+¦   ¦       ¦   ¦   ¦   ¦   flags.py
+¦   ¦       ¦   ¦   ¦   ¦   grids.py
+¦   ¦       ¦   ¦   ¦   ¦   markers.py
+¦   ¦       ¦   ¦   ¦   ¦   signsandsymbols.py
+¦   ¦       ¦   ¦   ¦   ¦   table.py
+¦   ¦       ¦   ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   ¦   
+¦   ¦       ¦   ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦   ¦           adjustableArrow.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           eventcal.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           flags.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           grids.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           markers.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           signsandsymbols.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           table.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦   ¦           
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           renderbase.cpython-312.pyc
+¦   ¦       ¦   ¦           renderPDF.cpython-312.pyc
+¦   ¦       ¦   ¦           renderPM.cpython-312.pyc
+¦   ¦       ¦   ¦           renderPS.cpython-312.pyc
+¦   ¦       ¦   ¦           renderSVG.cpython-312.pyc
+¦   ¦       ¦   ¦           shapes.cpython-312.pyc
+¦   ¦       ¦   ¦           svgpath.cpython-312.pyc
+¦   ¦       ¦   ¦           testdrawings.cpython-312.pyc
+¦   ¦       ¦   ¦           testshapes.cpython-312.pyc
+¦   ¦       ¦   ¦           transform.cpython-312.pyc
+¦   ¦       ¦   ¦           utils.cpython-312.pyc
+¦   ¦       ¦   ¦           widgetbase.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---lib
+¦   ¦       ¦   ¦   ¦   abag.py
+¦   ¦       ¦   ¦   ¦   arciv.py
+¦   ¦       ¦   ¦   ¦   attrmap.py
+¦   ¦       ¦   ¦   ¦   boxstuff.py
+¦   ¦       ¦   ¦   ¦   codecharts.py
+¦   ¦       ¦   ¦   ¦   colors.py
+¦   ¦       ¦   ¦   ¦   corp.py
+¦   ¦       ¦   ¦   ¦   enums.py
+¦   ¦       ¦   ¦   ¦   extformat.py
+¦   ¦       ¦   ¦   ¦   fontfinder.py
+¦   ¦       ¦   ¦   ¦   fonts.py
+¦   ¦       ¦   ¦   ¦   formatters.py
+¦   ¦       ¦   ¦   ¦   geomutils.py
+¦   ¦       ¦   ¦   ¦   logger.py
+¦   ¦       ¦   ¦   ¦   normalDate.py
+¦   ¦       ¦   ¦   ¦   pagesizes.py
+¦   ¦       ¦   ¦   ¦   pdfencrypt.py
+¦   ¦       ¦   ¦   ¦   PyFontify.py
+¦   ¦       ¦   ¦   ¦   pygments2xpre.py
+¦   ¦       ¦   ¦   ¦   randomtext.py
+¦   ¦       ¦   ¦   ¦   rltempfile.py
+¦   ¦       ¦   ¦   ¦   rl_accel.py
+¦   ¦       ¦   ¦   ¦   rl_safe_eval.py
+¦   ¦       ¦   ¦   ¦   rparsexml.py
+¦   ¦       ¦   ¦   ¦   sequencer.py
+¦   ¦       ¦   ¦   ¦   styles.py
+¦   ¦       ¦   ¦   ¦   testutils.py
+¦   ¦       ¦   ¦   ¦   textsplit.py
+¦   ¦       ¦   ¦   ¦   units.py
+¦   ¦       ¦   ¦   ¦   utils.py
+¦   ¦       ¦   ¦   ¦   validators.py
+¦   ¦       ¦   ¦   ¦   yaml.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           abag.cpython-312.pyc
+¦   ¦       ¦   ¦           arciv.cpython-312.pyc
+¦   ¦       ¦   ¦           attrmap.cpython-312.pyc
+¦   ¦       ¦   ¦           boxstuff.cpython-312.pyc
+¦   ¦       ¦   ¦           codecharts.cpython-312.pyc
+¦   ¦       ¦   ¦           colors.cpython-312.pyc
+¦   ¦       ¦   ¦           corp.cpython-312.pyc
+¦   ¦       ¦   ¦           enums.cpython-312.pyc
+¦   ¦       ¦   ¦           extformat.cpython-312.pyc
+¦   ¦       ¦   ¦           fontfinder.cpython-312.pyc
+¦   ¦       ¦   ¦           fonts.cpython-312.pyc
+¦   ¦       ¦   ¦           formatters.cpython-312.pyc
+¦   ¦       ¦   ¦           geomutils.cpython-312.pyc
+¦   ¦       ¦   ¦           logger.cpython-312.pyc
+¦   ¦       ¦   ¦           normalDate.cpython-312.pyc
+¦   ¦       ¦   ¦           pagesizes.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfencrypt.cpython-312.pyc
+¦   ¦       ¦   ¦           PyFontify.cpython-312.pyc
+¦   ¦       ¦   ¦           pygments2xpre.cpython-312.pyc
+¦   ¦       ¦   ¦           randomtext.cpython-312.pyc
+¦   ¦       ¦   ¦           rltempfile.cpython-312.pyc
+¦   ¦       ¦   ¦           rl_accel.cpython-312.pyc
+¦   ¦       ¦   ¦           rl_safe_eval.cpython-312.pyc
+¦   ¦       ¦   ¦           rparsexml.cpython-312.pyc
+¦   ¦       ¦   ¦           sequencer.cpython-312.pyc
+¦   ¦       ¦   ¦           styles.cpython-312.pyc
+¦   ¦       ¦   ¦           testutils.cpython-312.pyc
+¦   ¦       ¦   ¦           textsplit.cpython-312.pyc
+¦   ¦       ¦   ¦           units.cpython-312.pyc
+¦   ¦       ¦   ¦           utils.cpython-312.pyc
+¦   ¦       ¦   ¦           validators.cpython-312.pyc
+¦   ¦       ¦   ¦           yaml.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---pdfbase
+¦   ¦       ¦   ¦   ¦   acroform.py
+¦   ¦       ¦   ¦   ¦   cidfonts.py
+¦   ¦       ¦   ¦   ¦   pdfdoc.py
+¦   ¦       ¦   ¦   ¦   pdfform.py
+¦   ¦       ¦   ¦   ¦   pdfmetrics.py
+¦   ¦       ¦   ¦   ¦   pdfpattern.py
+¦   ¦       ¦   ¦   ¦   pdfutils.py
+¦   ¦       ¦   ¦   ¦   rl_codecs.py
+¦   ¦       ¦   ¦   ¦   ttfonts.py
+¦   ¦       ¦   ¦   ¦   _can_cmap_data.py
+¦   ¦       ¦   ¦   ¦   _cidfontdata.py
+¦   ¦       ¦   ¦   ¦   _fontdata.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_macexpert.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_macroman.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_pdfdoc.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_standard.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_symbol.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_winansi.py
+¦   ¦       ¦   ¦   ¦   _fontdata_enc_zapfdingbats.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_courier.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_courierbold.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_courierboldoblique.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_courieroblique.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_helvetica.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_helveticabold.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_helveticaboldoblique.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_helveticaoblique.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_symbol.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_timesbold.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_timesbolditalic.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_timesitalic.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_timesroman.py
+¦   ¦       ¦   ¦   ¦   _fontdata_widths_zapfdingbats.py
+¦   ¦       ¦   ¦   ¦   _glyphlist.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           acroform.cpython-312.pyc
+¦   ¦       ¦   ¦           cidfonts.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfdoc.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfform.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfmetrics.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfpattern.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfutils.cpython-312.pyc
+¦   ¦       ¦   ¦           rl_codecs.cpython-312.pyc
+¦   ¦       ¦   ¦           ttfonts.cpython-312.pyc
+¦   ¦       ¦   ¦           _can_cmap_data.cpython-312.pyc
+¦   ¦       ¦   ¦           _cidfontdata.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_macexpert.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_macroman.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_pdfdoc.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_standard.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_symbol.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_winansi.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_enc_zapfdingbats.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_courier.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_courierbold.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_courierboldoblique.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_courieroblique.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_helvetica.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_helveticabold.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_helveticaboldoblique.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_helveticaoblique.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_symbol.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_timesbold.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_timesbolditalic.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_timesitalic.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_timesroman.cpython-312.pyc
+¦   ¦       ¦   ¦           _fontdata_widths_zapfdingbats.cpython-312.pyc
+¦   ¦       ¦   ¦           _glyphlist.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---pdfgen
+¦   ¦       ¦   ¦   ¦   canvas.py
+¦   ¦       ¦   ¦   ¦   pathobject.py
+¦   ¦       ¦   ¦   ¦   pdfgeom.py
+¦   ¦       ¦   ¦   ¦   pdfimages.py
+¦   ¦       ¦   ¦   ¦   textobject.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           canvas.cpython-312.pyc
+¦   ¦       ¦   ¦           pathobject.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfgeom.cpython-312.pyc
+¦   ¦       ¦   ¦           pdfimages.cpython-312.pyc
+¦   ¦       ¦   ¦           textobject.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---platypus
+¦   ¦       ¦   ¦   ¦   doctemplate.py
+¦   ¦       ¦   ¦   ¦   figures.py
+¦   ¦       ¦   ¦   ¦   flowables.py
+¦   ¦       ¦   ¦   ¦   frames.py
+¦   ¦       ¦   ¦   ¦   multicol.py
+¦   ¦       ¦   ¦   ¦   para.py
+¦   ¦       ¦   ¦   ¦   paragraph.py
+¦   ¦       ¦   ¦   ¦   paraparser.py
+¦   ¦       ¦   ¦   ¦   tableofcontents.py
+¦   ¦       ¦   ¦   ¦   tables.py
+¦   ¦       ¦   ¦   ¦   xpreformatted.py
+¦   ¦       ¦   ¦   ¦   __init__.py
+¦   ¦       ¦   ¦   ¦   
+¦   ¦       ¦   ¦   +---__pycache__
+¦   ¦       ¦   ¦           doctemplate.cpython-312.pyc
+¦   ¦       ¦   ¦           figures.cpython-312.pyc
+¦   ¦       ¦   ¦           flowables.cpython-312.pyc
+¦   ¦       ¦   ¦           frames.cpython-312.pyc
+¦   ¦       ¦   ¦           multicol.cpython-312.pyc
+¦   ¦       ¦   ¦           para.cpython-312.pyc
+¦   ¦       ¦   ¦           paragraph.cpython-312.pyc
+¦   ¦       ¦   ¦           paraparser.cpython-312.pyc
+¦   ¦       ¦   ¦           tableofcontents.cpython-312.pyc
+¦   ¦       ¦   ¦           tables.cpython-312.pyc
+¦   ¦       ¦   ¦           xpreformatted.cpython-312.pyc
+¦   ¦       ¦   ¦           __init__.cpython-312.pyc
+¦   ¦       ¦   ¦           
+¦   ¦       ¦   +---__pycache__
+¦   ¦       ¦           rl_config.cpython-312.pyc
+¦   ¦       ¦           rl_settings.cpython-312.pyc
+¦   ¦       ¦           __init__.cpython-312.pyc
+¦   ¦       ¦           
+¦   ¦       +---reportlab-4.4.6.dist-info
+¦   ¦           ¦   INSTALLER
+¦   ¦           ¦   METADATA
+¦   ¦           ¦   RECORD
+¦   ¦           ¦   REQUESTED
+¦   ¦           ¦   top_level.txt
+¦   ¦           ¦   WHEEL
+¦   ¦           ¦   
+¦   ¦           +---licenses
+¦   ¦                   LICENSE
+¦   ¦                   
+¦   +---Scripts
+¦           activate
+¦           activate.bat
+¦           Activate.ps1
+¦           deactivate.bat
+¦           normalizer.exe
+¦           pip.exe
+¦           pip3.12.exe
+¦           pip3.exe
+¦           python.exe
+¦           pythonw.exe
+¦           
++---out
+¦       VO3LK3R_TEST_PDF__2025-12-15_16-48-50.pdf
+¦       VO3LK3R_TEST_PDF__2025-12-15_17-07-41.pdf
+¦       VO3LK3R_TEST_PDF__2025-12-15_17-29-53.pdf
+¦       
++---src
+        make_pdf.py
+        

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Syntax check (compile)
+        run: |
+          python -V
+          python -m compileall -q .
+
+      - name: Prepare sample input
+        run: |
+          mkdir -p data
+          printf 'CI sample input\n' > data/input.txt
+
+      - name: Run main (default scenario)
+        run: |
+          python main.py --input data/input.txt --out output_ci
+
+      - name: Run smoke test
+        run: |
+          python tests/test_run.py

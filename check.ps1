@@ -6,6 +6,7 @@ $tools = @{
   "Git"    = "git --version"
   "Node"   = "node --version"
   "npm"    = "npm --version"
+  "VS Code" = "code --version"
 }
 
 foreach ($t in $tools.Keys) {
@@ -37,6 +38,26 @@ foreach ($f in $folders) {
   } else {
     Write-Host "[MISSING] $f"
   }
+}
+
+Write-Host "`n--- VS Code Extensions Check ---"
+$extensions = @(
+  "ms-python.python",
+  "ms-vscode.vscode-json",
+  "ms-vscode.powershell"
+)
+
+try {
+  $installed = (code --list-extensions) -split "`n" | ForEach-Object { $_.Trim() }
+  foreach ($ext in $extensions) {
+    if ($installed -contains $ext) {
+      Write-Host "[OK] $ext"
+    } else {
+      Write-Host "[MISSING] $ext"
+    }
+  }
+} catch {
+  Write-Host "[ERROR] Could not check VS Code extensions"
 }
 
 Write-Host "`n=== CHECK DONE ==="
