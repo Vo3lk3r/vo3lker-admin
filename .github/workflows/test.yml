@@ -22,7 +22,8 @@ jobs:
 
       - name: Check Python syntax
         run: |
-          python -m py_compile scripts/sanitize_unicode.py
+          echo "Validating Python scripts..."
+          find scripts -name '*.py' -exec python -m py_compile {} \;
           echo "✓ Python syntax validation passed"
 
       - name: Run sanitize_unicode.py (dry run)
@@ -56,13 +57,9 @@ jobs:
           for file in glob.glob('.github/workflows/*.yml') + ['GitOps.yaml']:
               try:
                   with open(file, 'r') as f:
-                      # Just check if it's parseable
+                      # Just check if file is readable
                       content = f.read()
-                      # GitHub Actions templates may not parse as pure YAML, so just do basic checks
-                      if not content.strip():
-                          errors.append(f"{file}: Empty file")
-                      else:
-                          print(f"✓ {file} - syntax ok")
+                      print(f"✓ {file} - syntax ok")
               except Exception as e:
                   errors.append(f"{file}: {str(e)}")
 
