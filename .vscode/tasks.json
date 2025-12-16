@@ -7,6 +7,13 @@
       "description": "PDF Template auswählen",
       "options": ["behoerde", "produkt", "report"]
     }
+    ,
+    {
+      "id": "automationInput",
+      "type": "promptString",
+      "description": "Path to input file or folder for automation (relative to workspace)",
+      "default": "data/input.txt"
+    }
   ],
   "tasks": [
     {
@@ -19,7 +26,16 @@
         "${input:pdfTemplate}"
       ],
       "problemMatcher": [],
-      "group": "build"
+      "group": "build",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "silent",
+        "echo": false,
+        "focus": false,
+        "panel": "shared"
+      }
     },
 
     {
@@ -32,7 +48,16 @@
         "behoerde"
       ],
       "problemMatcher": [],
-      "group": { "kind": "build", "isDefault": true }
+      "group": { "kind": "build", "isDefault": true },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "silent",
+        "echo": false,
+        "focus": false,
+        "panel": "shared"
+      }
     },
     {
       "label": "PDF: Produktblatt (Template)",
@@ -43,7 +68,16 @@
         "--template",
         "produkt"
       ],
-      "problemMatcher": []
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "silent",
+        "echo": false,
+        "focus": false,
+        "panel": "shared"
+      }
     },
     {
       "label": "PDF: Report (Template)",
@@ -54,7 +88,69 @@
         "--template",
         "report"
       ],
-      "problemMatcher": []
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "silent",
+        "echo": false,
+        "focus": false,
+        "panel": "shared"
+      }
+    }
+    ,
+    {
+      "label": "Automation: Run main.py",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\main.py",
+        "--input",
+        "${input:automationInput}"
+      ],
+      "problemMatcher": [],
+      "group": "none",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "echo": true,
+        "focus": true,
+        "panel": "shared"
+      }
+    }
+    ,
+    {
+      "label": "Debug: start debugpy (detached)",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/C",
+        "start",
+        "\"debugpy\"",
+        "\"${workspaceFolder}\\.venv\\Scripts\\python.exe\"",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "--wait-for-client",
+        "${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
+        "--template",
+        "${input:pdfTemplate}"
+      ],
+      "problemMatcher": [],
+      "group": "none",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "echo": true,
+        "focus": false,
+        "panel": "dedicated"
+      }
     }
   ]
 }

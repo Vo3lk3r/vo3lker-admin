@@ -11,7 +11,12 @@
         "behoerde"
       ],
       "console": "integratedTerminal",
-      "justMyCode": true
+      "justMyCode": true,
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "redirectOutput": true
     },
     {
       "name": "PDF: Produktblatt (Template)",
@@ -23,7 +28,12 @@
         "produkt"
       ],
       "console": "integratedTerminal",
-      "justMyCode": true
+      "justMyCode": true,
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "redirectOutput": true
     },
     {
       "name": "PDF: Report (Template)",
@@ -35,6 +45,29 @@
         "report"
       ],
       "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "redirectOutput": true
+    }
+    ,
+    {
+      "name": "Attach: debugpy (localhost:5678)",
+      "type": "python",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 5678
+      },
+      "preLaunchTask": "Debug: start debugpy (detached)",
+      "pathMappings": [
+        {
+          "localRoot": "${workspaceFolder}",
+          "remoteRoot": "${workspaceFolder}"
+        }
+      ],
       "justMyCode": true
     }
   ]

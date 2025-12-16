@@ -1,4 +1,3 @@
-\
 from __future__ import annotations
 
 import argparse
@@ -191,7 +190,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Vo3lk3r PDF Template Generator (ReportLab)")
     parser.add_argument("--template", choices=["behoerde", "produkt", "report"], required=True)
     parser.add_argument("--templates-dir", default="templates", help="Folder with JSON templates")
-    parser.add_argument("--out-dir", default="out", help="Output folder")
+    # Backwards-compatible: accept both --out and --out-dir (dest -> out_dir)
+    parser.add_argument("--out", "--out-dir", dest="out_dir", default="out", help="Output folder (alias: --out-dir)")
     parser.add_argument("--prefix", default=None, help="Override filename prefix")
     args = parser.parse_args()
 
