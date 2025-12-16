@@ -151,6 +151,29 @@
         "focus": false,
         "panel": "dedicated"
       }
+    },
+    {
+      "label": "CI: Latest run logs (gh)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$ErrorActionPreference='Stop'; if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) not found. Install: winget install --id GitHub.cli -e'; }; $repo='Vo3lk3r/vo3lker-admin'; $workflow='CI'; $id=(gh run list -R $repo -w $workflow -L 1 --json databaseId --jq '.[0].databaseId'); if (-not $id) { throw 'No workflow runs found.'; }; Write-Host ('Repo: ' + $repo); Write-Host ('Workflow: ' + $workflow); Write-Host ('Latest run id: ' + $id); gh run view -R $repo $id --log"
+      ],
+      "problemMatcher": [],
+      "group": "none",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "echo": true,
+        "focus": true,
+        "panel": "shared"
+      }
     }
   ]
 }
