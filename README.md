@@ -32,5 +32,19 @@ From the project root (PowerShell):
 ```
 $py = ".\\.venv\\Scripts\\python.exe"
 & $py .\main.py --input data\input.txt --out output
-& $py .\tests\smoke_test.py
+& $py .\tests\run.py --mode e2e --input data\input.txt --out output
 ```
+
+## Tests (unified runner)
+
+Use the consolidated test entrypoint:
+
+```
+$py = ".\\.venv\\Scripts\\python.exe"
+& $py .\tests\run.py --mode all --input data\input.txt --out output
+```
+
+Modes:
+- `smoke`: isolated test (temporary project root)
+- `e2e`: runs `main.py` in the workspace and validates the generated report
+- `all`: runs `smoke` + `e2e`
