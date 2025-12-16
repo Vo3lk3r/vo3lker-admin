@@ -17,10 +17,20 @@ Automatischer System- & Dev-Check für das Vo3lk3r-Setup.
 Run the minimal automation from the project root:
 
 ```
-python main.py
+.\.venv\Scripts\python.exe .\main.py
 ```
 
 - Input file: `data/input.txt` (must exist, UTF-8)
 - Output directory: `output/` (created at runtime if missing)
 
 The command writes a timestamped report file `output/report_YYYY-MM-DD_HHMMSS.txt` containing a header, project root path, character and line counts, and the first 200 characters as preview.
+
+## E2E (Automation + Smoke)
+
+From the project root (PowerShell):
+
+```
+$py = ".\\.venv\\Scripts\\python.exe"
+& $py .\main.py --input data\input.txt --out output
+& $py .\tests\smoke_test.py
+```

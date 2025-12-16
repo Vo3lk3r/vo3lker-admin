@@ -1,0 +1,19 @@
+# Line endings policy (repo hygiene)
+# - Keep text files consistent (LF) across platforms.
+# - Mark binary artifacts explicitly.
+
+* text=auto
+
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.ps1 text eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.pdf binary
+*.zip binary
