@@ -123,6 +123,30 @@
     }
     ,
     {
+      "label": "Automation: Run + Smoke (one-click)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $py='${workspaceFolder}\\.venv\\Scripts\\python.exe'; & $py '${workspaceFolder}\\main.py' --input '${input:automationInput}'; & $py '${workspaceFolder}\\tests\\smoke_test.py'"
+      ],
+      "problemMatcher": [],
+      "group": "none",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "echo": true,
+        "focus": true,
+        "panel": "shared"
+      }
+    }
+    ,
+    {
       "label": "Debug: start debugpy (detached)",
       "type": "shell",
       "command": "cmd.exe",
