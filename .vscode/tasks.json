@@ -131,7 +131,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        "$ErrorActionPreference='Stop'; $py='${workspaceFolder}\\.venv\\Scripts\\python.exe'; & $py '${workspaceFolder}\\main.py' --input '${input:automationInput}'; & $py '${workspaceFolder}\\tests\\smoke_test.py'"
+        "$ErrorActionPreference='Stop'; $py='${workspaceFolder}\\.venv\\Scripts\\python.exe'; & $py '${workspaceFolder}\\tests\\run.py' --mode e2e --input '${input:automationInput}' --out 'output'"
       ],
       "problemMatcher": [],
       "group": "none",

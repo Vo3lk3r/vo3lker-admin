@@ -27,10 +27,6 @@ jobs:
           mkdir -p data
           printf 'CI sample input\n' > data/input.txt
 
-      - name: Run main
+      - name: Run tests (smoke + e2e)
         run: |
-          python main.py --input data/input.txt
-
-      - name: Run smoke test
-        run: |
-          python tests/smoke_test.py
+          python tests/run.py --mode all --input data/input.txt --out output
