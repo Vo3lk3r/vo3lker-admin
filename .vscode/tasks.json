@@ -185,7 +185,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        "$ErrorActionPreference='Stop'; if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) not found. Install: winget install --id GitHub.cli -e'; }; $repo='Vo3lk3r/vo3lker-admin'; $workflow='CI'; $id=(gh run list -R $repo -w $workflow -L 1 --json databaseId --jq '.[0].databaseId'); if (-not $id) { throw 'No workflow runs found.'; }; Write-Host ('Repo: ' + $repo); Write-Host ('Workflow: ' + $workflow); Write-Host ('Latest run id: ' + $id); gh run view -R $repo $id --log"
+        "$ErrorActionPreference='Stop'; $gh=(Get-Command gh -ErrorAction SilentlyContinue); $defaultGhExe=[System.IO.Path]::Combine($env:ProgramFiles,'GitHub CLI','gh.exe'); $ghExe=if ($gh) { $gh.Source } elseif (Test-Path $defaultGhExe) { $defaultGhExe } else { throw 'GitHub CLI (gh) not found. Install: winget install --id GitHub.cli -e'; }; $repo='Vo3lk3r/vo3lker-admin'; $workflow='CI'; $id=(& $ghExe run list -R $repo -w $workflow -L 1 --json databaseId --jq '.[0].databaseId'); if (-not $id) { throw 'No workflow runs found.'; }; Write-Host ('Repo: ' + $repo); Write-Host ('Workflow: ' + $workflow); Write-Host ('Latest run id: ' + $id); & $ghExe run view -R $repo $id --log"
       ],
       "problemMatcher": [],
       "group": "none",
@@ -208,7 +208,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        "$ErrorActionPreference='Stop'; if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) not found. Install: winget install --id GitHub.cli -e'; }; $repo='Vo3lk3r/vo3lker-admin'; $workflow='CI'; Write-Host ('Repo: ' + $repo); Write-Host ('Workflow: ' + $workflow); gh run list -R $repo -w $workflow -L 10"
+        "$ErrorActionPreference='Stop'; $gh=(Get-Command gh -ErrorAction SilentlyContinue); $defaultGhExe=[System.IO.Path]::Combine($env:ProgramFiles,'GitHub CLI','gh.exe'); $ghExe=if ($gh) { $gh.Source } elseif (Test-Path $defaultGhExe) { $defaultGhExe } else { throw 'GitHub CLI (gh) not found. Install: winget install --id GitHub.cli -e'; }; $repo='Vo3lk3r/vo3lker-admin'; $workflow='CI'; Write-Host ('Repo: ' + $repo); Write-Host ('Workflow: ' + $workflow); & $ghExe run list -R $repo -w $workflow -L 10"
       ],
       "problemMatcher": [],
       "group": "none",
