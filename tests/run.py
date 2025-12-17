@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 
@@ -136,6 +137,100 @@ def _validate_zip_contains(zip_path: Path, expected_names: set[str]) -> None:
     missing = sorted(expected_names - names)
     if missing:
         raise ValueError(f"ZIP missing expected entries: {missing}")
+
+
+def run_ingest_smoke_workspace() -> int:
+    """File-based connector smoke test (workspace).
+
+    Drops a sample message into data/inbox/telegram/, runs the ingest router,
+    and asserts outbox files were created.
+    """
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.ingest import run_ingest_once
+    except Exception as e:
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
+        return 40
+
+    inbox = (project_root / "data" / "inbox" / "telegram").resolve()
+    outbox = (project_root / "data" / "outbox" / "telegram").resolve()
+    inbox.mkdir(parents=True, exist_ok=True)
+    outbox.mkdir(parents=True, exist_ok=True)
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    msg_stem = f"ingest_smoke_{stamp}"
+    msg_path = inbox / f"{msg_stem}.txt"
+    msg_text = "FROM: smoke\nSUBJECT: ingest smoke\n\nhello from ingest smoke\n"
+    msg_path.write_text(msg_text, encoding="utf-8")
+
+    outbox_msg_dir = outbox / msg_stem
+    work_dir = (project_root / "output" / "ingest" / "telegram" / msg_stem).resolve()
+    processed_path = (inbox / "_processed" / msg_path.name).resolve()
+
+    try:
+        if outbox_msg_dir.exists():
+            shutil.rmtree(outbox_msg_dir)
+
+        results = run_ingest_once(project_root=project_root, connectors=["telegram"], zip_enabled=True)
+        if not results:
+            print("ERROR: ingest returned no results")
+            return 41
+
+        # Expect at least one result for our message id
+        match = [r for r in results if getattr(r, "message_id", "") == msg_stem]
+        if not match:
+            print("ERROR: ingest did not process expected message id:", msg_stem)
+            return 41
+
+        if not outbox_msg_dir.exists():
+            print("ERROR: outbox message dir not created:", outbox_msg_dir)
+            return 42
+
+        response = outbox_msg_dir / "response.json"
+        if not response.exists() or response.stat().st_size <= 0:
+            print("ERROR: missing/empty outbox response:", response)
+            return 42
+
+        # Evidence for the outbox response
+        try:
+            _validate_manifest_files(response)
+        except Exception as e:
+            print("ERROR: outbox response manifest validation failed:", e)
+            return 43
+
+        # At least one automation artifact should have been copied
+        copied_reports = list(outbox_msg_dir.glob("report_*.txt"))
+        if not copied_reports:
+            print("ERROR: expected at least one report_*.txt copied to outbox")
+            return 44
+
+        print("INGEST SMOKE: OK - outbox created:", outbox_msg_dir)
+        return 0
+    finally:
+        # Cleanup to keep workspace tidy
+        try:
+            if outbox_msg_dir.exists():
+                shutil.rmtree(outbox_msg_dir)
+        except Exception:
+            pass
+        try:
+            if work_dir.exists():
+                shutil.rmtree(work_dir)
+        except Exception:
+            pass
+        try:
+            if processed_path.exists():
+                processed_path.unlink()
+        except Exception:
+            pass
+        try:
+            if msg_path.exists():
+                msg_path.unlink()
+        except Exception:
+            pass
 
 
 def run_smoke_isolated() -> int:
@@ -513,6 +608,9 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_negative_no_txt_workspace(out_dir=args.out)
+        if rc != 0:
+            return rc
+        rc = run_ingest_smoke_workspace()
         if rc != 0:
             return rc
 
