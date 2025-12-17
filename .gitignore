@@ -18,6 +18,9 @@ exports/
 data/inbox/
 data/outbox/
 
+# Local connector config (runtime override)
+01_SYSTEM/base/CONNECTOR_CONFIG.json
+
 # Evidence / manifests (generated)
 *.manifest.json
 *.manifest.sha256
@@ -35,3 +38,7 @@ data/outbox/
 # OS
 .DS_Store
 Thumbs.db
+
+# local patches
+*.patch
+

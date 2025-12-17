@@ -54,6 +54,9 @@
     },
     "artifact_path": {
       "type": "string"
+    },
+    "extra_paths": {
+      "type": "string"
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"

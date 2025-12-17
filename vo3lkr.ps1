@@ -11,6 +11,7 @@ param(
   [switch]$SkipDeps,
   [switch]$SkipCompile,
   [switch]$SkipTests,
+  [switch]$Smoke,
   [switch]$SkipAudit,
   [switch]$SkipStatepack,
 
@@ -687,13 +688,13 @@ function New-RepoVenvIfMissing {
 
   $attempts = @()
   if ($IsWindows) {
-    $attempts += ,@('py', @('-3.12', '-m', 'venv', $venvDir))
-    $attempts += ,@('py', @('-3', '-m', 'venv', $venvDir))
-    $attempts += ,@('python', @('-m', 'venv', $venvDir))
+    $attempts += , @('py', @('-3.12', '-m', 'venv', $venvDir))
+    $attempts += , @('py', @('-3', '-m', 'venv', $venvDir))
+    $attempts += , @('python', @('-m', 'venv', $venvDir))
   }
   else {
-    $attempts += ,@('python3', @('-m', 'venv', $venvDir))
-    $attempts += ,@('python', @('-m', 'venv', $venvDir))
+    $attempts += , @('python3', @('-m', 'venv', $venvDir))
+    $attempts += , @('python', @('-m', 'venv', $venvDir))
   }
 
   foreach ($a in $attempts) {
@@ -727,6 +728,7 @@ function Invoke-Verify {
     [switch]$SkipDeps,
     [switch]$SkipCompile,
     [switch]$SkipTests,
+    [switch]$Smoke,
     [switch]$SkipAudit,
     [switch]$SkipStatepack,
     [switch]$CI
@@ -883,6 +885,14 @@ function Invoke-Verify {
     $step4Cmd = "`"$venvPythonResolved`" -u `"$testsRunner`" --mode all --input `"$inputAbs`" --out `"$outDirAbs`""
     Run-Step -Index 4 -Total $total -Name $steps[3].Name -Skip $steps[3].Skip -CommandDisplay $step4Cmd -Action {
       & $venvPythonResolved -u $testsRunner --mode all --input $inputAbs --out $outDirAbs
+
+      if ($Smoke) {
+        $smokeScript = Join-Path $RepoRoot 'tools\smoke_tagging.ps1'
+        if (-not (Test-Path -LiteralPath $smokeScript)) {
+          throw "Smoke script not found: $smokeScript"
+        }
+        & pwsh -NoProfile -ExecutionPolicy Bypass -File $smokeScript
+      }
     }
 
     # Step 5: audit
@@ -989,6 +999,7 @@ switch ($Command) {
     if ($SkipDeps) { $verifyParams.SkipDeps = $true }
     if ($SkipCompile) { $verifyParams.SkipCompile = $true }
     if ($SkipTests) { $verifyParams.SkipTests = $true }
+    if ($Smoke) { $verifyParams.Smoke = $true }
     if ($SkipAudit) { $verifyParams.SkipAudit = $true }
     if ($SkipStatepack) { $verifyParams.SkipStatepack = $true }
     if ($CI) { $verifyParams.CI = $true }

@@ -1,0 +1,21 @@
+{
+  "enabled_connectors": [
+    "telegram"
+  ],
+  "paths": {
+    "repo_root": "<auto>",
+    "ssot_root": "output/_fixture_ssot",
+    "inbox": {
+      "telegram": "output/_fixture_inbox/telegram"
+    },
+    "outbox": {
+      "telegram": "output/_fixture_outbox/telegram"
+    }
+  },
+  "defaults": {
+    "zip": false,
+    "debug_paths": false,
+    "limit": 0,
+    "skip_processed": true
+  }
+}

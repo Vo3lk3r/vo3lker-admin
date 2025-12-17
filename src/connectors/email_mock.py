@@ -24,6 +24,11 @@ class EmailMockConnector:
         for path in sorted(inbox.glob("*.txt")):
             if path.name.startswith("_"):
                 continue
+            # Tagging v1 attachments live alongside the message using naming:
+            # <msg_stem>__attach_01.txt, <msg_stem>__attach_02.pdf, ...
+            # These are not messages and must not be ingested as such.
+            if "__attach_" in path.stem.lower():
+                continue
 
             try:
                 raw = path.read_text(encoding="utf-8")
