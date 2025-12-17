@@ -342,6 +342,34 @@ function Invoke-Audit {
 
     Write-Host "=== VO3LK3R AUDIT ===" -ForegroundColor Cyan
     & pwsh -NoProfile -ExecutionPolicy Bypass -File $auditScript
+
+    # System foundation checks (created by bootstrap)
+    $vo3Root = Get-Vo3lkrRoot
+    Write-Host "`n--- System Foundation Check ---" -ForegroundColor Cyan
+
+    $requiredDirs = @(
+        (Join-Path $vo3Root '01_SYSTEM\base'),
+        (Join-Path $vo3Root '02_PROJECTS')
+    )
+
+    foreach ($d in $requiredDirs) {
+        if (Test-Path -LiteralPath $d) {
+            Write-Host "[OK] $d" -ForegroundColor Green
+        } else {
+            Write-Host "[MISSING] $d" -ForegroundColor Yellow
+        }
+    }
+
+    $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
+    $requiredDocs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
+    foreach ($doc in $requiredDocs) {
+        $p = Join-Path $baseDir $doc
+        if (Test-Path -LiteralPath $p) {
+            Write-Host "[OK] $p" -ForegroundColor Green
+        } else {
+            Write-Host "[MISSING] $p (run: pwsh ./vo3lkr.ps1 bootstrap -Overwrite)" -ForegroundColor Yellow
+        }
+    }
 }
 
 function Invoke-Bootstrap {

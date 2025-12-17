@@ -170,6 +170,29 @@
       }
     },
     {
+      "label": "System: Audit (one-click)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$ErrorActionPreference='Stop'; & pwsh -NoProfile -ExecutionPolicy Bypass -File '${workspaceFolder}\\vo3lkr.ps1' audit"
+      ],
+      "problemMatcher": [],
+      "group": "none",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "echo": true,
+        "focus": true,
+        "panel": "shared"
+      }
+    },
+    {
       "label": "Debug: start debugpy (detached)",
       "type": "shell",
       "command": "cmd.exe",
