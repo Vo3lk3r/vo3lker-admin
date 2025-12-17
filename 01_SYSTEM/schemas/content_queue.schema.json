@@ -1,11 +1,15 @@
 {
   "required": [
-    "content_id",
+    "id",
     "created_at",
+    "updated_at",
+    "priority",
+    "due",
+    "platform",
+    "format",
+    "length",
     "status",
-    "channel",
     "title",
-    "notes",
     "source",
     "artifact_path"
   ],
@@ -13,23 +17,36 @@
   "title": "Vo3lk3r register: content_queue",
   "type": "object",
   "properties": {
-    "notes": {
-      "type": "string"
-    },
-    "content_id": {
-      "type": "string"
-    },
-    "channel": {
-      "type": "string"
-    },
-    "title": {
+    "id": {
       "type": "string"
     },
     "created_at": {
       "type": "string",
       "format": "date-time"
     },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "priority": {
+      "type": "string"
+    },
+    "due": {
+      "type": "string"
+    },
+    "platform": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "length": {
+      "type": "string"
+    },
     "status": {
+      "type": "string"
+    },
+    "title": {
       "type": "string"
     },
     "source": {
@@ -37,8 +54,37 @@
     },
     "artifact_path": {
       "type": "string"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "tiktok",
+        "youtube",
+        "shorts",
+        "insta"
+      ]
+    },
+    "hook": {
+      "type": "string"
+    },
+    "script_path": {
+      "type": "string"
+    },
+    "caption": {
+      "type": "string"
+    },
+    "hashtags": {
+      "type": "string"
+    },
+    "publish_date": {
+      "type": "string"
+    },
+    "publish_url": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
-

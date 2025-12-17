@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from .paths import debug_paths_enabled, redact_path_fields
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -38,6 +41,9 @@ def write_manifest_for_path(
     out_dir = (manifest_dir.resolve() if manifest_dir else target_path.parent)
     stem = manifest_stem or target_path.stem
 
+    repo_root = Path(__file__).resolve().parents[1]
+    debug = debug_paths_enabled()
+
     manifest_path = out_dir / f"{stem}.manifest.json"
     manifest_sha_path = out_dir / f"{stem}.manifest.sha256"
 
@@ -49,16 +55,38 @@ def write_manifest_for_path(
         items.append(
             {
                 "name": p.name,
-                "path": str(p),
+                **redact_path_fields(path=p, base=repo_root, debug=debug),
                 "bytes": p.stat().st_size if p.exists() else 0,
                 "sha256": sha256_file(p) if p.exists() else "",
             }
         )
 
+    # Redact common absolute-path fields inside context where we can do so safely.
+    # Keep backward compatibility: do not change the attachments container type.
+    if context and isinstance(context, dict):
+        att = context.get("attachments")
+        if isinstance(att, list):
+            new_list: list[Any] = []
+            for item in att:
+                if isinstance(item, dict):
+                    path_str = item.get("path")
+                    if isinstance(path_str, str) and path_str.strip():
+                        p = Path(path_str)
+                        p2 = p.resolve() if p.is_absolute() else (repo_root / p).resolve()
+                        redacted = dict(item)
+                        redacted.update(redact_path_fields(path=p2, base=repo_root, debug=debug))
+                        new_list.append(redacted)
+                    else:
+                        new_list.append(item)
+                else:
+                    new_list.append(item)
+            context = dict(context)
+            context["attachments"] = new_list
+
     payload: dict[str, Any] = {
         "schema_version": schema_version,
         "generated_at": datetime.now().isoformat(),
-        "primary": {"name": target_path.name, "path": str(target_path)},
+        "primary": {"name": target_path.name, **redact_path_fields(path=target_path, base=repo_root, debug=debug)},
         "artifacts": items,
         "context": context or {},
     }

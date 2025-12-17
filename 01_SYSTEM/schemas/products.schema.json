@@ -1,11 +1,13 @@
 {
   "required": [
-    "product_id",
+    "id",
     "created_at",
-    "status",
-    "name",
+    "updated_at",
+    "version",
     "price",
-    "notes",
+    "market",
+    "status",
+    "title",
     "source",
     "artifact_path"
   ],
@@ -13,23 +15,30 @@
   "title": "Vo3lk3r register: products",
   "type": "object",
   "properties": {
-    "price": {
-      "type": "number"
-    },
-    "status": {
+    "id": {
       "type": "string"
     },
     "created_at": {
       "type": "string",
       "format": "date-time"
     },
-    "product_id": {
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "version": {
       "type": "string"
     },
-    "notes": {
+    "price": {
       "type": "string"
     },
-    "name": {
+    "market": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "title": {
       "type": "string"
     },
     "source": {
@@ -37,8 +46,48 @@
     },
     "artifact_path": {
       "type": "string"
+    },
+    "slug": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "cover_image_path": {
+      "type": "string"
+    },
+    "source_paths": {
+      "type": "string"
+    },
+    "build_profile": {
+      "type": "string",
+      "enum": [
+        "light",
+        "normal",
+        "max"
+      ]
+    },
+    "release_date": {
+      "type": "string"
+    },
+    "changelog": {
+      "type": "string"
+    },
+    "shopify_title": {
+      "type": "string"
+    },
+    "shopify_tags": {
+      "type": "string"
+    },
+    "digistore_title": {
+      "type": "string"
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
-

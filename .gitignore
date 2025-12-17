@@ -14,6 +14,13 @@ output/
 backup/
 exports/
 
+# Ingest runtime folders (local)
+data/inbox/
+data/outbox/
+
+# Local connector config (runtime override)
+01_SYSTEM/base/CONNECTOR_CONFIG.json
+
 # Evidence / manifests (generated)
 *.manifest.json
 *.manifest.sha256
@@ -31,3 +38,11 @@ exports/
 # OS
 .DS_Store
 Thumbs.db
+
+# local patches
+*.patch
+
+# runtime ingest artifacts
+data/**/_processed/
+data/**/ingest_smoke_*.txt
+

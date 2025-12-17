@@ -4,18 +4,24 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import shutil
 import sys
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Iterable
 
 from src.automation import run_automation
-from src.evidence import write_manifest_for_primary
+from src.config import load_connector_config
+from src.evidence import sha256_file, write_manifest_for_primary
+from src.paths import debug_paths_enabled, redact_path_fields
 
-from src.connectors.base import Message, Result, now_iso
+from src.connectors.base import Message, Result, now_iso, safe_message_id_from_path
 from src.connectors.email_mock import EmailMockConnector
 from src.connectors.telegram_mock import TelegramMockConnector
+from src.connectors.tagging_v1 import parse_tagging_spec_v1
+from src.ssot_csv import update_csv_row_by_id
 
 
 DOMAIN_TAGS = ("LEGAL", "CONTENT", "PRODUCT", "AFF", "OPS", "FIN")
@@ -45,6 +51,137 @@ def _copy_if_exists(src: Path, dest: Path) -> None:
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _processed_marker_path(outbox_dir: Path) -> Path:
+    return (outbox_dir / ".processed.json").resolve()
+
+
+def _read_processed_marker(marker_path: Path) -> dict | None:
+    if not marker_path.exists():
+        return None
+    try:
+        return json.loads(marker_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _write_processed_marker(marker_path: Path, payload: dict) -> None:
+    marker_path.parent.mkdir(parents=True, exist_ok=True)
+    marker_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _resolve_ssot_root(project_root: Path, ssot_root_arg: str | None) -> Path:
+    if ssot_root_arg:
+        p = Path(ssot_root_arg)
+        return (p if p.is_absolute() else (project_root / p)).resolve()
+
+    env_home = (os.environ.get("VO3LK3R_HOME") or "").strip()
+    if env_home:
+        candidate = (Path(env_home) / "01_SYSTEM").resolve()
+        if candidate.exists():
+            return candidate
+
+    if os.name == "nt":
+        candidate = Path(r"C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM")
+        if candidate.exists():
+            return candidate.resolve()
+
+    return (project_root / "01_SYSTEM").resolve()
+
+
+def _resolve_schema_dir(project_root: Path, ssot_root: Path) -> Path:
+    candidate = (ssot_root / "schemas").resolve()
+    if candidate.exists():
+        return candidate
+    return (project_root / "01_SYSTEM" / "schemas").resolve()
+
+
+def _required_columns_for_register(*, schema_dir: Path, register_stem: str) -> list[str]:
+    schema_path = (schema_dir / f"{register_stem}.schema.json").resolve()
+    if not schema_path.exists():
+        raise FileNotFoundError(f"Schema not found for register '{register_stem}': {schema_path}")
+
+    payload = json.loads(schema_path.read_text(encoding="utf-8"))
+    required = payload.get("required")
+    if not isinstance(required, list) or not all(isinstance(x, str) for x in required):
+        raise ValueError(f"Schema 'required' must be a list of strings: {schema_path}")
+
+    return [str(x) for x in required]
+
+
+def _append_register_row(register_csv: Path, row: dict[str, str], required_columns: list[str]) -> None:
+    register_csv.parent.mkdir(parents=True, exist_ok=True)
+
+    expected = list(required_columns)
+    if sorted(row.keys()) != sorted(expected):
+        raise ValueError(
+            f"Register row keys mismatch for {register_csv}. Expected {expected} but got {sorted(row.keys())}."
+        )
+
+    exists = register_csv.exists()
+    if not exists:
+        with register_csv.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=expected)
+            w.writeheader()
+            w.writerow({k: row.get(k, "") for k in expected})
+        return
+
+    with register_csv.open("r", newline="", encoding="utf-8") as f:
+        r = csv.reader(f)
+        header = next(r, [])
+
+    if header != expected:
+        raise ValueError(
+            f"Register header mismatch for {register_csv}. Expected {expected} but found {header}."
+        )
+
+    with register_csv.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=expected)
+        w.writerow({k: row.get(k, "") for k in expected})
+
+
+def _render_legal_email_de(*, header: dict[str, str], body: str, attachments: Iterable[str]) -> str:
+    title = _get_header_value(header, "TITLE")
+    authority = _get_header_value(header, "AUTHORITY") or "Jobcenter"
+    aktenzeichen = _get_header_value(header, "AKTENZEICHEN")
+    doc_type = _get_header_value(header, "DOC_TYPE", "DOCTYPE") or "Nachreichung"
+    deadline = _get_header_value(header, "DEADLINE")
+
+    subject = title or f"{authority} – {doc_type}"
+
+    lines: list[str] = []
+    lines.append(f"Betreff: {subject}")
+    lines.append("")
+    lines.append("Sehr geehrte Damen und Herren,")
+    lines.append("")
+    lines.append(f"hiermit reiche ich die fehlenden Unterlagen zu meinem Anliegen bei {authority} nach.")
+    if aktenzeichen and aktenzeichen.lower() not in {"(unbekannt)", "unbekannt"}:
+        lines.append(f"Aktenzeichen: {aktenzeichen}")
+    if deadline:
+        lines.append(f"Hinweis: genannte Frist/Termin: {deadline}")
+    lines.append("")
+    body_clean = body.strip()
+    # If the message body is an instruction to the system (prompt), do not include it verbatim.
+    if body_clean and (not body_clean.lower().startswith("bitte erstelle")):
+        lines.append(body_clean)
+        lines.append("")
+    lines.append("Ich bitte um eine kurze Bestätigung des Eingangs dieser Nachricht sowie der beigefügten Unterlagen.")
+    lines.append("")
+    lines.append("Mit freundlichen Grüßen")
+    lines.append("[Ihr Name]")
+    lines.append("[Adresse, falls erforderlich]")
+    lines.append("[Telefon / E-Mail]")
+    lines.append("")
+    lines.append("Anlagen:")
+    names = [a for a in attachments if a]
+    if names:
+        for i, name in enumerate(names, start=1):
+            lines.append(f"{i}. {name}")
+    else:
+        lines.append("- (bitte Unterlagen als Anhang hinzufügen)")
+
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def _parse_tag_kv(tags_raw: tuple[str, ...]) -> dict[str, str]:
@@ -79,74 +216,155 @@ def _action_from_tags(tags_raw: tuple[str, ...]) -> str | None:
     return found[0]
 
 
-def _append_register_row(register_csv: Path, row: dict[str, str]) -> None:
-    register_csv.parent.mkdir(parents=True, exist_ok=True)
-
-    exists = register_csv.exists()
-    if not exists:
-        # No guessing: create with provided columns.
-        header = list(row.keys())
-        with register_csv.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=header)
-            w.writeheader()
-            w.writerow(row)
-        return
-
-    # Validate header matches keys exactly; do not silently alter schema.
-    with register_csv.open("r", newline="", encoding="utf-8") as f:
-        r = csv.reader(f)
-        header = next(r, [])
-
-    expected = list(row.keys())
-    if header != expected:
-        raise ValueError(
-            f"Register header mismatch for {register_csv}. Expected {expected} but found {header}."
-        )
-
-    with register_csv.open("a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=expected)
-        w.writerow(row)
+def _get_header_value(header: dict[str, str], *keys: str) -> str:
+    for key in keys:
+        v = (header.get(key) or "").strip()
+        if v:
+            return v
+    return ""
 
 
-def _require_header_id_for_action(action: str, header: dict[str, str]) -> str:
+def _now_iso_seconds() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def _require_record_id_for_action(*, domain: str, action: str, header: dict[str, str]) -> str:
     if action not in ("UPDATE", "CLOSE"):
         return ""
-    cid = (header.get("CASE_ID") or "").strip()
+
     generic = (header.get("ID") or "").strip()
-    if cid:
-        return cid
     if generic:
         return generic
-    raise ValueError(f"{action} requires header ID or CASE_ID")
+
+    if domain == "LEGAL":
+        cid = (header.get("CASE_ID") or "").strip()
+        if cid:
+            return cid
+
+    raise ValueError(
+        f"{action} requires header ID. For LEGAL you may also provide CASE_ID."
+    )
+
+
+def _register_path_for_domain(*, ssot_root: Path, domain: str) -> Path:
+    registers_dir = (ssot_root / "registers").resolve()
+    registers_dir.mkdir(parents=True, exist_ok=True)
+    mapping = {
+        "LEGAL": "legal_cases.csv",
+        "CONTENT": "content_queue.csv",
+        "PRODUCT": "products.csv",
+        "AFF": "affiliates.csv",
+    }
+    if domain not in mapping:
+        raise ValueError(f"Unknown domain: {domain}")
+    return (registers_dir / mapping[domain]).resolve()
+
+
+def _updates_from_header_for_domain(*, domain: str, header: dict[str, str], subject: str) -> dict[str, str]:
+    # Only explicit mappings; no inference.
+    updates: dict[str, str] = {}
+
+    # Shared.
+    title = (header.get("TITLE") or "").strip()
+    if not title and domain == "PRODUCT":
+        title = (header.get("NAME") or "").strip()
+    if title:
+        updates["title"] = title
+
+    if (header.get("SOURCE") or "").strip():
+        updates["source"] = (header.get("SOURCE") or "").strip()
+
+    # Status may be applied for UPDATE only (CLOSE overrides).
+    if (header.get("STATUS") or "").strip():
+        updates["status"] = (header.get("STATUS") or "").strip().lower()
+
+    if domain == "LEGAL":
+        for hk, col in {
+            "PRIORITY": "priority",
+            "DEADLINE": "deadline",
+            "AUTHORITY": "authority",
+            "AKTENZEICHEN": "aktenzeichen",
+            "DOC_TYPE": "doc_type",
+            "DOCTYPE": "doc_type",
+        }.items():
+            v = (header.get(hk) or "").strip()
+            if v:
+                updates[col] = v
+
+    if domain == "CONTENT":
+        for hk, col in {
+            "PRIORITY": "priority",
+            "DUE": "due",
+            "PLATFORM": "platform",
+            "FORMAT": "format",
+            "LENGTH": "length",
+        }.items():
+            v = (header.get(hk) or "").strip()
+            if v:
+                updates[col] = v
+
+    if domain == "PRODUCT":
+        for hk, col in {
+            "VERSION": "version",
+            "PRICE": "price",
+            "MARKET": "market",
+        }.items():
+            v = (header.get(hk) or "").strip()
+            if v:
+                updates[col] = v
+
+    if domain == "AFF":
+        for hk, col in {
+            "NETWORK": "network",
+            "OFFER": "offer",
+            "URL": "url",
+            "TRACKING_ID": "tracking_id",
+            "DISCLOSURE": "disclosure",
+        }.items():
+            v = (header.get(hk) or "").strip()
+            if v:
+                updates[col] = v
+
+    # If no explicit TITLE/NAME provided, keep title unchanged (deterministic).
+    # subject is intentionally not mapped.
+    _ = subject
+    return updates
 
 
 def _register_row_for_domain(
     *,
-    project_root: Path,
+    ssot_root: Path,
     domain: str,
     action: str,
     message: Message,
     primary_artifact: Path,
 ) -> tuple[Path, dict[str, str]]:
-    registers_dir = (project_root / "01_SYSTEM" / "registers").resolve()
+    registers_dir = (ssot_root / "registers").resolve()
     registers_dir.mkdir(parents=True, exist_ok=True)
 
-    status_map = {"NEW": "new", "UPDATE": "update", "CLOSE": "closed"}
-    status = status_map.get(action, "new")
+    now = _now_iso_seconds()
 
-    source = str(message.source_path.resolve())
+    status_map = {"NEW": "new", "UPDATE": "update", "CLOSE": "closed"}
+    status = (message.header.get("STATUS") or "").strip() or status_map.get(action, "new")
+
+    source = _get_header_value(message.header, "SOURCE") or str(message.source_path.resolve())
     artifact_path = str(primary_artifact.resolve())
-    notes = (message.header.get("NOTES") or "").strip()
+    title = _get_header_value(message.header, "TITLE")
 
     if domain == "LEGAL":
         p = registers_dir / "legal_cases.csv"
-        case_id = (message.header.get("CASE_ID") or message.header.get("ID") or message.message_id).strip()
+        case_id = (_get_header_value(message.header, "CASE_ID", "ID") or message.message_id).strip()
         row = {
-            "case_id": case_id,
-            "opened_at": datetime.now().isoformat(),
+            "id": case_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "priority": _get_header_value(message.header, "PRIORITY"),
+            "deadline": _get_header_value(message.header, "DEADLINE"),
+            "authority": _get_header_value(message.header, "AUTHORITY"),
+            "aktenzeichen": _get_header_value(message.header, "AKTENZEICHEN"),
+            "doc_type": _get_header_value(message.header, "DOC_TYPE", "DOCTYPE"),
             "status": status,
-            "subject": message.subject,
-            "notes": notes,
+            "title": title or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -154,14 +372,18 @@ def _register_row_for_domain(
 
     if domain == "CONTENT":
         p = registers_dir / "content_queue.csv"
-        content_id = (message.header.get("ID") or message.message_id).strip()
+        content_id = (_get_header_value(message.header, "ID", "CONTENT_ID") or message.message_id).strip()
         row = {
-            "content_id": content_id,
-            "created_at": datetime.now().isoformat(),
+            "id": content_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "priority": _get_header_value(message.header, "PRIORITY"),
+            "due": _get_header_value(message.header, "DUE"),
+            "platform": _get_header_value(message.header, "PLATFORM"),
+            "format": _get_header_value(message.header, "FORMAT"),
+            "length": _get_header_value(message.header, "LENGTH"),
             "status": status,
-            "channel": message.connector,
-            "title": message.subject,
-            "notes": notes,
+            "title": title or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -169,20 +391,16 @@ def _register_row_for_domain(
 
     if domain == "PRODUCT":
         p = registers_dir / "products.csv"
-        product_id = (message.header.get("ID") or message.message_id).strip()
-        name = (message.header.get("NAME") or message.subject).strip()
-        price_str = (message.header.get("PRICE") or "0").strip()
-        try:
-            price_val = str(float(price_str))
-        except Exception:
-            price_val = "0"
+        product_id = (_get_header_value(message.header, "ID", "PRODUCT_ID") or message.message_id).strip()
         row = {
-            "product_id": product_id,
-            "created_at": datetime.now().isoformat(),
+            "id": product_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "version": _get_header_value(message.header, "VERSION"),
+            "price": _get_header_value(message.header, "PRICE"),
+            "market": _get_header_value(message.header, "MARKET"),
             "status": status,
-            "name": name,
-            "price": price_val,
-            "notes": notes,
+            "title": title or _get_header_value(message.header, "NAME") or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -190,46 +408,18 @@ def _register_row_for_domain(
 
     if domain == "AFF":
         p = registers_dir / "affiliates.csv"
-        affiliate_id = (message.header.get("ID") or message.message_id).strip()
-        partner = (message.header.get("PARTNER") or "").strip()
-        offer = (message.header.get("OFFER") or "").strip()
+        affiliate_id = (_get_header_value(message.header, "ID") or message.message_id).strip()
         row = {
-            "affiliate_id": affiliate_id,
-            "created_at": datetime.now().isoformat(),
+            "id": affiliate_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "network": _get_header_value(message.header, "NETWORK"),
+            "offer": _get_header_value(message.header, "OFFER"),
+            "url": _get_header_value(message.header, "URL"),
+            "tracking_id": _get_header_value(message.header, "TRACKING_ID"),
+            "disclosure": _get_header_value(message.header, "DISCLOSURE"),
             "status": status,
-            "partner": partner,
-            "offer": offer,
-            "notes": notes,
-            "source": source,
-            "artifact_path": artifact_path,
-        }
-        return p, row
-
-    if domain == "OPS":
-        p = registers_dir / "ops.csv"
-        ops_id = (message.header.get("ID") or message.message_id).strip()
-        title = (message.header.get("TITLE") or message.subject).strip()
-        row = {
-            "ops_id": ops_id,
-            "created_at": datetime.now().isoformat(),
-            "status": status,
-            "title": title,
-            "notes": notes,
-            "source": source,
-            "artifact_path": artifact_path,
-        }
-        return p, row
-
-    if domain == "FIN":
-        p = registers_dir / "fin.csv"
-        fin_id = (message.header.get("ID") or message.message_id).strip()
-        title = (message.header.get("TITLE") or message.subject).strip()
-        row = {
-            "fin_id": fin_id,
-            "created_at": datetime.now().isoformat(),
-            "status": status,
-            "title": title,
-            "notes": notes,
+            "title": title or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -241,24 +431,105 @@ def _register_row_for_domain(
 def _write_register_entry(
     *,
     project_root: Path,
+    ssot_root: Path,
+    schema_dir: Path,
     domain: str,
     action: str,
     message: Message,
     primary_artifact: Path,
-) -> Path:
-    # For UPDATE/CLOSE, enforce explicit ID/CASE_ID presence.
-    _require_header_id_for_action(action, message.header)
+) -> tuple[Path, dict[str, object] | None]:
+    if action == "NEW":
+        register_csv, row = _register_row_for_domain(
+            ssot_root=ssot_root,
+            domain=domain,
+            action=action,
+            message=message,
+            primary_artifact=primary_artifact,
+        )
 
-    register_csv, row = _register_row_for_domain(
-        project_root=project_root,
-        domain=domain,
-        action=action,
-        message=message,
-        primary_artifact=primary_artifact,
+        before_sha = sha256_file(register_csv) if register_csv.exists() else ""
+
+        required_columns = _required_columns_for_register(schema_dir=schema_dir, register_stem=register_csv.stem)
+        _append_register_row(register_csv, row, required_columns)
+
+        after_sha = sha256_file(register_csv) if register_csv.exists() else ""
+        record_id = str(row.get("id") or "")
+        meta: dict[str, object] = {
+            "operation": "append",
+            "target": str(register_csv.resolve()),
+            "record_id": record_id,
+            "before": {"sha256": before_sha},
+            "after": {"sha256": after_sha},
+            "diff_summary": ["append_row"],
+        }
+        return register_csv, meta
+
+    # UPDATE/CLOSE
+    record_id = _require_record_id_for_action(domain=domain, action=action, header=message.header)
+
+    register_csv = _register_path_for_domain(ssot_root=ssot_root, domain=domain)
+    if not register_csv.exists():
+        raise FileNotFoundError(
+            f"Registry file is required for {action} but does not exist: {register_csv}"
+        )
+
+    required_columns = _required_columns_for_register(schema_dir=schema_dir, register_stem=register_csv.stem)
+
+    updates = _updates_from_header_for_domain(domain=domain, header=message.header, subject=message.subject)
+    updates["artifact_path"] = str(primary_artifact.resolve())
+    updates["source"] = _get_header_value(message.header, "SOURCE") or str(message.source_path.resolve())
+
+    op = "update" if action == "UPDATE" else "close"
+    result = update_csv_row_by_id(
+        csv_path=register_csv,
+        required_columns=required_columns,
+        record_id=record_id,
+        updates=updates,
+        operation=op,
+        now_iso_seconds=_now_iso_seconds(),
     )
 
-    _append_register_row(register_csv, row)
-    return register_csv
+    meta: dict[str, object] = {
+        "operation": op,
+        "target": str(result.target),
+        "record_id": record_id,
+        "before": {"sha256": result.before_sha256},
+        "after": {"sha256": result.after_sha256},
+        "diff_summary": list(result.diff_summary),
+    }
+    return register_csv, meta
+
+
+def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> list[dict[str, object]]:
+    attachments: list[dict[str, object]] = []
+    repo_root = Path(__file__).resolve().parents[1]
+    debug = debug_paths_enabled()
+    for p in sorted(inbox_dir.glob(f"{message_id}__attach_*")):
+        if not p.is_file():
+            continue
+        bytes_size: int | None
+        sha: str | None
+        error: str | None = None
+        try:
+            bytes_size = int(p.stat().st_size)
+            sha = sha256_file(p)
+        except Exception as e:
+            bytes_size = None
+            sha = None
+            error = str(e)
+
+        path_fields = redact_path_fields(path=p, base=repo_root, debug=debug)
+        attachments.append(
+            {
+                "name": p.name,
+                **path_fields,
+                "exists": True,
+                "bytes": bytes_size,
+                "sha256": sha,
+                **({"error": error} if error else {}),
+            }
+        )
+    return attachments
 
 
 def _render_pdf_from_body(*, pdf_path: Path, title: str, body: str) -> None:
@@ -296,15 +567,89 @@ def _latest_matching(dir_path: Path, glob_pattern: str) -> Path | None:
     return items[-1] if items else None
 
 
+def _list_messages_from_inbox_dir(*, connector_name: str, inbox_dir: Path) -> list[Message]:
+    if not inbox_dir.exists():
+        return []
+
+    messages: list[Message] = []
+    for path in sorted(inbox_dir.glob("*.txt")):
+        if path.name.startswith("_"):
+            continue
+        # Tagging v1 attachment files live alongside the message ("<msg_stem>__attach_*")
+        # and should never be treated as independent messages.
+        if "__attach_" in path.stem.lower():
+            continue
+
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            raw = ""
+
+        if raw:
+            parsed = parse_tagging_spec_v1(text=raw, source_path=path)
+            sender = parsed.header.get("FROM", connector_name)
+            subject = parsed.header.get("SUBJECT") or parsed.header.get("TITLE") or "(no subject)"
+            body = parsed.body
+            tags = parsed.tags_raw
+            header = parsed.header
+            attachments = parsed.attachments
+        else:
+            sender = connector_name
+            subject = "(invalid utf-8)"
+            body = ""
+            tags = ()
+            header = {}
+            attachments = ()
+
+        messages.append(
+            Message(
+                connector=connector_name,
+                message_id=safe_message_id_from_path(path),
+                received_at_iso=now_iso(),
+                sender=sender,
+                subject=subject,
+                body=body,
+                tags=tuple(tags),
+                header=dict(header),
+                source_path=path,
+                attachments=tuple(attachments),
+            )
+        )
+
+    return messages
+
+
+def _mark_processed_in_inbox_dir(*, inbox_dir: Path, message: Message) -> None:
+    processed = (inbox_dir / "_processed").resolve()
+    processed.mkdir(parents=True, exist_ok=True)
+
+    src = message.source_path
+    if not src.exists():
+        return
+
+    dest = processed / src.name
+    if dest.exists():
+        dest = processed / f"{src.stem}__processed{src.suffix}"
+
+    src.replace(dest)
+
+
 def process_message(
     *,
     project_root: Path,
+    ssot_root: Path,
+    schema_dir: Path,
     connector_name: str,
     message: Message,
     zip_enabled: bool,
+    outbox_base_override: Path | None = None,
 ) -> Result:
     inbox_path = message.source_path
-    outbox_base = (project_root / "data" / "outbox" / connector_name).resolve()
+    outbox_base = (
+        outbox_base_override.resolve()
+        if outbox_base_override is not None
+        else (project_root / "data" / "outbox" / connector_name).resolve()
+    )
 
     outbox_dir = (outbox_base / message.message_id).resolve()
     _ensure_dirs(outbox_dir)
@@ -313,6 +658,10 @@ def process_message(
 
     tags_raw = tuple(message.tags or ())
     tag_kv = _parse_tag_kv(tags_raw)
+    attachment_entries = _discover_attachments_for_message(
+        message_id=message.message_id,
+        inbox_dir=message.source_path.parent,
+    )
     domain: str
     action: str | None
     try:
@@ -345,10 +694,7 @@ def process_message(
                 "tags": list(tags_raw),
                 "header": dict(message.header or {}),
                 "body_sha256": _sha256_text(message.body or ""),
-                "attachments": [
-                    {"name": a.name, "path": str(a.path), "exists": a.path.exists()}
-                    for a in (message.attachments or ())
-                ],
+                "attachments": attachment_entries,
             },
             schema_version="1.0",
         )
@@ -362,9 +708,11 @@ def process_message(
             error=str(e),
         )
 
-    pdf_requested = ("PDF" in [t.upper() for t in tags_raw if ":" not in t]) or (tag_kv.get("OUT") == "PDF")
-    export_requested = "EXPORT" in [t.upper() for t in tags_raw if ":" not in t]
+    tokens = [t.upper() for t in tags_raw if ":" not in t]
     out_mode = tag_kv.get("OUT", "")
+    pdf_requested = ("PDF" in tokens) or (out_mode == "PDF")
+    export_requested = ("EXPORT" in tokens) or (out_mode == "EXPORT")
+    zip_requested = bool(zip_enabled) or ("ZIP" in tokens) or (out_mode == "ZIP") or export_requested
 
     # Persist message body as automation input
     work_dir = (project_root / "output" / "ingest" / connector_name / message.message_id).resolve()
@@ -418,7 +766,7 @@ def process_message(
             project_root=project_root,
             input_path_str=str(input_file),
             output_dir_str=str(work_dir),
-            zip_enabled=bool(zip_enabled),
+            zip_enabled=zip_requested,
         )
         if rc != 0:
             raise RuntimeError(f"automation returned non-zero: {rc}")
@@ -430,10 +778,22 @@ def process_message(
             artifacts.append(report.parent / f"{report.stem}.manifest.json")
             artifacts.append(report.parent / f"{report.stem}.manifest.sha256")
 
-        if zip_enabled and report:
+        if zip_requested and report:
             zip_path = report.with_suffix(".zip")
             if zip_path.exists():
                 artifacts.append(zip_path)
+
+        # Domain specialization: LEGAL + OUT:REPORT -> deterministic email draft (DE)
+        legal_email: Path | None = None
+        if domain == "LEGAL" and (out_mode == "REPORT"):
+            legal_email = work_dir / "anschreiben_email.txt"
+            email_text = _render_legal_email_de(
+                header=dict(message.header or {}),
+                body=message.body or "",
+                attachments=[str(a.get("name")) for a in attachment_entries if a.get("name")],
+            )
+            _write_text(legal_email, email_text)
+            artifacts.append(legal_email)
 
         # Always include input + its manifest pair
         artifacts.append(input_file)
@@ -449,7 +809,9 @@ def process_message(
 
         # Determine primary artifact for register + response
         primary_artifact: Path | None = None
-        if out_mode == "PDF" and pdf_path and pdf_path.exists():
+        if domain == "LEGAL" and out_mode == "REPORT" and legal_email and legal_email.exists():
+            primary_artifact = legal_email
+        elif out_mode == "PDF" and pdf_path and pdf_path.exists():
             primary_artifact = pdf_path
         elif out_mode == "ZIP" and report:
             zp = report.with_suffix(".zip")
@@ -463,9 +825,12 @@ def process_message(
             primary_artifact = input_file
 
         # Register writes (#NEW/#UPDATE/#CLOSE)
+        ssot_meta: dict[str, object] | None = None
         if action:
-            reg_path = _write_register_entry(
+            reg_path, ssot_meta = _write_register_entry(
                 project_root=project_root,
+                ssot_root=ssot_root,
+                schema_dir=schema_dir,
                 domain=domain,
                 action=action,
                 message=message,
@@ -492,6 +857,7 @@ def process_message(
             "processed_at": processed_at,
             "source": str(inbox_path),
             "work_dir": str(work_dir),
+            "ssot_root": str(ssot_root),
             "tagging_spec": "v1.0",
             "tags": list(tags_raw),
             "header": dict(message.header or {}),
@@ -517,22 +883,23 @@ def process_message(
                 copied.append(dest)
 
         # Evidence for the outbox response itself (plus any copied artifacts)
+        context: dict[str, object] = {
+            "pipeline": "ingest",
+            "connector": connector_name,
+            "message_id": message.message_id,
+            "tagging_spec": "v1.0",
+            "tags": list(tags_raw),
+            "header": dict(message.header or {}),
+            "body_sha256": _sha256_text(message.body or ""),
+            "attachments": attachment_entries,
+        }
+        if ssot_meta is not None:
+            context["ssot"] = ssot_meta
+
         manifest_path, manifest_sha_path = write_manifest_for_primary(
             primary_path=response_path,
             artifacts=[response_path, *copied],
-            context={
-                "pipeline": "ingest",
-                "connector": connector_name,
-                "message_id": message.message_id,
-                "tagging_spec": "v1.0",
-                "tags": list(tags_raw),
-                "header": dict(message.header or {}),
-                "body_sha256": _sha256_text(message.body or ""),
-                "attachments": [
-                    {"name": a.name, "path": str(a.path), "exists": a.path.exists()}
-                    for a in (message.attachments or ())
-                ],
-            },
+            context=context,
             schema_version="1.0",
         )
 
@@ -591,44 +958,241 @@ def run_ingest_once(
     project_root: Path | None = None,
     connectors: Iterable[str] = ("telegram", "email"),
     zip_enabled: bool = True,
+    inbox_dir_override: Path | None = None,
+    outbox_dir_override: Path | None = None,
+    inbox_dir_overrides: dict[str, Path] | None = None,
+    outbox_dir_overrides: dict[str, Path] | None = None,
+    ssot_root: Path | None = None,
+    reprocess: bool = False,
+    only: str | None = None,
+    limit: int | None = None,
 ) -> list[Result]:
     root = project_root.resolve() if project_root else _project_root()
+
+    resolved_ssot_root = _resolve_ssot_root(root, str(ssot_root) if ssot_root is not None else None)
+    schema_dir = _resolve_schema_dir(root, resolved_ssot_root)
 
     available = {
         "telegram": TelegramMockConnector(),
         "email": EmailMockConnector(),
     }
 
+    connectors_list = list(connectors)
+
+    if limit is not None:
+        try:
+            limit = int(limit)
+        except Exception:
+            raise ValueError("--limit must be an integer")
+        if limit <= 0:
+            raise ValueError("--limit must be > 0")
+
+    if (inbox_dir_override is not None or outbox_dir_override is not None) and len(connectors_list) != 1:
+        raise ValueError("--inbox/--outbox overrides require exactly one connector")
+
     results: list[Result] = []
 
-    for name in connectors:
+    run_id = uuid.uuid4().hex
+    processed_count = 0
+
+    for name in connectors_list:
         if name not in available:
             raise ValueError(f"Unknown connector: {name}. Supported: {sorted(available.keys())}")
 
         connector = available[name]
-        inbox = connector.inbox_dir(root)
-        outbox = connector.outbox_dir(root)
-        _ensure_dirs(inbox, outbox)
 
-        for msg in connector.list_messages(root):
-            res = process_message(project_root=root, connector_name=name, message=msg, zip_enabled=zip_enabled)
+        using_inbox_override = inbox_dir_override is not None or (
+            inbox_dir_overrides is not None and name in inbox_dir_overrides
+        )
+        using_outbox_override = outbox_dir_override is not None or (
+            outbox_dir_overrides is not None and name in outbox_dir_overrides
+        )
+
+        if inbox_dir_override is not None:
+            inbox = inbox_dir_override.resolve()
+        elif inbox_dir_overrides is not None and name in inbox_dir_overrides:
+            inbox = inbox_dir_overrides[name].resolve()
+        else:
+            inbox = connector.inbox_dir(root)
+
+        if outbox_dir_override is not None:
+            outbox_base = outbox_dir_override.resolve()
+        elif outbox_dir_overrides is not None and name in outbox_dir_overrides:
+            outbox_base = outbox_dir_overrides[name].resolve()
+        else:
+            outbox_base = connector.outbox_dir(root)
+        _ensure_dirs(inbox, outbox_base)
+
+        if using_inbox_override:
+            messages = _list_messages_from_inbox_dir(connector_name=name, inbox_dir=inbox)
+        else:
+            messages = list(connector.list_messages(root))
+
+        if only:
+            messages = [m for m in messages if m.message_id == only]
+
+        for msg in messages:
+            if limit is not None and processed_count >= limit:
+                return results
+
+            outbox_dir = (outbox_base / msg.message_id).resolve()
+            marker_path = _processed_marker_path(outbox_dir)
+
+            if (not reprocess) and marker_path.exists():
+                marker = _read_processed_marker(marker_path) or {}
+                artifacts = []
+                try:
+                    artifacts = [Path(p) for p in (marker.get("artifacts") or []) if isinstance(p, str)]
+                except Exception:
+                    artifacts = []
+
+                results.append(
+                    Result(
+                        connector=name,
+                        message_id=msg.message_id,
+                        status="skipped",
+                        processed_at_iso=now_iso(),
+                        outbox_dir=outbox_dir,
+                        artifacts=tuple(artifacts),
+                        error="already_processed",
+                    )
+                )
+
+                # Still move/mark the inbox file so reruns stay deterministic.
+                if using_inbox_override:
+                    _mark_processed_in_inbox_dir(inbox_dir=inbox, message=msg)
+                else:
+                    connector.mark_processed(msg, root)
+
+                processed_count += 1
+                continue
+
+            res = process_message(
+                project_root=root,
+                ssot_root=resolved_ssot_root,
+                schema_dir=schema_dir,
+                connector_name=name,
+                message=msg,
+                zip_enabled=zip_enabled,
+                outbox_base_override=(outbox_base if using_outbox_override else None),
+            )
             results.append(res)
-            connector.mark_processed(msg, root)
+
+            if using_inbox_override:
+                _mark_processed_in_inbox_dir(inbox_dir=inbox, message=msg)
+            else:
+                connector.mark_processed(msg, root)
+
+            # Write processed marker for ok/skipped outcomes.
+            if res.status in {"ok", "skipped"}:
+                marker_payload = {
+                    "schema_version": "1.0",
+                    "message_id": res.message_id,
+                    "connector": res.connector,
+                    "status": res.status,
+                    "processed_at": res.processed_at_iso,
+                    "run_id": run_id,
+                    "artifacts": [str(p) for p in res.artifacts],
+                }
+                try:
+                    _write_processed_marker(_processed_marker_path(res.outbox_dir), marker_payload)
+                except Exception:
+                    pass
+
+            processed_count += 1
 
     return results
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="ingest")
-    p.add_argument(
-        "--connectors",
-        default="telegram,email",
-        help="Comma-separated connectors to process (telegram,email).",
+    p = argparse.ArgumentParser(
+        prog="ingest",
+        formatter_class=argparse.RawTextHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  python -m src.ingest --connectors telegram\n"
+            "  python -m src.ingest --source telegram --inbox ./data/inbox/telegram --outbox ./data/outbox/telegram\n"
+        ),
     )
     p.add_argument(
+        "--config",
+        default=None,
+        help=(
+            "Connector config path. Default search path: 01_SYSTEM/base/CONNECTOR_CONFIG.json\n"
+            "Merge order: CLI flags > CONNECTOR_CONFIG.json > template defaults."
+        ),
+    )
+    p.add_argument(
+        "--connectors",
+        default=None,
+        help="Comma-separated connectors. If omitted, uses config enabled_connectors.",
+    )
+    p.add_argument(
+        "--source",
+        default=None,
+        help="Alias for --connectors (compatibility).",
+    )
+    p.add_argument(
+        "--inbox",
+        default=None,
+        help="Optional inbox directory override (requires exactly one connector).",
+    )
+    p.add_argument(
+        "--outbox",
+        default=None,
+        help="Optional outbox directory override (requires exactly one connector).",
+    )
+    zip_group = p.add_mutually_exclusive_group()
+    zip_group.add_argument(
+        "--zip",
+        action="store_true",
+        help="Force enable ZIP creation (overrides config).",
+    )
+    zip_group.add_argument(
         "--no-zip",
         action="store_true",
-        help="Disable ZIP creation in the automation pipeline.",
+        help="Disable ZIP creation (overrides config).",
+    )
+
+    dbg_group = p.add_mutually_exclusive_group()
+    dbg_group.add_argument(
+        "--debug-paths",
+        action="store_true",
+        help="Include absolute paths in manifests (overrides config).",
+    )
+    dbg_group.add_argument(
+        "--no-debug-paths",
+        action="store_true",
+        help="Exclude absolute paths in manifests (overrides config).",
+    )
+    proc_group = p.add_mutually_exclusive_group()
+    proc_group.add_argument(
+        "--reprocess",
+        action="store_true",
+        help="Re-run processing even if outbox/.processed.json exists (overrides config).",
+    )
+    proc_group.add_argument(
+        "--skip-processed",
+        action="store_true",
+        help="Skip processing when outbox/.processed.json exists (overrides config).",
+    )
+    p.add_argument(
+        "--only",
+        default=None,
+        help="Process only a single message id (exact match).",
+    )
+    p.add_argument(
+        "--limit",
+        default=None,
+        help="Process at most N messages (across selected connectors).",
+    )
+    p.add_argument(
+        "--ssot-root",
+        default=None,
+        help=(
+            "SSOT root directory to write registers into (expects registers/ and optionally schemas/).\n"
+            "Default selection: VO3LK3R_HOME/01_SYSTEM -> C:/Users/volke/Vo3lk3r/01_SYSTEM (Windows) -> repo 01_SYSTEM"
+        ),
     )
     return p
 
@@ -636,8 +1200,80 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_parser().parse_args()
 
-    connectors = [c.strip() for c in str(args.connectors).split(",") if c.strip()]
-    results = run_ingest_once(connectors=connectors, zip_enabled=(not args.no_zip))
+    if args.connectors is not None and args.source is not None:
+        raise SystemExit("Provide only one of --connectors or --source")
+
+    root = _project_root()
+
+    # Load config (template defaults + optional local CONNECTOR_CONFIG.json + CLI overrides)
+    cli_overrides: dict[str, object] = {}
+    if args.ssot_root:
+        cli_overrides.setdefault("paths", {})
+        cli_overrides["paths"]["ssot_root"] = str(args.ssot_root)
+    cfg = load_connector_config(
+        config_path=(str(args.config) if args.config else None),
+        cli_overrides=cli_overrides,
+        repo_root=root,
+    )
+
+    connectors_raw = args.connectors if args.connectors is not None else args.source
+    if connectors_raw is None:
+        connectors = list(cfg.enabled_connectors)
+    else:
+        connectors = [c.strip() for c in str(connectors_raw).split(",") if c.strip()]
+
+    # Determine effective defaults and apply CLI overrides.
+    zip_enabled = bool(cfg.zip_enabled)
+    if bool(args.zip):
+        zip_enabled = True
+    if bool(args.no_zip):
+        zip_enabled = False
+
+    debug_paths = bool(cfg.debug_paths)
+    if bool(args.debug_paths):
+        debug_paths = True
+    if bool(args.no_debug_paths):
+        debug_paths = False
+
+    skip_processed = bool(cfg.skip_processed)
+    if bool(args.reprocess):
+        skip_processed = False
+    if bool(args.skip_processed):
+        skip_processed = True
+    reprocess = not skip_processed
+
+    if debug_paths:
+        os.environ["VO3LK3R_DEBUG_PATHS"] = "1"
+    else:
+        os.environ.pop("VO3LK3R_DEBUG_PATHS", None)
+
+    inbox_override = (root / args.inbox).resolve() if args.inbox else None
+    outbox_override = (root / args.outbox).resolve() if args.outbox else None
+
+    # Limit: CLI wins; otherwise config.
+    limit: int | None
+    if args.limit is not None:
+        try:
+            lim = int(args.limit)
+        except Exception:
+            raise SystemExit("--limit must be an integer")
+        limit = None if lim <= 0 else lim
+    else:
+        limit = cfg.limit
+
+    results = run_ingest_once(
+        project_root=root,
+        connectors=connectors,
+        zip_enabled=zip_enabled,
+        inbox_dir_override=inbox_override,
+        outbox_dir_override=outbox_override,
+        inbox_dir_overrides=dict(cfg.inbox_by_connector),
+        outbox_dir_overrides=dict(cfg.outbox_by_connector),
+        ssot_root=cfg.ssot_root,
+        reprocess=reprocess,
+        only=(str(args.only).strip() if args.only else None),
+        limit=limit,
+    )
 
     def _result_to_jsonable(r: Result) -> dict:
         return {

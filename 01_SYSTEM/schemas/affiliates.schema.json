@@ -1,11 +1,15 @@
 {
   "required": [
-    "affiliate_id",
+    "id",
     "created_at",
-    "status",
-    "partner",
+    "updated_at",
+    "network",
     "offer",
-    "notes",
+    "url",
+    "tracking_id",
+    "disclosure",
+    "status",
+    "title",
     "source",
     "artifact_path"
   ],
@@ -13,23 +17,36 @@
   "title": "Vo3lk3r register: affiliates",
   "type": "object",
   "properties": {
-    "notes": {
-      "type": "string"
-    },
-    "affiliate_id": {
-      "type": "string"
-    },
-    "status": {
+    "id": {
       "type": "string"
     },
     "created_at": {
       "type": "string",
       "format": "date-time"
     },
-    "partner": {
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "network": {
       "type": "string"
     },
     "offer": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "tracking_id": {
+      "type": "string"
+    },
+    "disclosure": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "title": {
       "type": "string"
     },
     "source": {
@@ -41,4 +58,3 @@
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
-
