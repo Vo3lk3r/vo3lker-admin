@@ -42,3 +42,7 @@ Thumbs.db
 # local patches
 *.patch
 
+# runtime ingest artifacts
+data/**/_processed/
+data/**/ingest_smoke_*.txt
+
