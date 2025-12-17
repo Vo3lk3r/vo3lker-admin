@@ -11,6 +11,19 @@ __pycache__/
 # Build / generated artifacts
 out/
 output/
+backup/
+exports/
+
+# Evidence / manifests (generated)
+*.manifest.json
+*.manifest.sha256
+
+# Local artifacts
+*.zip
+
+# Environment files
+.env
+.env.*
 
 # Logs
 *.log

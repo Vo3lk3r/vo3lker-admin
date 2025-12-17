@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'help')]
+  [ValidateSet('audit', 'bootstrap', 'paths', 'help')]
   [string]$Command = 'help',
 
   [switch]$Overwrite
@@ -9,12 +9,67 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-function Get-Vo3lkrRoot {
-  $repoRoot = Resolve-Path -LiteralPath $PSScriptRoot
+$folderSpecPath = Join-Path $PSScriptRoot 'vo3lkr_folders.ps1'
+try {
+  . $folderSpecPath
+  $FolderSpec = Get-Vo3lkrFolderSpec
+}
+catch {
+  throw "Failed to load folder spec: $folderSpecPath. Error: $($_.Exception.Message)"
+}
+
+function Get-RepoRoot {
+  param(
+    [Parameter(Mandatory = $true)][string]$ScriptRoot
+  )
+
+  $scriptRootResolved = (Resolve-Path -LiteralPath $ScriptRoot).Path
+
+  try {
+    $gitRoot = (& git -C $scriptRootResolved rev-parse --show-toplevel 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $gitRoot) {
+      return (Resolve-Path -LiteralPath $gitRoot.Trim()).Path
+    }
+  }
+  catch {
+    # ignore; fallback below
+  }
+
+  return $scriptRootResolved
+}
+
+function Try-Detect-Vo3lkrRoot {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
 
   # Expected repo location: <Vo3lk3r>\02_PROJECTS\vo3lkr-setup-check
-  $candidate = Resolve-Path -LiteralPath (Join-Path $repoRoot '..\..')
-  return $candidate
+  $projectsDir = Split-Path -Parent $RepoRoot
+  if ((Split-Path -Leaf $projectsDir) -ine '02_PROJECTS') {
+    return $null
+  }
+
+  $candidate = Split-Path -Parent $projectsDir
+  if (-not $candidate) {
+    return $null
+  }
+
+  return (Resolve-Path -LiteralPath $candidate).Path
+}
+
+function Assert-Vo3lkrRootOrExplain {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [string]$DetectedVo3lkrRoot
+  )
+
+  if ($DetectedVo3lkrRoot) {
+    return
+  }
+
+  Write-Host "[WARN] Repo is not under '<Vo3lk3r>\\02_PROJECTS\\...'." -ForegroundColor Yellow
+  Write-Host "[INFO] Using a local output root instead:" -ForegroundColor Yellow
+  Write-Host "       $(Join-Path $RepoRoot 'Vo3lk3r')" -ForegroundColor Yellow
 }
 
 function New-DirectoryIfMissing {
@@ -339,6 +394,10 @@ Root: {{ROOT}}
 }
 
 function Invoke-Audit {
+  param(
+    [Parameter(Mandatory = $true)][string]$Vo3lkrRoot
+  )
+
   $auditScript = Join-Path $PSScriptRoot 'check.ps1'
   if (-not (Test-Path -LiteralPath $auditScript)) {
     throw "Audit script not found: $auditScript"
@@ -348,71 +407,126 @@ function Invoke-Audit {
   & pwsh -NoProfile -ExecutionPolicy Bypass -File $auditScript
 
   # System foundation checks (created by bootstrap)
-  $vo3Root = Get-Vo3lkrRoot
   Write-Host "`n--- System Foundation Check ---" -ForegroundColor Cyan
 
-  $requiredDirs = @(
-    (Join-Path $vo3Root '01_SYSTEM\base'),
-    (Join-Path $vo3Root '02_PROJECTS')
-  )
-
-  foreach ($d in $requiredDirs) {
-    if (Test-Path -LiteralPath $d) {
-      Write-Host "[OK] $d" -ForegroundColor Green
+  foreach ($name in $FolderSpec.RootFolders) {
+    $p = Join-Path $Vo3lkrRoot $name
+    if (Test-Path -LiteralPath $p) {
+      Write-Host "[OK] $p" -ForegroundColor Green
     }
     else {
-      Write-Host "[MISSING] $d" -ForegroundColor Yellow
+      Write-Host "[MISSING] $p" -ForegroundColor Yellow
     }
   }
 
-  $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
-  $requiredDocs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
-  foreach ($doc in $requiredDocs) {
+  foreach ($rel in $FolderSpec.SystemSubfolders) {
+    $p = Join-Path $Vo3lkrRoot $rel
+    if (Test-Path -LiteralPath $p) {
+      Write-Host "[OK] $p" -ForegroundColor Green
+    }
+    else {
+      Write-Host "[MISSING] $p (run: $($FolderSpec.BootstrapHint))" -ForegroundColor Yellow
+    }
+  }
+
+  $baseDir = Join-Path $Vo3lkrRoot '01_SYSTEM\base'
+  foreach ($doc in $FolderSpec.BaseDocs) {
     $p = Join-Path $baseDir $doc
     if (Test-Path -LiteralPath $p) {
       Write-Host "[OK] $p" -ForegroundColor Green
     }
     else {
-      Write-Host "[MISSING] $p (run: pwsh ./vo3lkr.ps1 bootstrap -Overwrite)" -ForegroundColor Yellow
+      Write-Host "[MISSING] $p (run: $($FolderSpec.BootstrapHint))" -ForegroundColor Yellow
     }
   }
 }
 
 function Invoke-Bootstrap {
-  param([switch]$Overwrite)
+  param(
+    [Parameter(Mandatory = $true)][string]$Vo3lkrRoot,
+    [switch]$Overwrite
+  )
 
-  $vo3Root = Get-Vo3lkrRoot
+  foreach ($name in $FolderSpec.RootFolders) {
+    New-DirectoryIfMissing -Path (Join-Path $Vo3lkrRoot $name)
+  }
 
-  $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
-  $projectsDir = Join-Path $vo3Root '02_PROJECTS'
+  foreach ($rel in $FolderSpec.SystemSubfolders) {
+    New-DirectoryIfMissing -Path (Join-Path $Vo3lkrRoot $rel)
+  }
 
-  New-DirectoryIfMissing -Path $baseDir
-  New-DirectoryIfMissing -Path $projectsDir
+  $baseDir = Join-Path $Vo3lkrRoot '01_SYSTEM\base'
 
-  # Optional: create subfolders inside system base for future expansion
-  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\workflows')
-  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\kpi')
-  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\legal')
-  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\monetization')
-
-  $docs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
-  foreach ($doc in $docs) {
+  foreach ($doc in $FolderSpec.BaseDocs) {
     $path = Join-Path $baseDir $doc
-    $content = Get-DocContent -Name $doc -Vo3lkrRoot $vo3Root
+    $content = Get-DocContent -Name $doc -Vo3lkrRoot $Vo3lkrRoot
     Write-TextFileWithBackup -Path $path -Content $content -Overwrite:$Overwrite
+  }
+
+  # Registry layer: registers + schemas
+  $registersDir = Join-Path $Vo3lkrRoot '01_SYSTEM\registers'
+  $schemasDir = Join-Path $Vo3lkrRoot '01_SYSTEM\schemas'
+  New-DirectoryIfMissing -Path $registersDir
+  New-DirectoryIfMissing -Path $schemasDir
+
+  foreach ($reg in $FolderSpec.Registers) {
+    $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
+    $csvContent = ($reg.Header + "`n")
+    Write-TextFileWithBackup -Path $csvPath -Content $csvContent -Overwrite:$Overwrite
+
+    $cols = @($reg.Header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $props = @{}
+    foreach ($c in $cols) { $props[$c] = @{ type = 'string' } }
+
+    $schemaObj = @{
+      '$schema'            = 'https://json-schema.org/draft/2020-12/schema'
+      title                = "Vo3lk3r register: $($reg.Name)"
+      type                 = 'object'
+      properties           = $props
+      required             = @($cols[0])
+      additionalProperties = $true
+    }
+    $schemaJson = ($schemaObj | ConvertTo-Json -Depth 10)
+    $schemaPath = Join-Path $schemasDir ("{0}.json" -f $reg.Name)
+    Write-TextFileWithBackup -Path $schemaPath -Content ($schemaJson + "`n") -Overwrite:$Overwrite
   }
 
   Write-Host "\nBootstrap complete." -ForegroundColor Cyan
   Write-Host "Base docs: $baseDir" -ForegroundColor Cyan
 }
 
+$RepoRoot = Get-RepoRoot -ScriptRoot $PSScriptRoot
+$DetectedVo3lkrRoot = Try-Detect-Vo3lkrRoot -RepoRoot $RepoRoot
+Assert-Vo3lkrRootOrExplain -RepoRoot $RepoRoot -DetectedVo3lkrRoot $DetectedVo3lkrRoot
+
+$Vo3lkrRoot = if ($DetectedVo3lkrRoot) {
+  $DetectedVo3lkrRoot
+}
+else {
+  [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'Vo3lk3r'))
+}
+
 switch ($Command) {
-  'audit' { Invoke-Audit }
-  'bootstrap' { Invoke-Bootstrap -Overwrite:$Overwrite }
+  'audit' { Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot }
+  'bootstrap' { Invoke-Bootstrap -Vo3lkrRoot $Vo3lkrRoot -Overwrite:$Overwrite }
+  'paths' {
+    Write-Host "=== VO3LK3R PATHS ===" -ForegroundColor Cyan
+    Write-Host "RepoRoot:   $RepoRoot" -ForegroundColor Cyan
+    Write-Host "Detected:   $($DetectedVo3lkrRoot ?? '<none>')" -ForegroundColor Cyan
+    Write-Host "Vo3lkrRoot: $Vo3lkrRoot" -ForegroundColor Cyan
+
+    if ($DetectedVo3lkrRoot) {
+      Write-Host "Mode:       detected <Vo3lk3r> root (repo under 02_PROJECTS)" -ForegroundColor Green
+    }
+    else {
+      Write-Host "Mode:       fallback (local Vo3lk3r folder)" -ForegroundColor Yellow
+    }
+  }
   'help' {
     Write-Host "vo3lkr.ps1" -ForegroundColor Cyan
     Write-Host "Usage:" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 audit" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
   }
 }

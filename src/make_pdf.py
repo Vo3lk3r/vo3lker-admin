@@ -1,8 +1,15 @@
+import sys
 from pathlib import Path
 from datetime import datetime
 
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from src.evidence import write_manifest_for_path, write_manifest_for_primary
 
 
 def main():
@@ -39,7 +46,30 @@ def main():
     c.showPage()
     c.save()
 
+    src_path = Path(__file__).resolve()
+    input_manifest_path, input_manifest_sha_path = write_manifest_for_path(
+        target_path=src_path,
+        artifacts=[src_path],
+        context={
+            "pipeline": "test_pdf_input",
+            "out_dir": str(out_dir),
+        },
+        manifest_dir=out_dir,
+        manifest_stem=src_path.stem,
+    )
+
+    manifest_path, manifest_sha_path = write_manifest_for_primary(
+        primary_path=pdf_path,
+        artifacts=[pdf_path],
+        context={
+            "pipeline": "test_pdf",
+            "out_dir": str(out_dir),
+        },
+    )
+
     print(f"[OK] PDF created: {pdf_path}")
+    print(f"[OK] Input manifest: {input_manifest_path}")
+    print(f"[OK] Manifest: {manifest_path}")
 
 
 if __name__ == "__main__":

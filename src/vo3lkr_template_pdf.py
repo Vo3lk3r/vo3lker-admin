@@ -3,12 +3,19 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from src.evidence import write_manifest_for_path, write_manifest_for_primary
 
 
 def load_config(template_name: str, templates_dir: Path) -> dict:
@@ -200,6 +207,7 @@ def main() -> int:
     out_dir = (root / args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    cfg_path = templates_dir / f"{args.template}.json"
     cfg = load_config(args.template, templates_dir)
     prefix = args.prefix or f"VO3LK3R_{args.template.upper()}"
     pdf_path = out_path(out_dir, prefix)
@@ -216,7 +224,33 @@ def main() -> int:
     c.showPage()
     c.save()
 
+    input_manifest_path, input_manifest_sha_path = write_manifest_for_path(
+        target_path=cfg_path,
+        artifacts=[cfg_path],
+        context={
+            "pipeline": "template_pdf_input",
+            "template": args.template,
+            "templates_dir": str(templates_dir),
+            "out_dir": str(out_dir),
+        },
+        manifest_dir=out_dir,
+        manifest_stem=cfg_path.stem,
+    )
+
+    manifest_path, manifest_sha_path = write_manifest_for_primary(
+        primary_path=pdf_path,
+        artifacts=[pdf_path],
+        context={
+            "pipeline": "template_pdf",
+            "template": args.template,
+            "templates_dir": str(templates_dir),
+            "out_dir": str(out_dir),
+        },
+    )
+
     print(f"Generated: {pdf_path}")
+    print(f"Input manifest: {input_manifest_path}")
+    print(f"Manifest: {manifest_path}")
     return 0
 
 

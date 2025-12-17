@@ -3,7 +3,30 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
+
+
+def _find_project_root(start: Path) -> Path:
+    cur = start.resolve()
+    for _ in range(12):
+        if (cur / "requirements.txt").exists() or (cur / ".git").exists():
+            return cur
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    return start.resolve()
+
+
+def _project_root() -> Path:
+    # tests/run.py is expected under <repo>/tests
+    here = Path(__file__).resolve()
+    return _find_project_root(here.parent)
+
+
+def _as_path_under_root(path_str: str, root: Path) -> Path:
+    p = Path(path_str)
+    return p if p.is_absolute() else (root / p)
 
 
 def _find_latest_report(out_dir: Path) -> Path | None:
@@ -13,53 +36,228 @@ def _find_latest_report(out_dir: Path) -> Path | None:
 
 def _validate_report(report_path: Path) -> None:
     content = report_path.read_text(encoding="utf-8")
-    required = ["Report generated at", "Project root:", "Input file:", "Characters:", "Lines:", "Preview:"]
-    missing = [x for x in required if x not in content]
+
+    required_any = [
+        ("Report generated at", "Generated at:"),
+        ("Project root:", "Workspace root:"),
+        ("Input file:", "Input file:"),
+        ("Output directory:", "Output directory:"),
+        ("Characters:", "Characters:"),
+        ("Lines:", "Lines:"),
+        ("Preview:", "Preview:"),
+    ]
+    for a, b in required_any:
+        if (a not in content) and (b not in content):
+            raise ValueError(f"Missing required marker (either '{a}' or '{b}') in report.")
+
+    if "Schema-Version:" in content and "Schema-Version: " not in content:
+        raise ValueError("Schema-Version marker present but empty.")
+
+
+def _manifest_paths_for_primary(primary: Path) -> tuple[Path, Path]:
+    return (
+        primary.parent / f"{primary.stem}.manifest.json",
+        primary.parent / f"{primary.stem}.manifest.sha256",
+    )
+
+
+def _validate_manifest_files(primary: Path) -> None:
+    mj, ms = _manifest_paths_for_primary(primary)
+    if not mj.exists():
+        raise ValueError(f"Missing manifest json: {mj}")
+    if not ms.exists():
+        raise ValueError(f"Missing manifest sha256: {ms}")
+    if mj.stat().st_size <= 0:
+        raise ValueError(f"Manifest json is empty: {mj}")
+    if ms.stat().st_size <= 0:
+        raise ValueError(f"Manifest sha256 is empty: {ms}")
+
+
+def _validate_zip_contains(zip_path: Path, expected_names: set[str]) -> None:
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        names = set(zf.namelist())
+    missing = sorted(expected_names - names)
     if missing:
-        raise ValueError(f"report missing sections: {missing}")
+        raise ValueError(f"ZIP missing expected entries: {missing}")
 
 
 def run_smoke_isolated() -> int:
     """Fast, isolated smoke test.
 
-    Uses a temporary project root, calls run_automation directly, and validates a report was created.
+    Uses a temporary sandbox folder for I/O, calls run_automation directly, and validates:
+    - report exists
+    - report manifest exists
+    - input manifest exists
+    - zip contains report + both manifest pairs
     """
-    project_root = Path(tempfile.mkdtemp())
+    sandbox_root = Path(tempfile.mkdtemp())
     try:
-        # Ensure project root (workspace) is on sys.path so `from src import ...` works
-        workspace_root = Path(__file__).resolve().parents[1]
+        workspace_root = _project_root()
         sys.path.insert(0, str(workspace_root))
 
-        from src.automation import run_automation
+        try:
+            from src.automation import run_automation
+        except Exception as e:
+            print("ERROR: could not import src.automation.run_automation:", e)
+            return 2
 
-        data_dir = project_root / "data"
+        data_dir = sandbox_root / "data"
         data_dir.mkdir(parents=True, exist_ok=True)
         input_file = data_dir / "input.txt"
-        input_file.write_text("Hello world\nThis is a smoke test for automation baseline.\n", encoding="utf-8")
+        input_file.write_text("hello\nworld\n", encoding="utf-8")
 
-        rc = run_automation(project_root=project_root, input_path_str="data/input.txt", output_dir_str="output")
+        out_dir = sandbox_root / "output"
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        rc = run_automation(
+            project_root=workspace_root,
+            input_path_str=str(input_file),
+            output_dir_str=str(out_dir),
+            zip_enabled=True,
+        )
         if rc != 0:
             print("ERROR: run_automation returned non-zero:", rc)
             return 2
 
-        out_dir = project_root / "output"
         latest = _find_latest_report(out_dir)
         if not latest:
-            print("ERROR: no report_*.txt files found in temp output/")
+            print("ERROR: no report_*.txt files found in sandbox output/")
+            return 3
+
+        zip_path = latest.with_suffix(".zip")
+        if not zip_path.exists():
+            print("ERROR: expected zip not found:", zip_path)
+            return 3
+        if zip_path.stat().st_size <= 0:
+            print("ERROR: zip exists but is empty:", zip_path)
             return 3
 
         try:
             _validate_report(latest)
+            _validate_manifest_files(latest)
+            _validate_manifest_files(input_file)
         except Exception as e:
-            print("ERROR: report validation failed:", e)
-            print(latest.read_text(encoding="utf-8"))
+            print("ERROR: validation failed:", e)
+            return 4
+
+        expected = {
+            latest.name,
+            f"{latest.stem}.manifest.json",
+            f"{latest.stem}.manifest.sha256",
+            f"{input_file.stem}.manifest.json",
+            f"{input_file.stem}.manifest.sha256",
+        }
+        try:
+            _validate_zip_contains(zip_path, expected)
+        except Exception as e:
+            print("ERROR: zip validation failed:", e)
             return 4
 
         print("SMOKE (isolated): OK - report created:", latest)
         return 0
     finally:
         try:
-            shutil.rmtree(project_root)
+            shutil.rmtree(sandbox_root)
+        except Exception:
+            pass
+
+
+def run_folder_smoke_workspace(out_dir: str) -> int:
+    """Folder-input smoke (workspace).
+
+    Creates a temp folder with multiple *.txt files and runs main.py against the folder input.
+    """
+    project_root = _project_root()
+    main_py = project_root / "main.py"
+    if not main_py.exists():
+        print(f"ERROR: {main_py} not found")
+        return 30
+
+    tmp_in = Path(tempfile.mkdtemp())
+    try:
+        (tmp_in / "a.txt").write_text("a\n", encoding="utf-8")
+        (tmp_in / "b.txt").write_text("b\n", encoding="utf-8")
+
+        # Ensure out dir exists in workspace
+        out_path = _as_path_under_root(out_dir, project_root).resolve()
+        out_path.mkdir(parents=True, exist_ok=True)
+
+        try:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(main_py),
+                    "--input",
+                    str(tmp_in),
+                    "--out",
+                    str(out_path),
+                ],
+                cwd=str(project_root),
+                check=True,
+            )
+        except subprocess.CalledProcessError as e:
+            print("ERROR: folder smoke (main.py) failed:", e)
+            return 31
+
+        latest = _find_latest_report(out_path)
+        if not latest:
+            print(f"ERROR: folder smoke did not produce report in {out_path}")
+            return 32
+
+        try:
+            _validate_report(latest)
+        except Exception as e:
+            print("ERROR: folder smoke report validation failed:", e)
+            print(latest.read_text(encoding="utf-8"))
+            return 33
+
+        try:
+            _validate_manifest_files(latest)
+        except Exception as e:
+            print("ERROR: folder smoke manifest validation failed:", e)
+            return 33
+
+        try:
+            _validate_manifest_files(tmp_in / "a.txt")
+            _validate_manifest_files(tmp_in / "b.txt")
+        except Exception as e:
+            print("ERROR: folder smoke input manifest validation failed:", e)
+            return 33
+
+        print("FOLDER SMOKE (workspace): OK - latest report:", latest)
+        return 0
+    finally:
+        try:
+            shutil.rmtree(tmp_in)
+        except Exception:
+            pass
+
+
+def run_negative_no_txt_workspace(out_dir: str) -> int:
+    """Negative test: folder input with no *.txt should fail (non-zero)."""
+    project_root = _project_root()
+    main_py = project_root / "main.py"
+    if not main_py.exists():
+        print(f"ERROR: {main_py} not found")
+        return 40
+
+    empty_dir = Path(tempfile.mkdtemp())
+    try:
+        out_path = _as_path_under_root(out_dir, project_root).resolve()
+        out_path.mkdir(parents=True, exist_ok=True)
+
+        proc = subprocess.run(
+            [sys.executable, str(main_py), "--input", str(empty_dir), "--out", str(out_path)],
+            cwd=str(project_root),
+        )
+        if proc.returncode == 0:
+            print("ERROR: expected non-zero exit code for folder with no *.txt files")
+            return 41
+        print("NEGATIVE (no txt): OK - non-zero exit code:", proc.returncode)
+        return 0
+    finally:
+        try:
+            shutil.rmtree(empty_dir)
         except Exception:
             pass
 
@@ -67,9 +265,9 @@ def run_smoke_isolated() -> int:
 def run_e2e_workspace(input_path: str, out_dir: str) -> int:
     """E2E workspace test.
 
-    Runs main.py (CLI surface), then validates a report exists in the requested out dir.
+    Runs main.py (CLI surface) with --zip, then validates a report + matching zip exist in the requested out dir.
     """
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = _project_root()
     main_py = project_root / "main.py"
 
     if not main_py.exists():
@@ -78,7 +276,15 @@ def run_e2e_workspace(input_path: str, out_dir: str) -> int:
 
     try:
         subprocess.run(
-            [sys.executable, str(main_py), "--input", input_path, "--out", out_dir],
+            [
+                sys.executable,
+                str(main_py),
+                "--input",
+                input_path,
+                "--out",
+                out_dir,
+                "--zip",
+            ],
             check=True,
             cwd=str(project_root),
         )
@@ -86,7 +292,7 @@ def run_e2e_workspace(input_path: str, out_dir: str) -> int:
         print("ERROR: running main.py failed:", e)
         return 11
 
-    out_path = (project_root / out_dir).resolve() if not Path(out_dir).is_absolute() else Path(out_dir).resolve()
+    out_path = _as_path_under_root(out_dir, project_root).resolve()
     if not out_path.exists():
         print(f"ERROR: output directory not found after running main.py: {out_path}")
         return 12
@@ -95,6 +301,40 @@ def run_e2e_workspace(input_path: str, out_dir: str) -> int:
     if not latest:
         print(f"ERROR: no report_*.txt files found in {out_path}")
         return 13
+
+    zip_path = latest.with_suffix(".zip")
+    if not zip_path.exists():
+        print(f"ERROR: expected zip not found next to latest report: {zip_path}")
+        return 15
+    if zip_path.stat().st_size <= 0:
+        print(f"ERROR: zip exists but is empty: {zip_path}")
+        return 16
+
+    try:
+        _validate_manifest_files(latest)
+    except Exception as e:
+        print("ERROR: manifest validation failed:", e)
+        return 16
+
+    resolved_input = _as_path_under_root(input_path, project_root).resolve()
+    try:
+        _validate_manifest_files(resolved_input)
+    except Exception as e:
+        print("ERROR: input manifest validation failed:", e)
+        return 16
+
+    expected = {
+        latest.name,
+        f"{latest.stem}.manifest.json",
+        f"{latest.stem}.manifest.sha256",
+        f"{resolved_input.stem}.manifest.json",
+        f"{resolved_input.stem}.manifest.sha256",
+    }
+    try:
+        _validate_zip_contains(zip_path, expected)
+    except Exception as e:
+        print("ERROR: zip validation failed:", e)
+        return 16
 
     try:
         _validate_report(latest)
@@ -107,9 +347,96 @@ def run_e2e_workspace(input_path: str, out_dir: str) -> int:
     return 0
 
 
+def run_pdf_smoke() -> int:
+    """PDF smoke test.
+
+    Generates one PDF per template into a temporary output directory and asserts:
+    - file exists
+    - file size > 0
+    """
+    project_root = _project_root()
+    generator = project_root / "src" / "vo3lkr_template_pdf.py"
+    if not generator.exists():
+        print(f"ERROR: PDF generator not found: {generator}")
+        return 20
+
+    out_dir = Path(tempfile.mkdtemp())
+    try:
+        # Discover templates:
+        # - templates/*.json OR flat *.json in repo root (excluding report artifacts)
+        tpl_dir = project_root / "templates"
+        template_names: list[str] = []
+        if tpl_dir.exists():
+            template_names = sorted([p.stem for p in tpl_dir.glob("*.json")])
+        else:
+            template_names = sorted(
+                [
+                    p.stem
+                    for p in project_root.glob("*.json")
+                    if p.is_file() and not p.name.startswith("report_")
+                ]
+            )
+        if not template_names:
+            print("ERROR: no JSON templates found (expected templates/*.json or *.json in repo root)")
+            return 21
+
+        templates = template_names
+        for tpl in templates:
+            before = set(out_dir.glob("*.pdf"))
+            try:
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(generator),
+                        "--template",
+                        tpl,
+                        "--out",
+                        str(out_dir),
+                    ],
+                    check=True,
+                    cwd=str(project_root),
+                )
+            except subprocess.CalledProcessError as e:
+                print("ERROR: PDF generation failed:", e)
+                return 21
+
+            after = set(out_dir.glob("*.pdf"))
+            created = sorted(after - before)
+            if not created:
+                print(f"ERROR: no PDF created for template '{tpl}' in {out_dir}")
+                return 22
+
+            newest = max(created, key=lambda p: p.stat().st_mtime)
+            if newest.stat().st_size <= 0:
+                print(f"ERROR: created PDF is empty for template '{tpl}': {newest}")
+                return 23
+
+            try:
+                _validate_manifest_files(newest)
+            except Exception as e:
+                print(f"ERROR: PDF manifest validation failed for template '{tpl}':", e)
+                return 24
+
+            try:
+                # Template input manifests are written into the PDF out dir using the template stem.
+                # Pass a fake primary with the right stem so the manifest filenames match.
+                _validate_manifest_files(out_dir / f"{tpl}.json")
+            except Exception as e:
+                print(f"ERROR: PDF input manifest validation failed for template '{tpl}':", e)
+                return 24
+
+        print("PDF SMOKE: OK - PDFs created in:", out_dir)
+        return 0
+    finally:
+        try:
+            shutil.rmtree(out_dir)
+        except Exception:
+            pass
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tests/run.py", description="Vo3lk3r consolidated smoke + E2E test runner")
-    p.add_argument("--mode", choices=["smoke", "e2e", "all"], default="all")
+    p.add_argument("--mode", choices=["smoke", "e2e", "pdf", "all"], default="all")
     p.add_argument("--input", default="data/input.txt")
     p.add_argument("--out", default="output")
     return p
@@ -122,9 +449,21 @@ def main() -> int:
         rc = run_smoke_isolated()
         if rc != 0:
             return rc
+        # Add folder+negative coverage to smoke gate (workspace)
+        rc = run_folder_smoke_workspace(out_dir=args.out)
+        if rc != 0:
+            return rc
+        rc = run_negative_no_txt_workspace(out_dir=args.out)
+        if rc != 0:
+            return rc
 
     if args.mode in ("e2e", "all"):
         rc = run_e2e_workspace(input_path=args.input, out_dir=args.out)
+        if rc != 0:
+            return rc
+
+    if args.mode in ("pdf", "all"):
+        rc = run_pdf_smoke()
         if rc != 0:
             return rc
 

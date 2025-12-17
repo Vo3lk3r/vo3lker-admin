@@ -2,6 +2,9 @@
 
 Automatischer System- & Dev-Check für das Vo3lk3r-Setup.
 
+## Line Endings
+Line endings are normalized to LF via `.gitattributes`. Do not rely on CRLF.
+
 ## Checks
 - Python / pip
 - Node / npm
