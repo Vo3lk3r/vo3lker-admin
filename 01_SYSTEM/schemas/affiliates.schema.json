@@ -1,0 +1,36 @@
+{
+  "required": [
+    "affiliate_id",
+    "created_at",
+    "status",
+    "partner",
+    "offer",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "title": "Vo3lk3r register: affiliates",
+  "type": "object",
+  "properties": {
+    "notes": {
+      "type": "string"
+    },
+    "affiliate_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "partner": {
+      "type": "string"
+    },
+    "offer": {
+      "type": "string"
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+

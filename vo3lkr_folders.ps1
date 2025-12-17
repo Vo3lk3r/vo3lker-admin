@@ -40,10 +40,10 @@ function Get-Vo3lkrFolderSpec {
     )
 
     SchemaFiles       = @(
-      '01_SYSTEM\schemas\legal_cases.json',
-      '01_SYSTEM\schemas\content_queue.json',
-      '01_SYSTEM\schemas\products.json',
-      '01_SYSTEM\schemas\affiliates.json'
+      '01_SYSTEM\schemas\legal_cases.schema.json',
+      '01_SYSTEM\schemas\content_queue.schema.json',
+      '01_SYSTEM\schemas\products.schema.json',
+      '01_SYSTEM\schemas\affiliates.schema.json'
     )
 
     BaseDocs         = @(

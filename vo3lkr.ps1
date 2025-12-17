@@ -109,6 +109,61 @@ function Write-TextFileWithBackup {
   Write-Host "[WRITE] $Path" -ForegroundColor Green
 }
 
+function Write-TextFile {
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [Parameter(Mandatory = $true)][string]$Content,
+    [switch]$Overwrite
+  )
+
+  $dir = Split-Path -Parent $Path
+  New-DirectoryIfMissing -Path $dir
+
+  if (Test-Path -LiteralPath $Path) {
+    if (-not $Overwrite) {
+      Write-Host "[SKIP] Exists: $Path (use -Overwrite to replace)" -ForegroundColor Yellow
+      return
+    }
+  }
+
+  Set-Content -LiteralPath $Path -Value $Content -Encoding utf8
+  Write-Host "[WRITE] $Path" -ForegroundColor Green
+}
+
+function Get-RegisterSchemaJson {
+  param(
+    [Parameter(Mandatory = $true)][string]$RegisterName,
+    [Parameter(Mandatory = $true)][string[]]$Columns
+  )
+
+  $props = @{}
+  foreach ($c in $Columns) {
+    $col = $c.Trim()
+    if (-not $col) { continue }
+
+    if ($col -match '(_at)$' -or $col -in @('opened_at', 'created_at')) {
+      $props[$col] = @{ type = 'string'; format = 'date-time' }
+    }
+    elseif ($col -eq 'price') {
+      $props[$col] = @{ type = 'number' }
+    }
+    else {
+      $props[$col] = @{ type = 'string' }
+    }
+  }
+
+  $schemaObj = @{
+    '$schema'            = 'http://json-schema.org/draft-07/schema#'
+    title                = "Vo3lk3r register: $RegisterName"
+    type                 = 'object'
+    properties           = $props
+    required             = @($Columns)
+    additionalProperties = $false
+  }
+
+  return ($schemaObj | ConvertTo-Json -Depth 20)
+}
+
 function Get-DocContent {
   param(
     [Parameter(Mandatory = $true)][string]$Name,
@@ -395,7 +450,8 @@ Root: {{ROOT}}
 
 function Invoke-Audit {
   param(
-    [Parameter(Mandatory = $true)][string]$Vo3lkrRoot
+    [Parameter(Mandatory = $true)][string]$Vo3lkrRoot,
+    [Parameter(Mandatory = $true)][string]$RepoRoot
   )
 
   $auditScript = Join-Path $PSScriptRoot 'check.ps1'
@@ -439,11 +495,104 @@ function Invoke-Audit {
       Write-Host "[MISSING] $p (run: $($FolderSpec.BootstrapHint))" -ForegroundColor Yellow
     }
   }
+
+  Write-Host "`n--- SSOT / Registers ---" -ForegroundColor Cyan
+  $ssotRoot = Join-Path $RepoRoot '01_SYSTEM'
+  $registersDir = Join-Path $ssotRoot 'registers'
+  $schemasDir = Join-Path $ssotRoot 'schemas'
+
+  $errors = New-Object System.Collections.Generic.List[string]
+
+  if (-not (Test-Path -LiteralPath $registersDir)) {
+    $errors.Add("Missing registers directory: $registersDir (run: $($FolderSpec.BootstrapHint))")
+  }
+  if (-not (Test-Path -LiteralPath $schemasDir)) {
+    $errors.Add("Missing schemas directory: $schemasDir (run: $($FolderSpec.BootstrapHint))")
+  }
+
+  foreach ($reg in $FolderSpec.Registers) {
+    $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
+    $schemaPath = Join-Path $schemasDir ("{0}.schema.json" -f $reg.Name)
+
+    if (-not (Test-Path -LiteralPath $csvPath)) {
+      $errors.Add("Missing register CSV: $csvPath (run: $($FolderSpec.BootstrapHint))")
+      continue
+    }
+    if (-not (Test-Path -LiteralPath $schemaPath)) {
+      $errors.Add("Missing schema JSON: $schemaPath (run: $($FolderSpec.BootstrapHint))")
+      continue
+    }
+
+    $header = ''
+    try {
+      $header = (Get-Content -LiteralPath $csvPath -TotalCount 1 -ErrorAction Stop) -join ''
+      $header = $header.Trim()
+    }
+    catch {
+      $header = ''
+    }
+
+    if (-not $header) {
+      $errors.Add("Invalid CSV header (empty): $csvPath (expected at least the required columns)")
+      continue
+    }
+
+    $headerCols = @($header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    if (-not $headerCols -or $headerCols.Count -eq 0) {
+      $errors.Add("Invalid CSV header (no columns): $csvPath")
+      continue
+    }
+
+    $schema = $null
+    try {
+      $schema = (Get-Content -LiteralPath $schemaPath -Raw -ErrorAction Stop | ConvertFrom-Json)
+    }
+    catch {
+      $errors.Add("Invalid schema JSON (cannot parse): $schemaPath")
+      continue
+    }
+
+    $required = @()
+    try {
+      if ($schema.required) {
+        $required = @($schema.required | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+      }
+    }
+    catch {
+      $required = @()
+    }
+
+    if (-not $required -or $required.Count -eq 0) {
+      $errors.Add("Schema has no required fields: $schemaPath")
+      continue
+    }
+
+    $missing = @($required | Where-Object { $headerCols -notcontains $_ })
+    $extra = @($headerCols | Where-Object { $required -notcontains $_ })
+
+    if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
+      $msg = "Header/schema mismatch for '$($reg.Name)': $csvPath <-> $schemaPath"
+      if ($missing.Count -gt 0) { $msg += " | missing: $($missing -join ', ')" }
+      if ($extra.Count -gt 0) { $msg += " | extra: $($extra -join ', ')" }
+      $errors.Add($msg)
+      continue
+    }
+
+    Write-Host "[OK] $($reg.Name) -> header matches schema required fields" -ForegroundColor Green
+  }
+
+  if ($errors.Count -gt 0) {
+    foreach ($e in $errors) {
+      Write-Host "[FAIL] $e" -ForegroundColor Red
+    }
+    throw "SSOT / Registers validation failed. Run: $($FolderSpec.BootstrapHint)"
+  }
 }
 
 function Invoke-Bootstrap {
   param(
     [Parameter(Mandatory = $true)][string]$Vo3lkrRoot,
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
     [switch]$Overwrite
   )
 
@@ -464,31 +613,33 @@ function Invoke-Bootstrap {
   }
 
   # Registry layer: registers + schemas
-  $registersDir = Join-Path $Vo3lkrRoot '01_SYSTEM\registers'
-  $schemasDir = Join-Path $Vo3lkrRoot '01_SYSTEM\schemas'
-  New-DirectoryIfMissing -Path $registersDir
-  New-DirectoryIfMissing -Path $schemasDir
+  $registersDirGlobal = Join-Path $Vo3lkrRoot '01_SYSTEM\registers'
+  $schemasDirGlobal = Join-Path $Vo3lkrRoot '01_SYSTEM\schemas'
+  New-DirectoryIfMissing -Path $registersDirGlobal
+  New-DirectoryIfMissing -Path $schemasDirGlobal
+
+  # Tracked SSOT layer inside this repo (single source of truth)
+  $registersDirRepo = Join-Path $RepoRoot '01_SYSTEM\registers'
+  $schemasDirRepo = Join-Path $RepoRoot '01_SYSTEM\schemas'
+  New-DirectoryIfMissing -Path $registersDirRepo
+  New-DirectoryIfMissing -Path $schemasDirRepo
 
   foreach ($reg in $FolderSpec.Registers) {
-    $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
-    $csvContent = ($reg.Header + "`n")
-    Write-TextFileWithBackup -Path $csvPath -Content $csvContent -Overwrite:$Overwrite
-
     $cols = @($reg.Header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $props = @{}
-    foreach ($c in $cols) { $props[$c] = @{ type = 'string' } }
+    $csvContent = ($reg.Header + "`n")
+    $schemaJson = (Get-RegisterSchemaJson -RegisterName $reg.Name -Columns $cols)
 
-    $schemaObj = @{
-      '$schema'            = 'https://json-schema.org/draft/2020-12/schema'
-      title                = "Vo3lk3r register: $($reg.Name)"
-      type                 = 'object'
-      properties           = $props
-      required             = @($cols[0])
-      additionalProperties = $true
-    }
-    $schemaJson = ($schemaObj | ConvertTo-Json -Depth 10)
-    $schemaPath = Join-Path $schemasDir ("{0}.json" -f $reg.Name)
-    Write-TextFileWithBackup -Path $schemaPath -Content ($schemaJson + "`n") -Overwrite:$Overwrite
+    # Global Vo3lk3r root (existing behavior)
+    $csvPathGlobal = Join-Path $registersDirGlobal ("{0}.csv" -f $reg.Name)
+    $schemaPathGlobal = Join-Path $schemasDirGlobal ("{0}.schema.json" -f $reg.Name)
+    Write-TextFileWithBackup -Path $csvPathGlobal -Content $csvContent -Overwrite:$Overwrite
+    Write-TextFileWithBackup -Path $schemaPathGlobal -Content ($schemaJson + "`n") -Overwrite:$Overwrite
+
+    # Repo-tracked SSOT (no backups to avoid dirty working tree)
+    $csvPathRepo = Join-Path $registersDirRepo ("{0}.csv" -f $reg.Name)
+    $schemaPathRepo = Join-Path $schemasDirRepo ("{0}.schema.json" -f $reg.Name)
+    Write-TextFile -Path $csvPathRepo -Content $csvContent -Overwrite:$Overwrite
+    Write-TextFile -Path $schemaPathRepo -Content ($schemaJson + "`n") -Overwrite:$Overwrite
   }
 
   Write-Host "\nBootstrap complete." -ForegroundColor Cyan
@@ -507,8 +658,8 @@ else {
 }
 
 switch ($Command) {
-  'audit' { Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot }
-  'bootstrap' { Invoke-Bootstrap -Vo3lkrRoot $Vo3lkrRoot -Overwrite:$Overwrite }
+  'audit' { Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot }
+  'bootstrap' { Invoke-Bootstrap -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot -Overwrite:$Overwrite }
   'paths' {
     Write-Host "=== VO3LK3R PATHS ===" -ForegroundColor Cyan
     Write-Host "RepoRoot:   $RepoRoot" -ForegroundColor Cyan

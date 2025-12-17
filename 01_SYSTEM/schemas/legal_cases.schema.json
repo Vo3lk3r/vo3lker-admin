@@ -1,0 +1,32 @@
+{
+  "required": [
+    "case_id",
+    "opened_at",
+    "status",
+    "subject",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "title": "Vo3lk3r register: legal_cases",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "opened_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+

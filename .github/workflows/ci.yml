@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,10 +27,13 @@ jobs:
         run: |
           python -m compileall src
 
+      - name: Audit (vo3lkr.ps1)
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 audit
+
       - name: Prepare sample input
         run: |
-          mkdir -p data
-          printf 'CI sample input\n' > data/input.txt
+          pwsh -NoProfile -Command "New-Item -ItemType Directory -Force -Path data | Out-Null; Set-Content -Path data/input.txt -Value 'CI sample input' -Encoding utf8"
 
       - name: Run tests (smoke + e2e)
         run: |
