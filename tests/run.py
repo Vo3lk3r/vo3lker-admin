@@ -1,10 +1,67 @@
 import argparse
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+
+def _venv_python_for_repo(repo_root: Path) -> Path:
+    if os.name == "nt":
+        return (repo_root / ".venv" / "Scripts" / "python.exe").resolve()
+    return (repo_root / ".venv" / "bin" / "python").resolve()
+
+
+def _paths_same(a: Path, b: Path) -> bool:
+    try:
+        return a.resolve().samefile(b.resolve())
+    except Exception:
+        return str(a.resolve()).lower() == str(b.resolve()).lower()
+
+
+def _ensure_pdf_deps_or_reexec(mode: str) -> None:
+    if mode not in ("pdf", "all"):
+        return
+
+    try:
+        import reportlab  # noqa: F401
+        return
+    except Exception:
+        pass
+
+    repo_root = Path(__file__).resolve().parents[1]
+    venv_py = _venv_python_for_repo(repo_root)
+    running_under_venv = _paths_same(Path(sys.executable), venv_py)
+
+    if venv_py.exists() and (not running_under_venv):
+        print(f"[INFO] reportlab missing under {sys.executable}; re-exec using: {venv_py}")
+        sys.stdout.flush()
+        os.execv(str(venv_py), [str(venv_py), *sys.argv])
+
+    print("ERROR: PDF deps missing: cannot import 'reportlab'.")
+    print(f"Current interpreter: {sys.executable}")
+
+    if not venv_py.exists():
+        print(f"Repo-local venv interpreter not found: {venv_py}")
+        if os.name == "nt":
+            print("Action: install deps into .venv and re-run:")
+            print("  .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt")
+            print("  .\\.venv\\Scripts\\python.exe tests\\run.py --mode all --input data\\input.txt --out output")
+        else:
+            print("Action: install deps into .venv and re-run:")
+            print("  ./.venv/bin/python -m pip install -r requirements.txt")
+            print("  ./.venv/bin/python tests/run.py --mode all --input data/input.txt --out output")
+        raise SystemExit(90)
+
+    print(f"Repo-local venv interpreter exists: {venv_py}")
+    if running_under_venv:
+        print("Action: install deps into this interpreter and retry:")
+        print(f"  {sys.executable} -m pip install -r requirements.txt")
+        raise SystemExit(91)
+
+    raise SystemExit(92)
 
 
 def _find_project_root(start: Path) -> Path:
@@ -444,6 +501,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
+
+    _ensure_pdf_deps_or_reexec(args.mode)
 
     if args.mode in ("smoke", "all"):
         rc = run_smoke_isolated()
