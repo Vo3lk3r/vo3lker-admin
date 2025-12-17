@@ -1,61 +1,62 @@
 [CmdletBinding()]
 param(
-  [string]$OutDir = 'backup',
+  [string]$OutDir = 'exports',
   [string]$Prefix = 'repo_root',
-  [string[]]$ExcludeFolderNames = @('.git', '.venv', '__pycache__', 'out', 'output', 'backup', 'node_modules'),
-  [switch]$ExcludeZipFiles = $true
+  [switch]$IncludeShortSha = $true,
+  [string[]]$ExcludeRepoPaths = @('output', 'out', 'backup', '.venv', '__pycache__')
 )
 
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
+
 $outDirAbs = (Join-Path $repoRoot $OutDir)
 New-Item -ItemType Directory -Path $outDirAbs -Force | Out-Null
-$zipPath = Join-Path $outDirAbs ("{0}_{1}.zip" -f $Prefix, $stamp)
 
-# Normalize excludes to lower-case for comparisons
-$excludeNames = @($ExcludeFolderNames | ForEach-Object { $_.ToLowerInvariant() })
-
-function Should-Exclude([string]$fullPath) {
-  $p = ($fullPath -replace '/', '\\')
-
-  # Exclude folder segments by name
-  $parts = $p.Split('\\') | Where-Object { $_ -ne '' }
-  foreach ($part in $parts) {
-    if ($excludeNames -contains $part.ToLowerInvariant()) { return $true }
+$shortSha = ''
+if ($IncludeShortSha) {
+  try {
+    $shortSha = (& git -C $repoRoot rev-parse --short HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0) { $shortSha = '' }
+    $shortSha = ($shortSha ?? '').Trim()
   }
-
-  if ($ExcludeZipFiles) {
-    if ($p.ToLowerInvariant().EndsWith('.zip')) { return $true }
+  catch {
+    $shortSha = ''
   }
-
-  return $false
 }
 
+$fileName = if ($shortSha) {
+  "{0}_{1}__{2}.zip" -f $Prefix, $stamp, $shortSha
+}
+else {
+  "{0}_{1}.zip" -f $Prefix, $stamp
+}
+
+$zipPath = Join-Path $outDirAbs $fileName
 if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
 
-Add-Type -AssemblyName System.IO.Compression
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+# Tracked-only statepack: uses git archive so untracked/build artifacts are excluded by default.
+# Also excludes known generated folders even if they are (accidentally) tracked.
+$archiveArgs = @(
+  'archive',
+  '--format=zip',
+  '--output',
+  $zipPath,
+  'HEAD',
+  '--',
+  '.'
+)
 
-$files = Get-ChildItem -LiteralPath $repoRoot -Recurse -File -Force |
-  Where-Object { -not (Should-Exclude $_.FullName) }
-
-$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
-try {
-  foreach ($f in $files) {
-    $rel = [System.IO.Path]::GetRelativePath($repoRoot, $f.FullName)
-    $entryName = ($rel -replace '\\', '/')
-    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-      $zip,
-      $f.FullName,
-      $entryName,
-      [System.IO.Compression.CompressionLevel]::Optimal
-    ) | Out-Null
+foreach ($p in $ExcludeRepoPaths) {
+  if ($p -and $p.Trim()) {
+    $archiveArgs += ":(exclude)$($p.Trim())"
   }
 }
-finally {
-  $zip.Dispose()
+
+& git -C $repoRoot @archiveArgs
+if ($LASTEXITCODE -ne 0) {
+  throw "git archive failed (exit code $LASTEXITCODE). Ensure this is a git repo and git is installed."
 }
 
 $item = Get-Item -LiteralPath $zipPath

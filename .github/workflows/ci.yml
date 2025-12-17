@@ -38,3 +38,16 @@ jobs:
       - name: Run tests (smoke + e2e)
         run: |
           python tests/run.py --mode all --input data/input.txt --out output
+
+      - name: Build VO3LK3R STATEPACK (zip)
+        if: always()
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/make_repo_root_zip.ps1 -OutDir exports -Prefix VO3LK3R_STATEPACK
+
+      - name: Upload VO3LK3R STATEPACK artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VO3LK3R_STATEPACK
+          path: exports/*.zip
+          if-no-files-found: error
