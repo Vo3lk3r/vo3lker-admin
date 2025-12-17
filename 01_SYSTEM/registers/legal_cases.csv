@@ -1,2 +1,2 @@
-case_id,opened_at,status,subject,notes
+case_id,opened_at,status,subject,notes,source,artifact_path
 

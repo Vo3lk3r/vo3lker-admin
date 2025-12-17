@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Protocol, Sequence
@@ -23,6 +23,8 @@ class Message:
     subject: str
     body: str
     source_path: Path
+    tags: tuple[str, ...] = ()
+    header: dict[str, str] = field(default_factory=dict)
     attachments: tuple[Attachment, ...] = ()
 
 

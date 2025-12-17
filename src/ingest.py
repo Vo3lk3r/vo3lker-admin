@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import shutil
 import sys
@@ -15,6 +16,10 @@ from src.evidence import write_manifest_for_primary
 from src.connectors.base import Message, Result, now_iso
 from src.connectors.email_mock import EmailMockConnector
 from src.connectors.telegram_mock import TelegramMockConnector
+
+
+DOMAIN_TAGS = ("LEGAL", "CONTENT", "PRODUCT", "AFF", "OPS", "FIN")
+ACTION_TAGS = ("NEW", "UPDATE", "CLOSE")
 
 
 def _project_root() -> Path:
@@ -38,17 +43,40 @@ def _copy_if_exists(src: Path, dest: Path) -> None:
     shutil.copy2(src, dest)
 
 
-def _tags_from_text(text: str) -> set[str]:
-    tags: set[str] = set()
-    lower = text.lower()
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-    # Very simple deterministic heuristics (no NLP).
-    if "#content_queue" in lower or "[tag:content_queue]" in lower:
-        tags.add("content_queue")
-    if "#legal_cases" in lower or "#legal_case" in lower or "[tag:legal_cases]" in lower:
-        tags.add("legal_cases")
 
-    return tags
+def _parse_tag_kv(tags_raw: tuple[str, ...]) -> dict[str, str]:
+    kv: dict[str, str] = {}
+    for t in tags_raw:
+        if ":" not in t:
+            continue
+        k, v = t.split(":", 1)
+        k = k.strip().upper()
+        v = v.strip().upper()
+        if k:
+            kv[k] = v
+    return kv
+
+
+def _domain_from_tags(tags_raw: tuple[str, ...]) -> str:
+    tags_norm = [t.strip().upper() for t in tags_raw if t.strip()]
+    found = [t for t in tags_norm if (":" not in t) and (t in DOMAIN_TAGS)]
+    if len(found) != 1:
+        raise ValueError(
+            f"Expected exactly one domain tag among {DOMAIN_TAGS}, got: {found} (raw={list(tags_raw)})"
+        )
+    return found[0]
+
+
+def _action_from_tags(tags_raw: tuple[str, ...]) -> str | None:
+    tags_norm = [t.strip().upper() for t in tags_raw if t.strip()]
+    found = [t for t in tags_norm if (":" not in t) and (t in ACTION_TAGS)]
+    if not found:
+        return None
+    # If multiple are present, pick the first deterministically.
+    return found[0]
 
 
 def _append_register_row(register_csv: Path, row: dict[str, str]) -> None:
@@ -80,40 +108,187 @@ def _append_register_row(register_csv: Path, row: dict[str, str]) -> None:
         w.writerow(row)
 
 
-def _maybe_append_ssot(project_root: Path, message: Message) -> list[Path]:
-    tags = _tags_from_text(message.body)
-    if not tags:
-        return []
+def _require_header_id_for_action(action: str, header: dict[str, str]) -> str:
+    if action not in ("UPDATE", "CLOSE"):
+        return ""
+    cid = (header.get("CASE_ID") or "").strip()
+    generic = (header.get("ID") or "").strip()
+    if cid:
+        return cid
+    if generic:
+        return generic
+    raise ValueError(f"{action} requires header ID or CASE_ID")
 
-    written: list[Path] = []
+
+def _register_row_for_domain(
+    *,
+    project_root: Path,
+    domain: str,
+    action: str,
+    message: Message,
+    primary_artifact: Path,
+) -> tuple[Path, dict[str, str]]:
     registers_dir = (project_root / "01_SYSTEM" / "registers").resolve()
+    registers_dir.mkdir(parents=True, exist_ok=True)
 
-    if "content_queue" in tags:
-        p = registers_dir / "content_queue.csv"
+    status_map = {"NEW": "new", "UPDATE": "update", "CLOSE": "closed"}
+    status = status_map.get(action, "new")
+
+    source = str(message.source_path.resolve())
+    artifact_path = str(primary_artifact.resolve())
+    notes = (message.header.get("NOTES") or "").strip()
+
+    if domain == "LEGAL":
+        p = registers_dir / "legal_cases.csv"
+        case_id = (message.header.get("CASE_ID") or message.header.get("ID") or message.message_id).strip()
         row = {
-            "content_id": message.message_id,
+            "case_id": case_id,
+            "opened_at": datetime.now().isoformat(),
+            "status": status,
+            "subject": message.subject,
+            "notes": notes,
+            "source": source,
+            "artifact_path": artifact_path,
+        }
+        return p, row
+
+    if domain == "CONTENT":
+        p = registers_dir / "content_queue.csv"
+        content_id = (message.header.get("ID") or message.message_id).strip()
+        row = {
+            "content_id": content_id,
             "created_at": datetime.now().isoformat(),
-            "status": "new",
+            "status": status,
             "channel": message.connector,
             "title": message.subject,
-            "notes": f"ingest:{message.source_path.name}",
+            "notes": notes,
+            "source": source,
+            "artifact_path": artifact_path,
         }
-        _append_register_row(p, row)
-        written.append(p)
+        return p, row
 
-    if "legal_cases" in tags:
-        p = registers_dir / "legal_cases.csv"
+    if domain == "PRODUCT":
+        p = registers_dir / "products.csv"
+        product_id = (message.header.get("ID") or message.message_id).strip()
+        name = (message.header.get("NAME") or message.subject).strip()
+        price_str = (message.header.get("PRICE") or "0").strip()
+        try:
+            price_val = str(float(price_str))
+        except Exception:
+            price_val = "0"
         row = {
-            "case_id": message.message_id,
-            "opened_at": datetime.now().isoformat(),
-            "status": "new",
-            "subject": message.subject,
-            "notes": f"ingest:{message.source_path.name}",
+            "product_id": product_id,
+            "created_at": datetime.now().isoformat(),
+            "status": status,
+            "name": name,
+            "price": price_val,
+            "notes": notes,
+            "source": source,
+            "artifact_path": artifact_path,
         }
-        _append_register_row(p, row)
-        written.append(p)
+        return p, row
 
-    return written
+    if domain == "AFF":
+        p = registers_dir / "affiliates.csv"
+        affiliate_id = (message.header.get("ID") or message.message_id).strip()
+        partner = (message.header.get("PARTNER") or "").strip()
+        offer = (message.header.get("OFFER") or "").strip()
+        row = {
+            "affiliate_id": affiliate_id,
+            "created_at": datetime.now().isoformat(),
+            "status": status,
+            "partner": partner,
+            "offer": offer,
+            "notes": notes,
+            "source": source,
+            "artifact_path": artifact_path,
+        }
+        return p, row
+
+    if domain == "OPS":
+        p = registers_dir / "ops.csv"
+        ops_id = (message.header.get("ID") or message.message_id).strip()
+        title = (message.header.get("TITLE") or message.subject).strip()
+        row = {
+            "ops_id": ops_id,
+            "created_at": datetime.now().isoformat(),
+            "status": status,
+            "title": title,
+            "notes": notes,
+            "source": source,
+            "artifact_path": artifact_path,
+        }
+        return p, row
+
+    if domain == "FIN":
+        p = registers_dir / "fin.csv"
+        fin_id = (message.header.get("ID") or message.message_id).strip()
+        title = (message.header.get("TITLE") or message.subject).strip()
+        row = {
+            "fin_id": fin_id,
+            "created_at": datetime.now().isoformat(),
+            "status": status,
+            "title": title,
+            "notes": notes,
+            "source": source,
+            "artifact_path": artifact_path,
+        }
+        return p, row
+
+    raise ValueError(f"Unknown domain: {domain}")
+
+
+def _write_register_entry(
+    *,
+    project_root: Path,
+    domain: str,
+    action: str,
+    message: Message,
+    primary_artifact: Path,
+) -> Path:
+    # For UPDATE/CLOSE, enforce explicit ID/CASE_ID presence.
+    _require_header_id_for_action(action, message.header)
+
+    register_csv, row = _register_row_for_domain(
+        project_root=project_root,
+        domain=domain,
+        action=action,
+        message=message,
+        primary_artifact=primary_artifact,
+    )
+
+    _append_register_row(register_csv, row)
+    return register_csv
+
+
+def _render_pdf_from_body(*, pdf_path: Path, title: str, body: str) -> None:
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.units import mm
+        from reportlab.pdfgen import canvas
+    except Exception as e:
+        raise RuntimeError(f"PDF requested but reportlab not available: {e}")
+
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+
+    c = canvas.Canvas(str(pdf_path), pagesize=A4)
+    width, height = A4
+    x = 15 * mm
+    y = height - 20 * mm
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(x, y, title[:120])
+    y -= 10 * mm
+    c.setFont("Helvetica", 10)
+
+    for line in body.splitlines() or [""]:
+        if y < 15 * mm:
+            c.showPage()
+            y = height - 20 * mm
+            c.setFont("Helvetica", 10)
+        c.drawString(x, y, line[:160])
+        y -= 5 * mm
+
+    c.save()
 
 
 def _latest_matching(dir_path: Path, glob_pattern: str) -> Path | None:
@@ -135,6 +310,61 @@ def process_message(
     _ensure_dirs(outbox_dir)
 
     processed_at = now_iso()
+
+    tags_raw = tuple(message.tags or ())
+    tag_kv = _parse_tag_kv(tags_raw)
+    domain: str
+    action: str | None
+    try:
+        domain = _domain_from_tags(tags_raw)
+        action = _action_from_tags(tags_raw)
+    except Exception as e:
+        response_path = outbox_dir / "response.json"
+        response = {
+            "schema_version": "1.0",
+            "connector": connector_name,
+            "message_id": message.message_id,
+            "received_at": message.received_at_iso,
+            "processed_at": processed_at,
+            "source": str(inbox_path),
+            "status": "fail",
+            "error": str(e),
+            "tags": list(tags_raw),
+            "header": dict(message.header or {}),
+        }
+        response_path.write_text(json.dumps(response, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        manifest_path, manifest_sha_path = write_manifest_for_primary(
+            primary_path=response_path,
+            artifacts=[response_path],
+            context={
+                "pipeline": "ingest",
+                "connector": connector_name,
+                "message_id": message.message_id,
+                "tagging_spec": "v1.0",
+                "tags": list(tags_raw),
+                "header": dict(message.header or {}),
+                "body_sha256": _sha256_text(message.body or ""),
+                "attachments": [
+                    {"name": a.name, "path": str(a.path), "exists": a.path.exists()}
+                    for a in (message.attachments or ())
+                ],
+            },
+            schema_version="1.0",
+        )
+        return Result(
+            connector=connector_name,
+            message_id=message.message_id,
+            status="fail",
+            processed_at_iso=processed_at,
+            outbox_dir=outbox_dir,
+            artifacts=tuple([response_path, manifest_path, manifest_sha_path]),
+            error=str(e),
+        )
+
+    pdf_requested = ("PDF" in [t.upper() for t in tags_raw if ":" not in t]) or (tag_kv.get("OUT") == "PDF")
+    export_requested = "EXPORT" in [t.upper() for t in tags_raw if ":" not in t]
+    out_mode = tag_kv.get("OUT", "")
 
     # Persist message body as automation input
     work_dir = (project_root / "output" / "ingest" / connector_name / message.message_id).resolve()
@@ -183,7 +413,7 @@ def process_message(
         )
 
     try:
-        # Run the existing automation pipeline.
+        # Run the existing automation pipeline (domain handlers can specialize later).
         rc = run_automation(
             project_root=project_root,
             input_path_str=str(input_file),
@@ -210,8 +440,48 @@ def process_message(
         artifacts.append(input_file.parent / f"{input_file.stem}.manifest.json")
         artifacts.append(input_file.parent / f"{input_file.stem}.manifest.sha256")
 
-        # SSOT append heuristic
-        artifacts.extend(_maybe_append_ssot(project_root, message))
+        # Optional PDF output
+        pdf_path: Path | None = None
+        if pdf_requested:
+            pdf_path = work_dir / f"{message.message_id}.pdf"
+            _render_pdf_from_body(pdf_path=pdf_path, title=f"{domain}: {message.subject}", body=message.body)
+            artifacts.append(pdf_path)
+
+        # Determine primary artifact for register + response
+        primary_artifact: Path | None = None
+        if out_mode == "PDF" and pdf_path and pdf_path.exists():
+            primary_artifact = pdf_path
+        elif out_mode == "ZIP" and report:
+            zp = report.with_suffix(".zip")
+            if zp.exists():
+                primary_artifact = zp
+        elif report:
+            primary_artifact = report
+        elif pdf_path and pdf_path.exists():
+            primary_artifact = pdf_path
+        else:
+            primary_artifact = input_file
+
+        # Register writes (#NEW/#UPDATE/#CLOSE)
+        if action:
+            reg_path = _write_register_entry(
+                project_root=project_root,
+                domain=domain,
+                action=action,
+                message=message,
+                primary_artifact=primary_artifact,
+            )
+            artifacts.append(reg_path)
+
+        # Optional export output
+        export_dir: Path | None = None
+        if export_requested:
+            export_dir = (project_root / "output" / "export" / connector_name / message.message_id).resolve()
+            _ensure_dirs(export_dir)
+            dest = export_dir / primary_artifact.name
+            _copy_if_exists(primary_artifact, dest)
+            if dest.exists():
+                artifacts.append(dest)
 
         # Write response summary into outbox
         response = {
@@ -222,6 +492,13 @@ def process_message(
             "processed_at": processed_at,
             "source": str(inbox_path),
             "work_dir": str(work_dir),
+            "tagging_spec": "v1.0",
+            "tags": list(tags_raw),
+            "header": dict(message.header or {}),
+            "domain": domain,
+            "action": action,
+            "out": out_mode or None,
+            "primary_artifact": str(primary_artifact) if primary_artifact else None,
             "status": "ok",
             "artifacts": [str(p) for p in artifacts if p.exists()],
         }
@@ -247,6 +524,14 @@ def process_message(
                 "pipeline": "ingest",
                 "connector": connector_name,
                 "message_id": message.message_id,
+                "tagging_spec": "v1.0",
+                "tags": list(tags_raw),
+                "header": dict(message.header or {}),
+                "body_sha256": _sha256_text(message.body or ""),
+                "attachments": [
+                    {"name": a.name, "path": str(a.path), "exists": a.path.exists()}
+                    for a in (message.attachments or ())
+                ],
             },
             schema_version="1.0",
         )

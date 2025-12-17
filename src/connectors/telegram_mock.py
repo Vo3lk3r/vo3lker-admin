@@ -2,47 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .base import Connector, Message, now_iso, safe_message_id_from_path
-
-
-def _parse_simple_headers(text: str) -> tuple[str, str, str]:
-    """Parse optional header block.
-
-    Supported headers (optional, case-insensitive):
-    - FROM:
-    - SUBJECT:
-
-    Header block ends at the first blank line.
-    """
-
-    sender = ""
-    subject = ""
-
-    lines = text.splitlines()
-    body_start = 0
-    for i, line in enumerate(lines):
-        if not line.strip():
-            body_start = i + 1
-            break
-
-        lower = line.lower()
-        if lower.startswith("from:"):
-            sender = line.split(":", 1)[1].strip()
-        elif lower.startswith("subject:"):
-            subject = line.split(":", 1)[1].strip()
-        else:
-            # first non-header line: treat whole content as body
-            body_start = 0
-            break
-
-    body = "\n".join(lines[body_start:]).strip() if lines else ""
-    if not sender:
-        sender = "telegram"
-    if not subject:
-        # fallback: first line of body
-        subject = (body.splitlines()[0].strip() if body.strip() else "(no subject)")
-
-    return sender, subject, body
+from .base import Message, now_iso, safe_message_id_from_path
+from .tagging_v1 import parse_tagging_spec_v1
 
 
 class TelegramMockConnector:
@@ -70,7 +31,21 @@ class TelegramMockConnector:
                 # skip invalid UTF-8; ingest will record status
                 raw = ""
 
-            sender, subject, body = _parse_simple_headers(raw) if raw else ("telegram", "(invalid utf-8)", "")
+            if raw:
+                parsed = parse_tagging_spec_v1(text=raw, source_path=path)
+                sender = parsed.header.get("FROM", "telegram")
+                subject = parsed.header.get("SUBJECT") or parsed.header.get("TITLE") or "(no subject)"
+                body = parsed.body
+                tags = parsed.tags_raw
+                header = parsed.header
+                attachments = parsed.attachments
+            else:
+                sender = "telegram"
+                subject = "(invalid utf-8)"
+                body = ""
+                tags = ()
+                header = {}
+                attachments = ()
 
             messages.append(
                 Message(
@@ -80,8 +55,10 @@ class TelegramMockConnector:
                     sender=sender,
                     subject=subject,
                     body=body,
+                    tags=tuple(tags),
+                    header=dict(header),
                     source_path=path,
-                    attachments=(),
+                    attachments=tuple(attachments),
                 )
             )
 

@@ -1,2 +1,2 @@
-product_id,created_at,status,name,price,notes
+product_id,created_at,status,name,price,notes,source,artifact_path
 

@@ -1,4 +1,6 @@
 import argparse
+import csv
+import json
 import os
 import shutil
 import subprocess
@@ -163,7 +165,7 @@ def run_ingest_smoke_workspace() -> int:
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     msg_stem = f"ingest_smoke_{stamp}"
     msg_path = inbox / f"{msg_stem}.txt"
-    msg_text = "FROM: smoke\nSUBJECT: ingest smoke\n\nhello from ingest smoke\n"
+    msg_text = "#CONTENT\nFROM: smoke\nSUBJECT: ingest smoke\n\nhello from ingest smoke\n"
     msg_path.write_text(msg_text, encoding="utf-8")
 
     outbox_msg_dir = outbox / msg_stem
@@ -214,6 +216,143 @@ def run_ingest_smoke_workspace() -> int:
         try:
             if outbox_msg_dir.exists():
                 shutil.rmtree(outbox_msg_dir)
+        except Exception:
+            pass
+
+
+def run_ingest_tagging_spec_v1_workspace() -> int:
+    """Tagging Spec v1.0 tests (workspace).
+
+    Verifies:
+    - domain routing requires exactly one domain tag
+    - #OUT:PDF produces a PDF artifact
+    - #NEW appends a registry row
+    - response manifest context includes tags/header/body_sha256/attachments
+    """
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.ingest import run_ingest_once
+    except Exception as e:
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
+        return 50
+
+    inbox = (project_root / "data" / "inbox" / "telegram").resolve()
+    outbox = (project_root / "data" / "outbox" / "telegram").resolve()
+    inbox.mkdir(parents=True, exist_ok=True)
+    outbox.mkdir(parents=True, exist_ok=True)
+
+    # Snapshot registry so we can restore workspace state.
+    legal_reg = (project_root / "01_SYSTEM" / "registers" / "legal_cases.csv").resolve()
+    legal_reg_bytes = legal_reg.read_bytes() if legal_reg.exists() else b""
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    msg_stem = f"tagging_v1_{stamp}"
+    msg_path = inbox / f"{msg_stem}.txt"
+    msg_text = (
+        "#LEGAL #NEW #OUT:PDF\n"
+        "FROM: telegram\n"
+        "SUBJECT: tagging spec v1 pdf\n"
+        "NOTES: created by tests\n"
+        "\n"
+        "hello legal world\n"
+    )
+    msg_path.write_text(msg_text, encoding="utf-8")
+
+    outbox_msg_dir = outbox / msg_stem
+    work_dir = (project_root / "output" / "ingest" / "telegram" / msg_stem).resolve()
+    processed_path = (inbox / "_processed" / msg_path.name).resolve()
+
+    try:
+        if outbox_msg_dir.exists():
+            shutil.rmtree(outbox_msg_dir)
+
+        results = run_ingest_once(project_root=project_root, connectors=["telegram"], zip_enabled=True)
+        match = [r for r in results if getattr(r, "message_id", "") == msg_stem]
+        if not match:
+            print("ERROR: tagging v1 ingest did not process expected message id:", msg_stem)
+            return 51
+
+        if not outbox_msg_dir.exists():
+            print("ERROR: outbox message dir not created:", outbox_msg_dir)
+            return 52
+
+        response = outbox_msg_dir / "response.json"
+        if not response.exists():
+            print("ERROR: missing response.json:", response)
+            return 52
+
+        # PDF artifact should exist (OUT:PDF)
+        pdfs = list(outbox_msg_dir.glob("*.pdf"))
+        if not pdfs:
+            print("ERROR: expected at least one PDF in outbox")
+            return 53
+
+        # Manifest context should include tags/header/body hash/attachments
+        mj, _ms = _manifest_paths_for_primary(response)
+        if not mj.exists():
+            print("ERROR: response manifest json missing:", mj)
+            return 54
+        payload = json.loads(mj.read_text(encoding="utf-8"))
+        ctx = payload.get("context") or {}
+        if ctx.get("tagging_spec") != "v1.0":
+            print("ERROR: manifest missing tagging_spec=v1.0")
+            return 54
+        if "tags" not in ctx or "header" not in ctx or "body_sha256" not in ctx or "attachments" not in ctx:
+            print("ERROR: manifest context missing required keys")
+            return 54
+        if "LEGAL" not in [t.upper() for t in (ctx.get("tags") or [])]:
+            print("ERROR: manifest context tags missing LEGAL")
+            return 54
+
+        # Registry append for #NEW
+        if not legal_reg.exists():
+            print("ERROR: expected legal_cases.csv to exist:", legal_reg)
+            return 55
+        rows = [
+            r
+            for r in csv.DictReader(legal_reg.read_text(encoding="utf-8").splitlines())
+            if r.get("case_id")
+        ]
+        if not rows:
+            print("ERROR: expected at least one row in legal_cases.csv after #NEW")
+            return 55
+        if rows[-1].get("case_id") != msg_stem:
+            print("ERROR: expected last registry row case_id to match message id")
+            return 55
+        if not rows[-1].get("artifact_path") or not rows[-1].get("source"):
+            print("ERROR: expected registry row to include artifact_path and source")
+            return 55
+
+        print("TAGGING V1: OK")
+        return 0
+    finally:
+        # Cleanup
+        try:
+            if outbox_msg_dir.exists():
+                shutil.rmtree(outbox_msg_dir)
+        except Exception:
+            pass
+        try:
+            if work_dir.exists():
+                shutil.rmtree(work_dir)
+        except Exception:
+            pass
+        try:
+            if processed_path.exists():
+                processed_path.unlink()
+        except Exception:
+            pass
+        try:
+            if msg_path.exists():
+                msg_path.unlink()
+        except Exception:
+            pass
+        try:
+            if legal_reg.exists():
+                legal_reg.write_bytes(legal_reg_bytes)
         except Exception:
             pass
         try:
@@ -611,6 +750,9 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_ingest_smoke_workspace()
+        if rc != 0:
+            return rc
+        rc = run_ingest_tagging_spec_v1_workspace()
         if rc != 0:
             return rc
 

@@ -4,7 +4,9 @@
     "opened_at",
     "status",
     "subject",
-    "notes"
+    "notes",
+    "source",
+    "artifact_path"
   ],
   "additionalProperties": false,
   "title": "Vo3lk3r register: legal_cases",
@@ -24,6 +26,12 @@
       "type": "string"
     },
     "subject": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "artifact_path": {
       "type": "string"
     }
   },
