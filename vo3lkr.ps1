@@ -1,10 +1,25 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'paths', 'help')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'paths', 'help')]
   [string]$Command = 'help',
 
-  [switch]$Overwrite
+  [switch]$Overwrite,
+
+  # verify flags
+  [switch]$SkipVenv,
+  [switch]$SkipDeps,
+  [switch]$SkipCompile,
+  [switch]$SkipTests,
+  [switch]$SkipAudit,
+  [switch]$SkipStatepack,
+
+  [Alias('Input')]
+  [string]$InputPath = 'data/input.txt',
+  [string]$Out = 'output',
+  [string]$StatepackOut = 'exports',
+  [string]$StatepackPrefix = 'VO3LK3R_STATEPACK',
+  [switch]$CI
 )
 
 $ErrorActionPreference = 'Stop'
@@ -646,6 +661,306 @@ function Invoke-Bootstrap {
   Write-Host "Base docs: $baseDir" -ForegroundColor Cyan
 }
 
+function Get-VenvPythonPath {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $venvDir = Join-Path $RepoRoot '.venv'
+  if ($IsWindows) {
+    return (Join-Path $venvDir 'Scripts\python.exe')
+  }
+  return (Join-Path $venvDir 'bin/python')
+}
+
+function New-RepoVenvIfMissing {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $venvDir = Join-Path $RepoRoot '.venv'
+  if (Test-Path -LiteralPath $venvDir) {
+    return @{ Created = $false; Command = '(exists)'; ExitCode = 0 }
+  }
+
+  Write-Host "[VERIFY] .venv missing; creating venv..." -ForegroundColor Cyan
+
+  $attempts = @()
+  if ($IsWindows) {
+    $attempts += ,@('py', @('-3.12', '-m', 'venv', $venvDir))
+    $attempts += ,@('py', @('-3', '-m', 'venv', $venvDir))
+    $attempts += ,@('python', @('-m', 'venv', $venvDir))
+  }
+  else {
+    $attempts += ,@('python3', @('-m', 'venv', $venvDir))
+    $attempts += ,@('python', @('-m', 'venv', $venvDir))
+  }
+
+  foreach ($a in $attempts) {
+    $exe = $a[0]
+    $args = $a[1]
+    $cmdDisplay = "$exe $($args -join ' ')"
+
+    try {
+      & $exe @args
+      if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $venvDir)) {
+        return @{ Created = $true; Command = $cmdDisplay; ExitCode = 0 }
+      }
+    }
+    catch {
+      # try next
+    }
+  }
+
+  throw "Failed to create .venv at '$venvDir'. Tried: $($attempts | ForEach-Object { $_[0] + ' ' + (($_[1]) -join ' ') } -join ' | ')"
+}
+
+function Invoke-Verify {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$Vo3lkrRoot,
+    [Parameter(Mandatory = $true)][string]$InputPath,
+    [Parameter(Mandatory = $true)][string]$Out,
+    [Parameter(Mandatory = $true)][string]$StatepackOut,
+    [Parameter(Mandatory = $true)][string]$StatepackPrefix,
+    [switch]$SkipVenv,
+    [switch]$SkipDeps,
+    [switch]$SkipCompile,
+    [switch]$SkipTests,
+    [switch]$SkipAudit,
+    [switch]$SkipStatepack,
+    [switch]$CI
+  )
+
+  $steps = @(
+    @{ Name = 'Ensure .venv'; Skip = [bool]$SkipVenv },
+    @{ Name = 'Install deps (requirements.txt)'; Skip = [bool]$SkipDeps },
+    @{ Name = 'Compile src (compileall)'; Skip = [bool]$SkipCompile },
+    @{ Name = 'Run tests (tests/run.py --mode all)'; Skip = [bool]$SkipTests },
+    @{ Name = 'Governance audit (vo3lkr.ps1 audit)'; Skip = [bool]$SkipAudit },
+    @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack }
+  )
+
+  $startedAt = Get-Date
+  $results = New-Object System.Collections.Generic.List[object]
+  $failure = $null
+
+  $inputAbs = if ([System.IO.Path]::IsPathRooted($InputPath)) {
+    [System.IO.Path]::GetFullPath($InputPath)
+  }
+  else {
+    [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $InputPath))
+  }
+
+  $outDirAbs = if ([System.IO.Path]::IsPathRooted($Out)) {
+    [System.IO.Path]::GetFullPath($Out)
+  }
+  else {
+    [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $Out))
+  }
+
+  $statepackOutRel = $StatepackOut
+  $statepackOutAbs = $null
+  if ([System.IO.Path]::IsPathRooted($StatepackOut)) {
+    $candidate = [System.IO.Path]::GetFullPath($StatepackOut)
+    $repoRootFull = [System.IO.Path]::GetFullPath($RepoRoot)
+    if ($candidate.StartsWith($repoRootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+      $statepackOutRel = $candidate.Substring($repoRootFull.Length).TrimStart('\', '/')
+      $statepackOutAbs = $candidate
+    }
+    else {
+      throw "StatepackOut must be a path inside the repo root (relative preferred). Given: $StatepackOut"
+    }
+  }
+  else {
+    $statepackOutAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $StatepackOut))
+  }
+
+  New-DirectoryIfMissing -Path $outDirAbs
+  $summaryPath = Join-Path $outDirAbs 'VERIFY_SUMMARY.json'
+
+  $venvPythonResolved = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
+
+  function Add-StepResult {
+    param(
+      [Parameter(Mandatory = $true)][string]$Name,
+      [Parameter(Mandatory = $true)][string]$Status,
+      [Parameter(Mandatory = $true)][double]$Seconds,
+      [string]$Command,
+      [int]$ExitCode = 0,
+      [string]$Message
+    )
+    $results.Add([pscustomobject]@{
+        name      = $Name
+        status    = $Status
+        seconds   = [Math]::Round($Seconds, 3)
+        command   = $Command
+        exit_code = $ExitCode
+        message   = $Message
+      }) | Out-Null
+  }
+
+  function Run-Step {
+    param(
+      [Parameter(Mandatory = $true)][int]$Index,
+      [Parameter(Mandatory = $true)][int]$Total,
+      [Parameter(Mandatory = $true)][string]$Name,
+      [Parameter(Mandatory = $true)][bool]$Skip,
+      [Parameter(Mandatory = $true)][string]$CommandDisplay,
+      [Parameter(Mandatory = $true)][scriptblock]$Action
+    )
+
+    $label = "Step $Index/$Total"
+    if ($Skip) {
+      Write-Host "[VERIFY] ${label}: $Name (SKIP)" -ForegroundColor Yellow
+      Add-StepResult -Name $Name -Status 'skipped' -Seconds 0 -Command $CommandDisplay -ExitCode 0
+      return
+    }
+
+    Write-Host "[VERIFY] ${label}: $Name" -ForegroundColor Cyan
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+
+    try {
+      $global:LASTEXITCODE = 0
+      & $Action
+      $sw.Stop()
+
+      $exitCode = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
+      if ($exitCode -ne 0) {
+        throw "Non-zero exit code: $exitCode"
+      }
+
+      Write-Host ("[OK] {0} ({1:N2}s)" -f $Name, $sw.Elapsed.TotalSeconds) -ForegroundColor Green
+      Add-StepResult -Name $Name -Status 'ok' -Seconds $sw.Elapsed.TotalSeconds -Command $CommandDisplay -ExitCode 0
+    }
+    catch {
+      $sw.Stop()
+      $exitCode = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 1 }
+      $msg = $_.Exception.Message
+
+      Write-Host "[FAIL] $Name" -ForegroundColor Red
+      Write-Host "       Command: $CommandDisplay" -ForegroundColor Red
+      Write-Host "       ExitCode: $exitCode" -ForegroundColor Red
+      Write-Host "       Error: $msg" -ForegroundColor Red
+
+      Add-StepResult -Name $Name -Status 'fail' -Seconds $sw.Elapsed.TotalSeconds -Command $CommandDisplay -ExitCode $exitCode -Message $msg
+      throw
+    }
+  }
+
+  $total = $steps.Count
+
+  try {
+    # Step 1: venv
+    $step1Cmd = "(create venv if missing at $([System.IO.Path]::GetFullPath((Join-Path $RepoRoot '.venv'))))"
+    Run-Step -Index 1 -Total $total -Name $steps[0].Name -Skip $steps[0].Skip -CommandDisplay $step1Cmd -Action {
+      $null = New-RepoVenvIfMissing -RepoRoot $RepoRoot
+    }
+
+    if (-not (Test-Path -LiteralPath $venvPythonResolved)) {
+      throw "Venv python not found at '$venvPythonResolved'. Cannot continue verify pipeline."
+    }
+
+    # Step 2: deps
+    $reqPath = Join-Path $RepoRoot 'requirements.txt'
+    $step2Cmd = "`"$venvPythonResolved`" -m pip install -r `"$reqPath`""
+    Run-Step -Index 2 -Total $total -Name $steps[1].Name -Skip $steps[1].Skip -CommandDisplay $step2Cmd -Action {
+      if (-not (Test-Path -LiteralPath $reqPath)) {
+        throw "requirements.txt not found: $reqPath"
+      }
+      & $venvPythonResolved -m pip install -r $reqPath
+    }
+
+    # Step 3: compile
+    $srcDir = Join-Path $RepoRoot 'src'
+    $step3Cmd = "`"$venvPythonResolved`" -m compileall `"$srcDir`""
+    Run-Step -Index 3 -Total $total -Name $steps[2].Name -Skip $steps[2].Skip -CommandDisplay $step3Cmd -Action {
+      & $venvPythonResolved -m compileall $srcDir
+    }
+
+    # Step 4: tests
+    $testsRunner = Join-Path $RepoRoot 'tests\run.py'
+    $step4Cmd = "`"$venvPythonResolved`" -u `"$testsRunner`" --mode all --input `"$inputAbs`" --out `"$outDirAbs`""
+    Run-Step -Index 4 -Total $total -Name $steps[3].Name -Skip $steps[3].Skip -CommandDisplay $step4Cmd -Action {
+      & $venvPythonResolved -u $testsRunner --mode all --input $inputAbs --out $outDirAbs
+    }
+
+    # Step 5: audit
+    $step5Cmd = 'pwsh ./vo3lkr.ps1 audit'
+    Run-Step -Index 5 -Total $total -Name $steps[4].Name -Skip $steps[4].Skip -CommandDisplay $step5Cmd -Action {
+      Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot
+    }
+
+    # Step 6: statepack
+    $makeZipScript = Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1'
+    $step6Cmd = "pwsh ./tools/make_repo_root_zip.ps1 -OutDir $statepackOutRel -Prefix $StatepackPrefix"
+    Run-Step -Index 6 -Total $total -Name $steps[5].Name -Skip $steps[5].Skip -CommandDisplay $step6Cmd -Action {
+      if (-not (Test-Path -LiteralPath $makeZipScript)) {
+        throw "Statepack script not found: $makeZipScript"
+      }
+      New-DirectoryIfMissing -Path $statepackOutAbs
+      & pwsh -NoProfile -ExecutionPolicy Bypass -File $makeZipScript -OutDir $statepackOutRel -Prefix $StatepackPrefix
+    }
+  }
+  catch {
+    $failure = $_
+  }
+  finally {
+    $pythonExe = $venvPythonResolved
+    try {
+      if (Test-Path -LiteralPath $venvPythonResolved) {
+        $pythonExe = (& $venvPythonResolved -c "import sys; print(sys.executable)") -join "`n"
+        $pythonExe = $pythonExe.Trim()
+      }
+    }
+    catch {
+      $pythonExe = $venvPythonResolved
+    }
+
+    $finishedAt = Get-Date
+    $overall = if ($failure) { 'fail' } else { 'ok' }
+
+    $failureMessage = $null
+    if ($failure) {
+      try { $failureMessage = $failure.Exception.Message } catch { $failureMessage = "$failure" }
+    }
+
+    $stepsOut = @()
+    try { $stepsOut = $results.ToArray() } catch { $stepsOut = @($results) }
+
+    $summary = [pscustomobject]@{
+      verify_version = 1
+      status         = $overall
+      started_at     = $startedAt.ToString('o')
+      finished_at    = $finishedAt.ToString('o')
+      total_seconds  = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
+      repo_root      = $RepoRoot
+      vo3lkr_root    = $Vo3lkrRoot
+      venv_python    = $venvPythonResolved
+      sys_executable = $pythonExe
+      input          = $inputAbs
+      out_dir        = $outDirAbs
+      statepack_out  = $statepackOutAbs
+      statepack_pref = $StatepackPrefix
+      ci             = [bool]$CI
+      steps          = $stepsOut
+      failure        = $failureMessage
+    }
+
+    $summaryJson = $summary | ConvertTo-Json -Depth 20
+    Set-Content -LiteralPath $summaryPath -Value $summaryJson -Encoding utf8
+
+    Write-Host "`n[VERIFY] Summary written: $summaryPath" -ForegroundColor Cyan
+    if (-not $failure) {
+      Write-Host "[VERIFY] DONE" -ForegroundColor Green
+    }
+  }
+
+  if ($failure) {
+    throw $failure
+  }
+}
+
 $RepoRoot = Get-RepoRoot -ScriptRoot $PSScriptRoot
 $DetectedVo3lkrRoot = Try-Detect-Vo3lkrRoot -RepoRoot $RepoRoot
 Assert-Vo3lkrRootOrExplain -RepoRoot $RepoRoot -DetectedVo3lkrRoot $DetectedVo3lkrRoot
@@ -660,6 +975,26 @@ else {
 switch ($Command) {
   'audit' { Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot }
   'bootstrap' { Invoke-Bootstrap -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot -Overwrite:$Overwrite }
+  'verify' {
+    $verifyParams = @{
+      RepoRoot        = $RepoRoot
+      Vo3lkrRoot      = $Vo3lkrRoot
+      InputPath       = $InputPath
+      Out             = $Out
+      StatepackOut    = $StatepackOut
+      StatepackPrefix = $StatepackPrefix
+    }
+
+    if ($SkipVenv) { $verifyParams.SkipVenv = $true }
+    if ($SkipDeps) { $verifyParams.SkipDeps = $true }
+    if ($SkipCompile) { $verifyParams.SkipCompile = $true }
+    if ($SkipTests) { $verifyParams.SkipTests = $true }
+    if ($SkipAudit) { $verifyParams.SkipAudit = $true }
+    if ($SkipStatepack) { $verifyParams.SkipStatepack = $true }
+    if ($CI) { $verifyParams.CI = $true }
+
+    Invoke-Verify @verifyParams
+  }
   'paths' {
     Write-Host "=== VO3LK3R PATHS ===" -ForegroundColor Cyan
     Write-Host "RepoRoot:   $RepoRoot" -ForegroundColor Cyan
@@ -678,6 +1013,7 @@ switch ($Command) {
     Write-Host "Usage:" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 audit" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 verify [-CI] [-SkipVenv|-SkipDeps|-SkipCompile|-SkipTests|-SkipAudit|-SkipStatepack] [-Input data/input.txt] [-Out output] [-StatepackOut exports] [-StatepackPrefix VO3LK3R_STATEPACK]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
   }
 }

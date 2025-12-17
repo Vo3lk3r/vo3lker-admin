@@ -14,35 +14,45 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        id: setup-python
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'
 
-      - name: Install dependencies
+      - name: Ensure .venv (for cache discovery)
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 verify -CI -SkipDeps -SkipCompile -SkipTests -SkipAudit -SkipStatepack
 
-      - name: Syntax check
+      - name: Detect pip cache dir (via .venv python)
+        id: pip-cache
+        shell: pwsh
         run: |
-          python -m compileall src
+          $pipCache = (& .\.venv\Scripts\python.exe -m pip cache dir) -join "`n"
+          $pipCache = $pipCache.Trim()
+          if (-not $pipCache) { throw 'Failed to detect pip cache dir.' }
+          "dir=$pipCache" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-      - name: Audit (vo3lkr.ps1)
-        run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 audit
+      - name: Cache pip download cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pip-cache.outputs.dir }}
+          key: pip-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-
+            pip-${{ runner.os }}-
 
       - name: Prepare sample input
         run: |
           pwsh -NoProfile -Command "New-Item -ItemType Directory -Force -Path data | Out-Null; Set-Content -Path data/input.txt -Value 'CI sample input' -Encoding utf8"
 
-      - name: Run tests (smoke + e2e)
+      - name: Verify (single source of truth)
         run: |
-          python tests/run.py --mode all --input data/input.txt --out output
+          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 verify -CI -SkipStatepack
 
-      - name: Build VO3LK3R STATEPACK (zip)
+      - name: Build VO3LK3R STATEPACK (via verify)
         if: always()
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/make_repo_root_zip.ps1 -OutDir exports -Prefix VO3LK3R_STATEPACK
+          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 verify -CI -SkipVenv -SkipDeps -SkipCompile -SkipTests -SkipAudit -Out output\statepack
 
       - name: Upload VO3LK3R STATEPACK artifact
         if: always()
