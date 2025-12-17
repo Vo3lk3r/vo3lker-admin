@@ -20,6 +20,52 @@
 	],
 	"tasks": [
 		{
+			"label": "Vo3lk3r: Autopilot (Daily)",
+			"type": "shell",
+			"command": "pwsh",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& { $ErrorActionPreference = \"Stop\"; & \"${workspaceFolder}\\vo3lkr.ps1\" autopilot }"
+			],
+			"problemMatcher": [],
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"echo": true,
+				"focus": true,
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Vo3lk3r: Autopilot (Gate + Statepack)",
+			"type": "shell",
+			"command": "pwsh",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& { $ErrorActionPreference = \"Stop\"; & \"${workspaceFolder}\\vo3lkr.ps1\" autopilot -Verify -Statepack }"
+			],
+			"problemMatcher": [],
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"echo": true,
+				"focus": true,
+				"panel": "shared"
+			}
+		},
+		{
 			"label": "PDF: Template auswählen (Master)",
 			"type": "shell",
 			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
