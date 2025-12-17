@@ -17,7 +17,10 @@ param(
 
   # autopilot flags
   [switch]$Verify,
+  [switch]$SkipVerify,
   [switch]$Statepack,
+  # mirror verify semantics for autopilot (conflicts with -Statepack)
+  [switch]$SkipDaily,
   [string]$Date,
   [string]$Config,
   [string]$SsoTRoot,
@@ -25,6 +28,7 @@ param(
   [int]$Limit,
   [string]$Only,
   [switch]$NoDigest,
+  [switch]$Json,
 
   [Alias('Input')]
   [string]$InputPath = 'data/input.txt',
@@ -1141,22 +1145,29 @@ function Ensure-AutopilotConfig {
     try {
       $destDir = Split-Path -Parent $ConfigPath
       New-DirectoryIfMissing -Path $destDir
-      Copy-Item -LiteralPath $TemplatePath -Destination $ConfigPath -Force
+      Copy-Item -LiteralPath $TemplatePath -Destination $ConfigPath
       Write-Host "[WRITE] $ConfigPath (copied from template)" -ForegroundColor Green
       return @{ ensured = $true; action = 'copied_template'; path = $ConfigPath; template = $TemplatePath }
     }
     catch {
-      Write-Host "[WARN] Failed to copy template config. Proceeding with builtin defaults." -ForegroundColor Yellow
-      Write-Host "       Template: $TemplatePath" -ForegroundColor Yellow
-      Write-Host "       Target:   $ConfigPath" -ForegroundColor Yellow
-      return @{ ensured = $false; action = 'copy_failed'; path = $ConfigPath; template = $TemplatePath }
+      $msg = ($_.Exception.Message ?? "copy failed")
+      throw "Failed to create CONNECTOR_CONFIG.json from template. Template: $TemplatePath. Target: $ConfigPath. Error: $msg"
     }
   }
 
-  Write-Host "[WARN] Connector config missing; proceeding with builtin defaults." -ForegroundColor Yellow
-  Write-Host "       Expected: $ConfigPath" -ForegroundColor Yellow
-  Write-Host "       Optional template: $TemplatePath" -ForegroundColor Yellow
-  return @{ ensured = $false; action = 'missing'; path = $ConfigPath; template = $TemplatePath }
+  # No template file available. Create a minimal config so Python can apply builtin defaults.
+  try {
+    $destDir = Split-Path -Parent $ConfigPath
+    New-DirectoryIfMissing -Path $destDir
+    Set-Content -LiteralPath $ConfigPath -Value "{}" -Encoding utf8
+    Write-Host "[WRITE] $ConfigPath (created minimal config; template missing)" -ForegroundColor Yellow
+    Write-Host "[INFO] To customize connectors, add template: $TemplatePath" -ForegroundColor Yellow
+    return @{ ensured = $true; action = 'created_minimal'; path = $ConfigPath; template = $TemplatePath }
+  }
+  catch {
+    $msg = ($_.Exception.Message ?? 'write failed')
+    throw "Missing CONNECTOR_CONFIG.json and template, and failed to create minimal config. Please run bootstrap or restore template. Expected config: $ConfigPath. Expected template: $TemplatePath. Error: $msg"
+  }
 }
 
 function Invoke-AutopilotStatepack {
@@ -1207,7 +1218,8 @@ function Invoke-AutopilotStatepack {
 function Write-AutopilotSummary {
   param(
     [Parameter(Mandatory = $true)][string]$RepoRoot,
-    [Parameter(Mandatory = $true)][psobject]$Summary
+    [Parameter(Mandatory = $true)][psobject]$Summary,
+    [Parameter(Mandatory = $true)][string]$FileStamp
   )
 
   $outDir = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
@@ -1216,8 +1228,12 @@ function Write-AutopilotSummary {
   $jsonPath = Join-Path $outDir 'AUTOPILOT_SUMMARY.json'
   $mdPath = Join-Path $outDir 'AUTOPILOT_SUMMARY.md'
 
+  $jsonTsPath = Join-Path $outDir "AUTOPILOT_SUMMARY_${FileStamp}.json"
+  $mdTsPath = Join-Path $outDir "AUTOPILOT_SUMMARY_${FileStamp}.md"
+
   $json = $Summary | ConvertTo-Json -Depth 30
   Set-Content -LiteralPath $jsonPath -Value $json -Encoding utf8
+  Set-Content -LiteralPath $jsonTsPath -Value $json -Encoding utf8
 
   $lines = @(
     '# AUTOPILOT SUMMARY',
@@ -1242,8 +1258,16 @@ function Write-AutopilotSummary {
   )
 
   Set-Content -LiteralPath $mdPath -Value ($lines -join "`n") -Encoding utf8
+  Set-Content -LiteralPath $mdTsPath -Value ($lines -join "`n") -Encoding utf8
   Write-Host "[OK] Autopilot summary written: $jsonPath" -ForegroundColor Green
   Write-Host "[OK] Autopilot summary written: $mdPath" -ForegroundColor Green
+
+  return [pscustomobject]@{
+    json = $jsonPath
+    md   = $mdPath
+    json_ts = $jsonTsPath
+    md_ts   = $mdTsPath
+  }
 }
 
 $RepoRoot = Get-RepoRoot -ScriptRoot $PSScriptRoot
@@ -1284,12 +1308,18 @@ switch ($Command) {
   'autopilot' {
     $startedAt = Get-Date
     $stamp = $startedAt.ToString('o')
+    $fileStamp = $startedAt.ToString('yyyy-MM-dd_HHmmss')
 
     $verifyRan = $false
     $verifyOk = $false
+    $dailyRan = $false
     $dailyOk = $false
     $statepackRan = $false
     $statepackOk = $false
+
+    $failureStep = ''
+    $failureMessage = ''
+    $exitCode = 0
 
     $verifyExit = $null
     $dailyExit = $null
@@ -1297,6 +1327,26 @@ switch ($Command) {
 
     $dailyDigestPath = $null
     $statepackPath = $null
+
+    $paths = $null
+    $cfgEnsure = $null
+    $written = $null
+
+    if ($Verify -and $SkipVerify) {
+      throw "Conflicting flags: -Verify and -SkipVerify"
+    }
+
+    if ($Statepack -and $SkipStatepack) {
+      throw "Conflicting flags: -Statepack and -SkipStatepack"
+    }
+
+    if ($PSBoundParameters.ContainsKey('Limit') -and $Limit -lt 1) {
+      throw "Invalid -Limit '$Limit' (expected >= 1)"
+    }
+
+    if ($PSBoundParameters.ContainsKey('Only') -and (-not ($Only ?? '').Trim())) {
+      throw "Invalid -Only (expected non-empty string)"
+    }
 
     $autoHome = Resolve-AutopilotHome -RepoRoot $RepoRoot -DetectedVo3lkrRoot $DetectedVo3lkrRoot
     $dateStr = Resolve-AutopilotDate -Date $Date
@@ -1306,113 +1356,250 @@ switch ($Command) {
       $effectiveOut = 'output/daily'
     }
 
-    $paths = Resolve-AutopilotPaths -RepoRoot $RepoRoot -AutopilotHome $autoHome -Config $Config -SsoTRoot $SsoTRoot -Out $effectiveOut -StatepackOut $StatepackOut
-    New-DirectoryIfMissing -Path $paths.out_abs
-    New-DirectoryIfMissing -Path $paths.ssot_root_abs
-    New-DirectoryIfMissing -Path $paths.statepack_out_abs
-
-    $cfgEnsure = Ensure-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs
-
-    $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
-    if (-not (Test-Path -LiteralPath $venvPython)) {
-      throw "Repo-local venv python not found: $venvPython. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
-    }
-
     try {
-      if ($Verify) {
+      $paths = Resolve-AutopilotPaths -RepoRoot $RepoRoot -AutopilotHome $autoHome -Config $Config -SsoTRoot $SsoTRoot -Out $effectiveOut -StatepackOut $StatepackOut
+      New-DirectoryIfMissing -Path $paths.out_abs
+      New-DirectoryIfMissing -Path $paths.ssot_root_abs
+      New-DirectoryIfMissing -Path $paths.statepack_out_abs
+
+      $failureStep = 'config'
+      $cfgEnsure = Ensure-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs
+
+      $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
+      if (-not (Test-Path -LiteralPath $venvPython)) {
+        throw "Repo-local venv python not found: $venvPython. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
+      }
+
+      if ($Verify -and (-not $SkipVerify)) {
+        $failureStep = 'verify'
         $verifyRan = $true
-        try {
-          $verifyParams = @{
-            RepoRoot        = $RepoRoot
-            Vo3lkrRoot      = $Vo3lkrRoot
-            InputPath       = $InputPath
-            Out             = 'output'
-            StatepackOut    = $StatepackOut
-            StatepackPrefix = $StatepackPrefix
-            SkipStatepack   = $true
-          }
-          Invoke-Verify @verifyParams
-          $verifyExit = 0
-          $verifyOk = $true
+
+        $verifyParams = @{
+          RepoRoot        = $RepoRoot
+          Vo3lkrRoot      = $Vo3lkrRoot
+          InputPath       = $InputPath
+          Out             = 'output'
+          StatepackOut    = $StatepackOut
+          StatepackPrefix = $StatepackPrefix
+          SkipStatepack   = $true
         }
-        catch {
-          $verifyExit = 1
-          $verifyOk = $false
-          throw
-        }
+        Invoke-Verify @verifyParams
+        $verifyExit = 0
+        $verifyOk = $true
       }
 
-      $dailyArgs = @(
-        '-m', 'src.daily',
-        '--date', $dateStr,
-        '--config', $paths.config_abs,
-        '--ssot-root', $paths.ssot_root_abs,
-        '--out', $paths.out_abs
-      )
+      if (-not $SkipDaily) {
+        $failureStep = 'daily'
+        $dailyRan = $true
 
-      if ($Reprocess) { $dailyArgs += '--reprocess' }
-      if ($PSBoundParameters.ContainsKey('Limit')) { $dailyArgs += @('--limit', "$Limit") }
-      if ($Only) { $dailyArgs += @('--only', $Only) }
-      if ($NoDigest) { $dailyArgs += '--no-digest' }
+        $dailyArgs = @(
+          '-m', 'src.daily',
+          '--date', $dateStr,
+          '--config', $paths.config_abs,
+          '--ssot-root', $paths.ssot_root_abs,
+          '--out', $paths.out_abs
+        )
 
-      Write-Host "[AUTOPILOT] Running daily: $venvPython $($dailyArgs -join ' ')" -ForegroundColor Cyan
-      & $venvPython @dailyArgs
-      $dailyExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
-      if ($dailyExit -ne 0) {
-        throw "Daily autopilot failed with exit code: $dailyExit"
+        if ($Reprocess) { $dailyArgs += '--reprocess' }
+        if ($PSBoundParameters.ContainsKey('Limit')) { $dailyArgs += @('--limit', "$Limit") }
+        if ($Only) { $dailyArgs += @('--only', $Only) }
+        if ($NoDigest) { $dailyArgs += '--no-digest' }
+
+        Write-Host "[AUTOPILOT] Running daily: $venvPython $($dailyArgs -join ' ')" -ForegroundColor Cyan
+        & $venvPython @dailyArgs
+        $dailyExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
+        if ($dailyExit -ne 0) {
+          throw "Daily autopilot failed with exit code: $dailyExit"
+        }
+        $dailyOk = $true
+        $dailyDigestPath = [System.IO.Path]::GetFullPath((Join-Path $paths.out_abs "$dateStr\DAILY_DIGEST.md"))
       }
-      $dailyOk = $true
+      else {
+        $dailyExit = 0
+        $dailyOk = $true
+      }
 
-      $dailyDigestPath = [System.IO.Path]::GetFullPath((Join-Path $paths.out_abs "$dateStr\DAILY_DIGEST.md"))
-
-      if ($Statepack) {
+      if ($Statepack -and (-not $SkipStatepack)) {
+        $failureStep = 'statepack'
         $statepackRan = $true
-        try {
-          $statepackPath = Invoke-AutopilotStatepack -RepoRoot $RepoRoot -StatepackOutRel $paths.statepack_out_rel -StatepackOutAbs $paths.statepack_out_abs -StatepackPrefix $StatepackPrefix
-          $statepackExit = 0
-          $statepackOk = $true
-          Write-Host "[OK] Statepack: $statepackPath" -ForegroundColor Green
-        }
-        catch {
-          $statepackExit = 1
-          $statepackOk = $false
-          throw
-        }
+        $statepackPath = Invoke-AutopilotStatepack -RepoRoot $RepoRoot -StatepackOutRel $paths.statepack_out_rel -StatepackOutAbs $paths.statepack_out_abs -StatepackPrefix $StatepackPrefix
+        $statepackExit = 0
+        $statepackOk = $true
+      }
+      elseif ($Statepack -and $SkipStatepack) {
+        throw "Conflicting flags: -Statepack and -SkipStatepack"
+      }
+      else {
+        $statepackExit = 0
+      }
+    }
+    catch {
+      $failureMessage = ($_.Exception.Message ?? "autopilot failed")
+      if (-not $failureStep) { $failureStep = 'unknown' }
+
+      if ($failureStep -eq 'verify' -and $verifyExit -eq $null) { $verifyExit = 1 }
+      if ($failureStep -eq 'daily' -and $dailyExit -eq $null) { $dailyExit = 1 }
+      if ($failureStep -eq 'statepack' -and $statepackExit -eq $null) { $statepackExit = 1 }
+
+      if ($failureStep -eq 'daily' -and $dailyExit -ne $null) {
+        $exitCode = [int]$dailyExit
+      }
+      elseif ($failureStep -eq 'verify' -and $verifyExit -ne $null) {
+        $exitCode = [int]$verifyExit
+      }
+      elseif ($failureStep -eq 'statepack' -and $statepackExit -ne $null) {
+        $exitCode = [int]$statepackExit
+      }
+      else {
+        $exitCode = 1
       }
     }
     finally {
       $finishedAt = Get-Date
+      $status = if ($exitCode -eq 0) { 'ok' } else { 'fail' }
+
+      $outAbs = ''
+      $ssotAbs = ''
+      $configAbs = ''
+      $templateAbs = ''
+      $statepackOutAbs = ''
+      if ($paths) {
+        $outAbs = ($paths.out_abs ?? '')
+        $ssotAbs = ($paths.ssot_root_abs ?? '')
+        $configAbs = ($paths.config_abs ?? '')
+        $templateAbs = ($paths.template_abs ?? '')
+        $statepackOutAbs = ($paths.statepack_out_abs ?? '')
+      }
+
+      $dailyFolder = ''
+      if ($outAbs) {
+        $candidateDailyFolder = [System.IO.Path]::GetFullPath((Join-Path $outAbs $dateStr))
+        if (Test-Path -LiteralPath $candidateDailyFolder) {
+          $dailyFolder = $candidateDailyFolder
+        }
+      }
+
       $summary = [pscustomobject]@{
-        timestamp    = $stamp
-        date         = $dateStr
-        verify_ran   = [bool]$verifyRan
-        verify_ok    = [bool]$verifyOk
-        daily_ok     = [bool]$dailyOk
+        autopilot_version = 1
+        status      = $status
+        timestamp   = $stamp
+        date        = $dateStr
+        failure_step = ($failureStep ?? '')
+        failure_message = ($failureMessage ?? '')
+        verify_ran  = [bool]$verifyRan
+        verify_ok   = [bool]$verifyOk
+        daily_ran   = [bool]$dailyRan
+        daily_ok    = [bool]$dailyOk
         statepack_ran = [bool]$statepackRan
         statepack_ok  = [bool]$statepackOk
         paths = [pscustomobject]@{
-          repo_root  = $RepoRoot
+          repo_root   = $RepoRoot
           vo3lkr_home = ($autoHome ?? '')
-          out        = $paths.out_abs
-          ssot_root  = $paths.ssot_root_abs
-          config     = $paths.config_abs
-          digest     = ($dailyDigestPath ?? '')
-          statepack  = ($statepackPath ?? '')
+          out         = $outAbs
+          ssot_root   = $ssotAbs
+          config      = $configAbs
+          template    = $templateAbs
+          daily_dir   = $dailyFolder
+          digest      = ($dailyDigestPath ?? '')
+          statepack   = ($statepackPath ?? '')
+          statepack_out = $statepackOutAbs
         }
         exit_codes = [pscustomobject]@{
-          verify   = $verifyExit
-          daily    = $dailyExit
+          verify    = $verifyExit
+          daily     = $dailyExit
           statepack = $statepackExit
+          autopilot = $exitCode
         }
         config = [pscustomobject]@{
-          ensured = $cfgEnsure.ensured
-          action  = $cfgEnsure.action
-          template = ($cfgEnsure.template ?? '')
+          ensured  = ($cfgEnsure?.ensured ?? $false)
+          action   = ($cfgEnsure?.action ?? '')
         }
         duration_seconds = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
       }
-      Write-AutopilotSummary -RepoRoot $RepoRoot -Summary $summary
+
+      try {
+        $written = Write-AutopilotSummary -RepoRoot $RepoRoot -Summary $summary -FileStamp $fileStamp
+      }
+      catch {
+        Write-Host "[WARN] Failed to write autopilot summary files: $($_.Exception.Message)" -ForegroundColor Yellow
+      }
+
+      $summaryPath = ($written?.json_ts ?? '')
+      if (-not $summaryPath) {
+        try {
+          $outDir = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
+          $latest = Get-ChildItem -LiteralPath $outDir -Filter 'AUTOPILOT_SUMMARY_*.json' -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime | Select-Object -Last 1
+          if ($latest) { $summaryPath = $latest.FullName }
+        }
+        catch {
+          # ignore
+        }
+      }
+
+      $statepackPretty = '(not requested)'
+      if ($Statepack) {
+        $statepackPretty = if ($statepackPath) { $statepackPath } else { '(failed)' }
+      }
+
+      $dailyPretty = if ($SkipDaily) {
+        'skipped'
+      }
+      elseif (-not $dailyRan) {
+        'not run'
+      }
+      elseif ($dailyOk) {
+        'ok'
+      }
+      else {
+        'fail'
+      }
+
+      $verifyPretty = if ($Verify) {
+        if ($SkipVerify) {
+          'skipped'
+        }
+        elseif (-not $verifyRan) {
+          'not run'
+        }
+        elseif ($verifyOk) {
+          'ok'
+        }
+        else {
+          'fail'
+        }
+      }
+      else {
+        'not requested'
+      }
+
+      Write-Host "" 
+      Write-Host "=== AUTOPILOT RESULT ===" -ForegroundColor Cyan
+      Write-Host ("Autopilot: {0}" -f ($status.ToUpperInvariant())) -ForegroundColor Cyan
+      Write-Host ("Verify:    {0}" -f $verifyPretty) -ForegroundColor Cyan
+      Write-Host ("Daily:     {0}" -f $dailyPretty) -ForegroundColor Cyan
+      Write-Host ("Digest:    {0}" -f ($dailyDigestPath ?? '')) -ForegroundColor Cyan
+      Write-Host ("Summary:   {0}" -f ($summaryPath ?? '')) -ForegroundColor Cyan
+      Write-Host ("Statepack: {0}" -f $statepackPretty) -ForegroundColor Cyan
+
+      if ($exitCode -ne 0) {
+        Write-Host ("Failure:   {0}: {1}" -f ($failureStep ?? ''), ($failureMessage ?? '')) -ForegroundColor Yellow
+      }
+
+      if ($Json) {
+        try {
+          Write-Output ($summary | ConvertTo-Json -Depth 30 -Compress)
+        }
+        catch {
+          Write-Output "{}"
+        }
+      }
     }
+
+    if ($exitCode -ne 0) {
+      exit $exitCode
+    }
+    exit 0
   }
   'paths' {
     Write-Host "=== VO3LK3R PATHS ===" -ForegroundColor Cyan
@@ -1433,7 +1620,7 @@ switch ($Command) {
     Write-Host "  pwsh ./vo3lkr.ps1 audit" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 verify [-CI] [-SkipVenv|-SkipDeps|-SkipCompile|-SkipTests|-SkipAudit|-SkipStatepack] [-Input data/input.txt] [-Out output] [-StatepackOut exports] [-StatepackPrefix VO3LK3R_STATEPACK]" -ForegroundColor Cyan
-    Write-Host "  pwsh ./vo3lkr.ps1 autopilot [-Verify] [-Statepack] [-Date YYYY-MM-DD] [-Config <path>] [-SsoTRoot <path>] [-Out <path>] [-Reprocess] [-Limit <n>] [-Only <msg_id>] [-NoDigest]" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 autopilot [-Verify] [-SkipVerify] [-SkipDaily] [-Statepack] [-SkipStatepack] [-Date YYYY-MM-DD] [-Config <path>] [-SsoTRoot <path>] [-Out <path>] [-Reprocess] [-Limit <n>] [-Only <msg_id>] [-NoDigest] [-Json]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
   }
 }
