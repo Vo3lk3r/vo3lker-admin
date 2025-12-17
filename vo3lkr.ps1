@@ -1,71 +1,75 @@
 [CmdletBinding()]
 param(
-    [Parameter(Position = 0)]
-    [ValidateSet('audit', 'bootstrap', 'help')]
-    [string]$Command = 'help',
+  [Parameter(Position = 0)]
+  [ValidateSet('audit', 'bootstrap', 'help')]
+  [string]$Command = 'help',
 
-    [switch]$Overwrite
+  [switch]$Overwrite
 )
 
 $ErrorActionPreference = 'Stop'
 
 function Get-Vo3lkrRoot {
-    $repoRoot = Resolve-Path -LiteralPath $PSScriptRoot
+  $repoRoot = Resolve-Path -LiteralPath $PSScriptRoot
 
-    # Expected repo location: <Vo3lk3r>\02_PROJECTS\vo3lkr-setup-check
-    $candidate = Resolve-Path -LiteralPath (Join-Path $repoRoot '..\..')
-    return $candidate
+  # Expected repo location: <Vo3lk3r>\02_PROJECTS\vo3lkr-setup-check
+  $candidate = Resolve-Path -LiteralPath (Join-Path $repoRoot '..\..')
+  return $candidate
 }
 
-function Ensure-Directory([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) {
-        New-Item -ItemType Directory -Path $Path -Force | Out-Null
-    }
+function New-DirectoryIfMissing {
+  param(
+    [Parameter(Mandatory = $true)][string]$Path
+  )
+
+  if (-not (Test-Path -LiteralPath $Path)) {
+    New-Item -ItemType Directory -Path $Path -Force | Out-Null
+  }
 }
 
 function Write-TextFileWithBackup {
-    param(
-        [Parameter(Mandatory = $true)][string]$Path,
-        [Parameter(Mandatory = $true)][string]$Content,
-        [switch]$Overwrite
-    )
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [Parameter(Mandatory = $true)][string]$Content,
+    [switch]$Overwrite
+  )
 
-    $dir = Split-Path -Parent $Path
-    Ensure-Directory -Path $dir
+  $dir = Split-Path -Parent $Path
+  New-DirectoryIfMissing -Path $dir
 
-    if (Test-Path -LiteralPath $Path) {
-        if (-not $Overwrite) {
-            Write-Host "[SKIP] Exists: $Path (use -Overwrite to replace)" -ForegroundColor Yellow
-            return
-        }
-
-        $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
-        $backupPath = "$Path.bak.$stamp"
-        Copy-Item -LiteralPath $Path -Destination $backupPath -Force
-        Write-Host "[BACKUP] $backupPath" -ForegroundColor DarkGray
+  if (Test-Path -LiteralPath $Path) {
+    if (-not $Overwrite) {
+      Write-Host "[SKIP] Exists: $Path (use -Overwrite to replace)" -ForegroundColor Yellow
+      return
     }
 
-    # pwsh: utf8 is UTF-8 without BOM
-    Set-Content -LiteralPath $Path -Value $Content -Encoding utf8
-    Write-Host "[WRITE] $Path" -ForegroundColor Green
+    $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
+    $backupPath = "$Path.bak.$stamp"
+    Copy-Item -LiteralPath $Path -Destination $backupPath -Force
+    Write-Host "[BACKUP] $backupPath" -ForegroundColor DarkGray
+  }
+
+  # pwsh: utf8 is UTF-8 without BOM
+  Set-Content -LiteralPath $Path -Value $Content -Encoding utf8
+  Write-Host "[WRITE] $Path" -ForegroundColor Green
 }
 
 function Get-DocContent {
-    param(
-        [Parameter(Mandatory = $true)][string]$Name,
-        [Parameter(Mandatory = $true)][string]$Vo3lkrRoot
-    )
+  param(
+    [Parameter(Mandatory = $true)][string]$Name,
+    [Parameter(Mandatory = $true)][string]$Vo3lkrRoot
+  )
 
-    $generatedAt = (Get-Date).ToString('s')
-    $rootHint = $Vo3lkrRoot
+  $generatedAt = (Get-Date).ToString('s')
+  $rootHint = $Vo3lkrRoot
 
-    function Apply-Tokens([string]$template) {
-        return $template.Replace('{{GENERATED_AT}}', $generatedAt).Replace('{{ROOT}}', $rootHint)
-    }
+  function Set-TemplateTokens([string]$template) {
+    return $template.Replace('{{GENERATED_AT}}', $generatedAt).Replace('{{ROOT}}', $rootHint)
+  }
 
-    switch ($Name) {
-        'BASE_SYSTEM.md' {
-                        $tpl = @'
+  switch ($Name) {
+    'BASE_SYSTEM.md' {
+      $tpl = @'
 # Vo3lk3r — BASE SYSTEM (Plans & Goals)
 
 Generated: {{GENERATED_AT}}
@@ -121,10 +125,10 @@ Daily (10 min):
 - 1 output shipped OR 1 blocker removed.
 
 '@
-                        return Apply-Tokens $tpl
-        }
-        'ROADMAP.md' {
-                        $tpl = @'
+      return Set-TemplateTokens $tpl
+    }
+    'ROADMAP.md' {
+      $tpl = @'
 # Vo3lk3r — 30/90/180-Day Roadmap
 
 Generated: {{GENERATED_AT}}
@@ -172,10 +176,10 @@ Exit criteria:
 - Predictable funnel metrics (traffic -> leads -> sales)
 
 '@
-                        return Apply-Tokens $tpl
-        }
-        'KPI.md' {
-                        $tpl = @'
+      return Set-TemplateTokens $tpl
+    }
+    'KPI.md' {
+      $tpl = @'
 # Vo3lk3r — KPI Dashboard (Definitions + Targets)
 
 Generated: {{GENERATED_AT}}
@@ -234,10 +238,10 @@ Notes:
 - Next actions:
 
 '@
-                        return Apply-Tokens $tpl
-        }
-        'WORKFLOWS.md' {
-                        $tpl = @'
+      return Set-TemplateTokens $tpl
+    }
+    'WORKFLOWS.md' {
+      $tpl = @'
 # Vo3lk3r — Workflows (Runbooks + Automation)
 
 Generated: {{GENERATED_AT}}
@@ -295,10 +299,10 @@ Checklist items:
 - Keep outputs versioned or timestamped
 
 '@
-                        return Apply-Tokens $tpl
-        }
-        'tasks_backlog.md' {
-                        $tpl = @'
+      return Set-TemplateTokens $tpl
+    }
+    'tasks_backlog.md' {
+      $tpl = @'
 # Vo3lk3r — Tasks Backlog (Single Source)
 
 Generated: {{GENERATED_AT}}
@@ -326,87 +330,89 @@ Root: {{ROOT}}
 - [ ] Add templates for legal/admin checklists
 
 '@
-                        return Apply-Tokens $tpl
-        }
-        default {
-            throw "Unknown doc name: $Name"
-        }
+      return Set-TemplateTokens $tpl
     }
+    default {
+      throw "Unknown doc name: $Name"
+    }
+  }
 }
 
 function Invoke-Audit {
-    $auditScript = Join-Path $PSScriptRoot 'check.ps1'
-    if (-not (Test-Path -LiteralPath $auditScript)) {
-        throw "Audit script not found: $auditScript"
+  $auditScript = Join-Path $PSScriptRoot 'check.ps1'
+  if (-not (Test-Path -LiteralPath $auditScript)) {
+    throw "Audit script not found: $auditScript"
+  }
+
+  Write-Host "=== VO3LK3R AUDIT ===" -ForegroundColor Cyan
+  & pwsh -NoProfile -ExecutionPolicy Bypass -File $auditScript
+
+  # System foundation checks (created by bootstrap)
+  $vo3Root = Get-Vo3lkrRoot
+  Write-Host "`n--- System Foundation Check ---" -ForegroundColor Cyan
+
+  $requiredDirs = @(
+    (Join-Path $vo3Root '01_SYSTEM\base'),
+    (Join-Path $vo3Root '02_PROJECTS')
+  )
+
+  foreach ($d in $requiredDirs) {
+    if (Test-Path -LiteralPath $d) {
+      Write-Host "[OK] $d" -ForegroundColor Green
     }
-
-    Write-Host "=== VO3LK3R AUDIT ===" -ForegroundColor Cyan
-    & pwsh -NoProfile -ExecutionPolicy Bypass -File $auditScript
-
-    # System foundation checks (created by bootstrap)
-    $vo3Root = Get-Vo3lkrRoot
-    Write-Host "`n--- System Foundation Check ---" -ForegroundColor Cyan
-
-    $requiredDirs = @(
-        (Join-Path $vo3Root '01_SYSTEM\base'),
-        (Join-Path $vo3Root '02_PROJECTS')
-    )
-
-    foreach ($d in $requiredDirs) {
-        if (Test-Path -LiteralPath $d) {
-            Write-Host "[OK] $d" -ForegroundColor Green
-        } else {
-            Write-Host "[MISSING] $d" -ForegroundColor Yellow
-        }
+    else {
+      Write-Host "[MISSING] $d" -ForegroundColor Yellow
     }
+  }
 
-    $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
-    $requiredDocs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
-    foreach ($doc in $requiredDocs) {
-        $p = Join-Path $baseDir $doc
-        if (Test-Path -LiteralPath $p) {
-            Write-Host "[OK] $p" -ForegroundColor Green
-        } else {
-            Write-Host "[MISSING] $p (run: pwsh ./vo3lkr.ps1 bootstrap -Overwrite)" -ForegroundColor Yellow
-        }
+  $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
+  $requiredDocs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
+  foreach ($doc in $requiredDocs) {
+    $p = Join-Path $baseDir $doc
+    if (Test-Path -LiteralPath $p) {
+      Write-Host "[OK] $p" -ForegroundColor Green
     }
+    else {
+      Write-Host "[MISSING] $p (run: pwsh ./vo3lkr.ps1 bootstrap -Overwrite)" -ForegroundColor Yellow
+    }
+  }
 }
 
 function Invoke-Bootstrap {
-    param([switch]$Overwrite)
+  param([switch]$Overwrite)
 
-    $vo3Root = Get-Vo3lkrRoot
+  $vo3Root = Get-Vo3lkrRoot
 
-    $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
-    $projectsDir = Join-Path $vo3Root '02_PROJECTS'
+  $baseDir = Join-Path $vo3Root '01_SYSTEM\base'
+  $projectsDir = Join-Path $vo3Root '02_PROJECTS'
 
-    Ensure-Directory -Path $baseDir
-    Ensure-Directory -Path $projectsDir
+  New-DirectoryIfMissing -Path $baseDir
+  New-DirectoryIfMissing -Path $projectsDir
 
-    # Optional: create subfolders inside system base for future expansion
-    Ensure-Directory -Path (Join-Path $vo3Root '01_SYSTEM\workflows')
-    Ensure-Directory -Path (Join-Path $vo3Root '01_SYSTEM\kpi')
-    Ensure-Directory -Path (Join-Path $vo3Root '01_SYSTEM\legal')
-    Ensure-Directory -Path (Join-Path $vo3Root '01_SYSTEM\monetization')
+  # Optional: create subfolders inside system base for future expansion
+  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\workflows')
+  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\kpi')
+  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\legal')
+  New-DirectoryIfMissing -Path (Join-Path $vo3Root '01_SYSTEM\monetization')
 
-    $docs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
-    foreach ($doc in $docs) {
-        $path = Join-Path $baseDir $doc
-        $content = Get-DocContent -Name $doc -Vo3lkrRoot $vo3Root
-        Write-TextFileWithBackup -Path $path -Content $content -Overwrite:$Overwrite
-    }
+  $docs = @('BASE_SYSTEM.md', 'ROADMAP.md', 'WORKFLOWS.md', 'KPI.md', 'tasks_backlog.md')
+  foreach ($doc in $docs) {
+    $path = Join-Path $baseDir $doc
+    $content = Get-DocContent -Name $doc -Vo3lkrRoot $vo3Root
+    Write-TextFileWithBackup -Path $path -Content $content -Overwrite:$Overwrite
+  }
 
-    Write-Host "\nBootstrap complete." -ForegroundColor Cyan
-    Write-Host "Base docs: $baseDir" -ForegroundColor Cyan
+  Write-Host "\nBootstrap complete." -ForegroundColor Cyan
+  Write-Host "Base docs: $baseDir" -ForegroundColor Cyan
 }
 
 switch ($Command) {
-    'audit' { Invoke-Audit }
-    'bootstrap' { Invoke-Bootstrap -Overwrite:$Overwrite }
-    'help' {
-        Write-Host "vo3lkr.ps1" -ForegroundColor Cyan
-        Write-Host "Usage:" -ForegroundColor Cyan
-        Write-Host "  pwsh ./vo3lkr.ps1 audit" -ForegroundColor Cyan
-        Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
-    }
+  'audit' { Invoke-Audit }
+  'bootstrap' { Invoke-Bootstrap -Overwrite:$Overwrite }
+  'help' {
+    Write-Host "vo3lkr.ps1" -ForegroundColor Cyan
+    Write-Host "Usage:" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 audit" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
+  }
 }
