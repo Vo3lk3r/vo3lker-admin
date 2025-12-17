@@ -1,10 +1,15 @@
 {
   "required": [
-    "case_id",
-    "opened_at",
+    "id",
+    "created_at",
+    "updated_at",
+    "priority",
+    "deadline",
+    "authority",
+    "aktenzeichen",
+    "doc_type",
     "status",
-    "subject",
-    "notes",
+    "title",
     "source",
     "artifact_path"
   ],
@@ -12,20 +17,36 @@
   "title": "Vo3lk3r register: legal_cases",
   "type": "object",
   "properties": {
-    "status": {
+    "id": {
       "type": "string"
     },
-    "opened_at": {
+    "created_at": {
       "type": "string",
       "format": "date-time"
     },
-    "notes": {
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "priority": {
       "type": "string"
     },
-    "case_id": {
+    "deadline": {
       "type": "string"
     },
-    "subject": {
+    "authority": {
+      "type": "string"
+    },
+    "aktenzeichen": {
+      "type": "string"
+    },
+    "doc_type": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "title": {
       "type": "string"
     },
     "source": {
@@ -37,4 +58,3 @@
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
-

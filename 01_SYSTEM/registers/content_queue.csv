@@ -1,2 +1,2 @@
-content_id,created_at,status,channel,title,notes,source,artifact_path
+id,created_at,updated_at,priority,due,platform,format,length,status,title,source,artifact_path
 

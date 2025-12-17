@@ -76,10 +76,22 @@ def parse_tagging_spec_v1(*, text: str, source_path: Path) -> TaggedMessageV1:
 
     body_sha = _sha256_text(body)
 
-    attach_value = header.get("ATTACHMENTS") or header.get("ATTACH") or ""
     attachments: list[Attachment] = []
+
+    # Spec v1.0: attachments are files alongside the message using naming:
+    # <msg_stem>__attach_01.png, <msg_stem>__attach_02.pdf, ...
+    attach_glob = f"{source_path.stem}__attach_*"
+    for p in sorted(source_path.parent.glob(attach_glob)):
+        if p.is_file():
+            attachments.append(Attachment(name=p.name, path=p.resolve()))
+
+    # Optional: allow explicit list in header (kept for backwards compatibility).
+    attach_value = header.get("ATTACHMENTS") or header.get("ATTACH") or ""
     if attach_value:
+        seen = {a.name for a in attachments}
         for name in _split_attachment_names(attach_value):
+            if name in seen:
+                continue
             p = (source_path.parent / name).resolve()
             attachments.append(Attachment(name=name, path=p))
 

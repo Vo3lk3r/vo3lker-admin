@@ -79,6 +79,18 @@ def _action_from_tags(tags_raw: tuple[str, ...]) -> str | None:
     return found[0]
 
 
+def _get_header_value(header: dict[str, str], *keys: str) -> str:
+    for key in keys:
+        v = (header.get(key) or "").strip()
+        if v:
+            return v
+    return ""
+
+
+def _now_iso_seconds() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
 def _append_register_row(register_csv: Path, row: dict[str, str]) -> None:
     register_csv.parent.mkdir(parents=True, exist_ok=True)
 
@@ -131,22 +143,29 @@ def _register_row_for_domain(
     registers_dir = (project_root / "01_SYSTEM" / "registers").resolve()
     registers_dir.mkdir(parents=True, exist_ok=True)
 
-    status_map = {"NEW": "new", "UPDATE": "update", "CLOSE": "closed"}
-    status = status_map.get(action, "new")
+    now = _now_iso_seconds()
 
-    source = str(message.source_path.resolve())
+    status_map = {"NEW": "new", "UPDATE": "update", "CLOSE": "closed"}
+    status = (message.header.get("STATUS") or "").strip() or status_map.get(action, "new")
+
+    source = _get_header_value(message.header, "SOURCE") or str(message.source_path.resolve())
     artifact_path = str(primary_artifact.resolve())
-    notes = (message.header.get("NOTES") or "").strip()
+    title = _get_header_value(message.header, "TITLE")
 
     if domain == "LEGAL":
         p = registers_dir / "legal_cases.csv"
-        case_id = (message.header.get("CASE_ID") or message.header.get("ID") or message.message_id).strip()
+        case_id = (_get_header_value(message.header, "CASE_ID", "ID") or message.message_id).strip()
         row = {
-            "case_id": case_id,
-            "opened_at": datetime.now().isoformat(),
+            "id": case_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "priority": _get_header_value(message.header, "PRIORITY"),
+            "deadline": _get_header_value(message.header, "DEADLINE"),
+            "authority": _get_header_value(message.header, "AUTHORITY"),
+            "aktenzeichen": _get_header_value(message.header, "AKTENZEICHEN"),
+            "doc_type": _get_header_value(message.header, "DOC_TYPE", "DOCTYPE"),
             "status": status,
-            "subject": message.subject,
-            "notes": notes,
+            "title": title or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -154,14 +173,18 @@ def _register_row_for_domain(
 
     if domain == "CONTENT":
         p = registers_dir / "content_queue.csv"
-        content_id = (message.header.get("ID") or message.message_id).strip()
+        content_id = (_get_header_value(message.header, "ID", "CONTENT_ID") or message.message_id).strip()
         row = {
-            "content_id": content_id,
-            "created_at": datetime.now().isoformat(),
+            "id": content_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "priority": _get_header_value(message.header, "PRIORITY"),
+            "due": _get_header_value(message.header, "DUE"),
+            "platform": _get_header_value(message.header, "PLATFORM"),
+            "format": _get_header_value(message.header, "FORMAT"),
+            "length": _get_header_value(message.header, "LENGTH"),
             "status": status,
-            "channel": message.connector,
-            "title": message.subject,
-            "notes": notes,
+            "title": title or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -169,20 +192,16 @@ def _register_row_for_domain(
 
     if domain == "PRODUCT":
         p = registers_dir / "products.csv"
-        product_id = (message.header.get("ID") or message.message_id).strip()
-        name = (message.header.get("NAME") or message.subject).strip()
-        price_str = (message.header.get("PRICE") or "0").strip()
-        try:
-            price_val = str(float(price_str))
-        except Exception:
-            price_val = "0"
+        product_id = (_get_header_value(message.header, "ID", "PRODUCT_ID") or message.message_id).strip()
         row = {
-            "product_id": product_id,
-            "created_at": datetime.now().isoformat(),
+            "id": product_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "version": _get_header_value(message.header, "VERSION"),
+            "price": _get_header_value(message.header, "PRICE"),
+            "market": _get_header_value(message.header, "MARKET"),
             "status": status,
-            "name": name,
-            "price": price_val,
-            "notes": notes,
+            "title": title or _get_header_value(message.header, "NAME") or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -190,46 +209,18 @@ def _register_row_for_domain(
 
     if domain == "AFF":
         p = registers_dir / "affiliates.csv"
-        affiliate_id = (message.header.get("ID") or message.message_id).strip()
-        partner = (message.header.get("PARTNER") or "").strip()
-        offer = (message.header.get("OFFER") or "").strip()
+        affiliate_id = (_get_header_value(message.header, "ID") or message.message_id).strip()
         row = {
-            "affiliate_id": affiliate_id,
-            "created_at": datetime.now().isoformat(),
+            "id": affiliate_id,
+            "created_at": now if action == "NEW" else "",
+            "updated_at": now,
+            "network": _get_header_value(message.header, "NETWORK"),
+            "offer": _get_header_value(message.header, "OFFER"),
+            "url": _get_header_value(message.header, "URL"),
+            "tracking_id": _get_header_value(message.header, "TRACKING_ID"),
+            "disclosure": _get_header_value(message.header, "DISCLOSURE"),
             "status": status,
-            "partner": partner,
-            "offer": offer,
-            "notes": notes,
-            "source": source,
-            "artifact_path": artifact_path,
-        }
-        return p, row
-
-    if domain == "OPS":
-        p = registers_dir / "ops.csv"
-        ops_id = (message.header.get("ID") or message.message_id).strip()
-        title = (message.header.get("TITLE") or message.subject).strip()
-        row = {
-            "ops_id": ops_id,
-            "created_at": datetime.now().isoformat(),
-            "status": status,
-            "title": title,
-            "notes": notes,
-            "source": source,
-            "artifact_path": artifact_path,
-        }
-        return p, row
-
-    if domain == "FIN":
-        p = registers_dir / "fin.csv"
-        fin_id = (message.header.get("ID") or message.message_id).strip()
-        title = (message.header.get("TITLE") or message.subject).strip()
-        row = {
-            "fin_id": fin_id,
-            "created_at": datetime.now().isoformat(),
-            "status": status,
-            "title": title,
-            "notes": notes,
+            "title": title or message.subject,
             "source": source,
             "artifact_path": artifact_path,
         }
@@ -362,9 +353,11 @@ def process_message(
             error=str(e),
         )
 
-    pdf_requested = ("PDF" in [t.upper() for t in tags_raw if ":" not in t]) or (tag_kv.get("OUT") == "PDF")
-    export_requested = "EXPORT" in [t.upper() for t in tags_raw if ":" not in t]
+    tokens = [t.upper() for t in tags_raw if ":" not in t]
     out_mode = tag_kv.get("OUT", "")
+    pdf_requested = ("PDF" in tokens) or (out_mode == "PDF")
+    export_requested = ("EXPORT" in tokens) or (out_mode == "EXPORT")
+    zip_requested = bool(zip_enabled) or ("ZIP" in tokens) or (out_mode == "ZIP") or export_requested
 
     # Persist message body as automation input
     work_dir = (project_root / "output" / "ingest" / connector_name / message.message_id).resolve()
@@ -418,7 +411,7 @@ def process_message(
             project_root=project_root,
             input_path_str=str(input_file),
             output_dir_str=str(work_dir),
-            zip_enabled=bool(zip_enabled),
+            zip_enabled=zip_requested,
         )
         if rc != 0:
             raise RuntimeError(f"automation returned non-zero: {rc}")
@@ -430,7 +423,7 @@ def process_message(
             artifacts.append(report.parent / f"{report.stem}.manifest.json")
             artifacts.append(report.parent / f"{report.stem}.manifest.sha256")
 
-        if zip_enabled and report:
+        if zip_requested and report:
             zip_path = report.with_suffix(".zip")
             if zip_path.exists():
                 artifacts.append(zip_path)

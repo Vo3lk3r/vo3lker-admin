@@ -33,13 +33,13 @@ function Get-Vo3lkrFolderSpec {
     )
 
     Registers        = @(
-      [pscustomobject]@{ Name = 'legal_cases'; Header = 'case_id,opened_at,status,subject,notes' },
-      [pscustomobject]@{ Name = 'content_queue'; Header = 'content_id,created_at,status,channel,title,notes' },
-      [pscustomobject]@{ Name = 'products'; Header = 'product_id,created_at,status,name,price,notes' },
-      [pscustomobject]@{ Name = 'affiliates'; Header = 'affiliate_id,created_at,status,partner,offer,notes' }
+      [pscustomobject]@{ Name = 'legal_cases'; Header = 'id,created_at,updated_at,priority,deadline,authority,aktenzeichen,doc_type,status,title,source,artifact_path' },
+      [pscustomobject]@{ Name = 'content_queue'; Header = 'id,created_at,updated_at,priority,due,platform,format,length,status,title,source,artifact_path' },
+      [pscustomobject]@{ Name = 'products'; Header = 'id,created_at,updated_at,version,price,market,status,title,source,artifact_path' },
+      [pscustomobject]@{ Name = 'affiliates'; Header = 'id,created_at,updated_at,network,offer,url,tracking_id,disclosure,status,title,source,artifact_path' }
     )
 
-    SchemaFiles       = @(
+    SchemaFiles      = @(
       '01_SYSTEM\schemas\legal_cases.schema.json',
       '01_SYSTEM\schemas\content_queue.schema.json',
       '01_SYSTEM\schemas\products.schema.json',

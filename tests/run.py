@@ -251,15 +251,18 @@ def run_ingest_tagging_spec_v1_workspace() -> int:
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     msg_stem = f"tagging_v1_{stamp}"
     msg_path = inbox / f"{msg_stem}.txt"
+    attach_path = inbox / f"{msg_stem}__attach_01.txt"
     msg_text = (
         "#LEGAL #NEW #OUT:PDF\n"
         "FROM: telegram\n"
+        f"CASE_ID: {msg_stem}\n"
         "SUBJECT: tagging spec v1 pdf\n"
         "NOTES: created by tests\n"
         "\n"
         "hello legal world\n"
     )
     msg_path.write_text(msg_text, encoding="utf-8")
+    attach_path.write_text("hello attachment\n", encoding="utf-8")
 
     outbox_msg_dir = outbox / msg_stem
     work_dir = (project_root / "output" / "ingest" / "telegram" / msg_stem).resolve()
@@ -307,6 +310,11 @@ def run_ingest_tagging_spec_v1_workspace() -> int:
             print("ERROR: manifest context tags missing LEGAL")
             return 54
 
+        attachments = ctx.get("attachments") or []
+        if not any((a.get("name") == attach_path.name and a.get("exists") is True) for a in attachments):
+            print("ERROR: expected attachment to be discovered and marked exists")
+            return 54
+
         # Registry append for #NEW
         if not legal_reg.exists():
             print("ERROR: expected legal_cases.csv to exist:", legal_reg)
@@ -314,16 +322,19 @@ def run_ingest_tagging_spec_v1_workspace() -> int:
         rows = [
             r
             for r in csv.DictReader(legal_reg.read_text(encoding="utf-8").splitlines())
-            if r.get("case_id")
+            if r.get("id")
         ]
         if not rows:
             print("ERROR: expected at least one row in legal_cases.csv after #NEW")
             return 55
-        if rows[-1].get("case_id") != msg_stem:
-            print("ERROR: expected last registry row case_id to match message id")
+        if rows[-1].get("id") != msg_stem:
+            print("ERROR: expected last registry row id to match CASE_ID")
             return 55
         if not rows[-1].get("artifact_path") or not rows[-1].get("source"):
             print("ERROR: expected registry row to include artifact_path and source")
+            return 55
+        if not rows[-1].get("created_at") or not rows[-1].get("updated_at"):
+            print("ERROR: expected registry row to include created_at and updated_at")
             return 55
 
         print("TAGGING V1: OK")
@@ -348,6 +359,11 @@ def run_ingest_tagging_spec_v1_workspace() -> int:
         try:
             if msg_path.exists():
                 msg_path.unlink()
+        except Exception:
+            pass
+        try:
+            if attach_path.exists():
+                attach_path.unlink()
         except Exception:
             pass
         try:
