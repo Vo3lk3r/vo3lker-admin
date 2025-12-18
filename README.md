@@ -11,6 +11,7 @@ Line endings are normalized to LF via `.gitattributes`. Do not rely on CRLF.
 - Git
 - VS Code Extensions (Basis)
 - Ordnerstruktur
+- Guardrail: `patches/` is enforced to stay small (verify/audit fails if any file exceeds 25MB; override via `VO3LK3R_PATCH_MAX_MB`).
 
 ## Nutzung
 - PowerShell: `.\check.ps1`

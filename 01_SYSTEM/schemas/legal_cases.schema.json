@@ -34,7 +34,17 @@
     "deadline": {
       "type": "string"
     },
+    "due_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
     "authority": {
+      "type": "string"
+    },
+    "recipient_name": {
+      "type": "string"
+    },
+    "recipient_address": {
       "type": "string"
     },
     "aktenzeichen": {
@@ -47,6 +57,9 @@
       "type": "string"
     },
     "title": {
+      "type": "string"
+    },
+    "subject": {
       "type": "string"
     },
     "source": {

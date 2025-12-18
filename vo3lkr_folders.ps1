@@ -28,6 +28,8 @@ function Get-Vo3lkrFolderSpec {
       '01_SYSTEM\kpi',
       '01_SYSTEM\legal',
       '01_SYSTEM\monetization',
+      '01_SYSTEM\templates',
+      '01_SYSTEM\templates\legal',
       '01_SYSTEM\registers',
       '01_SYSTEM\schemas'
     )
@@ -36,14 +38,22 @@ function Get-Vo3lkrFolderSpec {
       [pscustomobject]@{ Name = 'legal_cases'; Header = 'id,created_at,updated_at,priority,deadline,authority,aktenzeichen,doc_type,status,title,source,artifact_path' },
       [pscustomobject]@{ Name = 'content_queue'; Header = 'id,created_at,updated_at,priority,due,platform,format,length,status,title,source,artifact_path' },
       [pscustomobject]@{ Name = 'products'; Header = 'id,created_at,updated_at,version,price,market,status,title,source,artifact_path' },
-      [pscustomobject]@{ Name = 'affiliates'; Header = 'id,created_at,updated_at,network,offer,url,tracking_id,disclosure,status,title,source,artifact_path' }
+      [pscustomobject]@{ Name = 'affiliates'; Header = 'id,created_at,updated_at,network,offer,url,tracking_id,disclosure,status,title,source,artifact_path' },
+      [pscustomobject]@{ Name = 'finances'; Header = 'finance_id,created_at,effective_date,type,category,amount_eur,counterparty,memo,source_ref,artifact_path,status' },
+      [pscustomobject]@{ Name = 'tasks'; Header = 'task_id,created_at,due_date,priority,area,title,status,source_ref,notes' },
+      [pscustomobject]@{ Name = 'invoices'; Header = 'invoice_id,created_at,invoice_date,due_date,seller_name,seller_address,buyer_name,buyer_address,line_items_json,subtotal_eur,vat_rate,vat_amount_eur,total_eur,currency,status,artifact_path' },
+      [pscustomobject]@{ Name = 'deadlines'; Header = 'deadline_id,created_at,due_date,area,priority,title,source_ref,status,notes' }
     )
 
     SchemaFiles      = @(
       '01_SYSTEM\schemas\legal_cases.schema.json',
       '01_SYSTEM\schemas\content_queue.schema.json',
       '01_SYSTEM\schemas\products.schema.json',
-      '01_SYSTEM\schemas\affiliates.schema.json'
+      '01_SYSTEM\schemas\affiliates.schema.json',
+      '01_SYSTEM\schemas\finances.schema.json',
+      '01_SYSTEM\schemas\tasks.schema.json',
+      '01_SYSTEM\schemas\invoices.schema.json',
+      '01_SYSTEM\schemas\deadlines.schema.json'
     )
 
     BaseDocs         = @(

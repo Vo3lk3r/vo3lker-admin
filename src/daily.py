@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import subprocess
@@ -70,6 +71,86 @@ def _due_or_deadline_from_response(resp: dict) -> str:
     if deadline:
         return deadline
     return ""
+
+
+def _load_deadlines_for_digest(*, ssot_root: Path, run_date: date_type) -> dict[str, list[dict[str, str]]]:
+    """Load open deadlines and group for digest.
+
+    Groups:
+    - overdue: due_date < run_date
+    - due_3: due_date in [run_date, run_date+3]
+    - next_14: due_date in (run_date+3, run_date+14]
+    """
+
+    csv_path = (ssot_root / "registers" / "deadlines.csv").resolve()
+    if not csv_path.exists():
+        return {"overdue": [], "due_3": [], "next_14": []}
+
+    rows: list[dict[str, str]] = []
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            row = {k: (v or "") for k, v in r.items()}
+            if (row.get("status") or "").strip().lower() != "open":
+                continue
+            due = (row.get("due_date") or "").strip()
+            try:
+                due_d = datetime.strptime(due, "%Y-%m-%d").date()
+            except Exception:
+                continue
+            row["_due_date"] = due_d.isoformat()
+            rows.append(row)
+
+    def sort_key(r: dict[str, str]) -> tuple:
+        return (
+            r.get("_due_date", ""),
+            r.get("priority", ""),
+            r.get("area", ""),
+            r.get("title", ""),
+            r.get("deadline_id", ""),
+        )
+
+    rows = sorted(rows, key=sort_key)
+
+    overdue: list[dict[str, str]] = []
+    due_3: list[dict[str, str]] = []
+    next_14: list[dict[str, str]] = []
+
+    for r in rows:
+        due_d = datetime.strptime(r.get("_due_date", "1970-01-01"), "%Y-%m-%d").date()
+        delta = (due_d - run_date).days
+        if delta < 0:
+            overdue.append(r)
+        elif delta <= 3:
+            due_3.append(r)
+        elif delta <= 14:
+            next_14.append(r)
+
+    return {"overdue": overdue, "due_3": due_3, "next_14": next_14}
+
+
+def _render_deadlines_section(groups: dict[str, list[dict[str, str]]]) -> list[str]:
+    lines: list[str] = []
+    lines.append("## DEADLINES")
+
+    def render_group(title: str, items: list[dict[str, str]]) -> None:
+        lines.append(f"### {title}")
+        if not items:
+            lines.append("- (none)")
+            lines.append("")
+            return
+        for r in items:
+            lines.append(
+                f"- {r.get('due_date','')} | {r.get('priority','')} | {r.get('area','')} | {r.get('title','')}"
+                f" | source={r.get('source_ref','')} | id={r.get('deadline_id','')}"
+            )
+        lines.append("")
+
+    render_group("Overdue", groups.get("overdue", []))
+    render_group("Due in <= 3 days", groups.get("due_3", []))
+    render_group("Next 14 days", groups.get("next_14", []))
+
+    return lines
 
 
 @dataclass(frozen=True)
@@ -305,6 +386,16 @@ def main() -> int:
     for c in sorted(connectors):
         lines.append(f"- {c}: {counts_by_connector.get(c, 0)} message(s)")
     lines.append("")
+
+    # DEADLINES section (from SSOT)
+    try:
+        dl_groups = _load_deadlines_for_digest(ssot_root=cfg.ssot_root, run_date=run_date)
+        lines.extend(_render_deadlines_section(dl_groups))
+    except Exception as e:
+        # Keep digest resilient; do not fail the daily pipeline due to deadlines formatting.
+        lines.append("## DEADLINES")
+        lines.append(f"- (error loading deadlines: {e})")
+        lines.append("")
 
     lines.append("## Messages")
     for d in digests:

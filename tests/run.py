@@ -2710,7 +2710,7 @@ def _prepare_sandbox_ssot(project_root: Path, sandbox_ssot: Path) -> None:
     (sandbox_ssot / "schemas").mkdir(parents=True, exist_ok=True)
 
     # Copy schemas for these registers from repo baseline.
-    for stem in ["finances", "tasks", "invoices"]:
+    for stem in ["finances", "tasks", "invoices", "deadlines", "legal_cases"]:
         src_schema = (project_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
         dst_schema = (sandbox_ssot / "schemas" / f"{stem}.schema.json").resolve()
         shutil.copyfile(src_schema, dst_schema)
@@ -2719,6 +2719,295 @@ def _prepare_sandbox_ssot(project_root: Path, sandbox_ssot: Path) -> None:
         required = list(schema.get("required") or [])
         reg_path = (sandbox_ssot / "registers" / f"{stem}.csv").resolve()
         reg_path.write_text(",".join(required) + "\n", encoding="utf-8")
+
+
+def run_phase4_deadlines_header_matches_schema_repo() -> int:
+    """Phase 4 P0: deadlines.csv header must match deadlines.schema.json required order."""
+
+    project_root = _project_root()
+    schema_path = (project_root / "01_SYSTEM" / "schemas" / "deadlines.schema.json").resolve()
+    reg_path = (project_root / "01_SYSTEM" / "registers" / "deadlines.csv").resolve()
+
+    if not schema_path.exists():
+        print("ERROR: missing deadlines schema:", schema_path)
+        return 310
+    if not reg_path.exists():
+        print("ERROR: missing deadlines register:", reg_path)
+        return 310
+
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    required = list(schema.get("required") or [])
+    if not required or not all(isinstance(x, str) for x in required):
+        print("ERROR: invalid deadlines schema.required")
+        return 311
+
+    header = (reg_path.read_text(encoding="utf-8").splitlines() or [""])[0].strip()
+    cols = [c.strip() for c in header.split(",") if c.strip()]
+    if cols != required:
+        print("ERROR: deadlines header/schema mismatch")
+        print(" expected:", required)
+        print(" found   :", cols)
+        return 312
+
+    print("PHASE4 DEADLINES (repo): OK")
+    return 0
+
+
+def run_phase4_legal_render_produces_pdf_and_manifests_workspace() -> int:
+    """Phase 4 P0: legal_render creates PDF + manifest(s) for minimal data."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.legal_render import render_letter_bundle
+    except Exception as e:
+        print("ERROR: could not import src.legal_render.render_letter_bundle:", e)
+        return 320
+
+    out_dir = (project_root / "output" / "_test_out" / "phase4_p0" / "legal_render").resolve()
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        template_path = (project_root / "01_SYSTEM" / "templates" / "legal" / "DIN5008_Anschreiben.md").resolve()
+        data = {
+            "sender_name": "Sender",
+            "sender_address": "Street 1\n12345 City",
+            "sender_email": "sender@example.com",
+            "sender_phone": "+49 000 000",
+            "recipient_name": "Recipient",
+            "recipient_address": "Office 2\n54321 Town",
+            "place": "Berlin",
+            "date": "2025-12-18",
+            "subject": "Test Subject",
+            "reference_line": "Aktenzeichen: AZ-TEST",
+            "body": "Hello\n\nThis is a test.",
+            "signature_name": "Sender",
+            "attachments_list": "Anlagen:\n- A1",
+        }
+
+        res = render_letter_bundle(template_path=template_path, data=data, out_dir=out_dir, pdf=True, docx=False)
+        if res.pdf is None or not res.pdf.exists() or res.pdf.stat().st_size <= 0:
+            print("ERROR: expected non-empty PDF output")
+            return 321
+
+        try:
+            _validate_manifest_files(res.pdf)
+        except Exception as e:
+            print("ERROR: missing/invalid PDF manifest:", e)
+            return 322
+
+        try:
+            _validate_manifest_files(res.letter_txt)
+            _validate_manifest_files(res.email_body_txt)
+        except Exception as e:
+            print("ERROR: missing/invalid TXT manifest:", e)
+            return 322
+
+        print("PHASE4 LEGAL_RENDER: OK")
+        return 0
+    finally:
+        try:
+            shutil.rmtree(out_dir)
+        except Exception:
+            pass
+
+
+def run_phase4_deadlines_add_and_done_workspace() -> int:
+    """Phase 4 P0: deadlines add/done writes to sandbox ssot-root/registers only."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.deadlines import cmd_add, cmd_set_status
+    except Exception as e:
+        print("ERROR: could not import src.deadlines helpers:", e)
+        return 330
+
+    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase4_p0").resolve()
+    try:
+        _prepare_sandbox_ssot(project_root, sandbox_ssot)
+
+        class NS:
+            pass
+
+        a = NS()
+        a.ssot_root = str(sandbox_ssot)
+        a.due = "2025-12-20"
+        a.area = "legal"
+        a.priority = "P0"
+        a.title = "Widerspruch Frist"
+        a.source_ref = "case_001"
+        a.notes = ""
+
+        rc = cmd_add(a)
+        if rc != 0:
+            print("ERROR: deadlines add returned:", rc)
+            return 331
+
+        # Read back id from CSV (single row)
+        csv_path = (sandbox_ssot / "registers" / "deadlines.csv").resolve()
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        if len(rows) != 1:
+            print("ERROR: expected exactly 1 deadline row")
+            return 332
+        did = (rows[0].get("deadline_id") or "").strip()
+        if not did:
+            print("ERROR: expected deadline_id")
+            return 332
+
+        d = NS()
+        d.ssot_root = str(sandbox_ssot)
+        d.deadline_id = did
+        rc2 = cmd_set_status(d, "done")
+        if rc2 != 0:
+            print("ERROR: deadlines done returned:", rc2)
+            return 333
+
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            rows2 = list(csv.DictReader(f))
+        if (rows2[0].get("status") or "").strip().lower() != "done":
+            print("ERROR: expected status done")
+            return 334
+
+        print("PHASE4 DEADLINES ENGINE: OK")
+        return 0
+    finally:
+        try:
+            if sandbox_ssot.exists():
+                shutil.rmtree(sandbox_ssot)
+        except Exception:
+            pass
+
+
+def run_phase4_case_pack_v2_produces_zip_workspace() -> int:
+    """Phase 4 P0: case_pack v2 produces a zip with required contents + manifests."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.case_pack import build_legal_case_pack_v2
+        from src.evidence import write_manifest_for_primary
+    except Exception as e:
+        print("ERROR: could not import case_pack v2:", e)
+        return 340
+
+    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase4_p0").resolve()
+    out_dir = (project_root / "output" / "_test_out" / "phase4_p0" / "cases" / "case_001").resolve()
+    msg_id = "msg_casepack_phase4"
+    outbox_msg_dir = (project_root / "data" / "outbox" / "telegram" / msg_id).resolve()
+
+    try:
+        _prepare_sandbox_ssot(project_root, sandbox_ssot)
+
+        # Seed legal_cases row in sandbox
+        reg_path = (sandbox_ssot / "registers" / "legal_cases.csv").resolve()
+        header = (reg_path.read_text(encoding="utf-8").splitlines() or [""])[0].split(",")
+        now = datetime.now().replace(microsecond=0).isoformat()
+        row = {
+            "id": "case_001",
+            "created_at": now,
+            "updated_at": now,
+            "priority": "P0",
+            "deadline": "2025-12-31",
+            "authority": "Test Authority",
+            "aktenzeichen": "AZ-123",
+            "doc_type": "Widerspruch",
+            "status": "open",
+            "title": "Test Case",
+            "source": msg_id,
+            "artifact_path": "",
+        }
+        with reg_path.open("a", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=[c.strip() for c in header if c.strip()])
+            w.writerow(row)
+
+        # Outbox message dir with attachment + response manifest referencing it
+        if outbox_msg_dir.exists():
+            shutil.rmtree(outbox_msg_dir)
+        outbox_msg_dir.mkdir(parents=True, exist_ok=True)
+
+        att = (project_root / "output" / "_test_out" / "phase4_p0" / "att.txt").resolve()
+        att.parent.mkdir(parents=True, exist_ok=True)
+        att.write_text("ATT\n", encoding="utf-8")
+
+        response = (outbox_msg_dir / "response.json").resolve()
+        response.write_text(json.dumps({"status": "ok", "header": {"DUE": "2025-12-31"}}, indent=2) + "\n", encoding="utf-8")
+
+        write_manifest_for_primary(
+            primary_path=response,
+            artifacts=[response, att],
+            context={"attachments": [{"path": str(att.relative_to(project_root).as_posix()), "name": "att.txt"}]},
+        )
+
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        res = build_legal_case_pack_v2(ssot_root=sandbox_ssot, case_id="nope", from_msg=msg_id, out_dir=out_dir)
+        if not res.zip_path.exists() or res.zip_path.stat().st_size <= 0:
+            print("ERROR: expected non-empty casepack zip")
+            return 341
+
+        # Verify required files exist
+        required_paths = [
+            out_dir / "letter.pdf",
+            out_dir / "email_body.txt",
+            out_dir / "chain.json",
+            out_dir / "summary.json",
+            out_dir / "attachments" / "att.txt",
+            out_dir / "manifests",
+        ]
+        for p in required_paths:
+            if not p.exists():
+                print("ERROR: missing required output:", p)
+                return 342
+
+        # Verify zip includes expected members
+        with zipfile.ZipFile(res.zip_path, "r") as zf:
+            names = sorted(zf.namelist())
+        expected_members = [
+            "letter.pdf",
+            "email_body.txt",
+            "chain.json",
+            "summary.json",
+            "attachments/att.txt",
+        ]
+        for m in expected_members:
+            if m not in names:
+                print("ERROR: zip missing member:", m)
+                return 343
+
+        # At least one manifest must exist
+        mj = list((out_dir / "manifests").glob("*.manifest.json"))
+        ms = list((out_dir / "manifests").glob("*.manifest.sha256"))
+        if not mj or not ms:
+            print("ERROR: expected manifests in manifests/")
+            return 344
+
+        print("PHASE4 CASEPACK V2: OK")
+        return 0
+    finally:
+        try:
+            if sandbox_ssot.exists():
+                shutil.rmtree(sandbox_ssot)
+        except Exception:
+            pass
+        try:
+            if out_dir.exists():
+                shutil.rmtree(out_dir)
+        except Exception:
+            pass
+        try:
+            if outbox_msg_dir.exists():
+                shutil.rmtree(outbox_msg_dir)
+        except Exception:
+            pass
 
 
 def run_phase3_finance_add_no_duplicates_workspace() -> int:
@@ -3017,6 +3306,19 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path()
+        if rc != 0:
+            return rc
+
+        rc = run_phase4_deadlines_header_matches_schema_repo()
+        if rc != 0:
+            return rc
+        rc = run_phase4_legal_render_produces_pdf_and_manifests_workspace()
+        if rc != 0:
+            return rc
+        rc = run_phase4_deadlines_add_and_done_workspace()
+        if rc != 0:
+            return rc
+        rc = run_phase4_case_pack_v2_produces_zip_workspace()
         if rc != 0:
             return rc
 

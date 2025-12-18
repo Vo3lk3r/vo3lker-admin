@@ -113,6 +113,53 @@ function New-DirectoryIfMissing {
   }
 }
 
+function Assert-PatchesSizeGuard {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $patchesDir = Join-Path $RepoRoot 'patches'
+  if (-not (Test-Path -LiteralPath $patchesDir)) {
+    return
+  }
+
+  $maxMb = 25
+  $raw = ($env:VO3LK3R_PATCH_MAX_MB ?? '').Trim()
+  if ($raw) {
+    $parsed = 0
+    if (-not [int]::TryParse($raw, [ref]$parsed)) {
+      throw "VO3LK3R_PATCH_MAX_MB must be an integer. Given: '$raw'"
+    }
+    if ($parsed -lt 1) {
+      throw "VO3LK3R_PATCH_MAX_MB must be >= 1. Given: '$raw'"
+    }
+    $maxMb = $parsed
+  }
+
+  [int64]$maxBytes = [int64]$maxMb * 1MB
+
+  $bad = @(
+    Get-ChildItem -LiteralPath $patchesDir -Recurse -File -Force -ErrorAction SilentlyContinue |
+      Where-Object { $_.Length -gt $maxBytes } |
+      Sort-Object @(
+        @{ Expression = 'Length'; Descending = $true },
+        @{ Expression = 'FullName'; Descending = $false }
+      )
+  )
+
+  if ($bad.Count -gt 0) {
+    $bad |
+      Select-Object FullName, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } |
+      Format-Table -AutoSize |
+      Out-String |
+      Write-Host
+
+    throw 'Oversized file(s) in patches/ detected; move to archive/exports and rerun.'
+  }
+
+  Write-Host "[OK] patches size guard ($maxMb MB)" -ForegroundColor Green
+}
+
 function Write-TextFileWithBackup {
   param(
     [Parameter(Mandatory = $true)][string]$Path,
@@ -485,6 +532,45 @@ function Invoke-Audit {
     [Parameter(Mandatory = $true)][string]$RepoRoot
   )
 
+  Assert-PatchesSizeGuard -RepoRoot $RepoRoot
+
+  function Sync-SsotBaselineIfMissing {
+    param(
+      [Parameter(Mandatory = $true)][string]$RepoRoot,
+      [Parameter(Mandatory = $true)][string]$SsotRoot
+    )
+
+    $repoSsotRoot = Join-Path $RepoRoot '01_SYSTEM'
+    $repoRegisters = Join-Path $repoSsotRoot 'registers'
+    $repoSchemas = Join-Path $repoSsotRoot 'schemas'
+
+    $targetRegisters = Join-Path $SsotRoot 'registers'
+    $targetSchemas = Join-Path $SsotRoot 'schemas'
+    New-DirectoryIfMissing -Path $targetRegisters
+    New-DirectoryIfMissing -Path $targetSchemas
+
+    foreach ($reg in $FolderSpec.Registers) {
+      $srcCsv = Join-Path $repoRegisters ("{0}.csv" -f $reg.Name)
+      $srcSchema = Join-Path $repoSchemas ("{0}.schema.json" -f $reg.Name)
+      $dstCsv = Join-Path $targetRegisters ("{0}.csv" -f $reg.Name)
+      $dstSchema = Join-Path $targetSchemas ("{0}.schema.json" -f $reg.Name)
+
+      if ((Test-Path -LiteralPath $srcCsv) -and (-not (Test-Path -LiteralPath $dstCsv))) {
+        Copy-Item -LiteralPath $srcCsv -Destination $dstCsv -Force
+      }
+      if ((Test-Path -LiteralPath $srcSchema) -and (-not (Test-Path -LiteralPath $dstSchema))) {
+        Copy-Item -LiteralPath $srcSchema -Destination $dstSchema -Force
+      }
+    }
+  }
+
+  # If a global SSOT exists, keep it in sync with the repo baseline for required registers/schemas.
+  # This keeps the verify/audit gate green when new mandatory registers are added.
+  $candidateGlobalSsot = Join-Path $Vo3lkrRoot '01_SYSTEM'
+  if (Test-Path -LiteralPath $candidateGlobalSsot) {
+    Sync-SsotBaselineIfMissing -RepoRoot $RepoRoot -SsotRoot $candidateGlobalSsot
+  }
+
   $auditScript = Join-Path $PSScriptRoot 'check.ps1'
   if (-not (Test-Path -LiteralPath $auditScript)) {
     throw "Audit script not found: $auditScript"
@@ -527,97 +613,121 @@ function Invoke-Audit {
     }
   }
 
-  Write-Host "`n--- SSOT / Registers ---" -ForegroundColor Cyan
-  $ssotRoot = Join-Path $RepoRoot '01_SYSTEM'
-  $registersDir = Join-Path $ssotRoot 'registers'
-  $schemasDir = Join-Path $ssotRoot 'schemas'
+  function Assert-SsotRegistersStrict {
+    param(
+      [Parameter(Mandatory = $true)][string]$SsotRoot,
+      [Parameter(Mandatory = $true)][string]$Label
+    )
 
-  $errors = New-Object System.Collections.Generic.List[string]
+    $registersDir = Join-Path $SsotRoot 'registers'
+    $schemasDir = Join-Path $SsotRoot 'schemas'
 
-  if (-not (Test-Path -LiteralPath $registersDir)) {
-    $errors.Add("Missing registers directory: $registersDir (run: $($FolderSpec.BootstrapHint))")
-  }
-  if (-not (Test-Path -LiteralPath $schemasDir)) {
-    $errors.Add("Missing schemas directory: $schemasDir (run: $($FolderSpec.BootstrapHint))")
-  }
+    $errors = New-Object System.Collections.Generic.List[string]
 
-  foreach ($reg in $FolderSpec.Registers) {
-    $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
-    $schemaPath = Join-Path $schemasDir ("{0}.schema.json" -f $reg.Name)
-
-    if (-not (Test-Path -LiteralPath $csvPath)) {
-      $errors.Add("Missing register CSV: $csvPath (run: $($FolderSpec.BootstrapHint))")
-      continue
+    if (-not (Test-Path -LiteralPath $registersDir)) {
+      $errors.Add("Missing registers directory ($Label): $registersDir (run: $($FolderSpec.BootstrapHint))")
     }
-    if (-not (Test-Path -LiteralPath $schemaPath)) {
-      $errors.Add("Missing schema JSON: $schemaPath (run: $($FolderSpec.BootstrapHint))")
-      continue
+    if (-not (Test-Path -LiteralPath $schemasDir)) {
+      $errors.Add("Missing schemas directory ($Label): $schemasDir (run: $($FolderSpec.BootstrapHint))")
     }
 
-    $header = ''
-    try {
-      $header = (Get-Content -LiteralPath $csvPath -TotalCount 1 -ErrorAction Stop) -join ''
-      $header = $header.Trim()
-    }
-    catch {
-      $header = ''
-    }
+    foreach ($reg in $FolderSpec.Registers) {
+      $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
+      $schemaPath = Join-Path $schemasDir ("{0}.schema.json" -f $reg.Name)
 
-    if (-not $header) {
-      $errors.Add("Invalid CSV header (empty): $csvPath (expected at least the required columns)")
-      continue
-    }
-
-    $headerCols = @($header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    if (-not $headerCols -or $headerCols.Count -eq 0) {
-      $errors.Add("Invalid CSV header (no columns): $csvPath")
-      continue
-    }
-
-    $schema = $null
-    try {
-      $schema = (Get-Content -LiteralPath $schemaPath -Raw -ErrorAction Stop | ConvertFrom-Json)
-    }
-    catch {
-      $errors.Add("Invalid schema JSON (cannot parse): $schemaPath")
-      continue
-    }
-
-    $required = @()
-    try {
-      if ($schema.required) {
-        $required = @($schema.required | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+      if (-not (Test-Path -LiteralPath $csvPath)) {
+        $errors.Add("Missing register CSV ($Label): $csvPath (run: $($FolderSpec.BootstrapHint))")
+        continue
       }
-    }
-    catch {
+      if (-not (Test-Path -LiteralPath $schemaPath)) {
+        $errors.Add("Missing schema JSON ($Label): $schemaPath (run: $($FolderSpec.BootstrapHint))")
+        continue
+      }
+
+      $header = ''
+      try {
+        $header = (Get-Content -LiteralPath $csvPath -TotalCount 1 -ErrorAction Stop) -join ''
+        $header = $header.Trim()
+      }
+      catch {
+        $header = ''
+      }
+
+      if (-not $header) {
+        $errors.Add("Invalid CSV header (empty) ($Label): $csvPath")
+        continue
+      }
+
+      $headerCols = @($header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+      if (-not $headerCols -or $headerCols.Count -eq 0) {
+        $errors.Add("Invalid CSV header (no columns) ($Label): $csvPath")
+        continue
+      }
+
+      $schema = $null
+      try {
+        $schema = (Get-Content -LiteralPath $schemaPath -Raw -ErrorAction Stop | ConvertFrom-Json)
+      }
+      catch {
+        $errors.Add("Invalid schema JSON (cannot parse) ($Label): $schemaPath")
+        continue
+      }
+
       $required = @()
+      try {
+        if ($schema.required) {
+          $required = @($schema.required | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+        }
+      }
+      catch {
+        $required = @()
+      }
+
+      if (-not $required -or $required.Count -eq 0) {
+        $errors.Add("Schema has no required fields ($Label): $schemaPath")
+        continue
+      }
+
+      if ($headerCols.Count -ne $required.Count) {
+        $errors.Add("Header/schema length mismatch ($Label) for '$($reg.Name)': $csvPath (header=$($headerCols.Count)) vs $schemaPath (required=$($required.Count))")
+        continue
+      }
+
+      $orderMismatch = $false
+      for ($i = 0; $i -lt $required.Count; $i++) {
+        if ($headerCols[$i] -ne $required[$i]) {
+          $orderMismatch = $true
+          break
+        }
+      }
+
+      if ($orderMismatch) {
+        $errors.Add("Header/schema order mismatch ($Label) for '$($reg.Name)': header must equal schema.required in exact order")
+        continue
+      }
+
+      Write-Host "[OK] $Label/$($reg.Name) -> header matches schema.required (strict order)" -ForegroundColor Green
     }
 
-    if (-not $required -or $required.Count -eq 0) {
-      $errors.Add("Schema has no required fields: $schemaPath")
-      continue
+    if ($errors.Count -gt 0) {
+      foreach ($e in $errors) {
+        Write-Host "[FAIL] $e" -ForegroundColor Red
+      }
+      throw "SSOT / Registers validation failed ($Label). Run: $($FolderSpec.BootstrapHint)"
     }
-
-    $missing = @($required | Where-Object { $headerCols -notcontains $_ })
-    $extra = @($headerCols | Where-Object { $required -notcontains $_ })
-
-    if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
-      $msg = "Header/schema mismatch for '$($reg.Name)': $csvPath <-> $schemaPath"
-      if ($missing.Count -gt 0) { $msg += " | missing: $($missing -join ', ')" }
-      if ($extra.Count -gt 0) { $msg += " | extra: $($extra -join ', ')" }
-      $errors.Add($msg)
-      continue
-    }
-
-    Write-Host "[OK] $($reg.Name) -> header matches schema required fields" -ForegroundColor Green
   }
 
-  if ($errors.Count -gt 0) {
-    foreach ($e in $errors) {
-      Write-Host "[FAIL] $e" -ForegroundColor Red
-    }
-    throw "SSOT / Registers validation failed. Run: $($FolderSpec.BootstrapHint)"
+  Write-Host "`n--- SSOT / Registers (repo baseline) ---" -ForegroundColor Cyan
+  $ssotRootRepo = Join-Path $RepoRoot '01_SYSTEM'
+  Assert-SsotRegistersStrict -SsotRoot $ssotRootRepo -Label 'repo'
+
+  # Validate the resolved SSOT root: prefer global <Vo3lk3r>\01_SYSTEM when present; otherwise fall back to repo baseline.
+  $ssotRootResolved = Join-Path $Vo3lkrRoot '01_SYSTEM'
+  if (-not (Test-Path -LiteralPath $ssotRootResolved)) {
+    $ssotRootResolved = $ssotRootRepo
   }
+  Write-Host "`n--- SSOT / Registers (resolved ssot-root) ---" -ForegroundColor Cyan
+  Assert-SsotRegistersStrict -SsotRoot $ssotRootResolved -Label 'ssot-root'
 }
 
 function Invoke-Bootstrap {
@@ -644,33 +754,41 @@ function Invoke-Bootstrap {
   }
 
   # Registry layer: registers + schemas
+  # Contract: repo-tracked SSOT is authoritative; bootstrap copies those baseline files into the global SSOT root.
+  # Do not write to tracked repo registries during normal runs.
   $registersDirGlobal = Join-Path $Vo3lkrRoot '01_SYSTEM\registers'
   $schemasDirGlobal = Join-Path $Vo3lkrRoot '01_SYSTEM\schemas'
   New-DirectoryIfMissing -Path $registersDirGlobal
   New-DirectoryIfMissing -Path $schemasDirGlobal
 
-  # Tracked SSOT layer inside this repo (single source of truth)
   $registersDirRepo = Join-Path $RepoRoot '01_SYSTEM\registers'
   $schemasDirRepo = Join-Path $RepoRoot '01_SYSTEM\schemas'
-  New-DirectoryIfMissing -Path $registersDirRepo
-  New-DirectoryIfMissing -Path $schemasDirRepo
 
   foreach ($reg in $FolderSpec.Registers) {
-    $cols = @($reg.Header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $csvContent = ($reg.Header + "`n")
-    $schemaJson = (Get-RegisterSchemaJson -RegisterName $reg.Name -Columns $cols)
-
-    # Global Vo3lk3r root (existing behavior)
-    $csvPathGlobal = Join-Path $registersDirGlobal ("{0}.csv" -f $reg.Name)
-    $schemaPathGlobal = Join-Path $schemasDirGlobal ("{0}.schema.json" -f $reg.Name)
-    Write-TextFileWithBackup -Path $csvPathGlobal -Content $csvContent -Overwrite:$Overwrite
-    Write-TextFileWithBackup -Path $schemaPathGlobal -Content ($schemaJson + "`n") -Overwrite:$Overwrite
-
-    # Repo-tracked SSOT (no backups to avoid dirty working tree)
     $csvPathRepo = Join-Path $registersDirRepo ("{0}.csv" -f $reg.Name)
     $schemaPathRepo = Join-Path $schemasDirRepo ("{0}.schema.json" -f $reg.Name)
-    Write-TextFile -Path $csvPathRepo -Content $csvContent -Overwrite:$Overwrite
-    Write-TextFile -Path $schemaPathRepo -Content ($schemaJson + "`n") -Overwrite:$Overwrite
+    if (-not (Test-Path -LiteralPath $csvPathRepo)) {
+      throw "Repo SSOT register missing: $csvPathRepo"
+    }
+    if (-not (Test-Path -LiteralPath $schemaPathRepo)) {
+      throw "Repo SSOT schema missing: $schemaPathRepo"
+    }
+
+    $csvContent = (Get-Content -LiteralPath $csvPathRepo -Raw -ErrorAction Stop)
+    if (-not ($csvContent.Trim())) {
+      throw "Repo SSOT register is empty: $csvPathRepo"
+    }
+
+    $schemaContent = (Get-Content -LiteralPath $schemaPathRepo -Raw -ErrorAction Stop)
+    if (-not ($schemaContent.Trim())) {
+      throw "Repo SSOT schema is empty: $schemaPathRepo"
+    }
+
+    $csvPathGlobal = Join-Path $registersDirGlobal ("{0}.csv" -f $reg.Name)
+    $schemaPathGlobal = Join-Path $schemasDirGlobal ("{0}.schema.json" -f $reg.Name)
+
+    Write-TextFileWithBackup -Path $csvPathGlobal -Content $csvContent -Overwrite:$Overwrite
+    Write-TextFileWithBackup -Path $schemaPathGlobal -Content $schemaContent -Overwrite:$Overwrite
   }
 
   Write-Host "\nBootstrap complete." -ForegroundColor Cyan
@@ -754,6 +872,7 @@ function Invoke-Verify {
     @{ Name = 'Install deps (requirements.txt)'; Skip = [bool]$SkipDeps },
     @{ Name = 'Compile src (compileall)'; Skip = [bool]$SkipCompile },
     @{ Name = 'Run tests (tests/run.py --mode all)'; Skip = [bool]$SkipTests },
+    @{ Name = 'Patches size guard (patches/ <= limit)'; Skip = $false },
     @{ Name = 'Governance audit (vo3lkr.ps1 audit)'; Skip = [bool]$SkipAudit },
     @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack }
   )
@@ -910,16 +1029,22 @@ function Invoke-Verify {
       }
     }
 
-    # Step 5: audit
-    $step5Cmd = 'pwsh ./vo3lkr.ps1 audit'
+    # Step 5: patches size guard
+    $step5Cmd = 'patches size guard (VO3LK3R_PATCH_MAX_MB or default 25MB)'
     Run-Step -Index 5 -Total $total -Name $steps[4].Name -Skip $steps[4].Skip -CommandDisplay $step5Cmd -Action {
+      Assert-PatchesSizeGuard -RepoRoot $RepoRoot
+    }
+
+    # Step 6: audit
+    $step6Cmd = 'pwsh ./vo3lkr.ps1 audit'
+    Run-Step -Index 6 -Total $total -Name $steps[5].Name -Skip $steps[5].Skip -CommandDisplay $step6Cmd -Action {
       Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot
     }
 
-    # Step 6: statepack
+    # Step 7: statepack
     $makeZipScript = Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1'
-    $step6Cmd = "pwsh ./tools/make_repo_root_zip.ps1 -OutDir $statepackOutRel -Prefix $StatepackPrefix"
-    Run-Step -Index 6 -Total $total -Name $steps[5].Name -Skip $steps[5].Skip -CommandDisplay $step6Cmd -Action {
+    $step7Cmd = "pwsh ./tools/make_repo_root_zip.ps1 -OutDir $statepackOutRel -Prefix $StatepackPrefix"
+    Run-Step -Index 7 -Total $total -Name $steps[6].Name -Skip $steps[6].Skip -CommandDisplay $step7Cmd -Action {
       if (-not (Test-Path -LiteralPath $makeZipScript)) {
         throw "Statepack script not found: $makeZipScript"
       }
