@@ -67,6 +67,13 @@ try {
     }
   }
 
+  # Runtime output directories are intentionally gitignored.
+  # Ensure they exist before the repo structure check to avoid noisy [MISSING] lines on clean checkouts/worktrees.
+  foreach ($dirName in @('out', 'output', 'exports')) {
+    $p = Join-Path $repoRoot $dirName
+    New-Item -ItemType Directory -Path $p -Force | Out-Null
+  }
+
   Write-Host "`n--- Repo Structure Check ---"
   $repoChecks = @(
     @{ Label = 'main.py'; Path = (Join-Path $repoRoot 'main.py') },

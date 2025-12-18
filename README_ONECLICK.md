@@ -2,6 +2,8 @@
 
 Ziel: **1 Klick = neues PDF** im Ordner `out/`.
 
+Hinweis: `out/` (sowie `output/` und `exports/`) sind **Runtime-Ordner**, werden **nicht** versioniert (gitignored) und bei Checks/Workflows automatisch angelegt.
+
 ## Install
 1) Entpacke `.vscode` in deinen Projekt-Root (da wo `requirements.txt` liegt).
 2) Öffne VS Code mit **File > Open Folder** -> Projekt-Root.
