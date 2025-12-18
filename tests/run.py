@@ -2666,6 +2666,283 @@ def run_product_build_workspace() -> int:
             pass
 
 
+def run_phase3_ssot_registers_headers_match_schema_repo() -> int:
+    """Phase 3 P0: repo SSOT headers must match schema.required in exact order."""
+
+    project_root = _project_root()
+    targets = ["finances", "tasks", "invoices"]
+
+    for stem in targets:
+        schema_path = (project_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
+        reg_path = (project_root / "01_SYSTEM" / "registers" / f"{stem}.csv").resolve()
+
+        if not schema_path.exists():
+            print("ERROR: missing schema:", schema_path)
+            return 210
+        if not reg_path.exists():
+            print("ERROR: missing register:", reg_path)
+            return 210
+
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        required = list(schema.get("required") or [])
+        if not required or not all(isinstance(x, str) for x in required):
+            print("ERROR: invalid schema.required for:", schema_path)
+            return 211
+
+        header = (reg_path.read_text(encoding="utf-8").splitlines() or [""])[0].strip()
+        cols = [c.strip() for c in header.split(",") if c.strip()]
+        if cols != required:
+            print("ERROR: header/schema mismatch for", stem)
+            print(" expected:", required)
+            print(" found   :", cols)
+            return 212
+
+    print("PHASE3 SSOT (repo): OK")
+    return 0
+
+
+def _prepare_sandbox_ssot(project_root: Path, sandbox_ssot: Path) -> None:
+    # Create a sandbox SSOT root under output/_test_ssot (mandatory constraint).
+    if sandbox_ssot.exists():
+        shutil.rmtree(sandbox_ssot)
+
+    (sandbox_ssot / "registers").mkdir(parents=True, exist_ok=True)
+    (sandbox_ssot / "schemas").mkdir(parents=True, exist_ok=True)
+
+    # Copy schemas for these registers from repo baseline.
+    for stem in ["finances", "tasks", "invoices"]:
+        src_schema = (project_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
+        dst_schema = (sandbox_ssot / "schemas" / f"{stem}.schema.json").resolve()
+        shutil.copyfile(src_schema, dst_schema)
+
+        schema = json.loads(dst_schema.read_text(encoding="utf-8"))
+        required = list(schema.get("required") or [])
+        reg_path = (sandbox_ssot / "registers" / f"{stem}.csv").resolve()
+        reg_path.write_text(",".join(required) + "\n", encoding="utf-8")
+
+
+def run_phase3_finance_add_no_duplicates_workspace() -> int:
+    """Phase 3 P0: finance add appends a row and dedupes by finance_id."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.finance import add_finance
+    except Exception as e:
+        print("ERROR: could not import src.finance.add_finance:", e)
+        return 220
+
+    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase3_p0").resolve()
+    try:
+        _prepare_sandbox_ssot(project_root, sandbox_ssot)
+
+        finance_id_1, csv_path, wrote_1 = add_finance(
+            ssot_root=sandbox_ssot,
+            finance_type="income",
+            effective_date="2025-12-18",
+            category="affiliate",
+            amount_eur="12.34",
+            counterparty="",
+            memo="test",
+            source_ref="manual",
+            artifact_path="",
+            upsert=False,
+        )
+        finance_id_2, _csv_path2, wrote_2 = add_finance(
+            ssot_root=sandbox_ssot,
+            finance_type="income",
+            effective_date="2025-12-18",
+            category="affiliate",
+            amount_eur="12.34",
+            counterparty="",
+            memo="test",
+            source_ref="manual",
+            artifact_path="",
+            upsert=False,
+        )
+
+        if finance_id_1 != finance_id_2:
+            print("ERROR: expected deterministic finance_id")
+            return 221
+        if not wrote_1:
+            print("ERROR: expected first add to write")
+            return 221
+        if wrote_2:
+            print("ERROR: expected second add to be skipped as duplicate")
+            return 221
+
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        if len(rows) != 1:
+            print("ERROR: expected exactly 1 finance row, got:", len(rows))
+            return 222
+
+        print("PHASE3 FINANCE: OK")
+        return 0
+    finally:
+        try:
+            if sandbox_ssot.exists():
+                shutil.rmtree(sandbox_ssot)
+        except Exception:
+            pass
+
+
+def run_phase3_tasks_add_and_done_workspace() -> int:
+    """Phase 3 P0: tasks add + done updates status."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.tasks import add_task, mark_done
+    except Exception as e:
+        print("ERROR: could not import src.tasks helpers:", e)
+        return 230
+
+    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase3_p0").resolve()
+    try:
+        _prepare_sandbox_ssot(project_root, sandbox_ssot)
+
+        task_id, csv_path, wrote = add_task(
+            ssot_root=sandbox_ssot,
+            priority="P0",
+            area="legal",
+            title="Test task",
+            due_date="2025-12-20",
+            source_ref="msg_001",
+            notes="",
+            upsert=False,
+        )
+        if not wrote:
+            print("ERROR: expected task add to write")
+            return 231
+
+        _csv_path2, ok = mark_done(ssot_root=sandbox_ssot, task_id=task_id)
+        if not ok:
+            print("ERROR: expected task to be found for done")
+            return 232
+
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        if len(rows) != 1:
+            print("ERROR: expected exactly 1 task row")
+            return 233
+        if (rows[0].get("status") or "").strip().lower() != "done":
+            print("ERROR: expected status to be done")
+            return 233
+
+        print("PHASE3 TASKS: OK")
+        return 0
+    finally:
+        try:
+            if sandbox_ssot.exists():
+                shutil.rmtree(sandbox_ssot)
+        except Exception:
+            pass
+
+
+def run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path() -> int:
+    """Phase 3 P0: invoice_build creates pdf+manifest and upserts artifact_path."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.invoice_build import build_invoice
+    except Exception as e:
+        print("ERROR: could not import src.invoice_build.build_invoice:", e)
+        return 240
+
+    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase3_p0").resolve()
+    out_dir = (project_root / "output" / "_test_out" / "phase3_p0").resolve()
+
+    try:
+        _prepare_sandbox_ssot(project_root, sandbox_ssot)
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        invoices_csv = (sandbox_ssot / "registers" / "invoices.csv").resolve()
+
+        line_items = [
+            {"desc": "Service A", "qty": 1, "unit_price_eur": 10.00},
+            {"desc": "Service B", "qty": 2, "unit_price_eur": 5.00},
+        ]
+        subtotal = 20.00
+        vat_rate = 0.19
+        vat_amount = 3.80
+        total = 23.80
+
+        invoice_id = "inv_2025_0001"
+        created_at = datetime.now().replace(microsecond=0).isoformat()
+
+        row = {
+            "invoice_id": invoice_id,
+            "created_at": created_at,
+            "invoice_date": "2025-12-18",
+            "due_date": "2025-12-31",
+            "seller_name": "Seller GmbH",
+            "seller_address": "Main Street 1\n12345 City",
+            "buyer_name": "Buyer GmbH",
+            "buyer_address": "Other Street 2\n54321 Town",
+            "line_items_json": json.dumps(line_items, separators=(",", ":")),
+            "subtotal_eur": str(subtotal),
+            "vat_rate": str(vat_rate),
+            "vat_amount_eur": str(vat_amount),
+            "total_eur": str(total),
+            "currency": "EUR",
+            "status": "draft",
+            "artifact_path": "",
+        }
+
+        # Append the invoice row after the header.
+        with invoices_csv.open("r", encoding="utf-8", newline="") as f:
+            header = next(csv.reader(f), [])
+        with invoices_csv.open("a", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=header)
+            w.writerow(row)
+
+        res = build_invoice(invoice_id=invoice_id, ssot_root=sandbox_ssot, out_dir=out_dir)
+        if not res.pdf_path.exists() or res.pdf_path.stat().st_size <= 0:
+            print("ERROR: invoice pdf missing/empty:", res.pdf_path)
+            return 241
+
+        try:
+            _validate_manifest_files(res.pdf_path)
+        except Exception as e:
+            print("ERROR: invoice manifest validation failed:", e)
+            return 242
+
+        # Verify invoices.csv updated artifact_path.
+        with invoices_csv.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        if len(rows) != 1:
+            print("ERROR: expected exactly 1 invoice row")
+            return 243
+        ap = (rows[0].get("artifact_path") or "").strip()
+        if not ap:
+            print("ERROR: expected artifact_path to be updated")
+            return 243
+        if not ap.replace("\\", "/").endswith(f"output/_test_out/phase3_p0/invoices/{invoice_id}/invoice.pdf"):
+            print("ERROR: unexpected artifact_path:", ap)
+            return 243
+
+        print("PHASE3 INVOICE: OK")
+        return 0
+    finally:
+        try:
+            if sandbox_ssot.exists():
+                shutil.rmtree(sandbox_ssot)
+        except Exception:
+            pass
+        try:
+            if out_dir.exists():
+                shutil.rmtree(out_dir)
+        except Exception:
+            pass
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tests/run.py", description="Vo3lk3r consolidated smoke + E2E test runner")
     p.add_argument("--mode", choices=["smoke", "e2e", "pdf", "all"], default="all")
@@ -2727,6 +3004,19 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_product_build_workspace()
+        if rc != 0:
+            return rc
+
+        rc = run_phase3_ssot_registers_headers_match_schema_repo()
+        if rc != 0:
+            return rc
+        rc = run_phase3_finance_add_no_duplicates_workspace()
+        if rc != 0:
+            return rc
+        rc = run_phase3_tasks_add_and_done_workspace()
+        if rc != 0:
+            return rc
+        rc = run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path()
         if rc != 0:
             return rc
 
