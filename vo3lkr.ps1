@@ -1010,9 +1010,12 @@ function Resolve-AutopilotHome {
   }
 
   if ($IsWindows) {
-    $default = 'C:\Users\volke\Vo3lk3r'
-    if (Test-Path -LiteralPath $default) {
-      return (Resolve-Path -LiteralPath $default).Path
+    $userProfile = ($env:USERPROFILE ?? '').Trim()
+    if ($userProfile) {
+      $candidate = Join-Path $userProfile 'Vo3lk3r'
+      if (Test-Path -LiteralPath $candidate) {
+        return (Resolve-Path -LiteralPath $candidate).Path
+      }
     }
   }
 
@@ -1121,11 +1124,11 @@ function Resolve-AutopilotPaths {
   }
 
   return [pscustomobject]@{
-    out_rel          = $outRel
-    out_abs          = $outAbs
-    ssot_root_abs    = $ssotAbs
-    config_abs       = $configAbs
-    template_abs     = $templateAbs
+    out_rel           = $outRel
+    out_abs           = $outAbs
+    ssot_root_abs     = $ssotAbs
+    config_abs        = $configAbs
+    template_abs      = $templateAbs
     statepack_out_rel = $statepackOutRel
     statepack_out_abs = $statepackOutAbs
   }
@@ -1205,7 +1208,7 @@ function Invoke-AutopilotStatepack {
   if (-not $after -or $after.Count -le 0) {
     # Fallback: choose latest matching zip.
     $latest = Get-ChildItem -LiteralPath $exportsDir -Filter "${StatepackPrefix}_*.zip" -ErrorAction SilentlyContinue |
-      Sort-Object LastWriteTime | Select-Object -Last 1
+    Sort-Object LastWriteTime | Select-Object -Last 1
     if (-not $latest) {
       throw "Statepack ZIP not found in: $exportsDir"
     }
@@ -1263,8 +1266,8 @@ function Write-AutopilotSummary {
   Write-Host "[OK] Autopilot summary written: $mdPath" -ForegroundColor Green
 
   return [pscustomobject]@{
-    json = $jsonPath
-    md   = $mdPath
+    json    = $jsonPath
+    md      = $mdPath
     json_ts = $jsonTsPath
     md_ts   = $mdTsPath
   }
@@ -1481,40 +1484,40 @@ switch ($Command) {
 
       $summary = [pscustomobject]@{
         autopilot_version = 1
-        status      = $status
-        timestamp   = $stamp
-        date        = $dateStr
-        failure_step = ($failureStep ?? '')
-        failure_message = ($failureMessage ?? '')
-        verify_ran  = [bool]$verifyRan
-        verify_ok   = [bool]$verifyOk
-        daily_ran   = [bool]$dailyRan
-        daily_ok    = [bool]$dailyOk
-        statepack_ran = [bool]$statepackRan
-        statepack_ok  = [bool]$statepackOk
-        paths = [pscustomobject]@{
-          repo_root   = $RepoRoot
-          vo3lkr_home = ($autoHome ?? '')
-          out         = $outAbs
-          ssot_root   = $ssotAbs
-          config      = $configAbs
-          template    = $templateAbs
-          daily_dir   = $dailyFolder
-          digest      = ($dailyDigestPath ?? '')
-          statepack   = ($statepackPath ?? '')
+        status            = $status
+        timestamp         = $stamp
+        date              = $dateStr
+        failure_step      = ($failureStep ?? '')
+        failure_message   = ($failureMessage ?? '')
+        verify_ran        = [bool]$verifyRan
+        verify_ok         = [bool]$verifyOk
+        daily_ran         = [bool]$dailyRan
+        daily_ok          = [bool]$dailyOk
+        statepack_ran     = [bool]$statepackRan
+        statepack_ok      = [bool]$statepackOk
+        paths             = [pscustomobject]@{
+          repo_root     = $RepoRoot
+          vo3lkr_home   = ($autoHome ?? '')
+          out           = $outAbs
+          ssot_root     = $ssotAbs
+          config        = $configAbs
+          template      = $templateAbs
+          daily_dir     = $dailyFolder
+          digest        = ($dailyDigestPath ?? '')
+          statepack     = ($statepackPath ?? '')
           statepack_out = $statepackOutAbs
         }
-        exit_codes = [pscustomobject]@{
+        exit_codes        = [pscustomobject]@{
           verify    = $verifyExit
           daily     = $dailyExit
           statepack = $statepackExit
           autopilot = $exitCode
         }
-        config = [pscustomobject]@{
-          ensured  = ($cfgEnsure?.ensured ?? $false)
-          action   = ($cfgEnsure?.action ?? '')
+        config            = [pscustomobject]@{
+          ensured = ($cfgEnsure?.ensured ?? $false)
+          action  = ($cfgEnsure?.action ?? '')
         }
-        duration_seconds = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
+        duration_seconds  = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
       }
 
       try {
@@ -1529,7 +1532,7 @@ switch ($Command) {
         try {
           $outDir = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
           $latest = Get-ChildItem -LiteralPath $outDir -Filter 'AUTOPILOT_SUMMARY_*.json' -ErrorAction SilentlyContinue |
-            Sort-Object LastWriteTime | Select-Object -Last 1
+          Sort-Object LastWriteTime | Select-Object -Last 1
           if ($latest) { $summaryPath = $latest.FullName }
         }
         catch {
@@ -1573,7 +1576,7 @@ switch ($Command) {
         'not requested'
       }
 
-      Write-Host "" 
+      Write-Host ""
       Write-Host "=== AUTOPILOT RESULT ===" -ForegroundColor Cyan
       Write-Host ("Autopilot: {0}" -f ($status.ToUpperInvariant())) -ForegroundColor Cyan
       Write-Host ("Verify:    {0}" -f $verifyPretty) -ForegroundColor Cyan

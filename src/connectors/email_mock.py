@@ -15,8 +15,8 @@ class EmailMockConnector:
     def outbox_dir(self, project_root: Path) -> Path:
         return (project_root / "data" / "outbox" / "email").resolve()
 
-    def list_messages(self, project_root: Path):
-        inbox = self.inbox_dir(project_root)
+    def list_messages(self, project_root: Path, inbox_dir: Path | None = None):
+        inbox = inbox_dir.resolve() if inbox_dir is not None else self.inbox_dir(project_root)
         if not inbox.exists():
             return []
 
@@ -68,8 +68,8 @@ class EmailMockConnector:
 
         return messages
 
-    def mark_processed(self, message: Message, project_root: Path) -> None:
-        inbox = self.inbox_dir(project_root)
+    def mark_processed(self, message: Message, project_root: Path, inbox_dir: Path | None = None) -> None:
+        inbox = inbox_dir.resolve() if inbox_dir is not None else self.inbox_dir(project_root)
         processed = inbox / "_processed"
         processed.mkdir(parents=True, exist_ok=True)
 

@@ -70,4 +70,15 @@ Attachments are recorded in the master manifest:
 
 - `data/outbox/<connector>/<message_id>/response.manifest.json -> context.attachments[]`
 
-Each attachment includes a sha256.
+Each attachment entry includes:
+
+- `name` (string)
+- `exists` (bool)
+- `path_rel` (string, relative; privacy-safe)
+- `bytes` (int, >0 when exists==true)
+- `sha256` (64 lowercase hex chars) when `exists == true`
+
+Optional (debug only):
+
+- `path_abs` (string)
+	- Included only when debug paths are enabled (`--debug-paths` or `VO3LK3R_DEBUG_PATHS=1`).

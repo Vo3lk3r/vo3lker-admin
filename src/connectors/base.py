@@ -10,6 +10,8 @@ from typing import Protocol, Sequence
 class Attachment:
     name: str
     path: Path
+    kind: str = ""
+    declared_from: str = ""
 
 
 @dataclass(frozen=True)
@@ -53,9 +55,9 @@ class Connector(Protocol):
 
     def outbox_dir(self, project_root: Path) -> Path: ...
 
-    def list_messages(self, project_root: Path) -> Sequence[Message]: ...
+    def list_messages(self, project_root: Path, inbox_dir: Path | None = None) -> Sequence[Message]: ...
 
-    def mark_processed(self, message: Message, project_root: Path) -> None: ...
+    def mark_processed(self, message: Message, project_root: Path, inbox_dir: Path | None = None) -> None: ...
 
 
 def now_iso() -> str:

@@ -7,13 +7,13 @@ This repository provides an offline ingest pipeline.
 Use the repo-local venv Python.
 
 - Recommended daily command (uses connector config if present):
-  - `\.\.venv\Scripts\python.exe -m src.ingest`
+  - `.\.venv\Scripts\python.exe -m src.ingest`
 
 - Run ingest:
   - `.\.venv\Scripts\python.exe -m src.ingest --connectors telegram`
 
 - Override defaults (examples):
-  - `\.\.venv\Scripts\python.exe -m src.ingest --connectors telegram --no-zip --debug-paths`
+  - `.\.venv\Scripts\python.exe -m src.ingest --connectors telegram --no-zip --debug-paths`
 
 - Disable ZIP generation:
   - `.\.venv\Scripts\python.exe -m src.ingest --connectors telegram --no-zip`
@@ -94,7 +94,7 @@ Example:
 If `--ssot-root` is not provided, selection is:
 
 1) If `VO3LK3R_HOME` is set: `$VO3LK3R_HOME/01_SYSTEM`
-2) Else if Windows path exists: `C:\Users\volke\Vo3lk3r\01_SYSTEM`
+2) Else if Windows path exists: `%USERPROFILE%\Vo3lk3r\01_SYSTEM`
 3) Else fallback: `<repo-root>/01_SYSTEM`
 
 ### Idempotency & Targeting

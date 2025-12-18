@@ -1,0 +1,26 @@
+From: Alice <alice@example.com>
+To: Bob <bob@example.com>
+Subject: Fixture EML
+Date: Thu, 18 Dec 2025 10:00:00 +0000
+Message-ID: <fixture-001@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUNDARY_001"
+
+--BOUNDARY_001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+#CONTENT #NEW
+ID: eml_fixture_001
+SUBJECT: EML Connector Fixture
+
+Hello from the EML body.
+
+--BOUNDARY_001
+Content-Type: text/plain; name="attach_001.txt"
+Content-Disposition: attachment; filename="attach_001.txt"
+Content-Transfer-Encoding: 7bit
+
+hello eml attachment
+
+--BOUNDARY_001--
