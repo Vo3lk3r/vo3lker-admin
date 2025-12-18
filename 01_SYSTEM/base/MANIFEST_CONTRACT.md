@@ -25,9 +25,14 @@ Each attachment entry MUST include:
 
 - `name` (string)
 - `exists` (bool)
-- `path` (string, absolute)
-- `sha256` (string, **64 lowercase hex chars**)
-  - Must be present for every discovered attachment.
+- `path_rel` (string, relative; privacy-safe)
+- `bytes` (int, >0 when exists==true)
+- `sha256` (string, **64 lowercase hex chars**) when `exists == true`
+
+Optional (debug only):
+
+- `path_abs` (string)
+  - Included only when debug paths are enabled (`--debug-paths` or `VO3LK3R_DEBUG_PATHS=1`).
 
 Optional fields may exist (example: `bytes`).
 

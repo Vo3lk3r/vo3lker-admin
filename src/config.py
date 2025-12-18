@@ -68,7 +68,7 @@ def resolve_ssot_root(repo_root: Path, ssot_root_value: str | None) -> Path:
 
     If ssot_root_value is None or "<auto>", resolve in this order:
     1) $VO3LK3R_HOME/01_SYSTEM if present and exists
-    2) C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM (Windows) if exists
+    2) %USERPROFILE%\\Vo3lk3r\\01_SYSTEM (Windows) if exists
     3) <repo_root>/01_SYSTEM
     """
 
@@ -82,9 +82,14 @@ def resolve_ssot_root(repo_root: Path, ssot_root_value: str | None) -> Path:
             return candidate
 
     if os.name == "nt":
-        candidate = Path(r"C:\Users\volke\Vo3lk3r\01_SYSTEM")
-        if candidate.exists():
-            return candidate.resolve()
+        # Optional global SSOT location for Windows users (no user-specific hardcoding).
+        # Example: C:\Users\<you>\Vo3lk3r\01_SYSTEM
+        try:
+            candidate = (Path.home() / "Vo3lk3r" / "01_SYSTEM").resolve()
+            if candidate.exists():
+                return candidate
+        except Exception:
+            pass
 
     return (repo_root / "01_SYSTEM").resolve()
 

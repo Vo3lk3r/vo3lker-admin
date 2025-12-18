@@ -28,6 +28,33 @@ DOMAIN_TAGS = ("LEGAL", "CONTENT", "PRODUCT", "AFF", "OPS", "FIN")
 ACTION_TAGS = ("NEW", "UPDATE", "CLOSE")
 
 
+def _redacted_path_value(*, path: Path, base: Path) -> str:
+    """Return a privacy-safe path string by default.
+
+    Uses repo-relative paths when possible; falls back to filename when not.
+    If debug paths are enabled, returns an absolute path.
+    """
+
+    debug = debug_paths_enabled()
+    fields = redact_path_fields(path=path, base=base, debug=debug)
+    return str(fields.get("path_abs") or fields.get("path_rel") or path.name)
+
+
+def _redacted_path_fields_for_response(*, key: str, path: Path, base: Path) -> dict[str, str]:
+    """Return response.json-friendly path fields.
+
+    - <key>: relative path by default
+    - <key>_abs: absolute path only when debug enabled
+    """
+
+    debug = debug_paths_enabled()
+    fields = redact_path_fields(path=path, base=base, debug=debug)
+    out: dict[str, str] = {key: str(fields.get("path_rel") or path.name)}
+    if fields.get("path_abs"):
+        out[f"{key}_abs"] = str(fields["path_abs"])
+    return out
+
+
 def _project_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
@@ -83,9 +110,14 @@ def _resolve_ssot_root(project_root: Path, ssot_root_arg: str | None) -> Path:
             return candidate
 
     if os.name == "nt":
-        candidate = Path(r"C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM")
-        if candidate.exists():
-            return candidate.resolve()
+        # Optional global SSOT location for Windows users (no user-specific hardcoding).
+        # Example: C:\Users\<you>\Vo3lk3r\01_SYSTEM
+        try:
+            candidate = (Path.home() / "Vo3lk3r" / "01_SYSTEM").resolve()
+            if candidate.exists():
+                return candidate
+        except Exception:
+            pass
 
     return (project_root / "01_SYSTEM").resolve()
 
@@ -333,6 +365,7 @@ def _updates_from_header_for_domain(*, domain: str, header: dict[str, str], subj
 
 def _register_row_for_domain(
     *,
+    project_root: Path,
     ssot_root: Path,
     domain: str,
     action: str,
@@ -347,8 +380,8 @@ def _register_row_for_domain(
     status_map = {"NEW": "new", "UPDATE": "update", "CLOSE": "closed"}
     status = (message.header.get("STATUS") or "").strip() or status_map.get(action, "new")
 
-    source = _get_header_value(message.header, "SOURCE") or str(message.source_path.resolve())
-    artifact_path = str(primary_artifact.resolve())
+    source = _get_header_value(message.header, "SOURCE") or _redacted_path_value(path=message.source_path, base=project_root)
+    artifact_path = _redacted_path_value(path=primary_artifact, base=project_root)
     title = _get_header_value(message.header, "TITLE")
 
     if domain == "LEGAL":
@@ -440,6 +473,7 @@ def _write_register_entry(
 ) -> tuple[Path, dict[str, object] | None]:
     if action == "NEW":
         register_csv, row = _register_row_for_domain(
+            project_root=project_root,
             ssot_root=ssot_root,
             domain=domain,
             action=action,
@@ -454,9 +488,12 @@ def _write_register_entry(
 
         after_sha = sha256_file(register_csv) if register_csv.exists() else ""
         record_id = str(row.get("id") or "")
+        debug = debug_paths_enabled()
+        target_fields = redact_path_fields(path=register_csv, base=ssot_root, debug=debug)
         meta: dict[str, object] = {
             "operation": "append",
-            "target": str(register_csv.resolve()),
+            "target": str(target_fields.get("path_rel") or register_csv.name),
+            **({"target_abs": str(target_fields.get("path_abs"))} if target_fields.get("path_abs") else {}),
             "record_id": record_id,
             "before": {"sha256": before_sha},
             "after": {"sha256": after_sha},
@@ -476,8 +513,8 @@ def _write_register_entry(
     required_columns = _required_columns_for_register(schema_dir=schema_dir, register_stem=register_csv.stem)
 
     updates = _updates_from_header_for_domain(domain=domain, header=message.header, subject=message.subject)
-    updates["artifact_path"] = str(primary_artifact.resolve())
-    updates["source"] = _get_header_value(message.header, "SOURCE") or str(message.source_path.resolve())
+    updates["artifact_path"] = _redacted_path_value(path=primary_artifact, base=project_root)
+    updates["source"] = _get_header_value(message.header, "SOURCE") or _redacted_path_value(path=message.source_path, base=project_root)
 
     op = "update" if action == "UPDATE" else "close"
     result = update_csv_row_by_id(
@@ -489,9 +526,12 @@ def _write_register_entry(
         now_iso_seconds=_now_iso_seconds(),
     )
 
+    debug = debug_paths_enabled()
+    target_fields = redact_path_fields(path=register_csv, base=ssot_root, debug=debug)
     meta: dict[str, object] = {
         "operation": op,
-        "target": str(result.target),
+        "target": str(target_fields.get("path_rel") or register_csv.name),
+        **({"target_abs": str(target_fields.get("path_abs"))} if target_fields.get("path_abs") else {}),
         "record_id": record_id,
         "before": {"sha256": result.before_sha256},
         "after": {"sha256": result.after_sha256},
@@ -502,7 +542,6 @@ def _write_register_entry(
 
 def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> list[dict[str, object]]:
     attachments: list[dict[str, object]] = []
-    repo_root = Path(__file__).resolve().parents[1]
     debug = debug_paths_enabled()
     for p in sorted(inbox_dir.glob(f"{message_id}__attach_*")):
         if not p.is_file():
@@ -518,7 +557,8 @@ def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> li
             sha = None
             error = str(e)
 
-        path_fields = redact_path_fields(path=p, base=repo_root, debug=debug)
+        # Contract: attachment path_rel should be relative to the connector inbox root.
+        path_fields = redact_path_fields(path=p, base=inbox_dir, debug=debug)
         attachments.append(
             {
                 "name": p.name,
@@ -675,12 +715,12 @@ def process_message(
             "message_id": message.message_id,
             "received_at": message.received_at_iso,
             "processed_at": processed_at,
-            "source": str(inbox_path),
             "status": "fail",
             "error": str(e),
             "tags": list(tags_raw),
             "header": dict(message.header or {}),
         }
+        response.update(_redacted_path_fields_for_response(key="source", path=inbox_path, base=project_root))
         response_path.write_text(json.dumps(response, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
         manifest_path, manifest_sha_path = write_manifest_for_primary(
@@ -734,11 +774,11 @@ def process_message(
             "message_id": message.message_id,
             "received_at": message.received_at_iso,
             "processed_at": processed_at,
-            "source": str(inbox_path),
-            "work_dir": str(work_dir),
             "status": "skipped",
             "error": "invalid_utf8",
         }
+        response.update(_redacted_path_fields_for_response(key="source", path=inbox_path, base=project_root))
+        response.update(_redacted_path_fields_for_response(key="work_dir", path=work_dir, base=project_root))
         response_path.write_text(json.dumps(response, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         manifest_path, manifest_sha_path = write_manifest_for_primary(
             primary_path=response_path,
@@ -855,19 +895,21 @@ def process_message(
             "message_id": message.message_id,
             "received_at": message.received_at_iso,
             "processed_at": processed_at,
-            "source": str(inbox_path),
-            "work_dir": str(work_dir),
-            "ssot_root": str(ssot_root),
             "tagging_spec": "v1.0",
             "tags": list(tags_raw),
             "header": dict(message.header or {}),
             "domain": domain,
             "action": action,
             "out": out_mode or None,
-            "primary_artifact": str(primary_artifact) if primary_artifact else None,
             "status": "ok",
-            "artifacts": [str(p) for p in artifacts if p.exists()],
+            "primary_artifact": (primary_artifact.name if primary_artifact else None),
+            "artifacts": [p.name for p in artifacts if p.exists()],
         }
+        response.update(_redacted_path_fields_for_response(key="source", path=inbox_path, base=project_root))
+        response.update(_redacted_path_fields_for_response(key="work_dir", path=work_dir, base=project_root))
+        response.update(_redacted_path_fields_for_response(key="ssot_root", path=ssot_root, base=project_root))
+        if primary_artifact is not None:
+            response.update(_redacted_path_fields_for_response(key="primary_artifact", path=primary_artifact, base=project_root))
 
         response_path = outbox_dir / "response.json"
         response_path.write_text(json.dumps(response, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -924,11 +966,11 @@ def process_message(
             "message_id": message.message_id,
             "received_at": message.received_at_iso,
             "processed_at": processed_at,
-            "source": str(inbox_path),
-            "work_dir": str(work_dir),
             "status": status,
             "error": error,
         }
+        response.update(_redacted_path_fields_for_response(key="source", path=inbox_path, base=project_root))
+        response.update(_redacted_path_fields_for_response(key="work_dir", path=work_dir, base=project_root))
         response_path.write_text(json.dumps(response, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
         manifest_path, manifest_sha_path = write_manifest_for_primary(
@@ -1191,7 +1233,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "SSOT root directory to write registers into (expects registers/ and optionally schemas/).\n"
-            "Default selection: VO3LK3R_HOME/01_SYSTEM -> C:/Users/volke/Vo3lk3r/01_SYSTEM (Windows) -> repo 01_SYSTEM"
+            "Default selection: VO3LK3R_HOME/01_SYSTEM -> %USERPROFILE%/Vo3lk3r/01_SYSTEM (Windows) -> repo 01_SYSTEM"
         ),
     )
     return p
@@ -1276,13 +1318,21 @@ def main() -> None:
     )
 
     def _result_to_jsonable(r: Result) -> dict:
+        outbox_fields = redact_path_fields(path=r.outbox_dir, base=root, debug=debug_paths_enabled())
+        artifacts_rel: list[str] = []
+        for p in r.artifacts:
+            try:
+                f = redact_path_fields(path=Path(p), base=root, debug=debug_paths_enabled())
+                artifacts_rel.append(str(f.get("path_rel") or Path(p).name))
+            except Exception:
+                artifacts_rel.append(str(p))
         return {
             "connector": r.connector,
             "message_id": r.message_id,
             "status": r.status,
             "processed_at_iso": r.processed_at_iso,
-            "outbox_dir": str(r.outbox_dir),
-            "artifacts": [str(p) for p in r.artifacts],
+            "outbox_dir": str(outbox_fields.get("path_rel") or r.outbox_dir.name),
+            "artifacts": artifacts_rel,
             "error": r.error,
         }
 
