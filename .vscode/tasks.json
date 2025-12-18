@@ -20,6 +20,32 @@
 	],
 	"tasks": [
 		{
+			"label": "Vo3lk3r: Supportpack (Verify + Smoke + Statepack)",
+			"type": "shell",
+			"command": "pwsh",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}\\tools\\supportpack.ps1",
+				"-Verify",
+				"-Smoke",
+				"-BuildStatepack"
+			],
+			"problemMatcher": [],
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"echo": true,
+				"focus": true,
+				"panel": "shared"
+			}
+		},
+		{
 			"label": "Vo3lk3r: Autopilot (Daily)",
 			"type": "shell",
 			"command": "pwsh",
