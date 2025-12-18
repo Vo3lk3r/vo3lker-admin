@@ -1244,6 +1244,328 @@ def run_ingest_attachment_sha256_workspace() -> int:
             pass
 
 
+def run_ingest_eml_connector_fixture_workspace() -> int:
+    """EML connector fixture ingest.
+
+    Verifies:
+    - outbox response + manifest created
+    - attachment entry has bytes>0 and sha256 is 64 hex
+    - privacy default: no absolute paths in manifest
+    - idempotency: rerun without --reprocess does not duplicate SSOT rows
+    """
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.ingest import run_ingest_once
+    except Exception as e:
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
+        return 120
+
+    import hashlib
+
+    fixture_msgid = "<fixture-001@example.com>"
+    digest = hashlib.sha256(fixture_msgid.encode("utf-8", errors="ignore")).hexdigest()[:16]
+    msg_id = f"eml_{digest}"
+
+    inbox = (project_root / "tests" / "fixtures" / "eml").resolve()
+    outbox = (project_root / "output" / "_test_outbox" / "eml").resolve()
+    outbox_msg_dir = (outbox / msg_id).resolve()
+    ssot_root = (project_root / "output" / "ssot_test").resolve()
+
+    def _has_abs_path(obj: object) -> bool:
+        if isinstance(obj, str):
+            s = obj.strip()
+            if len(s) >= 3 and s[1] == ":" and s[2] in {"\\", "/"}:
+                return True
+            if s.startswith("\\\\"):
+                return True
+            return False
+        if isinstance(obj, list):
+            return any(_has_abs_path(x) for x in obj)
+        if isinstance(obj, dict):
+            return any(_has_abs_path(v) for v in obj.values())
+        return False
+
+    try:
+        try:
+            if outbox.exists():
+                shutil.rmtree(outbox)
+        except Exception:
+            pass
+        try:
+            if ssot_root.exists():
+                shutil.rmtree(ssot_root)
+        except Exception:
+            pass
+
+        r1 = run_ingest_once(
+            project_root=project_root,
+            connectors=["eml"],
+            zip_enabled=False,
+            inbox_dir_override=inbox,
+            outbox_dir_override=outbox,
+            ssot_root=ssot_root,
+            only=msg_id,
+        )
+        m1 = [r for r in r1 if getattr(r, "message_id", "") == msg_id]
+        if not m1 or m1[0].status != "ok":
+            print("ERROR: expected eml fixture to process")
+            return 121
+
+        if not outbox_msg_dir.exists():
+            print("ERROR: missing outbox message dir:", outbox_msg_dir)
+            return 121
+
+        response = outbox_msg_dir / "response.json"
+        if not response.exists():
+            print("ERROR: missing response.json:", response)
+            return 121
+
+        mj, _ms = _manifest_paths_for_primary(response)
+        if not mj.exists():
+            print("ERROR: missing response manifest json:", mj)
+            return 121
+
+        payload = json.loads(mj.read_text(encoding="utf-8"))
+        if _has_abs_path(payload):
+            print("ERROR: manifest should not contain absolute paths by default")
+            return 121
+
+        ctx = payload.get("context") or {}
+        attachments = ctx.get("attachments") or []
+        rows = [a for a in attachments if a.get("exists") is True]
+        if not rows:
+            print("ERROR: expected at least one attachment entry exists==true")
+            return 121
+
+        a0 = rows[0]
+        sha = (a0.get("sha256") or "").strip().lower()
+        if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            print("ERROR: expected sha256 to be 64 hex")
+            return 121
+        b = a0.get("bytes")
+        if not isinstance(b, int) or b <= 0:
+            print("ERROR: expected bytes>0")
+            return 121
+        pr = (a0.get("path_rel") or "").strip()
+        if not pr or (len(pr) >= 2 and pr[1] == ":"):
+            print("ERROR: expected path_rel to be relative")
+            return 121
+
+        # SSOT should have exactly one row for the fixture id (CONTENT #NEW)
+        reg = (ssot_root / "registers" / "content_queue.csv").resolve()
+        if not reg.exists():
+            print("ERROR: expected ssot content_queue.csv to exist:", reg)
+            return 121
+        rows1 = [
+            r
+            for r in csv.DictReader(reg.read_text(encoding="utf-8").splitlines())
+            if (r.get("id") or "") == "eml_fixture_001"
+        ]
+        if len(rows1) != 1:
+            print("ERROR: expected exactly 1 ssot row for eml_fixture_001")
+            return 121
+
+        # Second run should skip and not duplicate SSOT rows
+        r2 = run_ingest_once(
+            project_root=project_root,
+            connectors=["eml"],
+            zip_enabled=False,
+            inbox_dir_override=inbox,
+            outbox_dir_override=outbox,
+            ssot_root=ssot_root,
+            only=msg_id,
+        )
+        m2 = [r for r in r2 if getattr(r, "message_id", "") == msg_id]
+        if not m2 or m2[0].status != "skipped" or (m2[0].error or "") != "already_processed":
+            print("ERROR: expected second eml run to be skipped as already_processed")
+            return 121
+
+        rows2 = [
+            r
+            for r in csv.DictReader(reg.read_text(encoding="utf-8").splitlines())
+            if (r.get("id") or "") == "eml_fixture_001"
+        ]
+        if len(rows2) != 1:
+            print("ERROR: idempotency failed; duplicate ssot row written")
+            return 121
+
+        print("EML CONNECTOR: OK")
+        return 0
+    finally:
+        try:
+            if outbox.exists():
+                shutil.rmtree(outbox)
+        except Exception:
+            pass
+        try:
+            if ssot_root.exists():
+                shutil.rmtree(ssot_root)
+        except Exception:
+            pass
+
+
+def run_ingest_telegram_export_connector_fixture_workspace() -> int:
+    """Telegram Desktop export fixture ingest.
+
+    Verifies:
+    - outbox response + manifest created
+    - attachment entry has bytes>0 and sha256 is 64 hex
+    - privacy default: no absolute paths in manifest
+    - idempotency: rerun without --reprocess does not duplicate SSOT rows
+    """
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.ingest import run_ingest_once
+    except Exception as e:
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
+        return 130
+
+    msg_id = "tgx_TestChat_1"
+
+    inbox = (project_root / "tests" / "fixtures" / "telegram_export").resolve()
+    outbox = (project_root / "output" / "_test_outbox" / "telegram_export").resolve()
+    outbox_msg_dir = (outbox / msg_id).resolve()
+    ssot_root = (project_root / "output" / "ssot_test").resolve()
+
+    def _has_abs_path(obj: object) -> bool:
+        if isinstance(obj, str):
+            s = obj.strip()
+            if len(s) >= 3 and s[1] == ":" and s[2] in {"\\", "/"}:
+                return True
+            if s.startswith("\\\\"):
+                return True
+            return False
+        if isinstance(obj, list):
+            return any(_has_abs_path(x) for x in obj)
+        if isinstance(obj, dict):
+            return any(_has_abs_path(v) for v in obj.values())
+        return False
+
+    try:
+        try:
+            if outbox.exists():
+                shutil.rmtree(outbox)
+        except Exception:
+            pass
+        try:
+            if ssot_root.exists():
+                shutil.rmtree(ssot_root)
+        except Exception:
+            pass
+
+        r1 = run_ingest_once(
+            project_root=project_root,
+            connectors=["telegram_export"],
+            zip_enabled=False,
+            inbox_dir_override=inbox,
+            outbox_dir_override=outbox,
+            ssot_root=ssot_root,
+            only=msg_id,
+        )
+        m1 = [r for r in r1 if getattr(r, "message_id", "") == msg_id]
+        if not m1 or m1[0].status != "ok":
+            print("ERROR: expected telegram_export fixture to process")
+            return 131
+
+        if not outbox_msg_dir.exists():
+            print("ERROR: missing outbox message dir:", outbox_msg_dir)
+            return 131
+
+        response = outbox_msg_dir / "response.json"
+        if not response.exists():
+            print("ERROR: missing response.json:", response)
+            return 131
+
+        mj, _ms = _manifest_paths_for_primary(response)
+        if not mj.exists():
+            print("ERROR: missing response manifest json:", mj)
+            return 131
+
+        payload = json.loads(mj.read_text(encoding="utf-8"))
+        if _has_abs_path(payload):
+            print("ERROR: manifest should not contain absolute paths by default")
+            return 131
+
+        ctx = payload.get("context") or {}
+        attachments = ctx.get("attachments") or []
+        rows = [a for a in attachments if a.get("name") == "attach_001.txt" and a.get("exists") is True]
+        if not rows:
+            print("ERROR: expected attach_001.txt exists==true")
+            return 131
+
+        a0 = rows[0]
+        sha = (a0.get("sha256") or "").strip().lower()
+        if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            print("ERROR: expected sha256 to be 64 hex")
+            return 131
+        b = a0.get("bytes")
+        if not isinstance(b, int) or b <= 0:
+            print("ERROR: expected bytes>0")
+            return 131
+        pr = (a0.get("path_rel") or "").strip()
+        if not pr or (len(pr) >= 2 and pr[1] == ":"):
+            print("ERROR: expected path_rel to be relative")
+            return 131
+
+        # SSOT should have exactly one row for the fixture id (CONTENT #NEW)
+        reg = (ssot_root / "registers" / "content_queue.csv").resolve()
+        if not reg.exists():
+            print("ERROR: expected ssot content_queue.csv to exist:", reg)
+            return 131
+        rows1 = [
+            r
+            for r in csv.DictReader(reg.read_text(encoding="utf-8").splitlines())
+            if (r.get("id") or "") == "tgx_fixture_001"
+        ]
+        if len(rows1) != 1:
+            print("ERROR: expected exactly 1 ssot row for tgx_fixture_001")
+            return 131
+
+        # Second run should skip and not duplicate SSOT rows
+        r2 = run_ingest_once(
+            project_root=project_root,
+            connectors=["telegram_export"],
+            zip_enabled=False,
+            inbox_dir_override=inbox,
+            outbox_dir_override=outbox,
+            ssot_root=ssot_root,
+            only=msg_id,
+        )
+        m2 = [r for r in r2 if getattr(r, "message_id", "") == msg_id]
+        if not m2 or m2[0].status != "skipped" or (m2[0].error or "") != "already_processed":
+            print("ERROR: expected second telegram_export run to be skipped as already_processed")
+            return 131
+
+        rows2 = [
+            r
+            for r in csv.DictReader(reg.read_text(encoding="utf-8").splitlines())
+            if (r.get("id") or "") == "tgx_fixture_001"
+        ]
+        if len(rows2) != 1:
+            print("ERROR: idempotency failed; duplicate ssot row written")
+            return 131
+
+        print("TELEGRAM_EXPORT CONNECTOR: OK")
+        return 0
+    finally:
+        try:
+            if outbox.exists():
+                shutil.rmtree(outbox)
+        except Exception:
+            pass
+        try:
+            if ssot_root.exists():
+                shutil.rmtree(ssot_root)
+        except Exception:
+            pass
+
+
 def run_ssot_lifecycle_workspace() -> int:
     """SSOT lifecycle tests for LEGAL/CONTENT/PRODUCT/AFF."""
 
@@ -2384,6 +2706,12 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_ingest_attachment_sha256_workspace()
+        if rc != 0:
+            return rc
+        rc = run_ingest_telegram_export_connector_fixture_workspace()
+        if rc != 0:
+            return rc
+        rc = run_ingest_eml_connector_fixture_workspace()
         if rc != 0:
             return rc
         rc = run_ingest_idempotency_workspace()

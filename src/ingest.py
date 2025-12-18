@@ -18,8 +18,7 @@ from src.evidence import sha256_file, write_manifest_for_primary
 from src.paths import debug_paths_enabled, redact_path_fields
 
 from src.connectors.base import Message, Result, now_iso, safe_message_id_from_path
-from src.connectors.email_mock import EmailMockConnector
-from src.connectors.telegram_mock import TelegramMockConnector
+from src.connectors import get_connector_registry
 from src.connectors.tagging_v1 import parse_tagging_spec_v1
 from src.ssot_csv import update_csv_row_by_id
 
@@ -78,6 +77,15 @@ def _copy_if_exists(src: Path, dest: Path) -> None:
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _is_hex_sha256(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    s = value.strip().lower()
+    if len(s) != 64:
+        return False
+    return all(c in "0123456789abcdef" for c in s)
 
 
 def _processed_marker_path(outbox_dir: Path) -> Path:
@@ -546,15 +554,22 @@ def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> li
     for p in sorted(inbox_dir.glob(f"{message_id}__attach_*")):
         if not p.is_file():
             continue
-        bytes_size: int | None
-        sha: str | None
+
+        bytes_size = 0
+        sha: str | None = None
         error: str | None = None
+        exists = False
         try:
             bytes_size = int(p.stat().st_size)
-            sha = sha256_file(p)
+            if bytes_size <= 0:
+                error = "empty_attachment"
+            else:
+                sha = sha256_file(p)
+                if not _is_hex_sha256(sha):
+                    error = "invalid_sha256"
+                else:
+                    exists = True
         except Exception as e:
-            bytes_size = None
-            sha = None
             error = str(e)
 
         # Contract: attachment path_rel should be relative to the connector inbox root.
@@ -563,13 +578,237 @@ def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> li
             {
                 "name": p.name,
                 **path_fields,
-                "exists": True,
-                "bytes": bytes_size,
+                "exists": bool(exists),
+                "bytes": int(bytes_size),
                 "sha256": sha,
                 **({"error": error} if error else {}),
             }
         )
     return attachments
+
+
+def _attachment_entry_for_file(*, name: str, path: Path, base: Path, kind: str = "", declared_from: str = "") -> dict[str, object]:
+    debug = debug_paths_enabled()
+    path_fields = redact_path_fields(path=path, base=base, debug=debug)
+
+    exists_fs = False
+    bytes_size = 0
+    sha: str | None = None
+    error: str | None = None
+
+    try:
+        exists_fs = path.exists() and path.is_file()
+    except Exception:
+        exists_fs = False
+
+    if not exists_fs:
+        return {
+            "name": name,
+            **path_fields,
+            "exists": False,
+            "bytes": 0,
+            "sha256": None,
+            "kind": kind,
+            "declared_from": declared_from,
+            "error": "missing_attachment",
+        }
+
+    try:
+        bytes_size = int(path.stat().st_size)
+        if bytes_size <= 0:
+            error = "empty_attachment"
+        else:
+            sha = sha256_file(path)
+            if not _is_hex_sha256(sha):
+                error = "invalid_sha256"
+    except Exception as e:
+        error = str(e)
+
+    return {
+        "name": name,
+        **path_fields,
+        "exists": bool((error is None) and exists_fs and bytes_size > 0 and _is_hex_sha256(sha)),
+        "bytes": int(bytes_size),
+        "sha256": sha,
+        "kind": kind,
+        "declared_from": declared_from,
+        **({"error": error} if error else {}),
+    }
+
+
+def _sanitize_filename(name: str) -> str:
+    out: list[str] = []
+    for ch in (name or ""):
+        if ch.isalnum() or ch in (" ", "-", "_", "."):
+            out.append(ch)
+        else:
+            out.append("_")
+    s = "".join(out).strip(" ._")
+    return (s[:120] or "attachment.bin")
+
+
+def _extract_eml_attachments_to_outbox(*, eml_path: Path, outbox_dir: Path) -> list[dict[str, object]]:
+    from email import policy
+    from email.parser import BytesParser
+
+    try:
+        raw_bytes = eml_path.read_bytes()
+    except Exception as e:
+        return [
+            {
+                "name": eml_path.name,
+                **redact_path_fields(path=eml_path, base=eml_path.parent, debug=debug_paths_enabled()),
+                "exists": False,
+                "bytes": 0,
+                "sha256": None,
+                "kind": "eml",
+                "declared_from": "eml_parse",
+                "error": f"read_failed: {e}",
+            }
+        ]
+
+    try:
+        msg = BytesParser(policy=policy.default).parsebytes(raw_bytes)
+    except Exception as e:
+        return [
+            {
+                "name": eml_path.name,
+                **redact_path_fields(path=eml_path, base=eml_path.parent, debug=debug_paths_enabled()),
+                "exists": False,
+                "bytes": 0,
+                "sha256": None,
+                "kind": "eml",
+                "declared_from": "eml_parse",
+                "error": f"parse_failed: {e}",
+            }
+        ]
+
+    attachments_dir = (outbox_dir / "attachments").resolve()
+    attachments_dir.mkdir(parents=True, exist_ok=True)
+
+    entries: list[dict[str, object]] = []
+    idx = 0
+    for part in msg.walk():
+        if part.get_content_maintype() == "multipart":
+            continue
+
+        filename = part.get_filename() or ""
+        disp = (part.get_content_disposition() or "").lower()
+        if not filename and disp != "attachment":
+            continue
+
+        idx += 1
+        base_name = _sanitize_filename(filename) if filename else f"attachment_{idx:02d}.bin"
+
+        data: bytes | None
+        try:
+            data = part.get_payload(decode=True)
+        except Exception:
+            data = None
+
+        if data is None:
+            try:
+                content = part.get_content()
+                if isinstance(content, str):
+                    data = content.encode("utf-8")
+                elif isinstance(content, bytes):
+                    data = content
+            except Exception:
+                data = None
+
+        dest = (attachments_dir / base_name).resolve()
+        if dest.exists():
+            # deterministic de-dup
+            stem = dest.stem
+            suffix = dest.suffix
+            n = 2
+            while True:
+                cand = (attachments_dir / f"{stem}__{n}{suffix}").resolve()
+                if not cand.exists():
+                    dest = cand
+                    break
+                n += 1
+
+        if not data:
+            entries.append(
+                {
+                    "name": dest.name,
+                    **redact_path_fields(path=dest, base=outbox_dir, debug=debug_paths_enabled()),
+                    "exists": False,
+                    "bytes": 0,
+                    "sha256": None,
+                    "kind": "eml",
+                    "declared_from": "eml_parse",
+                    "error": "empty_attachment",
+                }
+            )
+            continue
+
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+
+        entries.append(
+            _attachment_entry_for_file(
+                name=dest.name,
+                path=dest,
+                base=outbox_dir,
+                kind="eml",
+                declared_from="eml_parse",
+            )
+        )
+
+    return entries
+
+
+def _attachment_entries_for_message(*, project_root: Path, connector_name: str, message: Message, outbox_dir: Path) -> list[dict[str, object]]:
+    inbox_dir = message.source_path.parent
+
+    entries: list[dict[str, object]] = []
+    seen_keys: set[tuple[str, str]] = set()
+
+    if connector_name == "eml" and message.source_path.suffix.lower() == ".eml":
+        for e in _extract_eml_attachments_to_outbox(eml_path=message.source_path, outbox_dir=outbox_dir):
+            k = (str(e.get("path_rel") or ""), str(e.get("name") or ""))
+            if k in seen_keys:
+                continue
+            seen_keys.add(k)
+            entries.append(e)
+
+    for a in (message.attachments or ()):
+        base = inbox_dir
+        try:
+            if outbox_dir.resolve() in a.path.resolve().parents:
+                base = outbox_dir
+            elif inbox_dir.resolve() in a.path.resolve().parents:
+                base = inbox_dir
+            else:
+                base = project_root
+        except Exception:
+            base = project_root
+
+        e = _attachment_entry_for_file(
+            name=a.name,
+            path=a.path,
+            base=base,
+            kind=getattr(a, "kind", "") or "",
+            declared_from=getattr(a, "declared_from", "") or "",
+        )
+        k = (str(e.get("path_rel") or ""), str(e.get("name") or ""))
+        if k in seen_keys:
+            continue
+        seen_keys.add(k)
+        entries.append(e)
+
+    # Back-compat: Tagging v1 attachment convention alongside inbox message
+    if not entries:
+        for e in _discover_attachments_for_message(message_id=message.message_id, inbox_dir=inbox_dir):
+            k = (str(e.get("path_rel") or ""), str(e.get("name") or ""))
+            if k in seen_keys:
+                continue
+            seen_keys.add(k)
+            entries.append(e)
+
+    return entries
 
 
 def _render_pdf_from_body(*, pdf_path: Path, title: str, body: str) -> None:
@@ -698,9 +937,11 @@ def process_message(
 
     tags_raw = tuple(message.tags or ())
     tag_kv = _parse_tag_kv(tags_raw)
-    attachment_entries = _discover_attachments_for_message(
-        message_id=message.message_id,
-        inbox_dir=message.source_path.parent,
+    attachment_entries = _attachment_entries_for_message(
+        project_root=project_root,
+        connector_name=connector_name,
+        message=message,
+        outbox_dir=outbox_dir,
     )
     domain: str
     action: str | None
@@ -1014,10 +1255,7 @@ def run_ingest_once(
     resolved_ssot_root = _resolve_ssot_root(root, str(ssot_root) if ssot_root is not None else None)
     schema_dir = _resolve_schema_dir(root, resolved_ssot_root)
 
-    available = {
-        "telegram": TelegramMockConnector(),
-        "email": EmailMockConnector(),
-    }
+    available = get_connector_registry()
 
     connectors_list = list(connectors)
 
@@ -1028,9 +1266,6 @@ def run_ingest_once(
             raise ValueError("--limit must be an integer")
         if limit <= 0:
             raise ValueError("--limit must be > 0")
-
-    if (inbox_dir_override is not None or outbox_dir_override is not None) and len(connectors_list) != 1:
-        raise ValueError("--inbox/--outbox overrides require exactly one connector")
 
     results: list[Result] = []
 
@@ -1043,13 +1278,8 @@ def run_ingest_once(
 
         connector = available[name]
 
-        using_inbox_override = inbox_dir_override is not None or (
-            inbox_dir_overrides is not None and name in inbox_dir_overrides
-        )
-        using_outbox_override = outbox_dir_override is not None or (
-            outbox_dir_overrides is not None and name in outbox_dir_overrides
-        )
-
+        # Override precedence (simple + deterministic):
+        # global CLI override > per-connector config override > connector default
         if inbox_dir_override is not None:
             inbox = inbox_dir_override.resolve()
         elif inbox_dir_overrides is not None and name in inbox_dir_overrides:
@@ -1065,10 +1295,7 @@ def run_ingest_once(
             outbox_base = connector.outbox_dir(root)
         _ensure_dirs(inbox, outbox_base)
 
-        if using_inbox_override:
-            messages = _list_messages_from_inbox_dir(connector_name=name, inbox_dir=inbox)
-        else:
-            messages = list(connector.list_messages(root))
+        messages = list(connector.list_messages(root, inbox_dir=inbox))
 
         if only:
             messages = [m for m in messages if m.message_id == only]
@@ -1101,10 +1328,7 @@ def run_ingest_once(
                 )
 
                 # Still move/mark the inbox file so reruns stay deterministic.
-                if using_inbox_override:
-                    _mark_processed_in_inbox_dir(inbox_dir=inbox, message=msg)
-                else:
-                    connector.mark_processed(msg, root)
+                connector.mark_processed(msg, root, inbox_dir=inbox)
 
                 processed_count += 1
                 continue
@@ -1116,14 +1340,11 @@ def run_ingest_once(
                 connector_name=name,
                 message=msg,
                 zip_enabled=zip_enabled,
-                outbox_base_override=(outbox_base if using_outbox_override else None),
+                outbox_base_override=outbox_base,
             )
             results.append(res)
 
-            if using_inbox_override:
-                _mark_processed_in_inbox_dir(inbox_dir=inbox, message=msg)
-            else:
-                connector.mark_processed(msg, root)
+            connector.mark_processed(msg, root, inbox_dir=inbox)
 
             # Write processed marker for ok/skipped outcomes.
             if res.status in {"ok", "skipped"}:
@@ -1177,12 +1398,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--inbox",
         default=None,
-        help="Optional inbox directory override (requires exactly one connector).",
+        help=(
+            "Optional inbox directory override (applies to selected connectors). "
+            "CLI overrides take precedence over config defaults."
+        ),
     )
     p.add_argument(
         "--outbox",
         default=None,
-        help="Optional outbox directory override (requires exactly one connector).",
+        help=(
+            "Optional outbox directory override (applies to selected connectors). "
+            "CLI overrides take precedence over config defaults."
+        ),
     )
     zip_group = p.add_mutually_exclusive_group()
     zip_group.add_argument(
