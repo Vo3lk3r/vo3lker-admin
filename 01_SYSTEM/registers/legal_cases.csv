@@ -1,2 +1,2 @@
 id,created_at,updated_at,priority,deadline,authority,aktenzeichen,doc_type,status,title,source,artifact_path
-
+TEST-001,2025-12-19T23:12:30Z,2025-12-19T23:20:00Z,medium,2025-12-31,Demo Authority,DEMO-001,generic,init,Test case (placeholder for autopilot),autopilot,

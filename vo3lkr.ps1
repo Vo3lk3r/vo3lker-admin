@@ -21,6 +21,21 @@ param(
   [switch]$Statepack,
   # mirror verify semantics for autopilot (conflicts with -Statepack)
   [switch]$SkipDaily,
+  [switch]$Ingest,
+  [string[]]$Connectors,
+  [switch]$Content,
+  [int]$ContentLimit,
+  [switch]$ContentNext,
+  [switch]$CasePack,
+  [string]$CaseId,
+  [switch]$ComplianceSnapshot,
+  [string]$SnapshotMode,
+  [string]$DateFrom,
+  [string]$DateTo,
+  [string]$SnapshotOut,
+  [switch]$BuildStatepack,
+  [switch]$BuildSupportpack,
+  [switch]$DryRun,
   [string]$Date,
   [string]$Config,
   [string]$SsoTRoot,
@@ -1465,7 +1480,9 @@ switch ($Command) {
             return 0
           }
           try {
+            $global:LASTEXITCODE = 0
             $result = & $Script
+            if ($global:LASTEXITCODE -ne 0) { throw "ExitCode=$($global:LASTEXITCODE)" }
             $stepEnd = Get-Date
             $Steps.Value += @{ name = $Name; status = 'ok'; duration_s = [Math]::Round(($stepEnd - $stepStart).TotalSeconds, 2); notes = '' }
             if ($result) { $Outputs.Value += $result }
@@ -1488,16 +1505,22 @@ switch ($Command) {
         }
 
         # Parse flags and merge with config
+        $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($config.verify ?? $true) }
+        $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($config.ingest ?? $true) }
+        $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($config.content ?? $true) }
+        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($CasePack.IsPresent) { $CasePack } else { $($config.case_pack ?? $true) }
+        $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($config.compliance_snapshot ?? $false) }
+
         $flags = @{
-          verify              = $Verify.IsPresent ? $Verify : $($config.verify ?? $true)
-          ingest              = $Ingest.IsPresent ? $Ingest : $($config.ingest ?? $true)
+          verify              = $verifyFlag
+          ingest              = $ingestFlag
           connectors          = $Connectors ? $Connectors : $($config.connectors ?? @('telegram'))
-          content             = $Content.IsPresent ? $Content : $($config.content ?? $true)
+          content             = $contentFlag
           content_limit       = $ContentLimit ? $ContentLimit : $($config.content_limit ?? 1)
           content_next        = $ContentNext.IsPresent ? $ContentNext : $($config.content_next ?? $true)
-          case_pack           = $CasePack.IsPresent ? $CasePack : $($config.case_pack ?? $true)
+          case_pack           = $casePackFlag
           case_id             = $CaseId ? $CaseId : $($config.case_id)
-          compliance_snapshot = $ComplianceSnapshot.IsPresent ? $ComplianceSnapshot : $($config.compliance_snapshot ?? $false)
+          compliance_snapshot = $complianceFlag
           snapshot_mode       = $SnapshotMode ? $SnapshotMode : $($config.snapshot_mode ?? 'daily')
           date_from           = $DateFrom ? $DateFrom : $($config.date_from)
           date_to             = $DateTo ? $DateTo : $($config.date_to)
@@ -1508,6 +1531,8 @@ switch ($Command) {
         }
 
         $steps = @(); $outputs = @(); $errors = @();
+        $failureStep = $null
+        $failureMessage = $null
         $stepsRef = [ref]$steps; $outputsRef = [ref]$outputs; $errorsRef = [ref]$errors
 
         $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
@@ -1515,39 +1540,45 @@ switch ($Command) {
           throw "Repo-local venv python not found: $venvPython. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
         }
 
-        # Step: verify
-        if ($flags.verify) {
-          Invoke-Step 'verify' { & $venvPython $RepoRoot/src/verify.py } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        try {
+          # Step: verify
+          if ($flags.verify) {
+            Invoke-Step 'verify' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'vo3lkr.ps1') verify -Smoke:$($Smoke.IsPresent) -CI:$($CI.IsPresent) -SkipStatepack } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: ingest
+          if ($flags.ingest) {
+            $conns = ($flags.connectors -join ',')
+            Invoke-Step 'ingest' { & $venvPython -m src.ingest --connectors $conns --ssot-root 01_SYSTEM --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: content_build
+          if ($flags.content) {
+            Invoke-Step 'content_build' { & $venvPython -m src.content_build --ssot-root 01_SYSTEM --next --limit $($flags.content_limit) --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: case_pack
+          if ($flags.case_pack) {
+            $caseIdArg = $flags.case_id ? @('--case-id', $flags.case_id) : @()
+            Invoke-Step 'case_pack' { & $venvPython -m src.case_pack --ssot-root 01_SYSTEM @($caseIdArg) --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: compliance_snapshot
+          if ($flags.compliance_snapshot) {
+            $snapArgs = @('--ssot-root', '01_SYSTEM', '--out', $flags.snapshot_out)
+            if ($flags.case_id) { $snapArgs += @('--case-id', $flags.case_id) }
+            if ($flags.date_from) { $snapArgs += @('--date-from', $flags.date_from) }
+            if ($flags.date_to) { $snapArgs += @('--date-to', $flags.date_to) }
+            Invoke-Step 'compliance_snapshot' { & $venvPython -m src.compliance_snapshot @snapArgs } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: statepack
+          if ($flags.build_statepack) {
+            Invoke-Step 'statepack' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK' } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: supportpack
+          if ($flags.build_supportpack) {
+            Invoke-Step 'supportpack' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\supportpack.ps1') -Verify:$false -Smoke:$false -BuildStatepack:$false } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
         }
-        # Step: ingest
-        if ($flags.ingest) {
-          $conns = ($flags.connectors -join ',')
-          Invoke-Step 'ingest' { & $venvPython -m src.ingest --connectors $conns --ssot-root 01_SYSTEM --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
-        }
-        # Step: content_build
-        if ($flags.content) {
-          Invoke-Step 'content_build' { & $venvPython -m src.content_build --ssot-root 01_SYSTEM --next --limit $($flags.content_limit) --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
-        }
-        # Step: case_pack
-        if ($flags.case_pack) {
-          $caseIdArg = $flags.case_id ? @('--case-id', $flags.case_id) : @()
-          Invoke-Step 'case_pack' { & $venvPython $RepoRoot/src/case_pack.py @caseIdArg --ssot-root 01_SYSTEM --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
-        }
-        # Step: compliance_snapshot
-        if ($flags.compliance_snapshot) {
-          $snapArgs = @('--ssot-root', '01_SYSTEM', '--out', $flags.snapshot_out)
-          if ($flags.case_id) { $snapArgs += @('--case-id', $flags.case_id) }
-          if ($flags.date_from) { $snapArgs += @('--date-from', $flags.date_from) }
-          if ($flags.date_to) { $snapArgs += @('--date-to', $flags.date_to) }
-          Invoke-Step 'compliance_snapshot' { & $venvPython -m src.compliance_snapshot @snapArgs } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
-        }
-        # Step: statepack
-        if ($flags.build_statepack) {
-          Invoke-Step 'statepack' { & $venvPython $RepoRoot/src/statepack.py --out exports } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
-        }
-        # Step: supportpack
-        if ($flags.build_supportpack) {
-          Invoke-Step 'supportpack' { & $venvPython $RepoRoot/src/supportpack.py --out exports } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        catch {
+          if (-not $failureStep) { $failureStep = 'autopilot' }
+          if (-not $failureMessage) { $failureMessage = $_.Exception.Message }
         }
 
         # Write summary and log
@@ -1579,24 +1610,48 @@ switch ($Command) {
         Write-Host "[OK] Autopilot manifest written: $manifestPath" -ForegroundColor Green
 
 
-        if ($flags.dry_run) { exit 0 }
+        $stepsList = @($stepsRef.Value)
+        $errorsList = @($errorsRef.Value)
 
-        if ($failureStep -eq 'verify' -and $verifyExit -eq $null) { $verifyExit = 1 }
-        if ($failureStep -eq 'daily' -and $dailyExit -eq $null) { $dailyExit = 1 }
-        if ($failureStep -eq 'statepack' -and $statepackExit -eq $null) { $statepackExit = 1 }
-
-        if ($failureStep -eq 'daily' -and $dailyExit -ne $null) {
-          $exitCode = [int]$dailyExit
+        # Determine overall exit code (0 = success).
+        $exitCode = 0
+        if ($flags.dry_run) {
+          $exitCode = 0
         }
-        elseif ($failureStep -eq 'verify' -and $verifyExit -ne $null) {
-          $exitCode = [int]$verifyExit
-        }
-        elseif ($failureStep -eq 'statepack' -and $statepackExit -ne $null) {
-          $exitCode = [int]$statepackExit
-        }
-        else {
+        elseif ($errorsList.Count -gt 0) {
           $exitCode = 1
         }
+        elseif (($stepsList | Where-Object { $_.status -eq 'fail' }).Count -gt 0) {
+          $exitCode = 1
+        }
+        elseif ($stepsList.Count -eq 0) {
+          $exitCode = 1
+          if (-not $failureMessage) { $failureMessage = "No steps executed." }
+        }
+
+        if (-not $failureStep -and $errorsList.Count -gt 0) { $failureStep = $errorsList[0].step }
+        if (-not $failureMessage -and $errorsList.Count -gt 0) { $failureMessage = $errorsList[0].error }
+
+        $verifyStep = $stepsList | Where-Object { $_.name -eq 'verify' } | Select-Object -First 1
+        $verifyRan = $null -ne $verifyStep
+        $verifyOk = $verifyStep -and @('ok', 'dryrun') -contains $verifyStep.status
+
+        $dailySteps = $stepsList | Where-Object { $_.name -in @('ingest', 'content_build', 'case_pack', 'compliance_snapshot') }
+        $dailyRan = $dailySteps.Count -gt 0
+        $dailyOk = $dailyRan -and (($dailySteps | Where-Object { $_.status -eq 'fail' }).Count -eq 0)
+
+        $statepackStep = $stepsList | Where-Object { $_.name -eq 'statepack' } | Select-Object -First 1
+        $statepackRan = $null -ne $statepackStep
+        $statepackOk = $statepackStep -and @('ok', 'dryrun') -contains $statepackStep.status
+
+        $verifyExit = $null
+        if ($verifyRan) { $verifyExit = if ($verifyOk) { 0 } else { 1 } }
+
+        $dailyExit = $null
+        if ($dailyRan) { $dailyExit = if ($dailyOk) { 0 } else { 1 } }
+
+        $statepackExit = $null
+        if ($statepackRan) { $statepackExit = if ($statepackOk) { 0 } else { 1 } }
 
         # Print summary and exit
         $status = if ($exitCode -eq 0) { 'ok' } else { 'fail' }
@@ -1916,4 +1971,5 @@ switch ($Command) {
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
   }
 }
+
 

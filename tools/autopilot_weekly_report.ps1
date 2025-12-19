@@ -237,3 +237,4 @@ $Html += "</body></html>"
 $Html | Set-Content -Path $HtmlPath -Encoding UTF8
 
 Write-Host "WEEKLY_REPORT.md and WEEKLY_REPORT.html generated in $OutPath" -ForegroundColor Green
+
