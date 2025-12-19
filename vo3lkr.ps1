@@ -1451,8 +1451,8 @@ switch ($Command) {
         Write-Host "[ERROR] Autopilot lock exists: $lockFile`n$lockInfo" -ForegroundColor Red
         exit 99
       }
-      $pid = $PID
-      $lockObj = @{ pid = $pid; started_at = $stamp }
+      $procId = $PID
+      $lockObj = @{ pid = $procId; started_at = $stamp }
       $lockObj | ConvertTo-Json | Set-Content $lockFile -Encoding UTF8
       try {
         function Invoke-Step {
@@ -1916,3 +1916,4 @@ switch ($Command) {
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
   }
 }
+
