@@ -1434,7 +1434,7 @@ switch ($Command) {
     Invoke-Verify @verifyParams
   }
   'autopilot' {
-    {
+    try {
       # --- PHASE 7: Robust Autopilot Orchestrator ---
       $startedAt = Get-Date
       $stamp = $startedAt.ToString('o')
