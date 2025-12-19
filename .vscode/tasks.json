@@ -11,6 +11,31 @@
 				"report"
 			]
 		},
+			   {
+				   "label": "Vo3lk3r: Weekly Report",
+				   "type": "shell",
+				   "command": "pwsh",
+				   "args": [
+					   "-NoProfile",
+					   "-ExecutionPolicy",
+					   "Bypass",
+					   "-File",
+					   "${workspaceFolder}\\tools\\autopilot_weekly_report.ps1",
+					   "-RepoRoot",
+					   "${workspaceFolder}"
+				   ],
+				   "problemMatcher": [],
+				   "group": "build",
+				   "options": {
+					   "cwd": "${workspaceFolder}"
+				   },
+				   "presentation": {
+					   "reveal": "always",
+					   "echo": true,
+					   "focus": true,
+					   "panel": "shared"
+				   }
+			   },
 		{
 			"id": "automationInput",
 			"type": "promptString",

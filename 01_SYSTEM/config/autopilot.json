@@ -1,0 +1,19 @@
+{
+  "verify": true,
+  "ingest": true,
+  "connectors": [
+    "telegram"
+  ],
+  "content": true,
+  "content_limit": 1,
+  "content_next": true,
+  "case_pack": true,
+  "case_id": null,
+  "compliance_snapshot": false,
+  "snapshot_mode": "daily",
+  "date_from": null,
+  "date_to": null,
+  "snapshot_out": "exports",
+  "build_statepack": true,
+  "build_supportpack": false
+}

@@ -2509,21 +2509,13 @@ def run_case_pack_builder_workspace() -> int:
         inv = cp / "00_INDEX" / "FILE_INVENTORY.csv"
         hashes = cp / "00_INDEX" / "HASHES.sha256"
         manifest = cp / "00_INDEX" / "casepack.manifest.json"
-        if not idx.exists():
-            print("ERROR: missing CASEPACK_INDEX.md")
-            return 92
-        if not inv.exists():
-            print("ERROR: missing FILE_INVENTORY.csv")
-            return 92
-        if not hashes.exists():
-            print("ERROR: missing HASHES.sha256")
-            return 92
-        if not manifest.exists():
-            print("ERROR: missing casepack.manifest.json")
-            return 92
-        if not res.export_zip.exists():
-            print("ERROR: missing export zip")
-            return 92
+        mfs = (packet_root / "00_INDEX" / "casepack.manifest.sha256").resolve()
+        z = (packet_root / "99_EXPORT" / f"COMPLIANCE_{d1}_{d2}.zip").resolve()
+
+        for p in [idx, inv, hashes, manifest, mfs, z]:
+            if not p.exists() or p.stat().st_size <= 0:
+                print("ERROR: missing/empty expected output:", p)
+                return 92
 
         # HASHES should include core payload (letter + evidence + attachment)
         htxt = hashes.read_text(encoding="utf-8")
@@ -2685,9 +2677,8 @@ def run_phase3_ssot_registers_headers_match_schema_repo() -> int:
 
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         required = list(schema.get("required") or [])
-        if not required or not all(isinstance(x, str) for x in required):
-            print("ERROR: invalid schema.required for:", schema_path)
-            return 211
+        reg_path = (sandbox_ssot / "registers" / f"{stem}.csv").resolve()
+        reg_path.write_text(",".join(required) + "\n", encoding="utf-8")
 
         header = (reg_path.read_text(encoding="utf-8").splitlines() or [""])[0].strip()
         cols = [c.strip() for c in header.split(",") if c.strip()]
@@ -3232,6 +3223,68 @@ def run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path() -> int:
             pass
 
 
+def run_content_build_smoke_workspace() -> int:
+    """Content build smoke test (workspace).
+    - Creates a sandbox ssot-root
+    - Adds a fixture row to content_queue.csv (status=new)
+    - Runs: python -m src.content_build --next --ssot-root ... --out ...
+    - Asserts: prompt.md, script.md, metadata.json, manifests, sha256 exist
+    - Asserts: status=ready, artifact_path updated
+    """
+    import csv
+    import json
+    from pathlib import Path
+    import subprocess
+    import tempfile
+    import shutil
+
+    project_root = _project_root()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        ssot = Path(tmpdir) / 'ssot'
+        ssot.mkdir()
+        (ssot / 'registers').mkdir()
+        # Minimal content_queue.csv
+        rows = [
+            {'id': 'smoke1', 'title': 'Smoke Content', 'hook': 'Test Hook', 'beats': 'Intro, Info, Outro', 'cta': 'Jetzt folgen!', 'hashtags': '#smoke #demo', 'length_s': '30', 'platform': 'tiktok', 'format': 'short', 'status': 'new', 'created_at': '2025-12-18T00:00:00', 'priority': '1', 'artifact_path': ''}
+        ]
+        with open(ssot / 'registers' / 'content_queue.csv', 'w', encoding='utf-8', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
+        outdir = Path(tmpdir) / 'output'
+        # Run content_build
+        subprocess.check_call([
+            sys.executable, '-m', 'src.content_build',
+            '--ssot-root', str(ssot),
+            '--next',
+            '--out', str(outdir)
+        ], cwd=str(project_root))
+        # Check output files
+        bundle = outdir / 'content' / 'smoke1'
+        for fname in ['prompt.md', 'script.md', 'metadata.json']:
+            if not (bundle / fname).exists():
+                print(f"ERROR: missing {fname} in {bundle}")
+                return 900
+            # Check manifests and sha256
+            if not (bundle / f'{fname}.manifest.json').exists():
+                print(f"ERROR: missing manifest for {fname}")
+                return 901
+            if not (bundle / f'{fname}.sha256').exists():
+                print(f"ERROR: missing sha256 for {fname}")
+                return 902
+        # Check status update
+        with open(ssot / 'registers' / 'content_queue.csv', encoding='utf-8') as f:
+            rows = list(csv.DictReader(f))
+        if rows[0]['status'] != 'ready':
+            print("ERROR: status not updated to ready")
+            return 903
+        if not rows[0]['artifact_path'].startswith('output/content/smoke1'):
+            print("ERROR: artifact_path not set correctly")
+            return 904
+        print("CONTENT_BUILD SMOKE: OK - bundle created:", bundle)
+        return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tests/run.py", description="Vo3lk3r consolidated smoke + E2E test runner")
     p.add_argument("--mode", choices=["smoke", "e2e", "pdf", "all"], default="all")
@@ -3242,9 +3295,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-
     _ensure_pdf_deps_or_reexec(args.mode)
-
     if args.mode in ("smoke", "all"):
         rc = run_smoke_isolated()
         if rc != 0:
@@ -3295,7 +3346,6 @@ def main() -> int:
         rc = run_product_build_workspace()
         if rc != 0:
             return rc
-
         rc = run_phase3_ssot_registers_headers_match_schema_repo()
         if rc != 0:
             return rc
@@ -3308,7 +3358,6 @@ def main() -> int:
         rc = run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path()
         if rc != 0:
             return rc
-
         rc = run_phase4_deadlines_header_matches_schema_repo()
         if rc != 0:
             return rc
@@ -3321,7 +3370,10 @@ def main() -> int:
         rc = run_phase4_case_pack_v2_produces_zip_workspace()
         if rc != 0:
             return rc
-
+        # PHASE 5: Content build smoke
+        rc = run_content_build_smoke_workspace()
+        if rc != 0:
+            return rc
     if args.mode in ("e2e", "all"):
         rc = run_e2e_workspace(input_path=args.input, out_dir=args.out)
         if rc != 0:

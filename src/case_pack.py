@@ -535,6 +535,49 @@ def build_case_pack(
     final_hashes = _compute_hashes(casepack_root)
     _write_hashes_sha256(casepack_root, final_hashes)
 
+    # --- COMPLIANCE: Build inventory.json and chain.json, write manifests, include in ZIP ---
+    # Import compliance modules
+    import sys
+    sys.path.insert(0, str((Path(__file__).parent / "compliance").resolve()))
+    from inventory import build_inventory
+    from chain import build_chain
+
+    # Build inventory.json
+    inventory_json = (idx_dir / "inventory.json").resolve()
+    inventory_obj = build_inventory(casepack_root, casepack_root, debug_paths=False)
+    inventory_json.write_text(json.dumps(inventory_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Manifest for inventory.json
+    inventory_manifest = idx_dir / "inventory.manifest.json"
+    inventory_manifest.write_text(json.dumps({
+        "path": str(inventory_json.relative_to(casepack_root)),
+        "sha256": sha256_file(inventory_json),
+        "bytes": inventory_json.stat().st_size,
+        "created_at": datetime.now().isoformat(),
+        "kind": "inventory",
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # SHA for manifest
+    inventory_manifest_sha = idx_dir / "inventory.manifest.sha256"
+    inventory_manifest_sha.write_text(sha256_file(inventory_manifest) + "\n", encoding="utf-8")
+
+    # Build chain.json
+    chain_json = (idx_dir / "chain.json").resolve()
+    chain_obj = build_chain(inventory_obj)
+    chain_json.write_text(json.dumps(chain_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Manifest for chain.json
+    chain_manifest = idx_dir / "chain.manifest.json"
+    chain_manifest.write_text(json.dumps({
+        "path": str(chain_json.relative_to(casepack_root)),
+        "sha256": sha256_file(chain_json),
+        "bytes": chain_json.stat().st_size,
+        "created_at": datetime.now().isoformat(),
+        "kind": "chain",
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # SHA for manifest
+    chain_manifest_sha = idx_dir / "chain.manifest.sha256"
+    chain_manifest_sha.write_text(sha256_file(chain_manifest) + "\n", encoding="utf-8")
+
+    # All compliance artifacts are now present in 00_INDEX and will be included in ZIP
+
     return CasePackResult(casepack_root=casepack_root, export_zip=export_zip, manifest_json=manifest_json)
 
 

@@ -140,19 +140,19 @@ function Assert-PatchesSizeGuard {
 
   $bad = @(
     Get-ChildItem -LiteralPath $patchesDir -Recurse -File -Force -ErrorAction SilentlyContinue |
-      Where-Object { $_.Length -gt $maxBytes } |
-      Sort-Object @(
-        @{ Expression = 'Length'; Descending = $true },
-        @{ Expression = 'FullName'; Descending = $false }
-      )
+    Where-Object { $_.Length -gt $maxBytes } |
+    Sort-Object @(
+      @{ Expression = 'Length'; Descending = $true },
+      @{ Expression = 'FullName'; Descending = $false }
+    )
   )
 
   if ($bad.Count -gt 0) {
     $bad |
-      Select-Object FullName, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } |
-      Format-Table -AutoSize |
-      Out-String |
-      Write-Host
+    Select-Object FullName, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } |
+    Format-Table -AutoSize |
+    Out-String |
+    Write-Host
 
     throw 'Oversized file(s) in patches/ detected; move to archive/exports and rerun.'
   }
@@ -1434,152 +1434,316 @@ switch ($Command) {
     Invoke-Verify @verifyParams
   }
   'autopilot' {
-    $startedAt = Get-Date
-    $stamp = $startedAt.ToString('o')
-    $fileStamp = $startedAt.ToString('yyyy-MM-dd_HHmmss')
+    {
+      # --- PHASE 7: Robust Autopilot Orchestrator ---
+      $startedAt = Get-Date
+      $stamp = $startedAt.ToString('o')
+      $fileStamp = $startedAt.ToString('yyyy-MM-dd_HHmmss')
+      $autopilotDir = Join-Path $RepoRoot "output/autopilot/$fileStamp"
+      $lockDir = Join-Path $RepoRoot "output/_locks"
+      $lockFile = Join-Path $lockDir "autopilot.lock"
+      New-Item -ItemType Directory -Force -Path $autopilotDir | Out-Null
+      New-Item -ItemType Directory -Force -Path $lockDir | Out-Null
 
-    $verifyRan = $false
-    $verifyOk = $false
-    $dailyRan = $false
-    $dailyOk = $false
-    $statepackRan = $false
-    $statepackOk = $false
-
-    $failureStep = ''
-    $failureMessage = ''
-    $exitCode = 0
-
-    $verifyExit = $null
-    $dailyExit = $null
-    $statepackExit = $null
-
-    $dailyDigestPath = $null
-    $statepackPath = $null
-
-    $paths = $null
-    $cfgEnsure = $null
-    $written = $null
-
-    if ($Verify -and $SkipVerify) {
-      throw "Conflicting flags: -Verify and -SkipVerify"
-    }
-
-    if ($Statepack -and $SkipStatepack) {
-      throw "Conflicting flags: -Statepack and -SkipStatepack"
-    }
-
-    if ($PSBoundParameters.ContainsKey('Limit') -and $Limit -lt 1) {
-      throw "Invalid -Limit '$Limit' (expected >= 1)"
-    }
-
-    if ($PSBoundParameters.ContainsKey('Only') -and (-not ($Only ?? '').Trim())) {
-      throw "Invalid -Only (expected non-empty string)"
-    }
-
-    $autoHome = Resolve-AutopilotHome -RepoRoot $RepoRoot -DetectedVo3lkrRoot $DetectedVo3lkrRoot
-    $dateStr = Resolve-AutopilotDate -Date $Date
-
-    $effectiveOut = $Out
-    if (-not $PSBoundParameters.ContainsKey('Out')) {
-      $effectiveOut = 'output/daily'
-    }
-
-    try {
-      $paths = Resolve-AutopilotPaths -RepoRoot $RepoRoot -AutopilotHome $autoHome -Config $Config -SsoTRoot $SsoTRoot -Out $effectiveOut -StatepackOut $StatepackOut
-      New-DirectoryIfMissing -Path $paths.out_abs
-      New-DirectoryIfMissing -Path $paths.ssot_root_abs
-      New-DirectoryIfMissing -Path $paths.statepack_out_abs
-
-      $failureStep = 'config'
-      $cfgEnsure = Ensure-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs
-
-      $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
-      if (-not (Test-Path -LiteralPath $venvPython)) {
-        throw "Repo-local venv python not found: $venvPython. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
+      # Lock: prevent concurrent runs
+      if (Test-Path $lockFile) {
+        $lockInfo = Get-Content $lockFile -Raw
+        Write-Host "[ERROR] Autopilot lock exists: $lockFile`n$lockInfo" -ForegroundColor Red
+        exit 99
       }
-
-      if ($Verify -and (-not $SkipVerify)) {
-        $failureStep = 'verify'
-        $verifyRan = $true
-
-        $verifyParams = @{
-          RepoRoot        = $RepoRoot
-          Vo3lkrRoot      = $Vo3lkrRoot
-          InputPath       = $InputPath
-          Out             = 'output'
-          StatepackOut    = $StatepackOut
-          StatepackPrefix = $StatepackPrefix
-          SkipStatepack   = $true
+      $pid = $PID
+      $lockObj = @{ pid = $pid; started_at = $stamp }
+      $lockObj | ConvertTo-Json | Set-Content $lockFile -Encoding UTF8
+      try {
+        function Invoke-Step {
+          param([string]$Name, [scriptblock]$Script, [ref]$Steps, [ref]$Outputs, [ref]$Errors, [switch]$DryRun)
+          $stepStart = Get-Date
+          Write-Host "[AUTOPILOT] Step: $Name ..." -ForegroundColor Cyan
+          if ($DryRun) {
+            Write-Host "[DRYRUN] Would run: $Name" -ForegroundColor Yellow
+            $Steps.Value += @{ name = $Name; status = 'dryrun'; duration_s = 0; notes = 'dry-run' }
+            return 0
+          }
+          try {
+            $result = & $Script
+            $stepEnd = Get-Date
+            $Steps.Value += @{ name = $Name; status = 'ok'; duration_s = [Math]::Round(($stepEnd - $stepStart).TotalSeconds, 2); notes = '' }
+            if ($result) { $Outputs.Value += $result }
+            return 0
+          }
+          catch {
+            $stepEnd = Get-Date
+            $err = $_.Exception.Message
+            $Steps.Value += @{ name = $Name; status = 'fail'; duration_s = [Math]::Round(($stepEnd - $stepStart).TotalSeconds, 2); notes = $err }
+            $Errors.Value += @{ step = $Name; error = $err }
+            throw "Step failed: $($Name): $($err)"
+          }
         }
-        Invoke-Verify @verifyParams
-        $verifyExit = 0
-        $verifyOk = $true
-      }
 
-      if (-not $SkipDaily) {
-        $failureStep = 'daily'
-        $dailyRan = $true
-
-        $dailyArgs = @(
-          '-m', 'src.daily',
-          '--date', $dateStr,
-          '--config', $paths.config_abs,
-          '--ssot-root', $paths.ssot_root_abs,
-          '--out', $paths.out_abs
-        )
-
-        if ($Reprocess) { $dailyArgs += '--reprocess' }
-        if ($PSBoundParameters.ContainsKey('Limit')) { $dailyArgs += @('--limit', "$Limit") }
-        if ($Only) { $dailyArgs += @('--only', $Only) }
-        if ($NoDigest) { $dailyArgs += '--no-digest' }
-
-        Write-Host "[AUTOPILOT] Running daily: $venvPython $($dailyArgs -join ' ')" -ForegroundColor Cyan
-        & $venvPython @dailyArgs
-        $dailyExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
-        if ($dailyExit -ne 0) {
-          throw "Daily autopilot failed with exit code: $dailyExit"
+        # Load config
+        $configPath = Join-Path $RepoRoot '01_SYSTEM/config/autopilot.json'
+        $config = @{}
+        if (Test-Path $configPath) {
+          $config = Get-Content $configPath | ConvertFrom-Json
         }
-        $dailyOk = $true
-        $dailyDigestPath = [System.IO.Path]::GetFullPath((Join-Path $paths.out_abs "$dateStr\DAILY_DIGEST.md"))
-      }
-      else {
-        $dailyExit = 0
-        $dailyOk = $true
-      }
 
-      if ($Statepack -and (-not $SkipStatepack)) {
-        $failureStep = 'statepack'
-        $statepackRan = $true
-        $statepackPath = Invoke-AutopilotStatepack -RepoRoot $RepoRoot -StatepackOutRel $paths.statepack_out_rel -StatepackOutAbs $paths.statepack_out_abs -StatepackPrefix $StatepackPrefix
-        $statepackExit = 0
-        $statepackOk = $true
-      }
-      elseif ($Statepack -and $SkipStatepack) {
-        throw "Conflicting flags: -Statepack and -SkipStatepack"
-      }
-      else {
-        $statepackExit = 0
-      }
-    }
-    catch {
-      $failureMessage = ($_.Exception.Message ?? "autopilot failed")
-      if (-not $failureStep) { $failureStep = 'unknown' }
+        # Parse flags and merge with config
+        $flags = @{
+          verify              = $Verify.IsPresent ? $Verify : $($config.verify ?? $true)
+          ingest              = $Ingest.IsPresent ? $Ingest : $($config.ingest ?? $true)
+          connectors          = $Connectors ? $Connectors : $($config.connectors ?? @('telegram'))
+          content             = $Content.IsPresent ? $Content : $($config.content ?? $true)
+          content_limit       = $ContentLimit ? $ContentLimit : $($config.content_limit ?? 1)
+          content_next        = $ContentNext.IsPresent ? $ContentNext : $($config.content_next ?? $true)
+          case_pack           = $CasePack.IsPresent ? $CasePack : $($config.case_pack ?? $true)
+          case_id             = $CaseId ? $CaseId : $($config.case_id)
+          compliance_snapshot = $ComplianceSnapshot.IsPresent ? $ComplianceSnapshot : $($config.compliance_snapshot ?? $false)
+          snapshot_mode       = $SnapshotMode ? $SnapshotMode : $($config.snapshot_mode ?? 'daily')
+          date_from           = $DateFrom ? $DateFrom : $($config.date_from)
+          date_to             = $DateTo ? $DateTo : $($config.date_to)
+          snapshot_out        = $SnapshotOut ? $SnapshotOut : $($config.snapshot_out ?? 'exports')
+          build_statepack     = $BuildStatepack.IsPresent ? $BuildStatepack : $($config.build_statepack ?? $true)
+          build_supportpack   = $BuildSupportpack.IsPresent ? $BuildSupportpack : $($config.build_supportpack ?? $false)
+          dry_run             = $DryRun.IsPresent
+        }
 
-      if ($failureStep -eq 'verify' -and $verifyExit -eq $null) { $verifyExit = 1 }
-      if ($failureStep -eq 'daily' -and $dailyExit -eq $null) { $dailyExit = 1 }
-      if ($failureStep -eq 'statepack' -and $statepackExit -eq $null) { $statepackExit = 1 }
+        $steps = @(); $outputs = @(); $errors = @();
+        $stepsRef = [ref]$steps; $outputsRef = [ref]$outputs; $errorsRef = [ref]$errors
 
-      if ($failureStep -eq 'daily' -and $dailyExit -ne $null) {
-        $exitCode = [int]$dailyExit
+        $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
+        if (-not (Test-Path -LiteralPath $venvPython)) {
+          throw "Repo-local venv python not found: $venvPython. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
+        }
+
+        # Step: verify
+        if ($flags.verify) {
+          Invoke-Step 'verify' { & $venvPython $RepoRoot/src/verify.py } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: ingest
+        if ($flags.ingest) {
+          $conns = ($flags.connectors -join ',')
+          Invoke-Step 'ingest' { & $venvPython -m src.ingest --connectors $conns --ssot-root 01_SYSTEM --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: content_build
+        if ($flags.content) {
+          Invoke-Step 'content_build' { & $venvPython -m src.content_build --ssot-root 01_SYSTEM --next --limit $($flags.content_limit) --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: case_pack
+        if ($flags.case_pack) {
+          $caseIdArg = $flags.case_id ? @('--case-id', $flags.case_id) : @()
+          Invoke-Step 'case_pack' { & $venvPython $RepoRoot/src/case_pack.py @caseIdArg --ssot-root 01_SYSTEM --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: compliance_snapshot
+        if ($flags.compliance_snapshot) {
+          $snapArgs = @('--ssot-root', '01_SYSTEM', '--out', $flags.snapshot_out)
+          if ($flags.case_id) { $snapArgs += @('--case-id', $flags.case_id) }
+          if ($flags.date_from) { $snapArgs += @('--date-from', $flags.date_from) }
+          if ($flags.date_to) { $snapArgs += @('--date-to', $flags.date_to) }
+          Invoke-Step 'compliance_snapshot' { & $venvPython -m src.compliance_snapshot @snapArgs } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: statepack
+        if ($flags.build_statepack) {
+          Invoke-Step 'statepack' { & $venvPython $RepoRoot/src/statepack.py --out exports } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: supportpack
+        if ($flags.build_supportpack) {
+          Invoke-Step 'supportpack' { & $venvPython $RepoRoot/src/supportpack.py --out exports } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+
+        # Write summary and log
+        $finishedAt = Get-Date
+        $summary = [pscustomobject]@{
+          started_at    = $stamp
+          finished_at   = $finishedAt.ToString('o')
+          git_commit    = (git rev-parse HEAD 2>$null)
+          steps         = $steps
+          outputs       = $outputs
+          errors        = $errors
+          autopilot_dir = $autopilotDir
+          lock_file     = $lockFile
+          config        = $flags
+        }
+        $summaryPath = Join-Path $autopilotDir 'AUTOPILOT_SUMMARY.json'
+        $logPath = Join-Path $autopilotDir 'autopilot.log'
+        $summary | ConvertTo-Json -Depth 30 | Set-Content $summaryPath -Encoding UTF8
+        $steps | Out-String | Set-Content $logPath -Encoding UTF8
+        # Write manifest/sha for summary
+        $manifest = @{ path = $summaryPath; sha256 = (Get-FileHash $summaryPath -Algorithm SHA256).Hash; bytes = (Get-Item $summaryPath).Length; created_at = $finishedAt.ToString('o'); kind = 'autopilot_summary' }
+        $manifestPath = Join-Path $autopilotDir 'AUTOPILOT_SUMMARY.manifest.json'
+        $manifest | ConvertTo-Json | Set-Content $manifestPath -Encoding UTF8
+        $shaPath = Join-Path $autopilotDir 'AUTOPILOT_SUMMARY.manifest.sha256'
+        (Get-FileHash $manifestPath -Algorithm SHA256).Hash | Set-Content $shaPath -Encoding UTF8
+
+        Write-Host "[OK] Autopilot summary written: $summaryPath" -ForegroundColor Green
+        Write-Host "[OK] Autopilot log written: $logPath" -ForegroundColor Green
+        Write-Host "[OK] Autopilot manifest written: $manifestPath" -ForegroundColor Green
+
+
+        if ($flags.dry_run) { exit 0 }
+
+        if ($failureStep -eq 'verify' -and $verifyExit -eq $null) { $verifyExit = 1 }
+        if ($failureStep -eq 'daily' -and $dailyExit -eq $null) { $dailyExit = 1 }
+        if ($failureStep -eq 'statepack' -and $statepackExit -eq $null) { $statepackExit = 1 }
+
+        if ($failureStep -eq 'daily' -and $dailyExit -ne $null) {
+          $exitCode = [int]$dailyExit
+        }
+        elseif ($failureStep -eq 'verify' -and $verifyExit -ne $null) {
+          $exitCode = [int]$verifyExit
+        }
+        elseif ($failureStep -eq 'statepack' -and $statepackExit -ne $null) {
+          $exitCode = [int]$statepackExit
+        }
+        else {
+          $exitCode = 1
+        }
+
+        # Print summary and exit
+        $status = if ($exitCode -eq 0) { 'ok' } else { 'fail' }
+        $outAbs = ''
+        $ssotAbs = ''
+        $configAbs = ''
+        $templateAbs = ''
+        $statepackOutAbs = ''
+        if ($paths) {
+          $outAbs = ($paths.out_abs ?? '')
+          $ssotAbs = ($paths.ssot_root_abs ?? '')
+          $configAbs = ($paths.config_abs ?? '')
+          $templateAbs = ($paths.template_abs ?? '')
+          $statepackOutAbs = ($paths.statepack_out_abs ?? '')
+        }
+
+        $dailyFolder = ''
+        if ($outAbs) {
+          $candidateDailyFolder = [System.IO.Path]::GetFullPath((Join-Path $outAbs $dateStr))
+          if (Test-Path -LiteralPath $candidateDailyFolder) {
+            $dailyFolder = $candidateDailyFolder
+          }
+        }
+
+        $summary = [pscustomobject]@{
+          autopilot_version = 1
+          status            = $status
+          timestamp         = $stamp
+          date              = $dateStr
+          failure_step      = ($failureStep ?? '')
+          failure_message   = ($failureMessage ?? '')
+          verify_ran        = [bool]$verifyRan
+          verify_ok         = [bool]$verifyOk
+          daily_ran         = [bool]$dailyRan
+          daily_ok          = [bool]$dailyOk
+          statepack_ran     = [bool]$statepackRan
+          statepack_ok      = [bool]$statepackOk
+          paths             = [pscustomobject]@{
+            repo_root     = $RepoRoot
+            vo3lkr_home   = ($autoHome ?? '')
+            out           = $outAbs
+            ssot_root     = $ssotAbs
+            config        = $configAbs
+            template      = $templateAbs
+            daily_dir     = $dailyFolder
+            digest        = ($dailyDigestPath ?? '')
+            statepack     = ($statepackPath ?? '')
+            statepack_out = $statepackOutAbs
+          }
+          exit_codes        = [pscustomobject]@{
+            verify    = $verifyExit
+            daily     = $dailyExit
+            statepack = $statepackExit
+            autopilot = $exitCode
+          }
+          config            = [pscustomobject]@{
+            ensured = ($cfgEnsure?.ensured ?? $false)
+            action  = ($cfgEnsure?.action ?? '')
+          }
+          duration_seconds  = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
+        }
+
+        try {
+          $written = Write-AutopilotSummary -RepoRoot $RepoRoot -Summary $summary -FileStamp $fileStamp
+        }
+        catch {
+          Write-Host "[WARN] Failed to write autopilot summary files: $($_.Exception.Message)" -ForegroundColor Yellow
+        }
+
+        $summaryPath = ($written?.json_ts ?? '')
+        if (-not $summaryPath) {
+          try {
+            $outDir = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
+            $latest = Get-ChildItem -LiteralPath $outDir -Filter 'AUTOPILOT_SUMMARY_*.json' -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime | Select-Object -Last 1
+            if ($latest) { $summaryPath = $latest.FullName }
+          }
+          catch {
+            # ignore
+          }
+        }
+
+        $statepackPretty = '(not requested)'
+        if ($Statepack) {
+          $statepackPretty = if ($statepackPath) { $statepackPath } else { '(failed)' }
+        }
+
+        $dailyPretty = if ($SkipDaily) {
+          'skipped'
+        }
+        elseif (-not $dailyRan) {
+          'not run'
+        }
+        elseif ($dailyOk) {
+          'ok'
+        }
+        else {
+          'fail'
+        }
+
+        $verifyPretty = if ($Verify) {
+          if ($SkipVerify) {
+            'skipped'
+          }
+          elseif (-not $verifyRan) {
+            'not run'
+          }
+          elseif ($verifyOk) {
+            'ok'
+          }
+          else {
+            'fail'
+          }
+        }
+        else {
+          'not requested'
+        }
+
+        Write-Host ""
+        Write-Host "=== AUTOPILOT RESULT ===" -ForegroundColor Cyan
+        Write-Host ("Autopilot: {0}" -f ($status.ToUpperInvariant())) -ForegroundColor Cyan
+        Write-Host ("Verify:    {0}" -f $verifyPretty) -ForegroundColor Cyan
+        Write-Host ("Daily:     {0}" -f $dailyPretty) -ForegroundColor Cyan
+        Write-Host ("Digest:    {0}" -f ($dailyDigestPath ?? '')) -ForegroundColor Cyan
+        Write-Host ("Summary:   {0}" -f ($summaryPath ?? '')) -ForegroundColor Cyan
+        Write-Host ("Statepack: {0}" -f $statepackPretty) -ForegroundColor Cyan
+
+        if ($exitCode -ne 0) {
+          Write-Host ("Failure:   {0}: {1}" -f ($failureStep ?? ''), ($failureMessage ?? '')) -ForegroundColor Yellow
+        }
+
+        if ($Json) {
+          try {
+            Write-Output ($summary | ConvertTo-Json -Depth 30 -Compress)
+          }
+          catch {
+            Write-Output "{}"
+          }
+        }
+
+        if ($exitCode -ne 0) {
+          exit $exitCode
+        }
+        exit 0
       }
-      elseif ($failureStep -eq 'verify' -and $verifyExit -ne $null) {
-        $exitCode = [int]$verifyExit
-      }
-      elseif ($failureStep -eq 'statepack' -and $statepackExit -ne $null) {
-        $exitCode = [int]$statepackExit
-      }
-      else {
-        $exitCode = 1
+      finally {
+        if (Test-Path $lockFile) { Remove-Item $lockFile -Force }
       }
     }
     finally {
