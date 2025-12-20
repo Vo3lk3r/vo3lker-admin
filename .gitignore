@@ -25,6 +25,8 @@ output/daily/
 output/releases/
 output/letters/
 01_SYSTEM/cases/
+output/ops/
+output/preflight/
 
 # Ingest runtime folders (local)
 data/inbox/
