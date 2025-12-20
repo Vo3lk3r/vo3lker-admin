@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- (none)
+
+## [0.1.1] - 2025-12-20
+- 72e160f chore: fix release supportpack scope
+- da6b37f chore: guard release supportpack path
+- 2577080 fix: restore release scripts (clean)
+- cb343d7 fix: restore release scripts
+- 90401b8 chore: fix release tooling output
+- 64528b0 feat: release discipline (version + changelog + release script)
 - 49a33d0 feat: daily runner v1 (report + smoke test)
 - d696b96 feat: casepack v1 (manifest, index, attachments, validation, smoke test)
 - 815efa5 feat: supportpack on autopilot failure
@@ -50,4 +59,5 @@ All notable changes to this project will be documented in this file.
 - 209ee62 chore: add minimal automation baseline, smoke test, and CI workflow
 - bcb077d Stabilize PDF pipeline: requirements + one-click runners
 - a939f86 Initial setup-check project
+
 
