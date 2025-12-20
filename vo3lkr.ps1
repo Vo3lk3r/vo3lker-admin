@@ -27,7 +27,7 @@ param(
   [switch]$Content,
   [int]$ContentLimit,
   [switch]$ContentNext,
-  [switch]$CasePack,
+  [Nullable[bool]]$CasePack,
   [string]$CaseId,
   [switch]$ComplianceSnapshot,
   [string]$SnapshotMode,
@@ -1598,7 +1598,7 @@ switch ($Command) {
         $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($config.verify ?? $true) }
         $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($config.ingest ?? $true) }
         $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($config.content ?? $true) }
-        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($CasePack.IsPresent) { $CasePack } else { $($config.case_pack ?? $true) }
+        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { [bool]$CasePack } else { $($config.case_pack ?? $true) }
         $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($config.compliance_snapshot ?? $false) }
 
         $flags = @{
