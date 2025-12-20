@@ -8,6 +8,7 @@ import re
 import shutil
 import tempfile
 import zipfile
+import sys
 from dataclasses import dataclass
 from datetime import date as date_type
 from datetime import datetime
@@ -690,11 +691,17 @@ def _make_zip_deterministic_v2(zip_path: Path, base_dir: Path, include_rel_paths
                 zf.writestr(info, f.read())
 
 
+
+
 def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | None, out_dir: Path) -> LegalCasePackResult:
     root = _project_root()
     ssot_root = ssot_root.resolve()
     out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    run_ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_dir = (out_dir / run_ts).resolve()
+    run_dir.mkdir(parents=True, exist_ok=True)
 
     registry_path = (ssot_root / "registers" / "legal_cases.csv").resolve()
     if not registry_path.exists():
@@ -709,20 +716,18 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
     if not case_row:
         raise ValueError(f"Case not found in registry: {registry_path} (case-id={case_id})")
 
-    # Resolve outbox message dir if provided.
     outbox_msg_dir: Path | None = None
     if from_msg:
         outbox_msg_dir = _find_outbox_msg_dir(root, from_msg)
 
-    # Attachments from outbox manifest.
     attachments: list[Path] = []
     if outbox_msg_dir:
         mf = outbox_msg_dir / "response.manifest.json"
         if mf.exists():
             attachments = _parse_attachments_from_response_manifest(mf)
 
-    attachments_dir = (out_dir / "attachments").resolve()
-    manifests_dir = (out_dir / "manifests").resolve()
+    attachments_dir = (run_dir / "02_ATTACHMENTS").resolve()
+    manifests_dir = (run_dir / "manifests").resolve()
     attachments_dir.mkdir(parents=True, exist_ok=True)
     manifests_dir.mkdir(parents=True, exist_ok=True)
 
@@ -732,7 +737,6 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         shutil.copyfile(src, dest)
         copied_attachments.append(dest)
 
-    # Determine due date (for deadlines.csv) from case or outbox.
     due_date: str | None = None
     deadline_raw = str(case_row.get("deadline") or "").strip()
     if re.match(r"^\d{4}-\d{2}-\d{2}$", deadline_raw):
@@ -742,26 +746,20 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
     else:
         due_date = _parse_due_date_from_text(deadline_raw)
 
-    # Render a DIN5008-ish letter into a temp render folder, then promote to pack names.
     render_dir = Path(tempfile.mkdtemp(prefix="legal_render_", dir=str(out_dir)))
     try:
         template_path = (root / "01_SYSTEM" / "templates" / "legal" / "DIN5008_Anschreiben.md").resolve()
 
-        recipient_name = (case_row.get("recipient_name") or "").strip()
+        recipient_name = (case_row.get("recipient_name") or "").strip() or (case_row.get("authority") or "").strip()
         recipient_address = (case_row.get("recipient_address") or "").strip()
-        if not recipient_name:
-            recipient_name = (case_row.get("authority") or "").strip()
-
         subject = (case_row.get("subject") or "").strip() or (case_row.get("title") or "").strip()
-
         reference_line = (case_row.get("aktenzeichen") or "").strip()
         if reference_line:
             reference_line = f"Aktenzeichen: {reference_line}"
 
-        # No legal advice: generic body only.
         body = (
-            "Hiermit übersende ich Ihnen ein Anschreiben zum Vorgang.\n\n"
-            "Bitte bestätigen Sie den Eingang und teilen Sie mir ggf. weitere benötigte Unterlagen mit."
+            "Hiermit uebersende ich Ihnen ein Anschreiben zum Vorgang.\n\n"
+            "Bitte bestaetigen Sie den Eingang und teilen Sie mir ggf. weitere benoetigte Unterlagen mit."
         )
 
         letter_data: dict[str, Any] = {
@@ -784,12 +782,11 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         if rr.pdf is None or not rr.pdf.exists():
             raise RuntimeError("Expected PDF output from legal_render")
 
-        letter_pdf = (out_dir / "letter.pdf").resolve()
-        email_body_txt = (out_dir / "email_body.txt").resolve()
+        letter_pdf = (run_dir / "letter.pdf").resolve()
+        email_body_txt = (run_dir / "email_body.txt").resolve()
         shutil.copyfile(rr.pdf, letter_pdf)
         shutil.copyfile(rr.email_body_txt, email_body_txt)
 
-        # Manifests (stored in manifests/ for pack distribution)
         write_manifest_for_path(target_path=letter_pdf, artifacts=[letter_pdf], context={"case_id": case_id, "kind": "letter_pdf"}, manifest_dir=manifests_dir, manifest_stem="letter")
         write_manifest_for_path(target_path=email_body_txt, artifacts=[email_body_txt], context={"case_id": case_id, "kind": "email_body_txt"}, manifest_dir=manifests_dir, manifest_stem="email_body")
 
@@ -797,7 +794,6 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
             stem = f"att__{a.stem}"
             write_manifest_for_path(target_path=a, artifacts=[a], context={"case_id": case_id, "kind": "attachment"}, manifest_dir=manifests_dir, manifest_stem=stem)
 
-        # Deadline entry (only if due_date is known)
         deadline_id: str | None = None
         if due_date:
             created_at = datetime.now().isoformat()
@@ -819,8 +815,7 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
                 upsert=False,
             )
 
-        # chain.json (case-level; no external chain currently exists)
-        chain_json = (out_dir / "chain.json").resolve()
+        chain_json = (run_dir / "chain.json").resolve()
         chain_payload: dict[str, Any] = {
             "schema_version": "1.0",
             "generated_at": datetime.now().isoformat(),
@@ -836,8 +831,7 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         chain_json.write_text(json.dumps(chain_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         write_manifest_for_path(target_path=chain_json, artifacts=[chain_json], context={"case_id": case_id, "kind": "chain"}, manifest_dir=manifests_dir, manifest_stem="chain")
 
-        # summary.json
-        summary_json = (out_dir / "summary.json").resolve()
+        summary_json = (run_dir / "summary.json").resolve()
         summary_payload: dict[str, Any] = {
             "schema_version": "1.0",
             "generated_at": datetime.now().isoformat(),
@@ -857,30 +851,187 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
             "outputs": {
                 "letter_pdf": "letter.pdf",
                 "email_body_txt": "email_body.txt",
-                "attachments_dir": "attachments",
+                "attachments_dir": "02_ATTACHMENTS",
                 "manifests_dir": "manifests",
                 "chain_json": "chain.json",
+                "summary_json": "summary.json",
             },
         }
         summary_json.write_text(json.dumps(summary_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         write_manifest_for_path(target_path=summary_json, artifacts=[summary_json], context={"case_id": case_id, "kind": "summary"}, manifest_dir=manifests_dir, manifest_stem="summary")
 
-        # CASEPACK zip
-        stamp = date_type.today().isoformat()
-        zip_path = (out_dir / f"CASEPACK_{case_id}_{stamp}.zip").resolve()
+        meta_dir = (run_dir / "00_META").resolve()
+        registers_dir = (run_dir / "01_REGISTERS").resolve()
+        report_dir = (run_dir / "03_REPORT").resolve()
+        meta_dir.mkdir(parents=True, exist_ok=True)
+        registers_dir.mkdir(parents=True, exist_ok=True)
+        report_dir.mkdir(parents=True, exist_ok=True)
+
+        branch = ""
+        head_sha = ""
+        try:
+            branch = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"], text=True).strip()
+        except Exception:
+            branch = ""
+        try:
+            head_sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+        except Exception:
+            head_sha = ""
+
+        manifest_payload = {
+            "case_id": case_id,
+            "created_at": datetime.now().isoformat(),
+            "git_head": head_sha,
+            "branch": branch,
+            "tool_versions": {
+                "python": sys.version,
+            },
+            "outputs": {
+                "letter_pdf": "letter.pdf",
+                "email_body_txt": "email_body.txt",
+                "attachments_dir": "02_ATTACHMENTS",
+                "manifests_dir": "manifests",
+                "chain_json": "chain.json",
+                "summary_json": "summary.json",
+            },
+        }
+        (meta_dir / "manifest.json").write_text(json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        def _write_subset(csv_path: Path, key: str, value: str, dest: Path) -> None:
+            if not csv_path.exists():
+                return
+            with csv_path.open("r", encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+            if not rows:
+                return
+            header = rows[0].keys()
+            filtered = [r for r in rows if (r.get(key) or "").strip() == value]
+            if not filtered:
+                filtered = rows
+            with dest.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=header)
+                writer.writeheader()
+                for r in filtered:
+                    writer.writerow(r)
+
+        _write_subset(registry_path, "id", case_id, registers_dir / "legal_cases.csv")
+        deadlines_path = (ssot_root / "registers" / "deadlines.csv").resolve()
+        _write_subset(deadlines_path, "source_ref", case_id, registers_dir / "deadlines.csv")
+
+        def _collect_case_folder(path: Path) -> list[Path]:
+            if not path.exists():
+                return []
+            return [p for p in sorted(path.rglob("*")) if p.is_file()]
+
+        attach_sources: list[tuple[str, list[Path]]] = []
+        primary = _collect_case_folder(root / "01_SYSTEM" / "cases" / case_id)
+        if primary:
+            attach_sources.append(("01_SYSTEM", primary))
+        fallback = _collect_case_folder(root / "00_INBOX" / "BEHOERDEN" / case_id)
+        if fallback:
+            attach_sources.append(("00_INBOX", fallback))
+        if copied_attachments:
+            attach_sources.append(("outbox", copied_attachments))
+
+        copied_case_files: list[Path] = []
+        for src_label, paths in attach_sources:
+            for p in paths:
+                rel_name = f"{src_label}_{p.name}"
+                dest = attachments_dir / rel_name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(p, dest)
+                copied_case_files.append(dest)
+
+        lines = [
+            f"# CasePack {case_id}",
+            "",
+            f"- Created: {datetime.now().isoformat()}",
+            f"- Git head: {head_sha}",
+            f"- Branch: {branch}",
+            f"- Due date: {due_date or 'n/a'}",
+            "",
+            "## Attachments",
+        ]
+        if copied_case_files:
+            for p in copied_case_files:
+                lines.append(f"- {p.name}")
+        else:
+            lines.append("- (none found; checked 01_SYSTEM/cases and 00_INBOX/BEHOERDEN)")
+        lines += [
+            "",
+            "## Registers",
+            "- legal_cases.csv (filtered)",
+            "- deadlines.csv (filtered)",
+            "",
+            "## Notes",
+            "- Generated by case_pack v2",
+        ]
+        (meta_dir / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        report_lines = [
+            f"# CasePack Report ({case_id})",
+            "",
+            "## Case",
+            f"- Case ID: {case_id}",
+            f"- Title: {(case_row.get('title') or '').strip()}",
+            f"- Authority: {(case_row.get('authority') or '').strip()}",
+            f"- Aktenzeichen: {(case_row.get('aktenzeichen') or '').strip()}",
+            f"- Status: {(case_row.get('status') or '').strip()}",
+            f"- Due date: {due_date or 'n/a'}",
+            "",
+            "## Attachments",
+        ]
+        if copied_case_files:
+            for p in copied_case_files:
+                report_lines.append(f"- {p.name}")
+        else:
+            report_lines.append("- none found")
+        report_lines += [
+            "",
+            "## Next Actions",
+            "- Review attachments and send to authority.",
+            "- Update registers if new info arrives.",
+        ]
+        (report_dir / "casepack_report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
+
+        zip_path = (out_dir / f"CASEPACK_{case_id}_{run_ts}.zip").resolve()
+        include_list = [
+          "00_META",
+          "01_REGISTERS",
+          "02_ATTACHMENTS",
+          "03_REPORT",
+          "letter.pdf",
+          "email_body.txt",
+          "manifests",
+          "chain.json",
+          "summary.json",
+        ]
         _make_zip_deterministic_v2(
             zip_path,
-            out_dir,
-            include_rel_paths=[
-                "letter.pdf",
-                "email_body.txt",
-                "attachments",
-                "manifests",
-                "chain.json",
-                "summary.json",
-            ],
+            run_dir,
+            include_rel_paths=include_list,
         )
         write_manifest_for_path(target_path=zip_path, artifacts=[zip_path], context={"case_id": case_id, "kind": "casepack_zip"}, manifest_dir=manifests_dir, manifest_stem="casepack")
+
+        if not zip_path.exists():
+            raise RuntimeError(f"Casepack zip missing: {zip_path}")
+        if zip_path.stat().st_size < 1024:
+            raise RuntimeError(f"Casepack zip too small: {zip_path.stat().st_size} bytes")
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            if len(zf.infolist()) == 0:
+                raise RuntimeError(f"Casepack zip empty: {zip_path}")
+
+        last_json = out_dir / "casepack_last.json"
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            entries_count = len(zf.infolist())
+        last_payload = {
+            "case_id": case_id,
+            "path": str(zip_path),
+            "bytes": zip_path.stat().st_size,
+            "entries": entries_count,
+            "ts": datetime.now().isoformat(),
+        }
+        last_json.write_text(json.dumps(last_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
         return LegalCasePackResult(
             case_id=case_id,
@@ -895,7 +1046,6 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         except Exception:
             pass
 
-
 def main() -> int:
     args = build_parser().parse_args()
 
@@ -908,13 +1058,13 @@ def main() -> int:
     if not case_id and not from_msg:
         raise SystemExit("Must provide --case-id or --from-msg")
 
-    # Default output dir: output/cases/<case_id>
+    # Default output dir: output/casepacks/<case_id>
     if args.out:
         out_dir = _resolve_user_path(root, root, args.out)
     else:
         if not case_id and from_msg:
             case_id = from_msg
-        out_dir = (root / "output" / "cases" / case_id).resolve()
+        out_dir = (root / "output" / "casepacks" / case_id).resolve()
 
     res = build_legal_case_pack_v2(ssot_root=ssot_root, case_id=case_id, from_msg=from_msg, out_dir=out_dir)
 
@@ -924,6 +1074,7 @@ def main() -> int:
     print("zip:", res.zip_path)
     print("summary:", res.summary_json)
     print("chain:", res.chain_json)
+    print(f"CASEPACK_PATH={res.zip_path}")
     return 0
 
 

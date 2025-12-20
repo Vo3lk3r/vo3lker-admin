@@ -1643,12 +1643,32 @@ switch ($Command) {
           # Step: content_build
           if ($flags.content) {
             Invoke-Step 'content_build' { & $venvPython -m src.content_build --ssot-root 01_SYSTEM --next --limit $($flags.content_limit) --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+        }
+        # Step: case_pack
+        if ($flags.case_pack) {
+          $effectiveCaseId = $flags.case_id
+          if (-not $effectiveCaseId) {
+            Write-Host "[WARN] case_pack skipped: no case_id provided (flag or config)" -ForegroundColor Yellow
           }
-          # Step: case_pack
-          if ($flags.case_pack) {
-            $caseIdArg = $flags.case_id ? @('--case-id', $flags.case_id) : @()
-            Invoke-Step 'case_pack' { & $venvPython -m src.case_pack --ssot-root 01_SYSTEM @($caseIdArg) --out output } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          else {
+            $casepackPath = $null
+            Invoke-Step 'case_pack' {
+              $outDir = Join-Path $RepoRoot 'output/casepacks'
+              $args = @('-m', 'src.case_pack', '--ssot-root', '01_SYSTEM', '--case-id', $effectiveCaseId, '--out', $outDir)
+              $cpOut = & $venvPython @args
+              if ($LASTEXITCODE -ne 0) { throw "case_pack failed (exit $LASTEXITCODE)" }
+              $cpLines = @($cpOut -split "`n")
+              $cpPathLine = ($cpLines | Where-Object { $_ -match '^CASEPACK_PATH=' } | Select-Object -First 1)
+              if (-not $cpPathLine) { throw "CASEPACK_PATH not reported" }
+              $path = $cpPathLine -replace '^CASEPACK_PATH=', '' | ForEach-Object { $_.Trim() }
+              if (-not $path) { throw "CASEPACK_PATH empty" }
+              if (-not (Test-Path -LiteralPath $path)) { throw "CASEPACK_PATH not found: $path" }
+              $casepackPath = $path
+              Write-Host "CASEPACK_PATH=$path" -ForegroundColor Cyan
+              $cpOut
+            } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
           }
+        }
           # Step: compliance_snapshot
           if ($flags.compliance_snapshot) {
             $snapArgs = @('--ssot-root', '01_SYSTEM', '--out', $flags.snapshot_out)

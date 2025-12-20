@@ -15,6 +15,9 @@ backup/
 exports/
 **/*STATEPACK*.zip
 output/supportpacks/
+output/casepacks/
+**/*CASEPACK*.zip
+**/casepack_last.json
 
 # Ingest runtime folders (local)
 data/inbox/

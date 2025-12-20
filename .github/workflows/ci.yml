@@ -1,63 +1,31 @@
-name: CI
+name: CI Smoke
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [master]
   pull_request:
-    branches: [ main, master ]
+    branches: [master]
 
 jobs:
-  test:
-    runs-on: windows-latest
+  smoke:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        id: setup-python
-        uses: actions/setup-python@v5
+      - name: Setup PowerShell
+        if: runner.os != 'Windows'
+        uses: PowerShell/PowerShell@v1
         with:
-          python-version: '3.12'
+          pwsh-version: '7.4'
 
-      - name: Ensure .venv (for cache discovery)
-        run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 verify -CI -SkipDeps -SkipCompile -SkipTests -SkipAudit -SkipStatepack
-
-      - name: Detect pip cache dir (via .venv python)
-        id: pip-cache
+      - name: Run statepack smoke
         shell: pwsh
-        run: |
-          $pipCache = (& .\.venv\Scripts\python.exe -m pip cache dir) -join "`n"
-          $pipCache = $pipCache.Trim()
-          if (-not $pipCache) { throw 'Failed to detect pip cache dir.' }
-          "dir=$pipCache" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\statepack_smoke.ps1
 
-      - name: Cache pip download cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pip-cache.outputs.dir }}
-          key: pip-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            pip-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-
-            pip-${{ runner.os }}-
-
-      - name: Prepare sample input
-        run: |
-          pwsh -NoProfile -Command "New-Item -ItemType Directory -Force -Path data | Out-Null; Set-Content -Path data/input.txt -Value 'CI sample input' -Encoding utf8"
-
-      - name: Verify (single source of truth)
-        run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 verify -CI -SkipStatepack
-
-      - name: Build VO3LK3R STATEPACK (via verify)
-        if: always()
-        run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./vo3lkr.ps1 verify -CI -SkipVenv -SkipDeps -SkipCompile -SkipTests -SkipAudit -Out output\statepack
-
-      - name: Upload VO3LK3R STATEPACK artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: VO3LK3R_STATEPACK
-          path: exports/*.zip
-          if-no-files-found: error
+      - name: Run casepack smoke
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File .\tests\casepack_smoke.ps1

@@ -1,5 +1,8 @@
 # vo3lkr-setup-check
 
+## Quick verify
+- Lokal: `pwsh -NoProfile -ExecutionPolicy Bypass -File tools/ci_smoke.ps1`
+- CI: GitHub Actions Workflow `.github/workflows/ci.yml` (läuft auf master push/PR)
 Automatischer System- & Dev-Check für das Vo3lk3r-Setup.
 
 ## Line Endings
