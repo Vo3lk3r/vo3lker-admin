@@ -18,6 +18,10 @@ output/supportpacks/
 output/casepacks/
 **/*CASEPACK*.zip
 **/casepack_last.json
+output/daily/
+**/DAILY_*.md
+**/DAILY_*_telegram.txt
+**/daily_last.json
 
 # Ingest runtime folders (local)
 data/inbox/

@@ -14,6 +14,7 @@ param(
   [switch]$Smoke,
   [switch]$SkipAudit,
   [switch]$SkipStatepack,
+  [switch]$Daily,
 
   # autopilot flags
   [switch]$Verify,
@@ -1616,6 +1617,7 @@ switch ($Command) {
           snapshot_out        = $SnapshotOut ? $SnapshotOut : $($config.snapshot_out ?? 'exports')
           build_statepack     = $BuildStatepack.IsPresent ? $BuildStatepack : $($config.build_statepack ?? $true)
           build_supportpack   = $BuildSupportpack.IsPresent ? $BuildSupportpack : $($config.build_supportpack ?? $false)
+          daily_report        = $Daily.IsPresent
           dry_run             = $DryRun.IsPresent
         }
 
@@ -1719,6 +1721,18 @@ switch ($Command) {
           # Step: supportpack
           if ($flags.build_supportpack) {
             Invoke-Step 'supportpack' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\supportpack.ps1') -Verify:$false -Smoke:$false -BuildStatepack:$false } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+          }
+          # Step: daily report
+          if ($flags.daily_report) {
+            Invoke-Step 'daily' {
+              $dailyOut = & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\daily_run.ps1')
+              $dailyLines = @($dailyOut -split "`n")
+              $dailyPathLine = $dailyLines | Where-Object { $_ -match '^DAILY_REPORT_PATH=' } | Select-Object -First 1
+              if ($dailyPathLine) {
+                Write-Host $dailyPathLine -ForegroundColor Cyan
+              }
+              $dailyOut
+            } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
           }
         }
         catch {
