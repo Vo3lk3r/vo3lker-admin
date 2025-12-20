@@ -59,6 +59,15 @@ if ($LASTEXITCODE -ne 0) {
   throw "git archive failed (exit code $LASTEXITCODE). Ensure this is a git repo and git is installed."
 }
 
+if (-not (Test-Path -LiteralPath $zipPath)) {
+  throw "Statepack zip not found after creation: $zipPath"
+}
+
 $item = Get-Item -LiteralPath $zipPath
+if ($item.Length -le 0) {
+  Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
+  throw "Statepack zip is empty: $zipPath"
+}
+
 Write-Host "[OK] ZIP created: $($item.FullName)" -ForegroundColor Green
 Write-Host "[OK] Size: $([Math]::Round($item.Length/1MB,2)) MB ($($item.Length) bytes)" -ForegroundColor Green
