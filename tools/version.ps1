@@ -289,10 +289,12 @@ if ($Bump) {
   $current = $next
 }
 
+$emitted = $false
 if ($Print) {
   Write-Output "VO3LK3R_VERSION=$current"
+  $emitted = $true
 }
 
-if ($Get -or (-not $Bump -and -not $Print)) {
+if ($Bump -or $Get -or -not $emitted) {
   Write-Output $current
 }

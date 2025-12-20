@@ -273,7 +273,8 @@ try {
 
   # Bump version
   $versionScript = Join-Path $root 'tools\version.ps1'
-  $newVersion = & pwsh -NoProfile -ExecutionPolicy Bypass -File $versionScript -Bump $Release
+  $newVersion = (& pwsh -NoProfile -ExecutionPolicy Bypass -File $versionScript -Bump $Release | Select-Object -Last 1).Trim()
+  if (-not $newVersion) { throw "Version bump failed; no version returned." }
   $versionTag = "v$newVersion"
 
   # Update changelog
