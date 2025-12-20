@@ -1570,15 +1570,42 @@ switch ($Command) {
           }
           # Step: statepack
           if ($flags.build_statepack) {
-            Invoke-Step 'statepack' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK' } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
-            try {
-              $statepackDir = Join-Path $RepoRoot 'exports'
-              $latestStatepack = Get-ChildItem -Path $statepackDir -Filter 'VO3LK3R_STATEPACK*.zip' -ErrorAction Stop | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-              if ($latestStatepack) { $statepackPath = $latestStatepack.FullName }
-            }
-            catch {
-              # ignore lookup issues; statepackPath remains null
-            }
+            $statepackPathRef = [ref]$statepackPath
+            Invoke-Step 'statepack' {
+              $spPath = (& pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK' | Select-Object -Last 1)
+              if ($spPath) { $spPath = $spPath.Trim() }
+              if (-not $spPath) { throw "Statepack path missing (no output from make_repo_root_zip.ps1)" }
+              if (-not (Test-Path -LiteralPath $spPath)) { throw "Statepack path not found: $spPath" }
+              $statepackPathRef.Value = $spPath
+
+              Write-Host "STATEPACK_PATH=$spPath" -ForegroundColor Cyan
+
+              # Optional metadata file for machine reads
+              try {
+                Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue | Out-Null
+                $zipItem = Get-Item -LiteralPath $spPath
+                $zipObj = [System.IO.Compression.ZipFile]::OpenRead($spPath)
+                $entryCount = $zipObj.Entries.Count
+                $zipObj.Dispose()
+
+                $meta = [pscustomobject]@{
+                  path    = $spPath
+                  bytes   = $zipItem.Length
+                  entries = $entryCount
+                  ts      = (Get-Date).ToString('o')
+                }
+                $metaPath = Join-Path $RepoRoot 'output/statepack_last.json'
+                $metaDir = Split-Path -Parent $metaPath
+                if (-not (Test-Path -LiteralPath $metaDir)) { New-Item -ItemType Directory -Path $metaDir -Force | Out-Null }
+                $meta | ConvertTo-Json | Set-Content -LiteralPath $metaPath -Encoding UTF8
+                Write-Host "[STATEPACK] entries=$entryCount bytes=$($zipItem.Length) meta=$metaPath" -ForegroundColor Cyan
+              }
+              catch {
+                Write-Host "[WARN] Failed to write statepack meta: $($_.Exception.Message)" -ForegroundColor Yellow
+              }
+
+              $spPath
+            } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
           }
           # Step: supportpack
           if ($flags.build_supportpack) {

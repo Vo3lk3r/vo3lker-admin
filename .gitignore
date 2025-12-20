@@ -13,6 +13,7 @@ out/
 output/
 backup/
 exports/
+**/*STATEPACK*.zip
 
 # Ingest runtime folders (local)
 data/inbox/
