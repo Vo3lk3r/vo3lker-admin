@@ -1539,6 +1539,17 @@ switch ($Command) {
       $startedAt = Get-Date
       $stamp = $startedAt.ToString('o')
       $fileStamp = $startedAt.ToString('yyyy-MM-dd_HHmmss')
+      $dateStr = Resolve-AutopilotDate -Date $Date
+      $dailyDigestPath = ''
+      $paths = $null
+      $autoHome = $DetectedVo3lkrRoot
+      try {
+        $paths = Resolve-AutopilotPaths -RepoRoot $RepoRoot -DateStr $dateStr -AutopilotHome $DetectedVo3lkrRoot -StatepackOut $StatepackOut
+      }
+      catch {
+        Write-Warning "Autopilot paths init failed: $($_.Exception.Message)"
+        $paths = $null
+      }
       $runStamp = $startedAt.ToString('yyyyMMdd_HHmmss')
       $runSha = ''
       try { $runSha = (& git -C $RepoRoot rev-parse --short HEAD 2>$null).Trim() } catch { $runSha = '' }
