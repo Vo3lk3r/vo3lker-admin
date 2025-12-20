@@ -7,7 +7,7 @@
   "content": true,
   "content_limit": 1,
   "content_next": true,
-  "case_pack": true,
+  "case_pack": false,
   "case_id": "JC-2025-12-19",
   "compliance_snapshot": false,
   "snapshot_mode": "daily",
