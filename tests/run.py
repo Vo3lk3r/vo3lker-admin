@@ -3293,6 +3293,77 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def run_no_legacy_refs_workspace() -> int:
+    repo_root = _project_root()
+    targets = [repo_root / "vo3lkr.ps1"]
+    tools_dir = repo_root / "tools"
+    if tools_dir.exists():
+        targets.extend(tools_dir.rglob("*.ps1"))
+    tasks_json = repo_root / ".vscode" / "tasks.json"
+    if tasks_json.exists():
+        targets.append(tasks_json)
+    workflows = repo_root / ".github" / "workflows"
+    if workflows.exists():
+        targets.extend(workflows.rglob("*.yml"))
+
+    patterns = ("src/statepack.py", "src/verify.py")
+    hits: list[str] = []
+    for path in targets:
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        for pat in patterns:
+            if pat in text:
+                hits.append(f"{path}:{pat}")
+    if hits:
+        print("ERROR: legacy references found:", "; ".join(hits))
+        return 950
+    print("LEGACY REFS: OK")
+    return 0
+
+
+def run_autopilot_exitcode_propagation_workspace() -> int:
+    repo_root = _project_root()
+    pwsh = shutil.which("pwsh") or "pwsh"
+    env = os.environ.copy()
+    env["VO3LK3R_TEST_FAIL_STATEPACK"] = "1"
+    cmd = [
+        pwsh,
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        str(repo_root / "vo3lkr.ps1"),
+        "autopilot",
+        "-Verify",
+        "-Smoke",
+        "-CI",
+        "-Limit",
+        "1",
+        "-Statepack",
+        "-SkipDaily",
+    ]
+    proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True, env=env)
+    if proc.returncode == 0:
+        print("ERROR: autopilot forced failure did not propagate (exit 0)")
+        return 960
+
+    summary_path = repo_root / "output" / "AUTOPILOT_SUMMARY.json"
+    if not summary_path.exists():
+        print("ERROR: summary not written after failure")
+        return 961
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    if summary.get("status") != "fail":
+        print("ERROR: summary status not fail after forced failure")
+        return 962
+    if not summary.get("failure_step") or not summary.get("failure_message") or not summary.get("failure_command"):
+        print("ERROR: failure fields missing in summary")
+        return 963
+    print("EXITCODE PROPAGATION: OK (exit", proc.returncode, ")")
+    return 0
+
+
 def main() -> int:
     args = build_parser().parse_args()
     _ensure_pdf_deps_or_reexec(args.mode)
@@ -3372,6 +3443,12 @@ def main() -> int:
             return rc
         # PHASE 5: Content build smoke
         rc = run_content_build_smoke_workspace()
+        if rc != 0:
+            return rc
+        rc = run_no_legacy_refs_workspace()
+        if rc != 0:
+            return rc
+        rc = run_autopilot_exitcode_propagation_workspace()
         if rc != 0:
             return rc
     if args.mode in ("e2e", "all"):

@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RepoRoot = Split-Path -Parent $PSScriptRoot
+$RepoRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 Set-Location $RepoRoot
 
 $ScheduledDir = Join-Path $RepoRoot "output\autopilot_scheduled"
@@ -43,6 +43,12 @@ if ($exit -ne 0) {
 }
 else {
   if (Test-Path -LiteralPath $failFlag) { Remove-Item -Force $failFlag }
+}
+
+# Retention: keep last 30 logs
+$logs = Get-ChildItem -LiteralPath $ScheduledDir -Filter 'autopilot_*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
+if ($logs.Count -gt 30) {
+  $logs | Select-Object -Skip 30 | Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 exit $exit

@@ -22,3 +22,9 @@ oder Tastatur: **Ctrl+Shift+B**
 
 ## Falls requirements fehlen
 - `Terminal > Run Task` -> **PDF: Install requirements.txt**
+
+## Production Autopilot v1 (one-liners)
+- Doctor preflight: `pwsh -File vo3lkr.ps1 doctor`
+- Scheduled run (manual trigger): `pwsh -File tools/run_autopilot_scheduled.ps1 -Statepack`
+- Register tasks: `pwsh -File tools/register_tasks.ps1`
+- Show tasks: `pwsh -File tools/show_tasks.ps1`
