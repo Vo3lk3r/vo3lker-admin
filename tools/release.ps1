@@ -46,9 +46,10 @@ try {
   Run-Step 'Statepack' {
     $spOut = & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK'
     $spLine = @($spOut | Select-Object -Last 1)
-    $statepackPath = $spLine.Trim()
-    if (-not $statepackPath) { throw "Statepack path missing" }
-    if (-not (Test-Path -LiteralPath $statepackPath)) { throw "Statepack not found at $statepackPath" }
+    $path = $spLine.Trim()
+    if (-not $path) { throw "Statepack path missing" }
+    if (-not (Test-Path -LiteralPath $path)) { throw "Statepack not found at $path" }
+    Set-Variable -Name statepackPath -Value $path -Scope Script
   }
 
   $supportpackPath = ''
@@ -56,7 +57,7 @@ try {
     & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tools\supportpack.ps1') -Verify:$false -Smoke:$false -BuildStatepack:$false
     $supportpack = Get-ChildItem -LiteralPath (Join-Path $root 'exports') -Filter 'VO3LK3R_SUPPORTPACK_*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
     if (-not $supportpack) { throw "Supportpack not created" }
-    $supportpackPath = $supportpack.FullName
+    Set-Variable -Name supportpackPath -Value $supportpack.FullName -Scope Script
   }
 
   # Prepare release artifact + metadata
