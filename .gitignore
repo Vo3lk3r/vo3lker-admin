@@ -22,6 +22,7 @@ output/daily/
 **/DAILY_*.md
 **/DAILY_*_telegram.txt
 **/daily_last.json
+output/releases/
 
 # Ingest runtime folders (local)
 data/inbox/

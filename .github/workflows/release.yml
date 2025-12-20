@@ -1,0 +1,47 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'SemVer bump (patch|minor|major)'
+        required: false
+        default: 'patch'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Smoke tests
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\ci_smoke.ps1
+
+      - name: Run release script
+        id: release
+        shell: pwsh
+        run: |
+          $type = '${{ github.event.inputs.release_type }}'
+          if (-not $type) { $type = 'patch' }
+          pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\release.ps1 -Release $type
+
+      - name: Push commit + tags
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git push origin HEAD:${{ github.ref_name }}
+          git push origin --tags
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifact
+          path: output/releases/RELEASE_*.zip
