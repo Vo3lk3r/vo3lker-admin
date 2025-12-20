@@ -1533,6 +1533,7 @@ switch ($Command) {
         $steps = @(); $outputs = @(); $errors = @();
         $failureStep = $null
         $failureMessage = $null
+        $statepackPath = $null
         $stepsRef = [ref]$steps; $outputsRef = [ref]$outputs; $errorsRef = [ref]$errors
 
         $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
@@ -1570,6 +1571,14 @@ switch ($Command) {
           # Step: statepack
           if ($flags.build_statepack) {
             Invoke-Step 'statepack' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK' } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run
+            try {
+              $statepackDir = Join-Path $RepoRoot 'exports'
+              $latestStatepack = Get-ChildItem -Path $statepackDir -Filter 'VO3LK3R_STATEPACK*.zip' -ErrorAction Stop | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+              if ($latestStatepack) { $statepackPath = $latestStatepack.FullName }
+            }
+            catch {
+              # ignore lookup issues; statepackPath remains null
+            }
           }
           # Step: supportpack
           if ($flags.build_supportpack) {
@@ -1735,7 +1744,7 @@ switch ($Command) {
         }
 
         $statepackPretty = '(not requested)'
-        if ($Statepack) {
+        if ($flags.build_statepack) {
           $statepackPretty = if ($statepackPath) { $statepackPath } else { '(failed)' }
         }
 
@@ -1885,7 +1894,7 @@ switch ($Command) {
       }
 
       $statepackPretty = '(not requested)'
-      if ($Statepack) {
+      if ($flags.build_statepack) {
         $statepackPretty = if ($statepackPath) { $statepackPath } else { '(failed)' }
       }
 
