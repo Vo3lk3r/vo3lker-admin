@@ -3,7 +3,8 @@ param(
   [string]$OutDir = 'exports',
   [string]$Prefix = 'repo_root',
   [switch]$IncludeShortSha = $true,
-  [string[]]$ExcludeRepoPaths = @('output', 'out', 'backup', '.venv', '__pycache__')
+  [string[]]$ExcludeRepoPaths = @('output', 'out', 'backup', '.venv', '__pycache__'),
+  [long]$MinBytes = 1024
 )
 
 $ErrorActionPreference = 'Stop'
@@ -64,10 +65,27 @@ if (-not (Test-Path -LiteralPath $zipPath)) {
 }
 
 $item = Get-Item -LiteralPath $zipPath
-if ($item.Length -le 0) {
-  Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
-  throw "Statepack zip is empty: $zipPath"
-}
-
 Write-Host "[OK] ZIP created: $($item.FullName)" -ForegroundColor Green
 Write-Host "[OK] Size: $([Math]::Round($item.Length/1MB,2)) MB ($($item.Length) bytes)" -ForegroundColor Green
+
+# Validate ZIP integrity (existence, minimum size, readable archive)
+if ($item.Length -lt $MinBytes) {
+  throw "ZIP too small: $($item.Length) bytes (< $MinBytes). Path: $($item.FullName)"
+}
+
+$entryCount = 0
+try {
+  Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue | Out-Null
+  $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+  $entryCount = $zip.Entries.Count
+  $zip.Dispose()
+  if ($entryCount -le 0) { throw "ZIP contains no entries." }
+}
+catch {
+  throw "ZIP validation failed: $zipPath. $($_.Exception.Message)"
+}
+
+Write-Host "[OK] Entries: $entryCount" -ForegroundColor Green
+
+# Return the path for callers that want to capture it
+Write-Output $zipPath
