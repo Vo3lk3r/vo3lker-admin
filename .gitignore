@@ -46,3 +46,5 @@ Thumbs.db
 data/**/_processed/
 data/**/ingest_smoke_*.txt
 
+# Ignore PowerShell backup artifacts
+*.bak*
