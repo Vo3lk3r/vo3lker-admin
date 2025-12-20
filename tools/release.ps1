@@ -63,6 +63,7 @@ try {
   $releaseDir = Join-Path $root 'output/releases'
   if (-not (Test-Path -LiteralPath $releaseDir)) { New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null }
   $releaseZip = Join-Path $releaseDir ("RELEASE_{0}.zip" -f $versionTag)
+  if (-not $supportpackPath) { throw "Supportpack path missing after build." }
   Copy-Item -LiteralPath $supportpackPath -Destination $releaseZip -Force
 
   $meta = @{
