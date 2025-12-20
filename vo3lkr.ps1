@@ -1785,7 +1785,16 @@ switch ($Command) {
           # Step: supportpack
           if ($flags.build_supportpack) {
             $cmdText = "pwsh -File tools\\supportpack.ps1 -Verify:\$false -Smoke:\$false -BuildStatepack:\$false"
-            Invoke-Step 'supportpack' { & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\supportpack.ps1') -Verify:$false -Smoke:$false -BuildStatepack:$false } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run -CommandText $cmdText
+            Invoke-Step 'supportpack' {
+              $spOut = & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\supportpack.ps1') -Verify:$false -Smoke:$false -BuildStatepack:$false
+              try {
+                $latest = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'exports') -Filter 'VO3LK3R_SUPPORTPACK_*.zip' -ErrorAction SilentlyContinue |
+                  Sort-Object LastWriteTime | Select-Object -Last 1
+                if ($latest) { $script:supportpackPath = $latest.FullName }
+              }
+              catch { }
+              $spOut
+            } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run -CommandText $cmdText
           }
           # Step: daily report
           if ($flags.daily_report) {
@@ -1882,6 +1891,13 @@ switch ($Command) {
           try {
             $item = Get-Item -LiteralPath $statepackPath
             $artifacts += [pscustomobject]@{ kind = 'statepack'; path = $statepackPath; bytes = $item.Length; last_write = $item.LastWriteTimeUtc.ToString('o') }
+          }
+          catch { }
+        }
+        if ($supportpackPath) {
+          try {
+            $item = Get-Item -LiteralPath $supportpackPath
+            $artifacts += [pscustomobject]@{ kind = 'supportpack'; path = $supportpackPath; bytes = $item.Length; last_write = $item.LastWriteTimeUtc.ToString('o') }
           }
           catch { }
         }
