@@ -14,13 +14,13 @@ $tempOutRel = "tmp_statepack_smoke_$([Guid]::NewGuid().ToString('N').Substring(0
 $tempDir = New-Item -ItemType Directory -Path (Join-Path $root $tempOutRel) -Force
 try {
   Push-Location $root
-  $zipPath = (& pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath -OutDir $tempOutRel -Prefix 'STATEPACK_SMOKE' -MinBytes 256 | Select-Object -Last 1)
+  $zipPath = (& pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath -OutDir $tempOutRel -Prefix 'STATEPACK_SMOKE' -MinBytes 1024 | Select-Object -Last 1)
   if ($zipPath) { $zipPath = $zipPath.Trim() }
   if (-not $zipPath) { throw "No path returned from make_repo_root_zip.ps1" }
   if (-not (Test-Path -LiteralPath $zipPath)) { throw "Zip not found: $zipPath" }
 
   $item = Get-Item -LiteralPath $zipPath
-  if ($item.Length -lt 256) { throw "Zip too small: $($item.Length) bytes" }
+  if ($item.Length -lt 1024) { throw "Zip too small: $($item.Length) bytes" }
 
   Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue | Out-Null
   $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)

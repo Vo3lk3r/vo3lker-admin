@@ -223,6 +223,90 @@ function Write-TextFile {
   Write-Host "[WRITE] $Path" -ForegroundColor Green
 }
 
+function New-SupportPack {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$RunId,
+    [Parameter(Mandatory = $true)][string]$FailureStep,
+    [Parameter(Mandatory = $true)][string]$ErrorMessage,
+    [int]$ExitCode = 1,
+    [string]$StatepackPath,
+    [string]$AutopilotDir
+  )
+
+  $supportRoot = Join-Path $RepoRoot 'output/supportpacks'
+  New-DirectoryIfMissing -Path $supportRoot
+  $tmpDir = Join-Path $supportRoot ("tmp_" + $RunId)
+  if (Test-Path -LiteralPath $tmpDir) { Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue }
+  New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+
+  $addIf = {
+    param($path, $destSub)
+    if (-not $path) { return }
+    if (-not (Test-Path -LiteralPath $path)) { return }
+    $dest = Join-Path $tmpDir $destSub
+    New-DirectoryIfMissing -Path (Split-Path -Parent $dest)
+    if (Test-Path -LiteralPath $path -PathType Container) {
+      Copy-Item -LiteralPath $path -Destination $dest -Recurse -Force
+    }
+    else {
+      Copy-Item -LiteralPath $path -Destination $dest -Force
+    }
+  }
+
+  # Collect artifacts
+  & $addIf (Join-Path $RepoRoot 'output\AUTOPILOT_SUMMARY.json') 'autopilot\AUTOPILOT_SUMMARY.json'
+  & $addIf (Join-Path $RepoRoot 'output\AUTOPILOT_SUMMARY.md') 'autopilot\AUTOPILOT_SUMMARY.md'
+  if ($AutopilotDir -and (Test-Path -LiteralPath $AutopilotDir)) {
+    & $addIf $AutopilotDir 'autopilot\run'
+  }
+  & $addIf (Join-Path $RepoRoot 'output\statepack_last.json') 'statepack\statepack_last.json'
+  if ($StatepackPath) {
+    & $addIf $StatepackPath ('statepack\' + (Split-Path -Leaf $StatepackPath))
+  }
+  & $addIf (Join-Path $RepoRoot '01_SYSTEM\config\autopilot.json') 'config\autopilot.json'
+  & $addIf (Join-Path $RepoRoot '01_SYSTEM\registers') 'registers'
+
+  # Report
+  $branch = ''
+  try { $branch = (& git -C $RepoRoot rev-parse --abbrev-ref HEAD 2>$null).Trim() } catch { $branch = '' }
+  $headSha = ''
+  try { $headSha = (& git -C $RepoRoot rev-parse --short HEAD 2>$null).Trim() } catch { $headSha = '' }
+  $ts = (Get-Date).ToString('o')
+  $report = @"
+# Support Pack
+- RunId: $RunId
+- Timestamp: $ts
+- RepoRoot: $RepoRoot
+- Branch: $branch
+- HEAD: $headSha
+- FailureStep: $FailureStep
+- ExitCode: $ExitCode
+- Error: $ErrorMessage
+- StatepackPath: $StatepackPath
+
+## Quick Commands
+- git status
+- git log -1
+- pwsh ./vo3lkr.ps1 autopilot -Verify -Statepack -SkipDaily
+
+## Checklist
+- Prüfe AUTOPILOT_SUMMARY.json/.md im Pack.
+- Prüfe statepack_last.json und das ZIP.
+- Prüfe registers/config auf fehlende Felder.
+- Repliziere den Run mit obigem Befehl.
+"@
+  $reportPath = Join-Path $tmpDir 'supportpack_report.md'
+  Set-Content -LiteralPath $reportPath -Value $report -Encoding UTF8
+
+  $zipPath = Join-Path $supportRoot ("SUPPORTPACK_{0}.zip" -f $RunId)
+  if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+  Compress-Archive -Path (Join-Path $tmpDir '*') -DestinationPath $zipPath -Force -CompressionLevel Optimal
+  if (-not (Test-Path -LiteralPath $zipPath)) { throw "Supportpack zip not created: $zipPath" }
+  Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+  Write-Host "[OK] Supportpack: $zipPath" -ForegroundColor Cyan
+  return $zipPath
+}
 function Get-RegisterSchemaJson {
   param(
     [Parameter(Mandatory = $true)][string]$RegisterName,
@@ -1454,11 +1538,16 @@ switch ($Command) {
       $startedAt = Get-Date
       $stamp = $startedAt.ToString('o')
       $fileStamp = $startedAt.ToString('yyyy-MM-dd_HHmmss')
+      $runStamp = $startedAt.ToString('yyyyMMdd_HHmmss')
+      $runSha = ''
+      try { $runSha = (& git -C $RepoRoot rev-parse --short HEAD 2>$null).Trim() } catch { $runSha = '' }
+      $runId = if ($runSha) { "$runStamp`_$runSha" } else { $runStamp }
       $autopilotDir = Join-Path $RepoRoot "output/autopilot/$fileStamp"
       $lockDir = Join-Path $RepoRoot "output/_locks"
       $lockFile = Join-Path $lockDir "autopilot.lock"
       New-Item -ItemType Directory -Force -Path $autopilotDir | Out-Null
       New-Item -ItemType Directory -Force -Path $lockDir | Out-Null
+      Write-Host "AUTOPILOT_RUN_ID=$runId" -ForegroundColor Cyan
 
       # Lock: prevent concurrent runs
       if (Test-Path $lockFile) {
@@ -1688,6 +1777,20 @@ switch ($Command) {
 
         $statepackExit = $null
         if ($statepackRan) { $statepackExit = if ($statepackOk) { 0 } else { 1 } }
+
+        if ($exitCode -ne 0) {
+          if (-not $failureStep) { $failureStep = 'unknown' }
+          if (-not $failureMessage) { $failureMessage = 'unknown error' }
+          Write-Host "AUTOPILOT_FAIL_STEP=$failureStep" -ForegroundColor Yellow
+          Write-Host "AUTOPILOT_FAIL_CODE=$exitCode" -ForegroundColor Yellow
+          try {
+            $supportPackPath = New-SupportPack -RepoRoot $RepoRoot -RunId $runId -FailureStep $failureStep -ErrorMessage $failureMessage -ExitCode $exitCode -StatepackPath $statepackPath -AutopilotDir $autopilotDir
+            if ($supportPackPath) { Write-Host "SUPPORTPACK_PATH=$supportPackPath" -ForegroundColor Yellow }
+          }
+          catch {
+            Write-Host "[WARN] Failed to build supportpack: $($_.Exception.Message)" -ForegroundColor Yellow
+          }
+        }
 
         # Print summary and exit
         $status = if ($exitCode -eq 0) { 'ok' } else { 'fail' }

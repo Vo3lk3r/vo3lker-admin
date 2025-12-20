@@ -14,6 +14,7 @@ output/
 backup/
 exports/
 **/*STATEPACK*.zip
+output/supportpacks/
 
 # Ingest runtime folders (local)
 data/inbox/
