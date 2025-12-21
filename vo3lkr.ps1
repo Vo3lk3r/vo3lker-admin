@@ -206,6 +206,76 @@ function Write-AutopilotRunRow {
   return $regPath
 }
 
+function New-CanonicalAutopilotSummary {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$RunDir,
+    [Parameter(Mandatory = $true)][datetime]$StartedAt,
+    [Parameter(Mandatory = $true)][datetime]$FinishedAt,
+    [Parameter(Mandatory = $true)][hashtable[]]$Steps,
+    [Parameter(Mandatory = $true)][hashtable]$Counts,
+    [Parameter(Mandatory = $true)][string]$Status,
+    [string]$FailureStep,
+    [string]$FailureMessage,
+    [string]$FailureCommand
+  )
+
+  # run_id: prefer existing folder name timestamp, else derive from StartedAt
+  $run_id = Split-Path -Leaf $RunDir
+  if (-not $run_id) { $run_id = $StartedAt.ToString("yyyyMMdd_HHmmss") }
+
+  # Ensure counts object with stable keys
+  $canonCounts = [ordered]@{
+    ingested_count  = [int]($Counts.ingested_count  ?? 0)
+    queued_count    = [int]($Counts.queued_count    ?? 0)
+    built_count     = [int]($Counts.built_count     ?? 0)
+    casepacks_count = [int]($Counts.casepacks_count ?? 0)
+    errors_count    = [int]($Counts.errors_count    ?? 0)
+  }
+
+  # Derive reason_code/work_done
+  $workSum = $canonCounts.ingested_count + $canonCounts.built_count + $canonCounts.casepacks_count
+  $reason_code = if ($Status -eq "fail") { "FAIL" } elseif ($workSum -gt 0) { "OK" } else { "NO_INPUTS" }
+  $work_done = ($workSum -gt 0)
+
+  # Rel summary paths
+  $summary_json_rel = Join-Path "output" ("AUTOPILOT_SUMMARY_{0}.json" -f $run_id) | ForEach-Object { $_ -replace "\\", "/" }
+  $summary_md_rel   = Join-Path "output" ("AUTOPILOT_SUMMARY_{0}.md"   -f $run_id) | ForEach-Object { $_ -replace "\\", "/" }
+
+  # Normalize step durations/exit codes
+  $canonSteps = @()
+  foreach ($st in $Steps) {
+    $canonSteps += [ordered]@{
+      name       = [string]($st.name ?? "")
+      status     = [string]($st.status ?? "")
+      duration_s = [double]($st.duration_s ?? 0)
+      exit_code  = [int]($st.exit_code ?? 0)
+      notes      = [string]($st.notes ?? "")
+    }
+  }
+
+  return [ordered]@{
+    run_id      = $run_id
+    status      = $Status
+    started_at  = $StartedAt.ToString("o")
+    finished_at = $FinishedAt.ToString("o")
+
+    reason_code = $reason_code
+    work_done   = $work_done
+    counts      = $canonCounts
+
+    run_dir_rel = ($RunDir.Replace($RepoRoot, "").TrimStart("\") -replace "\\", "/")
+    summary_json_rel = $summary_json_rel
+    summary_md_rel   = $summary_md_rel
+
+    steps = $canonSteps
+
+    failure_step    = $(if ($Status -eq "fail") { $FailureStep } else { "" })
+    failure_message = $(if ($Status -eq "fail") { $FailureMessage } else { "" })
+    failure_command = $(if ($Status -eq "fail") { $FailureCommand } else { "" })
+  }
+}
+
 function Invoke-ExternalOrThrow {
   param(
     [Parameter(Mandatory = $true)][string]$StepName,
@@ -2156,15 +2226,23 @@ switch ($Command) {
         $cqAfterFinal = Get-ContentQueueCounts -CsvPath $contentCsvPath
         $casepackAfterFinal = Get-CasepackCount -Dir $casepackDir
         $summary.counts = [pscustomobject]@{
-          ingested = [int][Math]::Max($cqAfterFinal.total - $cqCountsBefore.total, 0)
-          queued   = [int]$cqAfterFinal.new
-          built    = [int][Math]::Max($cqAfterFinal.built - $cqCountsBefore.built, 0)
-          casepacks = [int][Math]::Max($casepackAfterFinal - $casepackCountBefore, 0)
-          notes    = @()
+          ingested      = [int][Math]::Max($cqAfterFinal.total - $cqCountsBefore.total, 0)
+          ingested_count = $null
+          queued        = [int]$cqAfterFinal.new
+          queued_count   = $null
+          built         = [int][Math]::Max($cqAfterFinal.built - $cqCountsBefore.built, 0)
+          built_count    = $null
+          casepacks     = [int][Math]::Max($casepackAfterFinal - $casepackCountBefore, 0)
+          casepacks_count = $null
+          errors        = [int]$errorsList.Count
+          notes         = @()
         }
+        $summary.counts.ingested_count   = $summary.counts.ingested
+        $summary.counts.queued_count     = $summary.counts.queued
+        $summary.counts.built_count      = $summary.counts.built
+        $summary.counts.casepacks_count  = $summary.counts.casepacks
         if ($summary.counts.ingested -le 0) { $summary.counts.notes += 'ingest: no new inputs found' }
         if ($summary.counts.built   -le 0) { $summary.counts.notes   += 'content_build: no items built' }
-        $summary.counts | Add-Member -NotePropertyName errors -NotePropertyValue ([int]$errorsList.Count) -Force
 
         $summary | Add-Member -NotePropertyName reason_code -NotePropertyValue 'OK' -Force
         if ($summary.counts.ingested -le 0 -and $summary.counts.built -le 0 -and $summary.counts.casepacks -le 0) {
@@ -2174,11 +2252,102 @@ switch ($Command) {
         # work_done flag: true if any core action produced output
         $summary | Add-Member -NotePropertyName work_done -NotePropertyValue ($summary.counts.ingested -gt 0 -or $summary.counts.built -gt 0 -or $summary.counts.casepacks -gt 0) -Force
 
+        # Ensure mandatory fields are present even if earlier logic skipped
+        if (-not $summary.run_id) { $summary | Add-Member -NotePropertyName run_id -NotePropertyValue $runId -Force }
+        if (-not $summary.started_at) { $summary | Add-Member -NotePropertyName started_at -NotePropertyValue $stamp -Force }
+        if (-not $summary.finished_at) { $summary | Add-Member -NotePropertyName finished_at -NotePropertyValue $finishedAt.ToString('o') -Force }
+        if (-not $summary.counts) {
+          $summary.counts = [pscustomobject]@{
+            ingested        = 0
+            ingested_count  = 0
+            queued          = 0
+            queued_count    = 0
+            built           = 0
+            built_count     = 0
+            casepacks       = 0
+            casepacks_count = 0
+            errors          = [int]$errorsList.Count
+            notes           = @('counts missing (fallback)')
+          }
+        }
+
+        # --- Canonical summary write ---
+        $finishedAt = Get-Date
+        $ingested_count = $summary.counts.ingested_count
+        $queued_count   = $summary.counts.queued_count
+        $built_count    = $summary.counts.built_count
+        $casepacks_count = $summary.counts.casepacks_count
+        $errors_count   = $summary.counts.errors
+
+        $counts = @{
+          ingested_count  = $ingested_count
+          queued_count    = $queued_count
+          built_count     = $built_count
+          casepacks_count = $casepacks_count
+          errors_count    = $errors_count
+        }
+
+        $stepsCanon = @()
+        foreach ($st in $stepsList) {
+          $stepsCanon += @{
+            name       = $st.name
+            status     = $st.status
+            duration_s = $st.duration_s
+            exit_code  = $st.exit_code
+            notes      = $st.notes
+          }
+        }
+
+        $summaryObj = New-CanonicalAutopilotSummary `
+          -RepoRoot $RepoRoot `
+          -RunDir   $autopilotDir `
+          -StartedAt $startedAt `
+          -FinishedAt $finishedAt `
+          -Steps    $stepsCanon `
+          -Counts   $counts `
+          -Status   $status `
+          -FailureStep $summary.failure_step `
+          -FailureMessage $summary.failure_message `
+          -FailureCommand $summary.failure_command
+
+        $summaryJson = ($summaryObj | ConvertTo-Json -Depth 30)
+        $summaryPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.json" -f $summaryObj.run_id)
+        Set-Content -Encoding UTF8 -Path (Join-Path $RepoRoot "output\AUTOPILOT_SUMMARY.json") -Value $summaryJson
+        Set-Content -Encoding UTF8 -Path $summaryPath -Value $summaryJson
+
+        $mdPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.md" -f $summaryObj.run_id)
+        @"
+# AUTOPILOT SUMMARY
+
+run_id: $($summaryObj.run_id)
+status: $($summaryObj.status)
+reason_code: $($summaryObj.reason_code)
+work_done: $($summaryObj.work_done)
+
+counts:
+- ingested:  $($summaryObj.counts.ingested_count)
+- queued:    $($summaryObj.counts.queued_count)
+- built:     $($summaryObj.counts.built_count)
+- casepacks: $($summaryObj.counts.casepacks_count)
+- errors:    $($summaryObj.counts.errors_count)
+"@ | Set-Content -Encoding UTF8 $mdPath
+
+        # keep a copy in the run folder
+        try { Set-Content -LiteralPath (Join-Path $autopilotDir 'AUTOPILOT_SUMMARY.json') -Value $summaryJson -Encoding utf8 } catch { }
+
+        # Append run history
         try {
-          $written = Write-AutopilotSummary -RepoRoot $RepoRoot -Summary $summary -FileStamp $fileStamp
+          $countsForRegister = [pscustomobject]@{
+            ingested_count  = $summaryObj.counts.ingested_count
+            queued_count    = $summaryObj.counts.queued_count
+            built_count     = $summaryObj.counts.built_count
+            casepacks_count = $summaryObj.counts.casepacks_count
+            errors_count    = $summaryObj.counts.errors_count
+          }
+          Write-AutopilotRunRow -RepoRoot $RepoRoot -RunId $summaryObj.run_id -Timestamp $summaryObj.finished_at -Counts $countsForRegister -ReasonCode $summaryObj.reason_code -WorkDone $summaryObj.work_done -SummaryPath $summaryPath | Out-Null
         }
         catch {
-          Write-Host "[WARN] Failed to write autopilot summary files: $($_.Exception.Message)" -ForegroundColor Yellow
+          Write-Host "[WARN] Failed to append autopilot_runs.csv: $($_.Exception.Message)" -ForegroundColor Yellow
         }
 
         $summaryPath = ($written?.json_ts ?? '')
@@ -2291,75 +2460,47 @@ switch ($Command) {
         }
       }
 
-      $summary = [pscustomobject]@{
-        autopilot_version = 1
-        status            = $status
-        timestamp         = $stamp
-        date              = $dateStr
-        failure_step      = ($failureStep ?? '')
-        failure_message   = ($failureMessage ?? '')
-        failure_command   = ($failureCommand ?? '')
-        verify_ran        = [bool]$verifyRan
-        verify_ok         = [bool]$verifyOk
-        daily_ran         = [bool]$dailyRan
-        daily_ok          = [bool]$dailyOk
-        statepack_ran     = [bool]$statepackRan
-        statepack_ok      = [bool]$statepackOk
-        run_dir           = & $mask $autopilotDir
-        log_path          = & $mask $logPath
-        steps             = $stepsList
-        artifacts         = @($artifacts | ForEach-Object {
-            [pscustomobject]@{
-              kind       = $_.kind
-              path       = (& $mask $_.path)
-              bytes      = $_.bytes
-              last_write = $_.last_write
-            }
-          })
-        paths             = [pscustomobject]@{
-          repo_root     = (& $mask $RepoRoot)
-          vo3lkr_home   = (& $mask ($autoHome ?? ''))
-          out           = (& $mask $outAbs)
-          ssot_root     = (& $mask $ssotAbs)
-          config        = (& $mask $configAbs)
-          template      = (& $mask $templateAbs)
-          daily_dir     = (& $mask $dailyFolder)
-          digest        = (& $mask ($dailyDigestPath ?? ''))
-          statepack     = (& $mask ($statepackPath ?? ''))
-          statepack_out = (& $mask $statepackOutAbs)
+      if (-not $summaryObj) {
+        $counts = @{
+          ingested_count  = 0
+          queued_count    = 0
+          built_count     = 0
+          casepacks_count = 0
+          errors_count    = $errorsList.Count
         }
-          exit_codes        = [pscustomobject]@{
-            verify    = $verifyExit
-            daily     = $dailyExit
-            statepack = $statepackExit
-            autopilot = $exitCode
-            errors    = $errorsList.Count
+        $stepsCanon = @()
+        foreach ($st in $stepsList) {
+          $stepsCanon += @{
+            name       = $st.name
+            status     = $st.status
+            duration_s = $st.duration_s
+            exit_code  = $st.exit_code
+            notes      = $st.notes
           }
-        config            = [pscustomobject]@{
-          ensured = ($cfgEnsure?.ensured ?? $false)
-          action  = ($cfgEnsure?.action ?? '')
         }
-        duration_seconds  = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
+        $summaryObj = New-CanonicalAutopilotSummary `
+          -RepoRoot $RepoRoot `
+          -RunDir   $autopilotDir `
+          -StartedAt $startedAt `
+          -FinishedAt (Get-Date) `
+          -Steps $stepsCanon `
+          -Counts $counts `
+          -Status $status `
+          -FailureStep $failureStep `
+          -FailureMessage $failureMessage `
+          -FailureCommand $failureCommand
       }
+
+        $summaryPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.json" -f $summaryObj.run_id)
 
       try {
-        $written = Write-AutopilotSummary -RepoRoot $RepoRoot -Summary $summary -FileStamp $fileStamp
+        $summaryJson = ($summaryObj | ConvertTo-Json -Depth 30)
+        $summaryLatest = Join-Path $RepoRoot "output\AUTOPILOT_SUMMARY.json"
+        Set-Content -Encoding UTF8 -Path $summaryLatest -Value $summaryJson
+        Set-Content -Encoding UTF8 -Path $summaryPath -Value $summaryJson
       }
       catch {
-        Write-Host "[WARN] Failed to write autopilot summary files: $($_.Exception.Message)" -ForegroundColor Yellow
-      }
-
-      $summaryPath = ($written?.json_ts ?? '')
-      if (-not $summaryPath) {
-        try {
-          $outDir = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
-          $latest = Get-ChildItem -LiteralPath $outDir -Filter 'AUTOPILOT_SUMMARY_*.json' -ErrorAction SilentlyContinue |
-          Sort-Object LastWriteTime | Select-Object -Last 1
-          if ($latest) { $summaryPath = $latest.FullName }
-        }
-        catch {
-          # ignore
-        }
+        Write-Host "[WARN] Failed to write AUTOPILOT_SUMMARY: $($_.Exception.Message)" -ForegroundColor Yellow
       }
 
       $statepackPretty = '(not requested)'
@@ -2405,7 +2546,51 @@ switch ($Command) {
       Write-Host ("Daily:     {0}" -f $dailyPretty) -ForegroundColor Cyan
       Write-Host ("Digest:    {0}" -f ($dailyDigestPath ?? '')) -ForegroundColor Cyan
       Write-Host ("Summary:   {0}" -f ($summaryPath ?? '')) -ForegroundColor Cyan
+
+      # Append run history (SSOT)
+      $ssotRoot = Join-Path $RepoRoot "01_SYSTEM"
+      $regDir   = Join-Path $ssotRoot "registers"
+      New-Item -ItemType Directory -Force -Path $regDir | Out-Null
+
+      $runCsv = Join-Path $regDir "autopilot_runs.csv"
+      if (-not (Test-Path $runCsv)) {
+        "run_id,started_at,finished_at,status,reason_code,work_done,ingested_count,queued_count,built_count,casepacks_count,errors_count,summary_json_rel,notes" |
+          Set-Content -Encoding UTF8 $runCsv
+      }
+
+      # Strictly relative summary path (already normalized in summaryObj)
+      $notes = ""
+      if ($summaryObj.reason_code -eq "NO_INPUTS") { $notes = "no new inputs found" }
+
+      $line = @(
+        $summaryObj.run_id,
+        $summaryObj.started_at,
+        $summaryObj.finished_at,
+        $summaryObj.status,
+        $summaryObj.reason_code,
+        $summaryObj.work_done,
+        $summaryObj.counts.ingested_count,
+        $summaryObj.counts.queued_count,
+        $summaryObj.counts.built_count,
+        $summaryObj.counts.casepacks_count,
+        $summaryObj.counts.errors_count,
+        $summaryObj.summary_json_rel,
+        $notes
+      ) -join ","
+
+      Add-Content -Encoding UTF8 -Path $runCsv -Value $line
       Write-Host ("Statepack: {0}" -f $statepackPretty) -ForegroundColor Cyan
+
+      $statepackLine = ($statepackPath ?? '')
+      $casepackLine = ($casepackPath ?? '')
+      $dailyLine = ($dailyDigestPath ?? '')
+      if (-not $summaryPath) { $summaryPath = '' }
+      $autoOk = ($exitCode -eq 0)
+      Write-Host ("AUTOPILOT_OK={0}" -f $autoOk)
+      Write-Host ("AUTOPILOT_SUMMARY_PATH={0}" -f $summaryPath)
+      Write-Host ("STATEPACK_PATH={0}" -f $statepackLine)
+      Write-Host ("CASEPACK_PATH={0}" -f $casepackLine)
+      Write-Host ("DAILY_REPORT_PATH={0}" -f $dailyLine)
 
       if ($exitCode -ne 0) {
         Write-Host ("Failure:   {0}: {1}" -f ($failureStep ?? ''), ($failureMessage ?? '')) -ForegroundColor Yellow
