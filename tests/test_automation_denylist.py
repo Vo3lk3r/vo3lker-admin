@@ -43,3 +43,38 @@ def test_directory_denylist_allows_regular_input(tmp_path):
     assert rc == 0
     reports = list(out_dir.glob("report_*.txt"))
     assert reports, "Expected a report to be written for allowed directory input"
+
+
+def test_io_error_skips_file_and_continues(tmp_path, monkeypatch):
+    root = tmp_path
+    data_dir = root / "data"
+    out_dir = root / "reports_io"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    good = data_dir / "good.txt"
+    bad = data_dir / "bad.txt"
+    good.write_text("ok", encoding="utf-8")
+    bad.write_text("fail", encoding="utf-8")
+
+    real_read_text = Path.read_text
+
+    def fake_read_text(self: Path, *args, **kwargs):
+        if self.name == "bad.txt":
+            raise PermissionError("denied")
+        return real_read_text(self, *args, **kwargs)
+
+    with monkeypatch.patch("src.automation.Path.read_text", fake_read_text):
+        rc = run_automation(
+            project_root=root,
+            input_path_str=str(data_dir),
+            output_dir_str=str(out_dir),
+        )
+
+    assert rc == 2, "Expected partial success exit code when a file is skipped"
+
+    reports = list(out_dir.glob("report_*.txt"))
+    assert len(reports) == 2, "Both files should yield reports (OK + skipped)"
+    skipped_reports = [p for p in reports if "bad" in p.stem]
+    assert skipped_reports, "Skipped file should still produce a report"
+    content = skipped_reports[0].read_text(encoding="utf-8")
+    assert "Skip reason: io_error:PermissionError" in content

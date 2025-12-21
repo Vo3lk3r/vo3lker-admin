@@ -55,11 +55,13 @@ def _unique_path(path: Path) -> Path:
 
 
 def _read_utf8_or_skip(path: Path) -> tuple[bool, str, str]:
-    """Returns (ok_utf8, text, skip_reason)."""
+    """Returns (ok, text, skip_reason)."""
     try:
         return True, path.read_text(encoding="utf-8"), ""
-    except UnicodeDecodeError:
+    except UnicodeError:
         return False, "", "invalid_utf8"
+    except (PermissionError, OSError) as e:
+        return False, "", f"io_error:{e.__class__.__name__}"
 
 
 def _iter_inputs(input_path: Path) -> tuple[str, list[Path], Optional[str]]:
@@ -249,7 +251,10 @@ def run_automation(
 
         if not ok_utf8:
             skipped += 1
-            print(f"[SKIP] invalid UTF-8: {_display_path(f, root)} -> {_display_path(report_path, root)}")
+            reason = skip_reason or "invalid_utf8"
+            print(
+                f"[SKIP] {reason}: {_display_path(f, root)} -> {_display_path(report_path, root)}"
+            )
         else:
             print(f"[OK] report: {_display_path(report_path, root)}")
 
