@@ -156,6 +156,56 @@ function Mask-PathForSummary {
   return (Split-Path -Leaf $full)
 }
 
+function Write-AutopilotRunRow {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [Parameter(Mandatory = $true)][string]$RunId,
+    [Parameter(Mandatory = $true)][string]$Timestamp,
+    [Parameter(Mandatory = $true)][psobject]$Counts,
+    [string]$ReasonCode,
+    [bool]$WorkDone,
+    [string]$SummaryPath
+  )
+
+  $regPath = Join-Path $RepoRoot '01_SYSTEM/registers/autopilot_runs.csv'
+  $dir = Split-Path -Parent $regPath
+  New-DirectoryIfMissing -Path $dir
+
+  $header = 'run_id,ts,reason_code,work_done,ingested_count,queued_count,built_count,casepacks_count,errors_count,summary_relpath'
+  if (-not (Test-Path -LiteralPath $regPath)) {
+    Set-Content -LiteralPath $regPath -Value $header -Encoding utf8
+  }
+
+  $summaryRel = $SummaryPath
+  try {
+    $full = [System.IO.Path]::GetFullPath($SummaryPath)
+    $repoFull = [System.IO.Path]::GetFullPath($RepoRoot)
+    if ($full.StartsWith($repoFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+      $summaryRel = $full.Substring($repoFull.Length).TrimStart('\', '/')
+    }
+    else {
+      $summaryRel = Split-Path -Leaf $SummaryPath
+    }
+  }
+  catch { $summaryRel = $SummaryPath }
+
+  $row = @(
+    $RunId,
+    $Timestamp,
+    ($ReasonCode ?? ''),
+    ([int]($WorkDone)),
+    ([int]($Counts.ingested ?? 0)),
+    ([int]($Counts.queued ?? 0)),
+    ([int]($Counts.built ?? 0)),
+    ([int]($Counts.casepacks ?? 0)),
+    ([int]($Counts.errors ?? 0)),
+    $summaryRel
+  ) -join ','
+
+  Add-Content -LiteralPath $regPath -Value $row -Encoding utf8
+  return $regPath
+}
+
 function Invoke-ExternalOrThrow {
   param(
     [Parameter(Mandatory = $true)][string]$StepName,
@@ -2043,6 +2093,9 @@ switch ($Command) {
           status            = $status
           timestamp         = $stamp
           date              = $dateStr
+          run_id            = $runId
+          started_at        = $stamp
+          finished_at       = $finishedAt.ToString('o')
           failure_step      = ($failureStep ?? '')
           failure_message   = ($failureMessage ?? '')
           failure_command   = ($failureCommand ?? '')
@@ -2081,6 +2134,7 @@ switch ($Command) {
             daily     = $dailyExit
             statepack = $statepackExit
             autopilot = $exitCode
+            errors    = $errorsList.Count
           }
           config            = [pscustomobject]@{
             ensured = ($cfgEnsure?.ensured ?? $false)
@@ -2093,6 +2147,9 @@ switch ($Command) {
           if (-not $summary.failure_step) { $summary.failure_step = 'unknown' }
           if (-not $summary.failure_message) { $summary.failure_message = 'unknown error' }
           if (-not $summary.failure_command) { $summary.failure_command = '(unknown)' }
+          if (-not ($summary.counts.PSObject.Properties.Name -contains 'errors')) {
+            $summary.counts | Add-Member -NotePropertyName errors -NotePropertyValue ([int]$errorsList.Count) -Force
+          }
         }
 
         # Finalize counts for summary
@@ -2107,6 +2164,7 @@ switch ($Command) {
         }
         if ($summary.counts.ingested -le 0) { $summary.counts.notes += 'ingest: no new inputs found' }
         if ($summary.counts.built   -le 0) { $summary.counts.notes   += 'content_build: no items built' }
+        $summary.counts | Add-Member -NotePropertyName errors -NotePropertyValue ([int]$errorsList.Count) -Force
 
         $summary | Add-Member -NotePropertyName reason_code -NotePropertyValue 'OK' -Force
         if ($summary.counts.ingested -le 0 -and $summary.counts.built -le 0 -and $summary.counts.casepacks -le 0) {
@@ -2270,12 +2328,13 @@ switch ($Command) {
           statepack     = (& $mask ($statepackPath ?? ''))
           statepack_out = (& $mask $statepackOutAbs)
         }
-        exit_codes        = [pscustomobject]@{
-          verify    = $verifyExit
-          daily     = $dailyExit
-          statepack = $statepackExit
-          autopilot = $exitCode
-        }
+          exit_codes        = [pscustomobject]@{
+            verify    = $verifyExit
+            daily     = $dailyExit
+            statepack = $statepackExit
+            autopilot = $exitCode
+            errors    = $errorsList.Count
+          }
         config            = [pscustomobject]@{
           ensured = ($cfgEnsure?.ensured ?? $false)
           action  = ($cfgEnsure?.action ?? '')
