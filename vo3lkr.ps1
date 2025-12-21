@@ -1516,6 +1516,7 @@ function Write-AutopilotSummary {
     "- config: $($Summary.paths.config)",
     "- digest: $($Summary.paths.digest)",
     "- statepack: $($Summary.paths.statepack)",
+    "- reason: $($Summary.reason_code)",
     '',
     '## Exit Codes',
     "- verify: $($Summary.exit_codes.verify)",
@@ -2107,6 +2108,11 @@ switch ($Command) {
         if ($summary.counts.ingested -le 0) { $summary.counts.notes += 'ingest: no new inputs found' }
         if ($summary.counts.built   -le 0) { $summary.counts.notes   += 'content_build: no items built' }
 
+        $summary | Add-Member -NotePropertyName reason_code -NotePropertyValue 'OK' -Force
+        if ($summary.counts.ingested -le 0 -and $summary.counts.built -le 0 -and $summary.counts.casepacks -le 0) {
+          $summary.reason_code = 'NO_INPUTS'
+        }
+
         # work_done flag: true if any core action produced output
         $summary | Add-Member -NotePropertyName work_done -NotePropertyValue ($summary.counts.ingested -gt 0 -or $summary.counts.built -gt 0 -or $summary.counts.casepacks -gt 0) -Force
 
@@ -2482,6 +2488,35 @@ switch ($Command) {
     }
     else {
       Add-DoctorCheck 'ssot' 'ok' 'Registers and schemas present'
+    }
+
+    # f) connector config + inbox roots
+    $cfgTemplate = Join-Path $RepoRoot '01_SYSTEM/base/CONNECTOR_CONFIG.template.json'
+    $cfgReal = Join-Path $RepoRoot '01_SYSTEM/base/CONNECTOR_CONFIG.json'
+    if (-not (Test-Path -LiteralPath $cfgTemplate)) {
+      Add-DoctorCheck 'connector_template' 'warn' "Template missing: $cfgTemplate"
+    }
+    elseif (-not (Test-Path -LiteralPath $cfgReal)) {
+      Add-DoctorCheck 'connector_config' 'fail' "CONNECTOR_CONFIG.json missing (copy template): $cfgReal"
+    }
+    else {
+      Add-DoctorCheck 'connector_config' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $cfgReal -DebugPaths:$debugPaths)
+    }
+
+    foreach ($dirName in @('data/inbox/telegram_export', 'data/inbox/eml')) {
+      $path = Join-Path $RepoRoot $dirName
+      if (-not (Test-Path -LiteralPath $path)) {
+        try {
+          New-DirectoryIfMissing -Path $path
+          Add-DoctorCheck "inbox_$dirName" 'ok' "Created $path"
+        }
+        catch {
+          Add-DoctorCheck "inbox_$dirName" 'fail' ("Failed to create {0}: {1}" -f $path, ($_.Exception.Message))
+        }
+      }
+      else {
+        Add-DoctorCheck "inbox_$dirName" 'ok' "Exists: $path"
+      }
     }
 
     $doctorSummary = [pscustomobject]@{

@@ -28,3 +28,8 @@ oder Tastatur: **Ctrl+Shift+B**
 2) Config + Inbox: `Copy-Item 01_SYSTEM/base/CONNECTOR_CONFIG.template.json 01_SYSTEM/base/CONNECTOR_CONFIG.json -Force` (danach echte Inbox-Dateien nach `data/inbox/telegram_export/` oder `data/inbox/eml/` legen)
 3) Autopilot: `pwsh -File vo3lkr.ps1 autopilot -Verify -Smoke -CI -Limit 1`
 4) Nächster Content-Build (Queue): `pwsh -File vo3lkr.ps1 autopilot -Content -Verify:$false -Ingest:$false -Limit 1`
+
+## Live Inbox Run (real Inputs, ohne Fummelei)
+1) Doctor & Folders: `pwsh -File vo3lkr.ps1 doctor`
+2) Config + Drop: `Copy-Item 01_SYSTEM/base/CONNECTOR_CONFIG.template.json 01_SYSTEM/base/CONNECTOR_CONFIG.json -Force; mkdir data/inbox/telegram_export -Force; mkdir data/inbox/eml -Force;` dann `export.json` bzw. `.eml` dort ablegen
+3) Run & Build: `pwsh -File vo3lkr.ps1 autopilot -Verify -Smoke -CI -Limit 1`

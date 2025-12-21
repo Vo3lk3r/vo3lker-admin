@@ -2056,6 +2056,110 @@ def run_queue_processor_content_workspace() -> int:
                 pass
 
 
+def run_live_inbox_drop_workspace() -> int:
+    """Simulate real inbox drop -> ingest -> queue_processor builds artifact (privacy: no abs paths)."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.ingest import run_ingest_once
+    except Exception as e:
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
+        return 96
+    try:
+        from src.queue_processor import process_queue
+    except Exception as e:
+        print("ERROR: could not import src.queue_processor.process_queue:", e)
+        return 97
+
+    ssot_root = (project_root / "output" / "_test_ssot" / "live_inbox").resolve()
+    inbox_root = (project_root / "output" / "_live_inbox").resolve()
+    outbox_root = (project_root / "output" / "_live_outbox").resolve()
+    out_dir = (project_root / "output" / "_live_out").resolve()
+
+    try:
+        for p in [ssot_root, inbox_root, outbox_root, out_dir]:
+            if p.exists():
+                shutil.rmtree(p)
+        (ssot_root / "registers").mkdir(parents=True, exist_ok=True)
+        (inbox_root / "telegram_export").mkdir(parents=True, exist_ok=True)
+        outbox_root.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        # Drop fixture export.json into live inbox.
+        fixture_export = (project_root / "tests" / "fixtures" / "telegram_export" / "export.json").resolve()
+        inbox_export = inbox_root / "telegram_export" / "export.json"
+        inbox_export.write_text(fixture_export.read_text(encoding="utf-8"), encoding="utf-8")
+
+        res = run_ingest_once(
+            project_root=project_root,
+            connectors=("telegram_export",),
+            zip_enabled=False,
+            inbox_dir_override=inbox_root / "telegram_export",
+            outbox_dir_override=outbox_root / "telegram_export",
+            ssot_root=ssot_root,
+            reprocess=True,
+            only=None,
+            limit=2,
+        )
+        ok_results = [r for r in res if getattr(r, "status", "") == "ok"]
+        if not ok_results:
+            print("ERROR: live drop ingest did not process")
+            return 98
+
+        queue_csv = ssot_root / "registers" / "content_queue.csv"
+        rows = list(csv.DictReader(queue_csv.open("r", encoding="utf-8", newline="")))
+        if not rows:
+            print("ERROR: content_queue empty after live ingest")
+            return 99
+        target_id = rows[-1].get("id")
+        if not target_id:
+            print("ERROR: content_queue row missing id")
+            return 100
+
+        res_proc = process_queue(ssot_root=ssot_root, out_dir=out_dir, limit=1, rebuild=False)
+        if res_proc.get("built", 0) < 1:
+            print("ERROR: queue_processor built <1 for live drop:", res_proc)
+            return 101
+
+        rows_after = list(csv.DictReader(queue_csv.open("r", encoding="utf-8", newline="")))
+        row = next((r for r in rows_after if r.get("id") == target_id), None)
+        if not row:
+            print("ERROR: target row missing after processing")
+            return 102
+        if (row.get("status") or "").lower() != "built":
+            print("ERROR: row status not built:", row.get("status"))
+            return 103
+        art_rel = row.get("artifact_path") or ""
+        if not art_rel or Path(art_rel).is_absolute() or ":" in art_rel.split("/")[0]:
+            print("ERROR: artifact_path must be relative:", art_rel)
+            return 104
+
+        art_dir = out_dir / "content" / target_id
+        if not art_dir.exists():
+            print("ERROR: artifact dir missing:", art_dir)
+            return 105
+        meta_json = art_dir / "meta.json"
+        if not meta_json.exists():
+            print("ERROR: meta.json missing:", meta_json)
+            return 106
+        meta = json.loads(meta_json.read_text(encoding="utf-8"))
+        if (meta.get("artifact_path") or "").startswith(str(project_root.drive)):
+            print("ERROR: meta artifact_path is absolute:", meta.get("artifact_path"))
+            return 107
+
+        print("LIVE INBOX DROP: OK (id:", target_id, ")")
+        return 0
+    finally:
+        for p in [ssot_root, inbox_root, outbox_root, out_dir]:
+            try:
+                if p.exists():
+                    shutil.rmtree(p)
+            except Exception:
+                pass
+
+
 def run_smoke_isolated() -> int:
     """Fast, isolated smoke test.
 
@@ -3415,6 +3519,9 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_queue_processor_content_workspace()
+        if rc != 0:
+            return rc
+        rc = run_live_inbox_drop_workspace()
         if rc != 0:
             return rc
         rc = run_case_pack_builder_workspace()
