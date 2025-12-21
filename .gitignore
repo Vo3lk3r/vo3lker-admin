@@ -62,3 +62,7 @@ data/**/ingest_smoke_*.txt
 
 # Ignore PowerShell backup artifacts
 *.bak*
+
+# Generated artifacts (weekly runs, dashboards, packs)
+reports/
+
