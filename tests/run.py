@@ -1407,6 +1407,104 @@ def run_ingest_eml_connector_fixture_workspace() -> int:
             pass
 
 
+def run_ingest_content_queue_register_workspace() -> int:
+    """Ingest (telegram_export) writes SSOT content_queue row (NEW)."""
+
+    project_root = _project_root()
+    sys.path.insert(0, str(project_root))
+
+    try:
+        from src.ingest import run_ingest_once
+    except Exception as e:
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
+        return 125
+
+    ssot_root = (project_root / "output" / "_test_ssot" / "ingest_content_queue").resolve()
+    inbox = (project_root / "output" / "_fixture_inbox" / "telegram_export").resolve()
+    outbox = (project_root / "output" / "_fixture_outbox" / "telegram_export").resolve()
+
+    export_json = inbox / "export.json"
+
+    try:
+        for p in [ssot_root, inbox, outbox]:
+            if p.exists():
+                shutil.rmtree(p)
+        inbox.mkdir(parents=True, exist_ok=True)
+        outbox.mkdir(parents=True, exist_ok=True)
+        (ssot_root / "registers").mkdir(parents=True, exist_ok=True)
+
+        payload = {
+            "name": "cutover_chat",
+            "messages": [
+                {
+                    "id": 1,
+                    "text": "#CONTENT #NEW\nTITLE: Cutover Demo\nFORMAT: short\n\nBody for cutover test.",
+                    "from": "cutover_user",
+                    "title": "Cutover Title",
+                    "date": "2025-12-21T12:00:00Z",
+                }
+            ],
+        }
+        export_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        res = run_ingest_once(
+            project_root=project_root,
+            connectors=("telegram_export",),
+            zip_enabled=False,
+            inbox_dir_override=inbox,
+            outbox_dir_override=outbox,
+            ssot_root=ssot_root,
+            reprocess=True,
+            only=None,
+            limit=1,
+        )
+
+        ok_results = [r for r in res if getattr(r, "status", "") == "ok"]
+        if not ok_results:
+            print("ERROR: ingest did not process message (status!=ok)")
+            return 126
+
+        cq_csv = ssot_root / "registers" / "content_queue.csv"
+        if not cq_csv.exists() or cq_csv.stat().st_size <= 0:
+            print("ERROR: content_queue.csv missing/empty:", cq_csv)
+            return 127
+
+        with cq_csv.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        if not rows:
+            print("ERROR: content_queue has no data rows")
+            return 128
+        row = rows[-1]
+        if not (row.get("id") and row.get("title")):
+            print("ERROR: content_queue row missing id/title")
+            return 129
+        if (row.get("status") or "").lower() not in {"new", "ready"}:
+            print("ERROR: content_queue row status unexpected:", row.get("status"))
+            return 130
+        if not row.get("format"):
+            print("ERROR: content_queue row format empty")
+            return 131
+
+        print("INGEST->CONTENT_QUEUE: OK (rows:", len(rows), ")")
+        return 0
+    finally:
+        try:
+            if ssot_root.exists():
+                shutil.rmtree(ssot_root)
+        except Exception:
+            pass
+        try:
+            if inbox.exists():
+                shutil.rmtree(inbox)
+        except Exception:
+            pass
+        try:
+            if outbox.exists():
+                shutil.rmtree(outbox)
+        except Exception:
+            pass
+
+
 def run_ingest_telegram_export_connector_fixture_workspace() -> int:
     """Telegram Desktop export fixture ingest.
 
@@ -3400,6 +3498,9 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_ingest_eml_connector_fixture_workspace()
+        if rc != 0:
+            return rc
+        rc = run_ingest_content_queue_register_workspace()
         if rc != 0:
             return rc
         rc = run_ingest_idempotency_workspace()

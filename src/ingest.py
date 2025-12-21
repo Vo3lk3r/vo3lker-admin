@@ -414,15 +414,23 @@ def _register_row_for_domain(
     if domain == "CONTENT":
         p = registers_dir / "content_queue.csv"
         content_id = (_get_header_value(message.header, "ID", "CONTENT_ID") or message.message_id).strip()
+        platform = _get_header_value(message.header, "PLATFORM", "CHANNEL") or message.connector or "unknown"
+        fmt = _get_header_value(message.header, "FORMAT") or "text"
+        length_val = (_get_header_value(message.header, "LENGTH") or "").strip()
+        if not length_val:
+            try:
+                length_val = str(len(message.body or ""))
+            except Exception:
+                length_val = ""
         row = {
             "id": content_id,
             "created_at": now if action == "NEW" else "",
             "updated_at": now,
             "priority": _get_header_value(message.header, "PRIORITY"),
             "due": _get_header_value(message.header, "DUE"),
-            "platform": _get_header_value(message.header, "PLATFORM"),
-            "format": _get_header_value(message.header, "FORMAT"),
-            "length": _get_header_value(message.header, "LENGTH"),
+            "platform": platform,
+            "format": fmt,
+            "length": length_val,
             "status": status,
             "title": title or message.subject,
             "source": source,
@@ -1105,7 +1113,10 @@ def process_message(
         else:
             primary_artifact = input_file
 
-        # Register writes (#NEW/#UPDATE/#CLOSE)
+        # Register writes (#NEW/#UPDATE/#CLOSE). Default to NEW for content to ensure SSOT coverage.
+        if domain == "CONTENT" and not action:
+            action = "NEW"
+
         ssot_meta: dict[str, object] | None = None
         if action:
             reg_path, ssot_meta = _write_register_entry(

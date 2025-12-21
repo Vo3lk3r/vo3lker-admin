@@ -1519,6 +1519,17 @@ function Write-AutopilotSummary {
     "- statepack: $($Summary.exit_codes.statepack)"
   )
 
+  $cnt = $Summary.counts
+  $lines += ''
+  $lines += '## Counts'
+  $lines += ("- ingested: {0}" -f ($cnt?.ingested ?? ''))
+  $lines += ("- queued: {0}" -f ($cnt?.queued ?? ''))
+  $lines += ("- built: {0}" -f ($cnt?.built ?? ''))
+  $lines += ("- casepacks: {0}" -f ($cnt?.casepacks ?? ''))
+  if ($cnt?.notes) {
+    $lines += ("- notes: {0}" -f (($cnt.notes | Where-Object { $_ }) -join '; '))
+  }
+
   Set-Content -LiteralPath $mdPath -Value ($lines -join "`n") -Encoding utf8
   Set-Content -LiteralPath $mdTsPath -Value ($lines -join "`n") -Encoding utf8
   Write-Host "[OK] Autopilot summary written: $jsonPath" -ForegroundColor Green
@@ -1530,6 +1541,43 @@ function Write-AutopilotSummary {
     json_ts = $jsonTsPath
     md_ts   = $mdTsPath
   }
+}
+
+function Get-ContentQueueCounts {
+  param([string]$CsvPath)
+
+  $counts = [pscustomobject]@{
+    total = 0
+    new   = 0
+    ready = 0
+  }
+
+  if (-not $CsvPath) { return $counts }
+  if (-not (Test-Path -LiteralPath $CsvPath)) { return $counts }
+
+  try {
+    $rows = Import-Csv -LiteralPath $CsvPath
+    foreach ($r in $rows) {
+      $counts.total++
+      $st = (($r.status ?? '').ToString()).ToLowerInvariant()
+      if ($st -eq 'new') { $counts.new++ }
+      if ($st -eq 'ready') { $counts.ready++ }
+    }
+  }
+  catch {
+    # fail-soft: return zeros
+  }
+  return $counts
+}
+
+function Get-CasepackCount {
+  param([string]$Dir)
+  if (-not $Dir) { return 0 }
+  if (-not (Test-Path -LiteralPath $Dir)) { return 0 }
+  try {
+    return (Get-ChildItem -LiteralPath $Dir -Filter '*CASEPACK*.zip' -ErrorAction SilentlyContinue | Measure-Object).Count
+  }
+  catch { return 0 }
 }
 
 $RepoRoot = Get-RepoRoot -ScriptRoot $PSScriptRoot
@@ -1685,6 +1733,12 @@ switch ($Command) {
         if (-not (Test-Path -LiteralPath $venvPython)) {
           throw "Repo-local venv python not found: $venvPython. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
         }
+
+        $contentCsvPath = Join-Path $RepoRoot '01_SYSTEM/registers/content_queue.csv'
+        $cqCountsBefore = Get-ContentQueueCounts -CsvPath $contentCsvPath
+        $casepackDir = Join-Path $RepoRoot 'output/casepacks'
+        $casepackCountBefore = Get-CasepackCount -Dir $casepackDir
+        $countsObj = $null
 
         try {
           # Step: verify
@@ -1935,6 +1989,21 @@ switch ($Command) {
 
         $mask = { param($p) Mask-PathForSummary -RepoRoot $RepoRoot -Path $p -DebugPaths:$debugPaths }
 
+        if (-not $countsObj) {
+          $cqAfter = Get-ContentQueueCounts -CsvPath $contentCsvPath
+          $casepackAfter = Get-CasepackCount -Dir $casepackDir
+          $countsNotes = @()
+          $countsObj = [pscustomobject]@{
+            ingested = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
+            queued   = [int]$cqAfter.new
+            built    = [int][Math]::Max($cqAfter.ready - $cqCountsBefore.ready, 0)
+            casepacks = [int][Math]::Max($casepackAfter - $casepackCountBefore, 0)
+            notes    = $countsNotes
+          }
+          if ($countsObj.ingested -le 0) { $countsObj.notes += 'ingest: no new inputs found' }
+          if ($countsObj.built   -le 0) { $countsObj.notes   += 'content_build: no items built' }
+        }
+
         $summary = [pscustomobject]@{
           autopilot_version = 1
           status            = $status
@@ -1943,6 +2012,7 @@ switch ($Command) {
           failure_step      = ($failureStep ?? '')
           failure_message   = ($failureMessage ?? '')
           failure_command   = ($failureCommand ?? '')
+          counts            = $countsObj
           verify_ran        = [bool]$verifyRan
           verify_ok         = [bool]$verifyOk
           daily_ran         = [bool]$dailyRan
@@ -1983,6 +2053,12 @@ switch ($Command) {
             action  = ($cfgEnsure?.action ?? '')
           }
           duration_seconds  = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
+        }
+
+        if ($summary.status -eq 'fail') {
+          if (-not $summary.failure_step) { $summary.failure_step = 'unknown' }
+          if (-not $summary.failure_message) { $summary.failure_message = 'unknown error' }
+          if (-not $summary.failure_command) { $summary.failure_command = '(unknown)' }
         }
 
         try {
