@@ -110,7 +110,15 @@ try {
   if ($deadlineStats.due7 -gt 0) { $nextActions += "Deadlines in 7 days: $($deadlineStats.due7) prep now" }
   if ($legalStats.open -gt 0) { $nextActions += "Open cases: $($legalStats.open) review" }
   if ($taskStats.open -gt 0) { $nextActions += "Open tasks: $($taskStats.open) (due in 7 days: $($taskStats.due7))" }
-  if (-not $nextActions) { $nextActions = @("TODO: build a prioritized list") }
+  if (-not $nextActions) {
+    $fallbacks = @()
+    $baseCases = Get-ChildItem -Path (Join-Path $root '01_SYSTEM/registers') -Filter 'legal_cases.csv' -ErrorAction SilentlyContinue
+    if ($baseCases) { $fallbacks += "Review legal_cases register for updates" }
+    $baseDeadlines = Get-ChildItem -Path (Join-Path $root '01_SYSTEM/registers') -Filter 'deadlines.csv' -ErrorAction SilentlyContinue
+    if ($baseDeadlines) { $fallbacks += "Confirm deadlines.csv is current" }
+    if (-not $fallbacks) { $fallbacks = @("Review BASE_SYSTEM.md and set today's top priority") }
+    $nextActions = $fallbacks
+  }
   $nextActions = $nextActions | Select-Object -First 5
 
   $report = @()
