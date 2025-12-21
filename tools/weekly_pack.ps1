@@ -240,6 +240,125 @@ if (-not (Test-Path $pdf)) { throw "PDF not created: $pdf" }
 Write-Host "`n--- Copy latest pack zips into weekly folder ---"
 foreach ($z in $packs) { Copy-Item -Force $z.FullName -Destination $weekDir }
 
+# 8) Build Behördenpaket + SEND_READY for THIS weekly folder (soft timeout, best effort)
+Write-Host "`n--- Build Behördenpaket + SEND_READY (best effort, stamp: $ts) ---"
+
+$bpStatus = "pending"
+$bpMsg = ""
+$sendStatus = "pending"
+$sendMsg = ""
+
+$logDir = Join-Path $repo "output\task_logs"
+EnsureDir $logDir
+$bpLog = Join-Path $logDir ("behoerdenpaket_weekly_" + $ts + ".log")
+$srLog = Join-Path $logDir ("send_ready_weekly_" + $ts + ".log")
+
+function Invoke-SoftTimeout {
+  param(
+    [scriptblock]$Script,
+    [int]$TimeoutSec = 240,
+    [string]$LogPath = ""
+  )
+
+  $job = Start-Job -ScriptBlock $Script
+  $ok = Wait-Job -Job $job -Timeout $TimeoutSec
+
+  if (-not $ok) {
+    try { Stop-Job $job -Force | Out-Null } catch {}
+    try { Remove-Job $job -Force | Out-Null } catch {}
+    return @{ status="timeout"; exit_code=124; message="Timed out after ${TimeoutSec}s"; }
+  }
+
+  $out = Receive-Job $job -Keep -ErrorAction SilentlyContinue
+  try { Remove-Job $job -Force | Out-Null } catch {}
+
+  if ($LogPath -and $out) {
+    ($out | Out-String) | Add-Content -Encoding UTF8 -Path $LogPath
+  }
+
+  return @{ status="done"; exit_code=0; message="Completed"; }
+}
+
+# (A) Behördenpaket build (soft timeout)
+try {
+  Remove-Item -Force $bpLog -ErrorAction SilentlyContinue
+
+  $bpScript = if (Test-Path ".\tools\behoerdenpaket_jobcenter.ps1") { ".\tools\behoerdenpaket_jobcenter.ps1" } else { ".\tools\behoerdenpaket.ps1" }
+
+  $bpRes = Invoke-SoftTimeout -TimeoutSec 240 -LogPath $bpLog -Script {
+    Set-Location $using:repo
+    if ($using:bpScript -like "*behoerdenpaket_jobcenter.ps1") {
+      & pwsh -NoProfile -ExecutionPolicy Bypass -File $using:bpScript -WeekStamp $using:ts *>> $using:bpLog
+    } else {
+      & pwsh -NoProfile -ExecutionPolicy Bypass -File $using:bpScript -WeekStamp $using:ts -Recipient "Jobcenter" *>> $using:bpLog
+    }
+    exit $LASTEXITCODE
+  }
+
+  $bpZip = Get-ChildItem -Path $weekDir -Filter "BEHOERDENPAKET_*.zip" -ErrorAction SilentlyContinue |
+           Sort-Object LastWriteTime -Descending | Select-Object -First 1
+
+  if ($bpZip) {
+    $bpStatus = "ok"
+    $bpMsg = "ZIP: $($bpZip.Name)"
+  } else {
+    if ($bpRes.status -eq "timeout") {
+      $bpStatus = "timeout"
+      $bpMsg = "No ZIP within timeout. See log: $bpLog"
+    } else {
+      $bpStatus = "failed"
+      $bpMsg = "No ZIP produced. See log: $bpLog"
+    }
+  }
+}
+catch {
+  $bpStatus = "failed"
+  $bpMsg = "Exception: $($_.Exception.Message) (log: $bpLog)"
+}
+
+# (B) SEND_READY (only if ZIP exists)
+try {
+  $bpZip = Get-ChildItem -Path $weekDir -Filter "BEHOERDENPAKET_*.zip" -ErrorAction SilentlyContinue |
+           Sort-Object LastWriteTime -Descending | Select-Object -First 1
+
+  if ($bpZip -and (Test-Path ".\tools\send_ready.ps1")) {
+    Remove-Item -Force $srLog -ErrorAction SilentlyContinue
+
+    $srRes = Invoke-SoftTimeout -TimeoutSec 60 -LogPath $srLog -Script {
+      Set-Location $using:repo
+      & pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\send_ready.ps1 -WeekStamp $using:ts *>> $using:srLog
+      exit $LASTEXITCODE
+    }
+
+    $sendDir = Join-Path $weekDir "SEND_READY"
+    if (Test-Path $sendDir) {
+      $sendStatus = "ok"
+      $sendMsg = "Folder: SEND_READY"
+    } else {
+      $sendStatus = ($srRes.status -eq "timeout") ? "timeout" : "failed"
+      $sendMsg = "SEND_READY not created. See log: $srLog"
+    }
+  } else {
+    $sendStatus = "skipped"
+    $sendMsg = ($bpZip ? "send_ready.ps1 missing" : "no BEHOERDENPAKET zip yet")
+  }
+}
+catch {
+  $sendStatus = "failed"
+  $sendMsg = "Exception: $($_.Exception.Message) (log: $srLog)"
+}
+
+Write-Host "Behördenpaket status: $bpStatus  ($bpMsg)"
+Write-Host "SEND_READY status:     $sendStatus  ($sendMsg)"
+
+# (C) Append status to WEEKLY_REPORT.md (best effort)
+try {
+  $mdPath = Join-Path $weekDir "WEEKLY_REPORT.md"
+  if (Test-Path $mdPath) {
+    Add-Content -Encoding UTF8 -Path $mdPath -Value "`n## 7. Behördenpaket / Versandstatus`n- Behördenpaket: $bpStatus ($bpMsg)`n- SEND_READY: $sendStatus ($sendMsg)`n"
+  }
+} catch {}
+
 Write-Host "`n=== WEEKLY PACK DONE ==="
 Write-Host "Weekly folder: $weekDir"
 Get-ChildItem -Path $weekDir | Sort-Object Name | Format-Table Name, Length, LastWriteTime -AutoSize
