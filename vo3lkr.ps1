@@ -1484,6 +1484,10 @@ function Write-AutopilotSummary {
     [Parameter(Mandatory = $true)][string]$FileStamp
   )
 
+  if (-not ($Summary.PSObject.Properties.Name -contains 'counts')) {
+    $Summary | Add-Member -MemberType NoteProperty -Name counts -Value $null -Force
+  }
+
   $outDir = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
   New-DirectoryIfMissing -Path $outDir
 
@@ -1516,7 +1520,8 @@ function Write-AutopilotSummary {
     '## Exit Codes',
     "- verify: $($Summary.exit_codes.verify)",
     "- daily: $($Summary.exit_codes.daily)",
-    "- statepack: $($Summary.exit_codes.statepack)"
+    "- statepack: $($Summary.exit_codes.statepack)",
+    "- work_done: $($Summary.work_done)"
   )
 
   $cnt = $Summary.counts
@@ -1550,6 +1555,7 @@ function Get-ContentQueueCounts {
     total = 0
     new   = 0
     ready = 0
+    built = 0
   }
 
   if (-not $CsvPath) { return $counts }
@@ -1562,6 +1568,7 @@ function Get-ContentQueueCounts {
       $st = (($r.status ?? '').ToString()).ToLowerInvariant()
       if ($st -eq 'new') { $counts.new++ }
       if ($st -eq 'ready') { $counts.ready++ }
+      if ($st -eq 'built') { $counts.built++ }
     }
   }
   catch {
@@ -1956,6 +1963,22 @@ switch ($Command) {
           catch { }
         }
 
+        # Compute counts (ingest/content/casepacks) with before/after deltas.
+        if (-not $countsObj) {
+          $cqAfter = Get-ContentQueueCounts -CsvPath $contentCsvPath
+          $casepackAfter = Get-CasepackCount -Dir $casepackDir
+          $countsNotes = @()
+          $countsObj = [pscustomobject]@{
+            ingested = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
+            queued   = [int]$cqAfter.new
+            built    = [int][Math]::Max($cqAfter.built - $cqCountsBefore.built, 0)
+            casepacks = [int][Math]::Max($casepackAfter - $casepackCountBefore, 0)
+            notes    = $countsNotes
+          }
+          if ($countsObj.ingested -le 0) { $countsObj.notes += 'ingest: no new inputs found' }
+          if ($countsObj.built   -le 0) { $countsObj.notes   += 'content_build: no items built' }
+        }
+
         if ($exitCode -ne 0) {
           if (-not $failureStep) { $failureStep = 'unknown' }
           if (-not $failureMessage) { $failureMessage = 'unknown error' }
@@ -1996,12 +2019,22 @@ switch ($Command) {
           $countsObj = [pscustomobject]@{
             ingested = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
             queued   = [int]$cqAfter.new
-            built    = [int][Math]::Max($cqAfter.ready - $cqCountsBefore.ready, 0)
+            built    = [int][Math]::Max($cqAfter.built - $cqCountsBefore.built, 0)
             casepacks = [int][Math]::Max($casepackAfter - $casepackCountBefore, 0)
             notes    = $countsNotes
           }
           if ($countsObj.ingested -le 0) { $countsObj.notes += 'ingest: no new inputs found' }
           if ($countsObj.built   -le 0) { $countsObj.notes   += 'content_build: no items built' }
+        }
+
+        if (-not $countsObj) {
+          $countsObj = [pscustomobject]@{
+            ingested = 0
+            queued   = 0
+            built    = 0
+            casepacks = 0
+            notes    = @('counts missing (fallback)')
+          }
         }
 
         $summary = [pscustomobject]@{
@@ -2060,6 +2093,22 @@ switch ($Command) {
           if (-not $summary.failure_message) { $summary.failure_message = 'unknown error' }
           if (-not $summary.failure_command) { $summary.failure_command = '(unknown)' }
         }
+
+        # Finalize counts for summary
+        $cqAfterFinal = Get-ContentQueueCounts -CsvPath $contentCsvPath
+        $casepackAfterFinal = Get-CasepackCount -Dir $casepackDir
+        $summary.counts = [pscustomobject]@{
+          ingested = [int][Math]::Max($cqAfterFinal.total - $cqCountsBefore.total, 0)
+          queued   = [int]$cqAfterFinal.new
+          built    = [int][Math]::Max($cqAfterFinal.built - $cqCountsBefore.built, 0)
+          casepacks = [int][Math]::Max($casepackAfterFinal - $casepackCountBefore, 0)
+          notes    = @()
+        }
+        if ($summary.counts.ingested -le 0) { $summary.counts.notes += 'ingest: no new inputs found' }
+        if ($summary.counts.built   -le 0) { $summary.counts.notes   += 'content_build: no items built' }
+
+        # work_done flag: true if any core action produced output
+        $summary | Add-Member -NotePropertyName work_done -NotePropertyValue ($summary.counts.ingested -gt 0 -or $summary.counts.built -gt 0 -or $summary.counts.casepacks -gt 0) -Force
 
         try {
           $written = Write-AutopilotSummary -RepoRoot $RepoRoot -Summary $summary -FileStamp $fileStamp

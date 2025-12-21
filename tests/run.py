@@ -1943,212 +1943,117 @@ def run_ssot_lifecycle_workspace() -> int:
 
 
 def run_queue_processor_content_workspace() -> int:
-    """Queue processor tests (CONTENT).
-
-    - Creates a sandbox SSOT with a content_queue.csv
-    - Verifies deterministic ordering by priority, due, created_at
-    - Verifies batch outputs created
-    - Verifies --advance transitions only when criteria met
-    """
+    """Smoke: ingest fixture -> queue_processor builds artifact and marks SSOT row built."""
 
     project_root = _project_root()
     sys.path.insert(0, str(project_root))
 
     try:
-        from src.queue_processor import process_content_queue
+        from src.ingest import run_ingest_once
     except Exception as e:
-        print("ERROR: could not import src.queue_processor.process_content_queue:", e)
+        print("ERROR: could not import src.ingest.run_ingest_once:", e)
         return 80
-
-    sandbox_root = Path(tempfile.mkdtemp())
     try:
-        ssot_root = (sandbox_root / "ssot").resolve()
-        registers_dir = (ssot_root / "registers").resolve()
-        registers_dir.mkdir(parents=True, exist_ok=True)
+        from src.queue_processor import process_queue
+    except Exception as e:
+        print("ERROR: could not import src.queue_processor.process_queue:", e)
+        return 81
 
-        out_dir = (sandbox_root / "out").resolve()
+    ssot_root = (project_root / "output" / "_test_ssot" / "queue_proc_smoke").resolve()
+    inbox = (project_root / "tests" / "fixtures" / "telegram_export").resolve()
+    outbox = (project_root / "output" / "_test_outbox" / "queue_proc_smoke").resolve()
+    out_dir = (project_root / "output" / "_test_out" / "queue_proc_smoke").resolve()
+
+    try:
+        for p in [ssot_root, outbox, out_dir]:
+            if p.exists():
+                shutil.rmtree(p)
+        (ssot_root / "registers").mkdir(parents=True, exist_ok=True)
         out_dir.mkdir(parents=True, exist_ok=True)
+        outbox.mkdir(parents=True, exist_ok=True)
 
-        queue_csv = (registers_dir / "content_queue.csv").resolve()
-
-        # Required header prefix from schema.
-        schema_path = (project_root / "01_SYSTEM" / "schemas" / "content_queue.schema.json").resolve()
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))
-        required_cols = list(schema.get("required") or [])
-
-        # Use a minimal required header initially (no new optional columns).
-        queue_csv.write_text(",".join(required_cols) + "\n", encoding="utf-8")
-
-        now = datetime.now().replace(microsecond=0)
-        rows = [
-            {
-                "id": "c1",
-                "created_at": (now.replace(hour=10, minute=0, second=0)).isoformat(),
-                "updated_at": (now.replace(hour=10, minute=0, second=0)).isoformat(),
-                "priority": "P1",
-                "due": "2025-12-20",
-                "platform": "youtube",
-                "format": "video",
-                "length": "60",
-                "status": "idea",
-                "title": "One",
-                "source": "tests",
-                "artifact_path": "",
-            },
-            {
-                "id": "c2",
-                "created_at": (now.replace(hour=9, minute=0, second=0)).isoformat(),
-                "updated_at": (now.replace(hour=9, minute=0, second=0)).isoformat(),
-                "priority": "P0",
-                "due": "2025-12-18",
-                "platform": "tiktok",
-                "format": "short",
-                "length": "30",
-                "status": "draft",
-                "title": "Two",
-                "source": "tests",
-                "artifact_path": "",
-            },
-            {
-                "id": "c3",
-                "created_at": (now.replace(hour=8, minute=0, second=0)).isoformat(),
-                "updated_at": (now.replace(hour=8, minute=0, second=0)).isoformat(),
-                "priority": "P0",
-                "due": "2025-12-18",
-                "platform": "youtube",
-                "format": "video",
-                "length": "45",
-                "status": "ready",
-                "title": "Three",
-                "source": "tests",
-                "artifact_path": "",
-            },
-            {
-                "id": "c4",
-                "created_at": (now.replace(hour=7, minute=0, second=0)).isoformat(),
-                "updated_at": (now.replace(hour=7, minute=0, second=0)).isoformat(),
-                "priority": "P2",
-                "due": "",
-                "platform": "insta",
-                "format": "post",
-                "length": "",
-                "status": "published",
-                "title": "Four",
-                "source": "tests",
-                "artifact_path": "",
-            },
-            {
-                "id": "c5",
-                "created_at": (now.replace(hour=11, minute=0, second=0)).isoformat(),
-                "updated_at": (now.replace(hour=11, minute=0, second=0)).isoformat(),
-                "priority": "P1",
-                "due": "2025-12-17",
-                "platform": "shorts",
-                "format": "short",
-                "length": "20",
-                "status": "closed",
-                "title": "Five",
-                "source": "tests",
-                "artifact_path": "",
-            },
-        ]
-
-        # Write rows.
-        with queue_csv.open("a", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=required_cols)
-            for r in rows:
-                w.writerow(r)
-
-        # Run processor without advance. Should skip published/closed.
-        res = process_content_queue(ssot_root=ssot_root, out_dir=out_dir, limit=10, advance=False)
-        # Active rows are c2,c3,c1. Ordering: P0 due 12-18 (created_at 8:00 first), then P0 created 9:00, then P1.
-        expected = ["c3", "c2", "c1"]
-        if res.selected_ids != expected:
-            print("ERROR: deterministic order mismatch")
-            print("Expected:", expected)
-            print("Got:", res.selected_ids)
-            return 81
-
-        # Batch index + per-item packet briefs
-        if not res.batch_index.exists():
-            print("ERROR: missing batch index:", res.batch_index)
+        res = run_ingest_once(
+            project_root=project_root,
+            connectors=("telegram_export",),
+            zip_enabled=False,
+            inbox_dir_override=inbox,
+            outbox_dir_override=outbox,
+            ssot_root=ssot_root,
+            reprocess=True,
+            only=None,
+            limit=1,
+        )
+        ok_results = [r for r in res if getattr(r, "status", "") == "ok"]
+        if not ok_results:
+            print("ERROR: ingest did not process telegram_export fixture")
             return 82
-        for cid in expected:
-            brief = (out_dir / "content" / cid / "brief.md").resolve()
-            if not brief.exists():
-                print("ERROR: missing brief for:", cid)
-                return 82
 
-        if not res.batch_manifest_json.exists() or not res.batch_manifest_sha256.exists():
-            print("ERROR: missing batch manifests")
+        queue_csv = ssot_root / "registers" / "content_queue.csv"
+        if not queue_csv.exists():
+            print("ERROR: content_queue.csv missing:", queue_csv)
             return 83
-
-        # Prepare an artifact for c2 draft -> ready transition.
-        script_path = (sandbox_root / "scripts" / "c2.md").resolve()
-        script_path.parent.mkdir(parents=True, exist_ok=True)
-        script_path.write_text("hello", encoding="utf-8")
-
-        # Modify queue to include script_path and publish_url for c3.
-        # This relies on queue_processor migration logic adding script_path/publish_url columns.
-        res2 = process_content_queue(ssot_root=ssot_root, out_dir=out_dir, limit=10, advance=False)
-        _ = res2
-
-        # Rewrite CSV with added columns and updated rows.
-        header, table = [], []
-        with queue_csv.open("r", newline="", encoding="utf-8") as f:
-            rd = csv.DictReader(f)
-            header = list(rd.fieldnames or [])
-            table = list(rd)
-        if "script_path" not in header or "publish_url" not in header:
-            print("ERROR: expected migration to add script_path and publish_url columns")
+        rows = list(csv.DictReader(queue_csv.open("r", encoding="utf-8", newline="")))
+        if not rows:
+            print("ERROR: content_queue.csv empty after ingest")
             return 84
 
-        for r in table:
-            if r.get("id") == "c2":
-                # draft -> ready should happen when script exists
-                r["script_path"] = str(script_path)
-            if r.get("id") == "c3":
-                r["publish_url"] = "https://example.invalid/p/123"
-
-        # Write back.
-        tmp = queue_csv.with_suffix(queue_csv.suffix + ".tmp")
-        with tmp.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=header)
-            w.writeheader()
-            for r in table:
-                w.writerow({k: (r.get(k) or "") for k in header})
-        tmp.replace(queue_csv)
-
-        # Now advance: c2 draft->ready (script exists), c3 ready->published (publish_url present)
-        res3 = process_content_queue(ssot_root=ssot_root, out_dir=out_dir, limit=10, advance=True)
-        if not res3.before_queue_sha256 or not res3.after_queue_sha256:
-            print("ERROR: expected before/after sha when --advance")
+        target = rows[-1]
+        target_id = target.get("id")
+        if not target_id:
+            print("ERROR: ingested row missing id")
             return 85
-        if res3.before_queue_sha256 == res3.after_queue_sha256:
-            print("ERROR: expected queue hash to change when --advance triggers updates")
-            return 85
-
-        # Validate statuses updated.
-        with queue_csv.open("r", newline="", encoding="utf-8") as f:
-            rd = csv.DictReader(f)
-            final = {r.get("id"): r for r in rd}
-        if (final.get("c2", {}).get("status") or "").strip().lower() != "ready":
-            print("ERROR: expected c2 to advance to ready")
-            return 86
-        if (final.get("c3", {}).get("status") or "").strip().lower() != "published":
-            print("ERROR: expected c3 to advance to published")
-            return 86
-        if (final.get("c1", {}).get("status") or "").strip().lower() != "idea":
-            print("ERROR: expected c1 to remain idea")
+        if not target.get("title"):
+            print("ERROR: ingested row missing title")
             return 86
 
-        print("QUEUE PROCESSOR (content): OK")
+        res_proc = process_queue(ssot_root=ssot_root, out_dir=out_dir, limit=1, rebuild=False)
+        if res_proc.get("built", 0) != 1:
+            print("ERROR: queue_processor built count != 1:", res_proc)
+            return 87
+
+        rows_after = list(csv.DictReader(queue_csv.open("r", encoding="utf-8", newline="")))
+        updated = [r for r in rows_after if r.get("id") == target_id]
+        if not updated:
+            print("ERROR: target row missing after processing")
+            return 88
+        row = updated[0]
+        if (row.get("status") or "").lower() != "built":
+            print("ERROR: row status not built:", row.get("status"))
+            return 89
+        art_rel = row.get("artifact_path") or ""
+        if not art_rel:
+            print("ERROR: artifact_path empty in SSOT row")
+            return 90
+        if Path(art_rel).is_absolute() or ":" in art_rel.split("/")[0]:
+            print("ERROR: artifact_path should be relative (privacy):", art_rel)
+            return 91
+
+        art_dir = out_dir / "content" / target_id
+        script_txt = art_dir / "script.txt"
+        meta_json = art_dir / "meta.json"
+        if not script_txt.exists() or script_txt.stat().st_size <= 0:
+            print("ERROR: script.txt missing/empty:", script_txt)
+            return 92
+        if not meta_json.exists():
+            print("ERROR: meta.json missing:", meta_json)
+            return 93
+        meta = json.loads(meta_json.read_text(encoding="utf-8"))
+        if (meta.get("artifact_path") or "").startswith(str(project_root.drive)):
+            print("ERROR: meta artifact_path should not be absolute:", meta.get("artifact_path"))
+            return 94
+        if (meta.get("status") or "").lower() != "built":
+            print("ERROR: meta status not built:", meta.get("status"))
+            return 95
+
+        print("QUEUE PROCESSOR SMOKE: OK (id:", target_id, ")")
         return 0
     finally:
-        try:
-            shutil.rmtree(sandbox_root)
-        except Exception:
-            pass
+        for p in [ssot_root, outbox, out_dir]:
+            try:
+                if p.exists():
+                    shutil.rmtree(p)
+            except Exception:
+                pass
 
 
 def run_smoke_isolated() -> int:
