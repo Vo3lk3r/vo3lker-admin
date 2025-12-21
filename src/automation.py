@@ -13,6 +13,7 @@ from .evidence import write_manifest_for_primary
 
 
 SCHEMA_VERSION = "1.0"
+DEFAULT_DENY_DIRS = {"output", "out", "backup", ".venv", "__pycache__", ".git"}
 
 
 def _display_path(path: Path, root: Path) -> str:
@@ -81,6 +82,20 @@ class RunMeta:
     input_root: Path
     output_dir: Path
     zip_enabled: bool
+
+
+def _denylist_hit(path: Path, *, root: Path, denylist: set[str]) -> Optional[str]:
+    """Return the first matching denied directory part, if any."""
+
+    try:
+        parts = path.resolve().relative_to(root.resolve()).parts
+    except Exception:
+        parts = path.resolve().parts
+
+    for part in parts:
+        if part in denylist:
+            return part
+    return None
 
 
 def _write_report(
@@ -177,11 +192,20 @@ def run_automation(
     root = (Path(project_root).resolve() if project_root else Path(__file__).resolve().parents[1])
     input_path = _resolve_against_root(input_path_str, root)
     out_dir = _resolve_against_root(output_dir_str, root)
-    out_dir.mkdir(parents=True, exist_ok=True)
 
     if not input_path.exists():
         print(f"Error: input path not found: {_display_path(input_path, root)}")
         return 1
+
+    if input_path.is_dir():
+        hit = _denylist_hit(input_path, root=root, denylist=DEFAULT_DENY_DIRS)
+        if hit:
+            print(
+                f"Error: directory input is excluded by denylist ({hit}): {_display_path(input_path, root)}"
+            )
+            return 1
+
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     input_type, files, err = _iter_inputs(input_path)
     if err == "no_txt_files":
