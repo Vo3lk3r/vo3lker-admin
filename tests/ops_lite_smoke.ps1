@@ -10,8 +10,13 @@ try {
   $out = & pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\ops.ps1 -Mode lite
   $elapsed = (Get-Date) - $start
   $lines = @($out -split "`n")
+  $okLine = $lines | Where-Object { $_ -match '^OPS_OK=' } | Select-Object -First 1
   $opsLine = $lines | Where-Object { $_ -match '^OPS_REPORT_PATH=' } | Select-Object -First 1
+  if (-not $okLine) { throw "OPS_OK not emitted" }
   if (-not $opsLine) { throw "OPS_REPORT_PATH not emitted" }
+  if ($lines | Where-Object { $_ -match 'STATEPACK' -or $_ -match 'AUTOPILOT' }) {
+    throw "Lite mode should not emit STATEPACK/AUTOPILOT lines"
+  }
   $path = ($opsLine -replace '^OPS_REPORT_PATH=','').Trim()
   if (-not (Test-Path -LiteralPath $path)) { throw "OPS report missing: $path" }
 
