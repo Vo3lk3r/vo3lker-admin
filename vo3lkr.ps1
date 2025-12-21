@@ -1479,6 +1479,13 @@ function Resolve-AutopilotPaths {
   $templateAbs = [System.IO.Path]::GetFullPath((Join-Path $autoHomeEff '01_SYSTEM\base\CONNECTOR_CONFIG.template.json'))
   $dailyDirAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull "output\daily"))
   $digestAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull "output\digest_$DateStr"))
+  $outputAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'output'))
+  $exportsAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'exports'))
+  $templatesAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'templates'))
+  $preflightAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'output\preflight'))
+  $opsAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'output\ops'))
+  $casepackOutAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'output\casepacks'))
+  $supportpackOutAbs = [System.IO.Path]::GetFullPath((Join-Path $repoRootFull 'output\supportpacks'))
 
   # StatepackOut must stay inside repo root; reuse verify rules.
   if (-not $StatepackOut) { $StatepackOut = 'exports' }
@@ -1503,6 +1510,13 @@ function Resolve-AutopilotPaths {
     vo3lkr_home       = $autoHomeEff
     out_rel           = $outRel
     out_abs           = $outAbs
+    output_abs        = $outputAbs
+    exports_abs       = $exportsAbs
+    templates_abs     = $templatesAbs
+    preflight_abs     = $preflightAbs
+    ops_abs           = $opsAbs
+    casepack_out_abs  = $casepackOutAbs
+    supportpack_out_abs = $supportpackOutAbs
     ssot_root_abs     = $ssotAbs
     config_abs        = $configAbs
     template_abs      = $templateAbs
@@ -2118,12 +2132,53 @@ switch ($Command) {
         # Print summary and exit
         $status = if ($exitCode -eq 0) { 'ok' } else { 'fail' }
         $outAbs = $paths?.out_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'out'))
+        $outputAbs = $paths?.output_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output'))
+        $exportsAbs = $paths?.exports_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'exports'))
+        $templatesAbs = $paths?.templates_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'templates'))
         $ssotAbs = $paths?.ssot_root_abs ?? [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM'))
         $configAbs = $paths?.config_abs ?? [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM\config\autopilot.json'))
         $templateAbs = $paths?.template_abs ?? [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM\base\CONNECTOR_CONFIG.template.json'))
         $statepackOutAbs = $paths?.statepack_out_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'exports'))
+        $casepackOutAbs = $paths?.casepack_out_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\casepacks'))
+        $supportpackOutAbs = $paths?.supportpack_out_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\supportpacks'))
         $dailyFolder = $paths?.daily_dir_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\daily'))
+        $preflightAbs = $paths?.preflight_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\preflight'))
+        $opsAbs = $paths?.ops_abs ?? [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\ops'))
         $dailyDigestPath = $paths?.digest_abs ?? ($dailyDigestPath ?? '')
+
+        $pathsExists = @{}
+        $pathsEnsured = @{}
+        function Ensure-PathPresence {
+          param([string]$Key, [string]$PathValue)
+          if (-not $PathValue) { $script:pathsExists[$Key] = $false; $script:pathsEnsured[$Key] = $false; return }
+          $exists = Test-Path -LiteralPath $PathValue
+          $script:pathsExists[$Key] = $exists
+          if (-not $exists) {
+            try {
+              New-DirectoryIfMissing -Path $PathValue
+              $script:pathsEnsured[$Key] = (Test-Path -LiteralPath $PathValue)
+            }
+            catch {
+              $script:pathsEnsured[$Key] = $false
+            }
+          }
+          else {
+            $script:pathsEnsured[$Key] = $true
+          }
+        }
+
+        foreach ($kv in @(
+          @{ k = 'out'; v = $outAbs },
+          @{ k = 'output'; v = $outputAbs },
+          @{ k = 'exports'; v = $exportsAbs },
+          @{ k = 'daily_dir'; v = $dailyFolder },
+          @{ k = 'preflight_out'; v = $preflightAbs },
+          @{ k = 'ops_out'; v = $opsAbs },
+          @{ k = 'casepack_out'; v = $casepackOutAbs },
+          @{ k = 'supportpack_out'; v = $supportpackOutAbs }
+        )) {
+          Ensure-PathPresence -Key $kv.k -PathValue $kv.v
+        }
 
         $logPath = Join-Path $autopilotDir 'autopilot.log'
         try {
@@ -2191,14 +2246,23 @@ switch ($Command) {
             repo_root     = (& $mask $RepoRoot)
             vo3lkr_home   = (& $mask ($autoHome ?? ''))
             out           = (& $mask $outAbs)
+            output        = (& $mask $outputAbs)
+            exports       = (& $mask $exportsAbs)
             ssot_root     = (& $mask $ssotAbs)
             config        = (& $mask $configAbs)
             template      = (& $mask $templateAbs)
+            templates     = (& $mask $templatesAbs)
             daily_dir     = (& $mask $dailyFolder)
+            preflight_out = (& $mask $preflightAbs)
+            ops_out       = (& $mask $opsAbs)
             digest        = (& $mask ($dailyDigestPath ?? ''))
             statepack     = (& $mask ($statepackPath ?? ''))
             statepack_out = (& $mask $statepackOutAbs)
+            casepack_out  = (& $mask $casepackOutAbs)
+            supportpack_out = (& $mask $supportpackOutAbs)
           }
+          $summary.paths_exists = $pathsExists
+          $summary.paths_ensured = $pathsEnsured
           exit_codes        = [pscustomobject]@{
             verify    = $verifyExit
             daily     = $dailyExit
@@ -2309,6 +2373,20 @@ switch ($Command) {
           -FailureStep $summary.failure_step `
           -FailureMessage $summary.failure_message `
           -FailureCommand $summary.failure_command
+
+        if ($summaryObj) {
+          $summaryObj.paths_exists = $pathsExists
+          $summaryObj.paths_ensured = $pathsEnsured
+          if ($summaryObj.paths) {
+            $summaryObj.paths | Add-Member -NotePropertyName output -NotePropertyValue (& $mask $outputAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName exports -NotePropertyValue (& $mask $exportsAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName templates -NotePropertyValue (& $mask $templatesAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName preflight_out -NotePropertyValue (& $mask $preflightAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName ops_out -NotePropertyValue (& $mask $opsAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName casepack_out -NotePropertyValue (& $mask $casepackOutAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName supportpack_out -NotePropertyValue (& $mask $supportpackOutAbs) -Force
+          }
+        }
 
         $summaryJson = ($summaryObj | ConvertTo-Json -Depth 30)
         $summaryPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.json" -f $summaryObj.run_id)
@@ -2489,6 +2567,20 @@ counts:
           -FailureStep $failureStep `
           -FailureMessage $failureMessage `
           -FailureCommand $failureCommand
+
+        if ($summaryObj) {
+          $summaryObj.paths_exists = $pathsExists
+          $summaryObj.paths_ensured = $pathsEnsured
+          if ($summaryObj.paths) {
+            $summaryObj.paths | Add-Member -NotePropertyName output -NotePropertyValue (& $mask $outputAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName exports -NotePropertyValue (& $mask $exportsAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName templates -NotePropertyValue (& $mask $templatesAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName preflight_out -NotePropertyValue (& $mask $preflightAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName ops_out -NotePropertyValue (& $mask $opsAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName casepack_out -NotePropertyValue (& $mask $casepackOutAbs) -Force
+            $summaryObj.paths | Add-Member -NotePropertyName supportpack_out -NotePropertyValue (& $mask $supportpackOutAbs) -Force
+          }
+        }
       }
 
         $summaryPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.json" -f $summaryObj.run_id)
