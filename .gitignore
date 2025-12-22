@@ -66,3 +66,5 @@ data/**/ingest_smoke_*.txt
 # Generated artifacts (weekly runs, dashboards, packs)
 reports/
 
+autopilot_runs.csv
+**/autopilot_runs.csv
