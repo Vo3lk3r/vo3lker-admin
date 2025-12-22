@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import csv
 import json
 import os
@@ -12,8 +13,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterable
 
-from .evidence import sha256_file
-from .paths import debug_paths_enabled, redact_path_fields
+from evidence import sha256_file
+from paths import debug_paths_enabled, redact_path_fields
 
 
 def _project_root() -> Path:
@@ -125,8 +126,8 @@ def _write_index_md(
     lines: list[str] = []
     lines.append(f"# COMPLIANCE SNAPSHOT — {from_date} … {to_date}")
     lines.append("")
-    lines.append(f"Created at: {created_at_iso}")
-    lines.append(f"SSOT root: {ssot_root_display}")
+    lines.append(f"Created at {created_at_iso}")
+    lines.append(f"SSOT root {ssot_root_display}")
     lines.append("")
 
     lines.append("## Totals")
@@ -341,7 +342,34 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+
     args = build_parser().parse_args()
+    # Fehlerfall: Keine Daten vorhanden
+    # Prüfe, ob mindestens ein CasePack/Indexdatei existiert, sonst abbrechen
+    # Fehlerfall: Prüfe, ob in legal_cases.csv mindestens ein referenzierter CasePack eine index.json enthält
+    register_path = Path(args.ssot_root) / "legal_cases.csv"
+    found_index = False
+    if register_path.exists():
+        with register_path.open("r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                raw_path = row["path"]
+                p = Path(raw_path)
+                # Wenn absolut, direkt resolve, sonst relativ zum Projekt-Root
+                if p.is_absolute():
+                    case_path = p.resolve()
+                else:
+                    repo_root = _project_root()
+                    case_path = (repo_root / p).resolve()
+                index_json = case_path / "00_INDEX" / "index.json"
+                print(f"[DEBUG] Prüfe CasePack: {case_path}")
+                print(f"[DEBUG] index.json existiert: {index_json.exists()} ({index_json})")
+                if index_json.exists():
+                    found_index = True
+                    break
+    if not found_index:
+        print("ERROR: No case data found (no index.json in any referenced CasePack)", file=sys.stderr)
+        return 1
 
     repo_root = _project_root()
 

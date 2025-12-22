@@ -33,3 +33,8 @@ oder Tastatur: **Ctrl+Shift+B**
 1) Doctor & Folders: `pwsh -File vo3lkr.ps1 doctor`
 2) Config + Drop: `Copy-Item 01_SYSTEM/base/CONNECTOR_CONFIG.template.json 01_SYSTEM/base/CONNECTOR_CONFIG.json -Force; mkdir data/inbox/telegram_export -Force; mkdir data/inbox/eml -Force;` dann `export.json` bzw. `.eml` dort ablegen
 3) Run & Build: `pwsh -File vo3lkr.ps1 autopilot -Verify -Smoke -CI -Limit 1`
+
+## Weekly KPI Report
+- Generiere KPI-Übersicht aus Autopilot-Runs: `pwsh -File tools/generate_weekly_kpi.ps1`
+- Output: `output/autopilot_scheduled/WEEKLY_KPI.html`
+- Datenbasis: `01_SYSTEM/registers/autopilot_runs.csv` (wird pro Autopilot-Run automatisch fortgeschrieben)
