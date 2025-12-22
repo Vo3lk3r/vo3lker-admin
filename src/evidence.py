@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from paths import debug_paths_enabled, redact_path_fields
+from .paths import debug_paths_enabled, redact_path_fields
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
