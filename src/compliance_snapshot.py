@@ -13,8 +13,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterable
 
-from evidence import sha256_file
-from paths import debug_paths_enabled, redact_path_fields
+from src.evidence import sha256_file
+from src.paths import debug_paths_enabled, redact_path_fields
 
 
 def _project_root() -> Path:
@@ -641,4 +641,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 
