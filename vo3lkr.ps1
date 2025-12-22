@@ -1,10 +1,18 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'help', 'doctor')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor')]
   [string]$Command = 'help',
 
   [switch]$Overwrite,
+
+  # cleanup flags
+  [switch]$Plan,
+  [switch]$IUnderstand,
+  [switch]$IncludeVenv,
+  [switch]$IncludeNodeModules,
+  [switch]$IncludeReports,
+  [switch]$IncludeOutput,
 
   # verify flags
   [switch]$SkipVenv,
@@ -154,6 +162,87 @@ function Mask-PathForSummary {
   }
 
   return (Split-Path -Leaf $full)
+}
+
+function Invoke-Vo3lkrCleanup {
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [switch]$Plan,
+    [switch]$IUnderstand,
+    [switch]$IncludeVenv,
+    [switch]$IncludeNodeModules,
+    [switch]$IncludeReports,
+    [switch]$IncludeOutput
+  )
+
+  $ErrorActionPreference = "Stop"
+
+  if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot ".git"))) {
+    throw "cleanup: Refusing to run outside a git repo (.git not found): $RepoRoot"
+  }
+
+  $rootFull = [System.IO.Path]::GetFullPath($RepoRoot)
+
+  $targetsRel = @(
+    "output\temp\",
+    "output\cache\",
+    "data\outbox\",
+    "output_smoke_outbox\",
+    "output_fixture_outbox\",
+    "output\_locks"
+  )
+
+  if ($IncludeReports) { $targetsRel += "reports" }
+  if ($IncludeOutput) { $targetsRel += "output" }
+  if ($IncludeVenv) { $targetsRel += ".venv" }
+  if ($IncludeNodeModules) { $targetsRel += "node_modules" }
+
+  $targetsAbs = @()
+  foreach ($rel in $targetsRel) {
+    $abs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $rel))
+    if (-not $abs.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+      throw "cleanup: Refusing target outside RepoRoot: $abs"
+    }
+    $targetsAbs += $abs
+  }
+
+  Write-Host ""
+  Write-Host "=== VO3LK3R CLEANUP PLAN ===" -ForegroundColor Cyan
+  Write-Host "RepoRoot: $RepoRoot" -ForegroundColor Cyan
+  Write-Host ("IncludeOutput={0} IncludeReports={1} IncludeVenv={2} IncludeNodeModules={3}" -f `
+    $IncludeOutput.IsPresent, $IncludeReports.IsPresent, $IncludeVenv.IsPresent, $IncludeNodeModules.IsPresent) -ForegroundColor Cyan
+  Write-Host ""
+
+  foreach ($p in $targetsAbs) {
+    if (Test-Path -LiteralPath $p) {
+      $bytes = 0
+      try {
+        $bytes = (Get-ChildItem -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+        if (-not $bytes) { $bytes = 0 }
+      }
+      catch { $bytes = 0 }
+      Write-Host ("- WILL DELETE: {0}  ({1} MB)" -f $p, ([Math]::Round($bytes/1MB, 2))) -ForegroundColor Yellow
+    }
+    else {
+      Write-Host ("- SKIP (missing): {0}" -f $p) -ForegroundColor DarkGray
+    }
+  }
+
+  Write-Host ""
+  if ($Plan -or -not $IUnderstand) {
+    Write-Host "Plan only. To execute, re-run with -IUnderstand." -ForegroundColor Yellow
+    return
+  }
+
+  Write-Host "EXECUTING CLEANUP..." -ForegroundColor Cyan
+  foreach ($p in $targetsAbs) {
+    if (Test-Path -LiteralPath $p) {
+      Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction Stop
+      Write-Host ("- DELETED: {0}" -f $p) -ForegroundColor Green
+    }
+  }
+  Write-Host "CLEANUP DONE." -ForegroundColor Green
 }
 
 function Write-AutopilotRunRow {
@@ -2723,6 +2812,15 @@ counts:
       Write-Host "Mode:       fallback (local Vo3lk3r folder)" -ForegroundColor Yellow
     }
   }
+  'cleanup' {
+    Invoke-Vo3lkrCleanup -RepoRoot $RepoRoot `
+      -Plan:$Plan `
+      -IUnderstand:$IUnderstand `
+      -IncludeVenv:$IncludeVenv `
+      -IncludeNodeModules:$IncludeNodeModules `
+      -IncludeReports:$IncludeReports `
+      -IncludeOutput:$IncludeOutput
+  }
   'help' {
     Write-Host "vo3lkr.ps1" -ForegroundColor Cyan
     Write-Host "Usage:" -ForegroundColor Cyan
@@ -2731,6 +2829,7 @@ counts:
     Write-Host "  pwsh ./vo3lkr.ps1 verify [-CI] [-SkipVenv|-SkipDeps|-SkipCompile|-SkipTests|-SkipAudit|-SkipStatepack] [-Input data/input.txt] [-Out output] [-StatepackOut exports] [-StatepackPrefix VO3LK3R_STATEPACK]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 autopilot [-Verify] [-SkipVerify] [-SkipDaily] [-Statepack] [-SkipStatepack] [-Date YYYY-MM-DD] [-Config <path>] [-SsoTRoot <path>] [-Out <path>] [-Reprocess] [-Limit <n>] [-Only <msg_id>] [-NoDigest] [-Json]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 cleanup [-Plan] [-IUnderstand] [-IncludeOutput] [-IncludeReports] [-IncludeVenv] [-IncludeNodeModules]" -ForegroundColor Cyan
   }
   'doctor' {
     $doctorSummaryPath = Join-Path $RepoRoot 'output/DOCTOR_SUMMARY.json'
