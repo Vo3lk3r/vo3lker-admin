@@ -2187,6 +2187,25 @@ switch ($Command) {
         catch { }
 
         $mask = { param($p) Mask-PathForSummary -RepoRoot $RepoRoot -Path $p -DebugPaths:$debugPaths }
+        $pathsObj = [pscustomobject]@{
+          repo_root       = $RepoRoot
+          vo3lkr_home     = ($autoHome ?? '')
+          out             = $outAbs
+          output          = $outputAbs
+          exports         = $exportsAbs
+          ssot_root       = $ssotAbs
+          config          = $configAbs
+          template        = $templateAbs
+          templates       = $templatesAbs
+          daily_dir       = $dailyFolder
+          preflight_out   = $preflightAbs
+          ops_out         = $opsAbs
+          digest          = ($dailyDigestPath ?? '')
+          statepack       = ($statepackPath ?? '')
+          statepack_out   = $statepackOutAbs
+          casepack_out    = $casepackOutAbs
+          supportpack_out = $supportpackOutAbs
+        }
 
         if (-not $countsObj) {
           $cqAfter = Get-ContentQueueCounts -CsvPath $contentCsvPath
@@ -2243,24 +2262,28 @@ switch ($Command) {
               }
             })
           paths             = [pscustomobject]@{
-            repo_root     = (& $mask $RepoRoot)
-            vo3lkr_home   = (& $mask ($autoHome ?? ''))
-            out           = (& $mask $outAbs)
-            output        = (& $mask $outputAbs)
-            exports       = (& $mask $exportsAbs)
-            ssot_root     = (& $mask $ssotAbs)
-            config        = (& $mask $configAbs)
-            template      = (& $mask $templateAbs)
-            templates     = (& $mask $templatesAbs)
-            daily_dir     = (& $mask $dailyFolder)
-            preflight_out = (& $mask $preflightAbs)
-            ops_out       = (& $mask $opsAbs)
-            digest        = (& $mask ($dailyDigestPath ?? ''))
-            statepack     = (& $mask ($statepackPath ?? ''))
-            statepack_out = (& $mask $statepackOutAbs)
-            casepack_out  = (& $mask $casepackOutAbs)
-            supportpack_out = (& $mask $supportpackOutAbs)
-          }
+            repo_root       = (& $mask $RepoRoot)
+            vo3lkr_home     = (& $mask ($autoHome ?? ''))
+            out             = (& $mask $outAbs)
+            output          = (& $mask $outputAbs)
+            exports         = (& $mask $exportsAbs)
+            ssot_root       = (& $mask $ssotAbs)
+            config          = (& $mask $configAbs)
+            template        = (& $mask $templateAbs)
+            templates       = (& $mask $templatesAbs)
+            daily_dir       = (& $mask $dailyFolder)
+            preflight_out   = (& $mask $preflightAbs)
+            ops_out         = (& $mask $opsAbs)
+            digest          = (& $mask ($dailyDigestPath ?? ''))
+            statepack       = (& $mask ($statepackPath ?? ''))
+          statepack_out   = (& $mask $statepackOutAbs)
+          casepack_out    = (& $mask $casepackOutAbs)
+          supportpack_out = (& $mask $supportpackOutAbs)
+        }
+        $summary.paths_exists = $pathsExists
+        $summary.paths_ensured = $pathsEnsured
+          paths_exists      = $pathsExists
+          paths_ensured     = $pathsEnsured
           $summary.paths_exists = $pathsExists
           $summary.paths_ensured = $pathsEnsured
           exit_codes        = [pscustomobject]@{
@@ -2375,17 +2398,9 @@ switch ($Command) {
           -FailureCommand $summary.failure_command
 
         if ($summaryObj) {
+          $summaryObj.paths = $pathsObj
           $summaryObj.paths_exists = $pathsExists
           $summaryObj.paths_ensured = $pathsEnsured
-          if ($summaryObj.paths) {
-            $summaryObj.paths | Add-Member -NotePropertyName output -NotePropertyValue (& $mask $outputAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName exports -NotePropertyValue (& $mask $exportsAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName templates -NotePropertyValue (& $mask $templatesAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName preflight_out -NotePropertyValue (& $mask $preflightAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName ops_out -NotePropertyValue (& $mask $opsAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName casepack_out -NotePropertyValue (& $mask $casepackOutAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName supportpack_out -NotePropertyValue (& $mask $supportpackOutAbs) -Force
-          }
         }
 
         $summaryJson = ($summaryObj | ConvertTo-Json -Depth 30)
@@ -2569,17 +2584,9 @@ counts:
           -FailureCommand $failureCommand
 
         if ($summaryObj) {
-          $summaryObj.paths_exists = $pathsExists
-          $summaryObj.paths_ensured = $pathsEnsured
-          if ($summaryObj.paths) {
-            $summaryObj.paths | Add-Member -NotePropertyName output -NotePropertyValue (& $mask $outputAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName exports -NotePropertyValue (& $mask $exportsAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName templates -NotePropertyValue (& $mask $templatesAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName preflight_out -NotePropertyValue (& $mask $preflightAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName ops_out -NotePropertyValue (& $mask $opsAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName casepack_out -NotePropertyValue (& $mask $casepackOutAbs) -Force
-            $summaryObj.paths | Add-Member -NotePropertyName supportpack_out -NotePropertyValue (& $mask $supportpackOutAbs) -Force
-          }
+          $summaryObj | Add-Member -NotePropertyName paths -NotePropertyValue $pathsObj -Force
+          $summaryObj | Add-Member -NotePropertyName paths_exists -NotePropertyValue $pathsExists -Force
+          $summaryObj | Add-Member -NotePropertyName paths_ensured -NotePropertyValue $pathsEnsured -Force
         }
       }
 
