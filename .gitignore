@@ -79,3 +79,12 @@ autopilot_runs.csv
 *.zip.zip.part*
 SUPPORTPACK_*.zip*
 SUPPORTPACK_*.7z
+# --- vendor repos (local clones) ---
+500-AI-Agents-Projects/
+500-AI-Machine-learning-Deep-learning-Computer-vision-NLP-Projects-with-code/
+AutoGPT/
+Langchain-Chatchat/
+claude-prompts-mcp/
+langchain/
+multidiffusion-upscaler-for-automatic1111/
+openai-cookbook/
