@@ -41,6 +41,12 @@ data/outbox/
 
 # Local artifacts
 *.zip
+*.zip.001
+*.zip.002
+*.zip.003
+VO3LK3R_SETUPCHECK_SHAREPACK_SPLIT.zip.*
+OLLAMA_REPO_REPORT.txt
+output/_scratch_*
 
 # Environment files
 .env
