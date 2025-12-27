@@ -23,6 +23,7 @@ param(
   [switch]$SkipAudit,
   [switch]$SkipStatepack,
   [switch]$Daily,
+  [Nullable[bool]]$StrictGate,
 
   # autopilot flags
   [switch]$Verify,
@@ -1226,15 +1227,17 @@ function Invoke-Verify {
     [switch]$SkipTests,
     [switch]$Smoke,
     [switch]$SkipAudit,
-    [switch]$SkipStatepack,
-    [switch]$CI
-  )
+  [switch]$SkipStatepack,
+  [switch]$CI,
+  [Nullable[bool]]$StrictGate
+)
 
   $steps = @(
     @{ Name = 'Ensure .venv'; Skip = [bool]$SkipVenv },
     @{ Name = 'Install deps (requirements.txt)'; Skip = [bool]$SkipDeps },
     @{ Name = 'Compile src (compileall)'; Skip = [bool]$SkipCompile },
     @{ Name = 'Run tests (tests/run.py --mode all)'; Skip = [bool]$SkipTests },
+    @{ Name = 'Quality gate (tools/quality_gate.py)'; Skip = $false },
     @{ Name = 'Patches size guard (patches/ <= limit)'; Skip = $false },
     @{ Name = 'Governance audit (vo3lkr.ps1 audit)'; Skip = [bool]$SkipAudit },
     @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack }
@@ -1243,6 +1246,9 @@ function Invoke-Verify {
   $startedAt = Get-Date
   $results = New-Object System.Collections.Generic.List[object]
   $failure = $null
+  $qualityGateStrict = $false
+  $qualityGateExit = $null
+  $qualityGateStatus = $null
 
   $inputAbs = if ([System.IO.Path]::IsPathRooted($InputPath)) {
     [System.IO.Path]::GetFullPath($InputPath)
@@ -1392,22 +1398,47 @@ function Invoke-Verify {
       }
     }
 
-    # Step 5: patches size guard
-    $step5Cmd = 'patches size guard (VO3LK3R_PATCH_MAX_MB or default 25MB)'
+    # Step 5: quality gate
+    if ($StrictGate -eq $false) {
+      $qualityGateStrict = $false
+    }
+    elseif ($StrictGate -eq $true -or $CI) {
+      $qualityGateStrict = $true
+    }
+    else {
+      $qualityGateStrict = $false
+    }
+    $gateScript = Join-Path $RepoRoot 'tools\quality_gate.py'
+    $gateArgs = @($gateScript)
+    if ($qualityGateStrict) { $gateArgs += '--strict' }
+    $step5Cmd = "`"$venvPythonResolved`" -u `"$gateScript`"" + $(if ($qualityGateStrict) { " --strict" } else { "" })
     Run-Step -Index 5 -Total $total -Name $steps[4].Name -Skip $steps[4].Skip -CommandDisplay $step5Cmd -Action {
+      if (-not (Test-Path -LiteralPath $gateScript)) {
+        throw "Quality gate script not found: $gateScript"
+      }
+      $env:PYTHONUTF8 = "1"
+      [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+      $OutputEncoding = [System.Text.Encoding]::UTF8
+      & $venvPythonResolved -u @gateArgs
+      $qualityGateExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
+    }
+
+    # Step 6: patches size guard
+    $step6Cmd = 'patches size guard (VO3LK3R_PATCH_MAX_MB or default 25MB)'
+    Run-Step -Index 6 -Total $total -Name $steps[5].Name -Skip $steps[5].Skip -CommandDisplay $step6Cmd -Action {
       Assert-PatchesSizeGuard -RepoRoot $RepoRoot
     }
 
-    # Step 6: audit
-    $step6Cmd = 'pwsh ./vo3lkr.ps1 audit'
-    Run-Step -Index 6 -Total $total -Name $steps[5].Name -Skip $steps[5].Skip -CommandDisplay $step6Cmd -Action {
+    # Step 7: audit
+    $step7Cmd = 'pwsh ./vo3lkr.ps1 audit'
+    Run-Step -Index 7 -Total $total -Name $steps[6].Name -Skip $steps[6].Skip -CommandDisplay $step7Cmd -Action {
       Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot
     }
 
-    # Step 7: statepack
+    # Step 8: statepack
     $makeZipScript = Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1'
-    $step7Cmd = "pwsh ./tools/make_repo_root_zip.ps1 -OutDir $statepackOutRel -Prefix $StatepackPrefix"
-    Run-Step -Index 7 -Total $total -Name $steps[6].Name -Skip $steps[6].Skip -CommandDisplay $step7Cmd -Action {
+    $step8Cmd = "pwsh ./tools/make_repo_root_zip.ps1 -OutDir $statepackOutRel -Prefix $StatepackPrefix"
+    Run-Step -Index 8 -Total $total -Name $steps[7].Name -Skip $steps[7].Skip -CommandDisplay $step8Cmd -Action {
       if (-not (Test-Path -LiteralPath $makeZipScript)) {
         throw "Statepack script not found: $makeZipScript"
       }
@@ -1440,6 +1471,11 @@ function Invoke-Verify {
 
     $stepsOut = @()
     try { $stepsOut = $results.ToArray() } catch { $stepsOut = @($results) }
+    $qualityGateStep = $stepsOut | Where-Object { $_.name -eq 'Quality gate (tools/quality_gate.py)' } | Select-Object -First 1
+    if ($qualityGateStep) {
+      $qualityGateStatus = $qualityGateStep.status
+      if ($null -eq $qualityGateExit) { $qualityGateExit = $qualityGateStep.exit_code }
+    }
 
     $summary = [pscustomobject]@{
       verify_version = 1
@@ -1456,6 +1492,11 @@ function Invoke-Verify {
       statepack_out  = $statepackOutAbs
       statepack_pref = $StatepackPrefix
       ci             = [bool]$CI
+      quality_gate   = [pscustomobject]@{
+        strict    = [bool]$qualityGateStrict
+        exit_code = $qualityGateExit
+        status    = $qualityGateStatus
+      }
       steps          = $stepsOut
       failure        = $failureMessage
     }
@@ -1843,6 +1884,7 @@ switch ($Command) {
     if ($SkipAudit) { $verifyParams.SkipAudit = $true }
     if ($SkipStatepack) { $verifyParams.SkipStatepack = $true }
     if ($CI) { $verifyParams.CI = $true }
+    if ($null -ne $StrictGate) { $verifyParams.StrictGate = $StrictGate }
 
     Invoke-Verify @verifyParams
   }
@@ -1974,9 +2016,9 @@ switch ($Command) {
         try {
           # Step: verify
           if ($flags.verify) {
-            $cmdArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $RepoRoot 'vo3lkr.ps1'), 'verify', '-SkipStatepack')
+            $cmdArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $RepoRoot 'vo3lkr.ps1'), 'verify', '-SkipStatepack', '-CI')
             if ($Smoke.IsPresent) { $cmdArgs += '-Smoke' }
-            if ($CI.IsPresent) { $cmdArgs += '-CI' }
+            if ($null -ne $StrictGate) { $cmdArgs += "-StrictGate:$StrictGate" }
             $cmdText = "pwsh $($cmdArgs -join ' ')"
             Invoke-Step 'verify' { & pwsh @cmdArgs } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run -CommandText $cmdText
           }
@@ -2827,7 +2869,7 @@ counts:
     Write-Host "Usage:" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 audit" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
-    Write-Host "  pwsh ./vo3lkr.ps1 verify [-CI] [-SkipVenv|-SkipDeps|-SkipCompile|-SkipTests|-SkipAudit|-SkipStatepack] [-Input data/input.txt] [-Out output] [-StatepackOut exports] [-StatepackPrefix VO3LK3R_STATEPACK]" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 verify [-CI] [-StrictGate] [-SkipVenv|-SkipDeps|-SkipCompile|-SkipTests|-SkipAudit|-SkipStatepack] [-Input data/input.txt] [-Out output] [-StatepackOut exports] [-StatepackPrefix VO3LK3R_STATEPACK]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 autopilot [-Verify] [-SkipVerify] [-SkipDaily] [-Statepack] [-SkipStatepack] [-Date YYYY-MM-DD] [-Config <path>] [-SsoTRoot <path>] [-Out <path>] [-Reprocess] [-Limit <n>] [-Only <msg_id>] [-NoDigest] [-Json]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 cleanup [-Plan] [-IUnderstand] [-IncludeOutput] [-IncludeReports] [-IncludeVenv] [-IncludeNodeModules]" -ForegroundColor Cyan

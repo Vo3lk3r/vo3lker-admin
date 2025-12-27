@@ -3430,6 +3430,29 @@ def run_no_legacy_refs_workspace() -> int:
     return 0
 
 
+def run_verify_quality_gate_integration_workspace() -> int:
+    repo_root = _project_root()
+    ps_script = repo_root / "vo3lkr.ps1"
+    try:
+        text = ps_script.read_text(encoding="utf-8", errors="ignore")
+    except Exception as e:
+        print("ERROR: could not read vo3lkr.ps1:", e)
+        return 970
+
+    required_markers = [
+        "Quality gate (tools/quality_gate.py)",
+        "quality_gate   =",
+        "tools\\quality_gate.py",
+    ]
+    missing = [m for m in required_markers if m not in text]
+    if missing:
+        print("ERROR: quality gate markers missing in vo3lkr.ps1:", ", ".join(missing))
+        return 971
+
+    print("QUALITY GATE INTEGRATION: OK")
+    return 0
+
+
 def run_autopilot_exitcode_propagation_workspace() -> int:
     repo_root = _project_root()
     pwsh = shutil.which("pwsh") or "pwsh"
@@ -3559,6 +3582,9 @@ def main() -> int:
         if rc != 0:
             return rc
         rc = run_no_legacy_refs_workspace()
+        if rc != 0:
+            return rc
+        rc = run_verify_quality_gate_integration_workspace()
         if rc != 0:
             return rc
         rc = run_autopilot_exitcode_propagation_workspace()
