@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import logging
 import os
 import shutil
 import sys
@@ -25,6 +26,28 @@ from src.ssot_csv import update_csv_row_by_id
 
 DOMAIN_TAGS = ("LEGAL", "CONTENT", "PRODUCT", "AFF", "OPS", "FIN")
 ACTION_TAGS = ("NEW", "UPDATE", "CLOSE")
+
+
+def _get_logger() -> logging.Logger:
+    logger = logging.getLogger(__name__)
+    if logger.handlers:
+        return logger
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    formatter = logging.Formatter("%(message)s")
+    handler_out = logging.StreamHandler(sys.stdout)
+    handler_out.setLevel(logging.INFO)
+    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
+    handler_out.setFormatter(formatter)
+    handler_err = logging.StreamHandler(sys.stderr)
+    handler_err.setLevel(logging.ERROR)
+    handler_err.setFormatter(formatter)
+    logger.addHandler(handler_out)
+    logger.addHandler(handler_err)
+    return logger
+
+
+logger = _get_logger()
 
 
 def _redacted_path_value(*, path: Path, base: Path) -> str:
@@ -577,7 +600,7 @@ def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> li
                     error = "invalid_sha256"
                 else:
                     exists = True
-        except Exception as e:
+        except OSError as e:
             error = str(e)
 
         # Contract: attachment path_rel should be relative to the connector inbox root.
@@ -629,7 +652,7 @@ def _attachment_entry_for_file(*, name: str, path: Path, base: Path, kind: str =
             sha = sha256_file(path)
             if not _is_hex_sha256(sha):
                 error = "invalid_sha256"
-    except Exception as e:
+    except OSError as e:
         error = str(e)
 
     return {
@@ -657,11 +680,12 @@ def _sanitize_filename(name: str) -> str:
 
 def _extract_eml_attachments_to_outbox(*, eml_path: Path, outbox_dir: Path) -> list[dict[str, object]]:
     from email import policy
+    from email.errors import MessageError
     from email.parser import BytesParser
 
     try:
         raw_bytes = eml_path.read_bytes()
-    except Exception as e:
+    except OSError as e:
         return [
             {
                 "name": eml_path.name,
@@ -677,7 +701,7 @@ def _extract_eml_attachments_to_outbox(*, eml_path: Path, outbox_dir: Path) -> l
 
     try:
         msg = BytesParser(policy=policy.default).parsebytes(raw_bytes)
-    except Exception as e:
+    except (MessageError, ValueError) as e:
         return [
             {
                 "name": eml_path.name,
@@ -824,7 +848,7 @@ def _render_pdf_from_body(*, pdf_path: Path, title: str, body: str) -> None:
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.units import mm
         from reportlab.pdfgen import canvas
-    except Exception as e:
+    except ImportError as e:
         raise RuntimeError(f"PDF requested but reportlab not available: {e}")
 
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
@@ -956,7 +980,7 @@ def process_message(
     try:
         domain = _domain_from_tags(tags_raw)
         action = _action_from_tags(tags_raw)
-    except Exception as e:
+    except ValueError as e:
         response_path = outbox_dir / "response.json"
         response = {
             "schema_version": "1.0",
@@ -1207,9 +1231,10 @@ def process_message(
             error=None,
         )
 
-    except Exception as e:
+    except Exception:
         status = "fail"
-        error = str(e)
+        err = sys.exc_info()[1]
+        error = str(err)
 
         response_path = outbox_dir / "response.json"
         response = {
@@ -1580,7 +1605,7 @@ def main() -> None:
         "results": [_result_to_jsonable(r) for r in results],
     }
 
-    print(json.dumps(out, indent=2, ensure_ascii=False))
+    logger.info(json.dumps(out, indent=2, ensure_ascii=False))
     sys.exit(0)
 
 

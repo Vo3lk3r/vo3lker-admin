@@ -5,6 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+import logging
+import sys
 import time
 import uuid
 import zipfile
@@ -14,6 +16,28 @@ from .evidence import write_manifest_for_primary
 
 SCHEMA_VERSION = "1.0"
 DEFAULT_DENY_DIRS = {"output", "out", "backup", ".venv", "__pycache__", ".git"}
+
+
+def _get_logger() -> logging.Logger:
+    logger = logging.getLogger(__name__)
+    if logger.handlers:
+        return logger
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    formatter = logging.Formatter("%(message)s")
+    handler_out = logging.StreamHandler(sys.stdout)
+    handler_out.setLevel(logging.INFO)
+    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
+    handler_out.setFormatter(formatter)
+    handler_err = logging.StreamHandler(sys.stderr)
+    handler_err.setLevel(logging.ERROR)
+    handler_err.setFormatter(formatter)
+    logger.addHandler(handler_out)
+    logger.addHandler(handler_err)
+    return logger
+
+
+logger = _get_logger()
 
 
 def _display_path(path: Path, root: Path) -> str:
@@ -196,13 +220,13 @@ def run_automation(
     out_dir = _resolve_against_root(output_dir_str, root)
 
     if not input_path.exists():
-        print(f"Error: input path not found: {_display_path(input_path, root)}")
+        logger.error(f"Error: input path not found: {_display_path(input_path, root)}")
         return 1
 
     if input_path.is_dir():
         hit = _denylist_hit(input_path, root=root, denylist=DEFAULT_DENY_DIRS)
         if hit:
-            print(
+            logger.error(
                 f"Error: directory input is excluded by denylist ({hit}): {_display_path(input_path, root)}"
             )
             return 1
@@ -211,7 +235,7 @@ def run_automation(
 
     input_type, files, err = _iter_inputs(input_path)
     if err == "no_txt_files":
-        print(f"Error: no *.txt files found in: {_display_path(input_path, root)}")
+        logger.error(f"Error: no *.txt files found in: {_display_path(input_path, root)}")
         return 3
 
     meta = RunMeta(
@@ -252,11 +276,11 @@ def run_automation(
         if not ok_utf8:
             skipped += 1
             reason = skip_reason or "invalid_utf8"
-            print(
+            logger.info(
                 f"[SKIP] {reason}: {_display_path(f, root)} -> {_display_path(report_path, root)}"
             )
         else:
-            print(f"[OK] report: {_display_path(report_path, root)}")
+            logger.info(f"[OK] report: {_display_path(report_path, root)}")
 
         input_manifest_path, input_manifest_sha_path = write_manifest_for_primary(
             primary_path=f,
@@ -270,7 +294,7 @@ def run_automation(
             },
             schema_version=SCHEMA_VERSION,
         )
-        print(f"[OK] input manifest: {_display_path(input_manifest_path, root)}")
+        logger.info(f"[OK] input manifest: {_display_path(input_manifest_path, root)}")
 
         manifest_path, manifest_sha_path = write_manifest_for_primary(
             primary_path=report_path,
@@ -286,7 +310,7 @@ def run_automation(
             },
             schema_version=SCHEMA_VERSION,
         )
-        print(f"[OK] manifest: {_display_path(manifest_path, root)}")
+        logger.info(f"[OK] manifest: {_display_path(manifest_path, root)}")
 
         if zip_enabled:
             zip_path = _zip_report(
@@ -298,11 +322,11 @@ def run_automation(
                     input_manifest_sha_path,
                 ],
             )
-            print(f"[OK] zip: {_display_path(zip_path, root)}")
+            logger.info(f"[OK] zip: {_display_path(zip_path, root)}")
 
     duration_ms = int((time.time() - t0) * 1000)
     if skipped:
-        print(f"Done with skips: {skipped}/{processed} file(s) were invalid UTF-8. Duration: {duration_ms}ms")
+        logger.info(f"Done with skips: {skipped}/{processed} file(s) were invalid UTF-8. Duration: {duration_ms}ms")
         return 2
-    print(f"Done: {processed} report(s) written. Duration: {duration_ms}ms")
+    logger.info(f"Done: {processed} report(s) written. Duration: {duration_ms}ms")
     return 0

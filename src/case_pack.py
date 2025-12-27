@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import logging
 import re
 import shutil
 import tempfile
@@ -18,6 +19,28 @@ from typing import Any, Iterable
 from .evidence import sha256_file, write_manifest_for_path
 from .legal_render import render_letter_bundle
 from .ssot_csv import append_row
+
+
+def _get_logger() -> logging.Logger:
+    logger = logging.getLogger(__name__)
+    if logger.handlers:
+        return logger
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    formatter = logging.Formatter("%(message)s")
+    handler_out = logging.StreamHandler(sys.stdout)
+    handler_out.setLevel(logging.INFO)
+    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
+    handler_out.setFormatter(formatter)
+    handler_err = logging.StreamHandler(sys.stderr)
+    handler_err.setLevel(logging.ERROR)
+    handler_err.setFormatter(formatter)
+    logger.addHandler(handler_out)
+    logger.addHandler(handler_err)
+    return logger
+
+
+logger = _get_logger()
 
 
 def _project_root() -> Path:
@@ -1068,13 +1091,13 @@ def main() -> int:
 
     res = build_legal_case_pack_v2(ssot_root=ssot_root, case_id=case_id, from_msg=from_msg, out_dir=out_dir)
 
-    print("CASEPACK_V2: OK")
-    print("case_id:", res.case_id)
-    print("out_dir:", res.out_dir)
-    print("zip:", res.zip_path)
-    print("summary:", res.summary_json)
-    print("chain:", res.chain_json)
-    print(f"CASEPACK_PATH={res.zip_path}")
+    logger.info("CASEPACK_V2: OK")
+    logger.info("case_id: %s", res.case_id)
+    logger.info("out_dir: %s", res.out_dir)
+    logger.info("zip: %s", res.zip_path)
+    logger.info("summary: %s", res.summary_json)
+    logger.info("chain: %s", res.chain_json)
+    logger.info("CASEPACK_PATH=%s", res.zip_path)
     return 0
 
 

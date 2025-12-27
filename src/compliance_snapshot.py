@@ -4,6 +4,7 @@ import argparse
 import sys
 import csv
 import json
+import logging
 import os
 import shutil
 import zipfile
@@ -17,6 +18,28 @@ from src.evidence import sha256_file
 from src.paths import debug_paths_enabled, redact_path_fields
 
 
+def _get_logger() -> logging.Logger:
+    logger = logging.getLogger(__name__)
+    if logger.handlers:
+        return logger
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    formatter = logging.Formatter("%(message)s")
+    handler_out = logging.StreamHandler(sys.stdout)
+    handler_out.setLevel(logging.INFO)
+    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
+    handler_out.setFormatter(formatter)
+    handler_err = logging.StreamHandler(sys.stderr)
+    handler_err.setLevel(logging.ERROR)
+    handler_err.setFormatter(formatter)
+    logger.addHandler(handler_out)
+    logger.addHandler(handler_err)
+    return logger
+
+
+logger = _get_logger()
+
+
 def _project_root() -> Path:
     # Contract: project root = Path(__file__).resolve().parents[1]
     return Path(__file__).resolve().parents[1]
@@ -25,7 +48,7 @@ def _project_root() -> Path:
 def _parse_date(value: str) -> date_type:
     try:
         return datetime.strptime(value, "%Y-%m-%d").date()
-    except Exception as e:
+    except ValueError as e:
         raise ValueError(f"Invalid date '{value}' (expected YYYY-MM-DD): {e}")
 
 
@@ -347,13 +370,26 @@ def main() -> int:
     # Fehlerfall: Keine Daten vorhanden
     # Prüfe, ob mindestens ein CasePack/Indexdatei existiert, sonst abbrechen
     # Fehlerfall: Prüfe, ob in legal_cases.csv mindestens ein referenzierter CasePack eine index.json enthält
-    register_path = Path(args.ssot_root) / "legal_cases.csv"
+    register_path = None
+    register_candidates = [
+        Path(args.ssot_root) / "registers" / "legal_cases.csv",
+        Path(args.ssot_root) / "legal_cases.csv",
+    ]
+    for candidate in register_candidates:
+        if candidate.exists():
+            register_path = candidate
+            break
+
     found_index = False
-    if register_path.exists():
+    checked_paths = 0
+    if register_path:
         with register_path.open("r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                raw_path = row["path"]
+                raw_path = (row.get("path") or row.get("artifact_path") or "").strip()
+                if not raw_path:
+                    continue
+                checked_paths += 1
                 p = Path(raw_path)
                 # Wenn absolut, direkt resolve, sonst relativ zum Projekt-Root
                 if p.is_absolute():
@@ -362,13 +398,13 @@ def main() -> int:
                     repo_root = _project_root()
                     case_path = (repo_root / p).resolve()
                 index_json = case_path / "00_INDEX" / "index.json"
-                print(f"[DEBUG] Prüfe CasePack: {case_path}")
-                print(f"[DEBUG] index.json existiert: {index_json.exists()} ({index_json})")
+                logger.info(f"[DEBUG] Prfe CasePack: {case_path}")
+                logger.info(f"[DEBUG] index.json existiert: {index_json.exists()} ({index_json})")
                 if index_json.exists():
                     found_index = True
                     break
-    if not found_index:
-        print("ERROR: No case data found (no index.json in any referenced CasePack)", file=sys.stderr)
+    if checked_paths > 0 and not found_index:
+        logger.error("ERROR: No case data found (no index.json in any referenced CasePack)")
         return 1
 
     repo_root = _project_root()
@@ -626,15 +662,15 @@ def main() -> int:
     _write_hashes_sha256(packet_root, final_hashes)
 
     # Ensure deterministic permissions/paths in printed output (use relpaths).
-    print("COMPLIANCE SNAPSHOT: OK")
-    print("packet_root:", _relpath_for_display(packet_root, repo_root=repo_root))
-    print("index:", _relpath_for_display(index_md, repo_root=repo_root))
-    print("inventory:", _relpath_for_display(inv_path, repo_root=repo_root))
-    print("manifest:", _relpath_for_display(manifest_json, repo_root=repo_root))
+    logger.info("COMPLIANCE SNAPSHOT: OK")
+    logger.info("packet_root: %s", _relpath_for_display(packet_root, repo_root=repo_root))
+    logger.info("index: %s", _relpath_for_display(index_md, repo_root=repo_root))
+    logger.info("inventory: %s", _relpath_for_display(inv_path, repo_root=repo_root))
+    logger.info("manifest: %s", _relpath_for_display(manifest_json, repo_root=repo_root))
     if bool(args.zip):
-        print("zip:", _relpath_for_display(zip_path, repo_root=repo_root))
+        logger.info("zip: %s", _relpath_for_display(zip_path, repo_root=repo_root))
     if pdf_path:
-        print("pdf:", _relpath_for_display(pdf_path, repo_root=repo_root))
+        logger.info("pdf: %s", _relpath_for_display(pdf_path, repo_root=repo_root))
 
     return 0
 

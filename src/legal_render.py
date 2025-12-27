@@ -3,12 +3,36 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from .evidence import write_manifest_for_primary
+
+
+def _get_logger() -> logging.Logger:
+    logger = logging.getLogger(__name__)
+    if logger.handlers:
+        return logger
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    formatter = logging.Formatter("%(message)s")
+    handler_out = logging.StreamHandler(sys.stdout)
+    handler_out.setLevel(logging.INFO)
+    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
+    handler_out.setFormatter(formatter)
+    handler_err = logging.StreamHandler(sys.stderr)
+    handler_err.setLevel(logging.ERROR)
+    handler_err.setFormatter(formatter)
+    logger.addHandler(handler_out)
+    logger.addHandler(handler_err)
+    return logger
+
+
+logger = _get_logger()
 
 
 def _project_root() -> Path:
@@ -273,7 +297,7 @@ def render_pdf(*, out_path: Path, data: dict[str, Any]) -> None:
 def render_docx(*, out_path: Path, data: dict[str, Any]) -> None:
     try:
         from docx import Document
-    except Exception as e:
+    except ImportError as e:
         raise RuntimeError(
             "python-docx is required for --docx. Install via requirements.txt or pip install python-docx"
         ) from e
@@ -469,16 +493,16 @@ def main() -> int:
         docx=bool(args.docx),
     )
 
-    print("[OK] out:", res.out_dir)
-    print("[OK] letter_txt:", res.letter_txt)
-    print("[OK] email_body_txt:", res.email_body_txt)
+    logger.info("[OK] out: %s", res.out_dir)
+    logger.info("[OK] letter_txt: %s", res.letter_txt)
+    logger.info("[OK] email_body_txt: %s", res.email_body_txt)
     if res.pdf:
-        print("[OK] pdf:", res.pdf)
+        logger.info("[OK] pdf: %s", res.pdf)
     if res.docx:
-        print("[OK] docx:", res.docx)
+        logger.info("[OK] docx: %s", res.docx)
     for mj, ms in res.manifests:
-        print("[OK] manifest:", mj)
-        print("[OK] manifest_sha:", ms)
+        logger.info("[OK] manifest: %s", mj)
+        logger.info("[OK] manifest_sha: %s", ms)
 
     return 0
 

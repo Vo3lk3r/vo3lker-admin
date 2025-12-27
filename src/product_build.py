@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
 import platform
 import re
 import sys
@@ -16,6 +17,8 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 from .evidence import sha256_file
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -240,7 +243,7 @@ def _tool_versions() -> dict[str, str]:
         "platform": platform.platform(),
     }
     try:
-        import reportlab  # type: ignore
+        import reportlab
 
         versions["reportlab"] = getattr(reportlab, "Version", "unknown")
     except Exception:
