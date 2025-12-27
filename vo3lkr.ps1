@@ -2365,16 +2365,12 @@ switch ($Command) {
             ops_out         = (& $mask $opsAbs)
             digest          = (& $mask ($dailyDigestPath ?? ''))
             statepack       = (& $mask ($statepackPath ?? ''))
-          statepack_out   = (& $mask $statepackOutAbs)
-          casepack_out    = (& $mask $casepackOutAbs)
-          supportpack_out = (& $mask $supportpackOutAbs)
-        }
-        $summary.paths_exists = $pathsExists
-        $summary.paths_ensured = $pathsEnsured
+            statepack_out   = (& $mask $statepackOutAbs)
+            casepack_out    = (& $mask $casepackOutAbs)
+            supportpack_out = (& $mask $supportpackOutAbs)
+          }
           paths_exists      = $pathsExists
           paths_ensured     = $pathsEnsured
-          $summary.paths_exists = $pathsExists
-          $summary.paths_ensured = $pathsEnsured
           exit_codes        = [pscustomobject]@{
             verify    = $verifyExit
             daily     = $dailyExit
@@ -2773,6 +2769,11 @@ counts:
       $casepackLine = ($casepackPath ?? '')
       $dailyLine = ($dailyDigestPath ?? '')
       if (-not $summaryPath) { $summaryPath = '' }
+      # --- Export map (internal): env var name -> resolved path ---
+      $envMap = @{
+        'STATEPACK_PATH' = ($statepackPath ?? '')
+        'CASEPACK_PATH'  = ($casepackPath  ?? '')
+      }
       $autoOk = ($exitCode -eq 0)
       Write-Host ("AUTOPILOT_OK={0}" -f $autoOk)
       Write-Host ("AUTOPILOT_SUMMARY_PATH={0}" -f $summaryPath)

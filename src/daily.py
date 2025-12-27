@@ -5,6 +5,7 @@ import csv
 import json
 import os
 import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import date as date_type
 from datetime import datetime
@@ -22,7 +23,7 @@ def _project_root() -> Path:
 def _parse_date(value: str) -> date_type:
     try:
         return datetime.strptime(value, "%Y-%m-%d").date()
-    except Exception as e:
+    except ValueError as e:
         raise ValueError(f"Invalid --date '{value}' (expected YYYY-MM-DD): {e}")
 
 
@@ -178,7 +179,7 @@ def _build_statepack(*, repo_root: Path, out_dir: Path, prefix: str = "VO3LK3R_S
             capture_output=True,
             text=True,
         ).stdout.strip()
-    except Exception as e:
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
         raise RuntimeError(f"Failed to get git revision for statepack: {e}")
 
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
@@ -391,10 +392,11 @@ def main() -> int:
     try:
         dl_groups = _load_deadlines_for_digest(ssot_root=cfg.ssot_root, run_date=run_date)
         lines.extend(_render_deadlines_section(dl_groups))
-    except Exception as e:
+    except Exception:
         # Keep digest resilient; do not fail the daily pipeline due to deadlines formatting.
+        err = sys.exc_info()[1]
         lines.append("## DEADLINES")
-        lines.append(f"- (error loading deadlines: {e})")
+        lines.append(f"- (error loading deadlines: {err})")
         lines.append("")
 
     lines.append("## Messages")

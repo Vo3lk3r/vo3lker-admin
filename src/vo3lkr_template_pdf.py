@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
 from datetime import datetime
@@ -16,6 +17,8 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from src.evidence import write_manifest_for_path, write_manifest_for_primary
+
+logger = logging.getLogger(__name__)
 
 
 def load_config(template_name: str, templates_dir: Path) -> dict:
@@ -248,9 +251,9 @@ def main() -> int:
         },
     )
 
-    print(f"Generated: {pdf_path}")
-    print(f"Input manifest: {input_manifest_path}")
-    print(f"Manifest: {manifest_path}")
+    logger.info("Generated: %s", pdf_path)
+    logger.info("Input manifest: %s", input_manifest_path)
+    logger.info("Manifest: %s", manifest_path)
     return 0
 
 

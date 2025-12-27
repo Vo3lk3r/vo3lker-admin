@@ -1,6 +1,9 @@
 import argparse
+import logging
 from pathlib import Path
 from src.queue_processor import process_queue
+
+logger = logging.getLogger(__name__)
 
 
 def main():
@@ -24,7 +27,7 @@ def main():
         limit=limit,
         rebuild=args.rebuild,
     )
-    print(res)
+    logger.info("%s", res)
 
 
 if __name__ == "__main__":

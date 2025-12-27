@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -16,6 +17,8 @@ from .config import project_root, resolve_ssot_root
 from .evidence import write_manifest_for_primary
 from .paths import to_rel
 from .ssot_csv import read_schema_required, update_row_by_pk
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -64,7 +67,7 @@ def _read_invoice_row(*, ssot_root: Path, invoice_id: str) -> dict[str, str]:
 def _validate_line_items_json(raw: str) -> list[dict[str, object]]:
     try:
         payload = json.loads(raw)
-    except Exception as e:
+    except (json.JSONDecodeError, TypeError) as e:
         raise ValueError(f"line_items_json is not valid JSON: {e}")
 
     if not isinstance(payload, list):
@@ -256,8 +259,8 @@ def main() -> int:
 
     res = build_invoice(invoice_id=str(args.invoice_id), ssot_root=ssot_root, out_dir=out_dir)
 
-    print(f"[OK] invoice pdf: {res.pdf_path}")
-    print(f"[OK] manifest: {res.manifest_json}")
+    logger.info("[OK] invoice pdf: %s", res.pdf_path)
+    logger.info("[OK] manifest: %s", res.manifest_json)
     return 0
 
 

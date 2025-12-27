@@ -1,3 +1,4 @@
+import logging
 import sys
 from pathlib import Path
 from datetime import datetime
@@ -10,6 +11,8 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from src.evidence import write_manifest_for_path, write_manifest_for_primary
+
+logger = logging.getLogger(__name__)
 
 
 def main():
@@ -67,9 +70,9 @@ def main():
         },
     )
 
-    print(f"[OK] PDF created: {pdf_path}")
-    print(f"[OK] Input manifest: {input_manifest_path}")
-    print(f"[OK] Manifest: {manifest_path}")
+    logger.info("[OK] PDF created: %s", pdf_path)
+    logger.info("[OK] Input manifest: %s", input_manifest_path)
+    logger.info("[OK] Manifest: %s", manifest_path)
 
 
 if __name__ == "__main__":

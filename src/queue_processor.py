@@ -2,8 +2,11 @@ import argparse
 import csv
 import json
 import hashlib
+import logging
 from pathlib import Path
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 
 def _sha256_file(path: Path) -> str:
@@ -102,7 +105,7 @@ def main() -> None:
     ssot_root = Path(args.ssot_root)
     out_dir = Path(args.out)
     res = process_queue(ssot_root=ssot_root, out_dir=out_dir, limit=args.limit, rebuild=args.rebuild)
-    print(json.dumps(res, ensure_ascii=False))
+    logger.info(json.dumps(res, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import logging
 from datetime import datetime
 from pathlib import Path
 
 from .ssot_csv import append_row, update_row_by_pk
+
+logger = logging.getLogger(__name__)
 
 
 def _project_root() -> Path:
@@ -87,9 +90,9 @@ def cmd_add(args: argparse.Namespace) -> int:
     )
 
     if wrote:
-        print(f"[OK] added: {did} -> {csv_path}")
+        logger.info("[OK] added: %s -> %s", did, csv_path)
     else:
-        print(f"[SKIP] exists: {did} -> {csv_path}")
+        logger.warning("[SKIP] exists: %s -> %s", did, csv_path)
 
     return 0
 
@@ -108,7 +111,7 @@ def cmd_set_status(args: argparse.Namespace, status: str) -> int:
     if not ok:
         raise SystemExit(f"Deadline id not found: {did} in {csv_path}")
 
-    print(f"[OK] status={status}: {did} -> {csv_path}")
+    logger.info("[OK] status=%s: %s -> %s", status, did, csv_path)
     return 0
 
 

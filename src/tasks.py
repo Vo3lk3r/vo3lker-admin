@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import logging
 from datetime import datetime
 from pathlib import Path
 
 from .config import project_root, resolve_ssot_root
 from .ssot_csv import append_row, ensure_register, read_schema_required, update_row_by_pk
+
+logger = logging.getLogger(__name__)
 
 
 def _now_iso_seconds() -> str:
@@ -124,15 +127,15 @@ def main() -> int:
             upsert=bool(args.upsert),
         )
         status = "upserted" if (wrote and args.upsert) else ("written" if wrote else "skipped")
-        print(f"[OK] {status}: {task_id} -> {csv_path}")
+        logger.info("[OK] %s: %s -> %s", status, task_id, csv_path)
         return 0
 
     if args.cmd == "done":
         csv_path, ok = mark_done(ssot_root=ssot_root, task_id=str(args.id))
         if not ok:
-            print(f"ERROR: task_id not found: {args.id}")
+            logger.error("ERROR: task_id not found: %s", args.id)
             return 2
-        print(f"[OK] done: {args.id} -> {csv_path}")
+        logger.info("[OK] done: %s -> %s", args.id, csv_path)
         return 0
 
     raise SystemExit(f"unknown command: {args.cmd}")

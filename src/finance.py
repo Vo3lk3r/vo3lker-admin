@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import logging
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 from .config import project_root, resolve_ssot_root
 from .ssot_csv import append_row, ensure_register, read_schema_required
+
+logger = logging.getLogger(__name__)
 
 
 def _now_iso_seconds() -> str:
@@ -134,7 +137,7 @@ def main() -> int:
         )
 
         status = "upserted" if (wrote and args.upsert) else ("written" if wrote else "skipped")
-        print(f"[OK] {status}: {finance_id} -> {csv_path}")
+        logger.info("[OK] %s: %s -> %s", status, finance_id, csv_path)
         return 0
 
     raise SystemExit(f"unknown command: {args.cmd}")

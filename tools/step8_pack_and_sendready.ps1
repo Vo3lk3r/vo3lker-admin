@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function EnsureDir($p){ if(-not (Test-Path $p)){ New-Item -ItemType Directory -Force -Path $p | Out-Null } }
+function EnsureDir($p) { if (-not (Test-Path $p)) { New-Item -ItemType Directory -Force -Path $p | Out-Null } }
 
 $repo = (git rev-parse --show-toplevel).Trim()
 Set-Location $repo
@@ -36,16 +36,18 @@ $log = Join-Path $logDir ("step8_" + $WeekStamp + ".log")
 try {
   if (Test-Path ".\tools\behoerdenpaket_jobcenter.ps1") {
     & pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\behoerdenpaket_jobcenter.ps1 -WeekStamp $WeekStamp *>> $log
-  } else {
+  }
+  else {
     & pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\behoerdenpaket.ps1 -WeekStamp $WeekStamp -Recipient $Recipient -Subject $Subject -SenderName $SenderName *>> $log
   }
-} catch {
+}
+catch {
   "behoerdenpaket threw: $($_.Exception.Message)" | Add-Content -Encoding UTF8 $log
 }
 
 # 2) Ensure ZIP exists (manual zip if needed)
 $zip = Get-ChildItem $weekDir -Filter "BEHOERDENPAKET_*.zip" -ErrorAction SilentlyContinue |
-       Sort-Object LastWriteTime -Descending | Select-Object -First 1
+Sort-Object LastWriteTime -Descending | Select-Object -First 1
 
 if (-not $zip) {
   $bpDir = Join-Path $weekDir "behoerdenpaket"
@@ -55,13 +57,16 @@ if (-not $zip) {
       Compress-Archive -Path (Join-Path $bpDir "*") -DestinationPath $dst -Force
       $zip = Get-Item $dst
       "Manual ZIP created: $($zip.Name)" | Add-Content -Encoding UTF8 $log
-    } catch {
+    }
+    catch {
       "Manual ZIP failed: $($_.Exception.Message)" | Add-Content -Encoding UTF8 $log
     }
-  } else {
+  }
+  else {
     "No behoerdenpaket folder found; cannot zip manually." | Add-Content -Encoding UTF8 $log
   }
-} else {
+}
+else {
   "ZIP present: $($zip.Name)" | Add-Content -Encoding UTF8 $log
 }
 
@@ -69,23 +74,26 @@ if (-not $zip) {
 if ($zip -and (Test-Path ".\tools\send_ready.ps1")) {
   try {
     & pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\send_ready.ps1 -WeekStamp $WeekStamp -Subject $Subject -SenderName $SenderName *>> $log
-  } catch {
+  }
+  catch {
     "send_ready threw: $($_.Exception.Message)" | Add-Content -Encoding UTF8 $log
   }
-} elseif (-not (Test-Path ".\tools\send_ready.ps1")) {
+}
+elseif (-not (Test-Path ".\tools\send_ready.ps1")) {
   "send_ready.ps1 missing; skipped." | Add-Content -Encoding UTF8 $log
-} else {
+}
+else {
   "No Behördenpaket ZIP; SEND_READY skipped." | Add-Content -Encoding UTF8 $log
 }
 
 # 4) Summary
 $sendDir = Join-Path $weekDir "SEND_READY"
 "--- RESULT ---" | Add-Content -Encoding UTF8 $log
-("ZIP: " + ($(if($zip){$zip.Name}else{"<missing>"}))) | Add-Content -Encoding UTF8 $log
-("SEND_READY: " + ($(if(Test-Path $sendDir){"ok"}else{"missing"}))) | Add-Content -Encoding UTF8 $log
+("ZIP: " + ($(if ($zip) { $zip.Name }else { "<missing>" }))) | Add-Content -Encoding UTF8 $log
+("SEND_READY: " + ($(if (Test-Path $sendDir) { "ok" }else { "missing" }))) | Add-Content -Encoding UTF8 $log
 "=== STEP8 END ===" | Add-Content -Encoding UTF8 $log
 
 Write-Host "`nSTEP8 done."
 Write-Host "WeekDir: $weekDir"
 Write-Host "Log: $log"
-if (Test-Path $sendDir) { Get-ChildItem $sendDir | Format-Table Name,Length,LastWriteTime -AutoSize }
+if (Test-Path $sendDir) { Get-ChildItem $sendDir | Format-Table Name, Length, LastWriteTime -AutoSize }

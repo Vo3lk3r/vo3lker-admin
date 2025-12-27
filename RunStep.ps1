@@ -1,7 +1,7 @@
 function RunStep {
   param(
-    [Parameter(Mandatory=$true)][string]$Name,
-    [Parameter(Mandatory=$true)][string]$Script,
+    [Parameter(Mandatory = $true)][string]$Name,
+    [Parameter(Mandatory = $true)][string]$Script,
     [Parameter()][string[]]$Args = @(),
     [Parameter()][string]$LogPath = ".\output\GATE.log",
     [switch]$Quiet
@@ -18,10 +18,10 @@ function RunStep {
     }
   }
 
-  $cmd = @("pwsh","-NoProfile","-ExecutionPolicy","Bypass","-File",$Script) + $Args
+  $cmd = @("pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $Script) + $Args
 
-  & $cmd[0] @($cmd[1..($cmd.Count-1)]) 2>&1 |
-    Tee-Object -FilePath $LogPath -Append | Out-Host
+  & $cmd[0] @($cmd[1..($cmd.Count - 1)]) 2>&1 |
+  Tee-Object -FilePath $LogPath -Append | Out-Host
 
   if ($LASTEXITCODE -ne 0) {
     throw "RunStep: $Name failed with exit code $LASTEXITCODE (see $LogPath)"
