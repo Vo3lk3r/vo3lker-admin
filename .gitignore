@@ -74,3 +74,8 @@ reports/
 
 autopilot_runs.csv
 **/autopilot_runs.csv
+*.zip.part*
+*.7z
+*.zip.zip.part*
+SUPPORTPACK_*.zip*
+SUPPORTPACK_*.7z
