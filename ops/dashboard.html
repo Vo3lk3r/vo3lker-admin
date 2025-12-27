@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Vo3lk3r Ops Monitor</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;margin:16px;background:#0b0f14;color:#e6edf3}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .card{background:#111826;border:1px solid #223049;border-radius:12px;padding:12px;min-width:280px;flex:1}
+    .kpi{font-size:22px;font-weight:700}
+    .muted{color:#9fb0c2}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #223049;padding:6px 4px;text-align:left;font-size:13px}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #223049}
+    .ok{border-color:#2d6a4f}
+    .warn{border-color:#b08900}
+    .bad{border-color:#a11d1d}
+    .cmd{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    button{background:#182234;border:1px solid #223049;color:#e6edf3;border-radius:10px;padding:8px 10px;cursor:pointer}
+    button:hover{border-color:#3a4f75}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div style="font-size:20px;font-weight:800;">Vo3lk3r Ops Monitor</div>
+      <div class="muted" id="meta">loading…</div>
+    </div>
+    <div>
+      <button onclick="reloadNow()">Reload</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="muted">CPU</div>
+      <div class="kpi" id="cpuName">-</div>
+      <div class="muted" id="cpuCores">-</div>
+    </div>
+    <div class="card">
+      <div class="muted">RAM</div>
+      <div class="kpi" id="ram">-</div>
+      <div class="muted" id="ram2">-</div>
+    </div>
+    <div class="card">
+      <div class="muted">Docker</div>
+      <div class="kpi" id="dockerRunning">-</div>
+      <div class="muted" id="dockerHint">-</div>
+    </div>
+    <div class="card">
+      <div class="muted">Git</div>
+      <div class="kpi" id="gitBranch">-</div>
+      <div class="muted" id="gitDirty">-</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:12px;">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px;">Drives</div>
+      <table><thead><tr><th>Name</th><th>Used GB</th><th>Free GB</th><th>Root</th></tr></thead>
+        <tbody id="drives"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px;">Latest ZIPs</div>
+      <table><thead><tr><th>File</th><th>Size MB</th><th>Modified</th><th>Path</th></tr></thead>
+        <tbody id="zips"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:12px;">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px;">Latest Reports</div>
+      <table><thead><tr><th>File</th><th>Size MB</th><th>Modified</th><th>Path</th></tr></thead>
+        <tbody id="reports"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px;">Quick Commands (copy/paste)</div>
+      <div id="cmds"></div>
+    </div>
+  </div>
+
+<script>
+let timer=null;
+
+function rowHTML(cells){ return "<tr>" + cells.map(x=>`<td>${x}</td>`).join("") + "</tr>"; }
+function esc(s){ return (s??"").toString().replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
+async function loadStatus(){
+  const res = await fetch("./status.json?ts=" + Date.now());
+  const j = await res.json();
+
+  document.getElementById("meta").textContent = `generatedAt: ${j.generatedAt} | repo: ${j.repoRoot}`;
+
+  // CPU
+  document.getElementById("cpuName").textContent = j.system.cpuName || "-";
+  document.getElementById("cpuCores").textContent = `${j.system.cpuCores} cores / ${j.system.cpuLogical} logical`;
+
+  // RAM
+  const total = j.system.ramTotalGB, used = j.system.ramUsedGB, free = j.system.ramFreeGB;
+  document.getElementById("ram").textContent = `${used} GB used`;
+  document.getElementById("ram2").textContent = `${free} GB free / ${total} GB total`;
+
+  // Docker
+  if (j.docker && typeof j.docker.running === "number"){
+    document.getElementById("dockerRunning").textContent = `${j.docker.running} running`;
+    document.getElementById("dockerHint").textContent = "docker detected";
+  } else {
+    document.getElementById("dockerRunning").textContent = "n/a";
+    document.getElementById("dockerHint").textContent = "docker not detected";
+  }
+
+  // Git
+  if (j.git){
+    document.getElementById("gitBranch").textContent = j.git.branch || "-";
+    document.getElementById("gitDirty").textContent = j.git.dirty ? "dirty" : "clean";
+  } else {
+    document.getElementById("gitBranch").textContent = "n/a";
+    document.getElementById("gitDirty").textContent = "git not detected";
+  }
+
+  // Drives
+  const drives = (j.system.drives || []).map(d=>rowHTML([esc(d.name), esc(d.usedGB), esc(d.freeGB), esc(d.root)]));
+  document.getElementById("drives").innerHTML = drives.join("");
+
+  // ZIPs
+  const zips = (j.vo3lkr.latestZips || []).map(f=>rowHTML([esc(f.name), esc(f.sizeMB), esc(f.modified), esc(f.path)]));
+  document.getElementById("zips").innerHTML = zips.join("");
+
+  // Reports
+  const reps = (j.vo3lkr.latestReports || []).map(f=>rowHTML([esc(f.name), esc(f.sizeMB), esc(f.modified), esc(f.path)]));
+  document.getElementById("reports").innerHTML = reps.join("");
+
+  // Cmds
+  const cmds = (j.vo3lkr.quickCommands || []).map(c=>`<div class="pill ok" style="margin:4px 0;">${esc(c.name)}</div><div class="cmd">${esc(c.cmd)}</div>`);
+  document.getElementById("cmds").innerHTML = cmds.join("<div style='height:8px'></div>");
+}
+
+function reloadNow(){ loadStatus().catch(e=>console.error(e)); }
+
+async function start(){
+  await loadStatus();
+  timer=setInterval(()=>loadStatus().catch(()=>{}), 2500);
+}
+start();
+</script>
+</body>
+</html>

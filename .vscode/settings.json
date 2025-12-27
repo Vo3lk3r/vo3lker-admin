@@ -1,13 +1,15 @@
 {
-  "files.eol": "\n",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 700,
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
+  "files.eol": "\n",
+  "editor.formatOnSave": true,
   "editor.tabSize": 2,
-  "editor.insertSpaces": true,
-  "editor.formatOnSave": false,
-  "editor.codeActionsOnSave": {
-    "source.fixAll": "never"
-  },
+  "editor.detectIndentation": true,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "workbench.startupEditor": "none",
   "terminal.integrated.defaultProfile.windows": "PowerShell",
   "terminal.integrated.profiles.windows": {
     "PowerShell": {
@@ -15,30 +17,30 @@
       "icon": "terminal-powershell"
     }
   },
-  "terminal.integrated.inheritEnv": true,
-  "files.watcherExclude": {
-    "**/.git/objects/**": true,
-    "**/.git/subtree-cache/**": true,
-    "**/.venv/**": true,
-    "**/node_modules/**": true,
-    "**/out/**": true,
-    "**/dist/**": true,
-    "**/build/**": true,
-    "**/__pycache__/**": true
-  },
   "search.exclude": {
+    "**/.git": true,
+    "**/.venv": true,
+    "**/node_modules": true,
+    "**/out": true,
+    "**/output": true,
+    "**/exports": true,
+    "**/daily": true,
+    "**/preflight": true,
+    "**/ops": true,
+    "**/casepacks": true,
+    "**/supportpacks": true
+  },
+  "files.watcherExclude": {
+    "**/.git/**": true,
     "**/.venv/**": true,
     "**/node_modules/**": true,
     "**/out/**": true,
-    "**/dist/**": true,
-    "**/build/**": true,
-    "**/__pycache__/**": true
-  },
-  "extensions.ignoreRecommendations": true,
-  "extensions.autoUpdate": false,
-  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-  "python.terminal.activateEnvironment": true,
-  "python.analysis.typeCheckingMode": "off",
-  "debug.onTaskErrors": "showErrors",
-  "chatgpt.openOnStartup": true
+    "**/output/**": true,
+    "**/exports/**": true,
+    "**/daily/**": true,
+    "**/preflight/**": true,
+    "**/ops/**": true,
+    "**/casepacks/**": true,
+    "**/supportpacks/**": true
+  }
 }

@@ -1,404 +1,195 @@
 {
-	"version": "2.0.0",
-	"inputs": [
-		{
-			"id": "pdfTemplate",
-			"type": "pickString",
-			"description": "PDF Template auswählen",
-			"options": [
-				"behoerde",
-				"produkt",
-				"report"
-			]
-		},
-			   {
-				   "label": "Vo3lk3r: Weekly Report",
-				   "type": "shell",
-				   "command": "pwsh",
-				   "args": [
-					   "-NoProfile",
-					   "-ExecutionPolicy",
-					   "Bypass",
-					   "-File",
-					   "${workspaceFolder}\\tools\\autopilot_weekly_report.ps1",
-					   "-RepoRoot",
-					   "${workspaceFolder}"
-				   ],
-				   "problemMatcher": [],
-				   "group": "build",
-				   "options": {
-					   "cwd": "${workspaceFolder}"
-				   },
-				   "presentation": {
-					   "reveal": "always",
-					   "echo": true,
-					   "focus": true,
-					   "panel": "shared"
-				   }
-			   },
-		{
-			"id": "automationInput",
-			"type": "promptString",
-			"description": "Path to input file or folder for automation (relative to workspace)",
-			"default": "data/input.txt"
-		}
-	],
-	"tasks": [
-		{
-			"label": "Vo3lk3r: Supportpack (Verify + Smoke + Statepack)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-File",
-				"${workspaceFolder}\\tools\\supportpack.ps1",
-				"-Verify",
-				"-Smoke",
-				"-BuildStatepack"
-			],
-			"problemMatcher": [],
-			"group": "build",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "Vo3lk3r: Autopilot (Daily)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-Command",
-				"& { $ErrorActionPreference = \"Stop\"; & \"${workspaceFolder}\\vo3lkr.ps1\" autopilot }"
-			],
-			"problemMatcher": [],
-			"group": "build",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "Vo3lk3r: Autopilot (Gate + Statepack)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-Command",
-				"& { $ErrorActionPreference = \"Stop\"; & \"${workspaceFolder}\\vo3lkr.ps1\" autopilot -Verify -Statepack }"
-			],
-			"problemMatcher": [],
-			"group": "build",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "PDF: Template auswählen (Master)",
-			"type": "shell",
-			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-			"args": [
-				"${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
-				"--template",
-				"${input:pdfTemplate}"
-			],
-			"problemMatcher": [],
-			"group": "build",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "silent",
-				"echo": false,
-				"focus": false,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "PDF: Behördenbrief (Template)",
-			"type": "shell",
-			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-			"args": [
-				"${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
-				"--template",
-				"behoerde"
-			],
-			"problemMatcher": [],
-			"group": {
-				"kind": "build",
-				"isDefault": true
-			},
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "silent",
-				"echo": false,
-				"focus": false,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "PDF: Produktblatt (Template)",
-			"type": "shell",
-			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-			"args": [
-				"${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
-				"--template",
-				"produkt"
-			],
-			"problemMatcher": [],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "silent",
-				"echo": false,
-				"focus": false,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "PDF: Report (Template)",
-			"type": "shell",
-			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-			"args": [
-				"${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
-				"--template",
-				"report"
-			],
-			"problemMatcher": [],
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "silent",
-				"echo": false,
-				"focus": false,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "Automation: Run main.py",
-			"type": "shell",
-			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-			"args": [
-				"${workspaceFolder}\\main.py",
-				"--input",
-				"${input:automationInput}"
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "Automation: Run + Smoke (one-click)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-Command",
-				"& { $ErrorActionPreference = \"Stop\"; $py = \"${workspaceFolder}\\.venv\\Scripts\\python.exe\"; & $py \"${workspaceFolder}\\tests\\run.py\" --mode e2e --input \"${input:automationInput}\" --out \"output\" }"
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "System: Bootstrap (one-click)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-Command",
-				"& { $ErrorActionPreference = \"Stop\"; & \"${workspaceFolder}\\vo3lkr.ps1\" bootstrap -Overwrite }"
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "System: Audit (one-click)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-Command",
-				"& { $ErrorActionPreference = \"Stop\"; & \"${workspaceFolder}\\vo3lkr.ps1\" audit }"
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "Debug: start debugpy (detached)",
-			"type": "shell",
-			"command": "cmd.exe",
-			"args": [
-				"/C",
-				"start",
-				"\"debugpy\"",
-				"\"${workspaceFolder}\\.venv\\Scripts\\python.exe\"",
-				"-m",
-				"debugpy",
-				"--listen",
-				"5678",
-				"--wait-for-client",
-				"${workspaceFolder}\\src\\vo3lkr_template_pdf.py",
-				"--template",
-				"${input:pdfTemplate}"
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": false,
-				"panel": "dedicated"
-			}
-		},
-		{
-			"label": "CI: Latest run logs (gh)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-EncodedCommand",
-				"JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQA9ACIAUwB0AG8AcAAiAAoAJABlAG4AdgA6AEcASABfAFAAQQBHAEUAUgA9ACIAYwBhAHQAIgAKACQAZQBuAHYAOgBQAEEARwBFAFIAPQAiAGMAYQB0ACIACgAkAGcAaAA9ACgARwBlAHQALQBDAG8AbQBtAGEAbgBkACAAZwBoACAALQBFAHIAcgBvAHIAQQBjAHQAaQBvAG4AIABTAGkAbABlAG4AdABsAHkAQwBvAG4AdABpAG4AdQBlACkACgAkAGQAZQBmAGEAdQBsAHQARwBoAEUAeABlAD0AWwBTAHkAcwB0AGUAbQAuAEkATwAuAFAAYQB0AGgAXQA6ADoAQwBvAG0AYgBpAG4AZQAoACQAZQBuAHYAOgBQAHIAbwBnAHIAYQBtAEYAaQBsAGUAcwAsACIARwBpAHQASAB1AGIAIABDAEwASQAiACwAIgBnAGgALgBlAHgAZQAiACkACgAkAGcAaABFAHgAZQA9AGkAZgAgACgAJABnAGgAKQAgAHsAIAAkAGcAaAAuAFMAbwB1AHIAYwBlACAAfQAgAGUAbABzAGUAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgACQAZABlAGYAYQB1AGwAdABHAGgARQB4AGUAKQAgAHsAIAAkAGQAZQBmAGEAdQBsAHQARwBoAEUAeABlACAAfQAgAGUAbABzAGUAIAB7ACAAdABoAHIAbwB3ACAAIgBHAGkAdABIAHUAYgAgAEMATABJACAAKABnAGgAKQAgAG4AbwB0ACAAZgBvAHUAbgBkAC4AIABJAG4AcwB0AGEAbABsADoAIAB3AGkAbgBnAGUAdAAgAGkAbgBzAHQAYQBsAGwAIAAtAC0AaQBkACAARwBpAHQASAB1AGIALgBjAGwAaQAgAC0AZQAiACAAfQAKACQAcgBlAHAAbwA9ACIAVgBvADMAbABrADMAcgAvAHYAbwAzAGwAawBlAHIALQBhAGQAbQBpAG4AIgAKACQAdwBvAHIAawBmAGwAbwB3AD0AIgBDAEkAIgAKACQAaQBkAD0AKAAmACAAJABnAGgARQB4AGUAIAByAHUAbgAgAGwAaQBzAHQAIAAtAFIAIAAkAHIAZQBwAG8AIAAtAHcAIAAkAHcAbwByAGsAZgBsAG8AdwAgAC0ATAAgADEAIAAtAC0AagBzAG8AbgAgAGQAYQB0AGEAYgBhAHMAZQBJAGQAIAAtAC0AagBxACAAIgAuAFsAMABdAC4AZABhAHQAYQBiAGEAcwBlAEkAZAAiACkACgBpAGYAIAAoAC0AbgBvAHQAIAAkAGkAZAApACAAewAgAHQAaAByAG8AdwAgACIATgBvACAAdwBvAHIAawBmAGwAbwB3ACAAcgB1AG4AcwAgAGYAbwB1AG4AZAAuACIAIAB9AAoAVwByAGkAdABlAC0ASABvAHMAdAAgACgAIgBSAGUAcABvADoAIAAiACAAKwAgACQAcgBlAHAAbwApAAoAVwByAGkAdABlAC0ASABvAHMAdAAgACgAIgBXAG8AcgBrAGYAbABvAHcAOgAgACIAIAArACAAJAB3AG8AcgBrAGYAbABvAHcAKQAKAFcAcgBpAHQAZQAtAEgAbwBzAHQAIAAoACIATABhAHQAZQBzAHQAIAByAHUAbgAgAGkAZAA6ACAAIgAgACsAIAAkAGkAZAApAAoAJgAgACQAZwBoAEUAeABlACAAcgB1AG4AIAB2AGkAZQB3ACAALQBSACAAJAByAGUAcABvACAAJABpAGQAIAAtAC0AbABvAGcACgA="
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "CI: List runs (gh)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-EncodedCommand",
-				"JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQA9ACIAUwB0AG8AcAAiAAoAJABlAG4AdgA6AEcASABfAFAAQQBHAEUAUgA9ACIAYwBhAHQAIgAKACQAZQBuAHYAOgBQAEEARwBFAFIAPQAiAGMAYQB0ACIACgAkAGcAaAA9ACgARwBlAHQALQBDAG8AbQBtAGEAbgBkACAAZwBoACAALQBFAHIAcgBvAHIAQQBjAHQAaQBvAG4AIABTAGkAbABlAG4AdABsAHkAQwBvAG4AdABpAG4AdQBlACkACgAkAGQAZQBmAGEAdQBsAHQARwBoAEUAeABlAD0AWwBTAHkAcwB0AGUAbQAuAEkATwAuAFAAYQB0AGgAXQA6ADoAQwBvAG0AYgBpAG4AZQAoACQAZQBuAHYAOgBQAHIAbwBnAHIAYQBtAEYAaQBsAGUAcwAsACIARwBpAHQASAB1AGIAIABDAEwASQAiACwAIgBnAGgALgBlAHgAZQAiACkACgAkAGcAaABFAHgAZQA9AGkAZgAgACgAJABnAGgAKQAgAHsAIAAkAGcAaAAuAFMAbwB1AHIAYwBlACAAfQAgAGUAbABzAGUAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgACQAZABlAGYAYQB1AGwAdABHAGgARQB4AGUAKQAgAHsAIAAkAGQAZQBmAGEAdQBsAHQARwBoAEUAeABlACAAfQAgAGUAbABzAGUAIAB7ACAAdABoAHIAbwB3ACAAIgBHAGkAdABIAHUAYgAgAEMATABJACAAKABnAGgAKQAgAG4AbwB0ACAAZgBvAHUAbgBkAC4AIABJAG4AcwB0AGEAbABsADoAIAB3AGkAbgBnAGUAdAAgAGkAbgBzAHQAYQBsAGwAIAAtAC0AaQBkACAARwBpAHQASAB1AGIALgBjAGwAaQAgAC0AZQAiACAAfQAKACQAcgBlAHAAbwA9ACIAVgBvADMAbABrADMAcgAvAHYAbwAzAGwAawBlAHIALQBhAGQAbQBpAG4AIgAKACQAdwBvAHIAawBmAGwAbwB3AD0AIgBDAEkAIgAKAFcAcgBpAHQAZQAtAEgAbwBzAHQAIAAoACIAUgBlAHAAbwA6ACAAIgAgACsAIAAkAHIAZQBwAG8AKQAKAFcAcgBpAHQAZQAtAEgAbwBzAHQAIAAoACIAVwBvAHIAawBmAGwAbwB3ADoAIAAiACAAKwAgACQAdwBvAHIAawBmAGwAbwB3ACkACgAmACAAJABnAGgARQB4AGUAIAByAHUAbgAgAGwAaQBzAHQAIAAtAFIAIAAkAHIAZQBwAG8AIAAtAHcAIAAkAHcAbwByAGsAZgBsAG8AdwAgAC0ATAAgADEAMAAKAA=="
-			],
-			"problemMatcher": [],
-			"group": "none",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"presentation": {
-				"reveal": "always",
-				"echo": true,
-				"focus": true,
-				"panel": "shared"
-			}
-		},
-		{
-			"label": "Tests: run.py --mode all",
-			"type": "shell",
-			"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-			"args": [
-				"${workspaceFolder}\\tests\\run.py",
-				"--mode",
-				"all",
-				"--input",
-				"data/input.txt",
-				"--out",
-				"output"
-			],
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
-			"label": "System: Audit (direct)",
-			"type": "shell",
-			"command": "pwsh",
-			"args": [
-				"-NoProfile",
-				"-ExecutionPolicy",
-				"Bypass",
-				"-File",
-				"${workspaceFolder}\\vo3lkr.ps1",
-				"audit"
-			],
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Vo3lk3r: Audit (vo3lkr.ps1)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\vo3lkr.ps1",
+        "audit"
+      ],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+    {
+      "label": "Vo3lk3r: Verify (vo3lkr.ps1)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\vo3lkr.ps1",
+        "verify"
+      ],
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Preflight Validate",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\preflight_validate.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+    {
+      "label": "Vo3lk3r: CI Smoke",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\ci_smoke.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Ops Dashboard",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\autopilot_dashboard.ps1",
+        "-RepoRoot",
+        "${workspaceFolder}"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Weekly Report",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\autopilot_weekly_report.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Weekly KPI",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\generate_weekly_kpi.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Generate Letter (DIN 5008)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\generate_letter.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Repo Root ZIP (Backup Snapshot)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\make_repo_root_zip.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Register Tasks (Normalize)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\register_tasks.ps1",
+        "-RepoRoot",
+        "${workspaceFolder}"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    {
+      "label": "Vo3lk3r: Daily Run (Autopilot)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\daily_run.ps1"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "options": { "cwd": "${workspaceFolder}" }
+    }
+  ]
 }
