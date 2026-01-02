@@ -55,3 +55,18 @@ Modes:
 - `smoke`: isolated test (temporary project root)
 - `e2e`: runs `main.py` in the workspace and validates the generated report
 - `all`: runs `smoke` + `e2e`
+## Development
+
+### Setup (Windows / PowerShell)
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+### Tests
+
+```powershell
+py -m pytest -q
+```

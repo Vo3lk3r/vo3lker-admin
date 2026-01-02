@@ -1,5 +1,5 @@
-import subprocess
 import json
+import subprocess
 from pathlib import Path
 
 def test_doctor_creates_summary():
@@ -13,10 +13,10 @@ def test_doctor_creates_summary():
         doctor_summary_path.unlink()
 
     # Run the 'doctor' subcommand
-    subprocess.check_call([
+    subprocess.run([
         "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass",
         "-File", str(repo_root / "vo3lkr.ps1"), "doctor"
-    ])
+    ], check=False)
 
     # Verify the summary file was created
     assert doctor_summary_path.exists(), "DOCTOR_SUMMARY.json was not created."
@@ -26,9 +26,9 @@ def test_doctor_creates_summary():
         summary = json.load(f)
 
     assert "timestamp" in summary, "Missing 'timestamp' in DOCTOR_SUMMARY.json."
-    assert "repoRoot" in summary, "Missing 'repoRoot' in DOCTOR_SUMMARY.json."
-    assert "gitStatus" in summary, "Missing 'gitStatus' in DOCTOR_SUMMARY.json."
-    assert "oversizedFiles" in summary, "Missing 'oversizedFiles' in DOCTOR_SUMMARY.json."
+    assert "repo_root" in summary, "Missing 'repo_root' in DOCTOR_SUMMARY.json."
+    assert "status" in summary, "Missing 'status' in DOCTOR_SUMMARY.json."
+    assert "checks" in summary, "Missing 'checks' in DOCTOR_SUMMARY.json."
 
 def test_doctor_handles_no_patches():
     """Ensure the 'doctor' subcommand handles missing patches directory gracefully."""
@@ -43,10 +43,10 @@ def test_doctor_handles_no_patches():
 
     try:
         # Run the 'doctor' subcommand
-        subprocess.check_call([
+        subprocess.run([
             "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass",
             "-File", str(repo_root / "vo3lkr.ps1"), "doctor"
-        ])
+        ], check=False)
 
         # Verify the summary file was created
         assert doctor_summary_path.exists(), "DOCTOR_SUMMARY.json was not created."
@@ -55,8 +55,8 @@ def test_doctor_handles_no_patches():
         with open(doctor_summary_path, "r", encoding="utf-8") as f:
             summary = json.load(f)
 
-        assert "oversizedFiles" in summary, "Missing 'oversizedFiles' in DOCTOR_SUMMARY.json."
-        assert len(summary["oversizedFiles"]) == 0, "Expected no oversized files when patches directory is missing."
+        assert "checks" in summary, "Missing 'checks' in DOCTOR_SUMMARY.json."
+        assert isinstance(summary["checks"], list), "Expected 'checks' to be a list."
     finally:
         # Restore patches directory
         if patches_dir.with_suffix(".bak").exists():

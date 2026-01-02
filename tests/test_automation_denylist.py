@@ -63,12 +63,12 @@ def test_io_error_skips_file_and_continues(tmp_path, monkeypatch):
             raise PermissionError("denied")
         return real_read_text(self, *args, **kwargs)
 
-    with monkeypatch.patch("src.automation.Path.read_text", fake_read_text):
-        rc = run_automation(
-            project_root=root,
-            input_path_str=str(data_dir),
-            output_dir_str=str(out_dir),
-        )
+    monkeypatch.setattr("src.automation.Path.read_text", fake_read_text)
+    rc = run_automation(
+        project_root=root,
+        input_path_str=str(data_dir),
+        output_dir_str=str(out_dir),
+    )
 
     assert rc == 2, "Expected partial success exit code when a file is skipped"
 
