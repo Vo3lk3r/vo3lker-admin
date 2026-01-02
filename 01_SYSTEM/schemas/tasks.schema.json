@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tasks",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "status": { "type": "string" },
+    "priority": { "type": "string" },
+    "due_date_iso": { "type": "string" }
+  },
+  "required": ["id", "title", "status", "priority", "due_date_iso"]
+}
