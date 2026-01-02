@@ -16,9 +16,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
 
-from .evidence import sha256_file, write_manifest_for_path
-from .legal_render import render_letter_bundle
-from .ssot_csv import append_row
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.evidence import sha256_file, write_manifest_for_path
+from src.legal_render import render_letter_bundle
+from src.ssot_csv import append_row
 
 
 def _get_logger() -> logging.Logger:
@@ -552,13 +556,6 @@ def build_case_pack(
     manifest_sha_path = (idx_dir / "casepack.manifest.sha256").resolve()
     manifest_sha_path.write_text(sha256_file(manifest_json) + "\n", encoding="utf-8")
 
-    # Export zip (deterministic contents). NOTE: ZIP excludes HASHES.sha256 to avoid circular hashing.
-    _make_zip_deterministic(export_zip, casepack_root, case_id, include_rel_prefix=case_id)
-
-    # Final HASHES.sha256 (excludes itself; includes zip, index, inventory, manifest)
-    final_hashes = _compute_hashes(casepack_root)
-    _write_hashes_sha256(casepack_root, final_hashes)
-
     # --- COMPLIANCE: Build inventory.json and chain.json, write manifests, include in ZIP ---
     # Import compliance modules
     import sys
@@ -601,6 +598,13 @@ def build_case_pack(
     chain_manifest_sha.write_text(sha256_file(chain_manifest) + "\n", encoding="utf-8")
 
     # All compliance artifacts are now present in 00_INDEX and will be included in ZIP
+
+    # Export zip (deterministic contents). NOTE: ZIP excludes HASHES.sha256 to avoid circular hashing.
+    _make_zip_deterministic(export_zip, casepack_root, case_id, include_rel_prefix="")
+
+    # Final HASHES.sha256 (excludes itself; includes zip, index, inventory, manifest)
+    final_hashes = _compute_hashes(casepack_root)
+    _write_hashes_sha256(casepack_root, final_hashes)
 
     return CasePackResult(casepack_root=casepack_root, export_zip=export_zip, manifest_json=manifest_json)
 
@@ -821,22 +825,26 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         if due_date:
             created_at = datetime.now().isoformat()
             deadline_id = hashlib.sha256(f"{case_id}|{due_date}".encode("utf-8")).hexdigest()[:12]
-            append_row(
-                ssot_root=ssot_root,
-                name="deadlines",
-                row_dict={
-                    "deadline_id": deadline_id,
-                    "created_at": created_at,
-                    "due_date": due_date,
-                    "area": "legal",
-                    "priority": "P0",
-                    "title": f"Case deadline: {subject}" if subject else f"Case deadline: {case_id}",
-                    "source_ref": case_id,
-                    "status": "open",
-                    "notes": "",
-                },
-                upsert=False,
-            )
+            deadlines_csv = ssot_root / "registers" / "deadlines.csv"
+            if deadlines_csv.exists():
+                append_row(
+                    ssot_root=ssot_root,
+                    name="deadlines",
+                    row_dict={
+                        "deadline_id": deadline_id,
+                        "created_at": created_at,
+                        "due_date": due_date,
+                        "area": "legal",
+                        "priority": "P0",
+                        "title": f"Case deadline: {subject}" if subject else f"Case deadline: {case_id}",
+                        "source_ref": case_id,
+                        "status": "open",
+                        "notes": "",
+                    },
+                    upsert=False,
+                )
+            else:
+                logger.warning("[WARN] deadlines registry missing: %s", deadlines_csv)
 
         chain_json = (run_dir / "chain.json").resolve()
         chain_payload: dict[str, Any] = {
@@ -1081,23 +1089,28 @@ def main() -> int:
     if not case_id and not from_msg:
         raise SystemExit("Must provide --case-id or --from-msg")
 
-    # Default output dir: output/casepacks/<case_id>
+    # Output base dir (casepack root is <out_base>/casepacks/<case_id>)
     if args.out:
-        out_dir = _resolve_user_path(root, root, args.out)
+        out_base = _resolve_user_path(root, root, args.out)
     else:
-        if not case_id and from_msg:
-            case_id = from_msg
-        out_dir = (root / "output" / "casepacks" / case_id).resolve()
+        out_base = (root / "output").resolve()
+    if not case_id and from_msg:
+        case_id = from_msg
 
-    res = build_legal_case_pack_v2(ssot_root=ssot_root, case_id=case_id, from_msg=from_msg, out_dir=out_dir)
+    res = build_case_pack(
+        case_id=case_id,
+        ssot_root=ssot_root,
+        out_dir=out_base,
+        include_statepack=False,
+        pdf=False,
+    )
 
-    logger.info("CASEPACK_V2: OK")
-    logger.info("case_id: %s", res.case_id)
-    logger.info("out_dir: %s", res.out_dir)
-    logger.info("zip: %s", res.zip_path)
-    logger.info("summary: %s", res.summary_json)
-    logger.info("chain: %s", res.chain_json)
-    logger.info("CASEPACK_PATH=%s", res.zip_path)
+    logger.info("CASEPACK: OK")
+    logger.info("case_id: %s", case_id)
+    logger.info("casepack_root: %s", res.casepack_root)
+    logger.info("zip: %s", res.export_zip)
+    logger.info("manifest: %s", res.manifest_json)
+    logger.info("CASEPACK_PATH=%s", res.export_zip)
     return 0
 
 

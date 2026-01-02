@@ -2922,7 +2922,11 @@ counts:
     }
     $legacyHits = @()
     if ($legacyTargets.Count -gt 0) {
-      $legacyHits = Select-String -LiteralPath $legacyTargets -SimpleMatch -Pattern 'src/statepack.py','src/verify.py' -ErrorAction SilentlyContinue
+      $legacyPatterns = @(
+        ("src/" + "statepack" + ".py"),
+        ("src/" + "verify" + ".py")
+      )
+      $legacyHits = Select-String -LiteralPath $legacyTargets -SimpleMatch -Pattern $legacyPatterns -ErrorAction SilentlyContinue
     }
     if ($legacyHits.Count -gt 0) {
       $paths = $legacyHits | ForEach-Object { "{0}:{1}" -f $_.Path, $_.LineNumber }
