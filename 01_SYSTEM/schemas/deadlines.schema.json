@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deadlines",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "due_date_iso": { "type": "string" },
+    "status": { "type": "string" }
+  },
+  "required": ["id", "title", "due_date_iso", "status"]
+}
