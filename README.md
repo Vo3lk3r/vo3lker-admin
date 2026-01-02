@@ -1,16 +1,72 @@
-# Vo3lk3r - Admin & Automations
+# vo3lkr-setup-check
 
-**Workflows**
-- ![Backup](https://github.com/Vo3lk3r/Vo3lk3r-admin/actions/workflows/backup-all.yml/badge.svg) [Backup All Repos](../../actions/workflows/backup-all.yml)
-- ![Audit](https://github.com/Vo3lk3r/Vo3lk3r-admin/actions/workflows/audit.yml/badge.svg) [Repo Audit](../../actions/workflows/audit.yml)
-- ![Combined](https://github.com/Vo3lk3r/Vo3lk3r-admin/actions/workflows/backup-and-audit.yml/badge.svg) [Backup -> Audit](../../actions/workflows/backup-and-audit.yml)
+## Quick verify
+- Lokal: `pwsh -NoProfile -ExecutionPolicy Bypass -File tools/ci_smoke.ps1`
+- CI: GitHub Actions Workflow `.github/workflows/ci.yml` (läuft auf master push/PR)
+Automatischer System- & Dev-Check für das Vo3lk3r-Setup.
 
-**Was passiert**
-- **Backup**: Alle Repos spiegeln, komprimieren, als Artefakte ablegen.
-- **Audit**: Alle Repos + Rechte auflisten (`audit.json` als Artefakt).
-- **Combined**: Startet Backup, dann Audit.
+## Line Endings
+Line endings are normalized to LF via `.gitattributes`. Do not rely on CRLF.
 
-**Läufe**
-- Zuletzt gelaufene Jobs: siehe **Actions** -> jeweiliger Workflow.
-- Artefakte: im jeweiligen Run unter **Artifacts** (z. B. `github-backups`, `repo-audit`).
+## Checks
+- Python / pip
+- Node / npm
+- Git
+- VS Code Extensions (Basis)
+- Ordnerstruktur
+- Guardrail: `patches/` is enforced to stay small (verify/audit fails if any file exceeds 25MB; override via `VO3LK3R_PATCH_MAX_MB`).
 
+## Nutzung
+- PowerShell: `.\check.ps1`
+
+## Quickstart (Python)
+
+Run the minimal automation from the project root:
+
+```
+.\.venv\Scripts\python.exe .\main.py
+```
+
+- Input file: `data/input.txt` (must exist, UTF-8)
+- Output directory: `output/` (created at runtime if missing)
+
+The command writes a timestamped report file `output/report_YYYY-MM-DD_HHMMSS.txt` containing a header, project root path, character and line counts, and the first 200 characters as preview.
+
+## E2E (Automation + Smoke)
+
+From the project root (PowerShell):
+
+```
+$py = ".\\.venv\\Scripts\\python.exe"
+& $py .\main.py --input data\input.txt --out output
+& $py .\tests\run.py --mode e2e --input data\input.txt --out output
+```
+
+## Tests (unified runner)
+
+Use the consolidated test entrypoint:
+
+```
+$py = ".\\.venv\\Scripts\\python.exe"
+& $py .\tests\run.py --mode all --input data\input.txt --out output
+```
+
+Modes:
+- `smoke`: isolated test (temporary project root)
+- `e2e`: runs `main.py` in the workspace and validates the generated report
+- `all`: runs `smoke` + `e2e`
+## Development
+
+### Setup (Windows / PowerShell)
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+### Tests
+
+```powershell
+py -m pytest -q
+```
