@@ -1,0 +1,22 @@
+# generated outputs / reports / artifacts
+reports/
+out/
+output/
+exports/
+backup/
+
+# archives + scan artifacts
+*.zip
+*.7z
+*.part*
+*.tsv
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+coverage/
