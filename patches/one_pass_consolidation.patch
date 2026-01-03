@@ -1,0 +1,537 @@
+diff --git a/01_SYSTEM/base/MANIFEST_CONTRACT.md b/01_SYSTEM/base/MANIFEST_CONTRACT.md
+index da6dc57..e6e7ff2 100644
+--- a/01_SYSTEM/base/MANIFEST_CONTRACT.md
++++ b/01_SYSTEM/base/MANIFEST_CONTRACT.md
+@@ -25,9 +25,14 @@ Each attachment entry MUST include:
+ 
+ - `name` (string)
+ - `exists` (bool)
+-- `path` (string, absolute)
+-- `sha256` (string, **64 lowercase hex chars**)
+-  - Must be present for every discovered attachment.
++- `path_rel` (string, relative; privacy-safe)
++- `bytes` (int, >0 when exists==true)
++- `sha256` (string, **64 lowercase hex chars**) when `exists == true`
++
++Optional (debug only):
++
++- `path_abs` (string)
++  - Included only when debug paths are enabled (`--debug-paths` or `VO3LK3R_DEBUG_PATHS=1`).
+ 
+ Optional fields may exist (example: `bytes`).
+ 
+diff --git a/src/ingest.py b/src/ingest.py
+index 235bd86..210089d 100644
+--- a/src/ingest.py
++++ b/src/ingest.py
+@@ -454,9 +454,12 @@ def _write_register_entry(
+ 
+         after_sha = sha256_file(register_csv) if register_csv.exists() else ""
+         record_id = str(row.get("id") or "")
++        debug = debug_paths_enabled()
++        target_fields = redact_path_fields(path=register_csv, base=ssot_root, debug=debug)
+         meta: dict[str, object] = {
+             "operation": "append",
+-            "target": str(register_csv.resolve()),
++            "target": str(target_fields.get("path_rel") or register_csv.name),
++            **({"target_abs": str(target_fields.get("path_abs"))} if target_fields.get("path_abs") else {}),
+             "record_id": record_id,
+             "before": {"sha256": before_sha},
+             "after": {"sha256": after_sha},
+@@ -489,9 +492,12 @@ def _write_register_entry(
+         now_iso_seconds=_now_iso_seconds(),
+     )
+ 
++    debug = debug_paths_enabled()
++    target_fields = redact_path_fields(path=register_csv, base=ssot_root, debug=debug)
+     meta: dict[str, object] = {
+         "operation": op,
+-        "target": str(result.target),
++        "target": str(target_fields.get("path_rel") or register_csv.name),
++        **({"target_abs": str(target_fields.get("path_abs"))} if target_fields.get("path_abs") else {}),
+         "record_id": record_id,
+         "before": {"sha256": result.before_sha256},
+         "after": {"sha256": result.after_sha256},
+@@ -502,7 +508,6 @@ def _write_register_entry(
+ 
+ def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> list[dict[str, object]]:
+     attachments: list[dict[str, object]] = []
+-    repo_root = Path(__file__).resolve().parents[1]
+     debug = debug_paths_enabled()
+     for p in sorted(inbox_dir.glob(f"{message_id}__attach_*")):
+         if not p.is_file():
+@@ -518,7 +523,8 @@ def _discover_attachments_for_message(*, message_id: str, inbox_dir: Path) -> li
+             sha = None
+             error = str(e)
+ 
+-        path_fields = redact_path_fields(path=p, base=repo_root, debug=debug)
++        # Contract: attachment path_rel should be relative to the connector inbox root.
++        path_fields = redact_path_fields(path=p, base=inbox_dir, debug=debug)
+         attachments.append(
+             {
+                 "name": p.name,
+diff --git a/tests/run.py b/tests/run.py
+index 4ca0b22..046c063 100644
+--- a/tests/run.py
++++ b/tests/run.py
+@@ -882,6 +882,27 @@ def run_ingest_tagging_spec_v1_workspace() -> int:
+             print("ERROR: response manifest json missing:", mj)
+             return 54
+         payload = json.loads(mj.read_text(encoding="utf-8"))
++
++        def _has_abs_path(obj: object) -> bool:
++            if isinstance(obj, str):
++                s = obj.strip()
++                # Drive-letter paths (C:\... or C:/...)
++                if len(s) >= 3 and s[1] == ":" and s[2] in {"\\", "/"}:
++                    return True
++                # UNC paths (\\server\share)
++                if s.startswith("\\\\"):
++                    return True
++                return False
++            if isinstance(obj, list):
++                return any(_has_abs_path(x) for x in obj)
++            if isinstance(obj, dict):
++                return any(_has_abs_path(v) for v in obj.values())
++            return False
++
++        if _has_abs_path(payload):
++            print("ERROR: manifest should not contain absolute paths by default")
++            return 54
++
+         ctx = payload.get("context") or {}
+         if ctx.get("tagging_spec") != "v1.0":
+             print("ERROR: manifest missing tagging_spec=v1.0")
+@@ -1014,6 +1035,110 @@ def run_ingest_tagging_spec_v1_workspace() -> int:
+             pass
+ 
+ 
++def run_ingest_idempotency_workspace() -> int:
++    """Idempotency test: outbox marker prevents duplicate SSOT writes without --reprocess."""
++
++    project_root = _project_root()
++    sys.path.insert(0, str(project_root))
++
++    try:
++        from src.ingest import run_ingest_once
++    except Exception as e:
++        print("ERROR: could not import src.ingest.run_ingest_once:", e)
++        return 75
++
++    inbox = (project_root / "output" / "_idempo_inbox" / "telegram").resolve()
++    outbox = (project_root / "output" / "_idempo_outbox" / "telegram").resolve()
++    ssot_root = (project_root / "output" / "ssot_test").resolve()
++
++    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
++    msg_id = f"idempo_legal_{stamp}"
++    msg_path = (inbox / f"{msg_id}.txt").resolve()
++    processed_path = (inbox / "_processed" / msg_path.name).resolve()
++
++    msg_text = "\n".join(
++        [
++            "#LEGAL #NEW",
++            "FROM: tests",
++            f"CASE_ID: {msg_id}",
++            "AUTHORITY: Jobcenter",
++            "SUBJECT: idempotency",
++            "",
++            "hello",
++            "",
++        ]
++    )
++
++    try:
++        for d in (inbox.parent, outbox.parent):
++            if d.exists():
++                shutil.rmtree(d)
++    except Exception:
++        pass
++    try:
++        if ssot_root.exists():
++            shutil.rmtree(ssot_root)
++    except Exception:
++        pass
++
++    inbox.mkdir(parents=True, exist_ok=True)
++    outbox.mkdir(parents=True, exist_ok=True)
++    msg_path.write_text(msg_text, encoding="utf-8")
++
++    # First run: should process and write exactly one row.
++    r1 = run_ingest_once(
++        project_root=project_root,
++        connectors=["telegram"],
++        zip_enabled=False,
++        inbox_dir_override=inbox,
++        outbox_dir_override=outbox,
++        ssot_root=ssot_root,
++        only=msg_id,
++    )
++    m1 = [r for r in r1 if getattr(r, "message_id", "") == msg_id]
++    if not m1 or m1[0].status != "ok":
++        print("ERROR: expected first run to process message")
++        return 76
++
++    reg = (ssot_root / "registers" / "legal_cases.csv").resolve()
++    if not reg.exists():
++        print("ERROR: expected ssot legal_cases.csv to exist:", reg)
++        return 76
++
++    rows1 = [r for r in csv.DictReader(reg.read_text(encoding="utf-8").splitlines()) if (r.get("id") or "") == msg_id]
++    if len(rows1) != 1:
++        print("ERROR: expected exactly 1 row after first run")
++        return 76
++
++    # Simulate a repeated run with the same message id present again.
++    if not processed_path.exists():
++        print("ERROR: expected message to be moved to _processed")
++        return 76
++    msg_path.write_text(processed_path.read_text(encoding="utf-8"), encoding="utf-8")
++
++    r2 = run_ingest_once(
++        project_root=project_root,
++        connectors=["telegram"],
++        zip_enabled=False,
++        inbox_dir_override=inbox,
++        outbox_dir_override=outbox,
++        ssot_root=ssot_root,
++        only=msg_id,
++    )
++    m2 = [r for r in r2 if getattr(r, "message_id", "") == msg_id]
++    if not m2 or m2[0].status != "skipped" or (m2[0].error or "") != "already_processed":
++        print("ERROR: expected second run to be skipped as already_processed")
++        return 76
++
++    rows2 = [r for r in csv.DictReader(reg.read_text(encoding="utf-8").splitlines()) if (r.get("id") or "") == msg_id]
++    if len(rows2) != 1:
++        print("ERROR: idempotency failed; duplicate row written")
++        return 76
++
++    print("IDEMPOTENCY: OK")
++    return 0
++
++
+ def run_ingest_attachment_sha256_workspace() -> int:
+     """Ingest attachment sha256 test (workspace).
+ 
+@@ -2259,6 +2384,9 @@ def main() -> int:
+         if rc != 0:
+             return rc
+         rc = run_ingest_attachment_sha256_workspace()
++        if rc != 0:
++            return rc
++        rc = run_ingest_idempotency_workspace()
+         if rc != 0:
+             return rc
+         rc = run_ssot_lifecycle_workspace()
+diff --git a/tools/smoke_tagging.ps1 b/tools/smoke_tagging.ps1
+index 47b5982..aab83ef 100644
+--- a/tools/smoke_tagging.ps1
++++ b/tools/smoke_tagging.ps1
+@@ -7,176 +7,180 @@ function Fail([string]$Message) {
+ 
+ $root = Resolve-Path (Join-Path $PSScriptRoot '..')
+ $py = Join-Path $root '.venv\Scripts\python.exe'
+-if (-not (Test-Path $py)) {
+-  Fail "Python venv not found at: $py"
++if (-not (Test-Path -LiteralPath $py)) {
++  Fail "Python venv not found at: $py. Run: pwsh ./vo3lkr.ps1 verify"
+ }
+ 
+-$inbox = Join-Path $root 'data\inbox\telegram'
+-$outbox = Join-Path $root 'data\outbox\telegram'
+-$ssotRoot = Join-Path $root 'output\ssot_smoke'
++New-Item -ItemType Directory -Force -Path (Join-Path $root 'output') | Out-Null
++
++# Deterministic sandbox paths (do not touch data/inbox or data/outbox)
++$inbox = Join-Path $root 'output\_smoke_inbox\telegram'
++$outbox = Join-Path $root 'output\_smoke_outbox\telegram'
++$ssotRoot = Join-Path $root 'output\_smoke_ssot'
+ $summaryPath = Join-Path $root 'output\SMOKE_SUMMARY.json'
+ 
+-New-Item -ItemType Directory -Force -Path $inbox | Out-Null
+-New-Item -ItemType Directory -Force -Path (Join-Path $root 'output') | Out-Null
+-New-Item -ItemType Directory -Force -Path $ssotRoot | Out-Null
++function Reset-Sandbox {
++  foreach ($p in @(
++      (Join-Path $root 'output\_smoke_inbox'),
++      (Join-Path $root 'output\_smoke_outbox'),
++      (Join-Path $root 'output\_smoke_ssot')
++    )) {
++    if (Test-Path -LiteralPath $p) {
++      try { Remove-Item -LiteralPath $p -Recurse -Force } catch { }
++    }
++  }
++  New-Item -ItemType Directory -Force -Path $inbox | Out-Null
++  New-Item -ItemType Directory -Force -Path $outbox | Out-Null
++  New-Item -ItemType Directory -Force -Path $ssotRoot | Out-Null
++}
++
++function Assert([bool]$Cond, [string]$Message) {
++  if (-not $Cond) { throw $Message }
++}
+ 
+ $msgs = @(
+   @{ id = 'msg_smoke_001'; body = @"
+-#LEGAL #NEW
+-FROM: telegram
+-CASE_ID: msg_smoke_001
+-SUBJECT: smoke message 001
+-AUTHORITY: Jobcenter
+-
+-Smoke message 001
+-"@; attach = $null
+-  },
+-  @{ id = 'msg_smoke_001_b_update'; body = @"
+-#LEGAL #UPDATE
+-FROM: telegram
+-ID: msg_smoke_001
+-AUTHORITY: Agentur
+-
+-Smoke update 001
+-"@; attach = $null
+-  },
+-  @{ id = 'msg_smoke_001_c_close'; body = @"
+-#LEGAL #CLOSE
++#CONTENT #NEW
+ FROM: telegram
+ ID: msg_smoke_001
++SUBJECT: smoke content 001
+ 
+-Smoke close 001
+-"@; attach = $null
+-  },
++Smoke content 001
++"@; attach = $null },
+   @{ id = 'msg_smoke_002'; body = @"
+ #LEGAL #NEW
+ FROM: telegram
+ CASE_ID: msg_smoke_002
+-SUBJECT: smoke message 002
++AUTHORITY: Jobcenter
++SUBJECT: smoke legal 002
+ 
+-Smoke message 002
+-"@; attach = $null
+-  },
++Smoke legal 002
++"@; attach = $null },
+   @{ id = 'msg_smoke_003'; body = @"
+ #LEGAL #NEW
+ FROM: telegram
+ CASE_ID: msg_smoke_003
+-SUBJECT: smoke message 003
++AUTHORITY: Jobcenter
++SUBJECT: smoke legal 003 + attachment
+ 
+-Smoke message 003
+-"@; attach = @{ name = 'msg_smoke_003__attach_01.txt'; content = "Attachment content for smoke 003" }
+-  }
++Smoke legal 003
++"@; attach = @{ name = 'msg_smoke_003__attach_01.txt'; content = 'Attachment content for smoke 003' } }
+ )
+ 
+-foreach ($m in $msgs) {
+-  $msgPath = Join-Path $inbox ($m.id + '.txt')
+-  Set-Content -LiteralPath $msgPath -Value $m.body -Encoding utf8
+-  if ($null -ne $m.attach) {
+-    $aPath = Join-Path $inbox $m.attach.name
+-    Set-Content -LiteralPath $aPath -Value $m.attach.content -Encoding utf8
++$startedAt = Get-Date
++$results = @()
++$ok = $false
++
++try {
++  Reset-Sandbox
++
++  foreach ($m in $msgs) {
++    $msgPath = Join-Path $inbox ($m.id + '.txt')
++    Set-Content -LiteralPath $msgPath -Value $m.body -Encoding utf8
++    if ($null -ne $m.attach) {
++      $aPath = Join-Path $inbox $m.attach.name
++      Set-Content -LiteralPath $aPath -Value $m.attach.content -Encoding utf8
++    }
+   }
+-}
+ 
+-Write-Host "[SMOKE] Running ingest..." -ForegroundColor Cyan
+-& $py -m src.ingest --connectors telegram --no-zip --ssot-root $ssotRoot
++  Write-Host "[SMOKE] Running ingest..." -ForegroundColor Cyan
++  & $py -m src.ingest --source telegram --inbox 'output/_smoke_inbox/telegram' --outbox 'output/_smoke_outbox/telegram' --ssot-root 'output/_smoke_ssot' --no-zip | Out-Host
+ 
+-$results = @()
+-$okCount = 0
++  foreach ($m in $msgs) {
++    $msgOut = Join-Path $outbox $m.id
++    Assert (Test-Path -LiteralPath $msgOut) "Missing outbox dir: $msgOut"
+ 
+-foreach ($m in $msgs) {
+-  $msgOut = Join-Path $outbox $m.id
+-  if (-not (Test-Path $msgOut)) {
+-    Fail "Missing outbox dir: $msgOut"
+-  }
++    $manifestPath = Join-Path $msgOut 'response.manifest.json'
++    Assert (Test-Path -LiteralPath $manifestPath) "Missing manifest: $manifestPath"
+ 
+-  $manifestPath = Join-Path $msgOut 'response.manifest.json'
+-  if (-not (Test-Path $manifestPath)) {
+-    Fail "Missing manifest: $manifestPath"
+-  }
++    $markerPath = Join-Path $msgOut '.processed.json'
++    Assert (Test-Path -LiteralPath $markerPath) "Missing processed marker: $markerPath"
+ 
+-  $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
++    $manifestText = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8
++    $manifest = $manifestText | ConvertFrom-Json
+ 
+-  $attachments = @()
+-  if ($null -ne $manifest.context -and $null -ne $manifest.context.attachments) {
+-    $attachments = @($manifest.context.attachments)
+-  }
++    # Default mode is privacy-safe: do not leak absolute paths.
++    Assert (-not ($manifestText -match '"path_abs"\s*:\s*"[A-Za-z]:\\')) "Absolute paths leaked (path_abs) in: $manifestPath"
+ 
+-  $ssotOk = $true
+-  $ssot = $null
+-  if ($null -ne $manifest.context -and $null -ne $manifest.context.ssot) {
+-    $ssot = $manifest.context.ssot
+-  }
++    $attachments = @()
++    if ($null -ne $manifest.context -and $null -ne $manifest.context.attachments) {
++      $attachments = @($manifest.context.attachments)
++    }
+ 
+-  $attachOk = $true
+-  $attachDetails = @()
+-  foreach ($a in $attachments) {
+-    $sha = [string]$a.sha256
+-    if ($sha.Length -ne 64 -or $sha -notmatch '^[0-9a-f]{64}$') {
+-      $attachOk = $false
++    $attachOk = $true
++    if ($null -ne $m.attach) {
++      $want = $m.attach.name
++      $row = ($attachments | Where-Object { $_.name -eq $want -and $_.exists -eq $true } | Select-Object -First 1)
++      if ($null -eq $row) { $attachOk = $false }
++      else {
++        $sha = ([string]$row.sha256).Trim()
++        $bytes = $row.bytes
++        $pr = ([string]$row.path_rel).Trim()
++        $bytesInt = 0
++        try { $bytesInt = [int64]$bytes } catch { $bytesInt = 0 }
++
++        if ($sha -notmatch '^[0-9a-f]{64}$') { $attachOk = $false }
++        if (-not ($bytesInt -gt 0)) { $attachOk = $false }
++        if (-not $pr) { $attachOk = $false }
++        if ($row.PSObject.Properties.Name -contains 'path_abs') {
++          $pa = ([string]$row.path_abs).Trim()
++          if ($pa) { $attachOk = $false }
++        }
++      }
+     }
+-    $attachDetails += @{
+-      name   = [string]$a.name
+-      path   = [string]$a.path
+-      exists = [bool]$a.exists
+-      sha256 = $sha
++
++    $results += @{
++      message_id = $m.id
++      outbox_dir = [string]$msgOut
++      manifest = [string]$manifestPath
++      processed_marker = [string]$markerPath
++      attachments_ok = $attachOk
+     }
+-  }
+ 
+-  if ($null -ne $m.attach -and $attachments.Count -lt 1) {
+-    $attachOk = $false
++    if (-not $attachOk) { Fail "Attachment validation failed for: $($m.id)" }
+   }
+ 
+-  if ($m.id -like '*_b_update' -or $m.id -like '*_c_close') {
+-    if ($null -eq $ssot) {
+-      $ssotOk = $false
+-    }
+-    else {
+-      $op = [string]$ssot.operation
+-      if ($m.id -like '*_b_update' -and $op -ne 'update') { $ssotOk = $false }
+-      if ($m.id -like '*_c_close' -and $op -ne 'close') { $ssotOk = $false }
+-
+-      $before = [string]$ssot.before.sha256
+-      $after = [string]$ssot.after.sha256
+-      if ($before.Length -ne 64 -or $before -notmatch '^[0-9a-f]{64}$') { $ssotOk = $false }
+-      if ($after.Length -ne 64 -or $after -notmatch '^[0-9a-f]{64}$') { $ssotOk = $false }
+-    }
+-  }
++  # Validate SSOT rows exist
++  $legalReg = Join-Path $ssotRoot 'registers\legal_cases.csv'
++  $contentReg = Join-Path $ssotRoot 'registers\content_queue.csv'
++  Assert (Test-Path -LiteralPath $legalReg) "Missing SSOT register: $legalReg"
++  Assert (Test-Path -LiteralPath $contentReg) "Missing SSOT register: $contentReg"
+ 
+-  $markerPath = Join-Path $msgOut '.processed.json'
+-  $markerOk = Test-Path $markerPath
+-
+-  $results += @{
+-    message_id              = $m.id
+-    outbox_dir              = $msgOut
+-    manifest                = $manifestPath
+-    processed_marker        = $markerPath
+-    processed_marker_exists = $markerOk
+-    attachments_ok          = $attachOk
+-    attachments             = $attachDetails
+-    ssot_ok                 = $ssotOk
+-    ssot                    = $ssot
+-  }
++  $legalRows = @(Import-Csv -LiteralPath $legalReg)
++  Assert (($legalRows | Where-Object { $_.id -eq 'msg_smoke_002' }).Count -eq 1) 'Expected exactly one legal row for msg_smoke_002'
++  Assert (($legalRows | Where-Object { $_.id -eq 'msg_smoke_003' }).Count -eq 1) 'Expected exactly one legal row for msg_smoke_003'
+ 
+-  if (-not $markerOk) { Fail "Missing processed marker: $markerPath" }
+-  if (-not $attachOk) { Fail "Attachment validation failed for: $($m.id)" }
+-  if (-not $ssotOk) { Fail "SSOT evidence validation failed for: $($m.id)" }
+-  $okCount += 1
++  $contentRows = @(Import-Csv -LiteralPath $contentReg)
++  Assert (($contentRows | Where-Object { $_.id -eq 'msg_smoke_001' }).Count -eq 1) 'Expected exactly one content row for msg_smoke_001'
++
++  $ok = $true
++}
++catch {
++  $results += @{ error = $_.Exception.Message }
++  $ok = $false
+ }
+ 
+ $summary = @{
+   schema_version = '1.0'
+-  ran_at         = (Get-Date).ToString('o')
+-  repo_root      = [string]$root
+-  python         = [string]$py
+-  ssot_root      = [string]$ssotRoot
+-  inbox          = [string]$inbox
+-  outbox         = [string]$outbox
+-  message_count  = $msgs.Count
+-  ok_count       = $okCount
+-  results        = $results
++  ran_at = (Get-Date).ToString('o')
++  ok = $ok
++  repo_root = [string]$root
++  python = [string]$py
++  ssot_root = [string]$ssotRoot
++  inbox = [string]$inbox
++  outbox = [string]$outbox
++  message_count = $msgs.Count
++  results = $results
++  duration_seconds = [Math]::Round(((Get-Date) - $startedAt).TotalSeconds, 3)
+ }
+ 
+ $summaryJson = $summary | ConvertTo-Json -Depth 10
+ Set-Content -LiteralPath $summaryPath -Value $summaryJson -Encoding utf8
+-Write-Host "[SMOKE][OK] Wrote summary: $summaryPath" -ForegroundColor Green
+-exit 0
++
++if ($ok) {
++  Write-Host "[SMOKE][OK] Wrote summary: $summaryPath" -ForegroundColor Green
++  exit 0
++}
++
++Write-Host "[SMOKE][FAIL] Wrote summary: $summaryPath" -ForegroundColor Red
++exit 1

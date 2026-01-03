@@ -1,0 +1,158 @@
+diff --git a/src/automation.py b/src/automation.py
+index 0000000..1111111 100644
+--- a/src/automation.py
++++ b/src/automation.py
+@@ -1,20 +1,74 @@
+ import argparse
+ import json
+ import os
+ from pathlib import Path
++from typing import Dict, List, Optional, Tuple
+ 
++#
++# Guardrails: Prevent self-recursive scans into generated/runtime folders unless explicitly allowed.
++#
++DEFAULT_EXCLUDED_DIR_NAMES = {
++    ".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox",
++    "node_modules", "dist", "build",
++    "output", "out", "exports", "reports", "backup",
++}
++
+ def build_arg_parser() -> argparse.ArgumentParser:
+     p = argparse.ArgumentParser()
+     p.add_argument("--input", required=True)
+     p.add_argument("--out", required=True)
+     p.add_argument("--zip", action="store_true")
++    p.add_argument(
++        "--allow-generated",
++        action="store_true",
++        help="Allow scanning into generated/runtime folders (output/out/exports/reports/backup/.venv/.git).",
++    )
++    p.add_argument(
++        "--soft-io-errors",
++        action="store_true",
++        help="Do not exit with code 2 on per-file OS I/O errors; still record skips.",
++    )
+     return p
+ 
++def _should_skip_dir(dir_name: str, allow_generated: bool) -> bool:
++    if allow_generated:
++        return False
++    return dir_name in DEFAULT_EXCLUDED_DIR_NAMES
++
++def _safe_read_text(path: Path) -> Tuple[Optional[str], Optional[str]]:
++    """
++    Returns (text, reason). If text is None, reason is a stable machine-readable skip reason.
++    """
++    try:
++        return path.read_text(encoding="utf-8"), None
++    except UnicodeDecodeError as e:
++        return None, f"unicode_decode_error:{e.__class__.__name__}"
++    except OSError as e:
++        # Typical Windows cases: access denied, file locked, path too long, etc.
++        err = getattr(e, "errno", None)
++        err_s = str(err) if err is not None else "unknown"
++        return None, f"oserror:{e.__class__.__name__}:errno={err_s}"
++
+ def main() -> int:
+     args = build_arg_parser().parse_args()
+     in_path = Path(args.input)
+     out_dir = Path(args.out)
+     out_dir.mkdir(parents=True, exist_ok=True)
+ 
+-    files = []
+-    for root, dirs, filenames in os.walk(in_path):
+-        for fn in filenames:
+-            files.append(Path(root) / fn)
++    files: List[Path] = []
++    for root, dirs, filenames in os.walk(in_path):
++        # Guardrails: prune dirs in-place to prevent recursion into generated/runtime folders.
++        dirs[:] = [d for d in dirs if not _should_skip_dir(d, args.allow_generated)]
++        for fn in filenames:
++            files.append(Path(root) / fn)
+ 
+-    processed = []
+-    skipped = []
++    processed: List[Dict] = []
++    skipped: List[Dict] = []
++    had_io_errors = False
+ 
+     for fp in files:
+-        try:
+-            content = fp.read_text(encoding="utf-8")
+-        except UnicodeDecodeError:
+-            skipped.append({"path": str(fp), "reason": "unicode"})
+-            continue
++        content, reason = _safe_read_text(fp)
++        if content is None:
++            skipped.append({"path": str(fp), "reason": reason or "unknown"})
++            if reason and reason.startswith("oserror:"):
++                had_io_errors = True
++            continue
+ 
+         # Existing processing logic should follow; keep changes minimal.
+-        processed.append({"path": str(fp), "bytes": len(content.encode("utf-8"))})
++        processed.append({"path": str(fp), "bytes": len(content.encode("utf-8"))})
+ 
+     report = {
+         "processed": processed,
+         "skipped": skipped,
++        "scan": {
++            "allow_generated": bool(args.allow_generated),
++            "excluded_dir_names": sorted(DEFAULT_EXCLUDED_DIR_NAMES) if not args.allow_generated else [],
++        },
+     }
+ 
+     report_path = out_dir / "automation_report.json"
+     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+ 
+-    return 0
++    # Exit policy:
++    # - If OS I/O errors occurred (access denied/locked/etc.), default to exit code 2
++    #   (unless user explicitly requests soft behavior).
++    if had_io_errors and not args.soft_io_errors:
++        return 2
++    return 0
+ 
+ if __name__ == "__main__":
+     raise SystemExit(main())
+
+diff --git a/tests/test_compliance_snapshot.py b/tests/test_compliance_snapshot.py
+index 0000000..1111111 100644
+--- a/tests/test_compliance_snapshot.py
++++ b/tests/test_compliance_snapshot.py
+@@ -1,14 +1,22 @@
+-import os
++import subprocess
++import sys
++from pathlib import Path
+ 
+ def test_compliance_snapshot_smoke(tmp_path):
+-    cmd = "python -m src.compliance_snapshot --out {}".format(tmp_path)
+-    rc = os.system(cmd)
+-    assert rc == 0
++    out_dir = Path(tmp_path)
++    cmd = [
++        sys.executable,
++        "-m", "src.compliance_snapshot",
++        "--out", str(out_dir),
++    ]
++    subprocess.run(cmd, check=True)
+
+diff --git a/tools/daily_run.ps1 b/tools/daily_run.ps1
+index 0000000..1111111 100644
+--- a/tools/daily_run.ps1
++++ b/tools/daily_run.ps1
+@@ -105,7 +105,20 @@
+ # ... existing script content ...
+ 
+-Write-Host "TODO: daily guidance goes here"
++# Replace placeholder TODO with meaningful default guidance (non-noisy).
++# If your script already sets a digest path variable, prefer that. Otherwise, this stays informational.
++if ($digestPath -and (Test-Path $digestPath)) {
++  Write-Host ("Daily digest created: {0}" -f $digestPath)
++  Write-Host ("Open: code `"{0}`"" -f $digestPath)
++} else {
++  Write-Host "Daily run finished."
++  Write-Host "If you expected a digest file, check output/daily and the ops report for errors."
++}

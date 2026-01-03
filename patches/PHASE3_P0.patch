@@ -1,0 +1,1572 @@
+diff --git a/src/ssot_csv.py b/src/ssot_csv.py
+index 49c13d0..3f01a7d 100644
+--- a/src/ssot_csv.py
++++ b/src/ssot_csv.py
+@@ -2,9 +2,190 @@ from __future__ import annotations
+ 
+ import csv
+ import hashlib
++import json
+ import uuid
+ from dataclasses import dataclass
+ from pathlib import Path
++from typing import Any
++
++
++def _infer_pk_field(fieldnames: list[str]) -> str:
++    for name in fieldnames:
++        if name.endswith("_id"):
++            return name
++    return "id"
++
++
++def _write_csv_atomic(*, target: Path, fieldnames: list[str], rows: list[dict[str, str]]) -> None:
++    target = target.resolve()
++    target.parent.mkdir(parents=True, exist_ok=True)
++
++    tmp = target.with_suffix(target.suffix + f".tmp.{uuid.uuid4().hex}")
++    with tmp.open("w", encoding="utf-8", newline="") as f:
++        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
++        writer.writeheader()
++        for r in rows:
++            writer.writerow({k: (r.get(k) or "") for k in fieldnames})
++
++    with tmp.open("r", encoding="utf-8", newline="") as f:
++        verify = csv.DictReader(f)
++        if list(verify.fieldnames or []) != fieldnames:
++            raise ValueError(f"Post-write header mismatch for temp file: {tmp}")
++
++    tmp.replace(target)
++
++
++def ensure_register(*, ssot_root: Path, name: str, header_list: list[str]) -> Path:
++    """Ensure a header-only CSV register exists under <ssot_root>/registers.
++
++    Never touches repo-tracked SSOT; caller must pass an explicit ssot_root.
++    """
++
++    ssot_root = Path(ssot_root).resolve()
++    stem = Path(name).stem
++    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
++    csv_path.parent.mkdir(parents=True, exist_ok=True)
++
++    expected = list(header_list)
++    if csv_path.exists():
++        with csv_path.open("r", encoding="utf-8", newline="") as f:
++            reader = csv.reader(f)
++            header = next(reader, [])
++        if header != expected:
++            raise ValueError(
++                f"Registry header mismatch for {csv_path}. Expected {expected} but found {header}."
++            )
++        return csv_path
++
++    with csv_path.open("w", encoding="utf-8", newline="") as f:
++        f.write(",".join(expected) + "\n")
++    return csv_path
++
++
++def read_csv(*, ssot_root: Path, name: str) -> list[dict[str, str]]:
++    ssot_root = Path(ssot_root).resolve()
++    stem = Path(name).stem
++    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
++    if not csv_path.exists():
++        raise FileNotFoundError(f"Registry not found: {csv_path}")
++    with csv_path.open("r", encoding="utf-8", newline="") as f:
++        reader = csv.DictReader(f)
++        return [dict(r) for r in reader]
++
++
++def append_row(
++    *,
++    ssot_root: Path,
++    name: str,
++    row_dict: dict[str, Any],
++    upsert: bool = False,
++) -> tuple[Path, str, bool]:
++    """Append a row to a SSOT CSV register.
++
++    Rules:
++    - Dedupes by primary key (first column ending with _id, else 'id').
++    - If duplicate exists: skip unless upsert=True.
++    - Always writes UTF-8, LF newlines.
++    """
++
++    ssot_root = Path(ssot_root).resolve()
++    stem = Path(name).stem
++    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
++    if not csv_path.exists():
++        raise FileNotFoundError(f"Registry not found (create via bootstrap): {csv_path}")
++
++    with csv_path.open("r", encoding="utf-8", newline="") as f:
++        reader = csv.DictReader(f)
++        fieldnames = list(reader.fieldnames or [])
++        rows = [dict(r) for r in reader]
++
++    if not fieldnames:
++        raise ValueError(f"Registry has empty header: {csv_path}")
++
++    pk_field = _infer_pk_field(fieldnames)
++    pk_value = str(row_dict.get(pk_field) or "").strip()
++    if not pk_value:
++        raise ValueError(f"Row missing primary key '{pk_field}'")
++
++    normalized: dict[str, str] = {}
++    for k in fieldnames:
++        v = row_dict.get(k, "")
++        normalized[k] = "" if v is None else str(v)
++
++    if set(normalized.keys()) != set(fieldnames):
++        raise ValueError(f"Row keys mismatch for {csv_path}. Expected {fieldnames}.")
++
++    existing_idx = None
++    for i, r in enumerate(rows):
++        if str(r.get(pk_field) or "").strip() == pk_value:
++            existing_idx = i
++            break
++
++    if existing_idx is not None:
++        if not upsert:
++            return csv_path, pk_value, False
++        rows[existing_idx] = {k: (normalized.get(k) or "") for k in fieldnames}
++        _write_csv_atomic(target=csv_path, fieldnames=fieldnames, rows=rows)
++        return csv_path, pk_value, True
++
++    rows.append({k: (normalized.get(k) or "") for k in fieldnames})
++    _write_csv_atomic(target=csv_path, fieldnames=fieldnames, rows=rows)
++    return csv_path, pk_value, True
++
++
++def update_row_by_pk(
++    *,
++    ssot_root: Path,
++    name: str,
++    pk_value: str,
++    updates: dict[str, Any],
++) -> tuple[Path, bool]:
++    ssot_root = Path(ssot_root).resolve()
++    stem = Path(name).stem
++    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
++    if not csv_path.exists():
++        raise FileNotFoundError(f"Registry not found: {csv_path}")
++
++    with csv_path.open("r", encoding="utf-8", newline="") as f:
++        reader = csv.DictReader(f)
++        fieldnames = list(reader.fieldnames or [])
++        rows = [dict(r) for r in reader]
++
++    if not fieldnames:
++        raise ValueError(f"Registry has empty header: {csv_path}")
++
++    pk_field = _infer_pk_field(fieldnames)
++    pk_value = str(pk_value).strip()
++    if not pk_value:
++        raise ValueError("pk_value must be non-empty")
++
++    idx = None
++    for i, r in enumerate(rows):
++        if str(r.get(pk_field) or "").strip() == pk_value:
++            idx = i
++            break
++    if idx is None:
++        return csv_path, False
++
++    new = dict(rows[idx])
++    for k, v in updates.items():
++        if k not in fieldnames:
++            continue
++        if k == pk_field:
++            continue
++        new[k] = "" if v is None else str(v)
++
++    rows[idx] = new
++    _write_csv_atomic(target=csv_path, fieldnames=fieldnames, rows=rows)
++    return csv_path, True
++
++
++def read_schema_required(*, schema_path: Path) -> list[str]:
++    payload = json.loads(schema_path.read_text(encoding="utf-8"))
++    required = payload.get("required")
++    if not isinstance(required, list) or not all(isinstance(x, str) for x in required):
++        raise ValueError(f"Schema 'required' must be a list of strings: {schema_path}")
++    return [str(x) for x in required]
+ 
+ 
+ def sha256_bytes(data: bytes) -> str:
+@@ -32,6 +213,7 @@ def update_csv_row_by_id(
+     updates: dict[str, str],
+     operation: str,
+     now_iso_seconds: str,
++    pk_field: str = "id",
+ ) -> SsotUpdateResult:
+     """Atomically update a CSV row by id.
+ 
+@@ -63,9 +245,11 @@ def update_csv_row_by_id(
+             f"Registry header mismatch for {csv_path}. Expected {expected} but found {fieldnames}."
+         )
+ 
++    pk_field = str(pk_field or "id").strip() or "id"
++
+     idx = None
+     for i, r in enumerate(rows):
+-        if (r.get("id") or "") == record_id:
++        if (r.get(pk_field) or "") == record_id:
+             idx = i
+             break
+ 
+@@ -106,7 +290,7 @@ def update_csv_row_by_id(
+ 
+     tmp = csv_path.with_suffix(csv_path.suffix + f".tmp.{uuid.uuid4().hex}")
+     with tmp.open("w", newline="", encoding="utf-8") as f:
+-        writer = csv.DictWriter(f, fieldnames=fieldnames)
++        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
+         writer.writeheader()
+         for r in rows:
+             writer.writerow({k: (r.get(k) or "") for k in fieldnames})
+diff --git a/tests/run.py b/tests/run.py
+index 238ab9e..a83ff23 100644
+--- a/tests/run.py
++++ b/tests/run.py
+@@ -2666,6 +2666,283 @@ def run_product_build_workspace() -> int:
+             pass
+ 
+ 
++def run_phase3_ssot_registers_headers_match_schema_repo() -> int:
++    """Phase 3 P0: repo SSOT headers must match schema.required in exact order."""
++
++    project_root = _project_root()
++    targets = ["finances", "tasks", "invoices"]
++
++    for stem in targets:
++        schema_path = (project_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
++        reg_path = (project_root / "01_SYSTEM" / "registers" / f"{stem}.csv").resolve()
++
++        if not schema_path.exists():
++            print("ERROR: missing schema:", schema_path)
++            return 210
++        if not reg_path.exists():
++            print("ERROR: missing register:", reg_path)
++            return 210
++
++        schema = json.loads(schema_path.read_text(encoding="utf-8"))
++        required = list(schema.get("required") or [])
++        if not required or not all(isinstance(x, str) for x in required):
++            print("ERROR: invalid schema.required for:", schema_path)
++            return 211
++
++        header = (reg_path.read_text(encoding="utf-8").splitlines() or [""])[0].strip()
++        cols = [c.strip() for c in header.split(",") if c.strip()]
++        if cols != required:
++            print("ERROR: header/schema mismatch for", stem)
++            print(" expected:", required)
++            print(" found   :", cols)
++            return 212
++
++    print("PHASE3 SSOT (repo): OK")
++    return 0
++
++
++def _prepare_sandbox_ssot(project_root: Path, sandbox_ssot: Path) -> None:
++    # Create a sandbox SSOT root under output/_test_ssot (mandatory constraint).
++    if sandbox_ssot.exists():
++        shutil.rmtree(sandbox_ssot)
++
++    (sandbox_ssot / "registers").mkdir(parents=True, exist_ok=True)
++    (sandbox_ssot / "schemas").mkdir(parents=True, exist_ok=True)
++
++    # Copy schemas for these registers from repo baseline.
++    for stem in ["finances", "tasks", "invoices"]:
++        src_schema = (project_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
++        dst_schema = (sandbox_ssot / "schemas" / f"{stem}.schema.json").resolve()
++        shutil.copyfile(src_schema, dst_schema)
++
++        schema = json.loads(dst_schema.read_text(encoding="utf-8"))
++        required = list(schema.get("required") or [])
++        reg_path = (sandbox_ssot / "registers" / f"{stem}.csv").resolve()
++        reg_path.write_text(",".join(required) + "\n", encoding="utf-8")
++
++
++def run_phase3_finance_add_no_duplicates_workspace() -> int:
++    """Phase 3 P0: finance add appends a row and dedupes by finance_id."""
++
++    project_root = _project_root()
++    sys.path.insert(0, str(project_root))
++
++    try:
++        from src.finance import add_finance
++    except Exception as e:
++        print("ERROR: could not import src.finance.add_finance:", e)
++        return 220
++
++    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase3_p0").resolve()
++    try:
++        _prepare_sandbox_ssot(project_root, sandbox_ssot)
++
++        finance_id_1, csv_path, wrote_1 = add_finance(
++            ssot_root=sandbox_ssot,
++            finance_type="income",
++            effective_date="2025-12-18",
++            category="affiliate",
++            amount_eur="12.34",
++            counterparty="",
++            memo="test",
++            source_ref="manual",
++            artifact_path="",
++            upsert=False,
++        )
++        finance_id_2, _csv_path2, wrote_2 = add_finance(
++            ssot_root=sandbox_ssot,
++            finance_type="income",
++            effective_date="2025-12-18",
++            category="affiliate",
++            amount_eur="12.34",
++            counterparty="",
++            memo="test",
++            source_ref="manual",
++            artifact_path="",
++            upsert=False,
++        )
++
++        if finance_id_1 != finance_id_2:
++            print("ERROR: expected deterministic finance_id")
++            return 221
++        if not wrote_1:
++            print("ERROR: expected first add to write")
++            return 221
++        if wrote_2:
++            print("ERROR: expected second add to be skipped as duplicate")
++            return 221
++
++        with csv_path.open("r", encoding="utf-8", newline="") as f:
++            rows = list(csv.DictReader(f))
++        if len(rows) != 1:
++            print("ERROR: expected exactly 1 finance row, got:", len(rows))
++            return 222
++
++        print("PHASE3 FINANCE: OK")
++        return 0
++    finally:
++        try:
++            if sandbox_ssot.exists():
++                shutil.rmtree(sandbox_ssot)
++        except Exception:
++            pass
++
++
++def run_phase3_tasks_add_and_done_workspace() -> int:
++    """Phase 3 P0: tasks add + done updates status."""
++
++    project_root = _project_root()
++    sys.path.insert(0, str(project_root))
++
++    try:
++        from src.tasks import add_task, mark_done
++    except Exception as e:
++        print("ERROR: could not import src.tasks helpers:", e)
++        return 230
++
++    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase3_p0").resolve()
++    try:
++        _prepare_sandbox_ssot(project_root, sandbox_ssot)
++
++        task_id, csv_path, wrote = add_task(
++            ssot_root=sandbox_ssot,
++            priority="P0",
++            area="legal",
++            title="Test task",
++            due_date="2025-12-20",
++            source_ref="msg_001",
++            notes="",
++            upsert=False,
++        )
++        if not wrote:
++            print("ERROR: expected task add to write")
++            return 231
++
++        _csv_path2, ok = mark_done(ssot_root=sandbox_ssot, task_id=task_id)
++        if not ok:
++            print("ERROR: expected task to be found for done")
++            return 232
++
++        with csv_path.open("r", encoding="utf-8", newline="") as f:
++            rows = list(csv.DictReader(f))
++        if len(rows) != 1:
++            print("ERROR: expected exactly 1 task row")
++            return 233
++        if (rows[0].get("status") or "").strip().lower() != "done":
++            print("ERROR: expected status to be done")
++            return 233
++
++        print("PHASE3 TASKS: OK")
++        return 0
++    finally:
++        try:
++            if sandbox_ssot.exists():
++                shutil.rmtree(sandbox_ssot)
++        except Exception:
++            pass
++
++
++def run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path() -> int:
++    """Phase 3 P0: invoice_build creates pdf+manifest and upserts artifact_path."""
++
++    project_root = _project_root()
++    sys.path.insert(0, str(project_root))
++
++    try:
++        from src.invoice_build import build_invoice
++    except Exception as e:
++        print("ERROR: could not import src.invoice_build.build_invoice:", e)
++        return 240
++
++    sandbox_ssot = (project_root / "output" / "_test_ssot" / "phase3_p0").resolve()
++    out_dir = (project_root / "output" / "_test_out" / "phase3_p0").resolve()
++
++    try:
++        _prepare_sandbox_ssot(project_root, sandbox_ssot)
++        if out_dir.exists():
++            shutil.rmtree(out_dir)
++        out_dir.mkdir(parents=True, exist_ok=True)
++
++        invoices_csv = (sandbox_ssot / "registers" / "invoices.csv").resolve()
++
++        line_items = [
++            {"desc": "Service A", "qty": 1, "unit_price_eur": 10.00},
++            {"desc": "Service B", "qty": 2, "unit_price_eur": 5.00},
++        ]
++        subtotal = 20.00
++        vat_rate = 0.19
++        vat_amount = 3.80
++        total = 23.80
++
++        invoice_id = "inv_2025_0001"
++        created_at = datetime.now().replace(microsecond=0).isoformat()
++
++        row = {
++            "invoice_id": invoice_id,
++            "created_at": created_at,
++            "invoice_date": "2025-12-18",
++            "due_date": "2025-12-31",
++            "seller_name": "Seller GmbH",
++            "seller_address": "Main Street 1\n12345 City",
++            "buyer_name": "Buyer GmbH",
++            "buyer_address": "Other Street 2\n54321 Town",
++            "line_items_json": json.dumps(line_items, separators=(",", ":")),
++            "subtotal_eur": str(subtotal),
++            "vat_rate": str(vat_rate),
++            "vat_amount_eur": str(vat_amount),
++            "total_eur": str(total),
++            "currency": "EUR",
++            "status": "draft",
++            "artifact_path": "",
++        }
++
++        # Append the invoice row after the header.
++        with invoices_csv.open("r", encoding="utf-8", newline="") as f:
++            header = next(csv.reader(f), [])
++        with invoices_csv.open("a", encoding="utf-8", newline="") as f:
++            w = csv.DictWriter(f, fieldnames=header)
++            w.writerow(row)
++
++        res = build_invoice(invoice_id=invoice_id, ssot_root=sandbox_ssot, out_dir=out_dir)
++        if not res.pdf_path.exists() or res.pdf_path.stat().st_size <= 0:
++            print("ERROR: invoice pdf missing/empty:", res.pdf_path)
++            return 241
++
++        try:
++            _validate_manifest_files(res.pdf_path)
++        except Exception as e:
++            print("ERROR: invoice manifest validation failed:", e)
++            return 242
++
++        # Verify invoices.csv updated artifact_path.
++        with invoices_csv.open("r", encoding="utf-8", newline="") as f:
++            rows = list(csv.DictReader(f))
++        if len(rows) != 1:
++            print("ERROR: expected exactly 1 invoice row")
++            return 243
++        ap = (rows[0].get("artifact_path") or "").strip()
++        if not ap:
++            print("ERROR: expected artifact_path to be updated")
++            return 243
++        if not ap.replace("\\", "/").endswith(f"output/_test_out/phase3_p0/invoices/{invoice_id}/invoice.pdf"):
++            print("ERROR: unexpected artifact_path:", ap)
++            return 243
++
++        print("PHASE3 INVOICE: OK")
++        return 0
++    finally:
++        try:
++            if sandbox_ssot.exists():
++                shutil.rmtree(sandbox_ssot)
++        except Exception:
++            pass
++        try:
++            if out_dir.exists():
++                shutil.rmtree(out_dir)
++        except Exception:
++            pass
++
++
+ def build_parser() -> argparse.ArgumentParser:
+     p = argparse.ArgumentParser(prog="tests/run.py", description="Vo3lk3r consolidated smoke + E2E test runner")
+     p.add_argument("--mode", choices=["smoke", "e2e", "pdf", "all"], default="all")
+@@ -2730,6 +3007,19 @@ def main() -> int:
+         if rc != 0:
+             return rc
+ 
++        rc = run_phase3_ssot_registers_headers_match_schema_repo()
++        if rc != 0:
++            return rc
++        rc = run_phase3_finance_add_no_duplicates_workspace()
++        if rc != 0:
++            return rc
++        rc = run_phase3_tasks_add_and_done_workspace()
++        if rc != 0:
++            return rc
++        rc = run_phase3_invoice_build_pdf_manifest_and_updates_artifact_path()
++        if rc != 0:
++            return rc
++
+     if args.mode in ("e2e", "all"):
+         rc = run_e2e_workspace(input_path=args.input, out_dir=args.out)
+         if rc != 0:
+diff --git a/vo3lkr.ps1 b/vo3lkr.ps1
+index b76a482..c3a0b67 100644
+--- a/vo3lkr.ps1
++++ b/vo3lkr.ps1
+@@ -485,6 +485,43 @@ function Invoke-Audit {
+     [Parameter(Mandatory = $true)][string]$RepoRoot
+   )
+ 
++  function Sync-SsotBaselineIfMissing {
++    param(
++      [Parameter(Mandatory = $true)][string]$RepoRoot,
++      [Parameter(Mandatory = $true)][string]$SsotRoot
++    )
++
++    $repoSsotRoot = Join-Path $RepoRoot '01_SYSTEM'
++    $repoRegisters = Join-Path $repoSsotRoot 'registers'
++    $repoSchemas = Join-Path $repoSsotRoot 'schemas'
++
++    $targetRegisters = Join-Path $SsotRoot 'registers'
++    $targetSchemas = Join-Path $SsotRoot 'schemas'
++    New-DirectoryIfMissing -Path $targetRegisters
++    New-DirectoryIfMissing -Path $targetSchemas
++
++    foreach ($reg in $FolderSpec.Registers) {
++      $srcCsv = Join-Path $repoRegisters ("{0}.csv" -f $reg.Name)
++      $srcSchema = Join-Path $repoSchemas ("{0}.schema.json" -f $reg.Name)
++      $dstCsv = Join-Path $targetRegisters ("{0}.csv" -f $reg.Name)
++      $dstSchema = Join-Path $targetSchemas ("{0}.schema.json" -f $reg.Name)
++
++      if ((Test-Path -LiteralPath $srcCsv) -and (-not (Test-Path -LiteralPath $dstCsv))) {
++        Copy-Item -LiteralPath $srcCsv -Destination $dstCsv -Force
++      }
++      if ((Test-Path -LiteralPath $srcSchema) -and (-not (Test-Path -LiteralPath $dstSchema))) {
++        Copy-Item -LiteralPath $srcSchema -Destination $dstSchema -Force
++      }
++    }
++  }
++
++  # If a global SSOT exists, keep it in sync with the repo baseline for required registers/schemas.
++  # This keeps the verify/audit gate green when new mandatory registers are added.
++  $candidateGlobalSsot = Join-Path $Vo3lkrRoot '01_SYSTEM'
++  if (Test-Path -LiteralPath $candidateGlobalSsot) {
++    Sync-SsotBaselineIfMissing -RepoRoot $RepoRoot -SsotRoot $candidateGlobalSsot
++  }
++
+   $auditScript = Join-Path $PSScriptRoot 'check.ps1'
+   if (-not (Test-Path -LiteralPath $auditScript)) {
+     throw "Audit script not found: $auditScript"
+@@ -527,97 +564,121 @@ function Invoke-Audit {
+     }
+   }
+ 
+-  Write-Host "`n--- SSOT / Registers ---" -ForegroundColor Cyan
+-  $ssotRoot = Join-Path $RepoRoot '01_SYSTEM'
+-  $registersDir = Join-Path $ssotRoot 'registers'
+-  $schemasDir = Join-Path $ssotRoot 'schemas'
+-
+-  $errors = New-Object System.Collections.Generic.List[string]
++  function Assert-SsotRegistersStrict {
++    param(
++      [Parameter(Mandatory = $true)][string]$SsotRoot,
++      [Parameter(Mandatory = $true)][string]$Label
++    )
+ 
+-  if (-not (Test-Path -LiteralPath $registersDir)) {
+-    $errors.Add("Missing registers directory: $registersDir (run: $($FolderSpec.BootstrapHint))")
+-  }
+-  if (-not (Test-Path -LiteralPath $schemasDir)) {
+-    $errors.Add("Missing schemas directory: $schemasDir (run: $($FolderSpec.BootstrapHint))")
+-  }
++    $registersDir = Join-Path $SsotRoot 'registers'
++    $schemasDir = Join-Path $SsotRoot 'schemas'
+ 
+-  foreach ($reg in $FolderSpec.Registers) {
+-    $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
+-    $schemaPath = Join-Path $schemasDir ("{0}.schema.json" -f $reg.Name)
++    $errors = New-Object System.Collections.Generic.List[string]
+ 
+-    if (-not (Test-Path -LiteralPath $csvPath)) {
+-      $errors.Add("Missing register CSV: $csvPath (run: $($FolderSpec.BootstrapHint))")
+-      continue
++    if (-not (Test-Path -LiteralPath $registersDir)) {
++      $errors.Add("Missing registers directory ($Label): $registersDir (run: $($FolderSpec.BootstrapHint))")
+     }
+-    if (-not (Test-Path -LiteralPath $schemaPath)) {
+-      $errors.Add("Missing schema JSON: $schemaPath (run: $($FolderSpec.BootstrapHint))")
+-      continue
++    if (-not (Test-Path -LiteralPath $schemasDir)) {
++      $errors.Add("Missing schemas directory ($Label): $schemasDir (run: $($FolderSpec.BootstrapHint))")
+     }
+ 
+-    $header = ''
+-    try {
+-      $header = (Get-Content -LiteralPath $csvPath -TotalCount 1 -ErrorAction Stop) -join ''
+-      $header = $header.Trim()
+-    }
+-    catch {
+-      $header = ''
+-    }
++    foreach ($reg in $FolderSpec.Registers) {
++      $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
++      $schemaPath = Join-Path $schemasDir ("{0}.schema.json" -f $reg.Name)
+ 
+-    if (-not $header) {
+-      $errors.Add("Invalid CSV header (empty): $csvPath (expected at least the required columns)")
+-      continue
+-    }
++      if (-not (Test-Path -LiteralPath $csvPath)) {
++        $errors.Add("Missing register CSV ($Label): $csvPath (run: $($FolderSpec.BootstrapHint))")
++        continue
++      }
++      if (-not (Test-Path -LiteralPath $schemaPath)) {
++        $errors.Add("Missing schema JSON ($Label): $schemaPath (run: $($FolderSpec.BootstrapHint))")
++        continue
++      }
+ 
+-    $headerCols = @($header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+-    if (-not $headerCols -or $headerCols.Count -eq 0) {
+-      $errors.Add("Invalid CSV header (no columns): $csvPath")
+-      continue
+-    }
++      $header = ''
++      try {
++        $header = (Get-Content -LiteralPath $csvPath -TotalCount 1 -ErrorAction Stop) -join ''
++        $header = $header.Trim()
++      }
++      catch {
++        $header = ''
++      }
+ 
+-    $schema = $null
+-    try {
+-      $schema = (Get-Content -LiteralPath $schemaPath -Raw -ErrorAction Stop | ConvertFrom-Json)
+-    }
+-    catch {
+-      $errors.Add("Invalid schema JSON (cannot parse): $schemaPath")
+-      continue
+-    }
++      if (-not $header) {
++        $errors.Add("Invalid CSV header (empty) ($Label): $csvPath")
++        continue
++      }
+ 
+-    $required = @()
+-    try {
+-      if ($schema.required) {
+-        $required = @($schema.required | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
++      $headerCols = @($header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
++      if (-not $headerCols -or $headerCols.Count -eq 0) {
++        $errors.Add("Invalid CSV header (no columns) ($Label): $csvPath")
++        continue
+       }
+-    }
+-    catch {
++
++      $schema = $null
++      try {
++        $schema = (Get-Content -LiteralPath $schemaPath -Raw -ErrorAction Stop | ConvertFrom-Json)
++      }
++      catch {
++        $errors.Add("Invalid schema JSON (cannot parse) ($Label): $schemaPath")
++        continue
++      }
++
+       $required = @()
+-    }
++      try {
++        if ($schema.required) {
++          $required = @($schema.required | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
++        }
++      }
++      catch {
++        $required = @()
++      }
+ 
+-    if (-not $required -or $required.Count -eq 0) {
+-      $errors.Add("Schema has no required fields: $schemaPath")
+-      continue
+-    }
++      if (-not $required -or $required.Count -eq 0) {
++        $errors.Add("Schema has no required fields ($Label): $schemaPath")
++        continue
++      }
++
++      if ($headerCols.Count -ne $required.Count) {
++        $errors.Add("Header/schema length mismatch ($Label) for '$($reg.Name)': $csvPath (header=$($headerCols.Count)) vs $schemaPath (required=$($required.Count))")
++        continue
++      }
++
++      $orderMismatch = $false
++      for ($i = 0; $i -lt $required.Count; $i++) {
++        if ($headerCols[$i] -ne $required[$i]) {
++          $orderMismatch = $true
++          break
++        }
++      }
+ 
+-    $missing = @($required | Where-Object { $headerCols -notcontains $_ })
+-    $extra = @($headerCols | Where-Object { $required -notcontains $_ })
++      if ($orderMismatch) {
++        $errors.Add("Header/schema order mismatch ($Label) for '$($reg.Name)': header must equal schema.required in exact order")
++        continue
++      }
+ 
+-    if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
+-      $msg = "Header/schema mismatch for '$($reg.Name)': $csvPath <-> $schemaPath"
+-      if ($missing.Count -gt 0) { $msg += " | missing: $($missing -join ', ')" }
+-      if ($extra.Count -gt 0) { $msg += " | extra: $($extra -join ', ')" }
+-      $errors.Add($msg)
+-      continue
++      Write-Host "[OK] $Label/$($reg.Name) -> header matches schema.required (strict order)" -ForegroundColor Green
+     }
+ 
+-    Write-Host "[OK] $($reg.Name) -> header matches schema required fields" -ForegroundColor Green
++    if ($errors.Count -gt 0) {
++      foreach ($e in $errors) {
++        Write-Host "[FAIL] $e" -ForegroundColor Red
++      }
++      throw "SSOT / Registers validation failed ($Label). Run: $($FolderSpec.BootstrapHint)"
++    }
+   }
+ 
+-  if ($errors.Count -gt 0) {
+-    foreach ($e in $errors) {
+-      Write-Host "[FAIL] $e" -ForegroundColor Red
+-    }
+-    throw "SSOT / Registers validation failed. Run: $($FolderSpec.BootstrapHint)"
++  Write-Host "`n--- SSOT / Registers (repo baseline) ---" -ForegroundColor Cyan
++  $ssotRootRepo = Join-Path $RepoRoot '01_SYSTEM'
++  Assert-SsotRegistersStrict -SsotRoot $ssotRootRepo -Label 'repo'
++
++  # Validate the resolved SSOT root: prefer global <Vo3lk3r>\01_SYSTEM when present; otherwise fall back to repo baseline.
++  $ssotRootResolved = Join-Path $Vo3lkrRoot '01_SYSTEM'
++  if (-not (Test-Path -LiteralPath $ssotRootResolved)) {
++    $ssotRootResolved = $ssotRootRepo
+   }
++  Write-Host "`n--- SSOT / Registers (resolved ssot-root) ---" -ForegroundColor Cyan
++  Assert-SsotRegistersStrict -SsotRoot $ssotRootResolved -Label 'ssot-root'
+ }
+ 
+ function Invoke-Bootstrap {
+@@ -644,33 +705,41 @@ function Invoke-Bootstrap {
+   }
+ 
+   # Registry layer: registers + schemas
++  # Contract: repo-tracked SSOT is authoritative; bootstrap copies those baseline files into the global SSOT root.
++  # Do not write to tracked repo registries during normal runs.
+   $registersDirGlobal = Join-Path $Vo3lkrRoot '01_SYSTEM\registers'
+   $schemasDirGlobal = Join-Path $Vo3lkrRoot '01_SYSTEM\schemas'
+   New-DirectoryIfMissing -Path $registersDirGlobal
+   New-DirectoryIfMissing -Path $schemasDirGlobal
+ 
+-  # Tracked SSOT layer inside this repo (single source of truth)
+   $registersDirRepo = Join-Path $RepoRoot '01_SYSTEM\registers'
+   $schemasDirRepo = Join-Path $RepoRoot '01_SYSTEM\schemas'
+-  New-DirectoryIfMissing -Path $registersDirRepo
+-  New-DirectoryIfMissing -Path $schemasDirRepo
+ 
+   foreach ($reg in $FolderSpec.Registers) {
+-    $cols = @($reg.Header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+-    $csvContent = ($reg.Header + "`n")
+-    $schemaJson = (Get-RegisterSchemaJson -RegisterName $reg.Name -Columns $cols)
++    $csvPathRepo = Join-Path $registersDirRepo ("{0}.csv" -f $reg.Name)
++    $schemaPathRepo = Join-Path $schemasDirRepo ("{0}.schema.json" -f $reg.Name)
++    if (-not (Test-Path -LiteralPath $csvPathRepo)) {
++      throw "Repo SSOT register missing: $csvPathRepo"
++    }
++    if (-not (Test-Path -LiteralPath $schemaPathRepo)) {
++      throw "Repo SSOT schema missing: $schemaPathRepo"
++    }
++
++    $csvContent = (Get-Content -LiteralPath $csvPathRepo -Raw -ErrorAction Stop)
++    if (-not ($csvContent.Trim())) {
++      throw "Repo SSOT register is empty: $csvPathRepo"
++    }
++
++    $schemaContent = (Get-Content -LiteralPath $schemaPathRepo -Raw -ErrorAction Stop)
++    if (-not ($schemaContent.Trim())) {
++      throw "Repo SSOT schema is empty: $schemaPathRepo"
++    }
+ 
+-    # Global Vo3lk3r root (existing behavior)
+     $csvPathGlobal = Join-Path $registersDirGlobal ("{0}.csv" -f $reg.Name)
+     $schemaPathGlobal = Join-Path $schemasDirGlobal ("{0}.schema.json" -f $reg.Name)
+-    Write-TextFileWithBackup -Path $csvPathGlobal -Content $csvContent -Overwrite:$Overwrite
+-    Write-TextFileWithBackup -Path $schemaPathGlobal -Content ($schemaJson + "`n") -Overwrite:$Overwrite
+ 
+-    # Repo-tracked SSOT (no backups to avoid dirty working tree)
+-    $csvPathRepo = Join-Path $registersDirRepo ("{0}.csv" -f $reg.Name)
+-    $schemaPathRepo = Join-Path $schemasDirRepo ("{0}.schema.json" -f $reg.Name)
+-    Write-TextFile -Path $csvPathRepo -Content $csvContent -Overwrite:$Overwrite
+-    Write-TextFile -Path $schemaPathRepo -Content ($schemaJson + "`n") -Overwrite:$Overwrite
++    Write-TextFileWithBackup -Path $csvPathGlobal -Content $csvContent -Overwrite:$Overwrite
++    Write-TextFileWithBackup -Path $schemaPathGlobal -Content $schemaContent -Overwrite:$Overwrite
+   }
+ 
+   Write-Host "\nBootstrap complete." -ForegroundColor Cyan
+diff --git a/vo3lkr_folders.ps1 b/vo3lkr_folders.ps1
+index 48502b2..067f958 100644
+--- a/vo3lkr_folders.ps1
++++ b/vo3lkr_folders.ps1
+@@ -36,14 +36,20 @@ function Get-Vo3lkrFolderSpec {
+       [pscustomobject]@{ Name = 'legal_cases'; Header = 'id,created_at,updated_at,priority,deadline,authority,aktenzeichen,doc_type,status,title,source,artifact_path' },
+       [pscustomobject]@{ Name = 'content_queue'; Header = 'id,created_at,updated_at,priority,due,platform,format,length,status,title,source,artifact_path' },
+       [pscustomobject]@{ Name = 'products'; Header = 'id,created_at,updated_at,version,price,market,status,title,source,artifact_path' },
+-      [pscustomobject]@{ Name = 'affiliates'; Header = 'id,created_at,updated_at,network,offer,url,tracking_id,disclosure,status,title,source,artifact_path' }
++      [pscustomobject]@{ Name = 'affiliates'; Header = 'id,created_at,updated_at,network,offer,url,tracking_id,disclosure,status,title,source,artifact_path' },
++      [pscustomobject]@{ Name = 'finances'; Header = 'finance_id,created_at,effective_date,type,category,amount_eur,counterparty,memo,source_ref,artifact_path,status' },
++      [pscustomobject]@{ Name = 'tasks'; Header = 'task_id,created_at,due_date,priority,area,title,status,source_ref,notes' },
++      [pscustomobject]@{ Name = 'invoices'; Header = 'invoice_id,created_at,invoice_date,due_date,seller_name,seller_address,buyer_name,buyer_address,line_items_json,subtotal_eur,vat_rate,vat_amount_eur,total_eur,currency,status,artifact_path' }
+     )
+ 
+     SchemaFiles      = @(
+       '01_SYSTEM\schemas\legal_cases.schema.json',
+       '01_SYSTEM\schemas\content_queue.schema.json',
+       '01_SYSTEM\schemas\products.schema.json',
+-      '01_SYSTEM\schemas\affiliates.schema.json'
++      '01_SYSTEM\schemas\affiliates.schema.json',
++      '01_SYSTEM\schemas\finances.schema.json',
++      '01_SYSTEM\schemas\tasks.schema.json',
++      '01_SYSTEM\schemas\invoices.schema.json'
+     )
+ 
+     BaseDocs         = @(
+diff --git a/01_SYSTEM/registers/finances.csv b/01_SYSTEM/registers/finances.csv
+new file mode 100644
+index 0000000..25cb05e
+--- /dev/null
++++ b/01_SYSTEM/registers/finances.csv
+@@ -0,0 +1 @@
++finance_id,created_at,effective_date,type,category,amount_eur,counterparty,memo,source_ref,artifact_path,status
+diff --git a/01_SYSTEM/registers/tasks.csv b/01_SYSTEM/registers/tasks.csv
+new file mode 100644
+index 0000000..8a70401
+--- /dev/null
++++ b/01_SYSTEM/registers/tasks.csv
+@@ -0,0 +1 @@
++task_id,created_at,due_date,priority,area,title,status,source_ref,notes
+diff --git a/01_SYSTEM/registers/invoices.csv b/01_SYSTEM/registers/invoices.csv
+new file mode 100644
+index 0000000..812a563
+--- /dev/null
++++ b/01_SYSTEM/registers/invoices.csv
+@@ -0,0 +1 @@
++invoice_id,created_at,invoice_date,due_date,seller_name,seller_address,buyer_name,buyer_address,line_items_json,subtotal_eur,vat_rate,vat_amount_eur,total_eur,currency,status,artifact_path
+diff --git a/01_SYSTEM/schemas/finances.schema.json b/01_SYSTEM/schemas/finances.schema.json
+new file mode 100644
+index 0000000..d32bef5
+--- /dev/null
++++ b/01_SYSTEM/schemas/finances.schema.json
+@@ -0,0 +1,32 @@
++{
++  "$schema": "http://json-schema.org/draft-07/schema#",
++  "title": "Vo3lk3r register: finances",
++  "type": "object",
++  "additionalProperties": false,
++  "properties": {
++    "finance_id": {"type": "string"},
++    "created_at": {"type": "string", "format": "date-time"},
++    "effective_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
++    "type": {"type": "string", "enum": ["income", "expense"]},
++    "category": {"type": "string"},
++    "amount_eur": {"type": "number"},
++    "counterparty": {"type": "string"},
++    "memo": {"type": "string"},
++    "source_ref": {"type": "string"},
++    "artifact_path": {"type": "string"},
++    "status": {"type": "string", "enum": ["new", "posted", "reconciled"]}
++  },
++  "required": [
++    "finance_id",
++    "created_at",
++    "effective_date",
++    "type",
++    "category",
++    "amount_eur",
++    "counterparty",
++    "memo",
++    "source_ref",
++    "artifact_path",
++    "status"
++  ]
++}
+diff --git a/01_SYSTEM/schemas/tasks.schema.json b/01_SYSTEM/schemas/tasks.schema.json
+new file mode 100644
+index 0000000..f3648e6
+--- /dev/null
++++ b/01_SYSTEM/schemas/tasks.schema.json
+@@ -0,0 +1,33 @@
++{
++  "$schema": "http://json-schema.org/draft-07/schema#",
++  "title": "Vo3lk3r register: tasks",
++  "type": "object",
++  "additionalProperties": false,
++  "properties": {
++    "task_id": {"type": "string"},
++    "created_at": {"type": "string", "format": "date-time"},
++    "due_date": {
++      "anyOf": [
++        {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
++        {"type": "string", "maxLength": 0}
++      ]
++    },
++    "priority": {"type": "string", "enum": ["P0", "P1", "P2"]},
++    "area": {"type": "string", "enum": ["legal", "content", "product", "finance", "tech", "ops"]},
++    "title": {"type": "string"},
++    "status": {"type": "string", "enum": ["new", "doing", "blocked", "done"]},
++    "source_ref": {"type": "string"},
++    "notes": {"type": "string"}
++  },
++  "required": [
++    "task_id",
++    "created_at",
++    "due_date",
++    "priority",
++    "area",
++    "title",
++    "status",
++    "source_ref",
++    "notes"
++  ]
++}
+diff --git a/01_SYSTEM/schemas/invoices.schema.json b/01_SYSTEM/schemas/invoices.schema.json
+new file mode 100644
+index 0000000..470d45b
+--- /dev/null
++++ b/01_SYSTEM/schemas/invoices.schema.json
+@@ -0,0 +1,42 @@
++{
++  "$schema": "http://json-schema.org/draft-07/schema#",
++  "title": "Vo3lk3r register: invoices",
++  "type": "object",
++  "additionalProperties": false,
++  "properties": {
++    "invoice_id": {"type": "string"},
++    "created_at": {"type": "string", "format": "date-time"},
++    "invoice_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
++    "due_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
++    "seller_name": {"type": "string"},
++    "seller_address": {"type": "string"},
++    "buyer_name": {"type": "string"},
++    "buyer_address": {"type": "string"},
++    "line_items_json": {"type": "string"},
++    "subtotal_eur": {"type": "number", "minimum": 0},
++    "vat_rate": {"type": "number", "minimum": 0, "maximum": 1},
++    "vat_amount_eur": {"type": "number", "minimum": 0},
++    "total_eur": {"type": "number", "minimum": 0},
++    "currency": {"type": "string", "default": "EUR"},
++    "status": {"type": "string", "enum": ["draft", "sent", "paid", "cancelled"]},
++    "artifact_path": {"type": "string"}
++  },
++  "required": [
++    "invoice_id",
++    "created_at",
++    "invoice_date",
++    "due_date",
++    "seller_name",
++    "seller_address",
++    "buyer_name",
++    "buyer_address",
++    "line_items_json",
++    "subtotal_eur",
++    "vat_rate",
++    "vat_amount_eur",
++    "total_eur",
++    "currency",
++    "status",
++    "artifact_path"
++  ]
++}
+diff --git a/src/finance.py b/src/finance.py
+new file mode 100644
+index 0000000..7b90c3a
+--- /dev/null
++++ b/src/finance.py
+@@ -0,0 +1,144 @@
++from __future__ import annotations
++
++import argparse
++import hashlib
++from datetime import datetime
++from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
++from pathlib import Path
++
++from .config import project_root, resolve_ssot_root
++from .ssot_csv import append_row, ensure_register, read_schema_required
++
++
++def _now_iso_seconds() -> str:
++    return datetime.now().replace(microsecond=0).isoformat()
++
++
++def _parse_date_yyyy_mm_dd(value: str) -> str:
++    value = (value or "").strip()
++    if not value:
++        raise ValueError("date must be non-empty")
++    # Minimal validation; schema enforces pattern.
++    parts = value.split("-")
++    if len(parts) != 3 or any(not p.isdigit() for p in parts):
++        raise ValueError("date must be YYYY-MM-DD")
++    if len(parts[0]) != 4 or len(parts[1]) != 2 or len(parts[2]) != 2:
++        raise ValueError("date must be YYYY-MM-DD")
++    return value
++
++
++def _parse_amount_eur(value: str) -> str:
++    try:
++        d = Decimal((value or "").strip())
++    except InvalidOperation:
++        raise ValueError(f"invalid amount: {value!r}")
++    d = d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
++    return format(d, "f")
++
++
++def _short_hash(parts: list[str]) -> str:
++    canonical = "|".join([p.strip() for p in parts])
++    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:8]
++
++
++def _resolve_schema_path(repo_root: Path, ssot_root: Path, stem: str) -> Path:
++    candidate = (ssot_root / "schemas" / f"{stem}.schema.json").resolve()
++    if candidate.exists():
++        return candidate
++    return (repo_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
++
++
++def add_finance(
++    *,
++    ssot_root: Path,
++    finance_type: str,
++    effective_date: str,
++    category: str,
++    amount_eur: str,
++    counterparty: str,
++    memo: str,
++    source_ref: str,
++    artifact_path: str,
++    upsert: bool,
++) -> tuple[str, Path, bool]:
++    repo_root = project_root()
++    ssot_root = ssot_root.resolve()
++
++    schema_path = _resolve_schema_path(repo_root, ssot_root, "finances")
++    required = read_schema_required(schema_path=schema_path)
++
++    ensure_register(ssot_root=ssot_root, name="finances", header_list=required)
++
++    yyyymmdd = effective_date.replace("-", "")
++    finance_id = f"fin_{yyyymmdd}_{_short_hash([finance_type, effective_date, category, amount_eur, counterparty, memo, source_ref, artifact_path])}"
++
++    row = {
++        "finance_id": finance_id,
++        "created_at": _now_iso_seconds(),
++        "effective_date": effective_date,
++        "type": finance_type,
++        "category": category,
++        "amount_eur": amount_eur,
++        "counterparty": counterparty,
++        "memo": memo,
++        "source_ref": source_ref,
++        "artifact_path": artifact_path,
++        "status": "new",
++    }
++
++    csv_path, _pk, wrote = append_row(ssot_root=ssot_root, name="finances", row_dict=row, upsert=upsert)
++    return finance_id, csv_path, wrote
++
++
++def build_parser() -> argparse.ArgumentParser:
++    p = argparse.ArgumentParser(prog="python -m src.finance", description="SSOT finance register helper")
++    p.add_argument("--ssot-root", default=None, help="SSOT root path (default: auto)")
++
++    sub = p.add_subparsers(dest="cmd", required=True)
++
++    add = sub.add_parser("add", help="Append a finance entry")
++    add.add_argument("--type", required=True, choices=["income", "expense"])  # noqa: A003
++    add.add_argument("--date", required=True, help="Effective date (YYYY-MM-DD)")
++    add.add_argument("--category", required=True)
++    add.add_argument("--amount", required=True, help="Amount in EUR (e.g. 12.34)")
++    add.add_argument("--counterparty", default="")
++    add.add_argument("--memo", required=True)
++    add.add_argument("--source", required=True, help="source_ref (message_id or manual)")
++    add.add_argument("--artifact-path", default="")
++    add.add_argument("--upsert", action="store_true", help="Upsert when finance_id already exists")
++
++    return p
++
++
++def main() -> int:
++    args = build_parser().parse_args()
++
++    repo_root = project_root()
++    ssot_root = resolve_ssot_root(repo_root, args.ssot_root)
++
++    if args.cmd == "add":
++        effective_date = _parse_date_yyyy_mm_dd(args.date)
++        amount_eur = _parse_amount_eur(args.amount)
++
++        finance_id, csv_path, wrote = add_finance(
++            ssot_root=ssot_root,
++            finance_type=args.type,
++            effective_date=effective_date,
++            category=str(args.category),
++            amount_eur=amount_eur,
++            counterparty=str(args.counterparty),
++            memo=str(args.memo),
++            source_ref=str(args.source),
++            artifact_path=str(args.artifact_path),
++            upsert=bool(args.upsert),
++        )
++
++        status = "upserted" if (wrote and args.upsert) else ("written" if wrote else "skipped")
++        print(f"[OK] {status}: {finance_id} -> {csv_path}")
++        return 0
++
++    raise SystemExit(f"unknown command: {args.cmd}")
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/src/tasks.py b/src/tasks.py
+new file mode 100644
+index 0000000..27b5114
+--- /dev/null
++++ b/src/tasks.py
+@@ -0,0 +1,142 @@
++from __future__ import annotations
++
++import argparse
++import hashlib
++from datetime import datetime
++from pathlib import Path
++
++from .config import project_root, resolve_ssot_root
++from .ssot_csv import append_row, ensure_register, read_schema_required, update_row_by_pk
++
++
++def _now_iso_seconds() -> str:
++    return datetime.now().replace(microsecond=0).isoformat()
++
++
++def _parse_due_date(value: str | None) -> str:
++    if value is None:
++        return ""
++    value = value.strip()
++    if not value:
++        return ""
++    parts = value.split("-")
++    if len(parts) != 3 or any(not p.isdigit() for p in parts):
++        raise ValueError("due must be YYYY-MM-DD or empty")
++    if len(parts[0]) != 4 or len(parts[1]) != 2 or len(parts[2]) != 2:
++        raise ValueError("due must be YYYY-MM-DD or empty")
++    return value
++
++
++def _short_hash(parts: list[str]) -> str:
++    canonical = "|".join([p.strip() for p in parts])
++    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:8]
++
++
++def _resolve_schema_path(repo_root: Path, ssot_root: Path, stem: str) -> Path:
++    candidate = (ssot_root / "schemas" / f"{stem}.schema.json").resolve()
++    if candidate.exists():
++        return candidate
++    return (repo_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
++
++
++def add_task(
++    *,
++    ssot_root: Path,
++    priority: str,
++    area: str,
++    title: str,
++    due_date: str,
++    source_ref: str,
++    notes: str,
++    upsert: bool,
++) -> tuple[str, Path, bool]:
++    repo_root = project_root()
++    ssot_root = ssot_root.resolve()
++
++    schema_path = _resolve_schema_path(repo_root, ssot_root, "tasks")
++    required = read_schema_required(schema_path=schema_path)
++    ensure_register(ssot_root=ssot_root, name="tasks", header_list=required)
++
++    date_for_id = (due_date or datetime.now().strftime("%Y-%m-%d")).replace("-", "")
++    task_id = f"task_{date_for_id}_{_short_hash([priority, area, title, due_date, source_ref])}"
++
++    row = {
++        "task_id": task_id,
++        "created_at": _now_iso_seconds(),
++        "due_date": due_date,
++        "priority": priority,
++        "area": area,
++        "title": title,
++        "status": "new",
++        "source_ref": source_ref,
++        "notes": notes,
++    }
++
++    csv_path, _pk, wrote = append_row(ssot_root=ssot_root, name="tasks", row_dict=row, upsert=upsert)
++    return task_id, csv_path, wrote
++
++
++def mark_done(*, ssot_root: Path, task_id: str) -> tuple[Path, bool]:
++    return update_row_by_pk(ssot_root=ssot_root, name="tasks", pk_value=task_id, updates={"status": "done"})
++
++
++def build_parser() -> argparse.ArgumentParser:
++    p = argparse.ArgumentParser(prog="python -m src.tasks", description="SSOT task register helper")
++    p.add_argument("--ssot-root", default=None, help="SSOT root path (default: auto)")
++
++    sub = p.add_subparsers(dest="cmd", required=True)
++
++    add = sub.add_parser("add", help="Append a task")
++    add.add_argument("--priority", required=True, choices=["P0", "P1", "P2"])
++    add.add_argument(
++        "--area",
++        required=True,
++        choices=["legal", "content", "product", "finance", "tech", "ops"],
++    )
++    add.add_argument("--title", required=True)
++    add.add_argument("--due", default="", help="Due date (YYYY-MM-DD) or empty")
++    add.add_argument("--source", required=True, help="source_ref (msg_id / case_id / content_id)")
++    add.add_argument("--notes", default="")
++    add.add_argument("--upsert", action="store_true", help="Upsert when task_id already exists")
++
++    done = sub.add_parser("done", help="Mark a task as done")
++    done.add_argument("--id", required=True, help="task_id")
++
++    return p
++
++
++def main() -> int:
++    args = build_parser().parse_args()
++
++    repo_root = project_root()
++    ssot_root = resolve_ssot_root(repo_root, args.ssot_root)
++
++    if args.cmd == "add":
++        due_date = _parse_due_date(args.due)
++        task_id, csv_path, wrote = add_task(
++            ssot_root=ssot_root,
++            priority=str(args.priority),
++            area=str(args.area),
++            title=str(args.title),
++            due_date=due_date,
++            source_ref=str(args.source),
++            notes=str(args.notes),
++            upsert=bool(args.upsert),
++        )
++        status = "upserted" if (wrote and args.upsert) else ("written" if wrote else "skipped")
++        print(f"[OK] {status}: {task_id} -> {csv_path}")
++        return 0
++
++    if args.cmd == "done":
++        csv_path, ok = mark_done(ssot_root=ssot_root, task_id=str(args.id))
++        if not ok:
++            print(f"ERROR: task_id not found: {args.id}")
++            return 2
++        print(f"[OK] done: {args.id} -> {csv_path}")
++        return 0
++
++    raise SystemExit(f"unknown command: {args.cmd}")
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/src/invoice_build.py b/src/invoice_build.py
+new file mode 100644
+index 0000000..46a21c9
+--- /dev/null
++++ b/src/invoice_build.py
+@@ -0,0 +1,265 @@
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++from dataclasses import dataclass
++from datetime import datetime
++from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
++from pathlib import Path
++
++from reportlab.lib.pagesizes import A4
++from reportlab.lib.units import mm
++from reportlab.pdfgen import canvas
++
++from .config import project_root, resolve_ssot_root
++from .evidence import write_manifest_for_primary
++from .paths import to_rel
++from .ssot_csv import read_schema_required, update_row_by_pk
++
++
++@dataclass(frozen=True)
++class InvoiceBuildResult:
++    invoice_id: str
++    pdf_path: Path
++    manifest_json: Path
++    manifest_sha256: Path
++
++
++def _resolve_schema_path(repo_root: Path, ssot_root: Path, stem: str) -> Path:
++    candidate = (ssot_root / "schemas" / f"{stem}.schema.json").resolve()
++    if candidate.exists():
++        return candidate
++    return (repo_root / "01_SYSTEM" / "schemas" / f"{stem}.schema.json").resolve()
++
++
++def _parse_decimal(value: str, *, field: str) -> Decimal:
++    try:
++        return Decimal((value or "").strip())
++    except InvalidOperation:
++        raise ValueError(f"Invalid decimal for {field}: {value!r}")
++
++
++def _money_2(value: Decimal) -> Decimal:
++    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
++
++
++def _read_invoice_row(*, ssot_root: Path, invoice_id: str) -> dict[str, str]:
++    invoices_csv = (ssot_root / "registers" / "invoices.csv").resolve()
++    if not invoices_csv.exists():
++        raise FileNotFoundError(f"Missing invoices.csv: {invoices_csv}")
++
++    with invoices_csv.open("r", encoding="utf-8", newline="") as f:
++        reader = csv.DictReader(f)
++        fieldnames = list(reader.fieldnames or [])
++        if not fieldnames:
++            raise ValueError(f"Empty invoices.csv header: {invoices_csv}")
++        for r in reader:
++            if (r.get("invoice_id") or "").strip() == invoice_id:
++                return dict(r)
++
++    raise ValueError(f"invoice_id not found in invoices.csv: {invoice_id}")
++
++
++def _validate_line_items_json(raw: str) -> list[dict[str, object]]:
++    try:
++        payload = json.loads(raw)
++    except Exception as e:
++        raise ValueError(f"line_items_json is not valid JSON: {e}")
++
++    if not isinstance(payload, list):
++        raise ValueError("line_items_json must be a JSON list")
++
++    items: list[dict[str, object]] = []
++    for i, item in enumerate(payload):
++        if not isinstance(item, dict):
++            raise ValueError(f"line_items_json[{i}] must be an object")
++
++        desc = item.get("desc")
++        qty = item.get("qty")
++        unit = item.get("unit_price_eur")
++
++        if not isinstance(desc, str) or not desc.strip():
++            raise ValueError(f"line_items_json[{i}].desc must be a non-empty string")
++        if not isinstance(qty, (int, float)):
++            raise ValueError(f"line_items_json[{i}].qty must be a number")
++        if not isinstance(unit, (int, float, str)):
++            raise ValueError(f"line_items_json[{i}].unit_price_eur must be a number")
++
++        items.append({"desc": desc, "qty": qty, "unit_price_eur": unit})
++
++    return items
++
++
++def build_invoice(*, invoice_id: str, ssot_root: Path, out_dir: Path) -> InvoiceBuildResult:
++    repo_root = project_root()
++    ssot_root = ssot_root.resolve()
++    out_dir = out_dir.resolve()
++
++    schema_path = _resolve_schema_path(repo_root, ssot_root, "invoices")
++    required = read_schema_required(schema_path=schema_path)
++
++    row = _read_invoice_row(ssot_root=ssot_root, invoice_id=invoice_id)
++
++    missing_cols = [c for c in required if c not in row]
++    if missing_cols:
++        raise ValueError(f"Invoice row missing required columns: {missing_cols}")
++
++    items_raw = (row.get("line_items_json") or "").strip()
++    items = _validate_line_items_json(items_raw)
++
++    computed_subtotal = Decimal("0")
++    lines: list[tuple[str, Decimal, Decimal, Decimal]] = []
++    for it in items:
++        desc = str(it["desc"])
++        qty = Decimal(str(it["qty"]))
++        unit_price = Decimal(str(it["unit_price_eur"]))
++        line_total = _money_2(qty * unit_price)
++        lines.append((desc, qty, _money_2(unit_price), line_total))
++        computed_subtotal += line_total
++    computed_subtotal = _money_2(computed_subtotal)
++
++    subtotal = _money_2(_parse_decimal(row.get("subtotal_eur") or "", field="subtotal_eur"))
++    vat_rate = _parse_decimal(row.get("vat_rate") or "", field="vat_rate")
++    vat_amount = _money_2(_parse_decimal(row.get("vat_amount_eur") or "", field="vat_amount_eur"))
++    total = _money_2(_parse_decimal(row.get("total_eur") or "", field="total_eur"))
++
++    expected_vat = _money_2(subtotal * vat_rate)
++    expected_total = _money_2(subtotal + expected_vat)
++
++    def _close(a: Decimal, b: Decimal) -> bool:
++        return abs(a - b) <= Decimal("0.01")
++
++    if not _close(subtotal, computed_subtotal):
++        raise ValueError(f"subtotal_eur mismatch: row={subtotal} computed={computed_subtotal}")
++    if not _close(vat_amount, expected_vat):
++        raise ValueError(f"vat_amount_eur mismatch: row={vat_amount} computed={expected_vat}")
++    if not _close(total, expected_total):
++        raise ValueError(f"total_eur mismatch: row={total} computed={expected_total}")
++
++    invoice_dir = (out_dir / "invoices" / invoice_id).resolve()
++    invoice_dir.mkdir(parents=True, exist_ok=True)
++
++    pdf_path = (invoice_dir / "invoice.pdf").resolve()
++
++    c = canvas.Canvas(str(pdf_path), pagesize=A4)
++    width, height = A4
++
++    c.setTitle(f"Invoice {invoice_id}")
++
++    x_left = 20 * mm
++    y = height - 20 * mm
++
++    c.setFont("Helvetica-Bold", 16)
++    c.drawString(x_left, y, "INVOICE")
++
++    c.setFont("Helvetica", 10)
++    y -= 8 * mm
++    c.drawString(x_left, y, f"Invoice ID: {invoice_id}")
++    y -= 5 * mm
++    c.drawString(x_left, y, f"Invoice date: {row.get('invoice_date')}")
++    y -= 5 * mm
++    c.drawString(x_left, y, f"Due date: {row.get('due_date')}")
++
++    y -= 10 * mm
++    c.setFont("Helvetica-Bold", 11)
++    c.drawString(x_left, y, "Seller")
++    c.setFont("Helvetica", 10)
++    y -= 5 * mm
++    c.drawString(x_left, y, str(row.get("seller_name") or ""))
++    y -= 4 * mm
++    for line in str(row.get("seller_address") or "").splitlines():
++        c.drawString(x_left, y, line)
++        y -= 4 * mm
++
++    y -= 6 * mm
++    c.setFont("Helvetica-Bold", 11)
++    c.drawString(x_left, y, "Buyer")
++    c.setFont("Helvetica", 10)
++    y -= 5 * mm
++    c.drawString(x_left, y, str(row.get("buyer_name") or ""))
++    y -= 4 * mm
++    for line in str(row.get("buyer_address") or "").splitlines():
++        c.drawString(x_left, y, line)
++        y -= 4 * mm
++
++    y -= 8 * mm
++    c.setFont("Helvetica-Bold", 10)
++    c.drawString(x_left, y, "Description")
++    c.drawString(x_left + 105 * mm, y, "Qty")
++    c.drawString(x_left + 125 * mm, y, "Unit")
++    c.drawString(x_left + 155 * mm, y, "Total")
++    y -= 2 * mm
++    c.line(x_left, y, width - 20 * mm, y)
++    y -= 6 * mm
++
++    c.setFont("Helvetica", 10)
++    for desc, qty, unit, line_total in lines:
++        if y < 40 * mm:
++            c.showPage()
++            y = height - 20 * mm
++            c.setFont("Helvetica", 10)
++
++        c.drawString(x_left, y, desc[:60])
++        c.drawRightString(x_left + 120 * mm, y, f"{qty}")
++        c.drawRightString(x_left + 150 * mm, y, f"{unit:.2f}")
++        c.drawRightString(width - 20 * mm, y, f"{line_total:.2f}")
++        y -= 6 * mm
++
++    y -= 2 * mm
++    c.line(x_left, y, width - 20 * mm, y)
++    y -= 8 * mm
++
++    currency = (row.get("currency") or "EUR").strip() or "EUR"
++    c.setFont("Helvetica-Bold", 10)
++    c.drawRightString(width - 20 * mm, y, f"Subtotal: {subtotal:.2f} {currency}")
++    y -= 6 * mm
++    c.drawRightString(width - 20 * mm, y, f"VAT ({vat_rate * 100:.0f}%): {vat_amount:.2f} {currency}")
++    y -= 6 * mm
++    c.drawRightString(width - 20 * mm, y, f"Total: {total:.2f} {currency}")
++
++    c.showPage()
++    c.save()
++
++    manifest_json, manifest_sha = write_manifest_for_primary(
++        primary_path=pdf_path,
++        artifacts=[pdf_path],
++        context={"invoice_id": invoice_id, "ssot_root": str(ssot_root)},
++    )
++
++    rel_artifact = to_rel(pdf_path, repo_root)
++    update_row_by_pk(ssot_root=ssot_root, name="invoices", pk_value=invoice_id, updates={"artifact_path": rel_artifact})
++
++    return InvoiceBuildResult(
++        invoice_id=invoice_id,
++        pdf_path=pdf_path,
++        manifest_json=manifest_json,
++        manifest_sha256=manifest_sha,
++    )
++
++
++def build_parser() -> argparse.ArgumentParser:
++    p = argparse.ArgumentParser(prog="python -m src.invoice_build", description="Build invoice PDF from SSOT invoices.csv")
++    p.add_argument("--invoice-id", required=True)
++    p.add_argument("--ssot-root", default=None, help="SSOT root path (default: auto)")
++    p.add_argument("--out", default="output", help="Output folder (default: output)")
++    p.add_argument("--from-ssot", action="store_true", help="Read invoice row from SSOT (default behavior)")
++    return p
++
++
++def main() -> int:
++    args = build_parser().parse_args()
++
++    repo_root = project_root()
++    ssot_root = resolve_ssot_root(repo_root, args.ssot_root)
++    out_dir = (Path(args.out) if Path(args.out).is_absolute() else (repo_root / args.out)).resolve()
++
++    res = build_invoice(invoice_id=str(args.invoice_id), ssot_root=ssot_root, out_dir=out_dir)
++
++    print(f"[OK] invoice pdf: {res.pdf_path}")
++    print(f"[OK] manifest: {res.manifest_json}")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

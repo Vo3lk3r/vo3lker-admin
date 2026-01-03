@@ -1,0 +1,11 @@
+--- a/vo3lkr.ps1
++++ b/vo3lkr.ps1
+@@ -1434,7 +1434,7 @@
+     Invoke-Verify @verifyParams
+   }
+   'autopilot' {
+-    {
++    try {
+       # --- PHASE 7: Robust Autopilot Orchestrator ---
+       $startedAt = Get-Date
+       $stamp = $startedAt.ToString('o')
