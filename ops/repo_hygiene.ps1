@@ -50,6 +50,10 @@ function Ensure-Dir([string]$p) {
 }
 
 function Write-ReportLine([string]$path, [string]$line) {
+  $dir = Split-Path -Parent $path
+  if ($dir -and -not (Test-Path -LiteralPath $dir)) {
+    Ensure-Dir $dir
+  }
   $line | Out-File -FilePath $path -Append -Encoding utf8
 }
 
@@ -150,6 +154,8 @@ Write-ReportLine $report ("----")
 
 # Size snapshot (before)
 $targets = @("reports","out","output","exports","backup")
+$moveNow = @("reports","output","exports","backup")
+$moveLast = @("out")
 Write-ReportLine $report ("SIZES_BEFORE")
 foreach ($t in $targets) {
   $p = Join-Path $repo $t
@@ -158,9 +164,9 @@ foreach ($t in $targets) {
 }
 Write-ReportLine $report ("----")
 
-# Move artifacts to archive
+# Move artifacts to archive (defer "out" so report path stays valid)
 Ensure-Dir $arch
-foreach ($t in $targets) {
+foreach ($t in $moveNow) {
   $src = Join-Path $repo $t
   $dst = Join-Path $arch ("{0}_{1}" -f $t,$ts)
   RoboMoveDir $src $dst $Execute $report
@@ -199,6 +205,16 @@ foreach ($t in $targets) {
 # Final status
 Write-ReportLine $report ("----")
 Run "git status --porcelain=v1" $repo $report | Out-Null
+
+# Move "out" last so report file stays writable until the end.
+if ($Execute) {
+  foreach ($t in $moveLast) {
+    $src = Join-Path $repo $t
+    $dst = Join-Path $arch ("{0}_{1}" -f $t,$ts)
+    Write-ReportLine $report ("MOVE_DEFERRED_START`t$src`t->`t$dst")
+    RoboMoveDir $src $dst $Execute $report
+  }
+}
 
 Write-Host ""
 Write-Host ("Report written to: {0}" -f $report)
