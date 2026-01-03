@@ -20,3 +20,9 @@ node_modules/
 dist/
 build/
 coverage/
+
+# runtime logs / registers
+01_SYSTEM/registers/*.csv
+
+# local state / inputs
+data/
