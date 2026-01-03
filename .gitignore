@@ -26,3 +26,7 @@ coverage/
 
 # local state / inputs
 data/
+
+# accidental boolean marker files
+/True
+/False
