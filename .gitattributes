@@ -1,3 +1,4 @@
+/.gitattributes text eol=lf
 * text=auto
 
 # shell scripts should be LF
