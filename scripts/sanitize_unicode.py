@@ -2,7 +2,7 @@
 
 The script searches the repository for characters that should be normalized
 (e.g. fancy quotes or non-breaking spaces). By default it only reports
-findings; with ``--apply`` it also rewrites files using safe replacements.
+findings; with --apply it also rewrites files using safe replacements.
 """
 from __future__ import annotations
 
@@ -11,9 +11,12 @@ import pathlib
 from typing import Iterable
 
 REPLACEMENTS = {
-    "–": "-",
-    "—": "-",
-    "‑": "-",
+    "–": "-",  # en-dash
+    "—": "-",  # em-dash
+    # Note: "‑" (U+2011, non-breaking hyphen) is mapped to a regular hyphen.
+    # This may change layout behavior since non-breaking hyphens prevent line
+    # breaks in compound words. Consider reviewing instances before applying.
+    "‑": "-",  # non-breaking hyphen
     "→": "->",
     "←": "<-",
     "’": "'",
@@ -21,10 +24,10 @@ REPLACEMENTS = {
     "“": '"',
     "”": '"',
     "…": "...",
-    "\u00A0": " ",
-    "\u202F": " ",
-    "\u2009": " ",
-    "\u200A": " ",
+    "\u00A0": " ",  # non-breaking space
+    "\u202F": " ",  # narrow no-break space
+    "\u2009": " ",  # thin space
+    "\u200A": " ",  # hair space
 }
 
 
@@ -48,11 +51,19 @@ def find_issues(text: str) -> list[tuple[int, str, list[tuple[str, str | None]]]
 
     for line_number, line in enumerate(text.splitlines(), start=1):
         hits: list[tuple[str, str | None]] = []
+        seen_hits: set[tuple[str, str | None]] = set()
         for character in line:
             if character in special_chars:
-                hits.append((character, REPLACEMENTS.get(character)))
+                replacement: str | None = REPLACEMENTS.get(character)
             elif ord(character) > 127:
-                hits.append((character, None))
+                replacement = None
+            else:
+                continue
+
+            hit = (character, replacement)
+            if hit not in seen_hits:
+                seen_hits.add(hit)
+                hits.append(hit)
         if hits:
             findings.append((line_number, line, hits))
 
@@ -66,6 +77,26 @@ def iter_files(root: pathlib.Path) -> Iterable[pathlib.Path]:
 
 
 def scan(root: pathlib.Path, apply: bool) -> int:
+    """Scan files under ``root`` for problematic Unicode and optionally fix them.
+
+    When ``apply`` is ``False`` (scan-only mode), this function does not modify
+    any files and returns:
+
+    * ``0`` if no issues are found.
+    * ``1`` if at least one issue is reported.
+
+    When ``apply`` is ``True`` (apply mode), matching characters are rewritten
+    using configured replacements where possible. The return value then indicates
+    whether any issues remain that could not be auto-fixed:
+
+    * ``0`` if all detected issues were either fixed or none were found.
+    * ``1`` if unresolved issues remain (characters without a configured
+      replacement).
+
+    Note: In apply mode, files with unresolved characters will still have their
+    known replacements applied, but the function will return exit code 1 to
+    indicate that manual intervention is needed for the remaining issues.
+    """
     changed_files: list[pathlib.Path] = []
     reported_issues = False
     unresolved_issues = False
@@ -73,7 +104,9 @@ def scan(root: pathlib.Path, apply: bool) -> int:
     for file_path in iter_files(root):
         try:
             content = file_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
+        except (UnicodeDecodeError, OSError) as e:
+            # Skip files that can't be decoded as UTF-8 or can't be read
+            # (e.g., binary files, permission errors)
             continue
 
         findings = find_issues(content)
@@ -87,8 +120,10 @@ def scan(root: pathlib.Path, apply: bool) -> int:
                 )
                 print(f"  L{line_number}: {descriptions}")
 
-                if any(replacement is None for _, replacement in hits):
-                    unresolved_issues = True
+                # Check for unresolved issues only if not already found
+                if not unresolved_issues:
+                    if any(replacement is None for _, replacement in hits):
+                        unresolved_issues = True
 
         if apply:
             normalized = normalize_text(content)
