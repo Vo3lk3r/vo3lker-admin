@@ -104,7 +104,7 @@ def scan(root: pathlib.Path, apply: bool) -> int:
     for file_path in iter_files(root):
         try:
             content = file_path.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError) as e:
+        except (UnicodeDecodeError, OSError):
             # Skip files that can't be decoded as UTF-8 or can't be read
             # (e.g., binary files, permission errors)
             continue
@@ -120,10 +120,14 @@ def scan(root: pathlib.Path, apply: bool) -> int:
                 )
                 print(f"  L{line_number}: {descriptions}")
 
-                # Check for unresolved issues only if not already found
-                if not unresolved_issues:
-                    if any(replacement is None for _, replacement in hits):
-                        unresolved_issues = True
+            # Check for unresolved issues once per file after processing all findings
+            if not unresolved_issues:
+                if any(
+                    replacement is None
+                    for _, _, hits in findings
+                    for _, replacement in hits
+                ):
+                    unresolved_issues = True
 
         if apply:
             normalized = normalize_text(content)
