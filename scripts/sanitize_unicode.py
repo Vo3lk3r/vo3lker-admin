@@ -122,12 +122,10 @@ def scan(root: pathlib.Path, apply: bool) -> int:
 
             # Check for unresolved issues once per file after processing all findings
             if not unresolved_issues:
-                if any(
-                    replacement is None
-                    for _, _, hits in findings
-                    for _, replacement in hits
-                ):
-                    unresolved_issues = True
+                for _, _, hits in findings:
+                    if any(replacement is None for _, replacement in hits):
+                        unresolved_issues = True
+                        break
 
         if apply:
             normalized = normalize_text(content)
