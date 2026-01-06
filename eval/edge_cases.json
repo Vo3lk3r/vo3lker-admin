@@ -1,0 +1,353 @@
+[
+  {
+    "query_id": "edgecase_network_timeout_001",
+    "test_scenario": "Network timeout during connector phase",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Verify -Ingest -Timeout 5",
+    "description": "Simulates network timeout (5 sec max) during external API calls. Should retry and fail gracefully.",
+    "expected_steps": [
+      "verify",
+      "ingest_connect_retry"
+    ],
+    "error_type": "network_timeout",
+    "timeout_sec": 5,
+    "expected_exit_code": 1,
+    "error_message": "Connection timeout after 3 retries"
+  },
+  {
+    "query_id": "edgecase_db_connection_002",
+    "test_scenario": "Database connection pool exhausted",
+    "command": "python src/case_pack.py --case-id TEST-001 --ssot-root 01_SYSTEM --db-pool 1",
+    "description": "Only 1 DB connection allowed; concurrent case packs should queue or fail.",
+    "expected_steps": [
+      "connect",
+      "queue_or_fail"
+    ],
+    "error_type": "db_connection_limit",
+    "concurrent_requests": 5,
+    "expected_exit_code": 1,
+    "error_message": "Connection pool exhausted"
+  },
+  {
+    "query_id": "edgecase_race_condition_001",
+    "test_scenario": "Race condition: parallel verify + autopilot on same output/",
+    "command": "pwsh (Start-Job { pwsh ./vo3lkr.ps1 verify }) ; (Start-Job { pwsh ./vo3lkr.ps1 autopilot }) | Wait-Job",
+    "description": "Two processes write to same output/ dir. Should detect lock or serialize gracefully.",
+    "expected_steps": [
+      "verify_start",
+      "autopilot_start",
+      "lock_detected_or_serialized"
+    ],
+    "conflict_type": "file_write_race",
+    "expected_exit_code": 1,
+    "error_message": "Lock file conflict or serialization timeout"
+  },
+  {
+    "query_id": "edgecase_disk_full_003",
+    "test_scenario": "Disk full during statepack zip creation",
+    "command": "pwsh ./vo3lkr.ps1 verify | (Simulate-DiskFull)",
+    "description": "Disk runs out of space during export/ zip write. Should clean up partial zip and exit gracefully.",
+    "expected_steps": [
+      "verify_partial",
+      "disk_full_error",
+      "cleanup"
+    ],
+    "error_type": "disk_full",
+    "disk_threshold_mb": 10,
+    "expected_exit_code": 1,
+    "error_message": "No space left on device"
+  },
+  {
+    "query_id": "edgecase_corrupted_csv_004",
+    "test_scenario": "CSV register with corrupted UTF-8 bytes",
+    "command": "pwsh ./vo3lkr.ps1 audit",
+    "description": "legal_cases.csv has invalid UTF-8 sequence. Should fail validation with clear error.",
+    "expected_steps": [
+      "audit_csv_read",
+      "encoding_error"
+    ],
+    "file_to_check": "01_SYSTEM/registers/legal_cases.csv",
+    "corruption_type": "invalid_utf8",
+    "expected_exit_code": 1,
+    "error_message": "Invalid UTF-8 sequence in CSV"
+  },
+  {
+    "query_id": "edgecase_circular_symlink_005",
+    "test_scenario": "Circular symlink in 01_SYSTEM/cases/",
+    "command": "python src/case_pack.py --case-id TEST-001 --ssot-root 01_SYSTEM",
+    "description": "Case folder has symlink that points back to itself. Should detect and skip to avoid infinite loop.",
+    "expected_steps": [
+      "gather_files",
+      "symlink_detected",
+      "skip"
+    ],
+    "error_type": "circular_symlink",
+    "expected_exit_code": 0,
+    "warning_message": "Circular symlink skipped"
+  },
+  {
+    "query_id": "edgecase_permission_denied_006",
+    "test_scenario": "Permission denied on output/ (read-only)",
+    "command": "Set-ItemProperty output/ -Name IsReadOnly -Value $true ; pwsh ./vo3lkr.ps1 verify",
+    "description": "output/ folder is read-only. Verify should fail with clear permission error.",
+    "expected_steps": [
+      "verify_start",
+      "write_output",
+      "permission_error"
+    ],
+    "error_type": "permission_denied",
+    "path": "output",
+    "expected_exit_code": 1,
+    "error_message": "Access denied: readonly output directory"
+  },
+  {
+    "query_id": "edgecase_json_malformed_007",
+    "test_scenario": "Malformed JSON in eval/queries.json",
+    "command": "python eval/evaluation.py",
+    "description": "queries.json has unclosed bracket. Runner should validate and report clear JSON error.",
+    "expected_steps": [
+      "load_queries",
+      "json_parse_error"
+    ],
+    "file_to_check": "eval/queries.json",
+    "error_type": "json_malformed",
+    "expected_exit_code": 1,
+    "error_message": "JSON decode error at line X"
+  },
+  {
+    "query_id": "edgecase_missing_schema_008",
+    "test_scenario": "Missing schema file for register validation",
+    "command": "pwsh ./vo3lkr.ps1 audit",
+    "description": "01_SYSTEM/schemas/legal_cases.schema.json deleted. Audit should fail with schema-not-found error.",
+    "expected_steps": [
+      "audit_load_schema",
+      "schema_missing"
+    ],
+    "file_to_check": "01_SYSTEM/schemas/legal_cases.schema.json",
+    "error_type": "schema_not_found",
+    "expected_exit_code": 1,
+    "error_message": "Schema file not found"
+  },
+  {
+    "query_id": "edgecase_huge_response_009",
+    "test_scenario": "Response output > 10MB (memory pressure)",
+    "command": "python eval/evaluation.py --input huge_response.json",
+    "description": "Single query response is 10MB+. Should stream or chunk, not load into memory.",
+    "expected_steps": [
+      "load_response",
+      "size_check",
+      "stream_process"
+    ],
+    "response_size_mb": 100,
+    "expected_exit_code": 0,
+    "warning_message": "Large response streamed"
+  },
+  {
+    "query_id": "edgecase_unicode_filenames_010",
+    "test_scenario": "Case pack with Unicode filenames (CJK, Arabic)",
+    "command": "python src/case_pack.py --case-id TEST-国文-عربي",
+    "description": "Case ID and filenames contain CJK and Arabic. Should handle UTF-8 encoding correctly.",
+    "expected_steps": [
+      "gather_files",
+      "encode_utf8",
+      "create_zip"
+    ],
+    "filename_charset": "utf8_mixed",
+    "expected_exit_code": 0,
+    "warning_message": "Unicode filenames handled"
+  },
+  {
+    "query_id": "edgecase_very_long_path_011",
+    "test_scenario": "Path length > 260 characters (Windows MAX_PATH)",
+    "command": "python src/case_pack.py --case-id TEST-VERYLONGNAME && mkdir very/deep/nested/folder/structure && pwsh ./vo3lkr.ps1 verify",
+    "description": "Windows MAX_PATH exceeded (260 chars). Modern Windows supports longer, but should warn or use UNC path.",
+    "expected_steps": [
+      "path_length_check",
+      "unc_conversion_or_warning"
+    ],
+    "path_length_chars": 300,
+    "expected_exit_code": 0,
+    "warning_message": "Path length > 260 chars, using UNC or long path prefix"
+  },
+  {
+    "query_id": "edgecase_empty_input_file_012",
+    "test_scenario": "Input file is empty (0 bytes)",
+    "command": "echo $null > data/input.txt ; pwsh ./vo3lkr.ps1 verify",
+    "description": "data/input.txt is empty. Automation should handle gracefully (no-op or warning, not crash).",
+    "expected_steps": [
+      "read_input",
+      "empty_file_detected"
+    ],
+    "input_file_bytes": 0,
+    "expected_exit_code": 0,
+    "output_sample": "Input file empty, skipping automation"
+  },
+  {
+    "query_id": "edgecase_duplicate_case_id_013",
+    "test_scenario": "Duplicate case_id in legal_cases.csv",
+    "command": "pwsh ./vo3lkr.ps1 audit",
+    "description": "legal_cases.csv has duplicate id (e.g., TEST-001 appears twice). Audit should detect and fail.",
+    "expected_steps": [
+      "audit_unique_check",
+      "duplicate_found"
+    ],
+    "error_type": "duplicate_id",
+    "expected_exit_code": 1,
+    "error_message": "Duplicate case_id: TEST-001"
+  },
+  {
+    "query_id": "edgecase_manifest_checksum_mismatch_014",
+    "test_scenario": "Manifest SHA256 doesn't match actual file",
+    "command": "python src/case_pack.py --case-id TEST-001 && (Modify-File output/casepacks/TEST-001/casepack.manifest.sha256)",
+    "description": "Someone edited the manifest file or casepack zip. Validation should detect mismatch.",
+    "expected_steps": [
+      "verify_manifest",
+      "checksum_mismatch"
+    ],
+    "error_type": "checksum_mismatch",
+    "expected_exit_code": 1,
+    "error_message": "SHA256 mismatch: expected X, got Y"
+  },
+  {
+    "query_id": "edgecase_missing_artifact_015",
+    "test_scenario": "Referenced artifact path in legal_cases.csv doesn't exist",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Statepack",
+    "description": "legal_cases.csv references artifact_path that no longer exists. Should warn or skip, not crash.",
+    "expected_steps": [
+      "case_pack_gather",
+      "artifact_missing_detected"
+    ],
+    "error_type": "missing_artifact",
+    "expected_exit_code": 0,
+    "warning_message": "Artifact path missing, skipping"
+  },
+  {
+    "query_id": "edgecase_concurrent_statepack_016",
+    "test_scenario": "Two verify runs create statepack simultaneously",
+    "command": "pwsh (Start-Job { pwsh ./vo3lkr.ps1 verify }) ; (Start-Job { pwsh ./vo3lkr.ps1 verify }) | Wait-Job",
+    "description": "Two parallel verifies try to write exports/statepack*.zip at same time. Should serialize or rename.",
+    "expected_steps": [
+      "statepack_write_1",
+      "statepack_write_2_delayed",
+      "rename_or_serialize"
+    ],
+    "conflict_type": "concurrent_write",
+    "expected_exit_code": 0,
+    "output_sample": "Statepack serialized, both created with unique names"
+  },
+  {
+    "query_id": "edgecase_temp_cleanup_fail_017",
+    "test_scenario": "Temp folder cleanup fails (file locked)",
+    "command": "python src/case_pack.py --case-id TEST-001 --temp-cleanup-fail",
+    "description": "Legal render temp folder has locked file (PDF still open). Cleanup fails but should not propagate.",
+    "expected_steps": [
+      "render_complete",
+      "cleanup_temp",
+      "locked_file_warning"
+    ],
+    "error_type": "temp_cleanup_fail",
+    "expected_exit_code": 0,
+    "warning_message": "Temp folder cleanup incomplete (file locked)"
+  },
+  {
+    "query_id": "edgecase_connector_api_rate_limit_018",
+    "test_scenario": "Connector hits API rate limit (429 Too Many Requests)",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Ingest",
+    "description": "External API returns 429. Ingest should exponential backoff, retry, and eventually fail gracefully.",
+    "expected_steps": [
+      "ingest_api_call",
+      "rate_limit_429",
+      "exponential_backoff",
+      "fail_after_retries"
+    ],
+    "error_type": "rate_limit",
+    "retry_count": 3,
+    "backoff_seconds": [
+      1,
+      2,
+      4
+    ],
+    "expected_exit_code": 1,
+    "error_message": "Rate limit exceeded after 3 retries"
+  },
+  {
+    "query_id": "edgecase_memory_spike_019",
+    "test_scenario": "Peak memory usage > available RAM during large input processing",
+    "command": "python src/automation.py --input huge_input.txt --memory-limit 512MB",
+    "description": "1GB input file but only 512MB available. Should detect and fail with out-of-memory, not hang.",
+    "expected_steps": [
+      "read_input",
+      "memory_limit_exceeded"
+    ],
+    "input_file_mb": 1024,
+    "memory_available_mb": 512,
+    "expected_exit_code": 1,
+    "error_message": "Out of memory: requested allocation exceeds limit"
+  },
+  {
+    "query_id": "edgecase_case_pack_missing_schema_020",
+    "test_scenario": "Case pack references schema that was deleted from SSOT",
+    "command": "rm 01_SYSTEM/schemas/inventory.schema.json ; python src/case_pack.py --case-id TEST-001",
+    "description": "case_pack tries to validate inventory.json but schema is missing. Should fail or use fallback validation.",
+    "expected_steps": [
+      "case_pack_validate",
+      "schema_not_found"
+    ],
+    "error_type": "schema_missing",
+    "expected_exit_code": 1,
+    "error_message": "Validation schema not found: inventory.schema.json"
+  },
+  {
+    "query_id": "edgecase_recursive_case_folder_021",
+    "test_scenario": "Case folder 01_SYSTEM/cases/TEST-001/ is recursive (folders within folders 10 levels deep)",
+    "command": "pwsh ./vo3lkr.ps1 bootstrap -Overwrite && python src/case_pack.py --case-id TEST-001",
+    "description": "Case folder has deeply nested structure (depth=10). Should handle recursion limit gracefully.",
+    "expected_steps": [
+      "gather_recursive",
+      "depth_limit_check"
+    ],
+    "nesting_depth": 10,
+    "expected_exit_code": 0,
+    "warning_message": "Deep nesting detected, using iterative approach"
+  },
+  {
+    "query_id": "edgecase_concurrent_evaluation_022",
+    "test_scenario": "Multiple evaluation.py runs write to same output/ results/ dir",
+    "command": "python eval/evaluation.py --output results & python eval/evaluation.py --output results",
+    "description": "Two eval processes try to write evaluation_results.json simultaneously. Should detect or use temp files.",
+    "expected_steps": [
+      "eval_start_1",
+      "eval_start_2",
+      "file_lock_or_temp"
+    ],
+    "conflict_type": "concurrent_eval_write",
+    "expected_exit_code": 0,
+    "output_sample": "Both evaluations completed with temp file merge"
+  },
+  {
+    "query_id": "edgecase_invalid_case_metadata_023",
+    "test_scenario": "Case metadata in legal_cases.csv has invalid date format (not YYYY-MM-DD)",
+    "command": "pwsh ./vo3lkr.ps1 audit",
+    "description": "deadline field has 'invalid-date' instead of 2025-01-06. Audit validation should catch and report.",
+    "expected_steps": [
+      "validate_metadata",
+      "date_format_error"
+    ],
+    "error_type": "invalid_date_format",
+    "expected_exit_code": 1,
+    "error_message": "Invalid date format in legal_cases.csv: row X, expected YYYY-MM-DD"
+  },
+  {
+    "query_id": "edgecase_stale_lock_file_024",
+    "test_scenario": "Lock file exists but process is dead (stale lock)",
+    "command": "echo '99999' > .lock ; pwsh ./vo3lkr.ps1 verify",
+    "description": "Process 99999 doesn't exist, but .lock file remains. Should detect stale lock and proceed.",
+    "expected_steps": [
+      "check_lock",
+      "stale_lock_detected",
+      "proceed"
+    ],
+    "error_type": "stale_lock",
+    "expected_exit_code": 0,
+    "output_sample": "Stale lock detected and removed, proceeding"
+  }
+]
