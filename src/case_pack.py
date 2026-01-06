@@ -24,6 +24,15 @@ from src.evidence import sha256_file, write_manifest_for_path
 from src.legal_render import render_letter_bundle
 from src.ssot_csv import append_row
 
+# Tracing support (optional - degrades gracefully)
+try:
+    from src.tracing import get_tracer
+    _tracer = get_tracer(__name__)
+    _tracing_available = True
+except Exception:
+    _tracer = None
+    _tracing_available = False
+
 
 def _get_logger() -> logging.Logger:
     logger = logging.getLogger(__name__)
@@ -332,6 +341,38 @@ def build_case_pack(
     include_statepack: bool = False,
     pdf: bool = False,
 ) -> CasePackResult:
+    # Start tracing span for entire case_pack build
+    if _tracing_available and _tracer:
+        with _tracer.start_as_current_span("build_case_pack") as span:
+            span.set_attribute("case_id", case_id)
+            span.set_attribute("include_statepack", include_statepack)
+            span.set_attribute("pdf", pdf)
+            return _build_case_pack_impl(
+                case_id=case_id,
+                ssot_root=ssot_root,
+                out_dir=out_dir,
+                include_statepack=include_statepack,
+                pdf=pdf,
+            )
+    else:
+        return _build_case_pack_impl(
+            case_id=case_id,
+            ssot_root=ssot_root,
+            out_dir=out_dir,
+            include_statepack=include_statepack,
+            pdf=pdf,
+        )
+
+
+def _build_case_pack_impl(
+    *,
+    case_id: str,
+    ssot_root: Path,
+    out_dir: Path,
+    include_statepack: bool = False,
+    pdf: bool = False,
+) -> CasePackResult:
+    """Implementation of build_case_pack (separated for tracing wrapper)."""
     root = _project_root()
     ssot_root = ssot_root.resolve()
     out_dir = out_dir.resolve()
