@@ -920,5 +920,392 @@
     "avg_score": 0.845,
     "duration_s": 8.0,
     "output_sample": "Semantic quality evaluator completed. 45/50 pass."
+  },
+  {
+    "query_id": "edgecase_network_timeout_001",
+    "command_type": "network",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Connection timeout after 3 retries",
+    "duration_ms": 15000,
+    "steps": [
+      "verify",
+      "ingest_connect_retry",
+      "timeout_error"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_db_connection_002",
+    "command_type": "db",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Connection pool exhausted (1 connections, 5 concurrent requests)",
+    "duration_ms": 5000,
+    "steps": [
+      "connect",
+      "queue_or_fail"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_race_condition_001",
+    "command_type": "race",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Lock file conflict or serialization timeout",
+    "duration_ms": 3000,
+    "steps": [
+      "verify_start",
+      "autopilot_start",
+      "lock_detected"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_disk_full_003",
+    "command_type": "disk",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "No space left on device",
+    "duration_ms": 10000,
+    "steps": [
+      "verify_partial",
+      "disk_full_error",
+      "cleanup"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_corrupted_csv_004",
+    "command_type": "corrupted",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Invalid UTF-8 sequence in CSV at line 5",
+    "duration_ms": 1000,
+    "steps": [
+      "audit_csv_read",
+      "encoding_error"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_circular_symlink_005",
+    "command_type": "circular",
+    "exit_code": 0,
+    "status": "partial",
+    "warning": "Circular symlink skipped",
+    "duration_ms": 2000,
+    "steps": [
+      "gather_files",
+      "symlink_detected",
+      "skip"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_permission_denied_006",
+    "command_type": "permission",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Access denied: readonly output directory",
+    "duration_ms": 500,
+    "steps": [
+      "verify_start",
+      "write_output",
+      "permission_error"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_json_malformed_007",
+    "command_type": "json",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "JSON decode error at line 15: expected ',' delimiter",
+    "duration_ms": 500,
+    "steps": [
+      "load_queries",
+      "json_parse_error"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_missing_schema_008",
+    "command_type": "missing",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Schema file not found: legal_cases.schema.json",
+    "duration_ms": 800,
+    "steps": [
+      "audit_load_schema",
+      "schema_missing"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_huge_response_009",
+    "command_type": "huge",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Large response (100MB) streamed successfully",
+    "duration_ms": 25000,
+    "steps": [
+      "load_response",
+      "size_check",
+      "stream_process"
+    ],
+    "artifacts": 1,
+    "counts": 1,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_unicode_filenames_010",
+    "command_type": "unicode",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Unicode filenames (CJK/Arabic) handled with UTF-8 encoding",
+    "duration_ms": 5000,
+    "steps": [
+      "gather_files",
+      "encode_utf8",
+      "create_zip"
+    ],
+    "artifacts": 15,
+    "counts": 1,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_very_long_path_011",
+    "command_type": "very",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Path length 300 chars > MAX_PATH, using UNC prefix",
+    "duration_ms": 4000,
+    "steps": [
+      "path_length_check",
+      "unc_conversion"
+    ],
+    "artifacts": 8,
+    "counts": 1,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_empty_input_file_012",
+    "command_type": "empty",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Input file empty (0 bytes), skipping automation",
+    "duration_ms": 100,
+    "steps": [
+      "read_input",
+      "empty_file_detected"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_duplicate_case_id_013",
+    "command_type": "duplicate",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Duplicate case_id found: TEST-001 appears 2 times",
+    "duration_ms": 800,
+    "steps": [
+      "audit_unique_check",
+      "duplicate_found"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_manifest_checksum_mismatch_014",
+    "command_type": "manifest",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "SHA256 mismatch: expected abc123..., got xyz789...",
+    "duration_ms": 2000,
+    "steps": [
+      "verify_manifest",
+      "checksum_mismatch"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_missing_artifact_015",
+    "command_type": "missing",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Artifact path missing, skipping case-pack-generation",
+    "duration_ms": 1500,
+    "steps": [
+      "case_pack_gather",
+      "artifact_missing_detected"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_concurrent_statepack_016",
+    "command_type": "concurrent",
+    "exit_code": 0,
+    "status": "success",
+    "message": "Both statepack zip files created with unique timestamps",
+    "duration_ms": 8000,
+    "steps": [
+      "statepack_write_1",
+      "statepack_write_2_delayed",
+      "rename"
+    ],
+    "artifacts": 2,
+    "counts": 2,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_temp_cleanup_fail_017",
+    "command_type": "temp",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Temp folder cleanup incomplete (PDF file locked), will retry",
+    "duration_ms": 12000,
+    "steps": [
+      "render_complete",
+      "cleanup_temp",
+      "locked_file_warning"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_connector_api_rate_limit_018",
+    "command_type": "connector",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Rate limit exceeded (HTTP 429) after 3 exponential backoff retries",
+    "duration_ms": 7000,
+    "steps": [
+      "ingest_api_call",
+      "rate_limit_429",
+      "exponential_backoff"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_memory_spike_019",
+    "command_type": "memory",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Out of memory: requested 1GB allocation, only 512MB available",
+    "duration_ms": 5000,
+    "steps": [
+      "read_input",
+      "memory_limit_exceeded"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_case_pack_missing_schema_020",
+    "command_type": "case",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Validation schema not found: inventory.schema.json",
+    "duration_ms": 1200,
+    "steps": [
+      "case_pack_validate",
+      "schema_not_found"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_recursive_case_folder_021",
+    "command_type": "recursive",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Deep nesting detected (depth=10), using iterative approach",
+    "duration_ms": 3500,
+    "steps": [
+      "gather_recursive",
+      "depth_limit_check"
+    ],
+    "artifacts": 120,
+    "counts": 1,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_concurrent_evaluation_022",
+    "command_type": "concurrent",
+    "exit_code": 0,
+    "status": "success",
+    "message": "Both evaluation runs merged via temp file coordination",
+    "duration_ms": 9000,
+    "steps": [
+      "eval_start_1",
+      "eval_start_2",
+      "temp_file_merge"
+    ],
+    "artifacts": 1,
+    "counts": 1,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_invalid_case_metadata_023",
+    "command_type": "invalid",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Invalid date format in legal_cases.csv row 12: 'invalid-date' (expected YYYY-MM-DD)",
+    "duration_ms": 600,
+    "steps": [
+      "validate_metadata",
+      "date_format_error"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
+  },
+  {
+    "query_id": "edgecase_stale_lock_file_024",
+    "command_type": "stale",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Stale lock file detected (PID 99999 not found), lock removed",
+    "duration_ms": 800,
+    "steps": [
+      "check_lock",
+      "stale_lock_detected",
+      "proceed"
+    ],
+    "artifacts": 0,
+    "counts": 0,
+    "timestamp": "2026-01-06T03:50:36.908410"
   }
 ]
