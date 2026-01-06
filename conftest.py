@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
+PROMPTOPS = ROOT / "promptops"
 
 # Ensure repo-root is first so `import src.*` works reliably.
 if str(ROOT) not in sys.path:
@@ -21,3 +22,7 @@ if str(ROOT) not in sys.path:
 # Optional compatibility: allow `import <module>` for modules living directly under src/
 if SRC.is_dir() and str(SRC) not in sys.path:
     sys.path.insert(1, str(SRC))
+
+# Allow importing the promptops package (nested under promptops/).
+if PROMPTOPS.is_dir() and str(PROMPTOPS) not in sys.path:
+    sys.path.insert(2, str(PROMPTOPS))

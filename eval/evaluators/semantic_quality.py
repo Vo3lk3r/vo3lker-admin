@@ -1,0 +1,266 @@
+"""
+Semantic Quality Evaluator for vo3lkr automation framework.
+
+Evaluates the semantic quality of automation outputs using Claude Sonnet 4.
+
+Metrics:
+1. Output Completeness (60%): Did the automation produce meaningful results?
+2. Output Clarity (40%): Are results readable, structured, understandable?
+
+Requirements:
+- AZURE_OPENAI_ENDPOINT environment variable
+- AZURE_OPENAI_API_KEY environment variable
+- Deployment name: "claude-sonnet-4"
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
+
+
+class SemanticQualityEvaluator:
+    """
+    Evaluates output quality using Claude Sonnet 4 semantic analysis.
+
+    Integration with azure-ai-evaluation framework:
+    - Takes: query_id, exit_code, status, command_type, output_sample
+    - Returns: {"result": {"pass|partial|fail": 0/1, "score": 0-1}}
+    """
+
+    def __init__(self):
+        """Initialize Azure OpenAI client for semantic evaluation."""
+        self.client = None
+        self.deployment_name = "claude-sonnet-4"
+        self._init_client()
+
+    def _init_client(self) -> None:
+        """Initialize Azure OpenAI client if credentials are available."""
+        try:
+            endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+            api_key = os.getenv("AZURE_OPENAI_API_KEY")
+
+            if not endpoint or not api_key:
+                logger.warning(
+                    "AZURE_OPENAI_ENDPOINT or AZURE_OPENAI_API_KEY not set. "
+                    "Semantic evaluator will use fallback mode (code-based scoring)."
+                )
+                self.client = None
+                return
+
+            from azure.ai.openai import AzureOpenAI
+
+            self.client = AzureOpenAI(
+                endpoint=endpoint,
+                api_key=api_key,
+                api_version="2024-08-01-preview",
+            )
+            logger.info(f"✓ Azure OpenAI client initialized (deployment: {self.deployment_name})")
+        except ImportError:
+            logger.warning(
+                "azure-ai-openai not installed. Install with: pip install azure-ai-openai"
+            )
+            self.client = None
+        except Exception as e:
+            logger.warning(f"Failed to initialize Azure OpenAI client: {e}. Using fallback mode.")
+            self.client = None
+
+    def _score_with_claude(
+        self,
+        query_id: str,
+        command_type: str,
+        exit_code: int,
+        status: str,
+        output_sample: str | None,
+    ) -> dict[str, Any]:
+        """
+        Score using Claude Sonnet 4 semantic analysis.
+
+        Args:
+            query_id: Unique query identifier
+            command_type: Type of command (verify, autopilot, audit, etc.)
+            exit_code: Exit code from execution
+            status: Status string (success, partial, failed)
+            output_sample: Sample output text to analyze
+
+        Returns:
+            Scoring result with completeness and clarity scores
+        """
+        if not self.client:
+            return self._score_fallback(exit_code, status, output_sample)
+
+        try:
+            prompt = self._build_evaluation_prompt(
+                command_type, exit_code, status, output_sample
+            )
+
+            response = self.client.chat.completions.create(
+                model=self.deployment_name,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are a quality evaluator for automation outputs. "
+                            "Respond with JSON only: "
+                            '{"completeness": 0-100, "clarity": 0-100, "reason": "brief reason"}'
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.3,
+                max_tokens=200,
+            )
+
+            # Parse Claude's response
+            response_text = response.choices[0].message.content.strip()
+            result = json.loads(response_text)
+
+            completeness = int(result.get("completeness", 0)) / 100.0
+            clarity = int(result.get("clarity", 0)) / 100.0
+
+            # Weighted score: 60% completeness + 40% clarity
+            score = (completeness * 0.6) + (clarity * 0.4)
+
+            return {
+                "completeness": completeness,
+                "clarity": clarity,
+                "overall_score": score,
+                "reason": result.get("reason", ""),
+            }
+
+        except json.JSONDecodeError as e:
+            logger.warning(f"Failed to parse Claude response: {e}. Using fallback.")
+            return self._score_fallback(exit_code, status, output_sample)
+        except Exception as e:
+            logger.warning(f"Claude evaluation failed: {e}. Using fallback.")
+            return self._score_fallback(exit_code, status, output_sample)
+
+    def _build_evaluation_prompt(
+        self,
+        command_type: str,
+        exit_code: int,
+        status: str,
+        output_sample: str | None,
+    ) -> str:
+        """Build prompt for Claude to evaluate output quality."""
+        output_text = output_sample or "(no output)"
+
+        return f"""Evaluate the quality of this automation output:
+
+Command Type: {command_type}
+Exit Code: {exit_code}
+Status: {status}
+Output Sample:
+{output_text}
+
+Answer these questions:
+1. Is the output complete for the command type? (0-100: 0=missing, 100=perfect)
+2. Is the output clear and understandable? (0-100: 0=garbled, 100=pristine)
+
+Respond with JSON:
+{{"completeness": <score>, "clarity": <score>, "reason": "<one sentence>"}}"""
+
+    def _score_fallback(
+        self, exit_code: int, status: str, output_sample: str | None
+    ) -> dict[str, Any]:
+        """
+        Fallback scoring (code-based) when Claude is unavailable.
+
+        Heuristics:
+        - Success (exit_code=0) + non-empty output → high score
+        - Partial status → medium score
+        - Failure (exit_code!=0) → low score
+        """
+        has_output = bool(output_sample and len(output_sample.strip()) > 10)
+
+        if exit_code == 0:
+            completeness = 0.9 if has_output else 0.6
+            clarity = 0.85 if has_output else 0.5
+        elif status == "partial":
+            completeness = 0.6
+            clarity = 0.65
+        else:
+            completeness = 0.2
+            clarity = 0.3
+
+        score = (completeness * 0.6) + (clarity * 0.4)
+
+        return {
+            "completeness": completeness,
+            "clarity": clarity,
+            "overall_score": score,
+            "reason": "Fallback scoring (Claude unavailable)",
+        }
+
+    def __call__(
+        self,
+        query_id: str,
+        exit_code: int,
+        status: str,
+        command_type: str | None = None,
+        output_sample: str | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """
+        Evaluate output quality.
+
+        Args:
+            query_id: Unique identifier for the query
+            exit_code: Command exit code (0=success)
+            status: Status string (success/partial/failed)
+            command_type: Type of automation command (auto-extracted if not provided)
+            output_sample: Sample of output text
+            **kwargs: Additional parameters (ignored)
+
+        Returns:
+            Result dictionary with status and score
+        """
+        # Type validation
+        try:
+            exit_code = int(exit_code)
+        except (ValueError, TypeError):
+            exit_code = 1
+
+        status = str(status or "unknown").strip().lower()
+
+        # Extract command_type from query_id if not provided
+        # Format: verify_001, autopilot_002, audit_001, etc.
+        if not command_type:
+            parts = str(query_id).split("_")
+            command_type = parts[0] if parts else "unknown"
+        else:
+            command_type = str(command_type or "unknown").strip()
+
+        output_sample = str(output_sample or "").strip() if output_sample else None
+
+        # Get scores
+        scores = self._score_with_claude(
+            query_id, command_type, exit_code, status, output_sample
+        )
+
+        # Determine pass/partial/fail based on overall score
+        overall_score = scores.get("overall_score", 0.0)
+
+        if overall_score >= 0.8:
+            status_result = "pass"
+        elif overall_score >= 0.5:
+            status_result = "partial"
+        else:
+            status_result = "fail"
+
+        # Return result in format expected by evaluate() API
+        # NOTE: Must return flattened structure, not nested "result" key
+        return {
+            "status": status_result,
+            "score": overall_score,
+            "completeness": scores.get("completeness", 0.0),
+            "clarity": scores.get("clarity", 0.0),
+            "reason": scores.get("reason", ""),
+        }
+
+
+__all__ = ["SemanticQualityEvaluator"]

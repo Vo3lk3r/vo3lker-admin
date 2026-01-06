@@ -1,0 +1,386 @@
+"""
+Main evaluation runner for vo3lkr automation framework.
+
+Usage:
+  python eval/runner.py [--output <path>] [--verbose]
+
+This script:
+1. Loads queries.json and responses.json
+2. Converts to JSONL format (required by azure-ai-evaluation SDK)
+3. Initializes three custom evaluators:
+   - StepAccuracyEvaluator: Exit codes and step execution
+   - DataIntegrityEvaluator: CSV register schema validation
+   - CompletionRateEvaluator: Pipeline success rate
+4. Runs evaluation using azure-ai-evaluation SDK
+5. Generates comprehensive report
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+
+# Set up logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+
+def load_queries(queries_path: Path) -> list[dict]:
+    """Load queries from JSON file."""
+    logger.info(f"Loading queries from {queries_path}")
+    with open(queries_path) as f:
+        queries = json.load(f)
+    logger.info(f"Loaded {len(queries)} queries")
+    return queries
+
+
+def load_responses(responses_path: Path) -> dict:
+    """Load responses from JSON file and index by query_id."""
+    logger.info(f"Loading responses from {responses_path}")
+    with open(responses_path) as f:
+        responses = json.load(f)
+    response_map = {r.get("query_id"): r for r in responses}
+    logger.info(f"Loaded {len(response_map)} responses")
+    return response_map
+
+
+def create_evaluation_dataset(
+    queries: list[dict], responses: dict
+) -> list[dict]:
+    """
+    Create evaluation dataset by merging queries with responses.
+
+    Returns:
+        List of combined query+response dictionaries for evaluation
+    """
+    logger.info("Creating evaluation dataset")
+    dataset = []
+
+    for query in queries:
+        query_id = query.get("query_id")
+        response = responses.get(query_id)
+
+        if not response:
+            logger.warning(f"No response found for query {query_id}, skipping")
+            continue
+
+        # Merge query and response
+        record = {**query, **response}
+        dataset.append(record)
+
+    logger.info(f"Created evaluation dataset with {len(dataset)} records")
+    return dataset
+
+
+def save_jsonl(data: list[dict], path: Path) -> None:
+    """Save data in JSONL format (required by azure-ai-evaluation SDK)."""
+    logger.info(f"Saving JSONL dataset to {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(path, "w") as f:
+        for record in data:
+            f.write(json.dumps(record) + "\n")
+
+    logger.info(f"Saved {len(data)} records to {path}")
+
+
+def run_evaluation(
+    dataset_path: Path, output_dir: Path, verbose: bool = False
+) -> dict:
+    """
+    Run evaluation using custom evaluators.
+
+    Args:
+        dataset_path: Path to JSONL dataset
+        output_dir: Directory for evaluation output
+        verbose: Enable verbose logging
+
+    Returns:
+        Evaluation results dictionary
+    """
+    logger.info("Starting evaluation run")
+
+    try:
+        from azure.ai.evaluation import evaluate
+        # Try relative import first, then absolute
+        try:
+            from evaluators import (
+                StepAccuracyEvaluator,
+                DataIntegrityEvaluator,
+                CompletionRateEvaluator,
+                SemanticQualityEvaluator,
+            )
+        except ImportError:
+            from eval.evaluators import (
+                StepAccuracyEvaluator,
+                DataIntegrityEvaluator,
+                CompletionRateEvaluator,
+                SemanticQualityEvaluator,
+            )
+    except ImportError as e:
+        logger.error(f"Failed to import evaluation modules: {e}")
+        logger.error("Install dependencies: pip install -r eval/requirements_eval.txt")
+        raise
+
+    # Initialize evaluators
+    logger.info("Initializing evaluators")
+    step_accuracy_evaluator = StepAccuracyEvaluator()
+    data_integrity_evaluator = DataIntegrityEvaluator()
+    completion_rate_evaluator = CompletionRateEvaluator()
+    semantic_quality_evaluator = SemanticQualityEvaluator()
+
+    # Configure evaluators for the evaluate() API
+    evaluators = {
+        "step_accuracy": step_accuracy_evaluator,
+        "data_integrity": data_integrity_evaluator,
+        "completion_rate": completion_rate_evaluator,
+        "semantic_quality": semantic_quality_evaluator,
+    }
+
+    evaluator_config = {
+        "step_accuracy": {
+            "column_mapping": {
+                "query_id": "${data.query_id}",
+                "expected_exit_code": "${data.expected_exit_code}",
+                "expected_steps": "${data.expected_steps}",
+                "actual_exit_code": "${data.exit_code}",
+                "steps_executed": "${data.steps_executed}",
+            }
+        },
+        "data_integrity": {
+            "column_mapping": {
+                "query_id": "${data.query_id}",
+                "file_to_check": "${data.file_to_check}",
+                "schema_file": "${data.schema_file}",
+                "validation_rules": "${data.validation_rules}",
+                "validation_results": "${data.validation_results}",
+            }
+        },
+        "completion_rate": {
+            "column_mapping": {
+                "query_id": "${data.query_id}",
+                "status": "${data.status}",
+                "exit_code": "${data.exit_code}",
+                "counts": "${data.counts}",
+                "steps_executed": "${data.steps_executed}",
+                "artifacts": "${data.artifacts}",
+            }
+        },
+        "semantic_quality": {
+            "column_mapping": {
+                "query_id": "${data.query_id}",
+                "exit_code": "${data.exit_code}",
+                "status": "${data.status}",
+                "output_sample": "${data.description}",
+            }
+        },
+    }
+
+    # Run evaluation
+    logger.info("Running evaluate() API")
+    output_path = output_dir / "evaluation_results.json"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        result = evaluate(
+            data=str(dataset_path),
+            evaluators=evaluators,
+            evaluator_config=evaluator_config,
+            output_path=str(output_path),
+        )
+
+        logger.info(f"Evaluation completed successfully")
+        logger.info(f"Results saved to {output_path}")
+
+        return result
+    except Exception as e:
+        logger.error(f"Evaluation failed: {e}")
+        raise
+
+
+def generate_summary_report(
+    result: dict, output_dir: Path, verbose: bool = False
+) -> dict:
+    """
+    Generate human-readable summary report from evaluation results.
+
+    Args:
+        result: Evaluation results from evaluate() API
+        output_dir: Directory to save report
+        verbose: Enable verbose logging
+
+    Returns:
+        Summary report dictionary
+    """
+    logger.info("Generating summary report")
+
+    summary = {
+        "evaluation_timestamp": str(Path(output_dir).stat().st_mtime),
+        "total_evaluated": 0,
+        "metrics": {
+            "step_accuracy": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
+            "data_integrity": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
+            "completion_rate": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
+            "semantic_quality": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
+        },
+        "overall_pass_rate": 0.0,
+        "details": result if verbose else None,
+    }
+
+    # Parse results and aggregate (assuming result is dict with evaluator results)
+    if isinstance(result, dict):
+        # Results from evaluate() API include row-level and aggregate metrics
+        if "rows" in result:
+            summary["total_evaluated"] = len(result["rows"])
+
+            # Aggregate metrics per evaluator
+            for row in result["rows"]:
+                # Evaluator results are flattened keys in the row (e.g., "outputs.step_accuracy.status")
+                for metric_name in ["step_accuracy", "data_integrity", "completion_rate", "semantic_quality"]:
+                    status_key = f"outputs.{metric_name}.status"
+                    if status_key in row:
+                        status = row[status_key]
+                        if status in summary["metrics"][metric_name]:
+                            summary["metrics"][metric_name][status] += 1
+
+        # Include aggregate metrics if present
+        if "metrics" in result:
+            summary["aggregate_metrics"] = result["metrics"]
+
+    # Calculate overall pass rate
+    total_checks = sum(
+        (
+            summary["metrics"][m]["pass"]
+            + summary["metrics"][m]["partial"]
+            + summary["metrics"][m]["fail"]
+        )
+        for m in summary["metrics"]
+    )
+    if total_checks > 0:
+        total_passed = sum(summary["metrics"][m]["pass"] for m in summary["metrics"])
+        summary["overall_pass_rate"] = total_passed / total_checks
+
+    # Save summary report
+    report_path = output_dir / "evaluation_summary.json"
+    with open(report_path, "w") as f:
+        json.dump(summary, f, indent=2)
+
+    logger.info(f"Summary report saved to {report_path}")
+    return summary
+
+
+def main(
+    queries_path: Path = None,
+    responses_path: Path = None,
+    output_dir: Path = None,
+    verbose: bool = False,
+) -> int:
+    """
+    Main entry point for evaluation.
+
+    Args:
+        queries_path: Path to queries.json
+        responses_path: Path to responses.json
+        output_dir: Output directory for results
+        verbose: Enable verbose logging
+
+    Returns:
+        Exit code (0=success, 1=failure)
+    """
+    try:
+        # Use defaults if not provided
+        repo_root = Path(__file__).parent.parent
+        eval_dir = repo_root / "eval"
+
+        queries_path = queries_path or (eval_dir / "queries.json")
+        responses_path = responses_path or (eval_dir / "responses.json")
+        output_dir = output_dir or (eval_dir / "results")
+
+        logger.info(f"Evaluation Configuration:")
+        logger.info(f"  Queries:   {queries_path}")
+        logger.info(f"  Responses: {responses_path}")
+        logger.info(f"  Output:    {output_dir}")
+
+        # Validate input files exist
+        if not queries_path.exists():
+            raise FileNotFoundError(f"Queries file not found: {queries_path}")
+        if not responses_path.exists():
+            raise FileNotFoundError(f"Responses file not found: {responses_path}")
+
+        # Load data
+        queries = load_queries(queries_path)
+        responses = load_responses(responses_path)
+
+        # Create combined dataset
+        dataset = create_evaluation_dataset(queries, responses)
+
+        # Save as JSONL (required by SDK)
+        dataset_jsonl = output_dir / "evaluation_dataset.jsonl"
+        save_jsonl(dataset, dataset_jsonl)
+
+        # Run evaluation
+        result = run_evaluation(dataset_jsonl, output_dir, verbose=verbose)
+
+        # Generate summary report
+        summary = generate_summary_report(result, output_dir, verbose=verbose)
+
+        # Print summary to console
+        logger.info("\n" + "=" * 60)
+        logger.info("EVALUATION SUMMARY")
+        logger.info("=" * 60)
+        logger.info(f"Total Evaluated:     {summary['total_evaluated']}")
+        logger.info(f"Overall Pass Rate:   {summary['overall_pass_rate']:.1%}")
+        logger.info("\nMetrics Breakdown:")
+        for metric_name, scores in summary["metrics"].items():
+            logger.info(f"  {metric_name}:")
+            logger.info(f"    Pass:    {scores['pass']}")
+            logger.info(f"    Partial: {scores['partial']}")
+            logger.info(f"    Fail:    {scores['fail']}")
+        logger.info("=" * 60 + "\n")
+
+        return 0
+
+    except Exception as e:
+        logger.error(f"Evaluation failed: {e}", exc_info=verbose)
+        return 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Evaluate vo3lkr automation using custom evaluators"
+    )
+    parser.add_argument(
+        "--queries",
+        type=Path,
+        help="Path to queries.json",
+    )
+    parser.add_argument(
+        "--responses",
+        type=Path,
+        help="Path to responses.json",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Output directory for evaluation results",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable verbose logging",
+    )
+
+    args = parser.parse_args()
+    exit_code = main(
+        queries_path=args.queries,
+        responses_path=args.responses,
+        output_dir=args.output,
+        verbose=args.verbose,
+    )
+    sys.exit(exit_code)
