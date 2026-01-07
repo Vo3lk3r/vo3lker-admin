@@ -1,0 +1,57 @@
+"""
+Path utilities and masking for vo3lkr.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, TypeVar
+
+T = TypeVar("T")
+
+
+def debug_paths_enabled() -> bool:
+    """Check if debug paths are enabled via environment variable."""
+    return os.getenv("VO3LK3R_DEBUG_PATHS", "0").strip().lower() in ("1", "true", "yes")
+
+
+def redact_path_fields(
+    *,
+    path: Path,
+    base: Path,
+    debug: bool = False,
+) -> dict[str, str]:
+    """
+    Redact sensitive path information.
+    
+    Args:
+        path: Path to redact
+        base: Base/repo root path
+        debug: If True, include absolute paths for debugging
+        
+    Returns:
+        Dictionary with redacted path variants
+    """
+    path = Path(path).resolve()
+    base = Path(base).resolve()
+    
+    # Try to get relative path
+    try:
+        rel = path.relative_to(base)
+        rel_str = str(rel).replace("\\", "/")
+    except ValueError:
+        rel_str = None
+    
+    result: dict[str, str] = {
+        "path": rel_str or str(path.name),
+        "path_rel": rel_str or "",
+        "path_abs": str(path) if debug else "",
+    }
+    
+    return result
+
+
+__all__ = [
+    "debug_paths_enabled",
+    "redact_path_fields",
+]
