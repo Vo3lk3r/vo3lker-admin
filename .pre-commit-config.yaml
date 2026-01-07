@@ -1,0 +1,40 @@
+# Vo3lkr Pre-Commit Hooks (Sprint 0)
+# Install: pip install pre-commit && pre-commit install
+# Run: pre-commit run -a
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      # Fast Python linter (replaces flake8, isort, etc.)
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      # Fast Python formatter (replaces black)
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: '\.patch$'
+      - id: end-of-file-fixer
+        exclude: '\.patch$'
+      - id: check-yaml
+        args: [--unsafe]  # Allow custom YAML tags
+      - id: check-json
+      - id: check-added-large-files
+        args: ['--maxkb=10240']  # 10MB limit
+      - id: check-merge-conflict
+      - id: check-case-conflict
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.13.0
+    hooks:
+      - id: mypy
+        # Optional type checking (non-blocking in Sprint 0)
+        args: [--ignore-missing-imports, --no-strict-optional]
+        additional_dependencies: [types-all]
+        files: ^src/.*\.py$
+        # Allow failures initially
+        verbose: true
+        always_run: false

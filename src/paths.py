@@ -11,8 +11,13 @@ T = TypeVar("T")
 
 
 def debug_paths_enabled() -> bool:
-    """Check if debug paths are enabled via environment variable."""
-    return os.getenv("VO3LK3R_DEBUG_PATHS", "0").strip().lower() in ("1", "true", "yes")
+    """Check if debug paths are enabled via centralized config."""
+    try:
+        from src.config import get_settings
+        return get_settings().debug_paths
+    except Exception:
+        # Fallback if config import fails
+        return False
 
 
 def redact_path_fields(

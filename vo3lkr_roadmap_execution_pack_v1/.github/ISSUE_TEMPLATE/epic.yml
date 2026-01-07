@@ -1,0 +1,18 @@
+name: Epic
+description: Define an epic (group of tasks)
+title: "[EPIC] <short>"
+labels: ["epic"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      description: List backlog IDs
+    validations:
+      required: true

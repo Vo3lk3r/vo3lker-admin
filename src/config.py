@@ -1,0 +1,182 @@
+"""Central configuration entry point for vo3lkr.
+
+Sprint 0 Goal:
+- Single source of truth for all environment variables
+- Validated defaults with type safety
+- Easy import: `from src.config import load_settings`
+
+Usage:
+    from src.config import load_settings, Settings
+
+    settings = load_settings()
+    print(settings.repo_root)
+    print(settings.otlp_endpoint)
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Optional
+
+
+def _env(name: str, default: str = "") -> str:
+    """Read environment variable with default fallback."""
+    value = os.getenv(name)
+    return default if value is None else value
+
+
+def _env_int(name: str, default: int) -> int:
+    """Read integer environment variable with default fallback."""
+    value = os.getenv(name)
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        return default
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    """Read boolean environment variable (1/true/yes = True)."""
+    value = os.getenv(name, "").lower()
+    if not value:
+        return default
+    return value in ("1", "true", "yes", "on")
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Centralized configuration for vo3lkr automation framework.
+
+    All environment variables are documented here.
+    Immutable (frozen=True) to prevent accidental mutation.
+    """
+
+    # Core paths
+    repo_root: Path
+    ssot_root: Path
+    vo3lkr_home: Optional[Path]
+
+    # Output directories
+    output_dir: Path
+    exports_dir: Path
+
+    # Tracing
+    otlp_endpoint: str
+    tracing_enabled: bool
+    tracing_service_name: str
+
+    # Compliance
+    patch_max_mb: int
+    debug_paths: bool
+    no_cache: bool
+
+    # Evaluation
+    evaluation_output: Optional[Path]
+    evaluation_debug: bool
+
+    # Azure OpenAI (optional)
+    azure_openai_endpoint: Optional[str]
+    azure_openai_api_key: Optional[str]
+    azure_openai_deployment: Optional[str]
+    azure_openai_api_version: str
+
+    # Logging
+    log_level: str
+    timezone: str
+
+
+def load_settings() -> Settings:
+    """Load and validate configuration from environment variables.
+
+    Returns:
+        Settings: Validated configuration object
+
+    Raises:
+        ValueError: If required paths don't exist or are invalid
+
+    Example:
+        >>> settings = load_settings()
+        >>> print(settings.repo_root)
+        WindowsPath('C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check')
+    """
+    # Detect repo root (current working directory or explicit override)
+    repo_root_str = _env("VO3LK3R_REPO_ROOT", os.getcwd())
+    repo_root = Path(repo_root_str).resolve()
+
+    # SSOT root (default: 01_SYSTEM under repo root)
+    ssot_root_str = _env("VO3LK3R_SSOT_ROOT", "")
+    if ssot_root_str:
+        ssot_root = Path(ssot_root_str).resolve()
+    else:
+        ssot_root = (repo_root / "01_SYSTEM").resolve()
+
+    # Vo3lk3r home (optional parent directory)
+    vo3lkr_home_str = _env("VO3LK3R_HOME", "")
+    vo3lkr_home = Path(vo3lkr_home_str).resolve() if vo3lkr_home_str else None
+
+    # Output paths
+    output_dir = (repo_root / _env("VO3LK3R_OUTPUT_DIR", "output")).resolve()
+    exports_dir = (repo_root / _env("VO3LK3R_EXPORTS_DIR", "exports")).resolve()
+
+    # Evaluation paths (optional)
+    eval_output_str = _env("VO3LK3R_EVAL_OUTPUT", "")
+    evaluation_output = Path(eval_output_str).resolve() if eval_output_str else None
+
+    return Settings(
+        # Paths
+        repo_root=repo_root,
+        ssot_root=ssot_root,
+        vo3lkr_home=vo3lkr_home,
+        output_dir=output_dir,
+        exports_dir=exports_dir,
+
+        # Tracing
+        otlp_endpoint=_env("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318"),
+        tracing_enabled=not _env_bool("VO3LK3R_DISABLE_OTLP", False),
+        tracing_service_name=_env("OTEL_SERVICE_NAME", "vo3lkr-automation"),
+
+        # Compliance
+        patch_max_mb=_env_int("VO3LK3R_PATCH_MAX_MB", 25),
+        debug_paths=_env_bool("VO3LK3R_DEBUG_PATHS", False),
+        no_cache=_env_bool("VO3LK3R_NO_CACHE", False),
+
+        # Evaluation
+        evaluation_output=evaluation_output,
+        evaluation_debug=_env_bool("VO3LK3R_EVAL_DEBUG", False),
+
+        # Azure OpenAI (optional)
+        azure_openai_endpoint=_env("AZURE_OPENAI_ENDPOINT", ""),
+        azure_openai_api_key=_env("AZURE_OPENAI_API_KEY", ""),
+        azure_openai_deployment=_env("AZURE_OPENAI_DEPLOYMENT", ""),
+        azure_openai_api_version=_env("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
+
+        # Logging
+        log_level=_env("VO3LK3R_LOG_LEVEL", "INFO"),
+        timezone=_env("VO3LK3R_TZ", "Europe/Berlin"),
+    )
+
+
+# Singleton instance (lazy-loaded on first import)
+_settings: Optional[Settings] = None
+
+
+def get_settings() -> Settings:
+    """Get cached settings instance (singleton pattern).
+
+    Returns:
+        Settings: Cached configuration (loads on first call)
+    """
+    global _settings
+    if _settings is None:
+        _settings = load_settings()
+    return _settings
+
+
+__all__ = [
+    "Settings",
+    "load_settings",
+    "get_settings",
+]

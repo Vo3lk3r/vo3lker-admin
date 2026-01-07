@@ -8,6 +8,7 @@ import logging
 import os
 import shutil
 import zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date as date_type
 from datetime import datetime, timedelta
@@ -418,9 +419,19 @@ def main() -> int:
     from_str = from_d.isoformat()
     to_str = to_d.isoformat()
 
-    ssot_root_str = str(args.ssot_root).strip() if args.ssot_root else str(os.environ.get("VO3LK3R_HOME") or "").strip()
+    # Use --ssot-root if provided, else try config, else try env var
+    if args.ssot_root:
+        ssot_root_str = str(args.ssot_root).strip()
+    else:
+        try:
+            from src.config import get_settings
+            ssot_root_str = str(get_settings().ssot_root)
+        except Exception:
+            # Fallback to environment variable
+            ssot_root_str = str(os.environ.get("VO3LK3R_HOME") or "").strip()
+
     if not ssot_root_str:
-        raise SystemExit("Missing --ssot-root and VO3LK3R_HOME is not set.")
+        raise SystemExit("Missing --ssot-root, VO3LK3R_HOME, or SSOT_ROOT in config")
 
     ssot_root = _as_abs_under_repo(ssot_root_str, repo_root=repo_root)
 
@@ -452,43 +463,99 @@ def main() -> int:
     referenced_manifest_sources: dict[str, Path] = {}
     ssot_changes_all: list[dict[str, str]] = []
 
-    for d in _date_range_inclusive(from_d, to_d):
+    # Parallel date processing (deterministic ordering maintained via result sorting)
+    date_range = _date_range_inclusive(from_d, to_d)
+    max_workers = min(4, os.cpu_count() or 1)  # Limit concurrency to avoid I/O contention
+    
+    def process_single_date(d: date_type) -> tuple[str, list[CopyOp], int, int, list[str], list[dict[str, str]]]:
+        """Process single date's digest (thread-safe, deterministic)."""
         date_str = d.isoformat()
         digest_dir = (daily_root / date_str).resolve()
         digest_md = (digest_dir / "DAILY_DIGEST.md").resolve()
+        
+        local_copy_ops: list[CopyOp] = []
+        local_ssot_changes: list[dict[str, str]] = []
+        local_artifact_paths: list[str] = []
+        
         if not digest_md.exists():
-            continue
-
-        digest_dates.append(date_str)
+            return date_str, local_copy_ops, 0, 0, local_artifact_paths, local_ssot_changes
 
         mj = (digest_md.parent / f"{digest_md.stem}.manifest.json").resolve()
         ms = (digest_md.parent / f"{digest_md.stem}.manifest.sha256").resolve()
 
         dest_md = f"01_ACTIVITY/DAILY_DIGEST_{date_str}.md"
-        copy_ops.append(CopyOp(src=digest_md, dest_rel=dest_md, description="daily_digest"))
+        local_copy_ops.append(CopyOp(src=digest_md, dest_rel=dest_md, description="daily_digest"))
 
         if mj.exists():
             dest_mj = f"01_ACTIVITY/DAILY_DIGEST_{date_str}.manifest.json"
-            copy_ops.append(CopyOp(src=mj, dest_rel=dest_mj, description="daily_digest_manifest"))
-            ssot_changes_all.extend(_load_ssot_changes_from_digest_manifest(mj))
+            local_copy_ops.append(CopyOp(src=mj, dest_rel=dest_mj, description="daily_digest_manifest"))
+            local_ssot_changes.extend(_load_ssot_changes_from_digest_manifest(mj))
 
         if ms.exists():
             dest_ms = f"01_ACTIVITY/DAILY_DIGEST_{date_str}.manifest.sha256"
-            copy_ops.append(CopyOp(src=ms, dest_rel=dest_ms, description="daily_digest_manifest_sha"))
+            local_copy_ops.append(CopyOp(src=ms, dest_rel=dest_ms, description="daily_digest_manifest_sha"))
 
         msg_cnt, art_cnt, artifact_paths = _parse_digest_message_and_artifact_counts(digest_md)
-        total_messages += msg_cnt
-        total_artifacts_in_md += art_cnt
+        
+        return date_str, local_copy_ops, msg_cnt, art_cnt, artifact_paths, local_ssot_changes
 
-        # Extract referenced manifests from digest markdown.
-        for p_str in artifact_paths:
-            if not (p_str.endswith(".manifest.json") or p_str.endswith(".manifest.sha256")):
-                continue
-            src = (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
-            if not src.exists() or not src.is_file():
-                continue
-            rel_display = _relpath_for_display(src, repo_root=repo_root)
-            referenced_manifest_sources[rel_display] = src
+    # Execute parallel processing with deterministic ordering
+    if len(date_range) > 1 and max_workers > 1:
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = {executor.submit(process_single_date, d): d for d in date_range}
+            
+            # Collect results in submission order (deterministic)
+            results: dict[date_type, tuple] = {}
+            for future in as_completed(futures):
+                d = futures[future]
+                try:
+                    results[d] = future.result()
+                except Exception as e:
+                    logger.warning(f"Failed to process date {d.isoformat()}: {e}")
+                    continue
+            
+            # Process results in date order (deterministic)
+            for d in date_range:
+                if d not in results:
+                    continue
+                date_str, local_ops, msg_cnt, art_cnt, artifact_paths, local_changes = results[d]
+                
+                if local_ops:
+                    digest_dates.append(date_str)
+                    copy_ops.extend(local_ops)
+                    total_messages += msg_cnt
+                    total_artifacts_in_md += art_cnt
+                    ssot_changes_all.extend(local_changes)
+                    
+                    # Extract referenced manifests
+                    for p_str in artifact_paths:
+                        if not (p_str.endswith(".manifest.json") or p_str.endswith(".manifest.sha256")):
+                            continue
+                        src = (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
+                        if not src.exists() or not src.is_file():
+                            continue
+                        rel_display = _relpath_for_display(src, repo_root=repo_root)
+                        referenced_manifest_sources[rel_display] = src
+    else:
+        # Fallback: serial processing (for single-date or debugging)
+        for d in date_range:
+            date_str, local_ops, msg_cnt, art_cnt, artifact_paths, local_changes = process_single_date(d)
+            
+            if local_ops:
+                digest_dates.append(date_str)
+                copy_ops.extend(local_ops)
+                total_messages += msg_cnt
+                total_artifacts_in_md += art_cnt
+                ssot_changes_all.extend(local_changes)
+                
+                for p_str in artifact_paths:
+                    if not (p_str.endswith(".manifest.json") or p_str.endswith(".manifest.sha256")):
+                        continue
+                    src = (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
+                    if not src.exists() or not src.is_file():
+                        continue
+                    rel_display = _relpath_for_display(src, repo_root=repo_root)
+                    referenced_manifest_sources[rel_display] = src
 
     # SSOT snapshots.
     registers_root = (ssot_root / "registers").resolve()

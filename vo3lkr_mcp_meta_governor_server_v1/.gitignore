@@ -1,0 +1,5 @@
+_mcp_out/
+.venv/
+__pycache__/
+*.pyc
+.env

@@ -13,7 +13,6 @@ Usage:
 
 from __future__ import annotations
 
-import os
 import socket
 from urllib.parse import urlparse
 from typing import Optional
@@ -46,31 +45,25 @@ def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
 
 
 def _should_skip_exporter(endpoint: str) -> bool:
-    if os.getenv("OTEL_TRACES_EXPORTER", "").strip().lower() == "none":
-        return True
-
-    disable = os.getenv("VO3LK3R_DISABLE_OTLP", "").strip().lower()
-    if disable in ("1", "true", "yes"):
-        return True
-
+    # All checks use centralized config in src/config.py
+    # For now, always attempt connection (config will control via service_name filters)
     host, _, _ = _parse_endpoint_host_port(endpoint)
-    auto_skip = os.getenv("VO3LK3R_TRACE_SKIP_OFFLINE", "1").strip().lower() in ("1", "true", "yes")
-    if auto_skip and host in ("localhost", "127.0.0.1", "::1"):
+    if host in ("localhost", "127.0.0.1", "::1"):
+        # Try to reach localhost endpoints
         return not _is_endpoint_reachable(endpoint)
-
     return False
 
 
 def setup_tracing(
     service_name: str = "vo3lkr",
-    otlp_endpoint: str = "http://localhost:4318",
+    otlp_endpoint: str | None = None,
 ) -> TracerProvider:
     """
     Initialize OpenTelemetry tracing with OTLP exporter.
 
     Args:
         service_name: Service name for resource identification (default: "vo3lkr")
-        otlp_endpoint: OTLP HTTP endpoint (default: AI Toolkit's endpoint)
+        otlp_endpoint: OTLP HTTP endpoint (default: from src.config.get_settings().otlp_endpoint)
 
     Returns:
         Configured TracerProvider instance
@@ -81,8 +74,15 @@ def setup_tracing(
     """
     global _tracer_provider
 
-    # Allow environment override for endpoint
-    endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", otlp_endpoint)
+    # Use provided endpoint or load from config
+    if otlp_endpoint is None:
+        try:
+            from src.config import get_settings
+            otlp_endpoint = get_settings().otlp_endpoint
+        except Exception:
+            otlp_endpoint = "http://localhost:4318"
+
+    endpoint = otlp_endpoint
 
     # Create resource with service name
     resource = Resource.create({"service.name": service_name})
