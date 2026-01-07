@@ -1,0 +1,17 @@
+/.gitattributes text eol=lf
+* text=auto
+
+# shell scripts should be LF
+*.sh text eol=lf
+
+# windows scripts should be CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# config/docs as LF (stable diffs)
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.gitignore text eol=lf

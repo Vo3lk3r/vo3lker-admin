@@ -1,0 +1,214 @@
+name: VO3LK3R Verify Pipeline (CI)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'fix/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest]
+        python-version: ['3.12']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up PowerShell 7
+        shell: pwsh
+        run: |
+          # PowerShell 7 is pre-installed on windows-latest
+          Write-Host "PowerShell Version: $(pwsh --version)"
+
+      - name: Cache Python venv
+        uses: actions/cache@v3
+        with:
+          path: .venv
+          key: ${{ runner.os }}-venv-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-venv-
+
+      - name: Create venv and install dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\Activate.ps1
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r eval/requirements_eval.txt
+          Write-Host "Dependencies installed successfully"
+
+      - name: Run Verify Pipeline
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          # Run the verify command with smoke test for faster CI feedback
+          pwsh ./vo3lkr.ps1 verify -Smoke
+        env:
+          # Azure OpenAI credentials (optional, for semantic evaluator)
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+          AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+
+      - name: Run Full Evaluation
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          .\.venv\Scripts\Activate.ps1
+          python eval/evaluation.py --output eval/ci_results
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+          AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+
+      - name: Upload Evaluation Results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: evaluation-results
+          path: |
+            eval/ci_results/
+            output/
+
+      - name: Comment PR with Evaluation Results
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            // Try to read evaluation summary
+            const summaryPath = 'eval/ci_results/evaluation_summary.json';
+            let comment = '## ✅ Verify Pipeline Complete\n\n';
+
+            try {
+              if (fs.existsSync(summaryPath)) {
+                const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+                const passRate = (summary.overall_pass_rate * 100).toFixed(1);
+
+                comment += `**Evaluation Results:**\n`;
+                comment += `- Total Evaluated: ${summary.total_evaluated}\n`;
+                comment += `- Overall Pass Rate: ${passRate}%\n\n`;
+
+                if (summary.metrics) {
+                  comment += `**Metrics Breakdown:**\n`;
+                  for (const [metric, scores] of Object.entries(summary.metrics)) {
+                    comment += `- ${metric}: ${scores.pass}✅ ${scores.partial}⚠️ ${scores.fail}❌\n`;
+                  }
+                }
+              } else {
+                comment += 'Evaluation results not available (fallback mode).\n';
+              }
+            } catch (err) {
+              comment += `Could not parse evaluation results: ${err.message}\n`;
+            }
+
+            comment += `\n**Artifacts:**\n`;
+            comment += `- [Evaluation Results](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})\n`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Check Pass Rate Threshold
+        shell: pwsh
+        run: |
+          $summaryPath = "eval/ci_results/evaluation_summary.json"
+          if (Test-Path $summaryPath) {
+            $summary = Get-Content $summaryPath | ConvertFrom-Json
+            $passRate = $summary.overall_pass_rate * 100
+            Write-Host "Pass Rate: $([Math]::Round($passRate, 1))%"
+
+            # Warning if below threshold
+            if ($passRate -lt 30) {
+              Write-Host "⚠️  WARNING: Pass rate below 30% threshold"
+              Write-Warning "Evaluation pass rate below threshold"
+            } else {
+              Write-Host "✅ Pass rate meets threshold"
+            }
+          }
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Install linters
+        run: |
+          pip install flake8 black isort
+
+      - name: Run Black formatter check
+        run: black --check src/ eval/ tests/ --exclude=promptops
+        continue-on-error: true
+
+      - name: Run isort import checker
+        run: isort --check-only src/ eval/ tests/
+        continue-on-error: true
+
+      - name: Run flake8 linter
+        run: flake8 src/ eval/ tests/ --max-line-length=100 --exclude=promptops
+        continue-on-error: true
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Install bandit (security scanner)
+        run: pip install bandit
+
+      - name: Run Bandit security check
+        run: bandit -r src/ eval/ --exclude=promptops -f json -o bandit-report.json
+        continue-on-error: true
+
+      - name: Upload security report
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-report
+          path: bandit-report.json
+
+  summary:
+    runs-on: ubuntu-latest
+    needs: [verify, lint, security]
+    if: always()
+    steps:
+      - name: Print CI Summary
+        run: |
+          echo "## CI Pipeline Summary"
+          echo "- Verify: ${{ needs.verify.result }}"
+          echo "- Lint: ${{ needs.lint.result }}"
+          echo "- Security: ${{ needs.security.result }}"
+          echo ""
+          echo "✅ All checks completed. See artifacts for details."

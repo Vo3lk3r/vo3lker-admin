@@ -1,0 +1,667 @@
+[
+  {
+    "query_id": "verify_001",
+    "test_scenario": "Full verify (dev mode)",
+    "command": "pwsh ./vo3lkr.ps1 verify",
+    "description": "Complete verification pipeline: audit + venv + deps + tests + statepack",
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests",
+      "statepack"
+    ],
+    "input_path": "data/input.txt",
+    "output_dir": "output",
+    "flags": [],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_002",
+    "test_scenario": "Verify with smoke test",
+    "command": "pwsh ./vo3lkr.ps1 verify -Smoke",
+    "description": "Isolated smoke test in temp directory, no side effects",
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests"
+    ],
+    "input_path": "data/input.txt",
+    "output_dir": "output",
+    "flags": [
+      "-Smoke"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_003",
+    "test_scenario": "Verify CI mode with strict gate",
+    "command": "pwsh ./vo3lkr.ps1 verify -CI -StrictGate:$true",
+    "description": "CI mode: skip venv setup, skip statepack, strict exit codes",
+    "expected_steps": [
+      "audit",
+      "deps",
+      "tests"
+    ],
+    "input_path": "data/input.txt",
+    "output_dir": "output",
+    "flags": [
+      "-CI",
+      "-StrictGate"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_004",
+    "test_scenario": "Verify skip tests",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipTests",
+    "description": "Skip test execution, run other checks",
+    "expected_steps": [
+      "venv",
+      "deps",
+      "compile",
+      "audit",
+      "statepack"
+    ],
+    "flags": [
+      "-SkipTests"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_005",
+    "test_scenario": "Verify skip audit",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipAudit",
+    "description": "Skip governance audit step",
+    "expected_steps": [
+      "venv",
+      "deps",
+      "tests"
+    ],
+    "flags": [
+      "-SkipAudit"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_006",
+    "test_scenario": "Verify skip statepack",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipStatepack",
+    "description": "Skip statepack generation",
+    "expected_steps": [
+      "venv",
+      "deps",
+      "tests",
+      "audit"
+    ],
+    "flags": [
+      "-SkipStatepack"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_007",
+    "test_scenario": "Verify skip venv",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipVenv",
+    "description": "Skip venv creation (assume exists)",
+    "expected_steps": [
+      "deps",
+      "tests"
+    ],
+    "flags": [
+      "-SkipVenv"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_008",
+    "test_scenario": "Verify skip deps",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipDeps",
+    "description": "Skip dependency installation",
+    "expected_steps": [
+      "venv",
+      "compile",
+      "tests",
+      "audit"
+    ],
+    "flags": [
+      "-SkipDeps"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_009",
+    "test_scenario": "Verify with custom input",
+    "command": "pwsh ./vo3lkr.ps1 verify -InputPath data/large_input.txt",
+    "description": "Run verify with large input file",
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests"
+    ],
+    "input_path": "data/large_input.txt",
+    "flags": [
+      "-InputPath"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "verify_010",
+    "test_scenario": "Verify with missing venv",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipVenv",
+    "description": "Verify fails when venv missing and SkipVenv set",
+    "expected_steps": [],
+    "flags": [
+      "-SkipVenv"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "venv python not found"
+  },
+  {
+    "query_id": "autopilot_001",
+    "test_scenario": "Full autopilot pipeline",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Verify -Statepack",
+    "description": "Complete pipeline: verify → ingest → content_build → case_pack → statepack",
+    "expected_steps": [
+      "verify",
+      "ingest",
+      "content_build",
+      "case_pack",
+      "statepack"
+    ],
+    "config": "01_SYSTEM/config/autopilot.json",
+    "ssot_root": "01_SYSTEM",
+    "flags": [
+      "-Verify",
+      "-Statepack"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "autopilot_002",
+    "test_scenario": "Autopilot content-only mode",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -SkipVerify -Content",
+    "description": "Skip verify and daily steps, only case_pack and statepack",
+    "expected_steps": [
+      "case_pack",
+      "statepack"
+    ],
+    "config": "01_SYSTEM/config/autopilot.json",
+    "ssot_root": "01_SYSTEM",
+    "flags": [
+      "-SkipVerify",
+      "-Content"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "autopilot_003",
+    "test_scenario": "Autopilot with daily report",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Verify -SkipDaily",
+    "description": "Run verify, skip daily automation steps",
+    "expected_steps": [
+      "verify"
+    ],
+    "config": "01_SYSTEM/config/autopilot.json",
+    "ssot_root": "01_SYSTEM",
+    "flags": [
+      "-Verify",
+      "-SkipDaily"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "autopilot_004",
+    "test_scenario": "Autopilot with case pack",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -SkipVerify -CasePack -CaseId TEST-001",
+    "description": "Run case pack for specific case ID",
+    "expected_steps": [
+      "case_pack"
+    ],
+    "case_id": "TEST-001",
+    "config": "01_SYSTEM/config/autopilot.json",
+    "ssot_root": "01_SYSTEM",
+    "flags": [
+      "-SkipVerify",
+      "-CasePack",
+      "-CaseId TEST-001"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "autopilot_005",
+    "test_scenario": "Autopilot dry-run mode",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -DryRun -Verify",
+    "description": "Dry-run mode: validate pipeline without executing",
+    "expected_steps": [
+      "verify"
+    ],
+    "config": "01_SYSTEM/config/autopilot.json",
+    "ssot_root": "01_SYSTEM",
+    "flags": [
+      "-DryRun",
+      "-Verify"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "autopilot_006",
+    "test_scenario": "Autopilot with custom case ID",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -CasePack -CaseId CUSTOM-999",
+    "description": "Case pack for non-existent case ID",
+    "expected_steps": [],
+    "case_id": "CUSTOM-999",
+    "flags": [
+      "-CasePack"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "Case not found"
+  },
+  {
+    "query_id": "autopilot_007",
+    "test_scenario": "Autopilot ingest only",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Ingest",
+    "description": "Run only ingest connector phase",
+    "expected_steps": [
+      "ingest"
+    ],
+    "config": "01_SYSTEM/config/autopilot.json",
+    "flags": [
+      "-Ingest"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "autopilot_008",
+    "test_scenario": "Autopilot content build with limit",
+    "command": "pwsh ./vo3lkr.ps1 autopilot -Content -ContentLimit 5",
+    "description": "Build content with max 5 items",
+    "expected_steps": [
+      "content_build"
+    ],
+    "flags": [
+      "-Content",
+      "-ContentLimit"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "audit_001",
+    "test_scenario": "Full system audit",
+    "command": "pwsh ./vo3lkr.ps1 audit",
+    "description": "Complete governance audit: tool versions, folder checks, SSOT validation",
+    "expected_checks": [
+      "tool_versions",
+      "folder_structure",
+      "ssot_registers",
+      "ssot_schemas"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "audit_002",
+    "test_scenario": "Audit with missing SSOT",
+    "command": "pwsh ./vo3lkr.ps1 audit",
+    "description": "Audit detects missing SSOT folder",
+    "expected_exit_code": 1,
+    "error_contains": "01_SYSTEM"
+  },
+  {
+    "query_id": "bootstrap_001",
+    "test_scenario": "Bootstrap initialization",
+    "command": "pwsh ./vo3lkr.ps1 bootstrap -Overwrite",
+    "description": "Create all folders, base docs, registers, and schemas",
+    "expected_artifacts": [
+      "01_SYSTEM/base/BASE_SYSTEM.md",
+      "01_SYSTEM/registers/autopilot_runs.csv",
+      "01_SYSTEM/schemas/autopilot_runs.schema.json"
+    ],
+    "flags": [
+      "-Overwrite"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "bootstrap_002",
+    "test_scenario": "Bootstrap without overwrite (safe)",
+    "command": "pwsh ./vo3lkr.ps1 bootstrap",
+    "description": "Bootstrap without overwrite flag (should error if exists)",
+    "expected_artifacts": [
+      "01_SYSTEM"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "already exists"
+  },
+  {
+    "query_id": "cleanup_001",
+    "test_scenario": "Cleanup with plan (no execution)",
+    "command": "pwsh ./vo3lkr.ps1 cleanup -Plan",
+    "description": "Show cleanup plan without executing deletions",
+    "flags": [
+      "-Plan"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "cleanup_002",
+    "test_scenario": "Cleanup with output directory removal",
+    "command": "pwsh ./vo3lkr.ps1 cleanup -IUnderstand -IncludeOutput -Plan",
+    "description": "Plan cleanup including output directory",
+    "flags": [
+      "-IUnderstand",
+      "-IncludeOutput",
+      "-Plan"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "cleanup_003",
+    "test_scenario": "Cleanup venv removal",
+    "command": "pwsh ./vo3lkr.ps1 cleanup -IUnderstand -IncludeVenv -Plan",
+    "description": "Plan cleanup including venv",
+    "flags": [
+      "-IUnderstand",
+      "-IncludeVenv",
+      "-Plan"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "cleanup_004",
+    "test_scenario": "Cleanup without consent",
+    "command": "pwsh ./vo3lkr.ps1 cleanup -IncludeOutput",
+    "description": "Cleanup fails without IUnderstand confirmation",
+    "expected_exit_code": 1,
+    "error_contains": "IUnderstand"
+  },
+  {
+    "query_id": "doctor_001",
+    "test_scenario": "System diagnostics",
+    "command": "pwsh ./vo3lkr.ps1 doctor",
+    "description": "Run diagnostic checks and output DOCTOR_SUMMARY.json",
+    "expected_checks": [
+      "venv",
+      "python",
+      "ssot_registers",
+      "connector_config"
+    ],
+    "expected_artifacts": [
+      "output/DOCTOR_SUMMARY.json"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "doctor_002",
+    "test_scenario": "Doctor with missing venv",
+    "command": "pwsh ./vo3lkr.ps1 doctor",
+    "description": "Doctor runs but reports venv missing",
+    "expected_checks": [
+      "venv"
+    ],
+    "expected_exit_code": 0,
+    "output_contains": "missing"
+  },
+  {
+    "query_id": "paths_001",
+    "test_scenario": "Path resolution",
+    "command": "pwsh ./vo3lkr.ps1 paths",
+    "description": "Print resolved paths for statepack and supportpack",
+    "expected_output_contains": [
+      "RepoRoot",
+      "Vo3lkrRoot",
+      "Mode"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "paths_002",
+    "test_scenario": "Paths with custom statepack output",
+    "command": "pwsh ./vo3lkr.ps1 paths -StatepackOut custom_exports",
+    "description": "Paths with custom output directory",
+    "expected_output_contains": [
+      "custom_exports"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "csvregister_001",
+    "test_scenario": "CSV register header validation",
+    "test_type": "unit",
+    "description": "Validate autopilot_runs.csv header matches schema.json required fields",
+    "file_to_check": "01_SYSTEM/registers/autopilot_runs.csv",
+    "schema_file": "01_SYSTEM/schemas/autopilot_runs.schema.json",
+    "validation_rules": [
+      "header_present",
+      "schema_required_match",
+      "column_order_exact"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "csvregister_002",
+    "test_scenario": "Legal cases register schema integrity",
+    "test_type": "unit",
+    "description": "Validate legal_cases.csv header matches schema in exact order",
+    "file_to_check": "01_SYSTEM/registers/legal_cases.csv",
+    "schema_file": "01_SYSTEM/schemas/legal_cases.schema.json",
+    "validation_rules": [
+      "header_present",
+      "schema_required_match",
+      "column_order_exact"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "csvregister_003",
+    "test_scenario": "CSV header mismatch error",
+    "test_type": "unit",
+    "description": "Detect mismatch between CSV header and schema",
+    "file_to_check": "01_SYSTEM/registers/invalid_register.csv",
+    "schema_file": "01_SYSTEM/schemas/invalid_register.schema.json",
+    "validation_rules": [
+      "header_present",
+      "schema_required_match"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "header does not match"
+  },
+  {
+    "query_id": "ssot_001",
+    "test_scenario": "SSOT synchronization",
+    "test_type": "integration",
+    "description": "Verify repo-based SSOT syncs to global SSOT on audit",
+    "checks": [
+      "repo_registers_exist",
+      "repo_schemas_exist",
+      "sync_after_audit"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "ssot_002",
+    "test_scenario": "SSOT missing registers folder",
+    "test_type": "integration",
+    "description": "Audit fails when registers folder missing",
+    "checks": [
+      "repo_registers_exist"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "registers"
+  },
+  {
+    "query_id": "ssot_003",
+    "test_scenario": "SSOT missing schemas folder",
+    "test_type": "integration",
+    "description": "Audit fails when schemas folder missing",
+    "checks": [
+      "repo_schemas_exist"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "schemas"
+  },
+  {
+    "query_id": "blocklist_001",
+    "test_scenario": "Input blocklist enforcement",
+    "test_type": "unit",
+    "description": "Verify denylist prevents processing of output, .venv, .git directories",
+    "blocked_paths": [
+      "output",
+      "out",
+      "backup",
+      ".venv",
+      "__pycache__",
+      ".git"
+    ],
+    "expected_exit_code": 1,
+    "error_contains": "denylist"
+  },
+  {
+    "query_id": "blocklist_002",
+    "test_scenario": "Blocklist allows safe paths",
+    "test_type": "unit",
+    "description": "Blocklist allows processing of data/, src/ paths",
+    "allowed_paths": [
+      "data/",
+      "src/",
+      "tests/"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "manifest_001",
+    "test_scenario": "SHA256 manifest generation",
+    "test_type": "unit",
+    "description": "Verify SHA256 manifests are created for case packs and statepacks",
+    "expected_artifacts": [
+      "output/casepacks/*.manifest.sha256",
+      "exports/*.manifest.sha256"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "manifest_002",
+    "test_scenario": "Manifest JSON structure",
+    "test_type": "unit",
+    "description": "Verify manifest.json has correct schema",
+    "expected_fields": [
+      "sha256",
+      "bytes",
+      "created_at",
+      "kind"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "large_input_001",
+    "test_scenario": "Large input file handling (1000+ lines)",
+    "command": "pwsh ./vo3lkr.ps1 verify -InputPath data/large_input.txt",
+    "description": "Process large input file without memory issues",
+    "input_size": "1000+ lines",
+    "expected_max_memory_mb": 512,
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "large_input_002",
+    "test_scenario": "Very large input file (100MB+)",
+    "command": "pwsh ./vo3lkr.ps1 verify -InputPath data/very_large_input.txt",
+    "description": "Process very large input (stress test)",
+    "input_size": "100MB+",
+    "expected_max_memory_mb": 2048,
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "permissions_001",
+    "test_scenario": "Read-only output directory",
+    "command": "pwsh ./vo3lkr.ps1 verify -Out readonly_output",
+    "description": "Handle read-only output directory gracefully",
+    "output_readonly": true,
+    "expected_exit_code": 1,
+    "error_contains": "Permission"
+  },
+  {
+    "query_id": "permissions_002",
+    "test_scenario": "Missing write permissions on .venv",
+    "command": "pwsh ./vo3lkr.ps1 verify",
+    "description": "Detect missing write permissions on venv directory",
+    "venv_readonly": true,
+    "expected_exit_code": 1,
+    "error_contains": "Permission"
+  },
+  {
+    "query_id": "concurrency_001",
+    "test_scenario": "Parallel verify execution safety",
+    "description": "Two verify commands run in parallel without conflicts",
+    "parallel_count": 2,
+    "expected_exit_code": 0,
+    "expected_isolation": true
+  },
+  {
+    "query_id": "recovery_001",
+    "test_scenario": "Resume interrupted verify",
+    "description": "Verify resumes cleanly after interrupt (Ctrl+C)",
+    "expect_partial_output": true,
+    "rerun_should_succeed": true,
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "compatibility_001",
+    "test_scenario": "Python version compatibility",
+    "description": "Verify runs on Python 3.9+",
+    "min_python_version": "3.9",
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "compatibility_002",
+    "test_scenario": "PowerShell version compatibility",
+    "description": "Verify runs on PowerShell 7.0+",
+    "min_powershell_version": "7.0",
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "evaluation_001",
+    "test_scenario": "Evaluation metrics integration",
+    "command": "python eval/evaluation.py",
+    "description": "Run evaluation framework with all 4 evaluators",
+    "expected_steps": [
+      "load_queries",
+      "load_responses",
+      "run_evaluators",
+      "generate_summary"
+    ],
+    "expected_metrics": [
+      "step_accuracy",
+      "data_integrity",
+      "completion_rate",
+      "semantic_quality"
+    ],
+    "min_pass_rate_percent": 30,
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "evaluation_002",
+    "test_scenario": "Evaluation with custom queries",
+    "command": "python eval/evaluation.py --output custom_results",
+    "description": "Run evaluation with custom output directory",
+    "expected_artifacts": [
+      "custom_results/evaluation_results.json",
+      "custom_results/evaluation_summary.json"
+    ],
+    "expected_exit_code": 0
+  },
+  {
+    "query_id": "evaluation_003",
+    "test_scenario": "Evaluation semantic quality scorer",
+    "description": "Semantic quality evaluator scores all queries",
+    "expected_metrics": [
+      "semantic_quality"
+    ],
+    "expected_status_values": [
+      "pass",
+      "partial",
+      "fail"
+    ],
+    "expected_exit_code": 0
+  }
+]

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor')]
   [string]$Command = 'help',
 
   [switch]$Overwrite,
@@ -212,7 +212,7 @@ function Invoke-Vo3lkrCleanup {
   Write-Host "=== VO3LK3R CLEANUP PLAN ===" -ForegroundColor Cyan
   Write-Host "RepoRoot: $RepoRoot" -ForegroundColor Cyan
   Write-Host ("IncludeOutput={0} IncludeReports={1} IncludeVenv={2} IncludeNodeModules={3}" -f `
-    $IncludeOutput.IsPresent, $IncludeReports.IsPresent, $IncludeVenv.IsPresent, $IncludeNodeModules.IsPresent) -ForegroundColor Cyan
+      $IncludeOutput.IsPresent, $IncludeReports.IsPresent, $IncludeVenv.IsPresent, $IncludeNodeModules.IsPresent) -ForegroundColor Cyan
   Write-Host ""
 
   foreach ($p in $targetsAbs) {
@@ -223,7 +223,7 @@ function Invoke-Vo3lkrCleanup {
         if (-not $bytes) { $bytes = 0 }
       }
       catch { $bytes = 0 }
-      Write-Host ("- WILL DELETE: {0}  ({1} MB)" -f $p, ([Math]::Round($bytes/1MB, 2))) -ForegroundColor Yellow
+      Write-Host ("- WILL DELETE: {0}  ({1} MB)" -f $p, ([Math]::Round($bytes / 1MB, 2))) -ForegroundColor Yellow
     }
     else {
       Write-Host ("- SKIP (missing): {0}" -f $p) -ForegroundColor DarkGray
@@ -316,11 +316,11 @@ function New-CanonicalAutopilotSummary {
 
   # Ensure counts object with stable keys
   $canonCounts = [ordered]@{
-    ingested_count  = [int]($Counts.ingested_count  ?? 0)
-    queued_count    = [int]($Counts.queued_count    ?? 0)
-    built_count     = [int]($Counts.built_count     ?? 0)
+    ingested_count  = [int]($Counts.ingested_count ?? 0)
+    queued_count    = [int]($Counts.queued_count ?? 0)
+    built_count     = [int]($Counts.built_count ?? 0)
     casepacks_count = [int]($Counts.casepacks_count ?? 0)
-    errors_count    = [int]($Counts.errors_count    ?? 0)
+    errors_count    = [int]($Counts.errors_count ?? 0)
   }
 
   # Derive reason_code/work_done
@@ -330,7 +330,7 @@ function New-CanonicalAutopilotSummary {
 
   # Rel summary paths
   $summary_json_rel = Join-Path "output" ("AUTOPILOT_SUMMARY_{0}.json" -f $run_id) | ForEach-Object { $_ -replace "\\", "/" }
-  $summary_md_rel   = Join-Path "output" ("AUTOPILOT_SUMMARY_{0}.md"   -f $run_id) | ForEach-Object { $_ -replace "\\", "/" }
+  $summary_md_rel = Join-Path "output" ("AUTOPILOT_SUMMARY_{0}.md" -f $run_id) | ForEach-Object { $_ -replace "\\", "/" }
 
   # Normalize step durations/exit codes
   $canonSteps = @()
@@ -345,24 +345,24 @@ function New-CanonicalAutopilotSummary {
   }
 
   return [ordered]@{
-    run_id      = $run_id
-    status      = $Status
-    started_at  = $StartedAt.ToString("o")
-    finished_at = $FinishedAt.ToString("o")
+    run_id           = $run_id
+    status           = $Status
+    started_at       = $StartedAt.ToString("o")
+    finished_at      = $FinishedAt.ToString("o")
 
-    reason_code = $reason_code
-    work_done   = $work_done
-    counts      = $canonCounts
+    reason_code      = $reason_code
+    work_done        = $work_done
+    counts           = $canonCounts
 
-    run_dir_rel = ($RunDir.Replace($RepoRoot, "").TrimStart("\") -replace "\\", "/")
+    run_dir_rel      = ($RunDir.Replace($RepoRoot, "").TrimStart("\") -replace "\\", "/")
     summary_json_rel = $summary_json_rel
     summary_md_rel   = $summary_md_rel
 
-    steps = $canonSteps
+    steps            = $canonSteps
 
-    failure_step    = $(if ($Status -eq "fail") { $FailureStep } else { "" })
-    failure_message = $(if ($Status -eq "fail") { $FailureMessage } else { "" })
-    failure_command = $(if ($Status -eq "fail") { $FailureCommand } else { "" })
+    failure_step     = $(if ($Status -eq "fail") { $FailureStep } else { "" })
+    failure_message  = $(if ($Status -eq "fail") { $FailureMessage } else { "" })
+    failure_command  = $(if ($Status -eq "fail") { $FailureCommand } else { "" })
   }
 }
 
@@ -1227,10 +1227,10 @@ function Invoke-Verify {
     [switch]$SkipTests,
     [switch]$Smoke,
     [switch]$SkipAudit,
-  [switch]$SkipStatepack,
-  [switch]$CI,
-  [Nullable[bool]]$StrictGate
-)
+    [switch]$SkipStatepack,
+    [switch]$CI,
+    [Nullable[bool]]$StrictGate
+  )
 
   $steps = @(
     @{ Name = 'Ensure .venv'; Skip = [bool]$SkipVenv },
@@ -1240,7 +1240,8 @@ function Invoke-Verify {
     @{ Name = 'Quality gate (tools/quality_gate.py)'; Skip = $false },
     @{ Name = 'Patches size guard (patches/ <= limit)'; Skip = $false },
     @{ Name = 'Governance audit (vo3lkr.ps1 audit)'; Skip = [bool]$SkipAudit },
-    @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack }
+    @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack },
+    @{ Name = 'Evaluation metrics (eval/evaluation.py)'; Skip = $false }
   )
 
   $startedAt = Get-Date
@@ -1445,6 +1446,48 @@ function Invoke-Verify {
       New-DirectoryIfMissing -Path $statepackOutAbs
       & pwsh -NoProfile -ExecutionPolicy Bypass -File $makeZipScript -OutDir $statepackOutRel -Prefix $StatepackPrefix
     }
+
+    # Step 9: evaluation metrics
+    $evalScript = Join-Path $RepoRoot 'eval\evaluation.py'
+    $evalResults = Join-Path $outDirAbs 'evaluation_results.json'
+    $evalSummary = Join-Path $outDirAbs 'evaluation_summary.json'
+    $step9Cmd = "`"$venvPythonResolved`" `"$evalScript`" --output `"$outDirAbs`""
+    Run-Step -Index 9 -Total $total -Name $steps[8].Name -Skip $steps[8].Skip -CommandDisplay $step9Cmd -Action {
+      if (-not (Test-Path -LiteralPath $evalScript)) {
+        Write-Host "[WARN] Evaluation script not found (non-critical): $evalScript" -ForegroundColor Yellow
+        Add-StepResult -Name $steps[8].Name -Status 'skipped' -Seconds 0 -Command $step9Cmd -ExitCode 0 -Message "Evaluation script not found"
+        return
+      }
+
+      $env:PYTHONUTF8 = "1"
+      [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+      $OutputEncoding = [System.Text.Encoding]::UTF8
+
+      & $venvPythonResolved -u $evalScript --output $outDirAbs 2>&1 | Tee-Object -Variable evalOutput | Out-Null
+
+      $evalExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
+      if ($evalExit -ne 0) {
+        Write-Host "[WARN] Evaluation failed with exit code $evalExit (non-critical)" -ForegroundColor Yellow
+        # Don't throw; evaluation failure doesn't block verify
+      }
+
+      # Extract pass-rate from summary if available
+      if (Test-Path -LiteralPath $evalSummary) {
+        try {
+          $summaryData = Get-Content -LiteralPath $evalSummary -Raw | ConvertFrom-Json
+          $passRate = $summaryData.overall_pass_rate_percent
+          if ($null -ne $passRate) {
+            Write-Host "[INFO] Overall pass-rate: $passRate%" -ForegroundColor Cyan
+            if ($passRate -lt 30) {
+              Write-Host "[WARN] Pass-rate below 30% threshold. Review evaluation results." -ForegroundColor Yellow
+            }
+          }
+        }
+        catch {
+          # Silently ignore parse errors
+        }
+      }
+    }
   }
   catch {
     $failure = $_
@@ -1636,24 +1679,24 @@ function Resolve-AutopilotPaths {
   }
 
   return [pscustomobject]@{
-    repo_root         = $repoRootFull
-    vo3lkr_home       = $autoHomeEff
-    out_rel           = $outRel
-    out_abs           = $outAbs
-    output_abs        = $outputAbs
-    exports_abs       = $exportsAbs
-    templates_abs     = $templatesAbs
-    preflight_abs     = $preflightAbs
-    ops_abs           = $opsAbs
-    casepack_out_abs  = $casepackOutAbs
+    repo_root           = $repoRootFull
+    vo3lkr_home         = $autoHomeEff
+    out_rel             = $outRel
+    out_abs             = $outAbs
+    output_abs          = $outputAbs
+    exports_abs         = $exportsAbs
+    templates_abs       = $templatesAbs
+    preflight_abs       = $preflightAbs
+    ops_abs             = $opsAbs
+    casepack_out_abs    = $casepackOutAbs
     supportpack_out_abs = $supportpackOutAbs
-    ssot_root_abs     = $ssotAbs
-    config_abs        = $configAbs
-    template_abs      = $templateAbs
-    daily_dir_abs     = $dailyDirAbs
-    digest_abs        = $digestAbs
-    statepack_out_rel = $statepackOutRel
-    statepack_out_abs = $statepackOutAbs
+    ssot_root_abs       = $ssotAbs
+    config_abs          = $configAbs
+    template_abs        = $templateAbs
+    daily_dir_abs       = $dailyDirAbs
+    digest_abs          = $digestAbs
+    statepack_out_rel   = $statepackOutRel
+    statepack_out_abs   = $statepackOutAbs
   }
 }
 
@@ -2116,7 +2159,7 @@ switch ($Command) {
               $spOut = & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\supportpack.ps1') -Verify:$false -Smoke:$false -BuildStatepack:$false
               try {
                 $latest = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'exports') -Filter 'VO3LK3R_SUPPORTPACK_*.zip' -ErrorAction SilentlyContinue |
-                  Sort-Object LastWriteTime | Select-Object -Last 1
+                Sort-Object LastWriteTime | Select-Object -Last 1
                 if ($latest) { $script:supportpackPath = $latest.FullName }
               }
               catch { }
@@ -2235,14 +2278,14 @@ switch ($Command) {
           $casepackAfter = Get-CasepackCount -Dir $casepackDir
           $countsNotes = @()
           $countsObj = [pscustomobject]@{
-            ingested = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
-            queued   = [int]$cqAfter.new
-            built    = [int][Math]::Max($cqAfter.built - $cqCountsBefore.built, 0)
+            ingested  = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
+            queued    = [int]$cqAfter.new
+            built     = [int][Math]::Max($cqAfter.built - $cqCountsBefore.built, 0)
             casepacks = [int][Math]::Max($casepackAfter - $casepackCountBefore, 0)
-            notes    = $countsNotes
+            notes     = $countsNotes
           }
           if ($countsObj.ingested -le 0) { $countsObj.notes += 'ingest: no new inputs found' }
-          if ($countsObj.built   -le 0) { $countsObj.notes   += 'content_build: no items built' }
+          if ($countsObj.built -le 0) { $countsObj.notes += 'content_build: no items built' }
         }
 
         if ($exitCode -ne 0) {
@@ -2299,15 +2342,15 @@ switch ($Command) {
         }
 
         foreach ($kv in @(
-          @{ k = 'out'; v = $outAbs },
-          @{ k = 'output'; v = $outputAbs },
-          @{ k = 'exports'; v = $exportsAbs },
-          @{ k = 'daily_dir'; v = $dailyFolder },
-          @{ k = 'preflight_out'; v = $preflightAbs },
-          @{ k = 'ops_out'; v = $opsAbs },
-          @{ k = 'casepack_out'; v = $casepackOutAbs },
-          @{ k = 'supportpack_out'; v = $supportpackOutAbs }
-        )) {
+            @{ k = 'out'; v = $outAbs },
+            @{ k = 'output'; v = $outputAbs },
+            @{ k = 'exports'; v = $exportsAbs },
+            @{ k = 'daily_dir'; v = $dailyFolder },
+            @{ k = 'preflight_out'; v = $preflightAbs },
+            @{ k = 'ops_out'; v = $opsAbs },
+            @{ k = 'casepack_out'; v = $casepackOutAbs },
+            @{ k = 'supportpack_out'; v = $supportpackOutAbs }
+          )) {
           Ensure-PathPresence -Key $kv.k -PathValue $kv.v
         }
 
@@ -2343,23 +2386,23 @@ switch ($Command) {
           $casepackAfter = Get-CasepackCount -Dir $casepackDir
           $countsNotes = @()
           $countsObj = [pscustomobject]@{
-            ingested = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
-            queued   = [int]$cqAfter.new
-            built    = [int][Math]::Max($cqAfter.built - $cqCountsBefore.built, 0)
+            ingested  = [int][Math]::Max($cqAfter.total - $cqCountsBefore.total, 0)
+            queued    = [int]$cqAfter.new
+            built     = [int][Math]::Max($cqAfter.built - $cqCountsBefore.built, 0)
             casepacks = [int][Math]::Max($casepackAfter - $casepackCountBefore, 0)
-            notes    = $countsNotes
+            notes     = $countsNotes
           }
           if ($countsObj.ingested -le 0) { $countsObj.notes += 'ingest: no new inputs found' }
-          if ($countsObj.built   -le 0) { $countsObj.notes   += 'content_build: no items built' }
+          if ($countsObj.built -le 0) { $countsObj.notes += 'content_build: no items built' }
         }
 
         if (-not $countsObj) {
           $countsObj = [pscustomobject]@{
-            ingested = 0
-            queued   = 0
-            built    = 0
+            ingested  = 0
+            queued    = 0
+            built     = 0
             casepacks = 0
-            notes    = @('counts missing (fallback)')
+            notes     = @('counts missing (fallback)')
           }
         }
 
@@ -2440,23 +2483,23 @@ switch ($Command) {
         $cqAfterFinal = Get-ContentQueueCounts -CsvPath $contentCsvPath
         $casepackAfterFinal = Get-CasepackCount -Dir $casepackDir
         $summary.counts = [pscustomobject]@{
-          ingested      = [int][Math]::Max($cqAfterFinal.total - $cqCountsBefore.total, 0)
-          ingested_count = $null
-          queued        = [int]$cqAfterFinal.new
-          queued_count   = $null
-          built         = [int][Math]::Max($cqAfterFinal.built - $cqCountsBefore.built, 0)
-          built_count    = $null
-          casepacks     = [int][Math]::Max($casepackAfterFinal - $casepackCountBefore, 0)
+          ingested        = [int][Math]::Max($cqAfterFinal.total - $cqCountsBefore.total, 0)
+          ingested_count  = $null
+          queued          = [int]$cqAfterFinal.new
+          queued_count    = $null
+          built           = [int][Math]::Max($cqAfterFinal.built - $cqCountsBefore.built, 0)
+          built_count     = $null
+          casepacks       = [int][Math]::Max($casepackAfterFinal - $casepackCountBefore, 0)
           casepacks_count = $null
-          errors        = [int]$errorsList.Count
-          notes         = @()
+          errors          = [int]$errorsList.Count
+          notes           = @()
         }
-        $summary.counts.ingested_count   = $summary.counts.ingested
-        $summary.counts.queued_count     = $summary.counts.queued
-        $summary.counts.built_count      = $summary.counts.built
-        $summary.counts.casepacks_count  = $summary.counts.casepacks
+        $summary.counts.ingested_count = $summary.counts.ingested
+        $summary.counts.queued_count = $summary.counts.queued
+        $summary.counts.built_count = $summary.counts.built
+        $summary.counts.casepacks_count = $summary.counts.casepacks
         if ($summary.counts.ingested -le 0) { $summary.counts.notes += 'ingest: no new inputs found' }
-        if ($summary.counts.built   -le 0) { $summary.counts.notes   += 'content_build: no items built' }
+        if ($summary.counts.built -le 0) { $summary.counts.notes += 'content_build: no items built' }
 
         $summary | Add-Member -NotePropertyName reason_code -NotePropertyValue 'OK' -Force
         if ($summary.counts.ingested -le 0 -and $summary.counts.built -le 0 -and $summary.counts.casepacks -le 0) {
@@ -2488,10 +2531,10 @@ switch ($Command) {
         # --- Canonical summary write ---
         $finishedAt = Get-Date
         $ingested_count = $summary.counts.ingested_count
-        $queued_count   = $summary.counts.queued_count
-        $built_count    = $summary.counts.built_count
+        $queued_count = $summary.counts.queued_count
+        $built_count = $summary.counts.built_count
         $casepacks_count = $summary.counts.casepacks_count
-        $errors_count   = $summary.counts.errors
+        $errors_count = $summary.counts.errors
 
         $counts = @{
           ingested_count  = $ingested_count
@@ -2717,7 +2760,7 @@ counts:
         }
       }
 
-        $summaryPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.json" -f $summaryObj.run_id)
+      $summaryPath = Join-Path $RepoRoot ("output\AUTOPILOT_SUMMARY_{0}.json" -f $summaryObj.run_id)
 
       try {
         $summaryJson = ($summaryObj | ConvertTo-Json -Depth 30)
@@ -2775,13 +2818,13 @@ counts:
 
       # Append run history (SSOT)
       $ssotRoot = Join-Path $RepoRoot "01_SYSTEM"
-      $regDir   = Join-Path $ssotRoot "registers"
+      $regDir = Join-Path $ssotRoot "registers"
       New-Item -ItemType Directory -Force -Path $regDir | Out-Null
 
       $runCsv = Join-Path $regDir "autopilot_runs.csv"
       if (-not (Test-Path $runCsv)) {
         "run_id,started_at,finished_at,status,reason_code,work_done,ingested_count,queued_count,built_count,casepacks_count,errors_count,summary_json_rel,notes" |
-          Set-Content -Encoding UTF8 $runCsv
+        Set-Content -Encoding UTF8 $runCsv
       }
 
       # Strictly relative summary path (already normalized in summaryObj)
@@ -2814,7 +2857,7 @@ counts:
       # --- Export map (internal): env var name -> resolved path ---
       $envMap = @{
         'STATEPACK_PATH' = ($statepackPath ?? '')
-        'CASEPACK_PATH'  = ($casepackPath  ?? '')
+        'CASEPACK_PATH'  = ($casepackPath ?? '')
       }
       $autoOk = ($exitCode -eq 0)
       Write-Host ("AUTOPILOT_OK={0}" -f $autoOk)
@@ -2873,6 +2916,9 @@ counts:
     Write-Host "  pwsh ./vo3lkr.ps1 autopilot [-Verify] [-SkipVerify] [-SkipDaily] [-Statepack] [-SkipStatepack] [-Date YYYY-MM-DD] [-Config <path>] [-SsoTRoot <path>] [-Out <path>] [-Reprocess] [-Limit <n>] [-Only <msg_id>] [-NoDigest] [-Json]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 cleanup [-Plan] [-IUnderstand] [-IncludeOutput] [-IncludeReports] [-IncludeVenv] [-IncludeNodeModules]" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 doctor" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 doctor:install  # Setup Doctor to run at logon" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 meta:governor  # Run Meta Governor demo (venv auto-setup)" -ForegroundColor Cyan
   }
   'doctor' {
     $doctorSummaryPath = Join-Path $RepoRoot 'output/DOCTOR_SUMMARY.json'
@@ -2882,8 +2928,8 @@ counts:
 
     function Add-DoctorCheck {
       param([string]$Name, [string]$State, [string]$Message)
-      $checks += [pscustomobject]@{ name = $Name; status = $State; message = $Message }
-      if ($State -eq 'fail') { Set-Variable -Name status -Value 'fail' -Scope 1 }
+      $Script:checks += [pscustomobject]@{ name = $Name; status = $State; message = $Message }
+      if ($State -eq 'fail') { $Script:status = 'fail' }
     }
 
     # a) venv + python
@@ -3019,5 +3065,114 @@ counts:
     Write-Host "[INFO] DOCTOR_SUMMARY.json written to $doctorSummaryPath" -ForegroundColor Green
     if ($status -eq 'fail') { exit 2 }
     exit 0
+  }
+  'doctor:install' {
+    Write-Host ""
+    Write-Host "==> Installing Vo3lk3r Doctor Logon Task" -ForegroundColor Cyan
+    Write-Host ""
+
+    $installerScript = Join-Path $RepoRoot 'tools/install_doctor_task.ps1'
+    if (-not (Test-Path -LiteralPath $installerScript)) {
+      Write-Host "[ERROR] Installer script not found: $installerScript" -ForegroundColor Red
+      exit 1
+    }
+
+    try {
+      & pwsh -NoProfile -ExecutionPolicy Bypass -File $installerScript
+      $installExitCode = $LASTEXITCODE
+
+      Write-Host ""
+      if ($installExitCode -eq 0) {
+        Write-Host "[OK] Doctor logon automation installed successfully" -ForegroundColor Green
+        Write-Host ""
+        Write-Host "Next steps:" -ForegroundColor Cyan
+        Write-Host "  - Task runs automatically at logon"
+        Write-Host "  - Manual run: schtasks /Run /TN Vo3lk3r-Doctor"
+        Write-Host "  - Reports: $env:USERPROFILE\Vo3lk3r_Doctor\out\<timestamp>\report.{json,md,html}"
+        Write-Host "  - Wrapper: $env:USERPROFILE\Vo3lk3r_Doctor\vo3lkr_doctor.ps1"
+        Write-Host ""
+      }
+      else {
+        Write-Host "[WARN] Doctor installation completed with warnings (exit $installExitCode)" -ForegroundColor Yellow
+        Write-Host "Check output above for details. Installation may have used fallback (Startup shortcut)." -ForegroundColor Yellow
+      }
+
+      exit $installExitCode
+    }
+    catch {
+      Write-Host "[ERROR] Failed to run installer: $($_.Exception.Message)" -ForegroundColor Red
+      exit 1
+    }
+  }
+  'meta:governor' {
+    Write-Host ""
+    Write-Host "==> Running Meta Governor demo (with venv auto-setup)" -ForegroundColor Cyan
+    Write-Host ""
+
+    $defaultRoot = "C:\\Users\\$env:USERNAME\\Vo3lk3r\\_meta_governor"
+    $metaRoot = if ($env:VO3LK3R_META_GOVERNOR) { $env:VO3LK3R_META_GOVERNOR } else { $defaultRoot }
+
+    if (-not (Test-Path -LiteralPath $metaRoot)) {
+      Write-Host "[ERROR] Meta Governor repo not found: $metaRoot" -ForegroundColor Red
+      if ($env:VO3LK3R_META_GOVERNOR) {
+        Write-Host "VO3LK3R_META_GOVERNOR is set to: $env:VO3LK3R_META_GOVERNOR" -ForegroundColor Yellow
+      }
+      Write-Host "Set VO3LK3R_META_GOVERNOR to the actual repo path, or clone the repo to $defaultRoot" -ForegroundColor Yellow
+      exit 1
+    }
+
+    $venvDir = Join-Path $metaRoot '.venv'
+    $venvPy = Join-Path $venvDir 'Scripts/python.exe'
+
+    if (-not (Test-Path -LiteralPath $venvPy)) {
+      Write-Host "[INFO] Setting up virtualenv for Meta Governor ..." -ForegroundColor Cyan
+      $bootstrapPy = $null
+      if (Get-Command python -ErrorAction SilentlyContinue) { $bootstrapPy = 'python' }
+      elseif (Get-Command py -ErrorAction SilentlyContinue) { $bootstrapPy = 'py' }
+      else {
+        Write-Host "[ERROR] No Python interpreter found in PATH (need python or py)" -ForegroundColor Red
+        exit 1
+      }
+      Push-Location $metaRoot
+      try {
+        & $bootstrapPy -m venv $venvDir
+        if ($LASTEXITCODE -ne 0) { Write-Host "[ERROR] venv creation failed (exit $LASTEXITCODE)" -ForegroundColor Red; exit 1 }
+
+        if (Test-Path -LiteralPath (Join-Path $metaRoot 'requirements.txt')) {
+          & $venvPy -m pip install --upgrade pip
+          & $venvPy -m pip install -r (Join-Path $metaRoot 'requirements.txt')
+          if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] requirements install returned exit $LASTEXITCODE" -ForegroundColor Yellow }
+        }
+      }
+      finally {
+        Pop-Location
+      }
+    }
+
+    if (-not (Test-Path -LiteralPath $venvPy)) {
+      Write-Host "[ERROR] Expected venv python missing: $venvPy" -ForegroundColor Red
+      exit 1
+    }
+
+    $runner = Join-Path $metaRoot 'src/meta_governor_runner.py'
+    $cfg = Join-Path $metaRoot 'meta_governor_config.yaml'
+    if (-not (Test-Path -LiteralPath $runner)) { Write-Host "[ERROR] Missing runner: $runner" -ForegroundColor Red; exit 1 }
+    if (-not (Test-Path -LiteralPath $cfg)) { Write-Host "[ERROR] Missing config: $cfg" -ForegroundColor Red; exit 1 }
+
+    Push-Location $metaRoot
+    try {
+      & $venvPy $runner --demo --out .\_out --config $cfg
+      $code = $LASTEXITCODE
+      if ($code -eq 0) {
+        Write-Host "[OK] Meta Governor demo completed" -ForegroundColor Green
+      }
+      else {
+        Write-Host "[WARN] Meta Governor demo exited with code $code" -ForegroundColor Yellow
+      }
+      exit $code
+    }
+    finally {
+      Pop-Location
+    }
   }
 }

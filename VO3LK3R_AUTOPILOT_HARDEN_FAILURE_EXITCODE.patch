@@ -1,0 +1,65 @@
+--- a/vo3lkr.ps1
++++ b/vo3lkr.ps1
+@@ -1465,7 +1465,9 @@
+             return 0
+           }
+           try {
+-            $result = & $Script
++          $global:LASTEXITCODE = 0
++          $result = & $Script
++          if ($global:LASTEXITCODE -ne 0) { throw "ExitCode=$($global:LASTEXITCODE)" }
+             $stepEnd = Get-Date
+             $Steps.Value += @{ name = $Name; status = 'ok'; duration_s = [Math]::Round(($stepEnd - $stepStart).TotalSeconds, 2); notes = '' }
+             if ($result) { $Outputs.Value += $result }
+@@ -1508,6 +1510,8 @@
+         }
+ 
+         $steps = @(); $outputs = @(); $errors = @();
++        $failureStep = $null
++        $failureMessage = $null
+         $stepsRef = [ref]$steps; $outputsRef = [ref]$outputs; $errorsRef = [ref]$errors
+ 
+         $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
+@@ -1579,24 +1583,26 @@
+         Write-Host "[OK] Autopilot manifest written: $manifestPath" -ForegroundColor Green
+ 
+ 
+-        if ($flags.dry_run) { exit 0 }
+-
+-        if ($failureStep -eq 'verify' -and $verifyExit -eq $null) { $verifyExit = 1 }
+-        if ($failureStep -eq 'daily' -and $dailyExit -eq $null) { $dailyExit = 1 }
+-        if ($failureStep -eq 'statepack' -and $statepackExit -eq $null) { $statepackExit = 1 }
+-
+-        if ($failureStep -eq 'daily' -and $dailyExit -ne $null) {
+-          $exitCode = [int]$dailyExit
+-        }
+-        elseif ($failureStep -eq 'verify' -and $verifyExit -ne $null) {
+-          $exitCode = [int]$verifyExit
+-        }
+-        elseif ($failureStep -eq 'statepack' -and $statepackExit -ne $null) {
+-          $exitCode = [int]$statepackExit
+-        }
+-        else {
++        # Determine overall exit code (0 = success).
++        $exitCode = 0
++        $stepsList = @($stepsRef.Value)
++        $errorsList = @($errorsRef.Value)
++        if ($flags.dry_run) {
++          $exitCode = 0
++        }
++        elseif ($errorsList.Count -gt 0) {
+           $exitCode = 1
+         }
++        elseif (($stepsList | Where-Object { $_.status -eq 'fail' }).Count -gt 0) {
++          $exitCode = 1
++        }
++        elseif ($stepsList.Count -eq 0) {
++          $exitCode = 1
++          $failureMessage = "No steps executed."
++        }
++
++        if (-not $failureStep -and $errorsList.Count -gt 0) { $failureStep = $errorsList[0].name }
++        if (-not $failureMessage -and $errorsList.Count -gt 0) { $failureMessage = $errorsList[0].error }
+ 
+         # Print summary and exit
+         $status = if ($exitCode -eq 0) { 'ok' } else { 'fail' }

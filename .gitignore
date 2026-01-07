@@ -1,0 +1,33 @@
+# generated outputs / reports / artifacts
+reports/
+out/
+output/
+exports/
+backup/
+
+# archives + scan artifacts
+*.zip
+*.7z
+*.part*
+*.tsv
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
+.pytest_tmp/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+coverage/
+
+# runtime logs / registers
+01_SYSTEM/registers/*.csv
+
+# local state / inputs
+data/
+
+# accidental boolean marker files
+/True
+/False

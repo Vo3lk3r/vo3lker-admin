@@ -4,6 +4,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable
 
+try:
+    from src.tracing import get_tracer
+    _tracer = get_tracer(__name__)
+    _tracing_available = True
+except Exception:
+    _tracer = None
+    _tracing_available = False
+
 
 _DENYLIST = {"output", "out", "backup", ".venv", "__pycache__", ".git"}
 
@@ -40,24 +48,66 @@ def run_automation(
     input_path = Path(input_path_str)
     out_dir = Path(output_dir_str)
 
+    # Start tracing span for entire automation run
+    if _tracing_available and _tracer:
+        with _tracer.start_as_current_span("run_automation") as span:
+            span.set_attribute("input_path", str(input_path))
+            span.set_attribute("output_dir", str(out_dir))
+            span.set_attribute("zip_enabled", zip_enabled or False)
+            return _run_automation_impl(input_path, out_dir)
+    else:
+        return _run_automation_impl(input_path, out_dir)
+
+
+def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
+    """Implementation of run_automation (separated for tracing wrapper)."""
     if _is_denied(input_path):
+        if _tracing_available and _tracer:
+            with _tracer.start_as_current_span("denied_path_check") as span:
+                span.set_attribute("denied", True)
+                span.set_attribute("path", str(input_path))
         return 1
 
     out_dir.mkdir(parents=True, exist_ok=True)
     files = list(_iter_txt_files(input_path))
+
+    if _tracing_available and _tracer:
+        with _tracer.start_as_current_span("scan_files") as span:
+            span.set_attribute("file_count", len(files))
+
     if not files:
         return 0
 
     skipped = 0
     for fpath in files:
-        try:
-            text = fpath.read_text(encoding="utf-8")
-        except Exception as exc:
-            skipped += 1
-            content = f"Skip reason: io_error:{type(exc).__name__}\n"
+        if _tracing_available and _tracer:
+            with _tracer.start_as_current_span("process_file") as span:
+                span.set_attribute("file_name", fpath.name)
+                span.set_attribute("file_path", str(fpath))
+                try:
+                    text = fpath.read_text(encoding="utf-8")
+                    span.set_attribute("char_count", len(text))
+                    span.set_attribute("status", "success")
+                except Exception as exc:
+                    skipped += 1
+                    span.set_attribute("status", "error")
+                    span.set_attribute("error_type", type(exc).__name__)
+                    content = f"Skip reason: io_error:{type(exc).__name__}\n"
+                    _write_report(out_dir, fpath.stem, content)
+                    span.record_exception(exc)
+                    continue
+                content = f"OK\nCharacters: {len(text)}\n"
+                _write_report(out_dir, fpath.stem, content)
+        else:
+            # Non-tracing path
+            try:
+                text = fpath.read_text(encoding="utf-8")
+            except Exception as exc:
+                skipped += 1
+                content = f"Skip reason: io_error:{type(exc).__name__}\n"
+                _write_report(out_dir, fpath.stem, content)
+                continue
+            content = f"OK\nCharacters: {len(text)}\n"
             _write_report(out_dir, fpath.stem, content)
-            continue
-        content = f"OK\nCharacters: {len(text)}\n"
-        _write_report(out_dir, fpath.stem, content)
 
     return 2 if skipped else 0

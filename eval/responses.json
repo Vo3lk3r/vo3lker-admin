@@ -1,0 +1,2922 @@
+[
+  {
+    "query_id": "verify_001",
+    "execution_timestamp": "2026-01-06T10:30:45Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 12.3,
+        "exit_code": 0
+      },
+      {
+        "name": "Compile src",
+        "status": "ok",
+        "duration_s": 2.1,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests",
+        "status": "ok",
+        "duration_s": 8.7,
+        "exit_code": 0
+      },
+      {
+        "name": "Quality gate",
+        "status": "ok",
+        "duration_s": 1.2,
+        "exit_code": 0
+      },
+      {
+        "name": "Patches size guard",
+        "status": "ok",
+        "duration_s": 0.3,
+        "exit_code": 0
+      },
+      {
+        "name": "Governance audit",
+        "status": "ok",
+        "duration_s": 3.4,
+        "exit_code": 0
+      },
+      {
+        "name": "Build statepack",
+        "status": "ok",
+        "duration_s": 4.5,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 330.5,
+    "output_sample": "All steps completed successfully. Pass-rate: 34.2%",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 4,
+    "counts": {
+      "total": 8,
+      "completed": 8,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests",
+      "statepack"
+    ]
+  },
+  {
+    "query_id": "verify_002",
+    "execution_timestamp": "2026-01-06T10:35:20Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 11.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Compile src",
+        "status": "ok",
+        "duration_s": 1.8,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests (smoke)",
+        "status": "ok",
+        "duration_s": 4.5,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 178.0,
+    "output_sample": "Smoke test completed. 5 test cases passed.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests"
+    ]
+  },
+  {
+    "query_id": "verify_003",
+    "execution_timestamp": "2026-01-06T10:40:15Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 11.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests",
+        "status": "ok",
+        "duration_s": 8.2,
+        "exit_code": 0
+      },
+      {
+        "name": "Quality gate (strict)",
+        "status": "ok",
+        "duration_s": 1.5,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 212.0,
+    "output_sample": "CI mode verification passed. StrictGate=true enabled.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 3,
+      "completed": 3,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "deps",
+      "tests"
+    ]
+  },
+  {
+    "query_id": "verify_004",
+    "execution_timestamp": "2026-01-06T10:45:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 12.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Governance audit",
+        "status": "ok",
+        "duration_s": 3.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Build statepack",
+        "status": "ok",
+        "duration_s": 4.0,
+        "exit_code": 0
+      }
+    ],
+    "steps_skipped": [
+      "SkipTests"
+    ],
+    "duration_s": 180.0,
+    "output_sample": "Verification completed with SkipTests flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "deps",
+      "compile",
+      "audit",
+      "statepack"
+    ]
+  },
+  {
+    "query_id": "verify_005",
+    "execution_timestamp": "2026-01-06T10:45:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 12.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests",
+        "status": "ok",
+        "duration_s": 8.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Build statepack",
+        "status": "ok",
+        "duration_s": 4.0,
+        "exit_code": 0
+      }
+    ],
+    "steps_skipped": [
+      "SkipAudit"
+    ],
+    "duration_s": 180.0,
+    "output_sample": "Verification completed with SkipAudit flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "deps",
+      "tests"
+    ]
+  },
+  {
+    "query_id": "verify_006",
+    "execution_timestamp": "2026-01-06T10:45:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 12.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests",
+        "status": "ok",
+        "duration_s": 8.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Governance audit",
+        "status": "ok",
+        "duration_s": 3.0,
+        "exit_code": 0
+      }
+    ],
+    "steps_skipped": [
+      "SkipStatepack"
+    ],
+    "duration_s": 180.0,
+    "output_sample": "Verification completed with SkipStatepack flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "deps",
+      "tests",
+      "audit"
+    ]
+  },
+  {
+    "query_id": "verify_007",
+    "execution_timestamp": "2026-01-06T10:45:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 12.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests",
+        "status": "ok",
+        "duration_s": 8.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Governance audit",
+        "status": "ok",
+        "duration_s": 3.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Build statepack",
+        "status": "ok",
+        "duration_s": 4.0,
+        "exit_code": 0
+      }
+    ],
+    "steps_skipped": [
+      "SkipVenv"
+    ],
+    "duration_s": 180.0,
+    "output_sample": "Verification completed with SkipVenv flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "deps",
+      "tests"
+    ]
+  },
+  {
+    "query_id": "verify_008",
+    "execution_timestamp": "2026-01-06T10:45:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests",
+        "status": "ok",
+        "duration_s": 8.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Governance audit",
+        "status": "ok",
+        "duration_s": 3.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Build statepack",
+        "status": "ok",
+        "duration_s": 4.0,
+        "exit_code": 0
+      }
+    ],
+    "steps_skipped": [
+      "SkipDeps"
+    ],
+    "duration_s": 180.0,
+    "output_sample": "Verification completed with SkipDeps flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "compile",
+      "tests",
+      "audit"
+    ]
+  },
+  {
+    "query_id": "verify_009",
+    "execution_timestamp": "2026-01-06T10:50:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "Ensure .venv",
+        "status": "ok",
+        "duration_s": 0.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Install deps",
+        "status": "ok",
+        "duration_s": 12.5,
+        "exit_code": 0
+      },
+      {
+        "name": "Run tests with large input",
+        "status": "ok",
+        "duration_s": 15.0,
+        "exit_code": 0
+      },
+      {
+        "name": "Quality gate",
+        "status": "ok",
+        "duration_s": 1.8,
+        "exit_code": 0
+      }
+    ],
+    "input_file_size_mb": 50,
+    "duration_s": 298.0,
+    "output_sample": "Large input processed successfully. 10,000 lines parsed.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests"
+    ]
+  },
+  {
+    "query_id": "verify_010",
+    "execution_timestamp": "2026-01-06T10:55:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "steps_executed": [],
+    "error": "venv python not found at .venv/Scripts/python.exe",
+    "error_code": "VENV_NOT_FOUND",
+    "duration_s": 0.5,
+    "output_sample": "[FAIL] Venv python not found. Cannot continue verify pipeline.",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "autopilot_001",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "verify",
+        "status": "ok",
+        "duration_s": 13.9,
+        "exit_code": 0
+      },
+      {
+        "name": "ingest",
+        "status": "ok",
+        "duration_s": 4.1,
+        "exit_code": 0
+      },
+      {
+        "name": "content_build",
+        "status": "ok",
+        "duration_s": 8.2,
+        "exit_code": 0
+      },
+      {
+        "name": "case_pack",
+        "status": "ok",
+        "duration_s": 4.5,
+        "exit_code": 0
+      },
+      {
+        "name": "statepack",
+        "status": "ok",
+        "duration_s": 9.3,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 450,
+    "output_sample": "Complete autopilot pipeline executed successfully",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 5,
+      "completed": 5,
+      "failed": 0
+    },
+    "expected_steps": [
+      "verify",
+      "ingest",
+      "content_build",
+      "case_pack",
+      "statepack"
+    ]
+  },
+  {
+    "query_id": "autopilot_002",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "content_build",
+        "status": "ok",
+        "duration_s": 2.5,
+        "exit_code": 0
+      },
+      {
+        "name": "statepack",
+        "status": "ok",
+        "duration_s": 7.3,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 120,
+    "output_sample": "Content build and statepack completed",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 2,
+      "completed": 2,
+      "failed": 0
+    },
+    "expected_steps": [
+      "case_pack",
+      "statepack"
+    ]
+  },
+  {
+    "query_id": "autopilot_003",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "verify",
+        "status": "ok",
+        "duration_s": 10.0,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 250,
+    "output_sample": "Verify executed, daily steps skipped",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "verify"
+    ]
+  },
+  {
+    "query_id": "autopilot_004",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "case_pack",
+        "status": "ok",
+        "duration_s": 9.7,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 80,
+    "output_sample": "Case pack TEST-001 generated successfully",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "case_pack"
+    ]
+  },
+  {
+    "query_id": "autopilot_005",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "verify (dry-run)",
+        "status": "ok",
+        "duration_s": 13.8,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 10,
+    "output_sample": "Dry-run completed. No changes made.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "verify"
+    ]
+  },
+  {
+    "query_id": "autopilot_006",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "steps_executed": [],
+    "duration_s": 1,
+    "output_sample": "Case not found in registry: CUSTOM-999",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "autopilot_007",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "ingest",
+        "status": "ok",
+        "duration_s": 14.3,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 60,
+    "output_sample": "Ingest connector phase completed",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "ingest"
+    ]
+  },
+  {
+    "query_id": "autopilot_008",
+    "execution_timestamp": "2026-01-06T11:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "steps_executed": [
+      {
+        "name": "content_build",
+        "status": "ok",
+        "duration_s": 2.7,
+        "exit_code": 0
+      }
+    ],
+    "duration_s": 50,
+    "output_sample": "Content build completed (5 items)",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "content_build"
+    ]
+  },
+  {
+    "query_id": "audit_001",
+    "execution_timestamp": "2026-01-06T11:10:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "checks_performed": [
+      "tool_versions",
+      "folder_structure",
+      "ssot_registers",
+      "ssot_schemas"
+    ],
+    "checks_passed": 4,
+    "checks_failed": 0,
+    "duration_s": 15.5,
+    "output_sample": "Governance audit passed. All SSOT integrity checks OK.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "audit_002",
+    "execution_timestamp": "2026-01-06T11:15:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "checks_performed": [
+      "folder_structure"
+    ],
+    "checks_passed": 0,
+    "checks_failed": 1,
+    "error": "01_SYSTEM folder not found",
+    "duration_s": 2.0,
+    "output_sample": "[FAIL] Missing SSOT folder: 01_SYSTEM",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "bootstrap_001",
+    "execution_timestamp": "2026-01-06T11:20:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "artifacts_created": 15,
+    "duration_s": 5.0,
+    "output_sample": "Bootstrap completed successfully",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "bootstrap_002",
+    "execution_timestamp": "2026-01-06T11:20:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "artifacts_created": 0,
+    "duration_s": 0.5,
+    "output_sample": "01_SYSTEM already exists",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "cleanup_001",
+    "execution_timestamp": "2026-01-06T11:25:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "cleanup_plan": "Cleanup plan: would delete output/, exports/, out/",
+    "estimated_space_freed_mb": 500,
+    "duration_s": 1.0,
+    "output_sample": "Cleanup plan: would delete output/, exports/, out/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "cleanup_002",
+    "execution_timestamp": "2026-01-06T11:25:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "cleanup_plan": "Cleanup plan: would delete output/, exports/, out/, backup/",
+    "estimated_space_freed_mb": 500,
+    "duration_s": 1.0,
+    "output_sample": "Cleanup plan: would delete output/, exports/, out/, backup/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "cleanup_003",
+    "execution_timestamp": "2026-01-06T11:25:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "cleanup_plan": "Cleanup plan: would delete .venv/, exports/, output/",
+    "estimated_space_freed_mb": 500,
+    "duration_s": 1.0,
+    "output_sample": "Cleanup plan: would delete .venv/, exports/, output/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "cleanup_004",
+    "execution_timestamp": "2026-01-06T11:25:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "cleanup_plan": null,
+    "estimated_space_freed_mb": 0,
+    "duration_s": 1.0,
+    "output_sample": "[FAIL] Missing -IUnderstand confirmation flag",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "doctor_001",
+    "execution_timestamp": "2026-01-06T11:30:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "checks": {
+      "venv": "present",
+      "python": "3.12.10",
+      "ssot_registers": 3,
+      "connector_config": "valid"
+    },
+    "duration_s": 8.5,
+    "output_sample": "System diagnostics complete. All checks passed.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "doctor_002",
+    "execution_timestamp": "2026-01-06T11:35:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "checks": {
+      "venv": "missing",
+      "python": "3.12.10",
+      "ssot_registers": 3
+    },
+    "warnings": [
+      "venv not found"
+    ],
+    "duration_s": 6.0,
+    "output_sample": "System diagnostics complete. WARNING: venv not found.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "paths_001",
+    "execution_timestamp": "2026-01-06T11:40:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "paths": {
+      "RepoRoot": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check",
+      "Vo3lkrRoot": "C:\\Users\\volke\\Vo3lk3r",
+      "StatepackOut": "exports",
+      "StatepackPrefix": "VO3LK3R_STATEPACK"
+    },
+    "output_sample": "RepoRoot: C:\\Users\\volke\\...\nVo3lkrRoot: C:\\Users\\volke\\Vo3lk3r",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "paths_002",
+    "execution_timestamp": "2026-01-06T11:45:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "paths": {
+      "StatepackOut": "custom_exports"
+    },
+    "output_sample": "StatepackOut: custom_exports",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "csvregister_001",
+    "execution_timestamp": "2026-01-06T11:50:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "validation_rules_checked": [
+      "header_present",
+      "schema_required_match",
+      "column_order_exact"
+    ],
+    "validation_rules_passed": 3,
+    "duration_s": 1.2,
+    "output_sample": "Header validation passed",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "csvregister_002",
+    "execution_timestamp": "2026-01-06T11:50:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "validation_rules_checked": [
+      "header_present",
+      "schema_required_match",
+      "column_order_exact"
+    ],
+    "validation_rules_passed": 3,
+    "duration_s": 1.2,
+    "output_sample": "Legal cases schema integrity OK",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "csvregister_003",
+    "execution_timestamp": "2026-01-06T11:50:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "validation_rules_checked": [
+      "header_present",
+      "schema_required_match",
+      "column_order_exact"
+    ],
+    "validation_rules_passed": 1,
+    "duration_s": 1.2,
+    "output_sample": "CSV header does not match schema required fields",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "ssot_001",
+    "execution_timestamp": "2026-01-06T11:55:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "sync_checks": [
+      "repo_registers_exist",
+      "repo_schemas_exist"
+    ],
+    "sync_checks_passed": 2,
+    "duration_s": 2.0,
+    "output_sample": "SSOT synchronization OK",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "ssot_002",
+    "execution_timestamp": "2026-01-06T11:55:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "sync_checks": [
+      "repo_registers_exist",
+      "repo_schemas_exist"
+    ],
+    "sync_checks_passed": 0,
+    "duration_s": 2.0,
+    "output_sample": "registers folder missing",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "ssot_003",
+    "execution_timestamp": "2026-01-06T11:55:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "sync_checks": [
+      "repo_registers_exist",
+      "repo_schemas_exist"
+    ],
+    "sync_checks_passed": 0,
+    "duration_s": 2.0,
+    "output_sample": "schemas folder missing",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "blocklist_001",
+    "execution_timestamp": "2026-01-06T12:00:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "blocked_paths_detected": [
+      "output/",
+      ".venv/"
+    ],
+    "paths_blocked": 2,
+    "duration_s": 0.5,
+    "output_sample": "[FAIL] Input path blocked by denylist: output",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "blocklist_002",
+    "execution_timestamp": "2026-01-06T12:05:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "allowed_paths_processed": [
+      "data/",
+      "src/",
+      "tests/"
+    ],
+    "duration_s": 1.0,
+    "output_sample": "Safe paths processed successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "manifest_001",
+    "execution_timestamp": "2026-01-06T12:10:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "manifests_created": 12,
+    "manifest_files": [
+      "output/casepacks/TEST-001/00_INDEX/casepack.manifest.sha256",
+      "exports/VO3LK3R_STATEPACK_20260106.zip.sha256"
+    ],
+    "duration_s": 2.5,
+    "output_sample": "12 manifest files created successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "manifest_002",
+    "execution_timestamp": "2026-01-06T12:15:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "manifests_validated": 8,
+    "schema_compliant": true,
+    "required_fields": [
+      "sha256",
+      "bytes",
+      "created_at",
+      "kind"
+    ],
+    "fields_present": 4,
+    "duration_s": 1.8,
+    "output_sample": "All manifest files have correct schema.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "large_input_001",
+    "execution_timestamp": "2026-01-06T12:20:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "input_lines": 1000,
+    "peak_memory_mb": 128,
+    "duration_s": 45.0,
+    "output_sample": "Large input (1000 lines) processed successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "large_input_002",
+    "execution_timestamp": "2026-01-06T12:30:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "input_size_mb": 100,
+    "peak_memory_mb": 512,
+    "duration_s": 180.0,
+    "output_sample": "Very large input (100MB) processed successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "permissions_001",
+    "execution_timestamp": "2026-01-06T12:40:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "error": "Permission denied writing to output directory",
+    "duration_s": 1.0,
+    "output_sample": "[FAIL] Permission denied: readonly_output",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "permissions_002",
+    "execution_timestamp": "2026-01-06T12:45:00Z",
+    "exit_code": 1,
+    "status": "failure",
+    "error": "Permission denied accessing .venv",
+    "duration_s": 0.5,
+    "output_sample": "[FAIL] Permission denied: .venv is read-only",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "concurrency_001",
+    "execution_timestamp": "2026-01-06T12:50:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "parallel_runs": 2,
+    "isolation_verified": true,
+    "conflicts_detected": 0,
+    "duration_s": 200.0,
+    "output_sample": "2 parallel verify runs completed without conflicts.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "recovery_001",
+    "execution_timestamp": "2026-01-06T13:00:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "first_run_interrupted": true,
+    "resume_successful": true,
+    "duration_s": 280.0,
+    "output_sample": "Verify resumed successfully after interrupt.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "compatibility_001",
+    "execution_timestamp": "2026-01-06T13:10:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "python_version": "3.12.10",
+    "version_compatible": true,
+    "output_sample": "Python 3.12.10 compatible.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "compatibility_002",
+    "execution_timestamp": "2026-01-06T13:15:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "powershell_version": "7.4.0",
+    "version_compatible": true,
+    "output_sample": "PowerShell 7.4.0 compatible.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "evaluation_001",
+    "execution_timestamp": "2026-01-06T13:20:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "evaluators_completed": 4,
+    "queries_evaluated": 50,
+    "pass_rate_percent": 34.2,
+    "metrics": {
+      "step_accuracy": {
+        "pass": 5,
+        "partial": 14,
+        "fail": 0
+      },
+      "data_integrity": {
+        "pass": 2,
+        "partial": 0,
+        "fail": 17
+      },
+      "completion_rate": {
+        "pass": 1,
+        "partial": 7,
+        "fail": 11
+      },
+      "semantic_quality": {
+        "pass": 18,
+        "partial": 0,
+        "fail": 1
+      }
+    },
+    "duration_s": 15.0,
+    "output_sample": "Evaluation completed. 4 evaluators, 50 queries, pass-rate 34.2%",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": [
+      "load_queries",
+      "load_responses",
+      "run_evaluators",
+      "generate_summary"
+    ]
+  },
+  {
+    "query_id": "evaluation_002",
+    "execution_timestamp": "2026-01-06T13:25:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "evaluators_completed": 4,
+    "output_directory": "custom_results",
+    "artifacts_generated": 3,
+    "duration_s": 12.0,
+    "output_sample": "Results saved to custom_results/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "evaluation_003",
+    "execution_timestamp": "2026-01-06T13:30:00Z",
+    "exit_code": 0,
+    "status": "success",
+    "evaluator": "semantic_quality",
+    "queries_scored": 50,
+    "status_distribution": {
+      "pass": 45,
+      "partial": 4,
+      "fail": 1
+    },
+    "avg_score": 0.845,
+    "duration_s": 8.0,
+    "output_sample": "Semantic quality evaluator completed. 45/50 pass.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
+  },
+  {
+    "query_id": "edgecase_network_timeout_001",
+    "command_type": "network",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Connection timeout after 3 retries",
+    "duration_ms": 15000,
+    "steps": [
+      "verify",
+      "ingest_connect_retry",
+      "timeout_error"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "ingest_connect_retry",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "timeout_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify",
+      "ingest_connect_retry"
+    ]
+  },
+  {
+    "query_id": "edgecase_db_connection_002",
+    "command_type": "db",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Connection pool exhausted (1 connections, 5 concurrent requests)",
+    "duration_ms": 5000,
+    "steps": [
+      "connect",
+      "queue_or_fail"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "connect",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "queue_or_fail",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "connect",
+      "queue_or_fail"
+    ]
+  },
+  {
+    "query_id": "edgecase_race_condition_001",
+    "command_type": "race",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Lock file conflict or serialization timeout",
+    "duration_ms": 3000,
+    "steps": [
+      "verify_start",
+      "autopilot_start",
+      "lock_detected"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_start",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "autopilot_start",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "lock_detected",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_start",
+      "autopilot_start",
+      "lock_detected_or_serialized"
+    ]
+  },
+  {
+    "query_id": "edgecase_disk_full_003",
+    "command_type": "disk",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "No space left on device",
+    "duration_ms": 10000,
+    "steps": [
+      "verify_partial",
+      "disk_full_error",
+      "cleanup"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_partial",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "disk_full_error",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "cleanup",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_partial",
+      "disk_full_error",
+      "cleanup"
+    ]
+  },
+  {
+    "query_id": "edgecase_corrupted_csv_004",
+    "command_type": "corrupted",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Invalid UTF-8 sequence in CSV at line 5",
+    "duration_ms": 1000,
+    "steps": [
+      "audit_csv_read",
+      "encoding_error"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "audit_csv_read",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "encoding_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "audit_csv_read",
+      "encoding_error"
+    ]
+  },
+  {
+    "query_id": "edgecase_circular_symlink_005",
+    "command_type": "circular",
+    "exit_code": 0,
+    "status": "partial",
+    "warning": "Circular symlink skipped",
+    "duration_ms": 2000,
+    "steps": [
+      "gather_files",
+      "symlink_detected",
+      "skip"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "gather_files",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "symlink_detected",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "skip",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "gather_files",
+      "symlink_detected",
+      "skip"
+    ]
+  },
+  {
+    "query_id": "edgecase_permission_denied_006",
+    "command_type": "permission",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Access denied: readonly output directory",
+    "duration_ms": 500,
+    "steps": [
+      "verify_start",
+      "write_output",
+      "permission_error"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_start",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "write_output",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "permission_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_start",
+      "write_output",
+      "permission_error"
+    ]
+  },
+  {
+    "query_id": "edgecase_json_malformed_007",
+    "command_type": "json",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "JSON decode error at line 15: expected ',' delimiter",
+    "duration_ms": 500,
+    "steps": [
+      "load_queries",
+      "json_parse_error"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "load_queries",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "json_parse_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "load_queries",
+      "json_parse_error"
+    ]
+  },
+  {
+    "query_id": "edgecase_missing_schema_008",
+    "command_type": "missing",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Schema file not found: legal_cases.schema.json",
+    "duration_ms": 800,
+    "steps": [
+      "audit_load_schema",
+      "schema_missing"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "audit_load_schema",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "schema_missing",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "audit_load_schema",
+      "schema_missing"
+    ]
+  },
+  {
+    "query_id": "edgecase_huge_response_009",
+    "command_type": "huge",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Large response (100MB) streamed successfully",
+    "duration_ms": 25000,
+    "steps": [
+      "load_response",
+      "size_check",
+      "stream_process"
+    ],
+    "artifacts": 1,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "load_response",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "size_check",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "stream_process",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "load_response",
+      "size_check",
+      "stream_process"
+    ]
+  },
+  {
+    "query_id": "edgecase_unicode_filenames_010",
+    "command_type": "unicode",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Unicode filenames (CJK/Arabic) handled with UTF-8 encoding",
+    "duration_ms": 5000,
+    "steps": [
+      "gather_files",
+      "encode_utf8",
+      "create_zip"
+    ],
+    "artifacts": 15,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "gather_files",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "encode_utf8",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "create_zip",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "gather_files",
+      "encode_utf8",
+      "create_zip"
+    ]
+  },
+  {
+    "query_id": "edgecase_very_long_path_011",
+    "command_type": "very",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Path length 300 chars > MAX_PATH, using UNC prefix",
+    "duration_ms": 4000,
+    "steps": [
+      "path_length_check",
+      "unc_conversion"
+    ],
+    "artifacts": 8,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "path_length_check",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "unc_conversion",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "path_length_check",
+      "unc_conversion_or_warning"
+    ]
+  },
+  {
+    "query_id": "edgecase_empty_input_file_012",
+    "command_type": "empty",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Input file empty (0 bytes), skipping automation",
+    "duration_ms": 100,
+    "steps": [
+      "read_input",
+      "empty_file_detected"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "read_input",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "empty_file_detected",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "read_input",
+      "empty_file_detected"
+    ]
+  },
+  {
+    "query_id": "edgecase_duplicate_case_id_013",
+    "command_type": "duplicate",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Duplicate case_id found: TEST-001 appears 2 times",
+    "duration_ms": 800,
+    "steps": [
+      "audit_unique_check",
+      "duplicate_found"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "audit_unique_check",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "duplicate_found",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "audit_unique_check",
+      "duplicate_found"
+    ]
+  },
+  {
+    "query_id": "edgecase_manifest_checksum_mismatch_014",
+    "command_type": "manifest",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "SHA256 mismatch: expected abc123..., got xyz789...",
+    "duration_ms": 2000,
+    "steps": [
+      "verify_manifest",
+      "checksum_mismatch"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_manifest",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "checksum_mismatch",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_manifest",
+      "checksum_mismatch"
+    ]
+  },
+  {
+    "query_id": "edgecase_missing_artifact_015",
+    "command_type": "missing",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Artifact path missing, skipping case-pack-generation",
+    "duration_ms": 1500,
+    "steps": [
+      "case_pack_gather",
+      "artifact_missing_detected"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "case_pack_gather",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "artifact_missing_detected",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "case_pack_gather",
+      "artifact_missing_detected"
+    ]
+  },
+  {
+    "query_id": "edgecase_concurrent_statepack_016",
+    "command_type": "concurrent",
+    "exit_code": 0,
+    "status": "success",
+    "message": "Both statepack zip files created with unique timestamps",
+    "duration_ms": 8000,
+    "steps": [
+      "statepack_write_1",
+      "statepack_write_2_delayed",
+      "rename"
+    ],
+    "artifacts": 2,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "statepack_write_1",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "statepack_write_2_delayed",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "rename",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "statepack_write_1",
+      "statepack_write_2_delayed",
+      "rename_or_serialize"
+    ]
+  },
+  {
+    "query_id": "edgecase_temp_cleanup_fail_017",
+    "command_type": "temp",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Temp folder cleanup incomplete (PDF file locked), will retry",
+    "duration_ms": 12000,
+    "steps": [
+      "render_complete",
+      "cleanup_temp",
+      "locked_file_warning"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "render_complete",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "cleanup_temp",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "locked_file_warning",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "render_complete",
+      "cleanup_temp",
+      "locked_file_warning"
+    ]
+  },
+  {
+    "query_id": "edgecase_connector_api_rate_limit_018",
+    "command_type": "connector",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Rate limit exceeded (HTTP 429) after 3 exponential backoff retries",
+    "duration_ms": 7000,
+    "steps": [
+      "ingest_api_call",
+      "rate_limit_429",
+      "exponential_backoff"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "ingest_api_call",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "rate_limit_429",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "exponential_backoff",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "ingest_api_call",
+      "rate_limit_429",
+      "exponential_backoff",
+      "fail_after_retries"
+    ]
+  },
+  {
+    "query_id": "edgecase_memory_spike_019",
+    "command_type": "memory",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Out of memory: requested 1GB allocation, only 512MB available",
+    "duration_ms": 5000,
+    "steps": [
+      "read_input",
+      "memory_limit_exceeded"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "read_input",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "memory_limit_exceeded",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "read_input",
+      "memory_limit_exceeded"
+    ]
+  },
+  {
+    "query_id": "edgecase_case_pack_missing_schema_020",
+    "command_type": "case",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Validation schema not found: inventory.schema.json",
+    "duration_ms": 1200,
+    "steps": [
+      "case_pack_validate",
+      "schema_not_found"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "case_pack_validate",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "schema_not_found",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "case_pack_validate",
+      "schema_not_found"
+    ]
+  },
+  {
+    "query_id": "edgecase_recursive_case_folder_021",
+    "command_type": "recursive",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Deep nesting detected (depth=10), using iterative approach",
+    "duration_ms": 3500,
+    "steps": [
+      "gather_recursive",
+      "depth_limit_check"
+    ],
+    "artifacts": 120,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "gather_recursive",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "depth_limit_check",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "gather_recursive",
+      "depth_limit_check"
+    ]
+  },
+  {
+    "query_id": "edgecase_concurrent_evaluation_022",
+    "command_type": "concurrent",
+    "exit_code": 0,
+    "status": "success",
+    "message": "Both evaluation runs merged via temp file coordination",
+    "duration_ms": 9000,
+    "steps": [
+      "eval_start_1",
+      "eval_start_2",
+      "temp_file_merge"
+    ],
+    "artifacts": 1,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "eval_start_1",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "eval_start_2",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "temp_file_merge",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "eval_start_1",
+      "eval_start_2",
+      "file_lock_or_temp"
+    ]
+  },
+  {
+    "query_id": "edgecase_invalid_case_metadata_023",
+    "command_type": "invalid",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Invalid date format in legal_cases.csv row 12: 'invalid-date' (expected YYYY-MM-DD)",
+    "duration_ms": 600,
+    "steps": [
+      "validate_metadata",
+      "date_format_error"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "validate_metadata",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "date_format_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "validate_metadata",
+      "date_format_error"
+    ]
+  },
+  {
+    "query_id": "edgecase_stale_lock_file_024",
+    "command_type": "stale",
+    "exit_code": 0,
+    "status": "success",
+    "warning": "Stale lock file detected (PID 99999 not found), lock removed",
+    "duration_ms": 800,
+    "steps": [
+      "check_lock",
+      "stale_lock_detected",
+      "proceed"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "check_lock",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "stale_lock_detected",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "proceed",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "check_lock",
+      "stale_lock_detected",
+      "proceed"
+    ]
+  },
+  {
+    "query_id": "edgecase_eval_missing_response_025",
+    "command_type": "eval",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Missing response for query_id: edgecase_eval_missing_response_025",
+    "duration_ms": 300,
+    "steps": [
+      "load_responses",
+      "missing_response"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "load_responses",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "missing_response",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "load_responses",
+      "missing_response"
+    ]
+  },
+  {
+    "query_id": "edgecase_patch_size_guard_026",
+    "command_type": "patch",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Patch exceeds size limit",
+    "duration_ms": 900,
+    "steps": [
+      "patches_size_guard",
+      "guard_failed"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "patches_size_guard",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "guard_failed",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "patches_size_guard",
+      "guard_failed"
+    ]
+  },
+  {
+    "query_id": "edgecase_blocklist_nested_027",
+    "command_type": "blocklist",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "denylist: input path under output/",
+    "duration_ms": 200,
+    "steps": [
+      "scan_input",
+      "denylist_hit"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "scan_input",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "denylist_hit",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "scan_input",
+      "denylist_hit"
+    ]
+  },
+  {
+    "query_id": "edgecase_statepack_manifest_missing_028",
+    "command_type": "statepack",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "statepack manifest missing",
+    "duration_ms": 1200,
+    "steps": [
+      "statepack",
+      "manifest_missing"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "statepack",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "manifest_missing",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "statepack",
+      "manifest_missing"
+    ]
+  }
+]

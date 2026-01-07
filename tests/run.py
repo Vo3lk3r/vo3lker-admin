@@ -30,6 +30,7 @@ def main(argv: list[str]) -> int:
         print("ERROR: pytest is not installed. Install dev deps: pip install -r requirements-dev.txt", file=sys.stderr)
         return 1
 
+    repo_root = Path(__file__).resolve().parents[1]
     out_dir: Path | None = None
     if ns.out:
         out_dir = Path(ns.out)
@@ -37,6 +38,9 @@ def main(argv: list[str]) -> int:
 
     t0 = time.time()
     pytest_args = _mode_to_pytest_args(ns.mode) + passthrough
+    if "--basetemp" not in passthrough:
+        # Keep pytest temp artifacts in the workspace to avoid Windows temp permission issues.
+        pytest_args += ["--basetemp", str(repo_root / ".pytest_tmp")]
     rc = pytest.main(pytest_args)
 
     if out_dir is not None:
