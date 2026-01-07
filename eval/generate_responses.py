@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate realistic response data for all evaluation queries (51 base + 25 edge cases).
+Generate realistic response data for all evaluation queries (base + edge cases).
 Extends responses.json with synthetic responses for edge case scenarios.
 
 Run: python eval/generate_responses.py
@@ -11,23 +11,23 @@ from pathlib import Path
 from datetime import datetime
 
 def generate_edge_case_responses():
-    """Generate response data for 25 edge case scenarios"""
-    
+    """Generate response data for edge case scenarios"""
+
     repo_root = Path(__file__).parent.parent
     queries_path = repo_root / "eval" / "queries.json"
     responses_path = repo_root / "eval" / "responses.json"
-    
+
     # Load queries
     with open(queries_path) as f:
         queries = json.load(f)
-    
+
     # Load existing responses
     with open(responses_path) as f:
         responses = json.load(f)
-    
+
     existing_ids = {r.get("query_id") for r in responses}
     print(f"Existing responses: {len(responses)}")
-    
+
     # Edge case response templates
     edge_case_templates = {
         "network_timeout": {
@@ -216,9 +216,37 @@ def generate_edge_case_responses():
             "warning": "Stale lock file detected (PID 99999 not found), lock removed",
             "duration_ms": 800,
             "steps": ["check_lock", "stale_lock_detected", "proceed"]
+        },
+        "missing_response": {
+            "exit_code": 1,
+            "status": "failed",
+            "error": "Missing response for query_id: edgecase_eval_missing_response_025",
+            "duration_ms": 300,
+            "steps": ["load_responses", "missing_response"]
+        },
+        "patch_size_limit": {
+            "exit_code": 1,
+            "status": "failed",
+            "error": "Patch exceeds size limit",
+            "duration_ms": 900,
+            "steps": ["patches_size_guard", "guard_failed"]
+        },
+        "denylist_nested": {
+            "exit_code": 1,
+            "status": "failed",
+            "error": "denylist: input path under output/",
+            "duration_ms": 200,
+            "steps": ["scan_input", "denylist_hit"]
+        },
+        "manifest_missing": {
+            "exit_code": 1,
+            "status": "failed",
+            "error": "statepack manifest missing",
+            "duration_ms": 1200,
+            "steps": ["statepack", "manifest_missing"]
         }
     }
-    
+
     # Map edge case query IDs to templates
     template_mapping = {
         "edgecase_network_timeout_001": "network_timeout",
@@ -246,14 +274,18 @@ def generate_edge_case_responses():
         "edgecase_concurrent_evaluation_022": "concurrent_eval",
         "edgecase_invalid_case_metadata_023": "invalid_metadata",
         "edgecase_stale_lock_file_024": "stale_lock",
+        "edgecase_eval_missing_response_025": "missing_response",
+        "edgecase_patch_size_guard_026": "patch_size_limit",
+        "edgecase_blocklist_nested_027": "denylist_nested",
+        "edgecase_statepack_manifest_missing_028": "manifest_missing",
     }
-    
+
     # Generate responses for edge cases
     new_count = 0
     for query_id, template_key in template_mapping.items():
         if query_id in existing_ids:
             continue
-        
+
         template = edge_case_templates.get(template_key, {})
         response = {
             "query_id": query_id,
@@ -269,19 +301,19 @@ def generate_edge_case_responses():
             "counts": template.get("counts", 0),
             "timestamp": datetime.now().isoformat(),
         }
-        
+
         # Clean up None values
         response = {k: v for k, v in response.items() if v is not None}
         responses.append(response)
         new_count += 1
-    
+
     # Save updated responses
     with open(responses_path, "w") as f:
         json.dump(responses, f, indent=2, ensure_ascii=False)
-    
+
     print(f"Generated: {new_count} new edge case responses")
     print(f"Total responses: {len(responses)}")
-    print(f"✅ Saved to {responses_path}")
+    print(f"Saved to {responses_path}")
 
 if __name__ == "__main__":
     generate_edge_case_responses()

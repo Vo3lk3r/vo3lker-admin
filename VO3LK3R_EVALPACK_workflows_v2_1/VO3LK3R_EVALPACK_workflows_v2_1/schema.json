@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VO3LK3R Workflow Eval Run",
+  "type": "object",
+  "required": [
+    "query_id",
+    "query",
+    "final"
+  ],
+  "properties": {
+    "query_id": {
+      "type": "string"
+    },
+    "query": {
+      "type": "string"
+    },
+    "workflow_id": {
+      "type": "string"
+    },
+    "analyzer": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "processor": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "final": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "raw_response": {
+      "type": "object"
+    },
+    "meta": {
+      "type": "object"
+    }
+  }
+}

@@ -55,7 +55,26 @@
       }
     ],
     "duration_s": 330.5,
-    "output_sample": "All steps completed successfully. Pass-rate: 34.2%"
+    "output_sample": "All steps completed successfully. Pass-rate: 34.2%",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 4,
+    "counts": {
+      "total": 8,
+      "completed": 8,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests",
+      "statepack"
+    ]
   },
   {
     "query_id": "verify_002",
@@ -89,7 +108,25 @@
       }
     ],
     "duration_s": 178.0,
-    "output_sample": "Smoke test completed. 5 test cases passed."
+    "output_sample": "Smoke test completed. 5 test cases passed.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests"
+    ]
   },
   {
     "query_id": "verify_003",
@@ -117,7 +154,24 @@
       }
     ],
     "duration_s": 212.0,
-    "output_sample": "CI mode verification passed. StrictGate=true enabled."
+    "output_sample": "CI mode verification passed. StrictGate=true enabled.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 3,
+      "completed": 3,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "deps",
+      "tests"
+    ]
   },
   {
     "query_id": "verify_004",
@@ -137,7 +191,6 @@
         "duration_s": 12.0,
         "exit_code": 0
       },
-      null,
       {
         "name": "Governance audit",
         "status": "ok",
@@ -155,7 +208,26 @@
       "SkipTests"
     ],
     "duration_s": 180.0,
-    "output_sample": "Verification completed with SkipTests flag."
+    "output_sample": "Verification completed with SkipTests flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "deps",
+      "compile",
+      "audit",
+      "statepack"
+    ]
   },
   {
     "query_id": "verify_005",
@@ -181,7 +253,6 @@
         "duration_s": 8.5,
         "exit_code": 0
       },
-      null,
       {
         "name": "Build statepack",
         "status": "ok",
@@ -193,7 +264,24 @@
       "SkipAudit"
     ],
     "duration_s": 180.0,
-    "output_sample": "Verification completed with SkipAudit flag."
+    "output_sample": "Verification completed with SkipAudit flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "deps",
+      "tests"
+    ]
   },
   {
     "query_id": "verify_006",
@@ -224,14 +312,31 @@
         "status": "ok",
         "duration_s": 3.0,
         "exit_code": 0
-      },
-      null
+      }
     ],
     "steps_skipped": [
       "SkipStatepack"
     ],
     "duration_s": 180.0,
-    "output_sample": "Verification completed with SkipStatepack flag."
+    "output_sample": "Verification completed with SkipStatepack flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "deps",
+      "tests",
+      "audit"
+    ]
   },
   {
     "query_id": "verify_007",
@@ -239,7 +344,6 @@
     "exit_code": 0,
     "status": "success",
     "steps_executed": [
-      null,
       {
         "name": "Install deps",
         "status": "ok",
@@ -269,7 +373,23 @@
       "SkipVenv"
     ],
     "duration_s": 180.0,
-    "output_sample": "Verification completed with SkipVenv flag."
+    "output_sample": "Verification completed with SkipVenv flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "deps",
+      "tests"
+    ]
   },
   {
     "query_id": "verify_008",
@@ -283,7 +403,6 @@
         "duration_s": 0.5,
         "exit_code": 0
       },
-      null,
       {
         "name": "Run tests",
         "status": "ok",
@@ -307,7 +426,25 @@
       "SkipDeps"
     ],
     "duration_s": 180.0,
-    "output_sample": "Verification completed with SkipDeps flag."
+    "output_sample": "Verification completed with SkipDeps flag.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "venv",
+      "compile",
+      "tests",
+      "audit"
+    ]
   },
   {
     "query_id": "verify_009",
@@ -342,7 +479,25 @@
     ],
     "input_file_size_mb": 50,
     "duration_s": 298.0,
-    "output_sample": "Large input processed successfully. 10,000 lines parsed."
+    "output_sample": "Large input processed successfully. 10,000 lines parsed.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 4,
+      "completed": 4,
+      "failed": 0
+    },
+    "expected_steps": [
+      "audit",
+      "venv",
+      "deps",
+      "tests"
+    ]
   },
   {
     "query_id": "verify_010",
@@ -353,7 +508,20 @@
     "error": "venv python not found at .venv/Scripts/python.exe",
     "error_code": "VENV_NOT_FOUND",
     "duration_s": 0.5,
-    "output_sample": "[FAIL] Venv python not found. Cannot continue verify pipeline."
+    "output_sample": "[FAIL] Venv python not found. Cannot continue verify pipeline.",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "autopilot_001",
@@ -393,7 +561,26 @@
       }
     ],
     "duration_s": 450,
-    "output_sample": "Complete autopilot pipeline executed successfully"
+    "output_sample": "Complete autopilot pipeline executed successfully",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 2,
+    "counts": {
+      "total": 5,
+      "completed": 5,
+      "failed": 0
+    },
+    "expected_steps": [
+      "verify",
+      "ingest",
+      "content_build",
+      "case_pack",
+      "statepack"
+    ]
   },
   {
     "query_id": "autopilot_002",
@@ -415,7 +602,23 @@
       }
     ],
     "duration_s": 120,
-    "output_sample": "Content build and statepack completed"
+    "output_sample": "Content build and statepack completed",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 2,
+      "completed": 2,
+      "failed": 0
+    },
+    "expected_steps": [
+      "case_pack",
+      "statepack"
+    ]
   },
   {
     "query_id": "autopilot_003",
@@ -431,7 +634,22 @@
       }
     ],
     "duration_s": 250,
-    "output_sample": "Verify executed, daily steps skipped"
+    "output_sample": "Verify executed, daily steps skipped",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "verify"
+    ]
   },
   {
     "query_id": "autopilot_004",
@@ -447,7 +665,22 @@
       }
     ],
     "duration_s": 80,
-    "output_sample": "Case pack TEST-001 generated successfully"
+    "output_sample": "Case pack TEST-001 generated successfully",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "case_pack"
+    ]
   },
   {
     "query_id": "autopilot_005",
@@ -463,7 +696,22 @@
       }
     ],
     "duration_s": 10,
-    "output_sample": "Dry-run completed. No changes made."
+    "output_sample": "Dry-run completed. No changes made.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "verify"
+    ]
   },
   {
     "query_id": "autopilot_006",
@@ -472,7 +720,20 @@
     "status": "failure",
     "steps_executed": [],
     "duration_s": 1,
-    "output_sample": "Case not found in registry: CUSTOM-999"
+    "output_sample": "Case not found in registry: CUSTOM-999",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "autopilot_007",
@@ -488,7 +749,22 @@
       }
     ],
     "duration_s": 60,
-    "output_sample": "Ingest connector phase completed"
+    "output_sample": "Ingest connector phase completed",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "ingest"
+    ]
   },
   {
     "query_id": "autopilot_008",
@@ -504,7 +780,22 @@
       }
     ],
     "duration_s": 50,
-    "output_sample": "Content build completed (5 items)"
+    "output_sample": "Content build completed (5 items)",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0
+    },
+    "expected_steps": [
+      "content_build"
+    ]
   },
   {
     "query_id": "audit_001",
@@ -520,7 +811,20 @@
     "checks_passed": 4,
     "checks_failed": 0,
     "duration_s": 15.5,
-    "output_sample": "Governance audit passed. All SSOT integrity checks OK."
+    "output_sample": "Governance audit passed. All SSOT integrity checks OK.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "audit_002",
@@ -534,7 +838,20 @@
     "checks_failed": 1,
     "error": "01_SYSTEM folder not found",
     "duration_s": 2.0,
-    "output_sample": "[FAIL] Missing SSOT folder: 01_SYSTEM"
+    "output_sample": "[FAIL] Missing SSOT folder: 01_SYSTEM",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "bootstrap_001",
@@ -543,7 +860,20 @@
     "status": "success",
     "artifacts_created": 15,
     "duration_s": 5.0,
-    "output_sample": "Bootstrap completed successfully"
+    "output_sample": "Bootstrap completed successfully",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "bootstrap_002",
@@ -552,7 +882,20 @@
     "status": "failure",
     "artifacts_created": 0,
     "duration_s": 0.5,
-    "output_sample": "01_SYSTEM already exists"
+    "output_sample": "01_SYSTEM already exists",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "cleanup_001",
@@ -562,7 +905,20 @@
     "cleanup_plan": "Cleanup plan: would delete output/, exports/, out/",
     "estimated_space_freed_mb": 500,
     "duration_s": 1.0,
-    "output_sample": "Cleanup plan: would delete output/, exports/, out/"
+    "output_sample": "Cleanup plan: would delete output/, exports/, out/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "cleanup_002",
@@ -572,7 +928,20 @@
     "cleanup_plan": "Cleanup plan: would delete output/, exports/, out/, backup/",
     "estimated_space_freed_mb": 500,
     "duration_s": 1.0,
-    "output_sample": "Cleanup plan: would delete output/, exports/, out/, backup/"
+    "output_sample": "Cleanup plan: would delete output/, exports/, out/, backup/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "cleanup_003",
@@ -582,7 +951,20 @@
     "cleanup_plan": "Cleanup plan: would delete .venv/, exports/, output/",
     "estimated_space_freed_mb": 500,
     "duration_s": 1.0,
-    "output_sample": "Cleanup plan: would delete .venv/, exports/, output/"
+    "output_sample": "Cleanup plan: would delete .venv/, exports/, output/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "cleanup_004",
@@ -592,7 +974,20 @@
     "cleanup_plan": null,
     "estimated_space_freed_mb": 0,
     "duration_s": 1.0,
-    "output_sample": "[FAIL] Missing -IUnderstand confirmation flag"
+    "output_sample": "[FAIL] Missing -IUnderstand confirmation flag",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "doctor_001",
@@ -606,7 +1001,20 @@
       "connector_config": "valid"
     },
     "duration_s": 8.5,
-    "output_sample": "System diagnostics complete. All checks passed."
+    "output_sample": "System diagnostics complete. All checks passed.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "doctor_002",
@@ -622,7 +1030,20 @@
       "venv not found"
     ],
     "duration_s": 6.0,
-    "output_sample": "System diagnostics complete. WARNING: venv not found."
+    "output_sample": "System diagnostics complete. WARNING: venv not found.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "paths_001",
@@ -635,7 +1056,20 @@
       "StatepackOut": "exports",
       "StatepackPrefix": "VO3LK3R_STATEPACK"
     },
-    "output_sample": "RepoRoot: C:\\Users\\volke\\...\nVo3lkrRoot: C:\\Users\\volke\\Vo3lk3r"
+    "output_sample": "RepoRoot: C:\\Users\\volke\\...\nVo3lkrRoot: C:\\Users\\volke\\Vo3lk3r",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "paths_002",
@@ -645,7 +1079,20 @@
     "paths": {
       "StatepackOut": "custom_exports"
     },
-    "output_sample": "StatepackOut: custom_exports"
+    "output_sample": "StatepackOut: custom_exports",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "csvregister_001",
@@ -659,7 +1106,20 @@
     ],
     "validation_rules_passed": 3,
     "duration_s": 1.2,
-    "output_sample": "Header validation passed"
+    "output_sample": "Header validation passed",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "csvregister_002",
@@ -673,7 +1133,20 @@
     ],
     "validation_rules_passed": 3,
     "duration_s": 1.2,
-    "output_sample": "Legal cases schema integrity OK"
+    "output_sample": "Legal cases schema integrity OK",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "csvregister_003",
@@ -687,7 +1160,20 @@
     ],
     "validation_rules_passed": 1,
     "duration_s": 1.2,
-    "output_sample": "CSV header does not match schema required fields"
+    "output_sample": "CSV header does not match schema required fields",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "ssot_001",
@@ -700,7 +1186,20 @@
     ],
     "sync_checks_passed": 2,
     "duration_s": 2.0,
-    "output_sample": "SSOT synchronization OK"
+    "output_sample": "SSOT synchronization OK",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "ssot_002",
@@ -713,7 +1212,20 @@
     ],
     "sync_checks_passed": 0,
     "duration_s": 2.0,
-    "output_sample": "registers folder missing"
+    "output_sample": "registers folder missing",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "ssot_003",
@@ -726,7 +1238,20 @@
     ],
     "sync_checks_passed": 0,
     "duration_s": 2.0,
-    "output_sample": "schemas folder missing"
+    "output_sample": "schemas folder missing",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "blocklist_001",
@@ -739,7 +1264,20 @@
     ],
     "paths_blocked": 2,
     "duration_s": 0.5,
-    "output_sample": "[FAIL] Input path blocked by denylist: output"
+    "output_sample": "[FAIL] Input path blocked by denylist: output",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "blocklist_002",
@@ -752,7 +1290,20 @@
       "tests/"
     ],
     "duration_s": 1.0,
-    "output_sample": "Safe paths processed successfully."
+    "output_sample": "Safe paths processed successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "manifest_001",
@@ -765,7 +1316,20 @@
       "exports/VO3LK3R_STATEPACK_20260106.zip.sha256"
     ],
     "duration_s": 2.5,
-    "output_sample": "12 manifest files created successfully."
+    "output_sample": "12 manifest files created successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "manifest_002",
@@ -782,7 +1346,20 @@
     ],
     "fields_present": 4,
     "duration_s": 1.8,
-    "output_sample": "All manifest files have correct schema."
+    "output_sample": "All manifest files have correct schema.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "large_input_001",
@@ -792,7 +1369,20 @@
     "input_lines": 1000,
     "peak_memory_mb": 128,
     "duration_s": 45.0,
-    "output_sample": "Large input (1000 lines) processed successfully."
+    "output_sample": "Large input (1000 lines) processed successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "large_input_002",
@@ -802,7 +1392,20 @@
     "input_size_mb": 100,
     "peak_memory_mb": 512,
     "duration_s": 180.0,
-    "output_sample": "Very large input (100MB) processed successfully."
+    "output_sample": "Very large input (100MB) processed successfully.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "permissions_001",
@@ -811,7 +1414,20 @@
     "status": "failure",
     "error": "Permission denied writing to output directory",
     "duration_s": 1.0,
-    "output_sample": "[FAIL] Permission denied: readonly_output"
+    "output_sample": "[FAIL] Permission denied: readonly_output",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "permissions_002",
@@ -820,7 +1436,20 @@
     "status": "failure",
     "error": "Permission denied accessing .venv",
     "duration_s": 0.5,
-    "output_sample": "[FAIL] Permission denied: .venv is read-only"
+    "output_sample": "[FAIL] Permission denied: .venv is read-only",
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "artifacts": 0,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "concurrency_001",
@@ -831,7 +1460,20 @@
     "isolation_verified": true,
     "conflicts_detected": 0,
     "duration_s": 200.0,
-    "output_sample": "2 parallel verify runs completed without conflicts."
+    "output_sample": "2 parallel verify runs completed without conflicts.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "recovery_001",
@@ -841,7 +1483,20 @@
     "first_run_interrupted": true,
     "resume_successful": true,
     "duration_s": 280.0,
-    "output_sample": "Verify resumed successfully after interrupt."
+    "output_sample": "Verify resumed successfully after interrupt.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "compatibility_001",
@@ -850,7 +1505,20 @@
     "status": "success",
     "python_version": "3.12.10",
     "version_compatible": true,
-    "output_sample": "Python 3.12.10 compatible."
+    "output_sample": "Python 3.12.10 compatible.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "compatibility_002",
@@ -859,7 +1527,20 @@
     "status": "success",
     "powershell_version": "7.4.0",
     "version_compatible": true,
-    "output_sample": "PowerShell 7.4.0 compatible."
+    "output_sample": "PowerShell 7.4.0 compatible.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "evaluation_001",
@@ -892,7 +1573,25 @@
       }
     },
     "duration_s": 15.0,
-    "output_sample": "Evaluation completed. 4 evaluators, 50 queries, pass-rate 34.2%"
+    "output_sample": "Evaluation completed. 4 evaluators, 50 queries, pass-rate 34.2%",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": [
+      "load_queries",
+      "load_responses",
+      "run_evaluators",
+      "generate_summary"
+    ]
   },
   {
     "query_id": "evaluation_002",
@@ -903,7 +1602,20 @@
     "output_directory": "custom_results",
     "artifacts_generated": 3,
     "duration_s": 12.0,
-    "output_sample": "Results saved to custom_results/"
+    "output_sample": "Results saved to custom_results/",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "evaluation_003",
@@ -919,7 +1631,20 @@
     },
     "avg_score": 0.845,
     "duration_s": 8.0,
-    "output_sample": "Semantic quality evaluator completed. 45/50 pass."
+    "output_sample": "Semantic quality evaluator completed. 45/50 pass.",
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "artifacts": 1,
+    "counts": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0
+    },
+    "expected_steps": []
   },
   {
     "query_id": "edgecase_network_timeout_001",
@@ -934,8 +1659,39 @@
       "timeout_error"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "ingest_connect_retry",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "timeout_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify",
+      "ingest_connect_retry"
+    ]
   },
   {
     "query_id": "edgecase_db_connection_002",
@@ -949,8 +1705,34 @@
       "queue_or_fail"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "connect",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "queue_or_fail",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "connect",
+      "queue_or_fail"
+    ]
   },
   {
     "query_id": "edgecase_race_condition_001",
@@ -965,8 +1747,40 @@
       "lock_detected"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_start",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "autopilot_start",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "lock_detected",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_start",
+      "autopilot_start",
+      "lock_detected_or_serialized"
+    ]
   },
   {
     "query_id": "edgecase_disk_full_003",
@@ -981,8 +1795,40 @@
       "cleanup"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_partial",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "disk_full_error",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "cleanup",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_partial",
+      "disk_full_error",
+      "cleanup"
+    ]
   },
   {
     "query_id": "edgecase_corrupted_csv_004",
@@ -996,8 +1842,34 @@
       "encoding_error"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "audit_csv_read",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "encoding_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "audit_csv_read",
+      "encoding_error"
+    ]
   },
   {
     "query_id": "edgecase_circular_symlink_005",
@@ -1012,8 +1884,40 @@
       "skip"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "gather_files",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "symlink_detected",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "skip",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "gather_files",
+      "symlink_detected",
+      "skip"
+    ]
   },
   {
     "query_id": "edgecase_permission_denied_006",
@@ -1028,8 +1932,40 @@
       "permission_error"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_start",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "write_output",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "permission_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_start",
+      "write_output",
+      "permission_error"
+    ]
   },
   {
     "query_id": "edgecase_json_malformed_007",
@@ -1043,8 +1979,34 @@
       "json_parse_error"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "load_queries",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "json_parse_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "load_queries",
+      "json_parse_error"
+    ]
   },
   {
     "query_id": "edgecase_missing_schema_008",
@@ -1058,8 +2020,34 @@
       "schema_missing"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "audit_load_schema",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "schema_missing",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "audit_load_schema",
+      "schema_missing"
+    ]
   },
   {
     "query_id": "edgecase_huge_response_009",
@@ -1074,8 +2062,40 @@
       "stream_process"
     ],
     "artifacts": 1,
-    "counts": 1,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "load_response",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "size_check",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "stream_process",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "load_response",
+      "size_check",
+      "stream_process"
+    ]
   },
   {
     "query_id": "edgecase_unicode_filenames_010",
@@ -1090,8 +2110,40 @@
       "create_zip"
     ],
     "artifacts": 15,
-    "counts": 1,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "gather_files",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "encode_utf8",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "create_zip",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "gather_files",
+      "encode_utf8",
+      "create_zip"
+    ]
   },
   {
     "query_id": "edgecase_very_long_path_011",
@@ -1105,8 +2157,34 @@
       "unc_conversion"
     ],
     "artifacts": 8,
-    "counts": 1,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "path_length_check",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "unc_conversion",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "path_length_check",
+      "unc_conversion_or_warning"
+    ]
   },
   {
     "query_id": "edgecase_empty_input_file_012",
@@ -1120,8 +2198,34 @@
       "empty_file_detected"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "read_input",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "empty_file_detected",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "read_input",
+      "empty_file_detected"
+    ]
   },
   {
     "query_id": "edgecase_duplicate_case_id_013",
@@ -1135,8 +2239,34 @@
       "duplicate_found"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "audit_unique_check",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "duplicate_found",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "audit_unique_check",
+      "duplicate_found"
+    ]
   },
   {
     "query_id": "edgecase_manifest_checksum_mismatch_014",
@@ -1150,8 +2280,34 @@
       "checksum_mismatch"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "verify_manifest",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "checksum_mismatch",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "verify_manifest",
+      "checksum_mismatch"
+    ]
   },
   {
     "query_id": "edgecase_missing_artifact_015",
@@ -1165,8 +2321,34 @@
       "artifact_missing_detected"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "case_pack_gather",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "artifact_missing_detected",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "case_pack_gather",
+      "artifact_missing_detected"
+    ]
   },
   {
     "query_id": "edgecase_concurrent_statepack_016",
@@ -1181,8 +2363,40 @@
       "rename"
     ],
     "artifacts": 2,
-    "counts": 2,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "statepack_write_1",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "statepack_write_2_delayed",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "rename",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "statepack_write_1",
+      "statepack_write_2_delayed",
+      "rename_or_serialize"
+    ]
   },
   {
     "query_id": "edgecase_temp_cleanup_fail_017",
@@ -1197,8 +2411,40 @@
       "locked_file_warning"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "render_complete",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "cleanup_temp",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "locked_file_warning",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "render_complete",
+      "cleanup_temp",
+      "locked_file_warning"
+    ]
   },
   {
     "query_id": "edgecase_connector_api_rate_limit_018",
@@ -1213,8 +2459,41 @@
       "exponential_backoff"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "ingest_api_call",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "rate_limit_429",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "exponential_backoff",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "ingest_api_call",
+      "rate_limit_429",
+      "exponential_backoff",
+      "fail_after_retries"
+    ]
   },
   {
     "query_id": "edgecase_memory_spike_019",
@@ -1228,8 +2507,34 @@
       "memory_limit_exceeded"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "read_input",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "memory_limit_exceeded",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "read_input",
+      "memory_limit_exceeded"
+    ]
   },
   {
     "query_id": "edgecase_case_pack_missing_schema_020",
@@ -1243,8 +2548,34 @@
       "schema_not_found"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "case_pack_validate",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "schema_not_found",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "case_pack_validate",
+      "schema_not_found"
+    ]
   },
   {
     "query_id": "edgecase_recursive_case_folder_021",
@@ -1258,8 +2589,34 @@
       "depth_limit_check"
     ],
     "artifacts": 120,
-    "counts": 1,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "gather_recursive",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "depth_limit_check",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "gather_recursive",
+      "depth_limit_check"
+    ]
   },
   {
     "query_id": "edgecase_concurrent_evaluation_022",
@@ -1274,8 +2631,40 @@
       "temp_file_merge"
     ],
     "artifacts": 1,
-    "counts": 1,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "eval_start_1",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "eval_start_2",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "temp_file_merge",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "eval_start_1",
+      "eval_start_2",
+      "file_lock_or_temp"
+    ]
   },
   {
     "query_id": "edgecase_invalid_case_metadata_023",
@@ -1289,8 +2678,34 @@
       "date_format_error"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "validate_metadata",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "date_format_error",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "validate_metadata",
+      "date_format_error"
+    ]
   },
   {
     "query_id": "edgecase_stale_lock_file_024",
@@ -1305,7 +2720,203 @@
       "proceed"
     ],
     "artifacts": 0,
-    "counts": 0,
-    "timestamp": "2026-01-06T03:50:36.908410"
+    "counts": {
+      "total": 3,
+      "completed": 0,
+      "failed": 3
+    },
+    "timestamp": "2026-01-06T03:50:36.908410",
+    "steps_executed": [
+      {
+        "name": "check_lock",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "stale_lock_detected",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "proceed",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": true,
+      "csv_encoding_valid": true,
+      "register_columns_match": true,
+      "no_duplicate_ids": true
+    },
+    "expected_steps": [
+      "check_lock",
+      "stale_lock_detected",
+      "proceed"
+    ]
+  },
+  {
+    "query_id": "edgecase_eval_missing_response_025",
+    "command_type": "eval",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Missing response for query_id: edgecase_eval_missing_response_025",
+    "duration_ms": 300,
+    "steps": [
+      "load_responses",
+      "missing_response"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "load_responses",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "missing_response",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "load_responses",
+      "missing_response"
+    ]
+  },
+  {
+    "query_id": "edgecase_patch_size_guard_026",
+    "command_type": "patch",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "Patch exceeds size limit",
+    "duration_ms": 900,
+    "steps": [
+      "patches_size_guard",
+      "guard_failed"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "patches_size_guard",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "guard_failed",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "patches_size_guard",
+      "guard_failed"
+    ]
+  },
+  {
+    "query_id": "edgecase_blocklist_nested_027",
+    "command_type": "blocklist",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "denylist: input path under output/",
+    "duration_ms": 200,
+    "steps": [
+      "scan_input",
+      "denylist_hit"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "scan_input",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "denylist_hit",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "scan_input",
+      "denylist_hit"
+    ]
+  },
+  {
+    "query_id": "edgecase_statepack_manifest_missing_028",
+    "command_type": "statepack",
+    "exit_code": 1,
+    "status": "failed",
+    "error": "statepack manifest missing",
+    "duration_ms": 1200,
+    "steps": [
+      "statepack",
+      "manifest_missing"
+    ],
+    "artifacts": 0,
+    "counts": {
+      "total": 2,
+      "completed": 0,
+      "failed": 2
+    },
+    "timestamp": "2026-01-06T04:00:55.484852",
+    "steps_executed": [
+      {
+        "name": "statepack",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "manifest_missing",
+        "status": "unknown",
+        "exit_code": 0
+      }
+    ],
+    "validation_results": {
+      "csv_schema_valid": false,
+      "csv_encoding_valid": false,
+      "register_columns_match": false,
+      "no_duplicate_ids": false
+    },
+    "expected_steps": [
+      "statepack",
+      "manifest_missing"
+    ]
   }
 ]

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vo3lk3r Audit Event",
+  "type": "object",
+  "required": [
+    "ts",
+    "case_id",
+    "event_type",
+    "actor",
+    "summary",
+    "data"
+  ],
+  "properties": {
+    "ts": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "actor": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

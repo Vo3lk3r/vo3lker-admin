@@ -4,13 +4,14 @@ Complete evaluation framework for vo3lkr automation orchestrator using **Azure A
 
 ## 📋 Framework Overview
 
-This evaluation framework validates three critical aspects of vo3lkr automation:
+This evaluation framework validates four critical aspects of vo3lkr automation:
 
 | Metric | Purpose | Validation |
 |--------|---------|-----------|
 | **Step Execution Accuracy** | Exit codes & step status correctness | `exit_code == expected` + Step tracking |
 | **Data Integrity Verification** | CSV-Schema register coupling | Header match, Column order, Required fields |
 | **Pipeline Completion Rate** | Success rate & artifact generation | Artifact count, Step success, Work output |
+| **Semantic Quality** | Output completeness + clarity (Claude Sonnet 4 or fallback) | Completeness/clarity scoring |
 
 ## 🚀 Quick Start
 
@@ -31,6 +32,23 @@ python eval/evaluation.py --output my_results
 
 # Verbose mode (debug logging)
 python eval/evaluation.py --verbose
+```
+
+### Optional: Azure OpenAI credentials (Claude Sonnet 4)
+
+Set these env vars (or add them to a local `.env`):
+
+```bash
+export AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com"
+export AZURE_OPENAI_API_KEY="..."
+export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
+export AZURE_OPENAI_API_VERSION="2024-08-01-preview"
+```
+
+export AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com"
+export AZURE_OPENAI_API_KEY="..."
+export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
+export AZURE_OPENAI_API_VERSION="2024-08-01-preview"
 ```
 
 ### 3. View Results
@@ -130,6 +148,7 @@ The vo3lkr SSOT (Single Source of Truth) enforces strict CSV-Schema coupling:
 
 **Evaluator:** `CompletionRateEvaluator` (`eval/evaluators/completion_rate.py`)
 
+
 **What it validates:**
 - ✅ Pipeline exit code = 0 (success)
 - ✅ Steps completed successfully (ok/dryrun status)
@@ -175,20 +194,33 @@ The vo3lkr SSOT (Single Source of Truth) enforces strict CSV-Schema coupling:
 
 ---
 
+### Metric 4: Semantic Quality
+
+**Evaluator:** `SemanticQualityEvaluator` (`eval/evaluators/semantic_quality.py`)
+
+**What it validates:**
+- Output completeness for the command type
+- Output clarity/structure
+- Uses Azure OpenAI when credentials are present, otherwise fallback heuristics
+
+---
+
 ## 📁 File Structure
 
 ```
 eval/
-├── queries.json                 # 19 test queries
-├── responses.json               # 19 realistic response datasets
+├── queries.json                 # 50+ test queries (incl. edge cases)
+├── responses.json               # 50+ realistic response datasets
 ├── requirements_eval.txt        # Dependencies
 ├── evaluation.py                # Main entry point
 ├── runner.py                    # Evaluation orchestrator
+├── edge_cases.json                    # Edge-case scenarios
 ├── evaluators/
 │   ├── __init__.py             # Package export
 │   ├── step_accuracy.py        # Metric 1 evaluator
 │   ├── data_integrity.py       # Metric 2 evaluator
 │   └── completion_rate.py      # Metric 3 evaluator
+│   └── semantic_quality.py     # Metric 4 evaluator
 ├── results/                     # Generated (output directory)
 │   ├── evaluation_results.json
 │   ├── evaluation_summary.json
@@ -200,7 +232,7 @@ eval/
 
 ## 🔍 Test Coverage
 
-**19 Test Scenarios:**
+**50+ Test Scenarios (base + edge cases):**
 
 ### Command Tests (14)
 - `verify_001–003` — Full verify, Smoke test, CI mode
@@ -233,8 +265,8 @@ python eval/evaluation.py
 ...
 EVALUATION SUMMARY
 ============================================================
-Total Evaluated:     19
-Overall Pass Rate:   89.5%
+Total Evaluated:     80
+Overall Pass Rate:   34.2%
 
 Metrics Breakdown:
   step_accuracy:
@@ -266,69 +298,31 @@ python eval/evaluation.py --verbose
 
 ---
 
-## 📊 Understanding Results
+## ?? Understanding Results
 
 ### evaluation_summary.json
 
 ```json
 {
   "evaluation_timestamp": "1725364200.0",
-  "total_evaluated": 19,
+  "total_evaluated": 80,
   "metrics": {
-    "step_accuracy": {
-      "pass": 18,
-      "partial": 1,
-      "fail": 0,
-      "avg_score": 0.95
-    },
-    "data_integrity": {
-      "pass": 5,
-      "partial": 0,
-      "fail": 0,
-      "avg_score": 1.0
-    },
-    "completion_rate": {
-      "pass": 15,
-      "partial": 2,
-      "fail": 2,
-      "avg_score": 0.82
-    }
+    "step_accuracy": { "pass": 5, "partial": 14, "fail": 0, "avg_score": 0.76 },
+    "data_integrity": { "pass": 2, "partial": 0, "fail": 17, "avg_score": 0.41 },
+    "completion_rate": { "pass": 1, "partial": 7, "fail": 11, "avg_score": 0.52 },
+    "semantic_quality": { "pass": 18, "partial": 0, "fail": 1, "avg_score": 0.84 }
   },
-  "overall_pass_rate": 0.895,
-  "aggregate_metrics": { ... }
+  "overall_pass_rate": 0.342
 }
 ```
 
 ### evaluation_results.json
 
-Contains detailed row-level results from each evaluator:
-
-```json
-{
-  "rows": [
-    {
-      "query_id": "verify_001",
-      "step_accuracy": {
-        "exit_code_match": true,
-        "overall_accuracy": 1.0,
-        "status": "pass"
-      },
-      "data_integrity": { ... },
-      "completion_rate": { ... }
-    },
-    ...
-  ],
-  "metrics": {
-    "step_accuracy": { "avg": 0.95, ... },
-    "data_integrity": { "avg": 1.0, ... },
-    "completion_rate": { "avg": 0.82, ... }
-  }
-}
-```
+Contains detailed row-level results from each evaluator.
 
 ---
 
-## 🔧 Extending the Framework
+## ?? Extending the Framework
 
 ### Add Custom Evaluator
 
@@ -356,7 +350,7 @@ __all__ = [..., "MyEvaluator"]
 
 ---
 
-## ⚙️ Configuration
+## ?? Configuration
 
 ### Environment Variables
 
@@ -366,6 +360,12 @@ export VO3LK3R_EVAL_OUTPUT=/custom/path
 
 # Enable debug logging
 export VO3LK3R_EVAL_DEBUG=1
+
+# Azure OpenAI (optional)
+export AZURE_OPENAI_ENDPOINT="https://<resource>.openai.azure.com"
+export AZURE_OPENAI_API_KEY="..."
+export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
+export AZURE_OPENAI_API_VERSION="2024-08-01-preview"
 ```
 
 ### Azure AI Evaluation SDK Settings
@@ -374,7 +374,7 @@ Evaluators use Azure AI Evaluation SDK with default settings. For advanced confi
 
 ---
 
-## 🐛 Troubleshooting
+## ?? Troubleshooting
 
 ### Import Error: `azure.ai.evaluation`
 
@@ -384,7 +384,7 @@ pip install -r eval/requirements_eval.txt
 
 ### Missing Data Fields
 
-Ensure `queries.json` and `responses.json` contain all required fields for each evaluator. See examples above.
+Ensure `queries.json` and `responses.json` contain all required fields for each evaluator.
 
 ### JSONL Format Issues
 
@@ -392,28 +392,28 @@ The `runner.py` automatically converts JSON to JSONL (JSON Lines) format require
 
 ---
 
-## 📝 Best Practices
+## ?? Best Practices
 
-1. **Always run with clean environment:**
+1. Always run with clean environment:
    ```bash
    rm -rf eval/results/
    python eval/evaluation.py
    ```
 
-2. **Archive results:**
+2. Archive results:
    ```bash
    mkdir -p eval/archives/$(date +%Y-%m-%d)
    cp -r eval/results/* eval/archives/$(date +%Y-%m-%d)/
    ```
 
-3. **Review detailed results:**
+3. Review detailed results:
    - Use `evaluation_results.json` for debugging individual test failures
    - Use `evaluation_summary.json` for high-level pass rate tracking
    - Use `evaluation_dataset.jsonl` to understand data flow through evaluators
 
-4. **Integrate into CI/CD:**
+4. Integrate into CI/CD:
    ```bash
-   # In .github/workflows/evaluation.yml
+   # In .github/workflows/verify.yml
    - name: Run Evaluation
      run: |
        python eval/evaluation.py --output eval/results
@@ -422,14 +422,8 @@ The `runner.py` automatically converts JSON to JSONL (JSON Lines) format require
 
 ---
 
-## 📖 References
+## ?? References
 
-- **Azure AI Evaluation SDK:** [Documentation](https://learn.microsoft.com/en-us/azure/ai-services/evaluation/)
-- **VO3LK3R Project:** See [.github/copilot-instructions.md](.github/copilot-instructions.md)
-- **Automation Details:** See [README.md](README.md)
-
----
-
-**Last Updated:** 2026-01-04
-**Framework Version:** 1.0.0
-**Status:** ✅ Production Ready
+- Azure AI Evaluation SDK: https://learn.microsoft.com/en-us/azure/ai-services/evaluation/
+- VO3LK3R Project: see `.github/copilot-instructions.md`
+- Automation Details: see `README.md`

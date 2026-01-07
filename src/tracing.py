@@ -14,6 +14,8 @@ Usage:
 from __future__ import annotations
 
 import os
+import socket
+from urllib.parse import urlparse
 from typing import Optional
 
 from opentelemetry import trace
@@ -23,6 +25,40 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 _tracer_provider: Optional[TracerProvider] = None
+
+
+def _parse_endpoint_host_port(endpoint: str) -> tuple[Optional[str], Optional[int], Optional[str]]:
+    parsed = urlparse(endpoint)
+    return parsed.hostname, parsed.port, parsed.scheme
+
+
+def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
+    host, port, scheme = _parse_endpoint_host_port(endpoint)
+    if not host:
+        return True
+    if port is None:
+        port = 443 if scheme == "https" else 80
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _should_skip_exporter(endpoint: str) -> bool:
+    if os.getenv("OTEL_TRACES_EXPORTER", "").strip().lower() == "none":
+        return True
+
+    disable = os.getenv("VO3LK3R_DISABLE_OTLP", "").strip().lower()
+    if disable in ("1", "true", "yes"):
+        return True
+
+    host, _, _ = _parse_endpoint_host_port(endpoint)
+    auto_skip = os.getenv("VO3LK3R_TRACE_SKIP_OFFLINE", "1").strip().lower() in ("1", "true", "yes")
+    if auto_skip and host in ("localhost", "127.0.0.1", "::1"):
+        return not _is_endpoint_reachable(endpoint)
+
+    return False
 
 
 def setup_tracing(
@@ -54,9 +90,9 @@ def setup_tracing(
     # Create tracer provider
     tracer_provider = TracerProvider(resource=resource)
 
-    # Add OTLP span exporter
-    otlp_exporter = OTLPSpanExporter(endpoint=endpoint)
-    tracer_provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
+    if not _should_skip_exporter(endpoint):
+        otlp_exporter = OTLPSpanExporter(endpoint=endpoint)
+        tracer_provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
 
     # Set as global tracer provider
     trace.set_tracer_provider(tracer_provider)

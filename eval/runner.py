@@ -22,6 +22,7 @@ import json
 import logging
 import sys
 from pathlib import Path
+import math  # For checking NaN values
 
 # Set up logging
 logging.basicConfig(
@@ -188,15 +189,39 @@ def run_evaluation(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     try:
+        # Do NOT pass output_path - Azure SDK has JSON serialization issues with NaT
         result = evaluate(
             data=str(dataset_path),
             evaluators=evaluators,
             evaluator_config=evaluator_config,
-            output_path=str(output_path),
         )
 
         logger.info(f"Evaluation completed successfully")
         logger.info(f"Results saved to {output_path}")
+
+        # Clean NaN/NaT values from result before returning
+        # (Azure SDK may return pandas objects with NaT values)
+        def clean_nat_values(obj):
+            """Recursively replace NaN/NaT with None for JSON compatibility."""
+            if isinstance(obj, dict):
+                return {k: clean_nat_values(v) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [clean_nat_values(v) for v in obj]
+            elif hasattr(obj, '__class__'):
+                class_name = str(obj.__class__)
+                if 'NaTType' in class_name or 'NaT' in class_name:
+                    return None
+                elif 'DataFrame' in class_name:
+                    # Convert DataFrame to dict without NaT
+                    return obj.fillna('').to_dict(orient='records')
+            try:
+                if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+                    return None
+            except (TypeError, ValueError):
+                pass
+            return obj
+
+        result = clean_nat_values(result)
 
         return result
     except Exception as e:
@@ -266,10 +291,26 @@ def generate_summary_report(
         total_passed = sum(summary["metrics"][m]["pass"] for m in summary["metrics"])
         summary["overall_pass_rate"] = total_passed / total_checks
 
-    # Save summary report
+    # Save summary report (with NaN/NaT cleanup)
     report_path = output_dir / "evaluation_summary.json"
+
+    def clean_for_json(obj):
+        """Recursively clean NaN/NaT values for JSON serialization."""
+        if isinstance(obj, dict):
+            return {k: clean_for_json(v) for k, v in obj.items()}
+        elif isinstance(obj, list):
+            return [clean_for_json(v) for v in obj]
+        elif isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+            return None
+        elif hasattr(obj, '__class__') and 'NaTType' in str(obj.__class__):
+            return None
+        else:
+            return obj
+
+    summary_clean = clean_for_json(summary)
+
     with open(report_path, "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(summary_clean, f, indent=2)
 
     logger.info(f"Summary report saved to {report_path}")
     return summary

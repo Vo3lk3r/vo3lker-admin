@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import zipfile
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -40,7 +40,7 @@ def build_markdown(payload: Dict[str, Any]) -> str:
     header = [
         "# Prompt Pack",
         "",
-        f"Generated: {datetime.utcnow().isoformat()}Z",
+        f"Generated: {datetime.now(timezone.utc).isoformat()}",
         f"Prompts: {len(prompts)}",
         "",
         "| id | name | tags |",

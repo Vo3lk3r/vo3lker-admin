@@ -35,7 +35,8 @@ class SemanticQualityEvaluator:
     def __init__(self):
         """Initialize Azure OpenAI client for semantic evaluation."""
         self.client = None
-        self.deployment_name = "claude-sonnet-4"
+        self.deployment_name = os.getenv("AZURE_OPENAI_DEPLOYMENT", "claude-sonnet-4")
+        self.api_version = os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview")
         self._init_client()
 
     def _init_client(self) -> None:
@@ -57,7 +58,7 @@ class SemanticQualityEvaluator:
             self.client = AzureOpenAI(
                 endpoint=endpoint,
                 api_key=api_key,
-                api_version="2024-08-01-preview",
+                api_version=self.api_version,
             )
             logger.info(f"✓ Azure OpenAI client initialized (deployment: {self.deployment_name})")
         except ImportError:

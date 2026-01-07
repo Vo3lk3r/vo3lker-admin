@@ -89,7 +89,7 @@ Phase 6 represents a comprehensive enhancement to the vo3lkr evaluation framewor
 2. **Metric Cards (4-column grid)**
    - Total Evaluated: 80 scenarios
    - Passed: Count + percentage
-   - Partial: Count + percentage  
+   - Partial: Count + percentage
    - Failed: Count + percentage
 
 3. **Evaluator Performance Table**
@@ -236,7 +236,7 @@ test_io_error_skips_file_and_continues PASSED
 
 ### Short-term (Ready Now)
 - ✅ Phase 6A: Evaluator fixes deployed
-- ✅ Phase 6B: Tracing integrated  
+- ✅ Phase 6B: Tracing integrated
 - ✅ Phase 6C: Dashboard generation working
 - ➡️ Final: Run full verify workflow, commit to production
 

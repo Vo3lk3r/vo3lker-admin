@@ -1014,5 +1014,57 @@
     "error_type": "stale_lock",
     "expected_exit_code": 0,
     "output_sample": "Stale lock detected and removed, proceeding"
+  },
+  {
+    "query_id": "edgecase_eval_missing_response_025",
+    "test_scenario": "Evaluation missing response entry",
+    "command": "python eval/evaluation.py",
+    "description": "responses.json is missing a response for a query_id. Runner should fail with clear error.",
+    "expected_steps": [
+      "load_responses",
+      "missing_response"
+    ],
+    "error_type": "missing_response",
+    "expected_exit_code": 1,
+    "error_message": "Missing response for query_id"
+  },
+  {
+    "query_id": "edgecase_patch_size_guard_026",
+    "test_scenario": "Patch size exceeds guard limit",
+    "command": "pwsh ./vo3lkr.ps1 verify",
+    "description": "A patch file exceeds VO3LK3R_PATCH_MAX_MB. Verify should fail the size guard.",
+    "expected_steps": [
+      "patches_size_guard",
+      "guard_failed"
+    ],
+    "error_type": "patch_size_limit",
+    "expected_exit_code": 1,
+    "error_message": "Patch exceeds size limit"
+  },
+  {
+    "query_id": "edgecase_blocklist_nested_027",
+    "test_scenario": "Input path nested under denylist",
+    "command": "python src/automation.py --input output/nested/input.txt",
+    "description": "Input is under output/. Denylist should block and exit with clear message.",
+    "expected_steps": [
+      "scan_input",
+      "denylist_hit"
+    ],
+    "error_type": "denylist",
+    "expected_exit_code": 1,
+    "error_message": "denylist"
+  },
+  {
+    "query_id": "edgecase_statepack_manifest_missing_028",
+    "test_scenario": "Statepack manifest missing",
+    "command": "pwsh ./vo3lkr.ps1 verify -SkipTests",
+    "description": "Statepack zip created but manifest missing. Verify should fail validation.",
+    "expected_steps": [
+      "statepack",
+      "manifest_missing"
+    ],
+    "error_type": "manifest_missing",
+    "expected_exit_code": 1,
+    "error_message": "manifest missing"
   }
 ]

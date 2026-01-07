@@ -68,6 +68,14 @@ def run_evaluation(
     logger.info("VO3LK3R EVALUATION FRAMEWORK")
     logger.info("=" * 70)
 
+    # Load local .env if available (optional).
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except Exception:
+        pass
+
     # Validate environment
     if not validate_environment():
         return 1

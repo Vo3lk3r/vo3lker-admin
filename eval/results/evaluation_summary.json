@@ -1,42 +1,54 @@
 {
   "evaluation_timestamp": "1767546490.5097258",
-  "total_evaluated": 51,
+  "total_evaluated": 80,
   "metrics": {
     "step_accuracy": {
-      "pass": 5,
-      "partial": 41,
+      "pass": 29,
+      "partial": 51,
       "fail": 0,
       "avg_score": 0.0
     },
     "data_integrity": {
       "pass": 0,
       "partial": 0,
-      "fail": 0,
+      "fail": 80,
       "avg_score": 0.0
     },
     "completion_rate": {
       "pass": 0,
-      "partial": 0,
-      "fail": 0,
+      "partial": 16,
+      "fail": 64,
       "avg_score": 0.0
     },
     "semantic_quality": {
-      "pass": 40,
+      "pass": 51,
       "partial": 0,
-      "fail": 11,
+      "fail": 29,
       "avg_score": 0.0
     }
   },
-  "overall_pass_rate": 0.4639175257731959,
+  "overall_pass_rate": 0.25,
   "details": null,
   "aggregate_metrics": {
+    "step_accuracy.exit_code_match": 1.0,
     "step_accuracy.exit_code_accuracy": 1.0,
-    "step_accuracy.expected_exit_code": 0.2391304347826087,
-    "step_accuracy.actual_exit_code": 0.2391304347826087,
-    "step_accuracy.steps_match_rate": 0.11956521739130435,
-    "step_accuracy.overall_accuracy": 0.6478260869565219,
-    "semantic_quality.score": 0.7419607843137257,
-    "semantic_quality.completeness": 0.7490196078431371,
-    "semantic_quality.clarity": 0.7313725490196079
+    "step_accuracy.expected_exit_code": 0.3625,
+    "step_accuracy.actual_exit_code": 0.3625,
+    "step_accuracy.steps_match_rate": 0.409375,
+    "step_accuracy.overall_accuracy": 0.76375,
+    "data_integrity.header_present": 0.0,
+    "data_integrity.schema_required_match": 0.0,
+    "data_integrity.column_order_exact": 0.0,
+    "data_integrity.all_columns_required": 0.0,
+    "data_integrity.integrity_score": 0.0,
+    "completion_rate.exit_code": 0.3625,
+    "completion_rate.completion_success": 0.6375,
+    "completion_rate.artifact_generation_rate": 0.0,
+    "completion_rate.step_completion_rate": 0.2,
+    "completion_rate.work_output_score": 0.0,
+    "completion_rate.pipeline_score": 0.31499999999999995,
+    "semantic_quality.score": 0.648,
+    "semantic_quality.completeness": 0.6462500000000001,
+    "semantic_quality.clarity": 0.6506249999999999
   }
 }
