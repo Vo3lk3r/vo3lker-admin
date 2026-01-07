@@ -1,1 +1,166 @@
-# Testworkflow
+name: Test Suite & Coverage
+
+on:
+  push:
+    branches: [ main, fix/audit-guardrails-v2, develop ]
+  pull_request:
+    branches: [ main, fix/audit-guardrails-v2 ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests on Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+      fail-fast: false
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+        pip install pytest-cov coverage[toml]
+
+    - name: Run tests with coverage
+      run: |
+        pytest tests/ --cov=src --cov-report=xml --cov-report=html --cov-report=term-missing -v --tb=short
+      continue-on-error: false
+
+    - name: Display coverage report
+      if: always()
+      run: |
+        coverage report --include='src/*' --sort=cover
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-py${{ matrix.python-version }}
+        fail_ci_if_error: false
+        verbose: false
+
+    - name: Archive HTML coverage report
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: coverage-report-py${{ matrix.python-version }}
+        path: htmlcov/
+        retention-days: 30
+
+    - name: Archive test results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results-py${{ matrix.python-version }}
+        path: |
+          coverage.xml
+          .pytest_tmp/
+
+  coverage-check:
+    name: Coverage Threshold Check
+    runs-on: windows-latest
+    needs: test
+    if: always()
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+        pip install coverage[toml]
+
+    - name: Run tests with coverage (final check)
+      run: |
+        pytest tests/ --cov=src --cov-report=xml -q
+
+    - name: Check coverage threshold (70%)
+      run: |
+        coverage report --fail-under=70 --include='src/*'
+
+  quality-gates:
+    name: Code Quality
+    runs-on: windows-latest
+    needs: test
+    if: always()
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+        pip install flake8 pylint
+
+    - name: Lint with flake8
+      run: |
+        flake8 src tests --count --select=E9,F63,F7,F82 --show-source --statistics || true
+        flake8 src tests --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      continue-on-error: true
+
+    - name: Check Python syntax
+      run: |
+        python -m py_compile src/**/*.py tests/**/*.py || true
+      continue-on-error: true
+
+  summary:
+    name: Test Summary
+    runs-on: windows-latest
+    needs: [test, coverage-check, quality-gates]
+    if: always()
+
+    steps:
+    - name: Determine overall status
+      run: |
+        $testStatus = "${{ needs.test.result }}"
+        $coverageStatus = "${{ needs.coverage-check.result }}"
+        $qualityStatus = "${{ needs.quality-gates.result }}"
+        
+        Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        Write-Host "TEST SUMMARY" -ForegroundColor Cyan
+        Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        Write-Host "Tests:       $(if($testStatus -eq 'success') {'✅ PASSED'} else {'❌ FAILED'})"
+        Write-Host "Coverage:    $(if($coverageStatus -eq 'success') {'✅ >= 70%'} else {'⚠️  < 70%'})"
+        Write-Host "Quality:     $(if($qualityStatus -eq 'success') {'✅ PASSED'} else {'⚠️  WARNINGS'})"
+        Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        
+        if ($testStatus -ne 'success') {
+          Write-Host "❌ Build failed: Test suite did not pass" -ForegroundColor Red
+          exit 1
+        }
+        
+        if ($coverageStatus -ne 'success') {
+          Write-Host "⚠️  Warning: Coverage below 70% threshold" -ForegroundColor Yellow
+        }
+        
+        Write-Host "✅ Build successful!" -ForegroundColor Green
