@@ -23,31 +23,31 @@ def redact_path_fields(
 ) -> dict[str, str]:
     """
     Redact sensitive path information.
-    
+
     Args:
         path: Path to redact
         base: Base/repo root path
         debug: If True, include absolute paths for debugging
-        
+
     Returns:
         Dictionary with redacted path variants
     """
     path = Path(path).resolve()
     base = Path(base).resolve()
-    
+
     # Try to get relative path
     try:
         rel = path.relative_to(base)
         rel_str = str(rel).replace("\\", "/")
     except ValueError:
         rel_str = None
-    
+
     result: dict[str, str] = {
         "path": rel_str or str(path.name),
         "path_rel": rel_str or "",
         "path_abs": str(path) if debug else "",
     }
-    
+
     return result
 
 

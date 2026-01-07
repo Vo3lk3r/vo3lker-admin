@@ -145,7 +145,7 @@ jobs:
         $testStatus = "${{ needs.test.result }}"
         $coverageStatus = "${{ needs.coverage-check.result }}"
         $qualityStatus = "${{ needs.quality-gates.result }}"
-        
+
         Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         Write-Host "TEST SUMMARY" -ForegroundColor Cyan
         Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -153,14 +153,14 @@ jobs:
         Write-Host "Coverage:    $(if($coverageStatus -eq 'success') {'✅ >= 70%'} else {'⚠️  < 70%'})"
         Write-Host "Quality:     $(if($qualityStatus -eq 'success') {'✅ PASSED'} else {'⚠️  WARNINGS'})"
         Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        
+
         if ($testStatus -ne 'success') {
           Write-Host "❌ Build failed: Test suite did not pass" -ForegroundColor Red
           exit 1
         }
-        
+
         if ($coverageStatus -ne 'success') {
           Write-Host "⚠️  Warning: Coverage below 70% threshold" -ForegroundColor Yellow
         }
-        
+
         Write-Host "✅ Build successful!" -ForegroundColor Green

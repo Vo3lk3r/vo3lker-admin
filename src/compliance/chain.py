@@ -9,10 +9,10 @@ from typing import Any
 def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
     """
     Build chain of custody from inventory data.
-    
+
     Args:
         inventory_obj: Inventory object from build_inventory
-        
+
     Returns:
         Chain of custody JSON object
     """
@@ -22,7 +22,7 @@ def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
         "inventory_hash": inventory_obj.get("hash", ""),
         "artifacts": []
     }
-    
+
     # Build artifact list from inventory
     for artifact_group in inventory_obj.get("artifacts", {}).values():
         if isinstance(artifact_group, list):
@@ -33,7 +33,7 @@ def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
                         "sha256": artifact.get("sha256", ""),
                         "bytes": artifact.get("bytes", 0),
                     })
-    
+
     return chain_payload
 
 

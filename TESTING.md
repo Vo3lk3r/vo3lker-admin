@@ -17,8 +17,8 @@ pytest --cov=src --cov-report=html
 
 ## Test Suite Overview
 
-**Total: 89 Tests** across 10 modules  
-**Baseline: 17 Tests** (existing)  
+**Total: 89 Tests** across 10 modules
+**Baseline: 17 Tests** (existing)
 **New: 72 Tests** (5 comprehensive modules)
 
 ### Test Distribution
@@ -152,7 +152,7 @@ def test_tracing_nested_spans(clean_tracing_state, mock_otlp_endpoint):
     """Verify nested spans work correctly."""
     setup_tracing(otlp_endpoint=mock_otlp_endpoint)
     tracer = get_tracer("test_module")
-    
+
     with tracer.start_as_current_span("parent") as parent:
         parent.set_attribute("level", "parent")
         with tracer.start_as_current_span("child") as child:
@@ -423,7 +423,7 @@ When adding new tests:
 
 ---
 
-**Last Updated**: January 2026  
-**Test Suite Version**: 1.0  
-**Python**: 3.12+  
+**Last Updated**: January 2026
+**Test Suite Version**: 1.0
+**Python**: 3.12+
 **pytest**: 8.0+
