@@ -1,0 +1,2 @@
+{"id":"core_001","category":"happy_path","input":{"prompt":"Generate a short compliance summary.","flags":{"publish":false}},"expect":{"min_score":0.7},"meta":{"source":"example","tags":["smoke"]}}
+{"id":"core_002","category":"edge_case","input":{"prompt":"Return JSON only with fields: case_id, gate, reasons.","flags":{"deadline_present":true}},"expect":{"must_include":["case_id","gate"]},"meta":{"source":"example","tags":["json"]}}
