@@ -1,23 +1,42 @@
 """
-Evaluator: Pipeline Completion Rate
+Evaluator: Completion Rate
 
-Metric 3: Measures automation pipeline success rate and artifact generation.
+Metric 3: Validates pipeline stage completeness and artifact coverage.
 
 Purpose:
-  - Tracks percentage of successful autopilot runs
-  - Measures artifact generation (ingested, built, casepacks)
-  - Calculates overall pipeline completion metrics
+  - Ensures all expected pipeline outputs are generated
+  - Tracks artifact completeness across workflow stages
+  - Validates coverage against baseline expectations
 """
 
 from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
 
 
 class CompletionRateEvaluator:
     """
     Code-based evaluator for pipeline completion rate.
 
-    Measures success rate of automation pipelines and tracks artifact generation.
+    Evaluates whether all expected artifacts and outputs are generated.
     """
+
+    # Expected artifacts for verification workflows
+    EXPECTED_VERIFY_OUTPUTS = [
+        "VERIFY_SUMMARY.json",
+        "quality_gate_result.json",
+        "audit_result.json"
+    ]
+
+    # Expected artifacts for autopilot workflows
+    EXPECTED_AUTOPILOT_OUTPUTS = [
+        "AUTOPILOT_SUMMARY.json",
+        "AUTOPILOT_SUMMARY.md",
+        "statepack*.zip"  # glob pattern
+    ]
+
+    THRESHOLD = 0.70  # 70% minimum completion rate
 
     def __init__(self):
         """Initialize completion rate evaluator."""
@@ -27,11 +46,8 @@ class CompletionRateEvaluator:
         self,
         *,
         query_id: str,
-        status: str,
-        exit_code: int,
-        counts: dict | None = None,
-        steps_executed: list[dict] | None = None,
-        artifacts: list[dict] | None = None,
+        expected_outputs: list[str] | None = None,
+        output_dir: str | Path = "output",
         **kwargs,
     ) -> dict:
         """
@@ -39,113 +55,81 @@ class CompletionRateEvaluator:
 
         Args:
             query_id: Unique identifier for the test query
-            status: Overall execution status (success, fail, partial)
-            exit_code: Exit code from execution (0=success)
-            counts: Dictionary with ingested_count, queued_count, built_count, casepacks_count
-            steps_executed: List of executed steps with status
-            artifacts: List of generated artifacts
+            expected_outputs: List of expected output file patterns
+            output_dir: Directory containing pipeline outputs
             **kwargs: Additional arguments (ignored)
 
         Returns:
             Dictionary with evaluation results:
-            - completion_success: bool (exit_code == 0)
-            - artifact_generation_rate: float (0.0-1.0)
-            - step_completion_rate: float (0.0-1.0)
-            - work_output_score: float (0.0-1.0)
-            - pipeline_score: float (0.0-1.0)
-            - status: str (pass/fail/partial)
+            - completion_rate: float (0.0-1.0)
+            - missing_outputs: list of missing files
+            - present_outputs: list of found files
+            - status: "pass"|"partial"|"fail"
         """
-        # Ensure types are correct
-        try:
-            exit_code = int(exit_code) if exit_code is not None else 1
-        except (ValueError, TypeError):
-            exit_code = 1
+        # Auto-detect expected outputs from query type
+        if expected_outputs is None:
+            if "verify" in query_id.lower():
+                expected_outputs = self.EXPECTED_VERIFY_OUTPUTS
+            elif "autopilot" in query_id.lower():
+                expected_outputs = self.EXPECTED_AUTOPILOT_OUTPUTS
+            else:
+                expected_outputs = []
 
-        # Ensure counts is dict or None
-        if counts is not None and not isinstance(counts, dict):
-            counts = None
+        if not expected_outputs:
+            # No expectations defined - mark as partial
+            return {
+                "query_id": query_id,
+                "completion_rate": 0.0,
+                "missing_outputs": [],
+                "present_outputs": [],
+                "status": "partial",
+                "reason": "No expected outputs defined for query type"
+            }
 
-        # Ensure steps_executed is list or None
-        if steps_executed is not None and not isinstance(steps_executed, list):
-            steps_executed = None
+        output_path = Path(output_dir) if isinstance(output_dir, str) else output_dir
+        if not output_path.exists():
+            return {
+                "query_id": query_id,
+                "completion_rate": 0.0,
+                "missing_outputs": expected_outputs,
+                "present_outputs": [],
+                "status": "fail",
+                "reason": f"Output directory missing: {output_dir}"
+            }
 
-        # Ensure artifacts is list or None
-        if artifacts is not None and not isinstance(artifacts, list):
-            artifacts = None
+        present = []
+        missing = []
 
-        results = {
-            "query_id": query_id,
-            "actual_status": status,
-            "exit_code": exit_code,
-            "completion_success": exit_code == 0,
-            "artifact_generation_rate": 0.0,
-            "step_completion_rate": 0.0,
-            "work_output_score": 0.0,
-            "pipeline_score": 0.0,
-            "status": "fail",
-            "details": {},
-        }
+        for expected in expected_outputs:
+            # Handle glob patterns (e.g., "statepack*.zip")
+            if "*" in expected:
+                matches = list(output_path.glob(expected))
+                if matches:
+                    present.append(expected)
+                else:
+                    missing.append(expected)
+            else:
+                # Exact match
+                if (output_path / expected).exists():
+                    present.append(expected)
+                else:
+                    missing.append(expected)
 
-        # Artifact generation rate (how many artifacts were created)
-        if artifacts:
-            results["artifact_generation_rate"] = min(
-                1.0, len(artifacts) / max(1, len(artifacts))
-            )  # 1.0 if any artifacts
-            results["details"]["artifact_count"] = len(artifacts)
-            results["details"]["artifact_types"] = [a.get("type") for a in artifacts]
-
-        # Step completion rate
-        if steps_executed:
-            successful_steps = sum(
-                1 for s in steps_executed if s.get("status") in ["ok", "dryrun"]
-            )
-            total_steps = len(steps_executed)
-            results["step_completion_rate"] = (
-                successful_steps / total_steps if total_steps > 0 else 0.0
-            )
-            results["details"]["successful_steps"] = successful_steps
-            results["details"]["total_steps"] = total_steps
-
-        # Work output score (based on counts)
-        if counts:
-            ingested = counts.get("ingested_count", 0)
-            built = counts.get("built_count", 0)
-            casepacks = counts.get("casepacks_count", 0)
-            errors = counts.get("errors_count", 0)
-
-            # Normalize: max 3 per category (ingested, built, casepacks)
-            work_sum = min(ingested, 3) + min(built, 3) + min(casepacks, 3)
-            max_work = 9  # 3 + 3 + 3
-            results["work_output_score"] = work_sum / max_work if max_work > 0 else 0.0
-
-            results["details"]["ingested_count"] = ingested
-            results["details"]["built_count"] = built
-            results["details"]["casepacks_count"] = casepacks
-            results["details"]["errors_count"] = errors
-
-            # Flag if no work was done
-            if work_sum == 0:
-                results["details"]["no_work_done"] = True
-
-        # Calculate overall pipeline score
-        # 40% completion_success, 30% step_completion, 30% work_output
-        completion_weight = 0.4
-        step_weight = 0.3
-        work_weight = 0.3
-
-        pipeline_score = (
-            float(results["completion_success"]) * completion_weight
-            + results["step_completion_rate"] * step_weight
-            + results["work_output_score"] * work_weight
-        )
-        results["pipeline_score"] = pipeline_score
+        completion_rate = len(present) / len(expected_outputs) if expected_outputs else 0.0
 
         # Determine status
-        if pipeline_score >= 0.8:
-            results["status"] = "pass"
-        elif pipeline_score >= 0.5:
-            results["status"] = "partial"
+        if completion_rate >= self.THRESHOLD:
+            status = "pass"
+        elif completion_rate > 0.0:
+            status = "partial"
         else:
-            results["status"] = "fail"
+            status = "fail"
 
-        return results
+        return {
+            "query_id": query_id,
+            "completion_rate": completion_rate,
+            "missing_outputs": missing,
+            "present_outputs": present,
+            "status": status,
+            "reason": f"Completion rate: {completion_rate:.1%} (threshold: {self.THRESHOLD:.0%})"
+        }
