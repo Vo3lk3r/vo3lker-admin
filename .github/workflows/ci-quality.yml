@@ -77,9 +77,11 @@ jobs:
             **/.pytest_cache/
           retention-days: 7
 
-      - name: Baseline evaluation (warn-only)
+      - name: Baseline evaluation (warn-only, gate pending 5 clean runs)
         run: |
-          python -m eval.run_baseline --scenarios eval/baseline/scenarios_cli.jsonl --out eval_out --threshold 0.70 || true
+          python -m eval.run_baseline --scenarios eval/baseline/scenarios_v1.0.0.jsonl --out eval_out --threshold 0.70 || true
+          # Gate activation: Remove || true after 5 consecutive passing runs
+          # Track with: python scripts/ci_gate_tracker.py --run-id $GITHUB_RUN_ID --pass-rate <rate>
 
       - name: Upload baseline artifacts
         uses: actions/upload-artifact@v4
