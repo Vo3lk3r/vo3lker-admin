@@ -5,7 +5,7 @@ Goal:
 - Produce:
   - eval_out/baseline_results.json
   - eval_out/baseline_summary.md
-- Report pass-rate and top failure reasons
+- Report pass-rate and top failure reasons with error categorization
 
 Integration point:
 - Implement evaluate_one_scenario(scenario) to call your real pipeline/evaluators.
@@ -157,6 +157,9 @@ def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit:
 
     results: list[dict[str, Any]] = []
     fail_reasons: dict[str, int] = {}
+    # P3-06: Error categorization tracking
+    category_counts: dict[str, int] = {}
+    all_hints: list[str] = []
 
     passed = 0
     for s in scenarios:
@@ -169,18 +172,40 @@ def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit:
         if not scenario_pass and not reason_codes:
             reason_codes = ["FAILED"]
 
+        # P3-06: Categorize failures
+        categorization = None
+        if not scenario_pass:
+            try:
+                from eval.error_categorization import categorize_failure
+
+                categorization = categorize_failure(reason_codes)
+                cat = categorization["primary_category"]
+                category_counts[cat] = category_counts.get(cat, 0) + 1
+
+                # Collect unique hints
+                for hint in categorization["hints"]:
+                    if hint not in all_hints:
+                        all_hints.append(hint)
+            except ImportError:
+                pass
+
         for rc in reason_codes:
             fail_reasons[rc] = fail_reasons.get(rc, 0) + (0 if scenario_pass else 1)
 
-        results.append(
-            {
-                "id": s.get("id"),
-                "category": s.get("category"),
-                "pass": scenario_pass,
-                "score": float(res.get("score") or 0.0),
-                "reason_codes": reason_codes,
-            }
-        )
+        result_entry = {
+            "id": s.get("id"),
+            "category": s.get("category"),
+            "pass": scenario_pass,
+            "score": float(res.get("score") or 0.0),
+            "reason_codes": reason_codes,
+        }
+
+        # P3-06: Add categorization to failed scenarios
+        if categorization:
+            result_entry["error_category"] = categorization["primary_category"]
+            result_entry["exit_code_suggestion"] = categorization["primary_exit_code"]
+
+        results.append(result_entry)
         passed += 1 if scenario_pass else 0
 
     total = len(results)
@@ -196,6 +221,11 @@ def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit:
         "top_fail_reasons": sorted(fail_reasons.items(), key=lambda kv: kv[1], reverse=True)[:10],
         "results": results,
     }
+
+    # P3-06: Add categorization summary
+    if category_counts:
+        payload["error_categories"] = dict(sorted(category_counts.items(), key=lambda x: x[1], reverse=True))
+        payload["remediation_hints"] = all_hints[:5]  # Top 5 hints
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "baseline_results.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -219,6 +249,23 @@ def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit:
     else:
         lines.append("- None")
     lines.append("")
+
+    # P3-06: Add error category breakdown
+    if "error_categories" in payload:
+        lines.append("## Error categories")
+        lines.append("")
+        for cat, count in payload["error_categories"].items():
+            lines.append(f"- `{cat}`: {count}")
+        lines.append("")
+
+    # P3-06: Add remediation hints
+    if "remediation_hints" in payload and payload["remediation_hints"]:
+        lines.append("## Remediation hints")
+        lines.append("")
+        for hint in payload["remediation_hints"]:
+            lines.append(f"- {hint}")
+        lines.append("")
+
     (out_dir / "baseline_summary.md").write_text("\n".join(lines), encoding="utf-8")
 
     return payload
