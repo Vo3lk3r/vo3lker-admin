@@ -1,2 +1,4 @@
 # Development / test dependencies (keine Runtime-Abhaengigkeiten)
 pytest>=8,<9
+pytest-cov>=4.0,<5
+pytest-asyncio>=0.21,<1
