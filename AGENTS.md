@@ -299,6 +299,7 @@ SERVICE_NAME = "vo3lkr-automation"       # Anpassbar per setup_tracing()
 ## 📚 Referenzen
 
 - **Tracing**: [TRACING.md](TRACING.md) - OpenTelemetry Setup
+- **Error Handling**: [ERROR_HANDLING.md](ERROR_HANDLING.md) - Rich Exception Framework (19 error classes, exit codes, patterns)
 - **Evaluation**: [PHASE_4_5_IMPLEMENTATION.md](PHASE_4_5_IMPLEMENTATION.md) - Semantic Evaluator
 - **CI/CD**: [vo3lkr.ps1](vo3lkr.ps1) - PowerShell Orchestrator
 - **Templates**: [README_TEMPLATES.md](README_TEMPLATES.md) - JSON-Templates
@@ -315,23 +316,127 @@ SERVICE_NAME = "vo3lkr-automation"       # Anpassbar per setup_tracing()
 4. **Idempotenz**: Wiederholte Ausführung = gleiche Ergebnisse
 5. **Observability**: Attribute für Debugging (Span-Attributes, Logs)
 
-### Error Handling Pattern
+### Error Handling Patterns (Rich Exception Framework)
 
+All agents use the standardized error framework from `src/errors.py` with typed exceptions, exit codes (0-8), and rich context metadata.
+
+**Pattern 1: Compliance Validation (Denylist Check)**
 ```python
-def agent_function() -> int:
-    tracer = get_tracer(__name__)
+from src.errors import ComplianceError, ErrorContext
 
-    with tracer.start_as_current_span("agent_function") as span:
-        try:
-            # Agent Logic
-            result = do_work()
-            span.set_attribute("status", "success")
-            return 0
-        except Exception as e:
-            span.record_exception(e)
-            span.set_attribute("status", "error")
-            return 1  # Non-Zero Exit Code
+def validate_paths(input_path: Path) -> None:
+    """Raises ComplianceError if path violates policy."""
+    denylist = {"output", "backup", ".git", "__pycache__"}
+    if any(part in denylist for part in input_path.parts):
+        ctx = ErrorContext(
+            file_path=str(input_path),
+            operation="denylist_check",
+            affected_data={"denylist": sorted(denylist)},
+        )
+        raise ComplianceError(f"Path in denylist: {input_path}", context=ctx)
 ```
+
+**Pattern 2: Configuration Validation (CLI Args)**
+```python
+from src.errors import ConfigError, ErrorContext
+
+def load_config(config_path: str | None) -> dict:
+    """Raises ConfigError if config missing or invalid."""
+    if not config_path:
+        ctx = ErrorContext(
+            operation="config_load",
+            affected_data={"missing": ["config_path"]},
+        )
+        raise ConfigError("Missing required config path", context=ctx)
+    
+    try:
+        config = json.loads(Path(config_path).read_text())
+    except json.JSONDecodeError as e:
+        ctx = ErrorContext(
+            file_path=config_path,
+            operation="config_parse",
+            affected_data={"error": str(e)},
+        )
+        raise ConfigError(f"Invalid JSON in {config_path}", context=ctx) from e
+    
+    return config
+```
+
+**Pattern 3: File I/O with Rich Context**
+```python
+from src.errors import FileAccessError, ErrorContext, wrap_exception
+
+def read_and_process(file_path: Path) -> str:
+    """Wraps file operations with consistent error handling."""
+    try:
+        return file_path.read_text(encoding="utf-8")
+    except PermissionError as e:
+        ctx = ErrorContext(
+            file_path=str(file_path),
+            operation="read_text",
+            affected_data={"permission_level": "read"},
+        )
+        raise wrap_exception(e, FileAccessError, context=ctx)
+    except FileNotFoundError as e:
+        ctx = ErrorContext(
+            file_path=str(file_path),
+            operation="read_text",
+        )
+        raise wrap_exception(e, FileAccessError, context=ctx)
+```
+
+**Pattern 4: Agent Entry Point with Exit Codes**
+```python
+from src.errors import ConfigError, FileAccessError, IOError_
+
+def main() -> int:
+    """Entry point with structured error handling and exit codes."""
+    try:
+        config = load_config(args.config_path)  # May raise ConfigError
+        data = read_and_process(config["input_file"])  # May raise FileAccessError
+        process_data(data)
+        return 0  # ExitCode.SUCCESS
+    except ConfigError as e:
+        logger.error(f"Configuration error: {e.message}")
+        return e.exit_code  # ExitCode.CONFIG (2)
+    except FileAccessError as e:
+        logger.error(f"File access error: {e.message}")
+        if e.context and e.context.file_path:
+            logger.error(f"  File: {e.context.file_path}")
+        return e.exit_code  # ExitCode.IO (7)
+    except IOError_ as e:
+        logger.error(f"IO error: {e.message}")
+        return e.exit_code  # ExitCode.IO (7)
+    except Exception as e:
+        logger.error(f"Unexpected error: {type(e).__name__}: {e}")
+        return 1  # ExitCode.UNKNOWN
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
+```
+
+**Exit Code Reference**:
+| Exit Code | Error Type | Use Case |
+|-----------|-----------|----------|
+| 0 | SUCCESS | Normal completion |
+| 1 | UNKNOWN | Unexpected exception |
+| 2 | CONFIG | Missing/invalid configuration |
+| 3 | VALIDATION | Invalid input data |
+| 4 | INTEGRITY | Hash/consistency violation |
+| 5 | RUNTIME | Execution error during processing |
+| 6 | COMPLIANCE | Policy violation (denylist, guardrails) |
+| 7 | IO | File access error (permission, missing) |
+| 8 | STATE | Invalid state transition |
+
+**Error Categories & Scoring Impact** (Evaluation):
+- **CONFIG** (exit 2): User misconfiguration → clarity penalty (-15%)
+- **VALIDATION** (exit 3): Bad input → completeness penalty (-20%)
+- **INTEGRITY** (exit 4): Data validation passed → clarity bonus (+10%)
+- **RUNTIME** (exit 5): Partial execution → completeness penalty (-25%)
+- **COMPLIANCE** (exit 6): Clear policy violation → clarity bonus (+10%)
+- **IO** (exit 7): Missing resources → completeness penalty (-30%)
+- **STATE** (exit 8): Bad state transition → completeness penalty (-20%)
 
 ---
 
