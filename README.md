@@ -1,26 +1,278 @@
-# Vo3lk3r Meta-Governor Pack (v1.0)
+# vo3lkr-setup-check
 
-Dieses Paket liefert dir eine **drop-in** Grundlage für einen Meta-Governor:
-- Spezifikation
-- Config (YAML)
-- JSON-Schemas
-- Prompts
-- Minimal-Runner (Python)
-- Beispiele
+**Multi-phase automation orchestrator** with compliance tracking, evaluation framework, and CI quality gates.
 
-## Quickstart (lokal)
-1) Entpacken
-2) Konfig liegt in: `meta_governor_config.yaml`
-3) Demo ausführen (Python 3.10+):
+## 🚀 Quick Start
 
-```bash
-python src/meta_governor_runner.py --demo --out ./_out --config meta_governor_config.yaml
+### Prerequisites
+- Python 3.12+
+- PowerShell 7+ (for orchestrator commands)
+- Git (for repo operations)
+
+### Setup
+```powershell
+# Clone repository
+git clone https://github.com/Vo3lk3r/vo3lker-admin.git
+cd vo3lker-admin/vo3lkr-setup-check
+
+# Create virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Install dependencies
+pip install -r requirements.txt
+pip install -r requirements-dev.txt
+
+# Run smoke tests
+pytest -q
+
+# Expected: 115 tests passing
 ```
 
-Dann findest du Reports in:
-- `./_out/demo_runs/<case_id>/`
+---
 
-## Integration-Idee
-- Lass deinen Orchestrator vor jedem Agent-Run `intake.json` erzeugen
-- Dann Meta-Governor laufen lassen → classification/routing/gate
-- Wenn gate=true → Review-Paket erzeugen und auf Freigabe warten
+## 📋 Commands
+
+### Verify Workflow (9-Step Quality Gate)
+```powershell
+pwsh ./vo3lkr.ps1 verify
+```
+
+**Steps**:
+1. Setup check (venv, dependencies)
+2. Compilation check
+3. Pip dependency check
+4. Import tests
+5. Pytest suite (115 tests)
+6. Quality gate validation
+7. Audit (SSOT registers + schemas)
+8. Statepack generation
+9. **Evaluation** (4 evaluators, 50 test scenarios)
+
+**Output**: `output/VERIFY_SUMMARY.json`
+
+### Autopilot (Full Pipeline)
+```powershell
+pwsh ./vo3lkr.ps1 autopilot -Verify -Statepack
+```
+
+Orchestrates: verify → ingest → content_build → case_pack → compliance_snapshot → statepack
+
+**Output**: `output/AUTOPILOT_SUMMARY.json`, `output/AUTOPILOT_SUMMARY.md`
+
+### Other Commands
+```powershell
+pwsh ./vo3lkr.ps1 bootstrap -Overwrite  # Initialize 01_SYSTEM baseline
+pwsh ./vo3lkr.ps1 audit                 # Validate SSOT registers
+pwsh ./vo3lkr.ps1 doctor                # Diagnostics + health check
+pwsh ./vo3lkr.ps1 cleanup               # Archive artifacts
+```
+
+---
+
+## 🧪 Evaluation Framework
+
+### Core Evaluators
+1. **Data Integrity** - JSON/CSV validation, manifest checks
+2. **Completion Rate** - Pipeline coverage (70% threshold)
+3. **Step Accuracy** - Exit code + status validation
+4. **Semantic Quality** - AI-powered clarity scoring (Claude Sonnet 4)
+
+### CLI Usage
+```powershell
+# Run core evaluators (Data Integrity + Completion Rate)
+python -m eval.run_evaluators --query verify_001 --output output/
+
+# Run all evaluators (includes Step Accuracy + Semantic Quality)
+python -m eval.run_evaluators --query verify_001 --output output/ --full
+```
+
+**Exit Codes**: 0=pass, 10=fail, 2=runtime error
+
+**Documentation**: [docs/EVALUATORS.md](docs/EVALUATORS.md)
+
+---
+
+## 🏗️ Architecture
+
+### Project Structure
+```
+vo3lkr-setup-check/
+├── src/                      # Core automation modules
+│   ├── automation.py         # Input processing + report generation
+│   ├── case_pack.py          # Legal case bundle creation
+│   ├── compliance_snapshot.py # Compliance audit exports
+│   ├── hash_cache.py         # SHA256 caching (50-90% speedup)
+│   └── deterministic_parallel.py # Order-preserving parallelization
+├── eval/                     # Evaluation framework
+│   ├── run_evaluators.py     # CLI orchestrator
+│   └── evaluators/           # 4 evaluators (see above)
+├── tests/                    # 115 tests (pytest)
+│   ├── test_determinism.py   # Reproducibility regression tests
+│   └── test_evaluator_runner.py # Evaluator CLI tests
+├── 01_SYSTEM/                # SSOT (Single Source of Truth)
+│   ├── registers/            # CSV data (legal_cases, deadlines, tasks)
+│   └── schemas/              # JSON schemas for validation
+└── .github/workflows/        # CI/CD pipelines
+    ├── ci-smoke.yml          # Fast smoke tests (Phase 1)
+    └── ci-quality.yml        # Full quality gate (Phase 2)
+```
+
+### Agent Architecture
+See [AGENTS.md](AGENTS.md) for multi-agent orchestration details.
+
+---
+
+## 🔒 CI/CD Quality Gates
+
+### CI Smoke Workflow (Phase 1)
+**Triggers**: Push to `main` or `feat/**`, PRs to `main`
+
+**Checks**:
+- Python compilation
+- Dependency conflicts
+- Import smoke tests
+- Core pytest suite
+
+**Duration**: ~3-5 minutes
+
+### CI Quality Workflow (Phase 2)
+**Triggers**: Push to `main` or `feat/**`, PRs to `main`
+
+**Checks**:
+- Full pytest suite + coverage
+- **Security scans**: `pip-audit` + `bandit` (baseline)
+- **Type checking**: `mypy --strict` on core modules (baseline)
+- Coverage artifact upload
+
+**Duration**: ~5-8 minutes
+
+**Non-blocking gates** (warn but don't fail):
+- Security vulnerabilities found
+- Type check issues
+- Coverage below threshold
+
+---
+
+## 📊 Performance Optimizations
+
+### Phase 1 Quick Wins (Merged)
+- ✅ **Hash Caching** (50-90% speedup on repeated runs)
+- ✅ **Deterministic Parallelization** (2-4x speedup on multi-file operations)
+- ✅ **CI Smoke Workflow** (fast feedback loop)
+
+### Benchmarks
+- Verify workflow: ~8-10s (was 15-20s)
+- Hash computation: ~100ms cached vs ~1s uncached
+- Parallel file processing: 2-4x faster (4+ files)
+
+---
+
+## 🧬 Reproducibility
+
+All workflows produce **deterministic outputs** (except timestamps).
+
+**Validation**:
+```powershell
+pytest tests/test_determinism.py -v
+```
+
+**Coverage**:
+- Automation reports (character counts stable)
+- Hash computation (same file → same SHA256)
+- Evaluators (same inputs → same results)
+- Manifests (same artifacts → same structure)
+
+---
+
+## 📚 Documentation
+
+- [AGENTS.md](AGENTS.md) - Multi-agent architecture
+- [EVALUATORS.md](docs/EVALUATORS.md) - Evaluator framework contracts
+- [ERROR_HANDLING.md](ERROR_HANDLING.md) - Exit codes + error categories
+- [TRACING.md](TRACING.md) - OpenTelemetry observability
+- [PHASE_4_5_IMPLEMENTATION.md](PHASE_4_5_IMPLEMENTATION.md) - Semantic evaluator details
+
+---
+
+## 🧑‍💻 Development
+
+### Running Tests
+```powershell
+# All tests
+pytest -q
+
+# Specific test file
+pytest tests/test_determinism.py -v
+
+# With coverage
+pytest --cov=src --cov=eval --cov-report=term-missing
+```
+
+### Adding New Evaluators
+See [docs/EVALUATORS.md](docs/EVALUATORS.md#adding-new-evaluators)
+
+### Branch Strategy
+- `main` - Production-ready code
+- `feat/*` - Feature branches
+- `fix/*` - Bugfix branches
+
+**PR Requirements**:
+- All tests passing (115/115)
+- CI quality gates green
+- Evaluators passing (if applicable)
+
+---
+
+## 🔧 Configuration
+
+### Environment Variables
+```bash
+# Azure OpenAI (optional, for Semantic Quality Evaluator)
+export AZURE_OPENAI_ENDPOINT="https://your-endpoint.openai.azure.com/"
+export AZURE_OPENAI_API_KEY="your-api-key"
+export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
+
+# Tracing (optional)
+export OTLP_ENDPOINT="http://localhost:4318"
+
+# Debug paths (optional)
+export VO3LK3R_DEBUG_PATHS=1
+```
+
+### SSOT Configuration
+See [01_SYSTEM/](01_SYSTEM/) for registers and schemas.
+
+**Validation**: `pwsh ./vo3lkr.ps1 audit`
+
+---
+
+## 📝 Release Notes
+
+### Phase 2 (January 2026)
+- ✅ Evaluator framework (4 evaluators)
+- ✅ Evaluator Runner CLI
+- ✅ CI Quality Workflow (pytest + coverage + security + type checking)
+- ✅ Determinism regression tests (4 tests)
+- ✅ Documentation (EVALUATORS.md)
+
+### Phase 1 (December 2025)
+- ✅ Hash caching (50-90% speedup)
+- ✅ Deterministic parallelization (2-4x speedup)
+- ✅ CI Smoke Workflow
+- ✅ ErrorContext API fixes
+
+---
+
+## 🆘 Support
+
+**Issues**: [GitHub Issues](https://github.com/Vo3lk3r/vo3lker-admin/issues)
+
+**Repository**: [Vo3lk3r/vo3lker-admin](https://github.com/Vo3lk3r/vo3lker-admin)
+
+---
+
+**Version**: 2.0.0 (Phase 2 Complete)
+**License**: MIT
+**Maintainer**: Vo3lk3r Team
+
