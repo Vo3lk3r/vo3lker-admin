@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from src.errors import ConfigError, RangeValidationError, ErrorContext
+
 
 def _env(name: str, default: str = "") -> str:
     """Read environment variable with default fallback."""
@@ -104,7 +106,17 @@ def load_settings() -> Settings:
     """
     # Detect repo root (current working directory or explicit override)
     repo_root_str = _env("VO3LK3R_REPO_ROOT", os.getcwd())
-    repo_root = Path(repo_root_str).resolve()
+    try:
+        repo_root = Path(repo_root_str).resolve()
+    except Exception as e:
+        raise ConfigError(
+            f"Invalid repo root path: {repo_root_str}",
+            context=ErrorContext(
+                file_path="config.py",
+                function_name="load_settings",
+                affected_data={"repo_root_str": repo_root_str}
+            )
+        ) from e
 
     # SSOT root (default: 01_SYSTEM under repo root)
     ssot_root_str = _env("VO3LK3R_SSOT_ROOT", "")
@@ -125,6 +137,20 @@ def load_settings() -> Settings:
     eval_output_str = _env("VO3LK3R_EVAL_OUTPUT", "")
     evaluation_output = Path(eval_output_str).resolve() if eval_output_str else None
 
+    # Validate patch_max_mb
+    patch_max_mb_value = _env_int("VO3LK3R_PATCH_MAX_MB", 25)
+    if patch_max_mb_value <= 0:
+        raise RangeValidationError(
+            "patch_max_mb",
+            min_val=1,
+            actual=patch_max_mb_value,
+            context=ErrorContext(
+                file_path="config.py",
+                function_name="load_settings",
+                affected_data={"env_var": "VO3LK3R_PATCH_MAX_MB"}
+            )
+        )
+
     return Settings(
         # Paths
         repo_root=repo_root,
@@ -139,8 +165,7 @@ def load_settings() -> Settings:
         tracing_service_name=_env("OTEL_SERVICE_NAME", "vo3lkr-automation"),
 
         # Compliance
-        patch_max_mb=_env_int("VO3LK3R_PATCH_MAX_MB", 25),
-        debug_paths=_env_bool("VO3LK3R_DEBUG_PATHS", False),
+        patch_max_mb=patch_max_mb_value,
         no_cache=_env_bool("VO3LK3R_NO_CACHE", False),
 
         # Evaluation
