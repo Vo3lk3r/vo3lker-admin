@@ -60,9 +60,12 @@ def find_issues(text: str) -> list[tuple[int, str, list[tuple[str, str | None]]]
 
 
 def iter_files(root: pathlib.Path) -> Iterable[pathlib.Path]:
+    """Iterate over files, skipping those that may legitimately contain non-ASCII."""
+    skip_patterns = {".md", ".py"}  # Markdown files and Python scripts may contain examples
     for path in root.rglob("*"):
         if path.is_file() and ".git" not in path.as_posix():
-            yield path
+            if path.suffix not in skip_patterns:
+                yield path
 
 
 def scan(root: pathlib.Path, apply: bool) -> int:

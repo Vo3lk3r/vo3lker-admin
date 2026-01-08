@@ -1,6 +1,6 @@
 GITOPS:
   project: vo3lk3r-minimal-api
-  description: Minimal FastAPI‑Service mit CI/CD, Security‑Scans, Docker‑Deploy
+  description: Minimal FastAPI-Service mit CI/CD, Security-Scans, Docker-Deploy
   providers:
     - type: github
       org: Vo3lk3r
