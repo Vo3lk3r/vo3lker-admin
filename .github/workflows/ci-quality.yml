@@ -77,6 +77,16 @@ jobs:
             **/.pytest_cache/
           retention-days: 7
 
+      - name: Baseline evaluation (warn-only)
+        run: |
+          python -m eval.run_baseline --scenarios eval/baseline/scenarios_cli.jsonl --out eval_out --threshold 0.70 || true
+
+      - name: Upload baseline artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-eval
+          path: eval_out/*
+
       - name: Quality summary
         if: always()
         run: |
@@ -84,3 +94,4 @@ jobs:
           echo "📊 Coverage report uploaded"
           echo "🔒 Security scans executed (baseline)"
           echo "🔍 Type checks executed (strict-ish)"
+          echo "📈 Baseline evaluation executed"
