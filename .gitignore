@@ -36,6 +36,7 @@ data/
 .venv_ci/
 _packs/
 eval_out/
+eval_out_*/
 coverage.xml
 *.diff
 .pytest_tmp/
