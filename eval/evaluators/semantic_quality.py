@@ -22,6 +22,14 @@ from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
+# Import error categories for enhanced evaluation
+try:
+    from src.errors import ErrorCategory
+    ERRORS_AVAILABLE = True
+except ImportError:
+    ERRORS_AVAILABLE = False
+    ErrorCategory = None
+
 
 class SemanticQualityEvaluator:
     """
@@ -197,6 +205,74 @@ Respond with JSON:
             "reason": "Fallback scoring (Claude unavailable)",
         }
 
+    def _apply_error_category_scoring(
+        self,
+        scores: dict[str, Any],
+        error_category: str,
+        exit_code: int,
+    ) -> dict[str, Any]:
+        """
+        Apply error category-aware scoring adjustments.
+        
+        Error categories indicate the type of failure:
+        - CONFIG: Configuration issues → clarity penalty (user config error)
+        - VALIDATION: Input validation → completeness penalty (bad input)
+        - INTEGRITY: Data integrity → clarity bonus (validation passed)
+        - RUNTIME: Execution issues → completeness penalty (partial execution)
+        - COMPLIANCE: Policy violations → clarity bonus (clear violation)
+        - IO: File/resource issues → completeness penalty (resource unavailable)
+        - STATE: State machine errors → completeness penalty (bad state)
+        
+        Args:
+            scores: Original scores dict
+            error_category: Error category string
+            exit_code: Original exit code
+            
+        Returns:
+            Adjusted scores dict
+        """
+        if exit_code == 0:
+            # Success case: no penalty for error categories
+            return scores
+        
+        completeness = scores.get("completeness", 0.0)
+        clarity = scores.get("clarity", 0.0)
+        
+        # Apply category-specific adjustments
+        category_upper = error_category.upper()
+        
+        if category_upper == "CONFIG":
+            # Configuration errors: clarity penalty (bad config)
+            clarity = max(0.0, clarity - 0.15)
+        elif category_upper == "VALIDATION":
+            # Validation errors: completeness penalty (bad input)
+            completeness = max(0.0, completeness - 0.20)
+        elif category_upper == "INTEGRITY":
+            # Integrity checks passed: slight clarity bonus
+            clarity = min(1.0, clarity + 0.10)
+        elif category_upper == "RUNTIME":
+            # Runtime errors: completeness penalty (partial execution)
+            completeness = max(0.0, completeness - 0.25)
+        elif category_upper == "COMPLIANCE":
+            # Compliance violations: clarity bonus (explicit violation)
+            clarity = min(1.0, clarity + 0.10)
+        elif category_upper == "IO":
+            # I/O errors: completeness penalty (missing resources)
+            completeness = max(0.0, completeness - 0.30)
+        elif category_upper == "STATE":
+            # State errors: completeness penalty (bad state transition)
+            completeness = max(0.0, completeness - 0.20)
+        
+        # Recalculate overall score with adjusted components
+        overall_score = (completeness * 0.6) + (clarity * 0.4)
+        
+        scores["completeness"] = completeness
+        scores["clarity"] = clarity
+        scores["overall_score"] = overall_score
+        scores["reason"] = f"{scores.get('reason', '')} [adjusted for {category_upper}]"
+        
+        return scores
+
     def __call__(
         self,
         query_id: str,
@@ -204,10 +280,11 @@ Respond with JSON:
         status: str,
         command_type: str | None = None,
         output_sample: str | None = None,
+        error_category: str | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         """
-        Evaluate output quality.
+        Evaluate output quality with optional error category context.
 
         Args:
             query_id: Unique identifier for the query
@@ -215,6 +292,7 @@ Respond with JSON:
             status: Status string (success/partial/failed)
             command_type: Type of automation command (auto-extracted if not provided)
             output_sample: Sample of output text
+            error_category: Error category (CONFIG, VALIDATION, INTEGRITY, etc.) for enhanced scoring
             **kwargs: Additional parameters (ignored)
 
         Returns:
@@ -238,10 +316,17 @@ Respond with JSON:
 
         output_sample = str(output_sample or "").strip() if output_sample else None
 
+        # Parse error category if provided
+        error_category_str = str(error_category or "").strip() if error_category else None
+
         # Get scores
         scores = self._score_with_claude(
             query_id, command_type, exit_code, status, output_sample
         )
+
+        # Apply error category boost/penalty if available
+        if error_category_str and ERRORS_AVAILABLE:
+            scores = self._apply_error_category_scoring(scores, error_category_str, exit_code)
 
         # Determine pass/partial/fail based on overall score
         overall_score = scores.get("overall_score", 0.0)
@@ -261,6 +346,7 @@ Respond with JSON:
             "completeness": scores.get("completeness", 0.0),
             "clarity": scores.get("clarity", 0.0),
             "reason": scores.get("reason", ""),
+            "error_category": error_category_str or "none",
         }
 
 
