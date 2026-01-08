@@ -62,11 +62,16 @@ jobs:
           import sys
 
           errors = []
-          for file in glob.glob('.github/workflows/*.yml') + ['GitOps.yaml']:
+          workflow_files = glob.glob('.github/workflows/*.yml')
+          files = workflow_files + ['GitOps.yaml']
+          for file in files:
               try:
                   with open(file, 'r') as f:
-                      # Just check if file is readable
-                      content = f.read()
+                      # Just check if file is readable for workflow files.
+                      if file in workflow_files:
+                          f.read()
+                      else:
+                          yaml.safe_load(f)
                       print(f"✓ {file} - syntax ok")
               except Exception as e:
                   errors.append(f"{file}: {str(e)}")
