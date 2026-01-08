@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\paths.py
+# hypothesis_version: 6.150.0
+
+['/', 'T', '\\', 'debug_paths_enabled', 'path', 'path_abs', 'path_rel', 'redact_path_fields']

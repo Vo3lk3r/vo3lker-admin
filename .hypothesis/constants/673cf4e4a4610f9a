@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\config.py
+# hypothesis_version: 6.150.0
+
+['01_SYSTEM', '1', '2024-08-01-preview', 'AZURE_OPENAI_API_KEY', 'Europe/Berlin', 'INFO', 'OTEL_SERVICE_NAME', 'Settings', 'VO3LK3R_DISABLE_OTLP', 'VO3LK3R_EVAL_DEBUG', 'VO3LK3R_EVAL_OUTPUT', 'VO3LK3R_EXPORTS_DIR', 'VO3LK3R_HOME', 'VO3LK3R_LOG_LEVEL', 'VO3LK3R_NO_CACHE', 'VO3LK3R_OUTPUT_DIR', 'VO3LK3R_PATCH_MAX_MB', 'VO3LK3R_REPO_ROOT', 'VO3LK3R_SSOT_ROOT', 'VO3LK3R_TZ', 'config.py', 'env_var', 'exports', 'get_settings', 'load_settings', 'on', 'output', 'patch_max_mb', 'repo_root_str', 'true', 'vo3lkr-automation', 'yes']

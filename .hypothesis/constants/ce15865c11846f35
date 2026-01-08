@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\compliance\inventory.py
+# hypothesis_version: 6.150.0
+
+['.', '..', '.DS_Store', '.pyc', '/', 'Thumbs.db', '\\', '__pycache__', 'base_path_rel', 'bytes', 'created_at', 'entries', 'file', 'kind', 'path_rel', 'rb', 'sha256', 'version']

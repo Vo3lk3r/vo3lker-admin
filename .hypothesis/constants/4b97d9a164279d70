@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\run_baseline.py
+# hypothesis_version: 6.150.0
+
+[0.0, 0.8, '# Baseline Summary', '## Error categories', '## Remediation hints', '- None', '--limit', '--out', '--scenarios', '--seed', '--short', '--threshold', '0.70', '1337', 'EMPTY_PROMPT', 'FAILED', 'HEAD', 'MIN_SCORE', 'Output directory', 'VO3LKR_BASELINE_SEED', '__main__', 'baseline_summary.md', 'category', 'clarity', 'command', 'completeness', 'contains', 'details', 'error_categories', 'error_category', 'eval_out', 'exit_code', 'exit_code_suggestion', 'expect', 'fail', 'failed', 'git', 'git_sha', 'hints', 'id', 'input', 'min_score', 'must_include', 'must_not_include', 'partial', 'pass', 'pass_rate', 'passed', 'primary_category', 'primary_exit_code', 'prompt', 'reason', 'reason_codes', 'remediation_hints', 'results', 'rev-parse', 'score', 'seed', 'status', 'success', 'threshold', 'top_fail_reasons', 'total', 'unknown', 'utf-8']

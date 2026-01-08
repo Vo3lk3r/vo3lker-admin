@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\completion_rate.py
+# hypothesis_version: 6.150.0
+
+[0.0, 0.7, '*', 'AUTOPILOT_SUMMARY.md', 'VERIFY_SUMMARY.json', 'audit_result.json', 'autopilot', 'completion_rate', 'fail', 'missing_outputs', 'output', 'partial', 'pass', 'present_outputs', 'query_id', 'reason', 'statepack*.zip', 'status', 'verify']

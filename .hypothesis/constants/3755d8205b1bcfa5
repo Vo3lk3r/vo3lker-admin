@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\tracing.py
+# hypothesis_version: 6.150.0
+
+[0.2, 443, '1.0.0', '127.0.0.1', '::1', 'get_tracer', 'https', 'localhost', 'service.name', 'setup_tracing', 'shutdown_tracing', 'vo3lkr']

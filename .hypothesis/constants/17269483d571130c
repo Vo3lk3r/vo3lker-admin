@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\base.py
+# hypothesis_version: 6.150.0
+
+[0.0, 1.0, 600, 'Agent', 'AgentConfig', 'AgentResult', 'agent.name', 'agent.type', 'attempt', 'failure', 'success']

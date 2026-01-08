@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\shared_state.py
+# hypothesis_version: 6.150.0
+
+['.', 'Initial state', 'SharedStateManager', 'StateVersion', 'agent_name', 'key', 'state.rollback', 'state.set', 'system', 'to_version', 'unknown', 'utf-8', 'version']

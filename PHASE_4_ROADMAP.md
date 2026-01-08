@@ -1,8 +1,32 @@
 # Phase 4: Advanced Evaluation Features - Roadmap
 
-**Status**: 🟡 In Planning
-**Branch**: `feat/phase4-advanced-eval` (to be created after Phase 3 merge)
+**Status**: 🟡 In Planning (Phase 3.2 now executing)
+**Branch**: `feat/phase4-advanced-eval` (to be created after Phase 3.2 merge)
 **Goal**: Pass-Rate robust und schwer "zu gamen"
+
+---
+
+## 📍 PHASE 3.2 STATUS (Current Sprint)
+
+**Updated**: January 8, 2026 — Phase 3.2 execution guides now ready!
+
+### Current Baseline (Phase 3.1 Complete)
+- **Pass-rate**: 73.6% (78/106 scenarios)
+- **Target**: 85%+ (Phase 3.2 goal)
+- **Top 10 failures**: All NON_ZERO_EXIT (exit code misclassification)
+
+### Phase 3.2 Execution Documents (NOW AVAILABLE)
+1. **PHASE_3_2_READY.md** ← START HERE (executive summary)
+2. **PHASE_3_2_SPRINT_PLAN.md** (2-day sprint roadmap)
+3. **PHASE_3_2_TOP10_TRIAGE.md** (failure investigation guide)
+4. **PHASE_3_2_GIT_WORKFLOW.md** (hands-on execution, copy-paste ready)
+
+### Next Action
+- Create branch `feat/phase3-2-batch1`
+- Follow PHASE_3_2_GIT_WORKFLOW.md for Day 1-2 execution
+- Expected outcome: pass-rate 73.6% → 78%+
+
+---
 
 ---
 

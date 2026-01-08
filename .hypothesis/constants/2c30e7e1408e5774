@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\data_integrity.py
+# hypothesis_version: 6.150.0
+
+['(invalid JSON)', '*.json', '*.manifest.json', 'VERIFY_SUMMARY.json', 'audit_result.json', 'bytes', 'fail', 'field_presence', 'format_compliance', 'invalid_json', 'json_files_checked', 'manifest_integrity', 'output', 'partial', 'pass', 'path', 'query_id', 'reason', 'sha256', 'status', 'utf-8']

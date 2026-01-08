@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\step_accuracy.py
+# hypothesis_version: 6.150.0
+
+[0.0, 0.4, 0.5, 0.6, 0.8, 1.0, 'accuracy', 'actual', 'actual_exit_code', 'error', 'exit_code', 'exit_code_accuracy', 'exit_code_match', 'expected', 'expected_exit_code', 'fail', 'name', 'overall_accuracy', 'partial', 'pass', 'query_id', 'status', 'step_details', 'step_not_executed', 'steps_match_rate']
