@@ -23,9 +23,10 @@ def get_workflow_files():
 @pytest.mark.parametrize("workflow_file", get_workflow_files(), ids=lambda p: p.name)
 def test_workflow_yaml_valid(workflow_file):
     """Test that each workflow file is valid YAML."""
-    # Skip release-drafter.yml as it has known pre-existing issues
+    # Skip release-drafter.yml - flow mapping syntax with GitHub Actions template
+    # expressions causes YAML parser issues (env: { KEY: ${{ expr }} })
     if workflow_file.name == "release-drafter.yml":
-        pytest.skip("release-drafter.yml has pre-existing YAML issues")
+        pytest.skip("release-drafter.yml uses flow mapping with GitHub template syntax that YAML parser can't handle")
     
     with open(workflow_file, 'r') as f:
         try:
@@ -37,9 +38,10 @@ def test_workflow_yaml_valid(workflow_file):
 @pytest.mark.parametrize("workflow_file", get_workflow_files(), ids=lambda p: p.name)
 def test_workflow_has_required_fields(workflow_file):
     """Test that each workflow has required top-level fields."""
-    # Skip release-drafter.yml as it has known issues (pre-existing)
+    # Skip release-drafter.yml - flow mapping syntax with GitHub Actions template
+    # expressions causes YAML parser issues (env: { KEY: ${{ expr }} })
     if workflow_file.name == "release-drafter.yml":
-        pytest.skip("release-drafter.yml has pre-existing YAML issues")
+        pytest.skip("release-drafter.yml uses flow mapping with GitHub template syntax that YAML parser can't handle")
     
     with open(workflow_file, 'r') as f:
         try:
