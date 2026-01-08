@@ -28,6 +28,7 @@
 ## FIXES NEEDED (Copy/Paste Ready)
 
 ```python
+# Copy/paste this into terminal to apply all 5 fixes:
 python << 'EOF'
 import json
 
