@@ -21,6 +21,13 @@ if str(ROOT) not in sys.path:
 
 from src.evidence import sha256_file
 from src.paths import debug_paths_enabled, redact_path_fields
+from src.errors import (
+    ConfigError,
+    IOError_,
+    ErrorContext,
+    ExitCode,
+    wrap_exception,
+)
 
 
 def _get_logger() -> logging.Logger:
@@ -747,6 +754,13 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except ConfigError as e:
+        logger.error(f"Configuration error: {e.message}")
+        raise SystemExit(e.exit_code)
+    except IOError_ as e:
+        logger.error(f"IO error: {e.message}")
+        raise SystemExit(e.exit_code)
 
 

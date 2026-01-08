@@ -23,6 +23,14 @@ if str(ROOT) not in sys.path:
 from src.evidence import sha256_file, write_manifest_for_path
 from src.legal_render import render_letter_bundle
 from src.ssot_csv import append_row
+from src.errors import (
+    ConfigError,
+    IntegrityError,
+    IOError_,
+    ErrorContext,
+    ExitCode,
+    wrap_exception,
+)
 
 # Tracing support (optional - degrades gracefully)
 try:
@@ -1119,6 +1127,27 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
             pass
 
 def main() -> int:
+    """Main entry point for case pack building with error handling."""
+    try:
+        return _main_impl()
+    except ConfigError as e:
+        logger.error(f"Configuration error: {e.message}")
+        return e.exit_code
+    except IntegrityError as e:
+        logger.error(f"Integrity error: {e.message}")
+        return e.exit_code
+    except IOError_ as e:
+        logger.error(f"IO error: {e.message}")
+        return e.exit_code
+    except Exception as e:
+        ctx = ErrorContext(operation="case_pack_main")
+        wrapped = wrap_exception(e, IOError_, context=ctx)
+        logger.error(f"Unexpected error: {wrapped.message}")
+        return wrapped.exit_code
+
+
+def _main_impl() -> int:
+    """Implementation of main (separated for error handling wrapper)."""
     args = build_parser().parse_args()
 
     root = _project_root()
@@ -1128,7 +1157,8 @@ def main() -> int:
     from_msg = str(args.from_msg or "").strip() or None
 
     if not case_id and not from_msg:
-        raise SystemExit("Must provide --case-id or --from-msg")
+        ctx = ErrorContext(operation="case_id_validation")
+        raise ConfigError("Must provide --case-id or --from-msg", context=ctx)
 
     # Output base dir (casepack root is <out_base>/casepacks/<case_id>)
     if args.out:

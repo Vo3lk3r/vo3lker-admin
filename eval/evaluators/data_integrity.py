@@ -26,6 +26,12 @@ from pathlib import Path
 from typing import Any
 
 from src.evidence import sha256_file
+from src.errors import (
+    ValidationError,
+    IntegrityError,
+    HashMismatchError,
+    ErrorContext,
+)
 
 logger = logging.getLogger(__name__)
 
