@@ -49,6 +49,7 @@ jobs:
           .\.venv\Scripts\Activate.ps1
           pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -r requirements-dev.txt
           pip install -r eval/requirements_eval.txt
           Write-Host "Dependencies installed successfully"
 
