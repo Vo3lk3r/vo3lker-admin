@@ -1,19 +1,19 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import csv
 import json
 import logging
 import os
 import shutil
+import sys
 import zipfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date as date_type
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from src.deterministic_parallel import deterministic_map
 
@@ -21,15 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.evidence import sha256_file
-from src.paths import debug_paths_enabled, redact_path_fields
 from src.errors import (
     ConfigError,
     IOError_,
-    ErrorContext,
-    ExitCode,
-    wrap_exception,
 )
+from src.evidence import sha256_file
+from src.paths import debug_paths_enabled, redact_path_fields
 
 
 def _get_logger() -> logging.Logger:
@@ -320,6 +317,10 @@ def _load_ssot_changes_from_digest_manifest(manifest_json: Path) -> list[dict[st
     except Exception:
         return []
 
+    # Guard: payload must be dict
+    if not isinstance(payload, dict):
+        return []
+
     ctx = payload.get("context")
     if not isinstance(ctx, dict):
         return []
@@ -379,7 +380,6 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-
     args = build_parser().parse_args()
     # Fehlerfall: Keine Daten vorhanden
     # Prüfe, ob mindestens ein CasePack/Indexdatei existiert, sonst abbrechen
@@ -434,6 +434,7 @@ def main() -> int:
     else:
         try:
             from src.config import get_settings
+
             ssot_root_str = str(get_settings().ssot_root)
         except Exception:
             # Fallback to environment variable
@@ -511,12 +512,8 @@ def main() -> int:
     # Execute parallel processing with deterministic ordering (Quick Win #2)
     if len(date_range) > 1 and max_workers > 1:
         # Use deterministic_map for order-preserving parallelization
-        all_results = deterministic_map(
-            fn=process_single_date,
-            items=date_range,
-            max_workers=max_workers
-        )
-        
+        all_results = deterministic_map(fn=process_single_date, items=date_range, max_workers=max_workers)
+
         # Process results in date order (guaranteed by deterministic_map)
         for date_str, local_ops, msg_cnt, art_cnt, artifact_paths, local_changes in all_results:
             if local_ops:
@@ -530,7 +527,9 @@ def main() -> int:
                 for p_str in artifact_paths:
                     if not (p_str.endswith(".manifest.json") or p_str.endswith(".manifest.sha256")):
                         continue
-                    src = (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
+                    src = (
+                        (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
+                    )
                     if not src.exists() or not src.is_file():
                         continue
                     rel_display = _relpath_for_display(src, repo_root=repo_root)
@@ -550,7 +549,9 @@ def main() -> int:
                 for p_str in artifact_paths:
                     if not (p_str.endswith(".manifest.json") or p_str.endswith(".manifest.sha256")):
                         continue
-                    src = (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
+                    src = (
+                        (repo_root / Path(p_str)).resolve() if not Path(p_str).is_absolute() else Path(p_str).resolve()
+                    )
                     if not src.exists() or not src.is_file():
                         continue
                     rel_display = _relpath_for_display(src, repo_root=repo_root)
@@ -683,7 +684,8 @@ def main() -> int:
     hashes_for_manifest = {
         k: v
         for k, v in all_hashes_pre_manifest.items()
-        if k not in (
+        if k
+        not in (
             "00_INDEX/compliance.manifest.json",
             "00_INDEX/HASHES.sha256",
         )
@@ -754,5 +756,3 @@ if __name__ == "__main__":
     except IOError_ as e:
         logger.error(f"IO error: {e.message}")
         raise SystemExit(e.exit_code)
-
-

@@ -13,8 +13,6 @@ Purpose:
 from __future__ import annotations
 
 import json
-import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -126,7 +124,7 @@ def test_automation_determinism_two_runs(tmp_path: Path):
     assert len(reports_1) == len(reports_2), f"Report count mismatch: {len(reports_1)} vs {len(reports_2)}"
 
     # Compare report contents (excluding timestamp in filename)
-    for r1, r2 in zip(reports_1, reports_2):
+    for r1, r2 in zip(reports_1, reports_2, strict=False):
         content_1 = r1.read_text(encoding="utf-8")
         content_2 = r2.read_text(encoding="utf-8")
 
@@ -184,16 +182,14 @@ def test_evaluator_determinism(tmp_path: Path):
     - Same inputs -> same evaluation results
     - Status/metrics consistent
     """
-    from eval.evaluators import DataIntegrityEvaluator, CompletionRateEvaluator
+    from eval.evaluators import CompletionRateEvaluator, DataIntegrityEvaluator
 
     # Create mock output directory
     output_dir = tmp_path / "output"
     output_dir.mkdir()
 
     # Minimal valid outputs
-    (output_dir / "VERIFY_SUMMARY.json").write_text(
-        '{"status":"ok","exit_code":0}', encoding="utf-8"
-    )
+    (output_dir / "VERIFY_SUMMARY.json").write_text('{"status":"ok","exit_code":0}', encoding="utf-8")
     (output_dir / "test.manifest.json").write_text(
         '{"sha256":"abc123","bytes":100,"path":"test.txt"}', encoding="utf-8"
     )
@@ -227,7 +223,7 @@ def test_manifest_determinism(tmp_path: Path):
     - Same artifacts -> same SHA256 manifest
     - Manifest structure stable
     """
-    from src.evidence import sha256_file, write_manifest_for_path
+    from src.evidence import write_manifest_for_path
 
     # Create test artifact
     artifact = tmp_path / "artifact.txt"
@@ -270,3 +266,51 @@ def test_manifest_determinism(tmp_path: Path):
     content_1 = sha_1.read_text(encoding="utf-8").strip()
     content_2 = sha_2.read_text(encoding="utf-8").strip()
     assert content_1 == content_2, f"SHA256 hashes differ: {content_1} vs {content_2}"
+
+
+def test_baseline_runner_determinism(tmp_path: Path, monkeypatch):
+    """Baseline runner should produce identical outputs across runs (excluding git sha)."""
+    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT", raising=False)
+    monkeypatch.delenv("AZURE_OPENAI_API_KEY", raising=False)
+
+    from eval.run_baseline import run as run_baseline
+
+    scenarios_path = tmp_path / "scenarios.jsonl"
+    scenarios = [
+        {
+            "id": "determinism_001",
+            "category": "determinism",
+            "input": {"command": "echo ok", "prompt": "ok"},
+            "expect": {"exit_code": 0},
+        },
+        {
+            "id": "determinism_002",
+            "category": "determinism",
+            "input": {"command": "echo ok2", "prompt": "ok2"},
+            "expect": {"exit_code": 0, "min_score": 0.1},
+        },
+    ]
+    scenarios_path.write_text("\n".join(json.dumps(s) for s in scenarios) + "\n", encoding="utf-8")
+
+    out1 = tmp_path / "out1"
+    out2 = tmp_path / "out2"
+
+    payload1 = run_baseline(scenarios_path, out1, threshold=0.5, seed=1337, limit=None)
+    payload2 = run_baseline(scenarios_path, out2, threshold=0.5, seed=1337, limit=None)
+
+    def _normalize(payload: dict[str, Any]) -> dict[str, Any]:
+        cleaned = json.loads(json.dumps(payload))
+        cleaned.pop("git_sha", None)
+        return cleaned
+
+    assert _normalize(payload1) == _normalize(payload2), "In-memory payloads differ between runs"
+
+    res1 = json.loads((out1 / "baseline_results.json").read_text(encoding="utf-8"))
+    res2 = json.loads((out2 / "baseline_results.json").read_text(encoding="utf-8"))
+    res1.pop("git_sha", None)
+    res2.pop("git_sha", None)
+    assert res1 == res2, "baseline_results.json differs between runs"
+
+    summary1 = (out1 / "baseline_summary.md").read_text(encoding="utf-8")
+    summary2 = (out2 / "baseline_summary.md").read_text(encoding="utf-8")
+    assert summary1 == summary2, "baseline_summary.md differs between runs"

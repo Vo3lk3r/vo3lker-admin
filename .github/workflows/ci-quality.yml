@@ -44,6 +44,20 @@ jobs:
         run: |
           pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing
 
+      - name: Determinism contract (baseline runner)
+        env:
+          AZURE_OPENAI_ENDPOINT: ""
+          AZURE_OPENAI_API_KEY: ""
+        run: |
+          pytest tests/test_determinism.py -k baseline_runner_determinism
+
+      - name: Mutation/Fuzz smoke (semantic evaluator + manifest loader)
+        env:
+          AZURE_OPENAI_ENDPOINT: ""
+          AZURE_OPENAI_API_KEY: ""
+        run: |
+          pytest tests/test_mutation_fuzz.py
+
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         if: always()
