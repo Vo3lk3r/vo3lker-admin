@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from pathlib import Path
 import json
 import subprocess
 import sys
+from pathlib import Path
+
 
 def test_baseline_runner_smoke(tmp_path: Path):
     scenarios = tmp_path / "scenarios.jsonl"
@@ -14,7 +15,17 @@ def test_baseline_runner_smoke(tmp_path: Path):
     )
 
     out_dir = tmp_path / "eval_out"
-    cmd = [sys.executable, "-m", "eval.run_baseline", "--scenarios", str(scenarios), "--out", str(out_dir), "--threshold", "0.0"]
+    cmd = [
+        sys.executable,
+        "-m",
+        "eval.run_baseline",
+        "--scenarios",
+        str(scenarios),
+        "--out",
+        str(out_dir),
+        "--threshold",
+        "0.0",
+    ]
     cp = subprocess.run(cmd, capture_output=True, text=True)
     assert cp.returncode == 0
 

@@ -22,9 +22,8 @@ import argparse
 import json
 import os
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 EXIT_FAIL = 10
 EXIT_ERR = 2
@@ -40,8 +39,8 @@ def _git_sha() -> str:
         return "unknown"
 
 
-def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
-    scenarios: List[Dict[str, Any]] = []
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    scenarios: list[dict[str, Any]] = []
     for ln in path.read_text(encoding="utf-8").splitlines():
         ln = ln.strip()
         if not ln:
@@ -50,7 +49,7 @@ def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
     return scenarios
 
 
-def evaluate_one_scenario(s: Dict[str, Any]) -> Dict[str, Any]:
+def evaluate_one_scenario(s: dict[str, Any]) -> dict[str, Any]:
     """
     TODO: Replace this stub with your actual evaluation call.
 
@@ -68,10 +67,10 @@ def evaluate_one_scenario(s: Dict[str, Any]) -> Dict[str, Any]:
     return {"pass": True, "score": 0.8, "reason_codes": [], "details": {}}
 
 
-def _check_expectations(s: Dict[str, Any], result: Dict[str, Any]) -> Tuple[bool, List[str]]:
+def _check_expectations(s: dict[str, Any], result: dict[str, Any]) -> tuple[bool, list[str]]:
     """Lightweight optional assertions based on scenario.expect."""
     expect = s.get("expect") or {}
-    reasons: List[str] = []
+    reasons: list[str] = []
 
     score = float(result.get("score") or 0.0)
     min_score = expect.get("min_score")
@@ -93,15 +92,15 @@ def _check_expectations(s: Dict[str, Any], result: Dict[str, Any]) -> Tuple[bool
     return (len(reasons) == 0), reasons
 
 
-def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit: int | None) -> Dict[str, Any]:
+def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit: int | None) -> dict[str, Any]:
     scenarios = _read_jsonl(scenarios_path)
     scenarios.sort(key=lambda x: str(x.get("id", "")))
 
     if limit is not None:
         scenarios = scenarios[: max(0, int(limit))]
 
-    results: List[Dict[str, Any]] = []
-    fail_reasons: Dict[str, int] = {}
+    results: list[dict[str, Any]] = []
+    fail_reasons: dict[str, int] = {}
 
     passed = 0
     for s in scenarios:
@@ -117,13 +116,15 @@ def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit:
         for rc in reason_codes:
             fail_reasons[rc] = fail_reasons.get(rc, 0) + (0 if scenario_pass else 1)
 
-        results.append({
-            "id": s.get("id"),
-            "category": s.get("category"),
-            "pass": scenario_pass,
-            "score": float(res.get("score") or 0.0),
-            "reason_codes": reason_codes,
-        })
+        results.append(
+            {
+                "id": s.get("id"),
+                "category": s.get("category"),
+                "pass": scenario_pass,
+                "score": float(res.get("score") or 0.0),
+                "reason_codes": reason_codes,
+            }
+        )
         passed += 1 if scenario_pass else 0
 
     total = len(results)
@@ -144,7 +145,7 @@ def run(scenarios_path: Path, out_dir: Path, threshold: float, seed: int, limit:
     (out_dir / "baseline_results.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = [
-        f"# Baseline Summary",
+        "# Baseline Summary",
         "",
         f"- git_sha: `{payload['git_sha']}`",
         f"- seed: `{seed}`",

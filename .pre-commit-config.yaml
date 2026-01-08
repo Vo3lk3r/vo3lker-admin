@@ -31,10 +31,7 @@ repos:
     rev: v1.13.0
     hooks:
       - id: mypy
-        # Optional type checking (non-blocking in Sprint 0)
-        args: [--ignore-missing-imports, --no-strict-optional]
-        additional_dependencies: [types-all]
+        args: [--ignore-missing-imports, --no-strict-optional, --show-error-codes]
         files: ^src/.*\.py$
-        # Allow failures initially
         verbose: true
         always_run: false

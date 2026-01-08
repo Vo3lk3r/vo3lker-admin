@@ -32,3 +32,10 @@ data/
 # accidental boolean marker files
 /True
 /False
+# --- local artifacts ---
+.venv_ci/
+_packs/
+eval_out/
+coverage.xml
+*.diff
+.pytest_tmp/
