@@ -29,7 +29,7 @@ def _is_denied(path: Path) -> bool:
     if any(part in _DENYLIST for part in path.parts):
         ctx = ErrorContext(
             file_path=str(path),
-            operation="denylist_check",
+            function_name="_is_denied",
             affected_data={"denylist": sorted(_DENYLIST)},
         )
         raise ComplianceError(
@@ -63,13 +63,13 @@ def run_automation(
     zip_enabled: bool | None = None,
 ) -> int:
     """Run automation with comprehensive error handling.
-    
+
     Args:
         project_root: Project root directory
         input_path_str: Input file/directory path
         output_dir_str: Output directory path
         zip_enabled: Optional zip flag
-        
+
     Returns:
         Exit code (0=success, other=error)
     """
@@ -105,7 +105,7 @@ def run_automation(
     except Exception as e:
         # Wrap unexpected errors
         ctx = ErrorContext(
-            operation="run_automation",
+            function_name="run_automation",
             affected_data={"input_path": str(input_path)},
         )
         wrapped = wrap_exception(e, FileAccessError, context=ctx)
@@ -118,11 +118,11 @@ def run_automation(
 
 def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
     """Implementation of run_automation (separated for tracing wrapper).
-    
+
     Args:
         input_path: Input file/directory
         out_dir: Output directory
-        
+
     Returns:
         Exit code
     """
@@ -158,7 +158,7 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
                     span.set_attribute("error_type", type(exc).__name__)
                     ctx = ErrorContext(
                         file_path=str(fpath),
-                        operation="read_text",
+                        function_name="_run_automation_impl",
                     )
                     err = wrap_exception(exc, FileAccessError, context=ctx)
                     content = f"Skip reason: {err.message}\n"
@@ -168,7 +168,7 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
                 except FileNotFoundError as exc:
                     skipped += 1
                     span.set_attribute("status", "not_found")
-                    ctx = ErrorContext(file_path=str(fpath), operation="read_text")
+                    ctx = ErrorContext(file_path=str(fpath), function_name="_run_automation_impl")
                     err = wrap_exception(exc, FileAccessError, context=ctx)
                     content = f"Skip reason: {err.message}\n"
                     _write_report(out_dir, fpath.stem, content)
@@ -178,7 +178,7 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
                     skipped += 1
                     span.set_attribute("status", "error")
                     span.set_attribute("error_type", type(exc).__name__)
-                    ctx = ErrorContext(file_path=str(fpath), operation="read_text")
+                    ctx = ErrorContext(file_path=str(fpath), function_name="_run_automation_impl")
                     err = wrap_exception(exc, FileAccessError, context=ctx)
                     content = f"Skip reason: {err.message}\n"
                     _write_report(out_dir, fpath.stem, content)
@@ -192,7 +192,7 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
                 text = fpath.read_text(encoding="utf-8")
             except Exception as exc:
                 skipped += 1
-                ctx = ErrorContext(file_path=str(fpath), operation="read_text")
+                ctx = ErrorContext(file_path=str(fpath), function_name="_run_automation_impl")
                 err = wrap_exception(exc, FileAccessError, context=ctx)
                 content = f"Skip reason: {err.message}\n"
                 _write_report(out_dir, fpath.stem, content)
