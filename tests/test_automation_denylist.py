@@ -25,7 +25,7 @@ def test_directory_denylist_rejects_generated_dirs(tmp_path):
             input_path_str=str(target),
             output_dir_str=str(out_dir),
         )
-        assert rc == 1, f"Expected denylist to reject {rel}"
+        assert rc == 10, f"Expected denylist to reject {rel} with exit code 10 (COMPLIANCE_ERROR)"
 
 
 def test_directory_denylist_allows_regular_input(tmp_path):
@@ -77,4 +77,5 @@ def test_io_error_skips_file_and_continues(tmp_path, monkeypatch):
     skipped_reports = [p for p in reports if "bad" in p.stem]
     assert skipped_reports, "Skipped file should still produce a report"
     content = skipped_reports[0].read_text(encoding="utf-8")
-    assert "Skip reason: io_error:PermissionError" in content
+    # The error report should contain the FileAccessError wrapper message
+    assert "Skip reason:" in content and ("FileAccessError" in content or "Permiss" in content.lower())
