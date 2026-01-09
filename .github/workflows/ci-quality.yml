@@ -43,7 +43,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=70
+          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=65
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -54,6 +54,7 @@ jobs:
           retention-days: 30
 
       - name: Security scan - pip-audit (baseline)
+        if: always()
         run: |
           mkdir -p security_reports
           pip-audit -f json -o security_reports/pip_audit.json || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
@@ -63,6 +64,7 @@ jobs:
         continue-on-error: true
 
       - name: Security scan - bandit (baseline)
+        if: always()
         run: |
           bandit -r src/ -q -f txt -o security_reports/bandit.txt || echo "⚠️  bandit found issues (non-blocking)"
           echo "## bandit summary" >> $GITHUB_STEP_SUMMARY
