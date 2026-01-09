@@ -247,6 +247,86 @@ See [01_SYSTEM/](01_SYSTEM/) for registers and schemas.
 
 ---
 
+---
+
+## 🏃 Running CI Locally
+
+### Test Suite + Coverage
+
+```bash
+# Full test suite with coverage report
+pytest -q --cov=src --cov-report=term-missing --cov-report=xml --basetemp .pytest_tmp
+
+# Expected: 132/132 tests passing, 47.89% coverage (Phase 3 baseline)
+```
+
+### Pre-commit Hooks
+
+```bash
+# Run all local checks (mirrors GitHub Actions)
+pre-commit run --all-files
+
+# Expected: ruff, formatting, YAML/JSON validation, merge-conflict checks all pass
+```
+
+### Security Audit
+
+```bash
+# Dependency vulnerability scan
+pip-audit
+
+# Static code analysis
+bandit -r src -q
+
+# Expected: urllib3 CVE (LOW), 9 LOW-severity bandit warnings (acceptable)
+```
+
+### Baseline Evaluation
+
+```bash
+# Run core evaluators (Data Integrity + Completion Rate)
+python eval/runner.py --batch --output eval_out
+
+# Run full evaluators (add Step Accuracy + Semantic Quality)
+# Requires: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY
+python eval/runner.py --batch --output eval_out --full
+```
+
+### Full Verify Workflow
+
+```powershell
+# PowerShell: Run complete 9-step verification
+pwsh ./vo3lkr.ps1 verify
+```
+
+---
+
+## 📊 CI Artifacts & Baselines
+
+### Coverage Baseline (Phase 3)
+- **Current**: 47.89% (`src/` coverage)
+- **Target Phase 4**: 65%
+- **Target Phase 6**: 75%+
+- **Enforcement**: Phase 4 (`--fail-under=50`), Phase 5+ graduated thresholds
+
+See [COVERAGE_THRESHOLDS.md](COVERAGE_THRESHOLDS.md) for details.
+
+### Security Baseline
+- **CVE Scan**: 1 finding (urllib3 2.6.2 → upgrade to 2.6.3)
+- **Static Analysis**: 9 LOW-severity warnings (acceptable for DevOps tooling)
+
+See [SECURITY_BASELINE.md](SECURITY_BASELINE.md) for remediation roadmap.
+
+### Performance Baseline
+- **Test Suite**: ~15s (132 tests)
+- **Pre-commit**: ~3-5s (all hooks)
+- **Evaluation Core**: ~2.5s (50 scenarios)
+- **Evaluation Full**: ~10-25s (50 scenarios + Azure OpenAI)
+
+See [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) for monitoring.
+
+---
+
 ## 📝 Release Notes
 
 ### Phase 2 (January 2026)
