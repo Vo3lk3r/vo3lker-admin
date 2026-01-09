@@ -37,6 +37,10 @@ coverage/
 # local state / inputs
 data/
 
+# local development artifacts / workspaces
+docs/_local/
+_artifacts_*/
+
 # accidental boolean marker files
 /True
 /False
