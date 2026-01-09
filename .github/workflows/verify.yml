@@ -49,6 +49,7 @@ jobs:
           .\.venv\Scripts\Activate.ps1
           pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -r requirements-dev.txt
           pip install -r eval/requirements_eval.txt
           Write-Host "Dependencies installed successfully"
 
@@ -79,7 +80,7 @@ jobs:
 
       - name: Upload Evaluation Results
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: evaluation-results
           path: |
@@ -194,7 +195,7 @@ jobs:
         continue-on-error: true
 
       - name: Upload security report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: security-report
           path: bandit-report.json
