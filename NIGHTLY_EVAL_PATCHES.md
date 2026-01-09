@@ -220,7 +220,164 @@ test_completion_rate_evaluator_smoke PASSED
 
 ---
 
-## 🚀 Deployment Checklist
+## 📊 **KPI DEFINITION - EINDEUTIG & AUTORITATIVE**
+
+**Problem:** Pass-Rate kann mehrdeutig interpretiert werden (gewichtet vs ungewichtet, partial als pass?, skipped excluded?).
+**Solution:** Zwei klare, getrennte Metriken + explizite Formeln + Dataset-Type Context.
+
+---
+
+### **Phase 4: New Summary Fields (Auto-Detection)**
+
+**1. `dataset_type`** (String, auto-detected)
+- **Values:** `"artifactless"` | `"artifactbased"` | `"mixed"`
+- **Detection Logic:**
+  - `artifactless`: No `case_dir` or `artifact_paths` in any query
+  - `artifactbased`: All queries have `case_dir` OR `artifact_paths`
+  - `mixed`: Some queries have artifacts, others don't
+- **Purpose:** Self-documenting dataset context for trend interpretation
+
+**2. `data_integrity_applicable`** (Boolean)
+- **Values:** `false` (artifactless) | `true` (artifactbased/mixed)
+- **Purpose:** Explicit flag whether data_integrity evaluator should run
+- **Implication:** If `false` → expect `data_integrity: skipped=80, counted=0`
+
+**3. `expected_baseline_pass_rate`** (Float 0.0-1.0)
+- **Heuristic baselines (NOT gates, just orientation):**
+  - `artifactless`: 0.33 (~33% expected pass-rate)
+  - `artifactbased`: 0.50 (~50% expected pass-rate)
+  - `mixed`: 0.40 (~40% expected pass-rate)
+- **Purpose:** Context for interpreting actual pass-rate (trend comparison)
+
+---
+
+### **KPI #1: Overall Pass Rate (Evaluator-Gewichtet)**
+
+**Definition (für evaluation_summary.json + Dokumentation):**
+```
+overall_pass_rate = pass / counted
+
+Wobei:
+  pass          = sum(metric.pass for all metrics)
+  counted       = sum(metric.counted for all metrics)
+  counted       = pass + partial + fail (skipped/NA NICHT INCLUDED)
+```
+
+**Beispiel (aktuelle Nightly - artifactless dataset):**
+```
+step_accuracy: pass=29, partial=51, fail=0 → counted=80
+data_integrity: pass=0, partial=0, fail=0, skipped=80 → counted=0 (SKIP!)
+completion_rate: pass=0, partial=62, fail=18 → counted=80
+semantic_quality: pass=51, partial=0, fail=29 → counted=80
+
+overall_pass_rate = (29+0+0+51) / (80+0+80+80) = 80 / 240 = 33.33%
+dataset_type = "artifactless"
+expected_baseline_pass_rate = 0.33
+```
+
+**Key Points:**
+- ✅ Skipped (counted=False) sind NOT im Denominator
+- ✅ Partial zaehlt NICHT als Pass (nur "pass" zaehlt)
+- ✅ Ungewichtet: jeder Evaluator hat gleiche Stimme unabhaengig von Anzahl Tests
+- ✅ Dataset-independent: artifact-less und artifact-based Runs sind vergleichbar
+
+**Tracking Location:** `evaluation_summary.json`
+```json
+{
+  "overall_pass_rate": 0.3333333333333333,
+  "metrics": {
+    "step_accuracy": {"pass": 29, "counted": 80, ...},
+    "data_integrity": {"pass": 0, "counted": 0, "skipped": 80, ...},
+    ...
+  }
+}
+```
+
+---
+
+### **KPI Interpretation Guideline**
+
+| Metric | Range | Interpretation | Action |
+|--------|-------|---|---|
+| **Pass Rate 70-100%** | ✅ | Baseline healthy (artifact-based datasets) | Monitor for regressions |
+| **Pass Rate 50-70%** | ⚠️ | Acceptable (mixed datasets) | Track trend |
+| **Pass Rate 30-50%** | ⚠️ | Expected for artifactless datasets | Validate evaluator metrics |
+| **Pass Rate <30%** | 🔴 | Issue signals (even for artifactless) | Investigate all evaluators |
+
+**Dataset-Type Context:**
+- **artifactless** (current Nightly): Expect 30-40% pass-rate (data_integrity skipped=100%)
+- **artifactbased** (future): Expect 50-70% pass-rate (data_integrity counted)
+- **mixed**: Expect 40-60% pass-rate (partial data_integrity counted)
+
+**Red Flags:**
+- data_integrity.counted > 0 for artifactless dataset (unexpected artifact mode)
+- Pass-rate drops >5pp between consecutive runs (degradation alert)
+- Fail-count spike 3x or more (potential regression)
+
+---
+
+### **Trend Dashboard Interpretation (GitHub Issue)**
+
+**Format (PATCH C - Updated with Degradation Alerts):**
+```
+| Date | Semantic Mode | Dataset Type | Pass Rate | Fails | Data-Int | Datasets |
+|------|---|---|---|---|---|---|
+| 2026-01-10 | fallback | artifactless | 33.3% | 80 | skip:80, count:0 | 80 |
+| 2026-01-11 | fallback | artifactless | 26.5% 🔴 ALERT | 120 | skip:80, count:0 | 80 |  ← -6.8pp drop!
+| 2026-01-12 | fallback | artifactless | 34.0% | 75 | skip:80, count:0 | 80 |  ← recovered
+```
+
+**Alert Markers (Auto-Added by Workflow):**
+- **🔴 ALERT**: Pass rate drops >5pp
+- **⚠️ SPIKE**: Fail count increases 3x or more
+
+**Healthy Signals:**
+- ✅ Pass rate stable ±5pp around baseline
+- ✅ Data-int skip/count consistent (80/0 for artifactless)
+- ✅ Datasets count consistent (80)
+- ✅ dataset_type consistent across runs
+
+**Red Flags:**
+- 🔴 Pass rate drops >5pp suddenly (auto-flagged with ALERT)
+- 🔴 Fail count spike 3x or more (auto-flagged with SPIKE)
+- 🔴 Data-int skip count decreases unexpectedly for artifactless
+- 🔴 dataset_type changes unexpectedly (artifactless → mixed)
+
+---
+
+### **KPI Fields in evaluation_summary.json (AUTHORITATIVE)**
+
+```json
+{
+  "evaluation_timestamp": "1767982686.901963",
+  "semantic_mode": "fallback",                    ← Track mode (fallback/azure)
+  "dataset_type": "artifactless",                 ← NEW: Auto-detected type
+  "data_integrity_applicable": false,             ← NEW: Explicit flag
+  "expected_baseline_pass_rate": 0.33,           ← NEW: Context for interpretation
+  "total_evaluated": 80,                          ← Scenario count
+  "overall_pass_rate": 0.3333,                   ← KPI #1 (Evaluator-weighted)
+  "metrics": {
+    "step_accuracy": {
+      "pass": 29,
+      "partial": 51,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80                                ← Used in denominator
+    },
+    "data_integrity": {
+      "pass": 0,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 80,                               ← Artifact-less flag
+      "counted": 0                                 ← NOT in denominator
+    }
+  }
+}
+```
+
+---
+
+## �🚀 Deployment Checklist
 
 - ✅ PATCH A: No_artifacts handling implemented and tested
 - ✅ PATCH B: Pass-rate calculation corrected
@@ -246,6 +403,129 @@ With these patches, the nightly trend dashboard can now:
    - Detect data_integrity skip patterns (all 80 skipped is normal for prompt/CLI)
 
 2. **Identify real quality issues:**
+   - Non-zero data_integrity counts indicate artifact-based tests being added
+   - Completion_rate improvements reflect pipeline optimization
+   - Semantic_quality trends show AI evaluator effectiveness
+
+3. **Enable informed decisions:**
+   - Pass-rate is no longer distorted by dataset type
+   - Evaluator-specific trends isolate problem areas
+   - Skip metrics document evaluation scope changes
+
+---
+
+## 🚀 **OPTIONAL ENHANCEMENTS (HIGH VALUE)**
+
+### **Enhancement 1: Degradation Alert in Trend Issue (NO Slack/Email)**
+
+**Purpose:** Auto-flag significant regressions directly in the GitHub Issue without external dependencies.
+
+**Implementation Strategy (GitHub Issue Body Markers):**
+
+Add to TREND update step:
+```javascript
+// After calculating pass_rate
+const previousEntry = /* parse previous line from issue body */;
+const previousRate = previousEntry?.pass_rate || passRate;
+const rateDelta = passRate - previousRate;
+
+// Alert thresholds
+const ALERT_DROP_THRESHOLD = -5.0;  // -5pp or more
+const ALERT_FAIL_SPIKE_THRESHOLD = 3;  // 3x previous fail count
+
+let alertMarker = '';
+if (rateDelta <= ALERT_DROP_THRESHOLD) {
+  alertMarker = '🔴 ALERT';
+} else if (failCount >= previousFailCount * ALERT_FAIL_SPIKE_THRESHOLD) {
+  alertMarker = '⚠️ SPIKE';
+}
+
+const trendLine = `| ${date} | ${semanticMode} | ${passRate}% ${alertMarker} | ...`;
+```
+
+**Benefits:**
+- ✅ No external services (Slack/email) required
+- ✅ Visible directly in trend dashboard
+- ✅ Non-blocking (Nightly only, doesn't fail PR/CI)
+- ✅ Automatically cleared when rate recovers
+
+**Example Output:**
+```
+| Date | Semantic Mode | Pass Rate | Data-Int (skip/count) | Datasets |
+|------|---|---|---|---|
+| 2026-01-10 | fallback | 33.3% | 80/0 | 80 |
+| 2026-01-11 | fallback | 26.5% 🔴 ALERT | 80/0 | 80 |  ← -6.8pp drop!
+| 2026-01-12 | fallback | 34.0% | 80/0 | 80 |  ← recovered
+```
+
+---
+
+### **Enhancement 2: Dataset Type Auto-Detection**
+
+**Purpose:** Make trend interpretation self-documenting by declaring dataset type upfront.
+
+**Implementation (eval/runner.py):**
+
+```python
+def detect_dataset_type(queries: list[dict]) -> str:
+    """Detect dataset type based on query structure."""
+    has_case_dir = any(q.get("case_dir") for q in queries)
+    has_artifact_paths = any(q.get("artifact_paths") for q in queries)
+
+    if has_case_dir or has_artifact_paths:
+        return "artifact-based"
+    return "artifactless"
+
+# In main() function:
+dataset_type = detect_dataset_type(queries)
+summary["dataset_type"] = dataset_type
+summary["data_integrity_applicable"] = (dataset_type == "artifact-based")
+```
+
+**Add to evaluation_summary.json:**
+```json
+{
+  "evaluation_timestamp": "...",
+  "semantic_mode": "fallback",
+  "dataset_type": "artifactless",           ← NEW
+  "data_integrity_applicable": false,       ← NEW
+  "expected_baseline_pass_rate": 0.33,      ← NEW (optional)
+  "total_evaluated": 80,
+  "overall_pass_rate": 0.3333,
+  ...
+}
+```
+
+**Benefits:**
+- ✅ Self-documenting: Anyone reading summary knows dataset context
+- ✅ Enables dataset-specific baselines (artifact-based might expect 70% pass, artifactless 33%)
+- ✅ Alerts can be dataset-aware (don't alert on data_integrity=skipped for artifactless)
+- ✅ Future-proof: When artifact-based tests added, metrics auto-adapt
+
+**Trend Issue Integration:**
+```
+| Date | Semantic Mode | Dataset Type | Pass Rate | Data-Int | Datasets |
+|------|---|---|---|---|---|
+| 2026-01-10 | fallback | artifactless | 33.3% | skip:80 | 80 |
+```
+
+---
+
+## 🧩 **INTEGRATION POINTS (For Future Sprints)**
+
+### **When to Implement Enhancements:**
+
+**Enhancement 1 (Degradation Alert):**
+- ✅ **Trigger:** After first week of stable nightly runs (baseline established)
+- **Effort:** Low (15-20 lines JavaScript in workflow, no new files)
+- **Risk:** None (read-only Issue update)
+
+**Enhancement 2 (Dataset Type):**
+- ✅ **Trigger:** When first artifact-based tests planned
+- **Effort:** Low (10 lines Python in runner.py)
+- **Risk:** None (backward-compatible, adds fields only)
+
+---
    - Non-zero data_integrity counts indicate artifact-based tests being added
    - Completion_rate improvements reflect pipeline optimization
    - Semantic_quality trends show AI evaluator effectiveness

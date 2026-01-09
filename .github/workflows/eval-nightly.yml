@@ -128,14 +128,72 @@ jobs:
             const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
             const now = new Date().toISOString().split('T')[0];
             const semanticMode = summary.semantic_mode || 'unknown';
+            const datasetType = summary.dataset_type || 'unknown';
             const passRate = (summary.overall_pass_rate * 100).toFixed(1);
             const dataIntSkipped = summary.metrics?.data_integrity?.skipped || 0;
             const dataIntCounted = summary.metrics?.data_integrity?.counted || 0;
-            const runtime = Math.round((summary.metrics?.step_accuracy?.avg_score || 0) * 100) / 100;
             const dataset = summary.total_evaluated || 0;
 
-            // Format: date | semantic_mode | pass_rate% | data_int(skipped/counted) | datasets
-            const trendLine = `| ${now} | ${semanticMode} | ${passRate}% | ${dataIntSkipped}/${dataIntCounted} | ${dataset} |`;
+            // Calculate fail count for alert logic
+            const metrics = summary.metrics || {};
+            const failCount = Object.values(metrics).reduce((sum, m) => sum + (m.fail || 0), 0);
+
+            // DEGRADATION ALERT LOGIC (defensive, no workflow fail)
+            let alertMarker = '';
+            try {
+              // Parse existing issue body to find last entry
+              const issues = await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                labels: 'nightly-trend'
+              });
+
+              if (issues.data.length > 0) {
+                const existingBody = issues.data[0].body || '';
+                const lines = existingBody.split('\n');
+                const dataRows = lines.filter(l => l.startsWith('|') && l.includes('%') && !l.includes('Pass Rate'));
+
+                if (dataRows.length > 0) {
+                  // Parse last entry
+                  const lastRow = dataRows[dataRows.length - 1];
+                  const cols = lastRow.split('|').map(c => c.trim()).filter(c => c);
+
+                  if (cols.length >= 4) {
+                    // Extract last pass rate (col[3] in new format: Date | Mode | Type | Rate | ...)
+                    const lastPassRateStr = cols[3].replace(/[^0-9.]/g, '');
+                    const lastPassRate = parseFloat(lastPassRateStr) || 0;
+
+                    // Extract last fail count
+                    const lastFailMatch = lastRow.match(/fails?[=:]?\s*(\d+)/i);
+                    const lastFailCount = lastFailMatch ? parseInt(lastFailMatch[1]) : 0;
+
+                    // Calculate drop
+                    const currentPassRate = parseFloat(passRate);
+                    const dropPp = lastPassRate - currentPassRate;
+
+                    // Check spike
+                    const failSpike = (lastFailCount > 0 && failCount >= 3 * lastFailCount) ||
+                                     (lastFailCount === 0 && failCount >= 5);
+
+                    // Set alert if drop >5pp or fail spike
+                    if (dropPp > 5.0) {
+                      alertMarker = ' 🔴 ALERT';
+                      console.log(`ALERT: Pass rate dropped ${dropPp.toFixed(1)}pp (${lastPassRate}% → ${currentPassRate}%)`);
+                    } else if (failSpike) {
+                      alertMarker = ' ⚠️ SPIKE';
+                      console.log(`ALERT: Fail count spiked (${lastFailCount} → ${failCount})`);
+                    }
+                  }
+                }
+              }
+            } catch (err) {
+              console.log('Alert parsing failed (non-critical):', err.message);
+              alertMarker = '';  // Defensive: no alert on parsing error
+            }
+
+            // Format: date | semantic_mode | dataset_type | pass_rate% | fails | data_int | datasets
+            const trendLine = `| ${now} | ${semanticMode} | ${datasetType} | ${passRate}%${alertMarker} | ${failCount} | skip:${dataIntSkipped}, count:${dataIntCounted} | ${dataset} |`;
 
             // Find or create trend issue
             const issues = await github.rest.issues.listForRepo({
@@ -155,7 +213,7 @@ jobs:
                 repo: context.repo.repo,
                 title: 'Nightly Evaluation Trend',
                 labels: ['nightly-trend', 'documentation'],
-                body: `# Nightly Evaluation Trend Dashboard\n\n| Date | Semantic Mode | Pass Rate | Data-Int (skip/count) | Datasets |\n|------|---|---|---|---|\n${trendLine}\n`
+                body: `# Nightly Evaluation Trend Dashboard\n\n**Alert Thresholds:**\n- 🔴 ALERT: Pass rate drops >5pp\n- ⚠️ SPIKE: Fail count increases 3x or more\n\n| Date | Semantic Mode | Dataset Type | Pass Rate | Fails | Data-Int | Datasets |\n|------|---|---|---|---|---|---|\n${trendLine}\n`
               });
               issueNumber = issue.data.number;
               console.log(`Created new trend issue #${issueNumber}`);
@@ -172,13 +230,13 @@ jobs:
             let body = issue.data.body || '';
 
             // Find table and insert new row
-            const tableMatch = body.match(/\|---\|.*?\n/);
+            const tableMatch = body.match(/\|---.*?\n/);
             if (tableMatch) {
               const insertPos = tableMatch[0].length + body.indexOf(tableMatch[0]);
               body = body.substring(0, insertPos) + trendLine + '\n' + body.substring(insertPos);
             } else {
               // No table found, create one
-              body += `\n\n| Date | Semantic Mode | Pass Rate | Data-Int (skip/count) | Datasets |\n|------|---|---|---|---|\n${trendLine}\n`;
+              body += `\n\n| Date | Semantic Mode | Dataset Type | Pass Rate | Fails | Data-Int | Datasets |\n|------|---|---|---|---|---|---|\n${trendLine}\n`;
             }
 
             // Keep only last 30 entries

@@ -51,6 +51,40 @@ def load_responses(responses_path: Path) -> dict:
     return response_map
 
 
+def detect_dataset_type(dataset: list[dict]) -> tuple[str, bool]:
+    """
+    Auto-detect dataset type based on artifact presence.
+
+    Args:
+        dataset: List of query/response records
+
+    Returns:
+        Tuple of (dataset_type, data_integrity_applicable)
+        - dataset_type: "artifactless" | "artifactbased" | "mixed"
+        - data_integrity_applicable: True if artifacts present, False otherwise
+    """
+    has_artifacts = False
+    has_no_artifacts = False
+
+    for item in dataset or []:
+        # Check for case_dir or artifact_paths (with fallback aliases)
+        case_dir = item.get("case_dir") or item.get("casePath")
+        artifact_paths = item.get("artifact_paths") or item.get("assets") or []
+
+        if case_dir or (isinstance(artifact_paths, list) and len(artifact_paths) > 0):
+            has_artifacts = True
+        else:
+            has_no_artifacts = True
+
+    # Determine type
+    if has_artifacts and has_no_artifacts:
+        return "mixed", True
+    elif has_artifacts:
+        return "artifactbased", True
+    else:
+        return "artifactless", False
+
+
 def create_evaluation_dataset(queries: list[dict], responses: dict) -> list[dict]:
     """
     Create evaluation dataset by merging queries with responses.
@@ -257,9 +291,31 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
     """
     logger.info("Generating summary report")
 
+    # Detect dataset type from results (if available)
+    dataset_type = "unknown"
+    data_integrity_applicable = False
+    expected_baseline = 0.40  # Default mixed baseline
+
+    # Try to infer from result data if present
+    if isinstance(result, dict) and "rows" in result:
+        # Extract dataset from first few rows (sample-based detection)
+        sample_dataset = result.get("rows", [])[:10]  # Sample first 10 rows
+        dataset_type, data_integrity_applicable = detect_dataset_type(sample_dataset)
+
+        # Set expected baseline based on type
+        if dataset_type == "artifactless":
+            expected_baseline = 0.33  # Artifact-less baseline ~33%
+        elif dataset_type == "artifactbased":
+            expected_baseline = 0.50  # Artifact-based baseline ~50%
+        else:  # mixed
+            expected_baseline = 0.40  # Mixed baseline ~40%
+
     summary = {
         "evaluation_timestamp": str(Path(output_dir).stat().st_mtime),
         "semantic_mode": get_semantic_mode(),
+        "dataset_type": dataset_type,
+        "data_integrity_applicable": data_integrity_applicable,
+        "expected_baseline_pass_rate": expected_baseline,
         "total_evaluated": 0,
         "metrics": {
             "step_accuracy": {
