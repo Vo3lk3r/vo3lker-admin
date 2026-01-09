@@ -1,6 +1,9 @@
 /.gitattributes text eol=lf
 * text=auto
 
+# python sources should be LF
+*.py text eol=lf
+
 # shell scripts should be LF
 *.sh text eol=lf
 
