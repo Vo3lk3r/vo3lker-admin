@@ -11,8 +11,17 @@ on:
       - main
       - develop
 
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
 jobs:
   verify:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -88,7 +97,7 @@ jobs:
             output/
 
       - name: Comment PR with Evaluation Results
-        if: github.event_name == 'pull_request' && always()
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false && always()
         uses: actions/github-script@v6
         with:
           script: |
