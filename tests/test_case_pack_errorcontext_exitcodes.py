@@ -128,16 +128,29 @@ class TestCasePackIOErrors:
         ]
         monkeypatch.setattr(sys, "argv", test_args)
 
-        # Call main() wrapper - it has bug with ErrorContext(operation=...)
-        # This test will skip if bug not yet fixed
-        try:
-            exit_code = main()
-            # If we get here, verify non-zero exit code
-            assert exit_code != 0
-        except TypeError as e:
-            # Expected if ErrorContext still uses 'operation' parameter
-            if "unexpected keyword argument" in str(e):
-                pytest.skip("ErrorContext parameter bug in src/case_pack.py (known issue)")
+        # Capture context passed into wrap_exception to verify function_name key
+        captured: dict[str, ErrorContext | None] = {"ctx": None}
+
+        def fake_wrap_exception(
+            exception: Exception, message: object, *, error_class=None, exit_code=None, context=None
+        ):
+            captured["ctx"] = context
+
+            class Dummy:
+                def __init__(self, code: int, msg: object) -> None:
+                    self.exit_code = code
+                    self.message = str(msg)
+
+            return Dummy(exit_code or ExitCode.GENERAL_ERROR, message)
+
+        monkeypatch.setattr("src.case_pack.wrap_exception", fake_wrap_exception)
+
+        exit_code = main()
+
+        # Verify exit code and ErrorContext mapping
+        assert exit_code == ExitCode.GENERAL_ERROR
+        assert captured["ctx"] is not None
+        assert captured["ctx"].function_name == "case_pack_main"
 
 
 class TestErrorContextStableFields:

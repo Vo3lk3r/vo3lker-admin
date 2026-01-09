@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+# ruff: noqa: E402
 import argparse
+import contextlib
 import csv
 import hashlib
 import json
 import logging
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -27,10 +30,10 @@ from src.errors import (
     IntegrityError,
     IOError_,
     wrap_exception,
-)
-from src.evidence import sha256_file, write_manifest_for_path
-from src.legal_render import render_letter_bundle
-from src.ssot_csv import append_row
+)  # noqa: E402
+from src.evidence import sha256_file, write_manifest_for_path  # noqa: E402
+from src.legal_render import render_letter_bundle  # noqa: E402
+from src.ssot_csv import append_row  # noqa: E402
 
 # Tracing support (optional - degrades gracefully)
 try:
@@ -249,11 +252,11 @@ def _write_index_md(
         f"# CASEPACK {case_id}\n",
         "\n",
         "## Case Metadata\n",
-        f"- authority: {case_row.get('authority','').strip()}\n",
-        f"- aktenzeichen: {case_row.get('aktenzeichen','').strip()}\n",
-        f"- deadline: {case_row.get('deadline','').strip()}\n",
-        f"- doc_type: {case_row.get('doc_type','').strip()}\n",
-        f"- created_at: {case_row.get('created_at','').strip()}\n",
+        f"- authority: {case_row.get('authority', '').strip()}\n",
+        f"- aktenzeichen: {case_row.get('aktenzeichen', '').strip()}\n",
+        f"- deadline: {case_row.get('deadline', '').strip()}\n",
+        f"- doc_type: {case_row.get('doc_type', '').strip()}\n",
+        f"- created_at: {case_row.get('created_at', '').strip()}\n",
         "\n",
         "## Files\n",
     ]
@@ -261,7 +264,7 @@ def _write_index_md(
     file_lines: list[str] = []
     for r in sorted(file_rows, key=lambda x: x.get("dest_rel", "")):
         file_lines.append(
-            f"- {r.get('dest_rel','')} | {r.get('sha256','')} | {r.get('description','')} | {r.get('source_path','')}\n"
+            f"- {r.get('dest_rel', '')} | {r.get('sha256', '')} | {r.get('description', '')} | {r.get('source_path', '')}\n"
         )
 
     idx_path.write_text("".join(meta_lines + file_lines), encoding="utf-8")
@@ -284,9 +287,7 @@ def _make_zip_deterministic(zip_path: Path, casepack_root: Path, case_id: str, i
         if rel == "00_INDEX/HASHES.sha256":
             return False
         # exclude 99_EXPORT entirely
-        if rel.startswith("99_EXPORT/"):
-            return False
-        return True
+        return not rel.startswith("99_EXPORT/")
 
     files = [p for p in sorted(casepack_root.rglob("*")) if should_include(p)]
 
@@ -1181,10 +1182,8 @@ def build_legal_case_pack_v2(
             chain_json=chain_json,
         )
     finally:
-        try:
+        with contextlib.suppress(Exception):
             shutil.rmtree(render_dir)
-        except Exception:
-            pass
 
 
 def main() -> int:
@@ -1201,7 +1200,7 @@ def main() -> int:
         logger.error(f"IO error: {e.message}")
         return e.exit_code
     except Exception as e:
-        ctx = ErrorContext(operation="case_pack_main")
+        ctx = ErrorContext(function_name="case_pack_main")
         wrapped = wrap_exception(e, IOError_, context=ctx)
         logger.error(f"Unexpected error: {wrapped.message}")
         return wrapped.exit_code
@@ -1218,7 +1217,7 @@ def _main_impl() -> int:
     from_msg = str(args.from_msg or "").strip() or None
 
     if not case_id and not from_msg:
-        ctx = ErrorContext(operation="case_id_validation")
+        ctx = ErrorContext(function_name="case_id_validation")
         raise ConfigError("Must provide --case-id or --from-msg", context=ctx)
 
     # Output base dir (casepack root is <out_base>/casepacks/<case_id>)
