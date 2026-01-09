@@ -18,13 +18,14 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 # Import error categories for enhanced evaluation
 try:
     from src.errors import ErrorCategory
+
     ERRORS_AVAILABLE = True
 except ImportError:
     ERRORS_AVAILABLE = False
@@ -70,9 +71,7 @@ class SemanticQualityEvaluator:
             )
             logger.info(f"✓ Azure OpenAI client initialized (deployment: {self.deployment_name})")
         except ImportError:
-            logger.warning(
-                "azure-ai-openai not installed. Install with: pip install azure-ai-openai"
-            )
+            logger.warning("azure-ai-openai not installed. Install with: pip install azure-ai-openai")
             self.client = None
         except Exception as e:
             logger.warning(f"Failed to initialize Azure OpenAI client: {e}. Using fallback mode.")
@@ -103,9 +102,7 @@ class SemanticQualityEvaluator:
             return self._score_fallback(exit_code, status, output_sample)
 
         try:
-            prompt = self._build_evaluation_prompt(
-                command_type, exit_code, status, output_sample
-            )
+            prompt = self._build_evaluation_prompt(command_type, exit_code, status, output_sample)
 
             response = self.client.chat.completions.create(
                 model=self.deployment_name,
@@ -173,9 +170,7 @@ Answer these questions:
 Respond with JSON:
 {{"completeness": <score>, "clarity": <score>, "reason": "<one sentence>"}}"""
 
-    def _score_fallback(
-        self, exit_code: int, status: str, output_sample: str | None
-    ) -> dict[str, Any]:
+    def _score_fallback(self, exit_code: int, status: str, output_sample: str | None) -> dict[str, Any]:
         """
         Fallback scoring (code-based) when Claude is unavailable.
 
@@ -213,7 +208,7 @@ Respond with JSON:
     ) -> dict[str, Any]:
         """
         Apply error category-aware scoring adjustments.
-        
+
         Error categories indicate the type of failure:
         - CONFIG: Configuration issues → clarity penalty (user config error)
         - VALIDATION: Input validation → completeness penalty (bad input)
@@ -222,25 +217,25 @@ Respond with JSON:
         - COMPLIANCE: Policy violations → clarity bonus (clear violation)
         - IO: File/resource issues → completeness penalty (resource unavailable)
         - STATE: State machine errors → completeness penalty (bad state)
-        
+
         Args:
             scores: Original scores dict
             error_category: Error category string
             exit_code: Original exit code
-            
+
         Returns:
             Adjusted scores dict
         """
         if exit_code == 0:
             # Success case: no penalty for error categories
             return scores
-        
+
         completeness = scores.get("completeness", 0.0)
         clarity = scores.get("clarity", 0.0)
-        
+
         # Apply category-specific adjustments
         category_upper = error_category.upper()
-        
+
         if category_upper == "CONFIG":
             # Configuration errors: clarity penalty (bad config)
             clarity = max(0.0, clarity - 0.15)
@@ -262,15 +257,15 @@ Respond with JSON:
         elif category_upper == "STATE":
             # State errors: completeness penalty (bad state transition)
             completeness = max(0.0, completeness - 0.20)
-        
+
         # Recalculate overall score with adjusted components
         overall_score = (completeness * 0.6) + (clarity * 0.4)
-        
+
         scores["completeness"] = completeness
         scores["clarity"] = clarity
         scores["overall_score"] = overall_score
         scores["reason"] = f"{scores.get('reason', '')} [adjusted for {category_upper}]"
-        
+
         return scores
 
     def __call__(
@@ -320,9 +315,7 @@ Respond with JSON:
         error_category_str = str(error_category or "").strip() if error_category else None
 
         # Get scores
-        scores = self._score_with_claude(
-            query_id, command_type, exit_code, status, output_sample
-        )
+        scores = self._score_with_claude(query_id, command_type, exit_code, status, output_sample)
 
         # Apply error category boost/penalty if available
         if error_category_str and ERRORS_AVAILABLE:

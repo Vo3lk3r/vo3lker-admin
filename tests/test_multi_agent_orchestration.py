@@ -17,9 +17,8 @@ from typing import Any
 
 import pytest
 
-from src.agent_orchestrator import AgentOrchestrator, WorkflowResult
-from src.agents.base import Agent, AgentConfig, AgentResult
-from src.shared_state import SharedStateManager
+from src.agent_orchestrator import AgentOrchestrator
+from src.agents.base import Agent, AgentConfig
 
 
 class SimpleTestAgent(Agent):
@@ -138,9 +137,7 @@ class TestSingleAgentExecution:
 
         orchestrator.register_agent("test_agent", agent)
         initial_state = {"case_id": "TEST-001", "priority": "high"}
-        result = await orchestrator.run_workflow(
-            ["test_agent"], initial_state=initial_state
-        )
+        result = await orchestrator.run_workflow(["test_agent"], initial_state=initial_state)
 
         assert result.success is True
         # Verify state was available to agent
@@ -284,9 +281,7 @@ class TestSharedStateSync:
         orchestrator._agents["agent2"].depends_on = ["agent1"]
 
         initial_state = {"workflow_id": "W001"}
-        result = await orchestrator.run_workflow(
-            ["agent1", "agent2"], initial_state=initial_state
-        )
+        result = await orchestrator.run_workflow(["agent1", "agent2"], initial_state=initial_state)
 
         assert result.success is True
         state = orchestrator.get_state()

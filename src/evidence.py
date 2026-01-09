@@ -1,21 +1,23 @@
 """
 Evidence and manifest management for vo3lkr case packing.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
-import os
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
-from src.errors import HashMismatchError, ManifestInvalidError, FileNotFoundError_, FileAccessError, ErrorContext
+from src.errors import ErrorContext, FileAccessError, FileNotFoundError_
 
 # Optional: Use hash cache for performance (disabled via config)
 try:
-    from src.hash_cache import sha256_file_cached
     from src.config import get_settings
+    from src.hash_cache import sha256_file_cached
+
     _CACHE_ENABLED = not get_settings().no_cache
 except Exception:
     _CACHE_ENABLED = False
@@ -37,24 +39,22 @@ def sha256_file(path: Path) -> str:
     Performance:
         - Cache hit: ~100x faster than re-hashing
         - Typical hit rate: 80-90% on repeated runs
-        
+
     Raises:
         FileNotFoundError_: If file does not exist
     """
     path_obj = Path(path)
-    
+
     # Check file exists
     if not path_obj.exists():
         raise FileNotFoundError_(
             str(path_obj),
             expected_description="for hashing",
             context=ErrorContext(
-                file_path="evidence.py",
-                function_name="sha256_file",
-                affected_data={"path": str(path_obj)}
-            )
+                file_path="evidence.py", function_name="sha256_file", affected_data={"path": str(path_obj)}
+            ),
         )
-    
+
     # Use cached version if available
     if _CACHE_ENABLED:
         try:
@@ -74,10 +74,8 @@ def sha256_file(path: Path) -> str:
             operation="read",
             reason=str(e),
             context=ErrorContext(
-                file_path="evidence.py",
-                function_name="sha256_file",
-                affected_data={"path": str(path_obj)}
-            )
+                file_path="evidence.py", function_name="sha256_file", affected_data={"path": str(path_obj)}
+            ),
         ) from e
     return h.hexdigest()
 
@@ -125,7 +123,11 @@ def write_manifest_for_path(
         "schema_version": "1.0",
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "target": {
-            "path": str(target_path.relative_to(target_path.parent.parent) if target_path.parent.parent.exists() else target_path.name),
+            "path": str(
+                target_path.relative_to(target_path.parent.parent)
+                if target_path.parent.parent.exists()
+                else target_path.name
+            ),
             "sha256": target_sha,
             "bytes": target_bytes,
         },
@@ -142,17 +144,11 @@ def write_manifest_for_path(
 
     # Write manifest.json
     manifest_json = manifest_dir / f"{manifest_stem}.manifest.json"
-    manifest_json.write_text(
-        json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8"
-    )
+    manifest_json.write_text(json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # Write manifest.sha256
     manifest_sha = manifest_dir / f"{manifest_stem}.manifest.sha256"
-    manifest_sha.write_text(
-        sha256_file(manifest_json) + "\n",
-        encoding="utf-8"
-    )
+    manifest_sha.write_text(sha256_file(manifest_json) + "\n", encoding="utf-8")
 
     return manifest_json
 

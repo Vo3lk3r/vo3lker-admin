@@ -13,14 +13,16 @@ from __future__ import annotations
 import asyncio
 import logging
 import sys
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 try:
     from src.tracing import get_tracer
+
     _tracer = get_tracer(__name__)
     _tracing_available = True
 except Exception:
@@ -85,7 +87,7 @@ class SharedStateManager:
         history = state.get_history(limit=10)
     """
 
-    def __init__(self, initial_state: Optional[dict[str, Any]] = None) -> None:
+    def __init__(self, initial_state: dict[str, Any] | None = None) -> None:
         """
         Initialize shared state.
 
@@ -268,7 +270,7 @@ class SharedStateManager:
             obj = obj[part]
         obj[parts[-1]] = value
 
-    def dump_state(self, output_path: Optional[Path] = None) -> dict[str, Any]:
+    def dump_state(self, output_path: Path | None = None) -> dict[str, Any]:
         """
         Dump current state to dict or file.
 

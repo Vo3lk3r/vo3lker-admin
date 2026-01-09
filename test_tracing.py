@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.tracing import setup_tracing, get_tracer, shutdown_tracing
+from src.tracing import get_tracer, setup_tracing, shutdown_tracing
 
 
 def test_basic_span():
@@ -69,7 +69,7 @@ def test_exception_recording():
         with tracer.start_as_current_span("error_operation") as span:
             span.set_attribute("operation", "intentional_error")
             raise ValueError("Test error for tracing")
-    except ValueError as e:
+    except ValueError:
         # In real code, the span would record the exception
         # For this test, we just verify the span was created
         pass
@@ -152,15 +152,15 @@ def test_autopilot_simulation():
 
 def main():
     """Run all tracing tests."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("VO3LK3R TRACING TEST")
-    print("="*60 + "\n")
+    print("=" * 60 + "\n")
 
     # Initialize tracing
     print("Initializing tracing...")
     provider = setup_tracing(service_name="vo3lkr-tracing-test")
-    print(f"✓ Tracing initialized with service: vo3lkr-tracing-test")
-    print(f"✓ OTLP endpoint: http://localhost:4318\n")
+    print("✓ Tracing initialized with service: vo3lkr-tracing-test")
+    print("✓ OTLP endpoint: http://localhost:4318\n")
 
     try:
         # Run tests
@@ -173,9 +173,9 @@ def main():
         test_case_pack_simulation()
         test_autopilot_simulation()
 
-        print("\n" + "="*60)
+        print("\n" + "=" * 60)
         print("TESTS COMPLETE")
-        print("="*60)
+        print("=" * 60)
         print("\nNext steps:")
         print("1. Check VS Code Trace Viewer for generated spans")
         print("2. Open Command Palette: ai-mlstudio.tracing.open")

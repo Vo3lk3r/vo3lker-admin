@@ -8,8 +8,8 @@ Goal:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 
 
 def _env(name: str, default: str = "") -> str:

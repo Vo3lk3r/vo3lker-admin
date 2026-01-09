@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
@@ -20,17 +20,18 @@ ALLOWED_COMMANDS = {
     "meta_governor": ["meta:governor"],
 }
 
+
 @dataclass
 class CmdResult:
     ok: bool
     exit_code: int
     stdout: str
     stderr: str
-    cmd: List[str]
+    cmd: list[str]
     cwd: str
 
 
-def _run_pwsh(repo_root: str, args: List[str], timeout_s: int = 900) -> CmdResult:
+def _run_pwsh(repo_root: str, args: list[str], timeout_s: int = 900) -> CmdResult:
     """
     Execute vo3lkr.ps1 with a fixed subcommand list.
     Uses argument arrays (no shell=True) to avoid quoting/injection issues.
@@ -91,12 +92,12 @@ def _run_pwsh(repo_root: str, args: List[str], timeout_s: int = 900) -> CmdResul
         )
 
 
-def _resolve_repo_root(repo_root: Optional[str]) -> str:
+def _resolve_repo_root(repo_root: str | None) -> str:
     return repo_root or os.getenv("VO3LK3R_SETUP_CHECK_ROOT") or os.getcwd()
 
 
 @mcp.tool()
-def vo3lkr_ping() -> Dict[str, Any]:
+def vo3lkr_ping() -> dict[str, Any]:
     """Lightweight diagnostic."""
     return {
         "ok": True,
@@ -106,7 +107,7 @@ def vo3lkr_ping() -> Dict[str, Any]:
 
 
 @mcp.tool()
-def vo3lkr_doctor_run(repo_root: str | None = None) -> Dict[str, Any]:
+def vo3lkr_doctor_run(repo_root: str | None = None) -> dict[str, Any]:
     """Run `vo3lkr.ps1 doctor` and return structured output."""
     root = _resolve_repo_root(repo_root)
     res = _run_pwsh(root, ALLOWED_COMMANDS["doctor"])
@@ -114,7 +115,7 @@ def vo3lkr_doctor_run(repo_root: str | None = None) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def vo3lkr_doctor_install(repo_root: str | None = None) -> Dict[str, Any]:
+def vo3lkr_doctor_install(repo_root: str | None = None) -> dict[str, Any]:
     """Run `vo3lkr.ps1 doctor:install` and return structured output."""
     root = _resolve_repo_root(repo_root)
     res = _run_pwsh(root, ALLOWED_COMMANDS["doctor_install"])
@@ -122,7 +123,7 @@ def vo3lkr_doctor_install(repo_root: str | None = None) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def vo3lkr_meta_governor(repo_root: str | None = None) -> Dict[str, Any]:
+def vo3lkr_meta_governor(repo_root: str | None = None) -> dict[str, Any]:
     """Run `vo3lkr.ps1 meta:governor` and return structured output."""
     root = _resolve_repo_root(repo_root)
     res = _run_pwsh(root, ALLOWED_COMMANDS["meta_governor"])

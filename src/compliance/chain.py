@@ -1,6 +1,7 @@
 """
 Chain of custody tracking for compliance evidence.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -20,7 +21,7 @@ def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
         "schema_version": "1.0",
         "type": "chain_of_custody",
         "inventory_hash": inventory_obj.get("hash", ""),
-        "artifacts": []
+        "artifacts": [],
     }
 
     # Build artifact list from inventory
@@ -28,11 +29,13 @@ def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
         if isinstance(artifact_group, list):
             for artifact in artifact_group:
                 if isinstance(artifact, dict):
-                    chain_payload["artifacts"].append({
-                        "path": artifact.get("path", ""),
-                        "sha256": artifact.get("sha256", ""),
-                        "bytes": artifact.get("bytes", 0),
-                    })
+                    chain_payload["artifacts"].append(
+                        {
+                            "path": artifact.get("path", ""),
+                            "sha256": artifact.get("sha256", ""),
+                            "bytes": artifact.get("bytes", 0),
+                        }
+                    )
 
     return chain_payload
 

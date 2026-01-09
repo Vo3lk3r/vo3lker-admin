@@ -21,12 +21,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import Any, Optional
+from typing import Any
 
 
 class ExitCode(IntEnum):
     """Standard exit codes for vo3lkr automation.
-    
+
     Follows Unix conventions:
     - 0: Success
     - 1: General error (non-specific)
@@ -34,6 +34,7 @@ class ExitCode(IntEnum):
     - 3-5: Reserved for specific error categories
     - 100-127: Custom application errors
     """
+
     SUCCESS = 0
     GENERAL_ERROR = 1
     CONFIG_ERROR = 2
@@ -49,6 +50,7 @@ class ExitCode(IntEnum):
 
 class ErrorCategory(IntEnum):
     """Categorize errors by domain."""
+
     CONFIG = 1
     VALIDATION = 2
     INTEGRITY = 3
@@ -62,14 +64,14 @@ class ErrorCategory(IntEnum):
 @dataclass(frozen=True)
 class ErrorContext:
     """Context information for errors (frozen for immutability)."""
-    
-    file_path: Optional[str] = None
-    line_number: Optional[int] = None
-    function_name: Optional[str] = None
-    affected_data: Optional[dict[str, Any]] = None
-    original_exception: Optional[Exception] = None
+
+    file_path: str | None = None
+    line_number: int | None = None
+    function_name: str | None = None
+    affected_data: dict[str, Any] | None = None
+    original_exception: Exception | None = None
     custom_fields: dict[str, Any] = field(default_factory=dict)
-    
+
     def to_dict(self) -> dict[str, Any]:
         """Convert context to dict for logging/reporting."""
         return {
@@ -85,7 +87,7 @@ class ErrorContext:
 
 class Vo3lk3rError(Exception):
     """Base exception for all vo3lkr automation errors.
-    
+
     Provides:
     - Structured error messages
     - Exit codes following Unix conventions
@@ -93,10 +95,10 @@ class Vo3lk3rError(Exception):
     - Context tracking (file, line, function, affected data)
     - Chainable exception support
     """
-    
+
     category: ErrorCategory = ErrorCategory.UNKNOWN
     exit_code: ExitCode = ExitCode.GENERAL_ERROR
-    
+
     def __init__(
         self,
         message: str,
@@ -107,7 +109,7 @@ class Vo3lk3rError(Exception):
         details: dict[str, Any] | None = None,
     ):
         """Initialize error with structured information.
-        
+
         Args:
             message: Human-readable error message
             exit_code: Override default exit code for this instance
@@ -119,18 +121,18 @@ class Vo3lk3rError(Exception):
         self.message = message
         self.context = context or ErrorContext()
         self.details = details or {}
-        
+
         # Allow instance-level override of class defaults
         if exit_code is not None:
             self.exit_code = ExitCode(exit_code) if isinstance(exit_code, int) else exit_code
-        
+
         if category is not None:
             self.category = ErrorCategory(category) if isinstance(category, int) else category
-    
+
     def __str__(self) -> str:
         """User-friendly error message."""
         return self.message
-    
+
     def __repr__(self) -> str:
         """Developer-friendly representation."""
         return (
@@ -139,7 +141,7 @@ class Vo3lk3rError(Exception):
             f"exit_code={self.exit_code.name}, "
             f"category={self.category.name})"
         )
-    
+
     def to_dict(self) -> dict[str, Any]:
         """Convert error to structured dict for JSON logging."""
         return {
@@ -156,25 +158,29 @@ class Vo3lk3rError(Exception):
 # Configuration Errors (Exit Code 2)
 # ============================================================================
 
+
 class ConfigError(Vo3lk3rError):
     """Configuration loading or validation failed."""
+
     category = ErrorCategory.CONFIG
     exit_code = ExitCode.CONFIG_ERROR
 
 
 class ConfigNotFoundError(ConfigError):
     """Required configuration file or setting missing."""
+
     pass
 
 
 class ConfigInvalidError(ConfigError):
     """Configuration is malformed or invalid."""
+
     pass
 
 
 class ConfigMissingFieldError(ConfigError):
     """Required configuration field is missing."""
-    
+
     def __init__(self, field_name: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Missing required configuration field: {field_name}"
         super().__init__(message, context=context, **kwargs)
@@ -185,15 +191,17 @@ class ConfigMissingFieldError(ConfigError):
 # Validation Errors (Exit Code 3)
 # ============================================================================
 
+
 class ValidationError(Vo3lk3rError):
     """Data validation failed."""
+
     category = ErrorCategory.VALIDATION
     exit_code = ExitCode.VALIDATION_ERROR
 
 
 class SchemaValidationError(ValidationError):
     """JSON schema validation failed."""
-    
+
     def __init__(self, schema_name: str, reason: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Schema validation failed for {schema_name}: {reason}"
         super().__init__(message, context=context, **kwargs)
@@ -203,7 +211,7 @@ class SchemaValidationError(ValidationError):
 
 class TypeValidationError(ValidationError):
     """Type validation failed."""
-    
+
     def __init__(self, field_name: str, expected: str, actual: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Type validation failed for {field_name}: expected {expected}, got {actual}"
         super().__init__(message, context=context, **kwargs)
@@ -214,8 +222,17 @@ class TypeValidationError(ValidationError):
 
 class RangeValidationError(ValidationError):
     """Value is out of valid range."""
-    
-    def __init__(self, field_name: str, min_val: Any = None, max_val: Any = None, actual: Any = None, *, context: ErrorContext | None = None, **kwargs):
+
+    def __init__(
+        self,
+        field_name: str,
+        min_val: Any = None,
+        max_val: Any = None,
+        actual: Any = None,
+        *,
+        context: ErrorContext | None = None,
+        **kwargs,
+    ):
         bounds = []
         if min_val is not None:
             bounds.append(f">= {min_val}")
@@ -234,15 +251,17 @@ class RangeValidationError(ValidationError):
 # Integrity Errors (Exit Code 4)
 # ============================================================================
 
+
 class IntegrityError(Vo3lk3rError):
     """Data integrity check failed."""
+
     category = ErrorCategory.INTEGRITY
     exit_code = ExitCode.INTEGRITY_ERROR
 
 
 class HashMismatchError(IntegrityError):
     """SHA256 hash does not match expected value."""
-    
+
     def __init__(self, file_path: str, expected: str, actual: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Hash mismatch for {file_path}: expected {expected[:8]}..., got {actual[:8]}..."
         super().__init__(message, context=context, **kwargs)
@@ -253,7 +272,7 @@ class HashMismatchError(IntegrityError):
 
 class ManifestInvalidError(IntegrityError):
     """Manifest file is invalid or corrupted."""
-    
+
     def __init__(self, manifest_path: str, reason: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Invalid manifest {manifest_path}: {reason}"
         super().__init__(message, context=context, **kwargs)
@@ -263,7 +282,7 @@ class ManifestInvalidError(IntegrityError):
 
 class MissingArtifactError(IntegrityError):
     """Expected artifact file is missing."""
-    
+
     def __init__(self, artifact_path: str, expected_by: str = "", *, context: ErrorContext | None = None, **kwargs):
         source = f" (expected by {expected_by})" if expected_by else ""
         message = f"Missing artifact: {artifact_path}{source}"
@@ -276,16 +295,20 @@ class MissingArtifactError(IntegrityError):
 # Runtime Errors (Exit Code 5)
 # ============================================================================
 
+
 class RuntimeError_(Vo3lk3rError):
     """Runtime execution failed (rename to avoid shadowing builtin)."""
+
     category = ErrorCategory.RUNTIME
     exit_code = ExitCode.RUNTIME_ERROR
 
 
 class ExecutionError(RuntimeError_):
     """Command or task execution failed."""
-    
-    def __init__(self, command: str, exit_code: int, stderr: str = "", *, context: ErrorContext | None = None, **kwargs):
+
+    def __init__(
+        self, command: str, exit_code: int, stderr: str = "", *, context: ErrorContext | None = None, **kwargs
+    ):
         message = f"Execution failed: {command} (exit code {exit_code})"
         if stderr:
             message += f"\n  stderr: {stderr[:200]}"
@@ -297,7 +320,7 @@ class ExecutionError(RuntimeError_):
 
 class TimeoutError_(RuntimeError_):
     """Operation timed out."""
-    
+
     def __init__(self, operation: str, timeout_seconds: float, *, context: ErrorContext | None = None, **kwargs):
         message = f"Timeout: {operation} exceeded {timeout_seconds}s"
         super().__init__(message, context=context, **kwargs)
@@ -309,15 +332,17 @@ class TimeoutError_(RuntimeError_):
 # Compliance Errors (Exit Code 10)
 # ============================================================================
 
+
 class ComplianceError(Vo3lk3rError):
     """Compliance check failed."""
+
     category = ErrorCategory.COMPLIANCE
     exit_code = ExitCode.COMPLIANCE_ERROR
 
 
 class GuardrailViolationError(ComplianceError):
     """Guardrail policy violated."""
-    
+
     def __init__(self, guardrail_name: str, reason: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Guardrail violation '{guardrail_name}': {reason}"
         super().__init__(message, context=context, **kwargs)
@@ -327,7 +352,7 @@ class GuardrailViolationError(ComplianceError):
 
 class AuditTrailError(ComplianceError):
     """Audit trail validation failed."""
-    
+
     def __init__(self, expected: str, actual: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Audit trail mismatch: expected {expected}, got {actual}"
         super().__init__(message, context=context, **kwargs)
@@ -339,16 +364,20 @@ class AuditTrailError(ComplianceError):
 # IO Errors (Exit Code 11)
 # ============================================================================
 
+
 class IOError_(Vo3lk3rError):
     """File or I/O operation failed (rename to avoid shadowing builtin)."""
+
     category = ErrorCategory.IO
     exit_code = ExitCode.IO_ERROR
 
 
 class FileNotFoundError_(IOError_):
     """Required file not found."""
-    
-    def __init__(self, file_path: str, expected_description: str = "", *, context: ErrorContext | None = None, **kwargs):
+
+    def __init__(
+        self, file_path: str, expected_description: str = "", *, context: ErrorContext | None = None, **kwargs
+    ):
         desc = f" ({expected_description})" if expected_description else ""
         message = f"File not found: {file_path}{desc}"
         super().__init__(message, context=context, **kwargs)
@@ -358,7 +387,7 @@ class FileNotFoundError_(IOError_):
 
 class FileAccessError(IOError_):
     """Cannot read or write file (permissions, locks, etc)."""
-    
+
     def __init__(self, file_path: str, operation: str, reason: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Cannot {operation} {file_path}: {reason}"
         super().__init__(message, context=context, **kwargs)
@@ -369,7 +398,7 @@ class FileAccessError(IOError_):
 
 class DirectoryNotFoundError(IOError_):
     """Required directory not found."""
-    
+
     def __init__(self, dir_path: str, *, context: ErrorContext | None = None, **kwargs):
         message = f"Directory not found: {dir_path}"
         super().__init__(message, context=context, **kwargs)
@@ -380,16 +409,20 @@ class DirectoryNotFoundError(IOError_):
 # State Errors (Exit Code 13)
 # ============================================================================
 
+
 class StateError(Vo3lk3rError):
     """Application or data state is invalid."""
+
     category = ErrorCategory.STATE
     exit_code = ExitCode.STATE_ERROR
 
 
 class InvalidStateTransitionError(StateError):
     """Cannot transition to requested state."""
-    
-    def __init__(self, from_state: str, to_state: str, reason: str = "", *, context: ErrorContext | None = None, **kwargs):
+
+    def __init__(
+        self, from_state: str, to_state: str, reason: str = "", *, context: ErrorContext | None = None, **kwargs
+    ):
         msg = f"Invalid state transition: {from_state} → {to_state}"
         if reason:
             msg += f" ({reason})"
@@ -401,7 +434,7 @@ class InvalidStateTransitionError(StateError):
 
 class DependencyError(StateError):
     """Required dependency missing or unavailable."""
-    
+
     def __init__(self, dependency_name: str, reason: str = "", *, context: ErrorContext | None = None, **kwargs):
         msg = f"Dependency missing: {dependency_name}"
         if reason:
@@ -415,6 +448,7 @@ class DependencyError(StateError):
 # Error Recovery & Handling
 # ============================================================================
 
+
 def wrap_exception(
     exception: Exception,
     message: str,
@@ -424,7 +458,7 @@ def wrap_exception(
     context: ErrorContext | None = None,
 ) -> Vo3lk3rError:
     """Wrap a generic exception as Vo3lk3rError for consistent handling.
-    
+
     Usage:
         try:
             value = json.loads(text)
@@ -449,7 +483,7 @@ def wrap_exception(
                 original_exception=exception,
                 custom_fields=context.custom_fields,
             )
-    
+
     return error_class(
         message,
         exit_code=exit_code or error_class.exit_code,

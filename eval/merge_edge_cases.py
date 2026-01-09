@@ -7,6 +7,7 @@ Run: python eval/merge_edge_cases.py
 import json
 from pathlib import Path
 
+
 def merge_edge_cases():
     """Load edge cases and merge into main queries.json"""
 
@@ -41,6 +42,7 @@ def merge_edge_cases():
     print(f"Merged: {merged_count} edge cases")
     print(f"Total queries: {len(queries)}")
     print(f"Saved to {queries_path}")
+
 
 if __name__ == "__main__":
     merge_edge_cases()

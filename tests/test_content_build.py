@@ -1,9 +1,8 @@
 """
 Test suite for content_build.py: Queue processing, manifests, SSOT updates.
 """
-import csv
+
 import json
-from pathlib import Path
 
 import pytest
 
@@ -222,7 +221,7 @@ def test_content_build_empty_fields_handled(content_queue_setup, tmp_path):
         "hashtags": "",
         "length_s": "",
         "platform": "",
-        "format": ""
+        "format": "",
     }
 
     # Should not raise

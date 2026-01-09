@@ -75,4 +75,3 @@ Multi-phase automation orchestrator: PowerShell command hub with Python task mod
 - Keep patches/ under size guard; verify will fail if any file exceeds limit.
 - When adding registers or pipeline steps, update autopilot summary wiring and evaluation queries in eval/queries.json to keep metrics aligned.
 - **Evaluation**: If adding new test scenarios, update both queries.json and responses.json; regenerate with generate_responses.py. Keep pass-rate baseline realistic (30%+).
-

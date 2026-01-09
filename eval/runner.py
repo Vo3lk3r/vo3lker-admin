@@ -20,9 +20,9 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math  # For checking NaN values
 import sys
 from pathlib import Path
-import math  # For checking NaN values
 
 # Set up logging
 logging.basicConfig(
@@ -51,9 +51,7 @@ def load_responses(responses_path: Path) -> dict:
     return response_map
 
 
-def create_evaluation_dataset(
-    queries: list[dict], responses: dict
-) -> list[dict]:
+def create_evaluation_dataset(queries: list[dict], responses: dict) -> list[dict]:
     """
     Create evaluation dataset by merging queries with responses.
 
@@ -91,9 +89,7 @@ def save_jsonl(data: list[dict], path: Path) -> None:
     logger.info(f"Saved {len(data)} records to {path}")
 
 
-def run_evaluation(
-    dataset_path: Path, output_dir: Path, verbose: bool = False
-) -> dict:
+def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) -> dict:
     """
     Run evaluation using custom evaluators.
 
@@ -109,20 +105,21 @@ def run_evaluation(
 
     try:
         from azure.ai.evaluation import evaluate
+
         # Try relative import first, then absolute
         try:
             from evaluators import (
-                StepAccuracyEvaluator,
-                DataIntegrityEvaluator,
                 CompletionRateEvaluator,
+                DataIntegrityEvaluator,
                 SemanticQualityEvaluator,
+                StepAccuracyEvaluator,
             )
         except ImportError:
             from eval.evaluators import (
-                StepAccuracyEvaluator,
-                DataIntegrityEvaluator,
                 CompletionRateEvaluator,
+                DataIntegrityEvaluator,
                 SemanticQualityEvaluator,
+                StepAccuracyEvaluator,
             )
     except ImportError as e:
         logger.error(f"Failed to import evaluation modules: {e}")
@@ -196,7 +193,7 @@ def run_evaluation(
             evaluator_config=evaluator_config,
         )
 
-        logger.info(f"Evaluation completed successfully")
+        logger.info("Evaluation completed successfully")
         logger.info(f"Results saved to {output_path}")
 
         # Clean NaN/NaT values from result before returning
@@ -207,13 +204,13 @@ def run_evaluation(
                 return {k: clean_nat_values(v) for k, v in obj.items()}
             elif isinstance(obj, list):
                 return [clean_nat_values(v) for v in obj]
-            elif hasattr(obj, '__class__'):
+            elif hasattr(obj, "__class__"):
                 class_name = str(obj.__class__)
-                if 'NaTType' in class_name or 'NaT' in class_name:
+                if "NaTType" in class_name or "NaT" in class_name:
                     return None
-                elif 'DataFrame' in class_name:
+                elif "DataFrame" in class_name:
                     # Convert DataFrame to dict without NaT
-                    return obj.fillna('').to_dict(orient='records')
+                    return obj.fillna("").to_dict(orient="records")
             try:
                 if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
                     return None
@@ -229,9 +226,7 @@ def run_evaluation(
         raise
 
 
-def generate_summary_report(
-    result: dict, output_dir: Path, verbose: bool = False
-) -> dict:
+def generate_summary_report(result: dict, output_dir: Path, verbose: bool = False) -> dict:
     """
     Generate human-readable summary report from evaluation results.
 
@@ -280,11 +275,7 @@ def generate_summary_report(
 
     # Calculate overall pass rate
     total_checks = sum(
-        (
-            summary["metrics"][m]["pass"]
-            + summary["metrics"][m]["partial"]
-            + summary["metrics"][m]["fail"]
-        )
+        (summary["metrics"][m]["pass"] + summary["metrics"][m]["partial"] + summary["metrics"][m]["fail"])
         for m in summary["metrics"]
     )
     if total_checks > 0:
@@ -300,9 +291,12 @@ def generate_summary_report(
             return {k: clean_for_json(v) for k, v in obj.items()}
         elif isinstance(obj, list):
             return [clean_for_json(v) for v in obj]
-        elif isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
-            return None
-        elif hasattr(obj, '__class__') and 'NaTType' in str(obj.__class__):
+        elif (
+            isinstance(obj, float)
+            and (math.isnan(obj) or math.isinf(obj))
+            or hasattr(obj, "__class__")
+            and "NaTType" in str(obj.__class__)
+        ):
             return None
         else:
             return obj
@@ -343,7 +337,7 @@ def main(
         responses_path = responses_path or (eval_dir / "responses.json")
         output_dir = output_dir or (eval_dir / "results")
 
-        logger.info(f"Evaluation Configuration:")
+        logger.info("Evaluation Configuration:")
         logger.info(f"  Queries:   {queries_path}")
         logger.info(f"  Responses: {responses_path}")
         logger.info(f"  Output:    {output_dir}")
@@ -393,9 +387,7 @@ def main(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Evaluate vo3lkr automation using custom evaluators"
-    )
+    parser = argparse.ArgumentParser(description="Evaluate vo3lkr automation using custom evaluators")
     parser.add_argument(
         "--queries",
         type=Path,

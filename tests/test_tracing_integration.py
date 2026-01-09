@@ -1,18 +1,18 @@
 """
 Test suite for tracing.py: OpenTelemetry setup, spans, attributes, graceful degradation.
 """
+
 import os
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import patch
 
 import pytest
 
 from src.tracing import (
+    _parse_endpoint_host_port,
+    _should_skip_exporter,
     get_tracer,
     setup_tracing,
     shutdown_tracing,
-    _should_skip_exporter,
-    _parse_endpoint_host_port,
-    _is_endpoint_reachable,
 )
 
 
@@ -21,6 +21,7 @@ def clean_tracing_state():
     """Clean up tracing state before and after test."""
     # Store original state
     import src.tracing as tracing_module
+
     original_provider = tracing_module._tracer_provider
 
     # Reset state
@@ -85,12 +86,7 @@ def test_tracing_span_attributes_multiple(clean_tracing_state, mock_otlp_endpoin
     setup_tracing(otlp_endpoint=mock_otlp_endpoint)
     tracer = get_tracer("test_module")
 
-    attributes = {
-        "operation": "test_operation",
-        "user_id": 123,
-        "timestamp": 1234567890,
-        "success": True
-    }
+    attributes = {"operation": "test_operation", "user_id": 123, "timestamp": 1234567890, "success": True}
 
     with tracer.start_as_current_span("multi_attr_span") as span:
         for key, value in attributes.items():
@@ -194,6 +190,7 @@ def test_tracing_shutdown(clean_tracing_state, mock_otlp_endpoint):
     shutdown_tracing()
 
     import src.tracing as tracing_module
+
     assert tracing_module._tracer_provider is None
 
 

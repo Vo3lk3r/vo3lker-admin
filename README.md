@@ -275,4 +275,3 @@ See [01_SYSTEM/](01_SYSTEM/) for registers and schemas.
 **Version**: 2.0.0 (Phase 2 Complete)
 **License**: MIT
 **Maintainer**: Vo3lk3r Team
-

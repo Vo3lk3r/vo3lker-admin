@@ -15,11 +15,11 @@ import asyncio
 import logging
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 try:
     from src.tracing import get_tracer
+
     _tracer = get_tracer(__name__)
     _tracing_available = True
 except Exception:
@@ -80,7 +80,7 @@ class AgentResult:
     output: dict[str, Any]
     """Output data from agent"""
 
-    error: Optional[str] = None
+    error: str | None = None
     """Error message if status is not 'success'"""
 
     duration_seconds: float = 0.0
@@ -181,13 +181,13 @@ class Agent:
                     retries_used=retries_used,
                 )
 
-            except asyncio.TimeoutError as e:
+            except TimeoutError:
                 error_msg = f"Agent execution timeout after {self.config.timeout}s"
                 self.logger.warning(f"{error_msg} (attempt {attempt + 1})")
                 retries_used = attempt
 
                 if attempt < self.config.retries:
-                    delay = self.config.retry_delay * (2 ** attempt)
+                    delay = self.config.retry_delay * (2**attempt)
                     self.logger.info(f"Retrying in {delay}s...")
                     await asyncio.sleep(delay)
                     continue
@@ -207,7 +207,7 @@ class Agent:
                 retries_used = attempt
 
                 if attempt < self.config.retries:
-                    delay = self.config.retry_delay * (2 ** attempt)
+                    delay = self.config.retry_delay * (2**attempt)
                     self.logger.info(f"Retrying in {delay}s...")
                     await asyncio.sleep(delay)
                     continue

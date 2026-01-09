@@ -1,6 +1,7 @@
 """
 Test suite for compliance_snapshot.py: Date ranges, digests, snapshots.
 """
+
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -8,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from src.compliance_snapshot import (
-    _parse_date,
     _date_range_inclusive,
+    _parse_date,
     _safe_filename,
 )
 
@@ -39,14 +40,16 @@ def daily_digests(tmp_path):
         # Manifest with SSOT changes
         manifest = day_dir / "DAILY_DIGEST.manifest.json"
         manifest.write_text(
-            json.dumps({
-                "context": {
-                    "ssot_changes": [
-                        {"operation": "append", "target": "registers/tasks.csv"},
-                        {"operation": "update", "target": "registers/deadlines.csv"}
-                    ]
+            json.dumps(
+                {
+                    "context": {
+                        "ssot_changes": [
+                            {"operation": "append", "target": "registers/tasks.csv"},
+                            {"operation": "update", "target": "registers/deadlines.csv"},
+                        ]
+                    }
                 }
-            })
+            )
         )
 
     return daily_root
@@ -136,10 +139,10 @@ def test_digest_parsing_artifact_extraction(daily_digests):
 
     content = digest_md.read_text()
     # Look for manifest lines
-    manifest_lines = [l for l in content.split('\n') if 'manifest.json' in l]
+    manifest_lines = [l for l in content.split("\n") if "manifest.json" in l]
 
     assert len(manifest_lines) == 2, f"Expected 2 manifests, found {len(manifest_lines)}"
-    assert all('sha256=' in l for l in manifest_lines), "All lines should have sha256 hashes"
+    assert all("sha256=" in l for l in manifest_lines), "All lines should have sha256 hashes"
 
 
 def test_ssot_changes_loading(daily_digests):
@@ -185,5 +188,5 @@ def test_compliance_snapshot_path_masking():
 
     # Simulate path masking (relative to repo)
     if full_path.startswith(repo_root):
-        rel = full_path[len(repo_root):].lstrip('/')
+        rel = full_path[len(repo_root) :].lstrip("/")
         assert rel == "data/sensitive/file.txt"

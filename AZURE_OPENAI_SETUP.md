@@ -253,4 +253,3 @@ Bei Fragen:
 - Azure Docs: https://learn.microsoft.com/azure/ai-services/openai/
 - Repo Issues: https://github.com/Vo3lk3r/vo3lkr-setup-check
 - Fallback immer verfügbar (kein Azure nötig)
-

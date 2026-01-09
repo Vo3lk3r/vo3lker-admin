@@ -1,4 +1,5 @@
 """Benchmark hash cache performance."""
+
 import sys
 from pathlib import Path
 
@@ -6,14 +7,15 @@ from pathlib import Path
 repo_root = Path(__file__).parent.parent
 sys.path.insert(0, str(repo_root))
 
-from src.hash_cache import sha256_file_cached, get_cached_hasher
 import time
+
+from src.hash_cache import get_cached_hasher, sha256_file_cached
 
 
 def main() -> None:
     """Run hash cache performance benchmark."""
     # Test file
-    test_file = Path('README.md')
+    test_file = Path("README.md")
 
     # First call (miss)
     start = time.time()
@@ -31,12 +33,12 @@ def main() -> None:
     # Prevent division by zero in speedup calculation
     time2 = max(time2, 1e-9)
 
-    print(f'✓ Hash cache benchmark passed')
-    print(f'  Hash: {hash1[:16]}...')
-    print(f'  Match: {hash1 == hash2}')
-    print(f'  First call: {time1*1000:.2f}ms (miss)')
-    print(f'  Second call: {time2*1000:.2f}ms (hit)')
-    print(f'  Speedup: {time1/time2:.1f}x')
+    print("✓ Hash cache benchmark passed")
+    print(f"  Hash: {hash1[:16]}...")
+    print(f"  Match: {hash1 == hash2}")
+    print(f"  First call: {time1*1000:.2f}ms (miss)")
+    print(f"  Second call: {time2*1000:.2f}ms (hit)")
+    print(f"  Speedup: {time1/time2:.1f}x")
     print(f'  Cache: {stats["hits"]} hits, {stats["misses"]} misses, {stats["hit_rate"]*100:.1f}% hit rate')
 
 

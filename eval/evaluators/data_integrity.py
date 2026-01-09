@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 
 class DataIntegrityEvaluator:
@@ -66,7 +65,7 @@ class DataIntegrityEvaluator:
                 "manifest_integrity": False,
                 "field_presence": {},
                 "status": "fail",
-                "reason": f"Output directory missing: {output_dir}"
+                "reason": f"Output directory missing: {output_dir}",
             }
 
         # Check JSON format compliance
@@ -117,6 +116,5 @@ class DataIntegrityEvaluator:
             "json_files_checked": len(json_files),
             "manifest_files_checked": len(manifest_files),
             "status": status,
-            "reason": f"JSON valid: {format_valid}, Manifests valid: {manifest_valid}"
+            "reason": f"JSON valid: {format_valid}, Manifests valid: {manifest_valid}",
         }
-

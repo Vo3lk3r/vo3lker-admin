@@ -9,6 +9,7 @@ Run: python eval/normalize_responses.py
 import json
 from pathlib import Path
 
+
 def normalize_responses():
     """Normalize all 76 responses with required evaluator fields"""
 
@@ -82,7 +83,9 @@ def normalize_responses():
             total_steps = len(steps_list)
             completed_steps = 0
             if steps_list:
-                completed_steps = len([s for s in steps_list if isinstance(s, dict) and s.get("status") in ("ok", "success")])
+                completed_steps = len(
+                    [s for s in steps_list if isinstance(s, dict) and s.get("status") in ("ok", "success")]
+                )
             response["counts"] = {
                 "total": total_steps,
                 "completed": completed_steps,
@@ -130,6 +133,7 @@ def normalize_responses():
             print(f"  - {issue}")
     else:
         print("\nAll responses validated successfully!")
+
 
 if __name__ == "__main__":
     normalize_responses()

@@ -1,0 +1,14 @@
+
+=== VO3LK3R CLEANUP PLAN ===
+RepoRoot: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check
+IncludeOutput=True IncludeReports=False IncludeVenv=False IncludeNodeModules=False
+
+- SKIP (missing): C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output\temp\
+- SKIP (missing): C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output\cache\
+- SKIP (missing): C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\data\outbox\
+- SKIP (missing): C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output_smoke_outbox\
+- SKIP (missing): C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output_fixture_outbox\
+- WILL DELETE: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output\_locks  (0 MB)
+- WILL DELETE: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output  (0,03 MB)
+
+Plan only. To execute, re-run with -IUnderstand.

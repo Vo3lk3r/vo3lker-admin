@@ -3,19 +3,19 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 
 @dataclass
 class ValidationResult:
     ok: bool
-    errors: List[str]
+    errors: list[str]
 
 
 _REQUIRED_PROMPT_FIELDS = ("id", "name", "text")
 
 
-def _load_json(path: Path) -> Dict[str, Any]:
+def _load_json(path: Path) -> dict[str, Any]:
     raw = path.read_text(encoding="utf-8")
     return json.loads(raw)
 
@@ -25,7 +25,7 @@ def _is_non_empty_string(value: Any) -> bool:
 
 
 def validate_prompts_file(path: Path) -> ValidationResult:
-    errors: List[str] = []
+    errors: list[str] = []
 
     if not path.exists():
         return ValidationResult(ok=False, errors=[f"file not found: {path}"])
@@ -80,7 +80,7 @@ def validate_prompts_file(path: Path) -> ValidationResult:
     return ValidationResult(ok=not errors, errors=errors)
 
 
-def load_validated_prompts(path: Path) -> Tuple[Dict[str, Any], ValidationResult]:
+def load_validated_prompts(path: Path) -> tuple[dict[str, Any], ValidationResult]:
     result = validate_prompts_file(path)
     if not result.ok:
         return {}, result

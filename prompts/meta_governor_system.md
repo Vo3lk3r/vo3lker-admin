@@ -21,4 +21,3 @@ Regeln:
 Ausgabeformat:
 - Erst Kurzfassung (für Jan, 3–7 Bulletpoints)
 - Dann Profiversion als Dateien/Struktur (wie in Spec).
-

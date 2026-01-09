@@ -2,6 +2,7 @@ import json
 import subprocess
 from pathlib import Path
 
+
 def test_doctor_creates_summary():
     """Ensure the 'doctor' subcommand generates a valid DOCTOR_SUMMARY.json."""
     repo_root = Path(__file__).resolve().parents[1]
@@ -13,22 +14,23 @@ def test_doctor_creates_summary():
         doctor_summary_path.unlink()
 
     # Run the 'doctor' subcommand
-    subprocess.run([
-        "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass",
-        "-File", str(repo_root / "vo3lkr.ps1"), "doctor"
-    ], check=False)
+    subprocess.run(
+        ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo_root / "vo3lkr.ps1"), "doctor"],
+        check=False,
+    )
 
     # Verify the summary file was created
     assert doctor_summary_path.exists(), "DOCTOR_SUMMARY.json was not created."
 
     # Validate the contents of the summary
-    with open(doctor_summary_path, "r", encoding="utf-8") as f:
+    with open(doctor_summary_path, encoding="utf-8") as f:
         summary = json.load(f)
 
     assert "timestamp" in summary, "Missing 'timestamp' in DOCTOR_SUMMARY.json."
     assert "repo_root" in summary, "Missing 'repo_root' in DOCTOR_SUMMARY.json."
     assert "status" in summary, "Missing 'status' in DOCTOR_SUMMARY.json."
     assert "checks" in summary, "Missing 'checks' in DOCTOR_SUMMARY.json."
+
 
 def test_doctor_handles_no_patches():
     """Ensure the 'doctor' subcommand handles missing patches directory gracefully."""
@@ -43,16 +45,16 @@ def test_doctor_handles_no_patches():
 
     try:
         # Run the 'doctor' subcommand
-        subprocess.run([
-            "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass",
-            "-File", str(repo_root / "vo3lkr.ps1"), "doctor"
-        ], check=False)
+        subprocess.run(
+            ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo_root / "vo3lkr.ps1"), "doctor"],
+            check=False,
+        )
 
         # Verify the summary file was created
         assert doctor_summary_path.exists(), "DOCTOR_SUMMARY.json was not created."
 
         # Validate the contents of the summary
-        with open(doctor_summary_path, "r", encoding="utf-8") as f:
+        with open(doctor_summary_path, encoding="utf-8") as f:
             summary = json.load(f)
 
         assert "checks" in summary, "Missing 'checks' in DOCTOR_SUMMARY.json."

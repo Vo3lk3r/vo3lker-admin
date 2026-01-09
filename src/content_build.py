@@ -102,8 +102,7 @@ def _write_artifacts(row: dict, out_dir: Path) -> Path:
                 "",
                 hashtags,
             ]
-        )
-        .strip()
+        ).strip()
         + "\n",
         encoding="utf-8",
     )

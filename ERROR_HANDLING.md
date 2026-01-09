@@ -1,7 +1,7 @@
 # Error Handling Guide - vo3lkr Automation Framework
 
-**Last Updated**: January 2026  
-**Version**: 2.0  
+**Last Updated**: January 2026
+**Version**: 2.0
 **Audience**: Developers, DevOps engineers, QA specialists
 
 ---
@@ -283,7 +283,7 @@ def validate_patch_size(patch_path: Path) -> int:
     """Raise ComplianceError if patch exceeds 25 MB limit."""
     size = patch_path.stat().st_size
     max_bytes = 25 * 1024 * 1024
-    
+
     if size > max_bytes:
         ctx = ErrorContext(
             file_path=str(patch_path),
@@ -294,7 +294,7 @@ def validate_patch_size(patch_path: Path) -> int:
             }
         )
         raise ComplianceError(f"Patch exceeds 25 MB limit", context=ctx)
-    
+
     return size
 ```
 
@@ -369,7 +369,7 @@ logger.error(f"{error.message} in {error.context.file_path}")
 
 # Full context in logs:
 logger.debug(f"Error context: {error.context}")
-# Output: "ErrorContext(file_path='output/report.txt', 
+# Output: "ErrorContext(file_path='output/report.txt',
 #          affected_data={'expected': 'abc123', 'actual': 'def456'})"
 ```
 
@@ -386,19 +386,19 @@ from src.evidence import sha256_file, verify_manifest
 
 def process_artifact(artifact_path: Path, manifest_path: Path) -> str:
     """Process artifact and verify manifest."""
-    
+
     # Check file exists
     if not artifact_path.exists():
         ctx = ErrorContext(file_path=str(artifact_path))
         raise FileAccessError(f"File not found: {artifact_path}", context=ctx)
-    
+
     # Compute hash
     try:
         actual_hash = sha256_file(artifact_path)
     except PermissionError as e:
         ctx = ErrorContext(file_path=str(artifact_path), operation="hash_compute")
         raise FileAccessError("Cannot read file", context=ctx) from e
-    
+
     # Verify manifest
     try:
         verify_manifest(artifact_path, actual_hash)
@@ -444,16 +444,16 @@ from src.errors import ConfigError, ConfigNotFoundError, ConfigInvalidError, Err
 
 def load_settings() -> Settings:
     """Load and validate settings with error handling."""
-    
+
     settings_path = Path("01_SYSTEM/config/settings.yaml")
-    
+
     if not settings_path.exists():
         ctx = ErrorContext(file_path=str(settings_path), operation="load_settings")
         raise ConfigNotFoundError(
             "Settings file not found",
             context=ctx,
         )
-    
+
     try:
         import yaml
         with settings_path.open() as f:
@@ -464,7 +464,7 @@ def load_settings() -> Settings:
             line_number=e.problem_mark.line if hasattr(e, 'problem_mark') else None,
         )
         raise ConfigInvalidError("Invalid YAML syntax", context=ctx) from e
-    
+
     # Validate required fields
     required = {"ssot_root", "output_dir"}
     if not required.issubset(data.keys()):
@@ -477,7 +477,7 @@ def load_settings() -> Settings:
             f"Missing required fields: {missing}",
             context=ctx,
         )
-    
+
     return Settings(**data)
 ```
 
@@ -495,7 +495,7 @@ def test_file_access_error():
     """Test FileAccessError with context."""
     ctx = ErrorContext(file_path="test.txt", operation="read")
     error = FileAccessError("Cannot read", context=ctx)
-    
+
     assert error.message == "Cannot read"
     assert error.exit_code == 7  # IO_ERROR
     assert error.context.file_path == "test.txt"
@@ -520,7 +520,7 @@ def test_automation_denylist_compliance():
     """Test that automation raises ComplianceError for denied paths."""
     from src.automation import run_automation
     from src.errors import ComplianceError
-    
+
     # Try to process from denied directory
     with pytest.raises(ComplianceError):
         run_automation(
@@ -553,7 +553,7 @@ def test_automation_denylist_compliance():
    ```python
    # Good
    raise HashMismatchError("SHA256 mismatch")
-   
+
    # Avoid
    raise Exception("Something went wrong")
    ```
@@ -591,7 +591,7 @@ def test_automation_denylist_compliance():
    ```python
    # Bad
    raise Exception("Error occurred")
-   
+
    # Good
    raise FileAccessError("Cannot access file", context=ctx)
    ```
@@ -601,7 +601,7 @@ def test_automation_denylist_compliance():
    # Bad
    except Exception:
        raise FileAccessError("Wrapped")  # Loses original traceback!
-   
+
    # Good
    except Exception as e:
        raise FileAccessError("Wrapped") from e  # Preserves chain
@@ -611,7 +611,7 @@ def test_automation_denylist_compliance():
    ```python
    # Bad
    raise FileAccessError("File error")
-   
+
    # Good
    raise FileAccessError("File error", context=ErrorContext(file_path=str(path)))
    ```
@@ -663,4 +663,3 @@ print(result)
 **Version History**:
 - 2.0 (Jan 2026): Added error category scoring in semantic evaluator
 - 1.0 (Jan 2026): Initial error handling framework
-

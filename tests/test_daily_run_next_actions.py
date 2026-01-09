@@ -44,4 +44,6 @@ def test_daily_run_next_actions_has_entries(tmp_path):
     assert "## Next Actions" in report_text
     assert "TODO: build a prioritized list" not in report_text
     # Ensure at least one bullet is present
-    assert any(line.strip().startswith("- ") for line in report_text.splitlines()), "Next Actions should include bullets"
+    assert any(
+        line.strip().startswith("- ") for line in report_text.splitlines()
+    ), "Next Actions should include bullets"

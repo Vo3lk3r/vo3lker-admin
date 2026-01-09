@@ -25,10 +25,10 @@ from pathlib import Path
 from typing import Any
 
 from eval.evaluators import (
-    DataIntegrityEvaluator,
     CompletionRateEvaluator,
-    StepAccuracyEvaluator,
+    DataIntegrityEvaluator,
     SemanticQualityEvaluator,
+    StepAccuracyEvaluator,
 )
 
 EXIT_SUCCESS = 0
@@ -50,10 +50,7 @@ def _setup_logging(verbose: bool = False) -> None:
 def _write_json(path: Path, obj: dict[str, Any]) -> None:
     """Write JSON object to file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(obj, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8"
-    )
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def run_evaluators(
@@ -90,20 +87,18 @@ def run_evaluators(
 
     # Extended evaluators (run with --full)
     if full:
-        evaluators.extend([
-            ("step_accuracy", StepAccuracyEvaluator()),
-            ("semantic_quality", SemanticQualityEvaluator()),
-        ])
+        evaluators.extend(
+            [
+                ("step_accuracy", StepAccuracyEvaluator()),
+                ("semantic_quality", SemanticQualityEvaluator()),
+            ]
+        )
 
     # Run each evaluator
     for eval_name, evaluator in evaluators:
         try:
             logger.info(f"Running {eval_name} evaluator...")
-            result = evaluator(
-                query_id=query_id,
-                output_dir=output_dir,
-                **kwargs
-            )
+            result = evaluator(query_id=query_id, output_dir=output_dir, **kwargs)
             results["evaluators"][eval_name] = result
 
             # Update overall status
@@ -128,35 +123,16 @@ def run_evaluators(
 
 def main() -> int:
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Run vo3lkr automation evaluators"
+    parser = argparse.ArgumentParser(description="Run vo3lkr automation evaluators")
+    parser.add_argument("--query", required=True, help="Query ID (e.g., verify_001, autopilot_002)")
+    parser.add_argument("--output", default="output", help="Output directory to evaluate (default: output/)")
+    parser.add_argument(
+        "--out-dir", default="eval_results", help="Directory to write evaluation results (default: eval_results/)"
     )
     parser.add_argument(
-        "--query",
-        required=True,
-        help="Query ID (e.g., verify_001, autopilot_002)"
+        "--full", action="store_true", help="Run all evaluators (including step_accuracy + semantic_quality)"
     )
-    parser.add_argument(
-        "--output",
-        default="output",
-        help="Output directory to evaluate (default: output/)"
-    )
-    parser.add_argument(
-        "--out-dir",
-        default="eval_results",
-        help="Directory to write evaluation results (default: eval_results/)"
-    )
-    parser.add_argument(
-        "--full",
-        action="store_true",
-        help="Run all evaluators (including step_accuracy + semantic_quality)"
-    )
-    parser.add_argument(
-        "--verbose",
-        "-v",
-        action="store_true",
-        help="Enable verbose logging"
-    )
+    parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
 
     args = parser.parse_args()
 
@@ -189,7 +165,7 @@ def main() -> int:
         else:
             return EXIT_EVAL_FAIL
 
-    except Exception as e:
+    except Exception:
         logger.exception("Runtime error during evaluation")
         return EXIT_RUNTIME_ERR
 

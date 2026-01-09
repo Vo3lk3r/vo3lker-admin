@@ -406,6 +406,7 @@ def main() -> int:
     except Exception as e:
         print(f"ERROR: Failed to generate dashboard: {e}", file=sys.stderr)
         import traceback
+
         traceback.print_exc()
         return 1
 

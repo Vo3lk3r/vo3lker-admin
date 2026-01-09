@@ -1,9 +1,9 @@
 """
 Test suite for SSOT lifecycle: Register validation, schema compliance, CSV roundtrips.
 """
+
 import csv
 import json
-from pathlib import Path
 
 import pytest
 
@@ -58,15 +58,9 @@ def ssot_lifecycle_setup(tmp_path):
     }
 
     # Write schema files
-    (ssot_root / "schemas" / "legal_cases.schema.json").write_text(
-        json.dumps(legal_cases_schema, indent=2)
-    )
-    (ssot_root / "schemas" / "tasks.schema.json").write_text(
-        json.dumps(tasks_schema, indent=2)
-    )
-    (ssot_root / "schemas" / "deadlines.schema.json").write_text(
-        json.dumps(deadlines_schema, indent=2)
-    )
+    (ssot_root / "schemas" / "legal_cases.schema.json").write_text(json.dumps(legal_cases_schema, indent=2))
+    (ssot_root / "schemas" / "tasks.schema.json").write_text(json.dumps(tasks_schema, indent=2))
+    (ssot_root / "schemas" / "deadlines.schema.json").write_text(json.dumps(deadlines_schema, indent=2))
 
     # Create initial registers with headers
     legal_cases_csv = ssot_root / "registers" / "legal_cases.csv"
@@ -77,16 +71,10 @@ def ssot_lifecycle_setup(tmp_path):
     )
 
     tasks_csv = ssot_root / "registers" / "tasks.csv"
-    tasks_csv.write_text(
-        "task_id,title,status,assigned_to\n"
-        "TASK-001,Verify case 1,open,user1\n"
-    )
+    tasks_csv.write_text("task_id,title,status,assigned_to\n" "TASK-001,Verify case 1,open,user1\n")
 
     deadlines_csv = ssot_root / "registers" / "deadlines.csv"
-    deadlines_csv.write_text(
-        "deadline_id,due_date,priority,status\n"
-        "DL-001,2025-12-31,P0,open\n"
-    )
+    deadlines_csv.write_text("deadline_id,due_date,priority,status\n" "DL-001,2025-12-31,P0,open\n")
 
     return ssot_root
 
@@ -103,8 +91,9 @@ def test_ssot_register_headers_match_schema(ssot_lifecycle_setup):
         headers = reader.fieldnames or []
 
     # All required fields should be in CSV headers
-    assert all(field in headers for field in required_fields), \
-        f"Missing required fields in CSV: {set(required_fields) - set(headers)}"
+    assert all(
+        field in headers for field in required_fields
+    ), f"Missing required fields in CSV: {set(required_fields) - set(headers)}"
 
 
 def test_ssot_register_header_order_matches_schema(ssot_lifecycle_setup):
@@ -119,9 +108,8 @@ def test_ssot_register_header_order_matches_schema(ssot_lifecycle_setup):
         headers = list(reader.fieldnames or [])
 
     # Required fields should be at the start in correct order
-    actual_prefix = headers[:len(required_fields)]
-    assert actual_prefix == required_fields, \
-        f"Header order mismatch: expected {required_fields}, got {actual_prefix}"
+    actual_prefix = headers[: len(required_fields)]
+    assert actual_prefix == required_fields, f"Header order mismatch: expected {required_fields}, got {actual_prefix}"
 
 
 def test_ssot_register_roundtrip_preserves_data(ssot_lifecycle_setup):
@@ -144,7 +132,7 @@ def test_ssot_register_roundtrip_preserves_data(ssot_lifecycle_setup):
 
     # Should be identical
     assert len(roundtrip_rows) == len(original_rows)
-    for orig, roundtrip in zip(original_rows, roundtrip_rows):
+    for orig, roundtrip in zip(original_rows, roundtrip_rows, strict=False):
         assert orig == roundtrip
 
 
@@ -164,7 +152,7 @@ def test_ssot_register_append_new_row(ssot_lifecycle_setup):
         "deadline": "2025-11-30",
         "doc_type": "letter",
         "status": "open",
-        "created_at": "2025-01-03T00:00:00"
+        "created_at": "2025-01-03T00:00:00",
     }
 
     with csv_path.open("a", newline="") as f:
@@ -209,19 +197,14 @@ def test_ssot_schema_pattern_validation(ssot_lifecycle_setup):
     # Deadline should have ISO 8601 date pattern
     deadline_prop = schema["properties"]["deadline"]
     assert "pattern" in deadline_prop, "deadline should have pattern constraint"
-    assert "\\d{4}-\\d{2}-\\d{2}" in deadline_prop["pattern"], \
-        "Should enforce YYYY-MM-DD format"
+    assert "\\d{4}-\\d{2}-\\d{2}" in deadline_prop["pattern"], "Should enforce YYYY-MM-DD format"
 
 
 def test_ssot_all_registers_exist(ssot_lifecycle_setup):
     """Verify all baseline registers are present."""
     registers_dir = ssot_lifecycle_setup / "registers"
 
-    required_registers = [
-        "legal_cases.csv",
-        "tasks.csv",
-        "deadlines.csv"
-    ]
+    required_registers = ["legal_cases.csv", "tasks.csv", "deadlines.csv"]
 
     for register in required_registers:
         path = registers_dir / register
@@ -232,11 +215,7 @@ def test_ssot_all_schemas_exist(ssot_lifecycle_setup):
     """Verify all schema files are present."""
     schemas_dir = ssot_lifecycle_setup / "schemas"
 
-    required_schemas = [
-        "legal_cases.schema.json",
-        "tasks.schema.json",
-        "deadlines.schema.json"
-    ]
+    required_schemas = ["legal_cases.schema.json", "tasks.schema.json", "deadlines.schema.json"]
 
     for schema_file in required_schemas:
         path = schemas_dir / schema_file
@@ -285,8 +264,7 @@ def test_ssot_date_format_validation(ssot_lifecycle_setup):
 
     for row in rows:
         deadline = row.get("deadline", "")
-        assert re.match(date_pattern, deadline), \
-            f"Invalid date format: {deadline}. Expected YYYY-MM-DD"
+        assert re.match(date_pattern, deadline), f"Invalid date format: {deadline}. Expected YYYY-MM-DD"
 
 
 def test_ssot_no_extra_columns_before_required(ssot_lifecycle_setup):
@@ -302,8 +280,7 @@ def test_ssot_no_extra_columns_before_required(ssot_lifecycle_setup):
 
     # Required fields should be at the start without interruption
     for i, required_field in enumerate(required):
-        assert headers[i] == required_field, \
-            f"Expected {required_field} at position {i}, got {headers[i]}"
+        assert headers[i] == required_field, f"Expected {required_field} at position {i}, got {headers[i]}"
 
 
 def test_ssot_register_uniqueness_of_ids(ssot_lifecycle_setup):
@@ -325,17 +302,9 @@ def test_ssot_append_row_creates_new_register(ssot_lifecycle_setup):
     assert not new_csv_path.exists()
 
     # Create new register with append_row
-    new_row = {
-        "id": "NEW-001",
-        "value": "test"
-    }
+    new_row = {"id": "NEW-001", "value": "test"}
 
-    append_row(
-        ssot_root=ssot_lifecycle_setup,
-        name="new_register",
-        row_dict=new_row,
-        upsert=False
-    )
+    append_row(ssot_root=ssot_lifecycle_setup, name="new_register", row_dict=new_row, upsert=False)
 
     # Now it should exist
     assert new_csv_path.exists()
@@ -357,5 +326,4 @@ def test_ssot_lifecycle_schema_properties_count(ssot_lifecycle_setup):
         props = schema.get("properties", {})
 
         # Should have between 2 and 20 properties (reasonable range)
-        assert 2 <= len(props) <= 20, \
-            f"{schema_file.name} has {len(props)} properties (expected 2-20)"
+        assert 2 <= len(props) <= 20, f"{schema_file.name} has {len(props)} properties (expected 2-20)"

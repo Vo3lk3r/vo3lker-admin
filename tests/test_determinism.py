@@ -13,8 +13,6 @@ Purpose:
 from __future__ import annotations
 
 import json
-import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -126,7 +124,7 @@ def test_automation_determinism_two_runs(tmp_path: Path):
     assert len(reports_1) == len(reports_2), f"Report count mismatch: {len(reports_1)} vs {len(reports_2)}"
 
     # Compare report contents (excluding timestamp in filename)
-    for r1, r2 in zip(reports_1, reports_2):
+    for r1, r2 in zip(reports_1, reports_2, strict=False):
         content_1 = r1.read_text(encoding="utf-8")
         content_2 = r2.read_text(encoding="utf-8")
 
@@ -184,16 +182,14 @@ def test_evaluator_determinism(tmp_path: Path):
     - Same inputs -> same evaluation results
     - Status/metrics consistent
     """
-    from eval.evaluators import DataIntegrityEvaluator, CompletionRateEvaluator
+    from eval.evaluators import CompletionRateEvaluator, DataIntegrityEvaluator
 
     # Create mock output directory
     output_dir = tmp_path / "output"
     output_dir.mkdir()
 
     # Minimal valid outputs
-    (output_dir / "VERIFY_SUMMARY.json").write_text(
-        '{"status":"ok","exit_code":0}', encoding="utf-8"
-    )
+    (output_dir / "VERIFY_SUMMARY.json").write_text('{"status":"ok","exit_code":0}', encoding="utf-8")
     (output_dir / "test.manifest.json").write_text(
         '{"sha256":"abc123","bytes":100,"path":"test.txt"}', encoding="utf-8"
     )
@@ -227,7 +223,7 @@ def test_manifest_determinism(tmp_path: Path):
     - Same artifacts -> same SHA256 manifest
     - Manifest structure stable
     """
-    from src.evidence import sha256_file, write_manifest_for_path
+    from src.evidence import write_manifest_for_path
 
     # Create test artifact
     artifact = tmp_path / "artifact.txt"

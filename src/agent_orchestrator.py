@@ -15,13 +15,14 @@ import asyncio
 import logging
 import sys
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Optional
+from typing import Any
 
-from src.agents.base import Agent, AgentConfig, AgentResult
+from src.agents.base import Agent, AgentResult
 from src.shared_state import SharedStateManager
 
 try:
     from src.tracing import get_tracer
+
     _tracer = get_tracer(__name__)
     _tracing_available = True
 except Exception:
@@ -82,7 +83,7 @@ class WorkflowResult:
     total_duration_seconds: float
     """Total workflow duration"""
 
-    error: Optional[str] = None
+    error: str | None = None
     """Error message if workflow failed"""
 
 
@@ -129,7 +130,7 @@ class AgentOrchestrator:
         self,
         name: str,
         agent: Agent,
-        depends_on: Optional[list[str]] = None,
+        depends_on: list[str] | None = None,
     ) -> None:
         """
         Register an agent in the orchestrator.
@@ -158,7 +159,7 @@ class AgentOrchestrator:
     async def run_workflow(
         self,
         workflow: list[str],
-        initial_state: Optional[dict[str, Any]] = None,
+        initial_state: dict[str, Any] | None = None,
     ) -> WorkflowResult:
         """
         Execute agents in workflow order with dependency resolution.

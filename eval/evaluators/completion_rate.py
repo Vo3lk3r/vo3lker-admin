@@ -12,7 +12,6 @@ Purpose:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 
 class CompletionRateEvaluator:
@@ -23,17 +22,13 @@ class CompletionRateEvaluator:
     """
 
     # Expected artifacts for verification workflows
-    EXPECTED_VERIFY_OUTPUTS = [
-        "VERIFY_SUMMARY.json",
-        "quality_gate_result.json",
-        "audit_result.json"
-    ]
+    EXPECTED_VERIFY_OUTPUTS = ["VERIFY_SUMMARY.json", "quality_gate_result.json", "audit_result.json"]
 
     # Expected artifacts for autopilot workflows
     EXPECTED_AUTOPILOT_OUTPUTS = [
         "AUTOPILOT_SUMMARY.json",
         "AUTOPILOT_SUMMARY.md",
-        "statepack*.zip"  # glob pattern
+        "statepack*.zip",  # glob pattern
     ]
 
     THRESHOLD = 0.70  # 70% minimum completion rate
@@ -83,7 +78,7 @@ class CompletionRateEvaluator:
                 "missing_outputs": [],
                 "present_outputs": [],
                 "status": "partial",
-                "reason": "No expected outputs defined for query type"
+                "reason": "No expected outputs defined for query type",
             }
 
         output_path = Path(output_dir) if isinstance(output_dir, str) else output_dir
@@ -94,7 +89,7 @@ class CompletionRateEvaluator:
                 "missing_outputs": expected_outputs,
                 "present_outputs": [],
                 "status": "fail",
-                "reason": f"Output directory missing: {output_dir}"
+                "reason": f"Output directory missing: {output_dir}",
             }
 
         present = []
@@ -131,5 +126,5 @@ class CompletionRateEvaluator:
             "missing_outputs": missing,
             "present_outputs": present,
             "status": status,
-            "reason": f"Completion rate: {completion_rate:.1%} (threshold: {self.THRESHOLD:.0%})"
+            "reason": f"Completion rate: {completion_rate:.1%} (threshold: {self.THRESHOLD:.0%})",
         }

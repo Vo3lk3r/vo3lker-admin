@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
-from typing import Iterable
 
 try:
     from src.tracing import get_tracer
+
     _tracer = get_tracer(__name__)
     _tracing_available = True
 except Exception:
@@ -13,13 +14,11 @@ except Exception:
     _tracing_available = False
 
 from src.errors import (
-    FileAccessError,
     ComplianceError,
     ErrorContext,
-    ExitCode,
+    FileAccessError,
     wrap_exception,
 )
-
 
 _DENYLIST = {"output", "out", "backup", ".venv", "__pycache__", ".git"}
 

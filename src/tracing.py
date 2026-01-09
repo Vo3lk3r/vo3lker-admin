@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import socket
 from urllib.parse import urlparse
-from typing import Optional
 
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -23,10 +22,10 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-_tracer_provider: Optional[TracerProvider] = None
+_tracer_provider: TracerProvider | None = None
 
 
-def _parse_endpoint_host_port(endpoint: str) -> tuple[Optional[str], Optional[int], Optional[str]]:
+def _parse_endpoint_host_port(endpoint: str) -> tuple[str | None, int | None, str | None]:
     parsed = urlparse(endpoint)
     return parsed.hostname, parsed.port, parsed.scheme
 
@@ -78,6 +77,7 @@ def setup_tracing(
     if otlp_endpoint is None:
         try:
             from src.config import get_settings
+
             otlp_endpoint = get_settings().otlp_endpoint
         except Exception:
             otlp_endpoint = "http://localhost:4318"

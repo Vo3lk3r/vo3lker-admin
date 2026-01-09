@@ -7,34 +7,35 @@ import json
 import logging
 import re
 import shutil
+import sys
 import tempfile
 import zipfile
-import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date as date_type
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.errors import (
+    ConfigError,
+    ErrorContext,
+    IntegrityError,
+    IOError_,
+    wrap_exception,
+)
 from src.evidence import sha256_file, write_manifest_for_path
 from src.legal_render import render_letter_bundle
 from src.ssot_csv import append_row
-from src.errors import (
-    ConfigError,
-    IntegrityError,
-    IOError_,
-    ErrorContext,
-    ExitCode,
-    wrap_exception,
-)
 
 # Tracing support (optional - degrades gracefully)
 try:
     from src.tracing import get_tracer
+
     _tracer = get_tracer(__name__)
     _tracing_available = True
 except Exception:
@@ -238,7 +239,9 @@ def _write_inventory_csv(casepack_root: Path, file_rows: list[dict[str, str]]) -
             writer.writerow({k: row.get(k, "") for k in fieldnames})
 
 
-def _write_index_md(casepack_root: Path, case_id: str, case_row: dict[str, str], file_rows: list[dict[str, str]]) -> None:
+def _write_index_md(
+    casepack_root: Path, case_id: str, case_row: dict[str, str], file_rows: list[dict[str, str]]
+) -> None:
     idx_path = (casepack_root / "00_INDEX" / "CASEPACK_INDEX.md").resolve()
     idx_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -556,9 +559,9 @@ def _build_case_pack_impl(
                 "bytes": str(dest.stat().st_size if dest.exists() else 0),
                 "sha256": h,
                 "source_path": dest_source_map.get(rel, ""),
-                "description": "letter" if rel.startswith("01_LETTER/") else (
-                    "evidence" if rel.startswith("03_EVIDENCE/") else "attachment"
-                ),
+                "description": "letter"
+                if rel.startswith("01_LETTER/")
+                else ("evidence" if rel.startswith("03_EVIDENCE/") else "attachment"),
             }
         )
 
@@ -608,9 +611,10 @@ def _build_case_pack_impl(
     # --- COMPLIANCE: Build inventory.json and chain.json, write manifests, include in ZIP ---
     # Import compliance modules
     import sys
+
     sys.path.insert(0, str((Path(__file__).parent / "compliance").resolve()))
-    from inventory import build_inventory
     from chain import build_chain
+    from inventory import build_inventory
 
     # Build inventory.json
     inventory_json = (idx_dir / "inventory.json").resolve()
@@ -618,13 +622,21 @@ def _build_case_pack_impl(
     inventory_json.write_text(json.dumps(inventory_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     # Manifest for inventory.json
     inventory_manifest = idx_dir / "inventory.manifest.json"
-    inventory_manifest.write_text(json.dumps({
-        "path": str(inventory_json.relative_to(casepack_root)),
-        "sha256": sha256_file(inventory_json),
-        "bytes": inventory_json.stat().st_size,
-        "created_at": datetime.now().isoformat(),
-        "kind": "inventory",
-    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    inventory_manifest.write_text(
+        json.dumps(
+            {
+                "path": str(inventory_json.relative_to(casepack_root)),
+                "sha256": sha256_file(inventory_json),
+                "bytes": inventory_json.stat().st_size,
+                "created_at": datetime.now().isoformat(),
+                "kind": "inventory",
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     # SHA for manifest
     inventory_manifest_sha = idx_dir / "inventory.manifest.sha256"
     inventory_manifest_sha.write_text(sha256_file(inventory_manifest) + "\n", encoding="utf-8")
@@ -635,13 +647,21 @@ def _build_case_pack_impl(
     chain_json.write_text(json.dumps(chain_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     # Manifest for chain.json
     chain_manifest = idx_dir / "chain.manifest.json"
-    chain_manifest.write_text(json.dumps({
-        "path": str(chain_json.relative_to(casepack_root)),
-        "sha256": sha256_file(chain_json),
-        "bytes": chain_json.stat().st_size,
-        "created_at": datetime.now().isoformat(),
-        "kind": "chain",
-    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    chain_manifest.write_text(
+        json.dumps(
+            {
+                "path": str(chain_json.relative_to(casepack_root)),
+                "sha256": sha256_file(chain_json),
+                "bytes": chain_json.stat().st_size,
+                "created_at": datetime.now().isoformat(),
+                "kind": "chain",
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     # SHA for manifest
     chain_manifest_sha = idx_dir / "chain.manifest.sha256"
     chain_manifest_sha.write_text(sha256_file(chain_manifest) + "\n", encoding="utf-8")
@@ -767,9 +787,9 @@ def _make_zip_deterministic_v2(zip_path: Path, base_dir: Path, include_rel_paths
                 zf.writestr(info, f.read())
 
 
-
-
-def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | None, out_dir: Path) -> LegalCasePackResult:
+def build_legal_case_pack_v2(
+    *, ssot_root: Path, case_id: str, from_msg: str | None, out_dir: Path
+) -> LegalCasePackResult:
     root = _project_root()
     ssot_root = ssot_root.resolve()
     out_dir = out_dir.resolve()
@@ -854,7 +874,9 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
             "signature_name": "",
         }
 
-        rr = render_letter_bundle(template_path=template_path, data=letter_data, out_dir=render_dir, pdf=True, docx=False)
+        rr = render_letter_bundle(
+            template_path=template_path, data=letter_data, out_dir=render_dir, pdf=True, docx=False
+        )
         if rr.pdf is None or not rr.pdf.exists():
             raise RuntimeError("Expected PDF output from legal_render")
 
@@ -863,17 +885,35 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         shutil.copyfile(rr.pdf, letter_pdf)
         shutil.copyfile(rr.email_body_txt, email_body_txt)
 
-        write_manifest_for_path(target_path=letter_pdf, artifacts=[letter_pdf], context={"case_id": case_id, "kind": "letter_pdf"}, manifest_dir=manifests_dir, manifest_stem="letter")
-        write_manifest_for_path(target_path=email_body_txt, artifacts=[email_body_txt], context={"case_id": case_id, "kind": "email_body_txt"}, manifest_dir=manifests_dir, manifest_stem="email_body")
+        write_manifest_for_path(
+            target_path=letter_pdf,
+            artifacts=[letter_pdf],
+            context={"case_id": case_id, "kind": "letter_pdf"},
+            manifest_dir=manifests_dir,
+            manifest_stem="letter",
+        )
+        write_manifest_for_path(
+            target_path=email_body_txt,
+            artifacts=[email_body_txt],
+            context={"case_id": case_id, "kind": "email_body_txt"},
+            manifest_dir=manifests_dir,
+            manifest_stem="email_body",
+        )
 
         for a in copied_attachments:
             stem = f"att__{a.stem}"
-            write_manifest_for_path(target_path=a, artifacts=[a], context={"case_id": case_id, "kind": "attachment"}, manifest_dir=manifests_dir, manifest_stem=stem)
+            write_manifest_for_path(
+                target_path=a,
+                artifacts=[a],
+                context={"case_id": case_id, "kind": "attachment"},
+                manifest_dir=manifests_dir,
+                manifest_stem=stem,
+            )
 
         deadline_id: str | None = None
         if due_date:
             created_at = datetime.now().isoformat()
-            deadline_id = hashlib.sha256(f"{case_id}|{due_date}".encode("utf-8")).hexdigest()[:12]
+            deadline_id = hashlib.sha256(f"{case_id}|{due_date}".encode()).hexdigest()[:12]
             deadlines_csv = ssot_root / "registers" / "deadlines.csv"
             if deadlines_csv.exists():
                 append_row(
@@ -904,12 +944,16 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
                 {"path": "letter.pdf", "sha256": sha256_file(letter_pdf)},
                 {"path": "email_body.txt", "sha256": sha256_file(email_body_txt)},
             ]
-            + [
-                {"path": f"attachments/{p.name}", "sha256": sha256_file(p)} for p in copied_attachments
-            ],
+            + [{"path": f"attachments/{p.name}", "sha256": sha256_file(p)} for p in copied_attachments],
         }
         chain_json.write_text(json.dumps(chain_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        write_manifest_for_path(target_path=chain_json, artifacts=[chain_json], context={"case_id": case_id, "kind": "chain"}, manifest_dir=manifests_dir, manifest_stem="chain")
+        write_manifest_for_path(
+            target_path=chain_json,
+            artifacts=[chain_json],
+            context={"case_id": case_id, "kind": "chain"},
+            manifest_dir=manifests_dir,
+            manifest_stem="chain",
+        )
 
         summary_json = (run_dir / "summary.json").resolve()
         summary_payload: dict[str, Any] = {
@@ -938,7 +982,13 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
             },
         }
         summary_json.write_text(json.dumps(summary_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        write_manifest_for_path(target_path=summary_json, artifacts=[summary_json], context={"case_id": case_id, "kind": "summary"}, manifest_dir=manifests_dir, manifest_stem="summary")
+        write_manifest_for_path(
+            target_path=summary_json,
+            artifacts=[summary_json],
+            context={"case_id": case_id, "kind": "summary"},
+            manifest_dir=manifests_dir,
+            manifest_stem="summary",
+        )
 
         meta_dir = (run_dir / "00_META").resolve()
         registers_dir = (run_dir / "01_REGISTERS").resolve()
@@ -950,7 +1000,9 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
         branch = ""
         head_sha = ""
         try:
-            branch = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"], text=True).strip()
+            branch = subprocess.check_output(
+                ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"], text=True
+            ).strip()
         except Exception:
             branch = ""
         try:
@@ -975,7 +1027,9 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
                 "summary_json": "summary.json",
             },
         }
-        (meta_dir / "manifest.json").write_text(json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        (meta_dir / "manifest.json").write_text(
+            json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
 
         def _write_subset(csv_path: Path, key: str, value: str, dest: Path) -> None:
             if not csv_path.exists():
@@ -1076,22 +1130,28 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
 
         zip_path = (out_dir / f"CASEPACK_{case_id}_{run_ts}.zip").resolve()
         include_list = [
-          "00_META",
-          "01_REGISTERS",
-          "02_ATTACHMENTS",
-          "03_REPORT",
-          "letter.pdf",
-          "email_body.txt",
-          "manifests",
-          "chain.json",
-          "summary.json",
+            "00_META",
+            "01_REGISTERS",
+            "02_ATTACHMENTS",
+            "03_REPORT",
+            "letter.pdf",
+            "email_body.txt",
+            "manifests",
+            "chain.json",
+            "summary.json",
         ]
         _make_zip_deterministic_v2(
             zip_path,
             run_dir,
             include_rel_paths=include_list,
         )
-        write_manifest_for_path(target_path=zip_path, artifacts=[zip_path], context={"case_id": case_id, "kind": "casepack_zip"}, manifest_dir=manifests_dir, manifest_stem="casepack")
+        write_manifest_for_path(
+            target_path=zip_path,
+            artifacts=[zip_path],
+            context={"case_id": case_id, "kind": "casepack_zip"},
+            manifest_dir=manifests_dir,
+            manifest_stem="casepack",
+        )
 
         if not zip_path.exists():
             raise RuntimeError(f"Casepack zip missing: {zip_path}")
@@ -1125,6 +1185,7 @@ def build_legal_case_pack_v2(*, ssot_root: Path, case_id: str, from_msg: str | N
             shutil.rmtree(render_dir)
         except Exception:
             pass
+
 
 def main() -> int:
     """Main entry point for case pack building with error handling."""

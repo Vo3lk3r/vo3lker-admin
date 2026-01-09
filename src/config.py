@@ -18,9 +18,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
-from src.errors import ConfigError, RangeValidationError, ErrorContext
+from src.errors import ConfigError, ErrorContext, RangeValidationError
 
 
 def _env(name: str, default: str = "") -> str:
@@ -59,7 +58,7 @@ class Settings:
     # Core paths
     repo_root: Path
     ssot_root: Path
-    vo3lkr_home: Optional[Path]
+    vo3lkr_home: Path | None
 
     # Output directories
     output_dir: Path
@@ -76,13 +75,13 @@ class Settings:
     no_cache: bool
 
     # Evaluation
-    evaluation_output: Optional[Path]
+    evaluation_output: Path | None
     evaluation_debug: bool
 
     # Azure OpenAI (optional)
-    azure_openai_endpoint: Optional[str]
-    azure_openai_api_key: Optional[str]
-    azure_openai_deployment: Optional[str]
+    azure_openai_endpoint: str | None
+    azure_openai_api_key: str | None
+    azure_openai_deployment: str | None
     azure_openai_api_version: str
 
     # Logging
@@ -112,10 +111,8 @@ def load_settings() -> Settings:
         raise ConfigError(
             f"Invalid repo root path: {repo_root_str}",
             context=ErrorContext(
-                file_path="config.py",
-                function_name="load_settings",
-                affected_data={"repo_root_str": repo_root_str}
-            )
+                file_path="config.py", function_name="load_settings", affected_data={"repo_root_str": repo_root_str}
+            ),
         ) from e
 
     # SSOT root (default: 01_SYSTEM under repo root)
@@ -145,10 +142,8 @@ def load_settings() -> Settings:
             min_val=1,
             actual=patch_max_mb_value,
             context=ErrorContext(
-                file_path="config.py",
-                function_name="load_settings",
-                affected_data={"env_var": "VO3LK3R_PATCH_MAX_MB"}
-            )
+                file_path="config.py", function_name="load_settings", affected_data={"env_var": "VO3LK3R_PATCH_MAX_MB"}
+            ),
         )
 
     return Settings(
@@ -158,26 +153,21 @@ def load_settings() -> Settings:
         vo3lkr_home=vo3lkr_home,
         output_dir=output_dir,
         exports_dir=exports_dir,
-
         # Tracing
         otlp_endpoint=_env("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318"),
         tracing_enabled=not _env_bool("VO3LK3R_DISABLE_OTLP", False),
         tracing_service_name=_env("OTEL_SERVICE_NAME", "vo3lkr-automation"),
-
         # Compliance
         patch_max_mb=patch_max_mb_value,
         no_cache=_env_bool("VO3LK3R_NO_CACHE", False),
-
         # Evaluation
         evaluation_output=evaluation_output,
         evaluation_debug=_env_bool("VO3LK3R_EVAL_DEBUG", False),
-
         # Azure OpenAI (optional)
         azure_openai_endpoint=_env("AZURE_OPENAI_ENDPOINT", ""),
         azure_openai_api_key=_env("AZURE_OPENAI_API_KEY", ""),
         azure_openai_deployment=_env("AZURE_OPENAI_DEPLOYMENT", ""),
         azure_openai_api_version=_env("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
-
         # Logging
         log_level=_env("VO3LK3R_LOG_LEVEL", "INFO"),
         timezone=_env("VO3LK3R_TZ", "Europe/Berlin"),
@@ -185,7 +175,7 @@ def load_settings() -> Settings:
 
 
 # Singleton instance (lazy-loaded on first import)
-_settings: Optional[Settings] = None
+_settings: Settings | None = None
 
 
 def get_settings() -> Settings:

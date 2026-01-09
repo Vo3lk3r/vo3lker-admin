@@ -123,9 +123,7 @@ def test_persistence(temp_file: Path, temp_cache_path: Path):
 
 def test_lru_eviction(temp_cache_path: Path, tmp_path: Path):
     """Test LRU eviction when max_entries exceeded."""
-    hasher = CachedHasher(
-        cache_path=temp_cache_path, max_entries=5, auto_save=False
-    )
+    hasher = CachedHasher(cache_path=temp_cache_path, max_entries=5, auto_save=False)
 
     # Create 10 files, hash them
     files = [tmp_path / f"file_{i}.txt" for i in range(10)]
@@ -137,9 +135,7 @@ def test_lru_eviction(temp_cache_path: Path, tmp_path: Path):
     hasher.save()
 
     # Reload - should have max 5 entries
-    hasher2 = CachedHasher(
-        cache_path=temp_cache_path, max_entries=5, auto_save=False
-    )
+    hasher2 = CachedHasher(cache_path=temp_cache_path, max_entries=5, auto_save=False)
     assert len(hasher2._cache) <= 5
 
 
@@ -228,7 +224,6 @@ def test_cache_stats(temp_file: Path, temp_cache_path: Path):
 @pytest.mark.slow
 def test_performance_improvement(tmp_path: Path, temp_cache_path: Path):
     """Test performance improvement from caching (slow test)."""
-    import hashlib
 
     # Create large file (10 MB)
     large_file = tmp_path / "large.bin"
@@ -247,9 +242,7 @@ def test_performance_improvement(tmp_path: Path, temp_cache_path: Path):
     cached_time = time.time() - start
 
     assert sha1 == sha2
-    assert (
-        cached_time < uncached_time * 0.1
-    )  # Cached should be >10x faster
+    assert cached_time < uncached_time * 0.1  # Cached should be >10x faster
     assert hasher.stats()["hits"] == 1
 
 

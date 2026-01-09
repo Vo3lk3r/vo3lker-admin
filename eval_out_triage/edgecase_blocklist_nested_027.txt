@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\automation.py", line 15, in <module>
+    from src.errors import (
+ModuleNotFoundError: No module named 'src'

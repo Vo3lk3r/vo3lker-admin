@@ -6,28 +6,36 @@ Metrics computed:
 - completeness: intermediate stages present + final present
 """
 
-import argparse, json, re, statistics
-from typing import Dict, Any, List
+import argparse
+import json
+import re
+import statistics
+from typing import Any
+
 from jsonschema import validate
 
-def load_schema(path: str) -> Dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
+
+def load_schema(path: str) -> dict[str, Any]:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
-def read_jsonl(path: str) -> List[Dict[str, Any]]:
-    items=[]
-    with open(path, "r", encoding="utf-8") as f:
+
+def read_jsonl(path: str) -> list[dict[str, Any]]:
+    items = []
+    with open(path, encoding="utf-8") as f:
         for line in f:
-            line=line.strip()
+            line = line.strip()
             if line:
                 items.append(json.loads(line))
     return items
+
 
 def has_required_sections(text: str) -> bool:
     patterns = [r"(?im)^\s*kurzfassung\b", r"(?im)^\s*profiversion\b"]
     return all(re.search(p, text or "") for p in patterns)
 
-def rule_scores(run: Dict[str, Any]) -> Dict[str, Any]:
+
+def rule_scores(run: dict[str, Any]) -> dict[str, Any]:
     final_text = ((run.get("final") or {}).get("text") or "").strip()
 
     if not final_text:
@@ -52,8 +60,12 @@ def rule_scores(run: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "format_adherence": {"score": format_score, "reason": format_reason},
-        "completeness": {"score": completeness, "reason": f"analyzer={has_an}, processor={has_pr}, reviewer={has_re}, final={bool(final_text)}"},
+        "completeness": {
+            "score": completeness,
+            "reason": f"analyzer={has_an}, processor={has_pr}, reviewer={has_re}, final={bool(final_text)}",
+        },
     }
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -74,10 +86,12 @@ def main() -> int:
             schema_ok, schema_err = False, str(e)
 
         rs = rule_scores(r)
-        report["runs"].append({"query_id": r.get("query_id"), "schema_ok": schema_ok, "schema_error": schema_err, "scores": rs})
+        report["runs"].append(
+            {"query_id": r.get("query_id"), "schema_ok": schema_ok, "schema_error": schema_err, "scores": rs}
+        )
 
-    def collect(metric: str) -> List[int]:
-        vals=[]
+    def collect(metric: str) -> list[int]:
+        vals = []
         for item in report["runs"]:
             v = item["scores"].get(metric, {}).get("score")
             if isinstance(v, int):
@@ -87,16 +101,23 @@ def main() -> int:
     for metric in ["format_adherence", "completeness"]:
         vals = collect(metric)
         if vals:
-            report["summary"][metric] = {"n": len(vals), "mean": round(statistics.mean(vals), 3), "median": statistics.median(vals), "min": min(vals), "max": max(vals)}
+            report["summary"][metric] = {
+                "n": len(vals),
+                "mean": round(statistics.mean(vals), 3),
+                "median": statistics.median(vals),
+                "min": min(vals),
+                "max": max(vals),
+            }
 
     with open(args.report, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
     print(f"Wrote {args.report}")
     print("Summary:")
-    for k,v in report["summary"].items():
+    for k, v in report["summary"].items():
         print(f"  {k}: {v}")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

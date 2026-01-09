@@ -1,6 +1,6 @@
 # Vo3lk3r Meta-Governor — Spezifikation (v1.0, 2026-01-07)
 
-**Zweck:** Der Meta-Governor ist die übergeordnete Kontroll- und Freigabeinstanz im Vo3lk3r-System.  
+**Zweck:** Der Meta-Governor ist die übergeordnete Kontroll- und Freigabeinstanz im Vo3lk3r-System.
 Er stellt sicher, dass jeder Workflow **konsistent**, **prüfbar** (Audit), **risikobewusst** (Gates) und **lieferfähig** (Outputs + Belege) ausgeführt wird.
 
 ## 1) Kernaufgaben

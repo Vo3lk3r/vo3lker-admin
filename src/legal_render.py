@@ -1,6 +1,7 @@
 """
 Legal document rendering for vo3lkr case packing.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from typing import Any
 @dataclass(frozen=True)
 class RenderResult:
     """Result of legal document rendering."""
+
     pdf: Path | None = None
     email_body_txt: Path | None = None
 

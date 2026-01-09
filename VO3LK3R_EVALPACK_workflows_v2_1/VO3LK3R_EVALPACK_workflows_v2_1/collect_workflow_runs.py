@@ -11,18 +11,25 @@ Auth supported:
 - Single custom header: env AUTH_HEADER_NAME + AUTH_HEADER_VALUE
 """
 
-import argparse, json, os, time
-from typing import Dict, Any, Iterable
+import argparse
+import json
+import os
+import time
+from collections.abc import Iterable
+from typing import Any
+
 import requests
 
-def read_jsonl(path: str) -> Iterable[Dict[str, Any]]:
-    with open(path, "r", encoding="utf-8") as f:
+
+def read_jsonl(path: str) -> Iterable[dict[str, Any]]:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
                 yield json.loads(line)
 
-def build_headers() -> Dict[str, str]:
+
+def build_headers() -> dict[str, str]:
     h = {"Content-Type": "application/json"}
 
     bearer = os.environ.get("AUTH_BEARER")
@@ -43,6 +50,7 @@ def build_headers() -> Dict[str, str]:
         h[name] = val
 
     return h
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -84,13 +92,14 @@ def main() -> int:
                 "query": input_text,
                 "workflow_id": workflow_id,
                 "raw_response": r.json(),
-                "meta": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                "meta": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")},
             }
             out.write(json.dumps(obj, ensure_ascii=False) + "\n")
             time.sleep(args.sleep)
 
     print(f"Wrote {args.out}")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

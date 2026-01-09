@@ -1,9 +1,9 @@
 """Tests for evaluator runner CLI."""
 
-from pathlib import Path
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 
 def test_run_evaluators_cli_smoke(tmp_path: Path):
@@ -13,12 +13,8 @@ def test_run_evaluators_cli_smoke(tmp_path: Path):
     output_dir.mkdir()
 
     # Create minimal valid outputs
-    (output_dir / "VERIFY_SUMMARY.json").write_text(
-        '{"status":"ok","exit_code":0}', encoding="utf-8"
-    )
-    (output_dir / "quality_gate_result.json").write_text(
-        '{"pass":true}', encoding="utf-8"
-    )
+    (output_dir / "VERIFY_SUMMARY.json").write_text('{"status":"ok","exit_code":0}', encoding="utf-8")
+    (output_dir / "quality_gate_result.json").write_text('{"pass":true}', encoding="utf-8")
     (output_dir / "test.manifest.json").write_text(
         '{"sha256":"abc123","bytes":100,"path":"test.txt"}', encoding="utf-8"
     )

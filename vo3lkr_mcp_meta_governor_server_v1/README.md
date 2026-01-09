@@ -62,4 +62,3 @@ This server defaults to **NO WRITES**.
 > - flags: {"deadline_present": true, "legal_document": true}
 > - asset_paths: ["00_INTAKE/2026-01-07__BEHOERDEN__Jobcenter__...pdf"]
 > Return the gate decision and the review package path.
-

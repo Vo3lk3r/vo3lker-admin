@@ -13,7 +13,6 @@ Run with:
 
 from __future__ import annotations
 
-import json
 import logging
 import sys
 from pathlib import Path
@@ -49,9 +48,7 @@ def validate_environment() -> bool:
     return True
 
 
-def run_evaluation(
-    output_dir: Path | str = None, verbose: bool = False
-) -> int:
+def run_evaluation(output_dir: Path | str = None, verbose: bool = False) -> int:
     """
     Run the complete evaluation workflow.
 
@@ -118,9 +115,7 @@ def run_evaluation(
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(
-        description="Run vo3lkr evaluation with custom evaluators"
-    )
+    parser = argparse.ArgumentParser(description="Run vo3lkr evaluation with custom evaluators")
     parser.add_argument(
         "--output",
         "-o",

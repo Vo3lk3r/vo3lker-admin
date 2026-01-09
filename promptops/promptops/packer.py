@@ -3,11 +3,11 @@ from __future__ import annotations
 import json
 import zipfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
-from promptops.validator import load_validated_prompts, ValidationResult
+from promptops.validator import ValidationResult, load_validated_prompts
 
 
 @dataclass(frozen=True)
@@ -17,7 +17,7 @@ class PackResult:
     validation: ValidationResult
 
 
-def _format_prompt_md(prompt: Dict[str, Any]) -> str:
+def _format_prompt_md(prompt: dict[str, Any]) -> str:
     tags = ", ".join(prompt.get("tags", []) or [])
     metadata = json.dumps(prompt.get("metadata") or {}, ensure_ascii=False)
     lines = [
@@ -35,12 +35,12 @@ def _format_prompt_md(prompt: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def build_markdown(payload: Dict[str, Any]) -> str:
-    prompts: List[Dict[str, Any]] = payload.get("prompts", [])
+def build_markdown(payload: dict[str, Any]) -> str:
+    prompts: list[dict[str, Any]] = payload.get("prompts", [])
     header = [
         "# Prompt Pack",
         "",
-        f"Generated: {datetime.now(timezone.utc).isoformat()}",
+        f"Generated: {datetime.now(UTC).isoformat()}",
         f"Prompts: {len(prompts)}",
         "",
         "| id | name | tags |",
@@ -55,7 +55,7 @@ def build_markdown(payload: Dict[str, Any]) -> str:
     for item in prompts:
         body_parts.append([_format_prompt_md(item)])
     # Flatten parts
-    lines: List[str] = []
+    lines: list[str] = []
     for part in body_parts:
         lines.extend(part)
     return "\n".join(lines) + "\n"

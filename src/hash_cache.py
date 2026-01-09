@@ -111,9 +111,7 @@ class CachedHasher:
         try:
             data = json.loads(self.cache_path.read_text(encoding="utf-8"))
             self._cache = data.get("entries", {})
-            logger.debug(
-                f"Loaded {len(self._cache)} entries from {self.cache_path}"
-            )
+            logger.debug(f"Loaded {len(self._cache)} entries from {self.cache_path}")
         except Exception as e:
             logger.warning(f"Failed to load hash cache: {e}")
             self._cache = {}
@@ -137,9 +135,7 @@ class CachedHasher:
                     "hits": self._hits,
                     "misses": self._misses,
                     "hit_rate": (
-                        round(self._hits / (self._hits + self._misses), 3)
-                        if (self._hits + self._misses) > 0
-                        else 0.0
+                        round(self._hits / (self._hits + self._misses), 3) if (self._hits + self._misses) > 0 else 0.0
                     ),
                 },
             }
@@ -150,8 +146,7 @@ class CachedHasher:
             )
 
             logger.debug(
-                f"Saved {len(self._cache)} entries to {self.cache_path} "
-                f"(hits={self._hits}, misses={self._misses})"
+                f"Saved {len(self._cache)} entries to {self.cache_path} " f"(hits={self._hits}, misses={self._misses})"
             )
         except Exception as e:
             logger.warning(f"Failed to save hash cache: {e}")

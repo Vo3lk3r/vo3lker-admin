@@ -1,11 +1,11 @@
 """
 Path utilities and masking for vo3lkr.
 """
+
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
@@ -14,6 +14,7 @@ def debug_paths_enabled() -> bool:
     """Check if debug paths are enabled via centralized config."""
     try:
         from src.config import get_settings
+
         return get_settings().debug_paths
     except Exception:
         # Fallback if config import fails

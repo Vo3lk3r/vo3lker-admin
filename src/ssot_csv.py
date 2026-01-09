@@ -1,11 +1,11 @@
 """
 SSOT CSV utilities for vo3lkr.
 """
+
 from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Any
 
 
 def append_row(

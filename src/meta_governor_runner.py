@@ -11,12 +11,11 @@ This is intentionally dependency-light and designed to be dropped into an existi
 
 from __future__ import annotations
 
-import json
 import hashlib
-from dataclasses import dataclass
+import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 
 def _utc_ts() -> str:
@@ -31,14 +30,14 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def load_yaml_like(path: Path) -> Dict[str, Any]:
+def load_yaml_like(path: Path) -> dict[str, Any]:
     """Ultra-minimal YAML reader for this template pack.
 
     NOTE: Replace with proper YAML parser (PyYAML/ruamel) in production.
     This supports only 'key: value' and simple nesting via indentation.
     """
-    data: Dict[str, Any] = {}
-    stack: List[Tuple[int, Dict[str, Any]]] = [(0, data)]
+    data: dict[str, Any] = {}
+    stack: list[tuple[int, dict[str, Any]]] = [(0, data)]
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.rstrip()
         if not line or line.lstrip().startswith("#"):
@@ -68,7 +67,7 @@ def load_yaml_like(path: Path) -> Dict[str, Any]:
     return data
 
 
-def compute_risk(intake: Dict[str, Any], category: str) -> Dict[str, int]:
+def compute_risk(intake: dict[str, Any], category: str) -> dict[str, int]:
     """Heuristic risk scoring (replace with your own rules)."""
     flags = intake.get("flags", {}) or {}
     risk = dict(legal=0, financial=0, public=0, security=0, operational=0)
@@ -88,13 +87,13 @@ def compute_risk(intake: Dict[str, Any], category: str) -> Dict[str, int]:
     return risk
 
 
-def classify(intake: Dict[str, Any]) -> Dict[str, Any]:
+def classify(intake: dict[str, Any]) -> dict[str, Any]:
     text = (intake.get("request", "") + " " + (intake.get("context", "") or "")).lower()
 
     category = "GENERAL"
-    labels: List[str] = []
+    labels: list[str] = []
     confidence = 0.72
-    signals: List[str] = []
+    signals: list[str] = []
 
     if any(k in text for k in ["jobcenter", "anhörung", "widerspruch", "bescheid", "frist", "kdu", "eks"]):
         category = "BEHOERDEN"
@@ -124,21 +123,23 @@ def classify(intake: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def route(category: str, config: Dict[str, Any], gate_required: bool) -> Dict[str, Any]:
-    routing_map = (((config.get("routing") or {}).get("map")) or {})
+def route(category: str, config: dict[str, Any], gate_required: bool) -> dict[str, Any]:
+    routing_map = ((config.get("routing") or {}).get("map")) or {}
     fallback = ((config.get("routing") or {}).get("fallback")) or ["GENERALIST"]
     agents = routing_map.get(category, fallback)
 
     tasks = []
     for i, a in enumerate(agents, start=1):
-        tasks.append({
-            "task_id": f"T{i:03d}",
-            "agent": a,
-            "objective": f"Handle category '{category}' end-to-end with required outputs.",
-            "inputs": ["intake.json", "assets/*"],
-            "expected_outputs": ["draft_output", "evidence_list", "notes"],
-            "gate_required": bool(gate_required),
-        })
+        tasks.append(
+            {
+                "task_id": f"T{i:03d}",
+                "agent": a,
+                "objective": f"Handle category '{category}' end-to-end with required outputs.",
+                "inputs": ["intake.json", "assets/*"],
+                "expected_outputs": ["draft_output", "evidence_list", "notes"],
+                "gate_required": bool(gate_required),
+            }
+        )
 
     return {
         "primary_agents": agents,
@@ -147,9 +148,11 @@ def route(category: str, config: Dict[str, Any], gate_required: bool) -> Dict[st
     }
 
 
-def should_gate(category: str, confidence: float, risk: Dict[str, int], intake: Dict[str, Any], config: Dict[str, Any]) -> Tuple[bool, List[str], List[str]]:
-    reasons: List[str] = []
-    open_q: List[str] = []
+def should_gate(
+    category: str, confidence: float, risk: dict[str, int], intake: dict[str, Any], config: dict[str, Any]
+) -> tuple[bool, list[str], list[str]]:
+    reasons: list[str] = []
+    open_q: list[str] = []
 
     gates = config.get("gates") or {}
     hard_categories = set(gates.get("hard_categories") or [])
@@ -188,7 +191,7 @@ def should_gate(category: str, confidence: float, risk: Dict[str, int], intake: 
     return gate, reasons[:8], open_q[:8]
 
 
-def write_md_risk_matrix(case_id: str, category: str, risk: Dict[str, int], reasons: List[str]) -> str:
+def write_md_risk_matrix(case_id: str, category: str, risk: dict[str, int], reasons: list[str]) -> str:
     lines = [
         f"# Risk Matrix — {case_id}",
         "",
@@ -199,7 +202,7 @@ def write_md_risk_matrix(case_id: str, category: str, risk: Dict[str, int], reas
         "| Dimension | Score |",
         "|---|---:|",
     ]
-    for k in ["legal","financial","public","security","operational"]:
+    for k in ["legal", "financial", "public", "security", "operational"]:
         lines.append(f"| {k} | {risk.get(k,0)} |")
     lines += ["", "## Reasons", ""]
     for r in reasons:
@@ -208,7 +211,7 @@ def write_md_risk_matrix(case_id: str, category: str, risk: Dict[str, int], reas
     return "\n".join(lines)
 
 
-def append_audit(audit_path: Path, event: Dict[str, Any]) -> None:
+def append_audit(audit_path: Path, event: dict[str, Any]) -> None:
     audit_path.parent.mkdir(parents=True, exist_ok=True)
     with audit_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(event, ensure_ascii=False) + "\n")
@@ -237,7 +240,9 @@ def run(intake_path: Path, out_dir: Path, config_path: Path) -> None:
     (out_dir / "classification.json").write_text(json.dumps(cls, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "routing.json").write_text(json.dumps(routing, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "gate.json").write_text(json.dumps(gate_obj, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out_dir / "risk_matrix.md").write_text(write_md_risk_matrix(intake["case_id"], cls["category"], risk, reasons), encoding="utf-8")
+    (out_dir / "risk_matrix.md").write_text(
+        write_md_risk_matrix(intake["case_id"], cls["category"], risk, reasons), encoding="utf-8"
+    )
 
     run_report = [
         f"# Run Report — {intake['case_id']}",
@@ -262,30 +267,39 @@ def run(intake_path: Path, out_dir: Path, config_path: Path) -> None:
     (out_dir / "run_report.md").write_text("\n".join(run_report), encoding="utf-8")
 
     audit_path = out_dir / "audit.jsonl"
-    append_audit(audit_path, {
-        "ts": _utc_ts(),
-        "case_id": intake["case_id"],
-        "event_type": "classification",
-        "actor": "META_GOVERNOR",
-        "summary": f"Classified as {cls['category']} (conf={cls['confidence']:.2f})",
-        "data": cls,
-    })
-    append_audit(audit_path, {
-        "ts": _utc_ts(),
-        "case_id": intake["case_id"],
-        "event_type": "gate_decision",
-        "actor": "META_GOVERNOR",
-        "summary": f"Gate={'TRUE' if gate else 'FALSE'}",
-        "data": gate_obj,
-    })
-    append_audit(audit_path, {
-        "ts": _utc_ts(),
-        "case_id": intake["case_id"],
-        "event_type": "routing",
-        "actor": "META_GOVERNOR",
-        "summary": f"Routed to {routing['primary_agents']}",
-        "data": routing,
-    })
+    append_audit(
+        audit_path,
+        {
+            "ts": _utc_ts(),
+            "case_id": intake["case_id"],
+            "event_type": "classification",
+            "actor": "META_GOVERNOR",
+            "summary": f"Classified as {cls['category']} (conf={cls['confidence']:.2f})",
+            "data": cls,
+        },
+    )
+    append_audit(
+        audit_path,
+        {
+            "ts": _utc_ts(),
+            "case_id": intake["case_id"],
+            "event_type": "gate_decision",
+            "actor": "META_GOVERNOR",
+            "summary": f"Gate={'TRUE' if gate else 'FALSE'}",
+            "data": gate_obj,
+        },
+    )
+    append_audit(
+        audit_path,
+        {
+            "ts": _utc_ts(),
+            "case_id": intake["case_id"],
+            "event_type": "routing",
+            "actor": "META_GOVERNOR",
+            "summary": f"Routed to {routing['primary_agents']}",
+            "data": routing,
+        },
+    )
 
 
 def demo(out_dir: Path) -> None:
@@ -333,8 +347,10 @@ def demo(out_dir: Path) -> None:
         intake_path.write_text(json.dumps(intake, ensure_ascii=False, indent=2), encoding="utf-8")
         run(intake_path=intake_path, out_dir=case_dir, config_path=cfg)
 
+
 if __name__ == "__main__":
     import argparse
+
     p = argparse.ArgumentParser()
     p.add_argument("--intake", type=str, help="Path to intake.json")
     p.add_argument("--out", type=str, required=True, help="Output directory")

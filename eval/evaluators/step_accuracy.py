@@ -120,9 +120,7 @@ class StepAccuracyEvaluator:
 
             # Calculate average step match rate
             if step_accuracy_scores:
-                results["steps_match_rate"] = sum(step_accuracy_scores) / len(
-                    step_accuracy_scores
-                )
+                results["steps_match_rate"] = sum(step_accuracy_scores) / len(step_accuracy_scores)
             else:
                 results["steps_match_rate"] = 0.0
 
@@ -134,8 +132,7 @@ class StepAccuracyEvaluator:
         exit_code_weight = 0.6
         steps_weight = 0.4
         results["overall_accuracy"] = (
-            results["exit_code_accuracy"] * exit_code_weight
-            + results["steps_match_rate"] * steps_weight
+            results["exit_code_accuracy"] * exit_code_weight + results["steps_match_rate"] * steps_weight
         )
 
         # Determine overall status

@@ -1,17 +1,16 @@
 from __future__ import annotations
 
-import os
 import logging
-from typing import Any, Dict, List, Optional
+import os
+from typing import Any
 
 from dotenv import load_dotenv
 from fastmcp import FastMCP
-
 from vo3lkr_governor import (
     build_intake,
-    run_governor,
     classify_only,
     gate_only,
+    run_governor,
     tail_audit,
 )
 
@@ -23,8 +22,9 @@ logger = logging.getLogger("vo3lkr.mcp")
 
 mcp = FastMCP("Vo3lk3r")
 
+
 @mcp.tool
-def vo3lkr_health() -> Dict[str, Any]:
+def vo3lkr_health() -> dict[str, Any]:
     """Health + configuration snapshot (safe, read-only)."""
     root = os.getenv("VO3LKR_ROOT", "")
     out = os.getenv("VO3LKR_MCP_OUT", "_mcp_out")
@@ -37,35 +37,38 @@ def vo3lkr_health() -> Dict[str, Any]:
         "allow_writes": allow == "1",
     }
 
+
 @mcp.tool
 def governor_classify(
     request: str,
     context: str = "",
-    flags: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    flags: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Classify a case (category + confidence). Read-only."""
     intake = build_intake(request=request, context=context, flags=flags or {}, asset_paths=[])
     return classify_only(intake)
+
 
 @mcp.tool
 def governor_gate(
     request: str,
     context: str = "",
-    flags: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    flags: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Gate decision only (risk matrix + reasons). Read-only."""
     intake = build_intake(request=request, context=context, flags=flags or {}, asset_paths=[])
     return gate_only(intake)
+
 
 @mcp.tool
 def governor_run(
     case_id: str,
     request: str,
     context: str = "",
-    flags: Optional[Dict[str, Any]] = None,
-    asset_paths: Optional[List[str]] = None,
+    flags: dict[str, Any] | None = None,
+    asset_paths: list[str] | None = None,
     write_outputs: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Full run: build intake (including file hashes), classify, route, gate, write report, append audit.
     Returns a compact summary + paths.
@@ -79,10 +82,12 @@ def governor_run(
     )
     return run_governor(intake=intake, write_outputs=bool(write_outputs))
 
+
 @mcp.tool
-def audit_tail(case_id: str, n: int = 50) -> Dict[str, Any]:
+def audit_tail(case_id: str, n: int = 50) -> dict[str, Any]:
     """Return the last N audit events for a case (read-only)."""
     return tail_audit(case_id=case_id, n=int(n))
+
 
 if __name__ == "__main__":
     # Streamable HTTP transport (recommended for remote use)

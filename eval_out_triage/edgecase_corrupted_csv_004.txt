@@ -1,0 +1,15 @@
+[OK] patches size guard (25 MB)
+=== VO3LK3R AUDIT ===
+AUDIT_REPORT_PATH=C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output\audit\AUDIT_SHIM.txt
+
+--- System Foundation Check ---
+
+--- SSOT / Registers (repo baseline) ---
+[OK] repo/legal_cases -> header matches schema.required (strict order)
+[OK] repo/deadlines -> header matches schema.required (strict order)
+[OK] repo/tasks -> header matches schema.required (strict order)
+
+--- SSOT / Registers (resolved ssot-root) ---
+[OK] ssot-root/legal_cases -> header matches schema.required (strict order)
+[OK] ssot-root/deadlines -> header matches schema.required (strict order)
+[OK] ssot-root/tasks -> header matches schema.required (strict order)

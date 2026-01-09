@@ -3,21 +3,21 @@
 
 import json
 
-with open('eval/responses.json') as f:
+with open("eval/responses.json") as f:
     responses = json.load(f)
 
 bad_counts = []
 bad_validation = []
 
 for i, r in enumerate(responses):
-    counts = r.get('counts')
-    validation_results = r.get('validation_results')
+    counts = r.get("counts")
+    validation_results = r.get("validation_results")
 
     if not isinstance(counts, dict):
-        bad_counts.append((i, r.get('query_id'), type(counts).__name__, counts))
+        bad_counts.append((i, r.get("query_id"), type(counts).__name__, counts))
 
     if not isinstance(validation_results, dict):
-        bad_validation.append((i, r.get('query_id'), type(validation_results).__name__))
+        bad_validation.append((i, r.get("query_id"), type(validation_results).__name__))
 
 print(f"❌ {len(bad_counts)} responses with bad 'counts' type:")
 for idx, qid, typ, val in bad_counts[:10]:
