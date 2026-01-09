@@ -1,0 +1,104 @@
+name: Evaluation - Nightly Rich Semantic Run
+on:
+  schedule:
+    # Run at 2 AM UTC daily (cron format)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      output_suffix:
+        description: 'Optional suffix for output directory (e.g., manual-run)'
+        required: false
+        default: ''
+
+# Prevent concurrent runs
+concurrency:
+  group: eval-nightly
+  cancel-in-progress: false
+
+jobs:
+  eval-nightly:
+    name: '[TEST] Evaluation - Rich Semantic Mode'
+    runs-on: ubuntu-latest
+    # Only run on main branch; skip on forks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'workflow_dispatch' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
+    steps:
+      - name: '[FETCH] Checkout Code'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: '[SETUP] Python 3.12'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: '[INSTALL] Dependencies'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r eval/requirements_eval.txt
+
+      - name: '[RUN] Evaluation - Rich Semantic Mode'
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT || 'claude-sonnet-4' }}
+        run: |
+          output_dir="eval/results"
+          if [ -n "${{ inputs.output_suffix }}" ]; then
+            output_dir="eval/results_nightly_${{ inputs.output_suffix }}"
+          else
+            output_dir="eval/results_nightly_$(date +%Y%m%d_%H%M%S)"
+          fi
+          python eval/runner.py --output "$output_dir"
+          echo "OUTPUT_DIR=$output_dir" >> $GITHUB_ENV
+
+      - name: '[UPLOAD] Evaluation Results'
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results-nightly
+          path: eval/results_nightly_*
+          retention-days: 30
+
+      - name: '[REPORT] Summary - Rich Semantic Metrics'
+        if: always()
+        run: |
+          echo "## Nightly Evaluation Results (Rich Semantic Mode)" >> $GITHUB_STEP_SUMMARY
+          if [ -f "${{ env.OUTPUT_DIR }}/evaluation_summary.json" ]; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            python3 << 'EOF'
+          import json
+          with open("${{ env.OUTPUT_DIR }}/evaluation_summary.json") as f:
+              summary = json.load(f)
+
+          print(f"- **Semantic Mode**: {summary.get('semantic_mode', 'unknown')}")
+          print(f"- **Total Evaluated**: {summary.get('total_evaluated', 0)}")
+          print(f"- **Overall Pass Rate**: {summary.get('overall_pass_rate', 0):.1%}")
+          print("")
+          print("### Metrics Breakdown")
+          for metric, counts in summary.get("metrics", {}).items():
+              pass_count = counts.get("pass", 0)
+              partial_count = counts.get("partial", 0)
+              fail_count = counts.get("fail", 0)
+              total = pass_count + partial_count + fail_count
+              if total > 0:
+                  pass_rate = (pass_count / total) * 100
+                  print(f"- **{metric}**: {pass_count} pass, {partial_count} partial, {fail_count} fail ({pass_rate:.1f}%)")
+          EOF
+          else
+            echo "WARNING: evaluation_summary.json not found" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: '[NOTIFY] Notify on Failure'
+        if: failure()
+        run: |
+          echo "WARNING: Nightly evaluation run failed. Check the logs above." >> $GITHUB_STEP_SUMMARY
+
+      - name: '[RESULT] Success Summary'
+        if: success()
+        run: |
+          echo "SUCCESS: Nightly evaluation completed successfully" >> $GITHUB_STEP_SUMMARY
+          echo "Results available in: artifacts/evaluation-results-nightly" >> $GITHUB_STEP_SUMMARY

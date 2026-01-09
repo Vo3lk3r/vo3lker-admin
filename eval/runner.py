@@ -226,6 +226,23 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         raise
 
 
+def get_semantic_mode() -> str:
+    """
+    Detect semantic evaluator mode based on Azure credentials.
+
+    Returns:
+        "azure" if AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY are set, else "fallback"
+    """
+    import os
+
+    endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "").strip()
+    api_key = os.getenv("AZURE_OPENAI_API_KEY", "").strip()
+
+    if endpoint and api_key:
+        return "azure"
+    return "fallback"
+
+
 def generate_summary_report(result: dict, output_dir: Path, verbose: bool = False) -> dict:
     """
     Generate human-readable summary report from evaluation results.
@@ -242,6 +259,7 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
 
     summary = {
         "evaluation_timestamp": str(Path(output_dir).stat().st_mtime),
+        "semantic_mode": get_semantic_mode(),
         "total_evaluated": 0,
         "metrics": {
             "step_accuracy": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
