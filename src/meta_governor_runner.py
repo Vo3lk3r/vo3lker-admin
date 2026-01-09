@@ -59,6 +59,12 @@ def load_yaml_like(path: Path) -> dict[str, Any]:
             # booleans/ints
             if val.lower() in ("true", "false"):
                 parent[key] = val.lower() == "true"
+            elif val.startswith("[") and val.endswith("]"):
+                inner = val[1:-1].strip()
+                if not inner:
+                    parent[key] = []
+                else:
+                    parent[key] = [item.strip() for item in inner.split(",") if item.strip()]
             else:
                 try:
                     parent[key] = int(val)
@@ -70,7 +76,7 @@ def load_yaml_like(path: Path) -> dict[str, Any]:
 def compute_risk(intake: dict[str, Any], category: str) -> dict[str, int]:
     """Heuristic risk scoring (replace with your own rules)."""
     flags = intake.get("flags", {}) or {}
-    risk = dict(legal=0, financial=0, public=0, security=0, operational=0)
+    risk = {"legal": 0, "financial": 0, "public": 0, "security": 0, "operational": 0}
 
     if category in ("BEHOERDEN", "RECHT"):
         risk["legal"] = 8
