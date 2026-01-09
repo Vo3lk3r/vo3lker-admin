@@ -119,9 +119,11 @@ def write_manifest_for_path(
     target_bytes = target_path.stat().st_size if target_path.exists() else 0
 
     # Build manifest payload
+    # Use file mtime for determinism across runs (prevents timestamp-only hash drift).
+    generated_at = datetime.fromtimestamp(target_path.stat().st_mtime).isoformat(timespec="seconds")
     manifest_payload = {
         "schema_version": "1.0",
-        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "generated_at": generated_at,
         "target": {
             "path": str(
                 target_path.relative_to(target_path.parent.parent)
@@ -134,8 +136,8 @@ def write_manifest_for_path(
         "artifacts": [
             {
                 "path": str(a.name if isinstance(a, Path) else a),
-                "sha256": sha256_file(Path(a)) if isinstance(a, (Path, str)) else "",
-                "bytes": Path(a).stat().st_size if isinstance(a, (Path, str)) and Path(a).exists() else 0,
+                "sha256": sha256_file(Path(a)) if isinstance(a, Path | str) else "",
+                "bytes": Path(a).stat().st_size if isinstance(a, Path | str) and Path(a).exists() else 0,
             }
             for a in artifacts
         ],

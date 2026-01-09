@@ -199,7 +199,8 @@ class TestCasePackPathResolution:
             (root / "test.txt").touch()  # Also in root, but ssot should win
 
             resolved = _resolve_user_path(root, ssot, "test.txt")
-            assert resolved.parent == ssot
+            # Normalize paths to avoid Windows short/long path mismatches
+            assert resolved.resolve().parent == ssot.resolve()
 
 
 class TestCasePackLongPaths:
