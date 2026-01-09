@@ -4,6 +4,12 @@ out/
 output/
 exports/
 backup/
+eval_out*/
+eval/results/
+eval/6a_*/
+eval/test_results*/
+coverage.xml
+coverage/
 
 # archives + scan artifacts
 *.zip

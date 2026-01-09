@@ -1,3 +1,0 @@
-usage: python -m src.case_pack [-h] (--case-id CASE_ID | --from-msg FROM_MSG)
-                               --ssot-root SSOT_ROOT [--out OUT]
-python -m src.case_pack: error: unrecognized arguments: --db-pool 1
