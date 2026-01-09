@@ -5,6 +5,7 @@ on:
     branches: ["main", "feat/**"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   quality-gate:
@@ -42,7 +43,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing
+          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=70
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -54,13 +55,27 @@ jobs:
 
       - name: Security scan - pip-audit (baseline)
         run: |
-          pip-audit --desc || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
+          mkdir -p security_reports
+          pip-audit -f json -o security_reports/pip_audit.json || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
+          pip-audit -f markdown -o security_reports/pip_audit.md || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
+          echo "## pip-audit summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f security_reports/pip_audit.md ]; then cat security_reports/pip_audit.md >> $GITHUB_STEP_SUMMARY; fi
         continue-on-error: true
 
       - name: Security scan - bandit (baseline)
         run: |
-          bandit -r src/ -q -f txt || echo "⚠️  bandit found issues (non-blocking)"
+          bandit -r src/ -q -f txt -o security_reports/bandit.txt || echo "⚠️  bandit found issues (non-blocking)"
+          echo "## bandit summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f security_reports/bandit.txt ]; then echo "\n\n" >> $GITHUB_STEP_SUMMARY; tail -n +1 security_reports/bandit.txt >> $GITHUB_STEP_SUMMARY; fi
         continue-on-error: true
+
+      - name: Upload security reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: security_reports/
+          retention-days: 30
 
       - name: Type check - mypy (strict-ish on core modules)
         run: |

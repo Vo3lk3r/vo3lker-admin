@@ -17,6 +17,8 @@ coverage/
 *.7z
 *.part*
 *.tsv
+.github/vo3lkr_full_repo_scan_pack*/
+.github/vo3lkr_full_repo_scan_pack_*/
 .venv/
 .venv_eval/
 venv/
