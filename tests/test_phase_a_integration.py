@@ -167,8 +167,6 @@ def test_parse_attachments_from_response_manifest(tmp_path: Path) -> None:
 
 
 def test_case_pack_letter_placeholder_written_when_missing(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-
     # Setup minimal SSOT with registry row pointing to artifact dir
     ssot_root = tmp_path / "SSOT"
     registers = ssot_root / "registers"
@@ -200,7 +198,7 @@ def test_case_pack_letter_placeholder_written_when_missing(tmp_path: Path) -> No
             "",
             "letter",
             "",
-            str(art_dir.relative_to(repo_root)),
+            str(art_dir),
             "",
             "open",
             "Placeholder Letter Case",
