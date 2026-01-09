@@ -18,6 +18,7 @@ coverage/
 *.part*
 *.tsv
 .venv/
+.venv_eval/
 venv/
 **/__pycache__/
 .pytest_cache/
