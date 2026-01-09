@@ -60,8 +60,6 @@ def test_automation_no_files_returns_zero(tmp_path: Path) -> None:
 
 
 def test_case_pack_build_minimal_success(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-
     # Minimal SSOT structure
     ssot_root = tmp_path / "SSOT"
     registers = ssot_root / "registers"
@@ -112,8 +110,8 @@ def test_case_pack_build_minimal_success(tmp_path: Path) -> None:
             "",
             "letter",
             "",
-            str(art_dir.relative_to(repo_root)),
-            str(attachment_dir.relative_to(repo_root)),
+            str(art_dir),
+            str(attachment_dir),
             "open",
             "Test Case",
         ]
@@ -142,8 +140,6 @@ def test_case_pack_build_minimal_success(tmp_path: Path) -> None:
 
 
 def test_parse_attachments_from_response_manifest(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-
     att_a = tmp_path / "a.txt"
     att_b = tmp_path / "b.txt"
     att_a.write_text("A", encoding="utf-8")
@@ -154,7 +150,7 @@ def test_parse_attachments_from_response_manifest(tmp_path: Path) -> None:
             "attachments": [
                 str(att_a),
                 {"path": str(att_b)},
-                {"path_rel": str(att_a.relative_to(repo_root))},
+                {"path_rel": str(att_a)},
                 {"file": str(att_b.name)},
             ]
         }
@@ -168,3 +164,60 @@ def test_parse_attachments_from_response_manifest(tmp_path: Path) -> None:
     # Should include at least the absolute paths we added
     assert any(p.name == att_a.name for p in paths)
     assert any(p.name == att_b.name for p in paths)
+
+
+def test_case_pack_letter_placeholder_written_when_missing(tmp_path: Path) -> None:
+    # Setup minimal SSOT with registry row pointing to artifact dir
+    ssot_root = tmp_path / "SSOT"
+    registers = ssot_root / "registers"
+    registers.mkdir(parents=True, exist_ok=True)
+
+    case_id = "CASE_PLACEHOLDER"
+    art_dir = tmp_path / "artifacts" / case_id
+    art_dir.mkdir(parents=True, exist_ok=True)
+    # Ensure no 'anschreiben_email.txt' exists to trigger placeholder path
+    (art_dir / "doc.txt").write_text("payload", encoding="utf-8")
+
+    header = [
+        "id",
+        "authority",
+        "aktenzeichen",
+        "deadline",
+        "doc_type",
+        "created_at",
+        "artifact_path",
+        "extra_paths",
+        "status",
+        "title",
+    ]
+    rows = [
+        [
+            case_id,
+            "Test Authority",
+            "A-0002",
+            "",
+            "letter",
+            "",
+            str(art_dir),
+            "",
+            "open",
+            "Placeholder Letter Case",
+        ]
+    ]
+    _write_csv(registers / "legal_cases.csv", header, rows)
+
+    out_dir = tmp_path / "out"
+    res = build_case_pack(
+        case_id=case_id,
+        ssot_root=ssot_root,
+        out_dir=out_dir,
+        include_statepack=False,
+        pdf=False,
+    )
+
+    letter_path = res.casepack_root / "01_LETTER" / "anschreiben_email.txt"
+    assert letter_path.exists(), "Expected placeholder letter to be written"
+    content = letter_path.read_text(encoding="utf-8")
+    # Placeholder should include clear marker lines
+    assert "[DRAFT] Anschreiben Email (placeholder)" in content
+    assert "Sehr geehrte Damen und Herren," in content
