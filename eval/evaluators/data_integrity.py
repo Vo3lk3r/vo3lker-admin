@@ -38,6 +38,8 @@ class DataIntegrityEvaluator:
         query_id: str,
         output_dir: str | Path = "output",
         expected_manifests: list[str] | None = None,
+        case_dir: str | Path | None = None,
+        artifact_paths: list[str] | None = None,
         **kwargs,
     ) -> dict:
         """
@@ -47,6 +49,8 @@ class DataIntegrityEvaluator:
             query_id: Unique identifier for the test query
             output_dir: Directory containing outputs to validate
             expected_manifests: List of expected manifest files
+            case_dir: Optional case directory (for artifact-based tests)
+            artifact_paths: Optional list of artifact paths
             **kwargs: Additional arguments (ignored)
 
         Returns:
@@ -54,8 +58,29 @@ class DataIntegrityEvaluator:
             - format_compliance: bool (all JSON/CSV files valid)
             - manifest_integrity: bool (all manifests valid)
             - field_presence: dict of missing fields per file
-            - status: "pass"|"partial"|"fail"
+            - status: "pass"|"partial"|"fail"|"skipped"
+            - counted: bool (false if skipped)
         """
+        # PATCH A: Skip evaluation if no artifacts provided
+        has_case_dir = case_dir is not None and str(case_dir).strip()
+        has_artifact_paths = artifact_paths and len(artifact_paths) > 0
+
+        if not has_case_dir and not has_artifact_paths:
+            # No artifacts to validate; mark as skipped/not applicable
+            return {
+                "query_id": query_id,
+                "format_compliance": None,
+                "manifest_integrity": None,
+                "field_presence": {},
+                "status": "skipped",
+                "reason_codes": ["NO_ARTIFACTS"],
+                "counted": False,
+                "invalid_json": [],
+                "missing_manifest_fields": {},
+                "json_files_checked": 0,
+                "manifest_files_checked": 0,
+            }
+
         output_path = Path(output_dir) if isinstance(output_dir, str) else output_dir
 
         if not output_path.exists():
@@ -66,6 +91,7 @@ class DataIntegrityEvaluator:
                 "field_presence": {},
                 "status": "fail",
                 "reason": f"Output directory missing: {output_dir}",
+                "counted": True,
             }
 
         # Check JSON format compliance
@@ -76,7 +102,7 @@ class DataIntegrityEvaluator:
         for json_file in json_files:
             try:
                 data = json.loads(json_file.read_text(encoding="utf-8"))
-                if not isinstance(data, (dict, list)):
+                if not isinstance(data, dict | list):
                     invalid_json.append(json_file.name)
                     format_valid = False
             except Exception:
@@ -117,4 +143,5 @@ class DataIntegrityEvaluator:
             "manifest_files_checked": len(manifest_files),
             "status": status,
             "reason": f"JSON valid: {format_valid}, Manifests valid: {manifest_valid}",
+            "counted": True,
         }

@@ -262,10 +262,38 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
         "semantic_mode": get_semantic_mode(),
         "total_evaluated": 0,
         "metrics": {
-            "step_accuracy": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
-            "data_integrity": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
-            "completion_rate": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
-            "semantic_quality": {"pass": 0, "partial": 0, "fail": 0, "avg_score": 0.0},
+            "step_accuracy": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+                "avg_score": 0.0,
+            },
+            "data_integrity": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+                "avg_score": 0.0,
+            },
+            "completion_rate": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+                "avg_score": 0.0,
+            },
+            "semantic_quality": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+                "avg_score": 0.0,
+            },
         },
         "overall_pass_rate": 0.0,
         "details": result if verbose else None,
@@ -278,27 +306,31 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
             summary["total_evaluated"] = len(result["rows"])
 
             # Aggregate metrics per evaluator
+            # PATCH B: Track skipped results separately and exclude from pass_rate calculation
             for row in result["rows"]:
                 # Evaluator results are flattened keys in the row (e.g., "outputs.step_accuracy.status")
                 for metric_name in ["step_accuracy", "data_integrity", "completion_rate", "semantic_quality"]:
                     status_key = f"outputs.{metric_name}.status"
                     if status_key in row:
                         status = row[status_key]
-                        if status in summary["metrics"][metric_name]:
+                        if status == "skipped":
+                            summary["metrics"][metric_name]["skipped"] += 1
+                        elif status in ["pass", "partial", "fail"]:
                             summary["metrics"][metric_name][status] += 1
+                            summary["metrics"][metric_name]["counted"] += 1
 
         # Include aggregate metrics if present
         if "metrics" in result:
             summary["aggregate_metrics"] = result["metrics"]
 
     # Calculate overall pass rate
-    total_checks = sum(
-        (summary["metrics"][m]["pass"] + summary["metrics"][m]["partial"] + summary["metrics"][m]["fail"])
-        for m in summary["metrics"]
-    )
-    if total_checks > 0:
+    # PATCH B: Only count results where counted==true (exclude skipped)
+    total_counted = sum(summary["metrics"][m]["counted"] for m in summary["metrics"])
+    if total_counted > 0:
         total_passed = sum(summary["metrics"][m]["pass"] for m in summary["metrics"])
-        summary["overall_pass_rate"] = total_passed / total_checks
+        summary["overall_pass_rate"] = total_passed / total_counted
+    else:
+        summary["overall_pass_rate"] = 0.0
 
     # Save summary report (with NaN/NaT cleanup)
     report_path = output_dir / "evaluation_summary.json"

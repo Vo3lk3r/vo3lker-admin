@@ -1,0 +1,56 @@
+{
+  "evaluation_timestamp": "1767982471.9535336",
+  "semantic_mode": "fallback",
+  "total_evaluated": 80,
+  "metrics": {
+    "step_accuracy": {
+      "pass": 29,
+      "partial": 51,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    },
+    "data_integrity": {
+      "pass": 0,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 80,
+      "counted": 0,
+      "avg_score": 0.0
+    },
+    "completion_rate": {
+      "pass": 0,
+      "partial": 80,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    },
+    "semantic_quality": {
+      "pass": 51,
+      "partial": 0,
+      "fail": 29,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    }
+  },
+  "overall_pass_rate": 0.3333333333333333,
+  "details": null,
+  "aggregate_metrics": {
+    "step_accuracy.exit_code_match": 1.0,
+    "step_accuracy.exit_code_accuracy": 1.0,
+    "step_accuracy.expected_exit_code": 0.3625,
+    "step_accuracy.actual_exit_code": 0.3625,
+    "step_accuracy.steps_match_rate": 0.409375,
+    "step_accuracy.overall_accuracy": 0.76375,
+    "data_integrity.counted": 0.0,
+    "data_integrity.json_files_checked": 0.0,
+    "data_integrity.manifest_files_checked": 0.0,
+    "completion_rate.completion_rate": 0.075,
+    "semantic_quality.score": 0.648,
+    "semantic_quality.completeness": 0.6462500000000001,
+    "semantic_quality.clarity": 0.6506249999999999
+  }
+}

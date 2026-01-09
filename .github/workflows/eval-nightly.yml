@@ -15,6 +15,11 @@ concurrency:
   group: eval-nightly
   cancel-in-progress: false
 
+# Permissions for GitHub Actions
+permissions:
+  issues: write
+  contents: read
+
 jobs:
   eval-nightly:
     name: '[TEST] Evaluation - Rich Semantic Mode'
@@ -83,14 +88,118 @@ jobs:
               pass_count = counts.get("pass", 0)
               partial_count = counts.get("partial", 0)
               fail_count = counts.get("fail", 0)
+              skipped_count = counts.get("skipped", 0)
+              counted = counts.get("counted", 0)
               total = pass_count + partial_count + fail_count
               if total > 0:
                   pass_rate = (pass_count / total) * 100
-                  print(f"- **{metric}**: {pass_count} pass, {partial_count} partial, {fail_count} fail ({pass_rate:.1f}%)")
+                  skip_info = f", {skipped_count} skipped" if skipped_count > 0 else ""
+                  print(f"- **{metric}**: {pass_count} pass, {partial_count} partial, {fail_count} fail{skip_info}")
           EOF
           else
             echo "WARNING: evaluation_summary.json not found" >> $GITHUB_STEP_SUMMARY
           fi
+
+      - name: '[TREND] Update Trend Issue'
+        if: always() && github.event_name != 'workflow_dispatch'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            // Find latest evaluation_summary.json
+            const resultsDir = 'eval';
+            const entries = fs.readdirSync(resultsDir).filter(e => e.startsWith('results_nightly_'));
+            if (entries.length === 0) {
+              console.log('No results found for trend update');
+              return;
+            }
+
+            entries.sort();
+            const latestDir = entries[entries.length - 1];
+            const summaryPath = path.join(resultsDir, latestDir, 'evaluation_summary.json');
+
+            if (!fs.existsSync(summaryPath)) {
+              console.log('evaluation_summary.json not found');
+              return;
+            }
+
+            const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+            const now = new Date().toISOString().split('T')[0];
+            const semanticMode = summary.semantic_mode || 'unknown';
+            const passRate = (summary.overall_pass_rate * 100).toFixed(1);
+            const dataIntSkipped = summary.metrics?.data_integrity?.skipped || 0;
+            const dataIntCounted = summary.metrics?.data_integrity?.counted || 0;
+            const runtime = Math.round((summary.metrics?.step_accuracy?.avg_score || 0) * 100) / 100;
+            const dataset = summary.total_evaluated || 0;
+
+            // Format: date | semantic_mode | pass_rate% | data_int(skipped/counted) | datasets
+            const trendLine = `| ${now} | ${semanticMode} | ${passRate}% | ${dataIntSkipped}/${dataIntCounted} | ${dataset} |`;
+
+            // Find or create trend issue
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'nightly-trend'
+            });
+
+            let issueNumber;
+            if (issues.data.length > 0) {
+              issueNumber = issues.data[0].number;
+            } else {
+              // Create new trend issue
+              const issue = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: 'Nightly Evaluation Trend',
+                labels: ['nightly-trend', 'documentation'],
+                body: `# Nightly Evaluation Trend Dashboard\n\n| Date | Semantic Mode | Pass Rate | Data-Int (skip/count) | Datasets |\n|------|---|---|---|---|\n${trendLine}\n`
+              });
+              issueNumber = issue.data.number;
+              console.log(`Created new trend issue #${issueNumber}`);
+              return;
+            }
+
+            // Update existing issue
+            const issue = await github.rest.issues.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber
+            });
+
+            let body = issue.data.body || '';
+
+            // Find table and insert new row
+            const tableMatch = body.match(/\|---\|.*?\n/);
+            if (tableMatch) {
+              const insertPos = tableMatch[0].length + body.indexOf(tableMatch[0]);
+              body = body.substring(0, insertPos) + trendLine + '\n' + body.substring(insertPos);
+            } else {
+              // No table found, create one
+              body += `\n\n| Date | Semantic Mode | Pass Rate | Data-Int (skip/count) | Datasets |\n|------|---|---|---|---|\n${trendLine}\n`;
+            }
+
+            // Keep only last 30 entries
+            const lines = body.split('\n');
+            const tableStart = lines.findIndex(l => l.includes('Date'));
+            const tableHeaderEnd = tableStart + 2; // After header and separator
+            const dataLines = lines.slice(tableHeaderEnd).filter(l => l.trim().startsWith('|')).slice(-30);
+
+            if (tableStart !== -1) {
+              const newBody = lines.slice(0, tableHeaderEnd).join('\n') + '\n' + dataLines.join('\n') + '\n' + lines.slice(tableStart + dataLines.length + 2).join('\n');
+              body = newBody;
+            }
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              body: body
+            });
+
+            console.log(`Updated trend issue #${issueNumber}`);
 
       - name: '[NOTIFY] Notify on Failure'
         if: failure()
