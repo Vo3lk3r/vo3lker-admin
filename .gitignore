@@ -9,6 +9,7 @@ eval/results/
 eval/6a_*/
 eval/test_results*/
 coverage.xml
+.coverage
 coverage/
 
 # archives + scan artifacts

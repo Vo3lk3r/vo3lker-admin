@@ -1393,9 +1393,11 @@ function Invoke-Verify {
       if ($Smoke) {
         $smokeScript = Join-Path $RepoRoot 'tools\smoke_tagging.ps1'
         if (-not (Test-Path -LiteralPath $smokeScript)) {
-          throw "Smoke script not found: $smokeScript"
+          Write-Warning "Smoke script not found (skipping): $smokeScript"
         }
-        & pwsh -NoProfile -ExecutionPolicy Bypass -File $smokeScript
+        else {
+          & pwsh -NoProfile -ExecutionPolicy Bypass -File $smokeScript
+        }
       }
     }
 

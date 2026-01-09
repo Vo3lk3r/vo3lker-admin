@@ -4,7 +4,8 @@
 azure-ai-evaluation>=1.0.0
 
 # Azure OpenAI (for Claude Sonnet 4 semantic evaluation)
-azure-ai-openai>=1.0.0
+# Optional: enable semantic scorer via Azure OpenAI SDK; install when available.
+# azure-openai>=1.0.0b6
 
 # Data processing
 pandas>=1.3.0
