@@ -60,8 +60,6 @@ def test_automation_no_files_returns_zero(tmp_path: Path) -> None:
 
 
 def test_case_pack_build_minimal_success(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-
     # Minimal SSOT structure
     ssot_root = tmp_path / "SSOT"
     registers = ssot_root / "registers"
@@ -112,8 +110,8 @@ def test_case_pack_build_minimal_success(tmp_path: Path) -> None:
             "",
             "letter",
             "",
-            str(art_dir.relative_to(repo_root)),
-            str(attachment_dir.relative_to(repo_root)),
+            str(art_dir),
+            str(attachment_dir),
             "open",
             "Test Case",
         ]
@@ -142,8 +140,6 @@ def test_case_pack_build_minimal_success(tmp_path: Path) -> None:
 
 
 def test_parse_attachments_from_response_manifest(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-
     att_a = tmp_path / "a.txt"
     att_b = tmp_path / "b.txt"
     att_a.write_text("A", encoding="utf-8")
@@ -154,7 +150,7 @@ def test_parse_attachments_from_response_manifest(tmp_path: Path) -> None:
             "attachments": [
                 str(att_a),
                 {"path": str(att_b)},
-                {"path_rel": str(att_a.relative_to(repo_root))},
+                {"path_rel": str(att_a)},
                 {"file": str(att_b.name)},
             ]
         }
