@@ -1,8 +1,0 @@
-[SKIP] Exists: C:\Users\volke\Vo3lk3r\01_SYSTEM\registers\legal_cases.csv (use -Overwrite to replace)
-[SKIP] Exists: C:\Users\volke\Vo3lk3r\01_SYSTEM\schemas\legal_cases.schema.json (use -Overwrite to replace)
-[SKIP] Exists: C:\Users\volke\Vo3lk3r\01_SYSTEM\registers\deadlines.csv (use -Overwrite to replace)
-[SKIP] Exists: C:\Users\volke\Vo3lk3r\01_SYSTEM\schemas\deadlines.schema.json (use -Overwrite to replace)
-[SKIP] Exists: C:\Users\volke\Vo3lk3r\01_SYSTEM\registers\tasks.csv (use -Overwrite to replace)
-[SKIP] Exists: C:\Users\volke\Vo3lk3r\01_SYSTEM\schemas\tasks.schema.json (use -Overwrite to replace)
-\nBootstrap complete.
-Base docs: C:\Users\volke\Vo3lk3r\01_SYSTEM\base
