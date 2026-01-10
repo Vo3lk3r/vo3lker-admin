@@ -49,6 +49,11 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
     hashing_ratios = []
     cache_hit_rates = []
     files_per_sec = []
+    # Phase 8.3 eval fields
+    eval_total_seconds_list = []
+    evaluator_durations_list = []  # List of dicts
+    governance_violations_list = []
+    eval_pass_rates = []
 
     for run in history:
         ts_str = run.get("timestamp", "")
@@ -62,6 +67,12 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         hashing_ratios.append(run.get("hashing_ratio_percent", 0.0))
         cache_hit_rates.append(run.get("cache_hit_rate", 0.0))
         files_per_sec.append(run.get("files_per_second", 0.0))
+
+        # Phase 8.3: eval fields (optional for backward compat)
+        eval_total_seconds_list.append(run.get("eval_total_seconds", 0.0))
+        evaluator_durations_list.append(run.get("evaluator_durations", {}))
+        governance_violations_list.append(run.get("governance_violations", 0))
+        eval_pass_rates.append(run.get("eval_pass_rate", 0.0))
 
     # Calculate statistics
     if verify_times:
@@ -292,6 +303,22 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             <div id="cache-chart"></div>
         </div>
 
+        <!-- Phase 8.3-8.4: New Evaluation Charts -->
+        <div class="chart-container" id="eval-chart" style="display: none;">
+            <h2>⏱️ Evaluator Total Time Trend (Phase 8.3)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Measures total evaluation runtime including all custom evaluators</p>
+        </div>
+
+        <div class="chart-container" id="violations-chart" style="display: none;">
+            <h2>⚠️ Governance Violations Timeline (Phase 8.4)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Tracks when performance governance rules trigger (P95 regression, hashing ratio, cache hit rate)</p>
+        </div>
+
+        <div class="chart-container" id="passrate-chart" style="display: none;">
+            <h2>✅ Evaluation Pass Rate Trend (Phase 8.4)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Percentage of evaluation test scenarios passing</p>
+        </div>
+
         <div class="footer">
             vo3lkr performance governance • Measure → Trigger → Optimize
         </div>
@@ -405,6 +432,99 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         }};
 
         Plotly.newPlot('cache-chart', cacheData, cacheLayout, {{responsive: true}});
+
+        // Phase 8.3-8.4: Evaluator Durations Trend Chart (if data present)
+        const evalTotalSeconds = {json.dumps(eval_total_seconds_list)};
+        if (evalTotalSeconds.some(x => x > 0)) {{
+            const evalData = [{{
+                x: {js_timestamps},
+                y: evalTotalSeconds,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Eval Time',
+                line: {{ color: '#fd7e14', width: 2 }},
+                marker: {{ size: 6 }},
+                fill: 'tozeroy',
+                fillcolor: 'rgba(253, 126, 20, 0.1)'
+            }}];
+
+            const evalLayout = {{
+                title: 'Evaluator Total Time Trend (Phase 8.3)',
+                yaxis: {{ title: 'Seconds' }},
+                showlegend: true,
+                legend: {{ x: 0, y: 1.1, orientation: 'h' }},
+                margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+            }};
+
+            const evalDiv = document.getElementById('eval-chart');
+            if (evalDiv) {{
+                Plotly.newPlot('eval-chart', evalData, evalLayout, {{responsive: true}});
+                evalDiv.style.display = 'block';
+            }}
+        }}
+
+        // Phase 8.4: Governance Violations Timeline (if data present)
+        const violations = {json.dumps(governance_violations_list)};
+        if (violations.some(x => x > 0)) {{
+            const violationsData = [{{
+                x: {js_timestamps},
+                y: violations,
+                type: 'bar',
+                name: 'Violations',
+                marker: {{ color: violations.map(v => v > 0 ? '#dc3545' : '#28a745') }}
+            }}];
+
+            const violationsLayout = {{
+                title: 'Governance Violations Timeline (Phase 8.4)',
+                yaxis: {{ title: 'Violation Count' }},
+                showlegend: false,
+                margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+            }};
+
+            const violationsDiv = document.getElementById('violations-chart');
+            if (violationsDiv) {{
+                Plotly.newPlot('violations-chart', violationsData, violationsLayout, {{responsive: true}});
+                violationsDiv.style.display = 'block';
+            }}
+        }}
+
+        // Phase 8.4: Eval Pass Rates Trend (if data present)
+        const passRates = {json.dumps(eval_pass_rates)};
+        if (passRates.some(x => x > 0)) {{
+            const passRateData = [{{
+                x: {js_timestamps},
+                y: passRates,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Eval Pass Rate',
+                line: {{ color: '#28a745', width: 2 }},
+                marker: {{ size: 6 }},
+                fill: 'tozeroy',
+                fillcolor: 'rgba(40, 167, 69, 0.1)'
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(80.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Target (80%)',
+                line: {{ color: '#007bff', width: 2, dash: 'dash' }}
+            }}];
+
+            const passRateLayout = {{
+                title: 'Evaluation Pass Rate Trend (Phase 8.4)',
+                yaxis: {{ title: 'Percent', range: [0, 100] }},
+                showlegend: true,
+                legend: {{ x: 0, y: 1.1, orientation: 'h' }},
+                margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+            }};
+
+            const passRateDiv = document.getElementById('passrate-chart');
+            if (passRateDiv) {{
+                Plotly.newPlot('passrate-chart', passRateData, passRateLayout, {{responsive: true}});
+                passRateDiv.style.display = 'block';
+            }}
+        }}
     </script>
 </body>
 </html>
