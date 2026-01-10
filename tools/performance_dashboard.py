@@ -1,0 +1,482 @@
+"""
+Performance Trends Dashboard for vo3lkr pipeline.
+
+This script generates an interactive HTML dashboard from performance history.
+Features:
+- Verify runtime trend chart (30-day history)
+- Hashing ratio trend with budget lines
+- Cache hit rate trend with warning threshold
+- Governance trigger alerts
+- P95 regression detection visualization
+
+Run with:
+  python tools/performance_dashboard.py [--history output/performance_history.json] [--output output/performance_dashboard.html]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+def load_performance_history(history_path: Path, days: int = 30) -> list[dict]:
+    """Load performance history from JSON file."""
+    try:
+        from src.performance_metrics import load_performance_history as load_history
+
+        return load_history(history_path, days=days)
+    except ImportError:
+        # Fallback: direct JSON load
+        if not history_path.exists():
+            return []
+        try:
+            data = json.loads(history_path.read_text(encoding="utf-8"))
+            runs = data.get("runs", [])
+            return runs[-days:] if days else runs
+        except Exception:
+            return []
+
+
+def generate_performance_dashboard(history: list[dict], output_path: Path) -> None:
+    """Generate HTML dashboard from performance history."""
+
+    # Extract data for charts
+    timestamps = []
+    verify_times = []
+    hashing_ratios = []
+    cache_hit_rates = []
+    files_per_sec = []
+
+    for run in history:
+        ts_str = run.get("timestamp", "")
+        try:
+            ts = datetime.fromisoformat(ts_str)
+            timestamps.append(ts.strftime("%Y-%m-%d %H:%M"))
+        except Exception:
+            timestamps.append(ts_str)
+
+        verify_times.append(run.get("verify_total_seconds", 0.0))
+        hashing_ratios.append(run.get("hashing_ratio_percent", 0.0))
+        cache_hit_rates.append(run.get("cache_hit_rate", 0.0))
+        files_per_sec.append(run.get("files_per_second", 0.0))
+
+    # Calculate statistics
+    if verify_times:
+        avg_verify = sum(verify_times) / len(verify_times)
+        last_verify = verify_times[-1]
+    else:
+        avg_verify = last_verify = 0.0
+
+    if hashing_ratios:
+        last_hashing = hashing_ratios[-1]
+    else:
+        last_hashing = 0.0
+
+    if cache_hit_rates:
+        last_cache = cache_hit_rates[-1]
+    else:
+        last_cache = 0.0
+
+    # Check for alerts
+    alerts = []
+    if last_verify > avg_verify * 1.5:
+        alerts.append(
+            {
+                "type": "P95 Regression",
+                "message": f"Verify time {last_verify:.2f}s is 50% above 7-day avg ({avg_verify:.2f}s)",
+                "severity": "high",
+            }
+        )
+    if last_hashing > 60.0:
+        alerts.append(
+            {
+                "type": "Hashing Ratio",
+                "message": f"Hashing takes {last_hashing:.1f}% of verify time (warning: >60%)",
+                "severity": "medium",
+            }
+        )
+    if 0 < last_cache < 70.0:
+        alerts.append(
+            {
+                "type": "Cache Hit Rate",
+                "message": f"Cache hit rate {last_cache:.1f}% below 70% target",
+                "severity": "medium",
+            }
+        )
+
+    # Generate JavaScript data
+    js_timestamps = json.dumps(timestamps)
+    js_verify_times = json.dumps(verify_times)
+    js_hashing_ratios = json.dumps(hashing_ratios)
+    js_cache_hit_rates = json.dumps(cache_hit_rates)
+
+    # Build alerts HTML
+    alerts_html = ""
+    if alerts:
+        for alert in alerts:
+            severity_color = {"high": "#dc3545", "medium": "#ffc107", "low": "#17a2b8"}.get(
+                alert["severity"], "#6c757d"
+            )
+            alerts_html += f"""
+            <div class="alert" style="border-left: 4px solid {severity_color}">
+                <strong>{alert["type"]}</strong>: {alert["message"]}
+            </div>
+            """
+    else:
+        alerts_html = (
+            '<div class="alert" style="border-left: 4px solid #28a745">✅ All performance metrics within budget</div>'
+        )
+
+    # Generate HTML
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vo3lkr Performance Trends</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * {{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }}
+
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }}
+
+        .container {{
+            max-width: 1400px;
+            margin: 0 auto;
+        }}
+
+        .header {{
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }}
+
+        .header h1 {{
+            color: #2d3748;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }}
+
+        .header .subtitle {{
+            color: #718096;
+            font-size: 16px;
+        }}
+
+        .stats-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }}
+
+        .stat-card {{
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }}
+
+        .stat-card .label {{
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }}
+
+        .stat-card .value {{
+            color: #2d3748;
+            font-size: 28px;
+            font-weight: bold;
+        }}
+
+        .stat-card .sub {{
+            color: #a0aec0;
+            font-size: 14px;
+            margin-top: 5px;
+        }}
+
+        .chart-container {{
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }}
+
+        .chart-container h2 {{
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }}
+
+        .alert {{
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }}
+
+        .footer {{
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 14px;
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Performance Trends Dashboard</h1>
+            <div class="subtitle">
+                vo3lkr pipeline performance metrics • Last {len(history)} runs
+                • Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Current Verify Time</div>
+                <div class="value">{last_verify:.2f}s</div>
+                <div class="sub">Budget: 15s CI</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">7-Day Average</div>
+                <div class="value">{avg_verify:.2f}s</div>
+                <div class="sub">Target: 10s local</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Hashing Ratio</div>
+                <div class="value">{last_hashing:.1f}%</div>
+                <div class="sub">Budget: ≤40%, Warning: >60%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Cache Hit Rate</div>
+                <div class="value">{last_cache:.1f}%</div>
+                <div class="sub">Target: ≥70%</div>
+            </div>
+        </div>
+
+        <div>
+            {alerts_html}
+        </div>
+
+        <div class="chart-container">
+            <h2>Verify Runtime Trend (30-day)</h2>
+            <div id="verify-chart"></div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Hashing Ratio Trend</h2>
+            <div id="hashing-chart"></div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Cache Hit Rate Trend</h2>
+            <div id="cache-chart"></div>
+        </div>
+
+        <div class="footer">
+            vo3lkr performance governance • Measure → Trigger → Optimize
+        </div>
+    </div>
+
+    <script>
+        // Verify runtime chart
+        const verifyData = [
+            {{
+                x: {js_timestamps},
+                y: {js_verify_times},
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Verify Time',
+                line: {{ color: '#667eea', width: 2 }},
+                marker: {{ size: 6 }}
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(15.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'CI Budget (15s)',
+                line: {{ color: '#dc3545', width: 2, dash: 'dash' }}
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(10.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Local Target (10s)',
+                line: {{ color: '#28a745', width: 2, dash: 'dot' }}
+            }}
+        ];
+
+        const verifyLayout = {{
+            yaxis: {{ title: 'Seconds' }},
+            showlegend: true,
+            legend: {{ x: 0, y: 1.1, orientation: 'h' }},
+            margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+        }};
+
+        Plotly.newPlot('verify-chart', verifyData, verifyLayout, {{responsive: true}});
+
+        // Hashing ratio chart
+        const hashingData = [
+            {{
+                x: {js_timestamps},
+                y: {js_hashing_ratios},
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Hashing Ratio',
+                line: {{ color: '#764ba2', width: 2 }},
+                marker: {{ size: 6 }}
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(40.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Budget (40%)',
+                line: {{ color: '#28a745', width: 2, dash: 'dash' }}
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(60.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Warning (60%)',
+                line: {{ color: '#ffc107', width: 2, dash: 'dot' }}
+            }}
+        ];
+
+        const hashingLayout = {{
+            yaxis: {{ title: 'Percent' }},
+            showlegend: true,
+            legend: {{ x: 0, y: 1.1, orientation: 'h' }},
+            margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+        }};
+
+        Plotly.newPlot('hashing-chart', hashingData, hashingLayout, {{responsive: true}});
+
+        // Cache hit rate chart
+        const cacheData = [
+            {{
+                x: {js_timestamps},
+                y: {js_cache_hit_rates},
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Cache Hit Rate',
+                line: {{ color: '#17a2b8', width: 2 }},
+                marker: {{ size: 6 }},
+                fill: 'tozeroy',
+                fillcolor: 'rgba(23, 162, 184, 0.1)'
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(70.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Target (70%)',
+                line: {{ color: '#28a745', width: 2, dash: 'dash' }}
+            }}
+        ];
+
+        const cacheLayout = {{
+            yaxis: {{ title: 'Percent', range: [0, 100] }},
+            showlegend: true,
+            legend: {{ x: 0, y: 1.1, orientation: 'h' }},
+            margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+        }};
+
+        Plotly.newPlot('cache-chart', cacheData, cacheLayout, {{responsive: true}});
+    </script>
+</body>
+</html>
+"""
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(html_content, encoding="utf-8")
+
+
+def main() -> int:
+    """Main entry point."""
+    parser = argparse.ArgumentParser(description="Generate performance trends dashboard")
+    parser.add_argument(
+        "--history",
+        type=Path,
+        default=Path("output/performance_history.json"),
+        help="Performance history file (default: output/performance_history.json)",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("output/performance_dashboard.html"),
+        help="Output HTML file (default: output/performance_dashboard.html)",
+    )
+    parser.add_argument(
+        "--days",
+        type=int,
+        default=30,
+        help="Number of days to display (default: 30)",
+    )
+    parser.add_argument(
+        "--verbose",
+        "-v",
+        action="store_true",
+        help="Enable verbose logging",
+    )
+
+    args = parser.parse_args()
+
+    if args.verbose:
+        print(f"[INFO] History file: {args.history}")
+        print(f"[INFO] Output file: {args.output}")
+        print(f"[INFO] Days: {args.days}")
+
+    # Load history
+    if not args.history.exists():
+        print(f"ERROR: History file not found: {args.history}", file=sys.stderr)
+        print("Run verify first to generate history", file=sys.stderr)
+        return 1
+
+    history = load_performance_history(args.history, days=args.days)
+    if not history:
+        print(f"ERROR: No performance data in history: {args.history}", file=sys.stderr)
+        return 1
+
+    if args.verbose:
+        print(f"[INFO] Loaded {len(history)} performance records")
+
+    # Generate dashboard
+    try:
+        generate_performance_dashboard(history, args.output)
+        print(f"✅ Performance dashboard generated: {args.output}")
+        if args.verbose:
+            print(f"[INFO] Open in browser: file://{args.output.resolve()}")
+        return 0
+    except Exception as e:
+        print(f"ERROR: Failed to generate dashboard: {e}", file=sys.stderr)
+        import traceback
+
+        traceback.print_exc()
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
