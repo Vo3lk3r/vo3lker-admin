@@ -1,0 +1,52 @@
+name: Meta Governor PR Guidance (Stage 3)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-guidance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Generate PR Guidance (dry-run)
+        env:
+          DRY_RUN: '1'
+          PR_GUIDANCE_WRITE: '0'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PR_JSON: ${{ toJson(github.event.pull_request) }}
+        run: |
+          python -m pip install --upgrade pip
+          python tools/meta_governor_pr_guidance.py
+
+      - name: Upload Guidance Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-guidance-artifacts
+          path: |
+            out/governor/pr_guidance_summary.json
+            out/governor/pr_guidance_audit.jsonl
+
+      - name: Post Merge-Readiness Comment (guarded)
+        if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+        env:
+          DRY_RUN: '0'
+          PR_GUIDANCE_WRITE: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PR_JSON: ${{ toJson(github.event.pull_request) }}
+        run: |
+          python tools/meta_governor_pr_guidance.py
