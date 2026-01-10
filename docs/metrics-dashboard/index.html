@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Nightly Evaluation Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 16px;
+      color: #222;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    canvas,
+    svg {
+      width: 100%;
+      height: 280px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .muted {
+      color: #666;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .mode-fallback {
+      background: #e8f2ff;
+      color: #084298;
+    }
+
+    .mode-azure {
+      background: #e0ffe8;
+      color: #0a7c2e;
+    }
+
+    .alert {
+      color: #b00020;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Nightly Evaluation Dashboard</h1>
+    <p class="muted">Time zone: Europe/Berlin &middot; Data source: nightly-trend issue + nightly artifacts</p>
+  </header>
+
+  <section>
+    <div id="status" class="muted">Loading data…</div>
+  </section>
+
+  <section class="grid">
+    <div>
+      <h3>Pass-Rate over Time</h3>
+      <canvas id="passChart"></canvas>
+    </div>
+    <div>
+      <h3>Fail Count over Time</h3>
+      <canvas id="failChart"></canvas>
+    </div>
+    <div>
+      <h3>Mode Breakdown (fallback vs azure)</h3>
+      <canvas id="modeChart"></canvas>
+    </div>
+  </section>
+
+  <section>
+    <h3>Last 7 days</h3>
+    <table id="last7">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Mode</th>
+          <th>Pass-Rate</th>
+          <th>Fails</th>
+          <th>Dataset Type</th>
+          <th>Alert</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <script>
+    const tzOffset = (new Date()).getTimezoneOffset();
+
+    async function loadData() {
+      try {
+        const resp = await fetch('data/trend.json', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('trend.json not found');
+        const data = await resp.json();
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        console.warn('Failed to load trend.json', e);
+        return [];
+      }
+    }
+
+    function drawLine(canvas, labels, values, alerts) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.clientWidth;
+      const H = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#ddd';
+      for (let i = 0; i <= 4; i++) { const y = H - (H - 20) * i / 4 - 10; ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 10, y); ctx.stroke(); }
+      if (!values.length) { ctx.fillStyle = '#666'; ctx.fillText('No data yet', 50, H / 2); return; }
+      const maxY = 1.0; // pass-rate ratio
+      const minY = 0.0;
+      const plotW = W - 60, plotH = H - 40, x0 = 50, y0 = H - 20;
+      ctx.strokeStyle = '#1976d2'; ctx.lineWidth = 2; ctx.beginPath();
+      values.forEach((v, i) => {
+        const x = x0 + (plotW * i / Math.max(values.length - 1, 1));
+        const y = y0 - plotH * ((v - minY) / (maxY - minY));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      // alerts markers
+      alerts.forEach((a, i) => {
+        if (a) {
+          const x = x0 + (plotW * i / Math.max(values.length - 1, 1));
+          const y = y0 - plotH * ((values[i] - minY) / (maxY - minY));
+          ctx.fillStyle = '#b00020';
+          ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+
+    function drawBars(canvas, labels, values) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.clientWidth;
+      const H = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      if (!values.length) { ctx.fillStyle = '#666'; ctx.fillText('No data yet', 50, H / 2); return; }
+      const maxV = Math.max(...values, 1);
+      const plotW = W - 60, plotH = H - 40, x0 = 50, y0 = H - 20;
+      const bw = plotW / Math.max(values.length, 1) - 4;
+      values.forEach((v, i) => {
+        const x = x0 + (plotW * i / Math.max(values.length, 1));
+        const h = plotH * (v / maxV);
+        ctx.fillStyle = '#455a64';
+        ctx.fillRect(x, y0 - h, bw, h);
+      });
+    }
+
+    function drawModeLines(canvas, labels, rows) {
+      const fallback = rows.map(r => r.semantic_mode === 'fallback' ? r.overall_pass_rate : null);
+      const azure = rows.map(r => r.semantic_mode === 'azure' ? r.overall_pass_rate : null);
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.clientWidth;
+      const H = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      const plotW = W - 60, plotH = H - 40, x0 = 50, y0 = H - 20;
+      function lineFor(series, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+        series.forEach((v, i) => {
+          if (v == null) return;
+          const x = x0 + (plotW * i / Math.max(series.length - 1, 1));
+          const y = y0 - plotH * v;
+          if (ctx.currentPathEmpty) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      lineFor(fallback, '#1976d2');
+      lineFor(azure, '#2e7d32');
+    }
+
+    function renderTable(rows) {
+      const tbody = document.querySelector('#last7 tbody');
+      tbody.innerHTML = '';
+      const last = rows.slice(-7);
+      last.forEach(r => {
+        const tr = document.createElement('tr');
+        const modeClass = r.semantic_mode === 'azure' ? 'badge mode-azure' : 'badge mode-fallback';
+        tr.innerHTML = `
+        <td>${r.date}</td>
+        <td><span class="${modeClass}">${r.semantic_mode}</span></td>
+        <td>${(r.overall_pass_rate * 100).toFixed(1)}%</td>
+        <td>${r.fail_count}</td>
+        <td>${r.dataset_type}</td>
+        <td>${r.alert ? '🔴' : ''}</td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    (async function init() {
+      const rows = await loadData();
+      const status = document.getElementById('status');
+      if (!rows.length) {
+        status.textContent = 'No data yet';
+        return;
+      }
+      status.textContent = `Loaded ${rows.length} rows`;
+      const labels = rows.map(r => r.date);
+      const passVals = rows.map(r => r.overall_pass_rate);
+      const alerts = rows.map(r => !!r.alert);
+      const failVals = rows.map(r => r.fail_count || 0);
+      drawLine(document.getElementById('passChart'), labels, passVals, alerts);
+      drawBars(document.getElementById('failChart'), labels, failVals);
+      drawModeLines(document.getElementById('modeChart'), labels, rows);
+      renderTable(rows);
+    })();
+  </script>
+</body>
+
+</html>
