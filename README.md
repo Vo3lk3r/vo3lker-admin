@@ -8,12 +8,47 @@
 
 ## 🚀 Quick Start
 
-### Prerequisites
+### Installation (pip)
+```powershell
+# Install from wheel (recommended)
+pip install https://github.com/Vo3lk3r/vo3lker-admin/releases/download/v0.5.0/vo3lkr-0.5.0-py3-none-any.whl
+
+# Or install from source (development)
+git clone https://github.com/Vo3lk3r/vo3lker-admin.git
+cd vo3lker-admin/vo3lkr-setup-check
+pip install -e .
+```
+
+### Usage (CLI)
+```powershell
+vo3lkr --help         # Show all commands
+vo3lkr verify         # Run 9-step quality gate
+vo3lkr eval           # Run evaluation framework
+vo3lkr audit          # Check SSOT compliance
+vo3lkr doctor         # Run diagnostics
+```
+
+📦 **For detailed packaging workflow**: See [PACKAGING.md](PACKAGING.md)
+
+## 📚 Documentation
+
+### Phases 6D-8: Performance Governance Framework
+
+Complete structured documentation for the performance metrics implementation (Phase 6D), pipeline integration (Phase 7), and upcoming evaluation improvements (Phase 8):
+
+**👉 START HERE**: [Documentation Index](docs/phase7_8/DOCUMENTATION_INDEX.md)
+
+- **For Executives**: [FINAL_MERGE_ASSESSMENT.md](docs/phase7_8/FINAL_MERGE_ASSESSMENT.md) (15 min)
+- **For Developers**: [QUICK_REFERENCE_Phase7_Phase8.md](docs/phase7_8/QUICK_REFERENCE_Phase7_Phase8.md) (30 min)
+- **For Architects**: [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) (1 hour)
+- **Detailed Comparison**: [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](docs/phase7_8/IST_ZUSTAND_vs_ROADMAP_MATRIX.md)
+
+### Prerequisites (Development Setup)
 - Python 3.12+
 - PowerShell 7+ (for orchestrator commands)
 - Git (for repo operations)
 
-### Setup
+### Setup (Development)
 ```powershell
 # Clone repository
 git clone https://github.com/Vo3lk3r/vo3lker-admin.git
@@ -23,9 +58,8 @@ cd vo3lker-admin/vo3lkr-setup-check
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# Install dependencies
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
+# Install with development extras
+pip install -e .[dev,eval]
 
 # Run smoke tests
 pytest -q
