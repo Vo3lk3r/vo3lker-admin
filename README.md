@@ -2,6 +2,10 @@
 
 **Multi-phase automation orchestrator** with compliance tracking, evaluation framework, and CI quality gates.
 
+## 🌐 Metrics Dashboard
+- Public URL: https://vo3lker.github.io/vo3lker-admin-pages/metrics-dashboard/
+- Source: Built from this private repo and deployed to a separate public Pages repo.
+
 ## 🚀 Quick Start
 
 ### Prerequisites
