@@ -22,6 +22,7 @@ import json
 import logging
 import math  # For checking NaN values
 import sys
+import time  # For evaluator timing (Phase 8.1)
 from pathlib import Path
 
 # Set up logging
@@ -175,6 +176,9 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         "semantic_quality": semantic_quality_evaluator,
     }
 
+    # Phase 8.1: Track evaluator durations
+    evaluator_durations = {}
+
     evaluator_config = {
         "step_accuracy": {
             "column_mapping": {
@@ -219,6 +223,9 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     output_path = output_dir / "evaluation_results.json"
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    # Phase 8.1: Measure evaluation run timing
+    eval_start_time = time.perf_counter()
+
     try:
         # Do NOT pass output_path - Azure SDK has JSON serialization issues with NaT
         result = evaluate(
@@ -227,7 +234,12 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
             evaluator_config=evaluator_config,
         )
 
+        # Phase 8.1: Calculate total evaluation time
+        eval_end_time = time.perf_counter()
+        eval_total_seconds = eval_end_time - eval_start_time
+
         logger.info("Evaluation completed successfully")
+        logger.info(f"Evaluation duration: {eval_total_seconds:.2f}s")
         logger.info(f"Results saved to {output_path}")
 
         # Clean NaN/NaT values from result before returning
@@ -253,6 +265,11 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
             return obj
 
         result = clean_nat_values(result)
+
+        # Phase 8.1: Add evaluator timing to result
+        if isinstance(result, dict):
+            result["eval_total_seconds"] = eval_total_seconds
+            result["evaluator_durations"] = evaluator_durations
 
         return result
     except Exception as e:
@@ -317,6 +334,8 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
         "data_integrity_applicable": data_integrity_applicable,
         "expected_baseline_pass_rate": expected_baseline,
         "total_evaluated": 0,
+        "eval_total_seconds": result.get("eval_total_seconds", 0.0),  # Phase 8.1
+        "evaluator_durations": result.get("evaluator_durations", {}),  # Phase 8.1
         "metrics": {
             "step_accuracy": {
                 "pass": 0,
