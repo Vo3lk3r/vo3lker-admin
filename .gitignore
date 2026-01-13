@@ -1,3 +1,15 @@
+# local/editor
+.vscode/
+
+# local artifacts
+_artifacts_*/
+_artifacts_eval_nightly/
+eval/results/
+reports/
+vo3lkr.egg-info/
+
+# local packs (keep private/local)
+VO3LK3R_YOUTUBE_API_STARTERPACK_v1.1/
 # generated outputs / reports / artifacts
 reports/           # pipeline and test reports (never commit real data)
 out/
