@@ -41,6 +41,8 @@ def load_performance_history(history_path: Path, days: int = 30) -> list[dict]:
 
 
 def generate_performance_dashboard(history: list[dict], output_path: Path) -> None:
+    import html
+
     """Generate HTML dashboard from performance history."""
 
     # Extract data for charts
@@ -59,9 +61,10 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         ts_str = run.get("timestamp", "")
         try:
             ts = datetime.fromisoformat(ts_str)
-            timestamps.append(ts.strftime("%Y-%m-%d %H:%M"))
+            safe_ts = html.escape(ts.strftime("%Y-%m-%d %H:%M"))
+            timestamps.append(safe_ts)
         except Exception:
-            timestamps.append(ts_str)
+            timestamps.append(html.escape(str(ts_str)))
 
         verify_times.append(run.get("verify_total_seconds", 0.0))
         hashing_ratios.append(run.get("hashing_ratio_percent", 0.0))
@@ -124,16 +127,18 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
     js_hashing_ratios = json.dumps(hashing_ratios)
     js_cache_hit_rates = json.dumps(cache_hit_rates)
 
-    # Build alerts HTML
+    # Build alerts HTML (escape user-controlled values)
     alerts_html = ""
     if alerts:
         for alert in alerts:
             severity_color = {"high": "#dc3545", "medium": "#ffc107", "low": "#17a2b8"}.get(
                 alert["severity"], "#6c757d"
             )
+            alert_type = html.escape(str(alert["type"]))
+            alert_msg = html.escape(str(alert["message"]))
             alerts_html += f"""
             <div class="alert" style="border-left: 4px solid {severity_color}">
-                <strong>{alert["type"]}</strong>: {alert["message"]}
+                <strong>{alert_type}</strong>: {alert_msg}
             </div>
             """
     else:
@@ -142,32 +147,32 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         )
 
     # Generate HTML
+    # Escape dashboard metadata for header
+    safe_run_count = html.escape(str(len(history)))
+    safe_generated = html.escape(datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
     html_content = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang=\"en\">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
     <title>vo3lkr Performance Trends</title>
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src=\"https://cdn.plot.ly/plotly-2.27.0.min.js\"></script>
     <style>
         * {{
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }}
-
         body {{
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
         }}
-
         .container {{
             max-width: 1400px;
             margin: 0 auto;
         }}
-
         .header {{
             background: white;
             border-radius: 12px;
@@ -175,32 +180,27 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             margin-bottom: 20px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }}
-
         .header h1 {{
             color: #2d3748;
             font-size: 32px;
             margin-bottom: 10px;
         }}
-
         .header .subtitle {{
             color: #718096;
             font-size: 16px;
         }}
-
         .stats-grid {{
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
             margin-bottom: 20px;
         }}
-
         .stat-card {{
             background: white;
             border-radius: 12px;
             padding: 20px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }}
-
         .stat-card .label {{
             color: #718096;
             font-size: 12px;
@@ -208,19 +208,16 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             letter-spacing: 0.5px;
             margin-bottom: 5px;
         }}
-
         .stat-card .value {{
             color: #2d3748;
             font-size: 28px;
             font-weight: bold;
         }}
-
         .stat-card .sub {{
             color: #a0aec0;
             font-size: 14px;
             margin-top: 5px;
         }}
-
         .chart-container {{
             background: white;
             border-radius: 12px;
@@ -228,13 +225,11 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             margin-bottom: 20px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }}
-
         .chart-container h2 {{
             color: #2d3748;
             font-size: 20px;
             margin-bottom: 15px;
         }}
-
         .alert {{
             background: white;
             border-radius: 12px;
@@ -242,7 +237,6 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             margin-bottom: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }}
-
         .footer {{
             text-align: center;
             color: white;
@@ -252,78 +246,68 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
+    <div class=\"container\">
+        <div class=\"header\">
             <h1>⚡ Performance Trends Dashboard</h1>
-            <div class="subtitle">
-                vo3lkr pipeline performance metrics • Last {len(history)} runs
-                • Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+            <div class=\"subtitle\">
+                vo3lkr pipeline performance metrics • Last {safe_run_count} runs
+                • Generated: {safe_generated}
             </div>
         </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="label">Current Verify Time</div>
-                <div class="value">{last_verify:.2f}s</div>
-                <div class="sub">Budget: 15s CI</div>
+        <div class=\"stats-grid\">
+            <div class=\"stat-card\">
+                <div class=\"label\">Current Verify Time</div>
+                <div class=\"value\">{last_verify:.2f}s</div>
+                <div class=\"sub\">Budget: 15s CI</div>
             </div>
-            <div class="stat-card">
-                <div class="label">7-Day Average</div>
-                <div class="value">{avg_verify:.2f}s</div>
-                <div class="sub">Target: 10s local</div>
+            <div class=\"stat-card\">
+                <div class=\"label\">7-Day Average</div>
+                <div class=\"value\">{avg_verify:.2f}s</div>
+                <div class=\"sub\">Target: 10s local</div>
             </div>
-            <div class="stat-card">
-                <div class="label">Hashing Ratio</div>
-                <div class="value">{last_hashing:.1f}%</div>
-                <div class="sub">Budget: ≤40%, Warning: >60%</div>
+            <div class=\"stat-card\">
+                <div class=\"label\">Hashing Ratio</div>
+                <div class=\"value\">{last_hashing:.1f}%</div>
+                <div class=\"sub\">Budget: ≤40%, Warning: >60%</div>
             </div>
-            <div class="stat-card">
-                <div class="label">Cache Hit Rate</div>
-                <div class="value">{last_cache:.1f}%</div>
-                <div class="sub">Target: ≥70%</div>
+            <div class=\"stat-card\">
+                <div class=\"label\">Cache Hit Rate</div>
+                <div class=\"value\">{last_cache:.1f}%</div>
+                <div class=\"sub\">Target: ≥70%</div>
             </div>
         </div>
-
         <div>
             {alerts_html}
         </div>
-
-        <div class="chart-container">
+        <div class=\"chart-container\">
             <h2>Verify Runtime Trend (30-day)</h2>
-            <div id="verify-chart"></div>
+            <div id=\"verify-chart\"></div>
         </div>
-
-        <div class="chart-container">
+        <div class=\"chart-container\">
             <h2>Hashing Ratio Trend</h2>
-            <div id="hashing-chart"></div>
+            <div id=\"hashing-chart\"></div>
         </div>
-
-        <div class="chart-container">
+        <div class=\"chart-container\">
             <h2>Cache Hit Rate Trend</h2>
-            <div id="cache-chart"></div>
+            <div id=\"cache-chart\"></div>
         </div>
-
         <!-- Phase 8.3-8.4: New Evaluation Charts -->
-        <div class="chart-container" id="eval-chart" style="display: none;">
+        <div class=\"chart-container\" id=\"eval-chart\" style=\"display: none;\">
             <h2>⏱️ Evaluator Total Time Trend (Phase 8.3)</h2>
-            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Measures total evaluation runtime including all custom evaluators</p>
+            <p style=\"font-size: 12px; color: #718096; margin: 10px 0;\">Measures total evaluation runtime including all custom evaluators</p>
         </div>
-
-        <div class="chart-container" id="violations-chart" style="display: none;">
+        <div class=\"chart-container\" id=\"violations-chart\" style=\"display: none;\">
             <h2>⚠️ Governance Violations Timeline (Phase 8.4)</h2>
-            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Tracks when performance governance rules trigger (P95 regression, hashing ratio, cache hit rate)</p>
+            <p style=\"font-size: 12px; color: #718096; margin: 10px 0;\">Tracks when performance governance rules trigger (P95 regression, hashing ratio, cache hit rate)</p>
         </div>
-
-        <div class="chart-container" id="passrate-chart" style="display: none;">
+        <div class=\"chart-container\" id=\"passrate-chart\" style=\"display: none;\">
             <h2>✅ Evaluation Pass Rate Trend (Phase 8.4)</h2>
-            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Percentage of evaluation test scenarios passing</p>
+            <p style=\"font-size: 12px; color: #718096; margin: 10px 0;\">Percentage of evaluation test scenarios passing</p>
         </div>
-
-        <div class="footer">
+        <div class=\"footer\">
             vo3lkr performance governance • Measure → Trigger → Optimize
         </div>
     </div>
-
     <script>
         // Verify runtime chart
         const verifyData = [
