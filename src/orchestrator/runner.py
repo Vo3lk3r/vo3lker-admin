@@ -7,7 +7,7 @@ import json
 import os
 import time
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
@@ -29,8 +29,12 @@ def _stable_trace_id(case_id: str, payload: dict) -> str:
     return digest[:16]
 
 
-def _utc_ts() -> str:
-    return datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+def _stable_timestamp(timestamp_s: float) -> str:
+    return datetime.fromtimestamp(timestamp_s, tz=timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _sorted_errors(errors: Iterable[ErrorInfo]) -> tuple[ErrorInfo, ...]:
+    return tuple(sorted(errors, key=lambda item: (item.category, item.message, item.detail or "")))
 
 
 @contextmanager
@@ -96,15 +100,19 @@ def write_artifact(out_dir: Path, relative_path: str, data: bytes | str, *, case
                 return ArtifactInfo(path=str(path.relative_to(out_dir)), sha256=payload_hash, bytes=len(payload), reused=True)
         _atomic_write(path, payload)
         metadata_path = path.with_suffix(path.suffix + ".meta.json")
+        mtime = path.stat().st_mtime
         metadata = {
             "case_id": case_id,
             "trace_id": trace_id,
             "path": str(path.relative_to(out_dir)),
             "sha256": payload_hash,
             "bytes": len(payload),
-            "written_at": _utc_ts(),
+            "written_at": _stable_timestamp(mtime),
         }
-        _atomic_write(metadata_path, json.dumps(metadata, sort_keys=True).encode("utf-8"))
+        _atomic_write(
+            metadata_path,
+            json.dumps(metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+        )
         return ArtifactInfo(path=str(path.relative_to(out_dir)), sha256=payload_hash, bytes=len(payload), reused=False)
 
 
@@ -158,7 +166,7 @@ def run_agents_parallel(
             try:
                 result = future.result()
                 artifacts = tuple(sorted(result.artifacts, key=lambda item: item.path))
-                errors_tuple = tuple(result.errors)
+                errors_tuple = _sorted_errors(result.errors)
                 results.append(
                     AgentResult(
                         agent_id=result.agent_id,
@@ -198,5 +206,5 @@ def run_agents_parallel(
         duration_ms=duration_ms,
         exit_code=int(exit_code),
         agent_results=tuple(results),
-        errors=tuple(errors),
+        errors=_sorted_errors(errors),
     )

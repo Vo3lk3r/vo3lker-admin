@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import IntEnum, StrEnum
+from enum import Enum, IntEnum
 from typing import Callable, Iterable
 
 
@@ -22,7 +22,7 @@ class ExitCode(IntEnum):
     AGENT_FAILURE = 10
 
 
-class ErrorCategory(StrEnum):
+class ErrorCategory(str, Enum):
     """Categorized error types for deterministic reporting."""
 
     CONFIG = "config"

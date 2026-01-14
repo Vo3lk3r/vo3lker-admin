@@ -32,7 +32,7 @@ Error categories map to the repo error framework: `config`, `validation`, `integ
 - `trace_id` is derived from a stable SHA-256 of `case_id` + JSON-serialized `payload` (sorted keys).
 - All lists are sorted (`agent_results` by `agent_id`, artifacts by `path`).
 - JSON metadata uses `sort_keys=True` with canonical separators.
-- Timestamps are stored **only** in `*.meta.json` and never influence content hashes.
+- Timestamps are stored **only** in `*.meta.json` and derive from artifact `mtime` (stable source).
 
 ## Idempotency Rules
 - Artifacts are written via `write_artifact` which computes a content hash.
