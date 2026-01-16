@@ -1,16 +1,22 @@
  name: Meta-Governor (T-001) — verify → eval → decision
 
- on:
-   workflow_dispatch:
-     inputs:
-       ref:
-         description: "Git ref to evaluate (branch, tag, SHA). Default: current."
-         required: false
-         default: ""
-       note:
-         description: "Optional note for audit trail"
-         required: false
-         default: ""
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref to evaluate (branch, tag, SHA). Default: current."
+        required: false
+        default: ""
+      note:
+        description: "Optional note for audit trail"
+        required: false
+        default: ""
+
+  pull_request:
+    branches: ["main"]
+
+  push:
+    branches: ["main"]
 
  # Read-only: no repo writes
  permissions:
