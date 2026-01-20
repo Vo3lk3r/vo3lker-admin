@@ -1,11 +1,23 @@
-# generated outputs / reports / artifacts
+# local/editor
+.vscode/
+
+# local artifacts
+_artifacts_*/
+_artifacts_eval_nightly/
+eval/results/
 reports/
+vo3lkr.egg-info/
+
+# local packs (keep private/local)
+VO3LK3R_YOUTUBE_API_STARTERPACK_v1.1/
+# generated outputs / reports / artifacts
+reports/           # pipeline and test reports (never commit real data)
 out/
 output/
 exports/
 backup/
 eval_out*/
-eval/results/
+eval/results/      # evaluation results (never commit real data)
 eval/6a_*/
 eval/test_results*/
 coverage.xml
@@ -41,7 +53,7 @@ data/
 
 # local development artifacts / workspaces
 docs/_local/
-_artifacts_*/
+_artifacts_*/      # local artifacts, never commit
 
 # accidental boolean marker files
 /True

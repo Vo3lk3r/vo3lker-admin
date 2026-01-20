@@ -247,11 +247,11 @@ class TestHistoryTrackingScript:
         # Run script
         import subprocess
 
-        venv_python = Path(".venv/Scripts/python.exe") if sys.platform == "win32" else Path(".venv/bin/python")
+        python_exe = Path(sys.executable)
         script_path = ROOT / "tools" / "track_performance_history.py"
 
         result = subprocess.run(
-            [str(venv_python), str(script_path), "--summary", str(summary_path), "--history", str(history_path)],
+            [str(python_exe), str(script_path), "--summary", str(summary_path), "--history", str(history_path)],
             capture_output=True,
             text=True,
             cwd=str(ROOT),
