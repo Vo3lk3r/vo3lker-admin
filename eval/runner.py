@@ -18,19 +18,67 @@ This script:
 from __future__ import annotations
 
 import argparse
+import importlib
+import inspect
 import json
 import logging
 import math  # For checking NaN values
+import pkgutil
 import sys
 import time  # For evaluator timing (Phase 8.1)
 from pathlib import Path
+
+# Add eval directory to sys.path for trend_tracker import
+sys.path.append(str(Path(__file__).parent))
+try:
+    from trend_tracker import TrendTracker
+except ImportError:
+    # Fallback for different execution contexts
+    from eval.trend_tracker import TrendTracker
+
+from eval.evaluators.base import BaseEvaluator
+from src.diagnostics import DiagnosticAgent
+from src.events import Event, EventBus
+from src.performance_metrics import PerformanceMetrics, append_to_history
+from src.state import SharedState
 
 # Set up logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
+
 logger = logging.getLogger(__name__)
+
+
+def load_evaluators() -> list[BaseEvaluator]:
+    """Dynamically discover and load all evaluator plugins."""
+    evaluators = []
+    # Path to evaluators directory
+    package_path = Path(__file__).parent / "evaluators"
+    package_name = "eval.evaluators"
+
+    logger.info(f"Discovering evaluators in {package_path}")
+
+    # Ensure the directory exists
+    if not package_path.exists():
+        logger.warning(f"Evaluators directory not found: {package_path}")
+        return []
+
+    for _, name, _ in pkgutil.iter_modules([str(package_path)]):
+        if name == "base" or name == "__init__" or name.startswith("_") or name.startswith("template_"):
+            continue
+
+        try:
+            module = importlib.import_module(f"{package_name}.{name}")
+            for _, obj in inspect.getmembers(module):
+                if inspect.isclass(obj) and issubclass(obj, BaseEvaluator) and obj is not BaseEvaluator:
+                    logger.info(f"Loaded evaluator plugin: {obj.__name__} ({name})")
+                    evaluators.append(obj())
+        except Exception as e:
+            logger.error(f"Failed to load evaluator module {name}: {e}")
+
+    return evaluators
 
 
 def load_queries(queries_path: Path) -> list[dict]:
@@ -86,9 +134,16 @@ def detect_dataset_type(dataset: list[dict]) -> tuple[str, bool]:
         return "artifactless", False
 
 
-def create_evaluation_dataset(queries: list[dict], responses: dict) -> list[dict]:
+def create_evaluation_dataset(
+    queries: list[dict], responses: dict, performance_metrics: dict | None = None
+) -> list[dict]:
     """
     Create evaluation dataset by merging queries with responses.
+
+    Args:
+        queries: List of query dictionaries
+        responses: Dictionary of responses indexed by query_id
+        performance_metrics: Optional performance metrics to inject into records (Phase 8.2)
 
     Returns:
         List of combined query+response dictionaries for evaluation
@@ -106,6 +161,47 @@ def create_evaluation_dataset(queries: list[dict], responses: dict) -> list[dict
 
         # Merge query and response
         record = {**query, **response}
+
+        # Ensure performance_metrics exists for the evaluator
+        if "performance_metrics" not in record:
+            record["performance_metrics"] = performance_metrics
+
+        # Phase 8.2: Ensure required fields for evaluators exist (fix for missing inputs error)
+        # DataIntegrityEvaluator requirements
+        if "validation_results" not in record:
+            record["validation_results"] = {}
+        if "file_to_check" not in record:
+            record["file_to_check"] = None
+        if "schema_file" not in record:
+            record["schema_file"] = None
+        if "validation_rules" not in record:
+            record["validation_rules"] = None
+
+        # CompletionRateEvaluator requirements
+        if "counts" not in record:
+            record["counts"] = {}
+        if "artifacts" not in record:
+            record["artifacts"] = 0
+        if "artifacts_generated" not in record:
+            record["artifacts_generated"] = None
+        if "steps_executed" not in record:
+            record["steps_executed"] = []
+        if "test_environment" not in record:
+            record["test_environment"] = True
+
+        # SemanticQualityEvaluator requirements
+        if "command_type" not in record:
+            # Try to extract from query_id
+            parts = str(query_id).split("_")
+            record["command_type"] = parts[0] if parts else "unknown"
+        if "output_sample" not in record:
+            # Fallback to description if output_sample is missing
+            record["output_sample"] = record.get("description", "")
+        if "error_category" not in record:
+            record["error_category"] = None
+        if "expected_exit_code" not in record:
+            record["expected_exit_code"] = None
+
         dataset.append(record)
 
     logger.info(f"Created evaluation dataset with {len(dataset)} records")
@@ -140,83 +236,82 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
 
     try:
         from azure.ai.evaluation import evaluate
-
-        # Try relative import first, then absolute
-        try:
-            from evaluators import (
-                CompletionRateEvaluator,
-                DataIntegrityEvaluator,
-                SemanticQualityEvaluator,
-                StepAccuracyEvaluator,
-            )
-        except ImportError:
-            from eval.evaluators import (
-                CompletionRateEvaluator,
-                DataIntegrityEvaluator,
-                SemanticQualityEvaluator,
-                StepAccuracyEvaluator,
-            )
     except ImportError as e:
-        logger.error(f"Failed to import evaluation modules: {e}")
+        logger.error(f"Failed to import azure.ai.evaluation: {e}")
         logger.error("Install dependencies: pip install -r eval/requirements_eval.txt")
         raise
 
-    # Initialize evaluators
-    logger.info("Initializing evaluators")
-    step_accuracy_evaluator = StepAccuracyEvaluator()
-    data_integrity_evaluator = DataIntegrityEvaluator()
-    completion_rate_evaluator = CompletionRateEvaluator()
-    semantic_quality_evaluator = SemanticQualityEvaluator()
+    # Initialize evaluators dynamically
+    logger.info("Initializing evaluators plugin system")
+    loaded_evaluators = load_evaluators()
 
-    # Configure evaluators for the evaluate() API
-    evaluators = {
-        "step_accuracy": step_accuracy_evaluator,
-        "data_integrity": data_integrity_evaluator,
-        "completion_rate": completion_rate_evaluator,
-        "semantic_quality": semantic_quality_evaluator,
-    }
+    if not loaded_evaluators:
+        logger.warning("No evaluators loaded!")
 
     # Phase 8.1: Track evaluator durations
     evaluator_durations = {}
 
-    evaluator_config = {
-        "step_accuracy": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "expected_exit_code": "${data.expected_exit_code}",
-                "expected_steps": "${data.expected_steps}",
-                "actual_exit_code": "${data.exit_code}",
-                "steps_executed": "${data.steps_executed}",
-            }
-        },
-        "data_integrity": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "file_to_check": "${data.file_to_check}",
-                "schema_file": "${data.schema_file}",
-                "validation_rules": "${data.validation_rules}",
-                "validation_results": "${data.validation_results}",
-            }
-        },
-        "completion_rate": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "status": "${data.status}",
-                "exit_code": "${data.exit_code}",
-                "counts": "${data.counts}",
-                "steps_executed": "${data.steps_executed}",
-                "artifacts": "${data.artifacts}",
-            }
-        },
-        "semantic_quality": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "exit_code": "${data.exit_code}",
-                "status": "${data.status}",
-                "output_sample": "${data.description}",
-            }
-        },
-    }
+    class TimingWrapper:
+        """Helper to measure time spent in evaluator calls."""
+
+        def __init__(self, evaluator, durations_dict, name):
+            self.evaluator = evaluator
+            self.durations_dict = durations_dict
+            self.name = name
+            self.bus = EventBus.get_instance()
+
+        def __call__(self, *args, **kwargs):
+            start_time = time.perf_counter()
+            # Notify start
+            self.bus.publish(
+                Event("EVAL_START", "runner", {"evaluator": self.name, "query_id": kwargs.get("query_id", "unknown")})
+            )
+            # Handle both __call__ and evaluate()
+            if callable(self.evaluator):
+                result = self.evaluator(*args, **kwargs)
+            else:
+                result = self.evaluator.evaluate(**kwargs)
+            duration_for_event = time.perf_counter() - start_time
+
+            # Notify completion
+            status = result.get("status", "unknown") if isinstance(result, dict) else "unknown"
+            score = result.get("score") if isinstance(result, dict) else None
+
+            self.bus.publish(
+                Event(
+                    "EVAL_COMPLETE",
+                    "runner",
+                    {
+                        "evaluator": self.name,
+                        "query_id": kwargs.get("query_id", "unknown"),
+                        "duration_ms": duration_for_event * 1000,
+                        "status": status,
+                        "score": score,
+                        "result": result,
+                    },
+                )
+            )
+
+            duration_total = time.perf_counter() - start_time
+
+            # Accumulate duration (includes wrapper + event overhead)
+            self.durations_dict[self.name] = self.durations_dict.get(self.name, 0.0) + duration_total
+
+            return result
+
+    # Configure evaluators for the evaluate() API with timing wrappers
+    evaluators = {}
+    evaluator_config = {}
+
+    for evaluator in loaded_evaluators:
+        name = evaluator.name
+        logger.info(f"Configuring evaluator: {name}")
+
+        # Wrap with timing
+        evaluators[name] = TimingWrapper(evaluator, evaluator_durations, name)
+
+        # Set config mapping
+        evaluator_config[name] = {"column_mapping": evaluator.config_mapping}
 
     # Run evaluation
     logger.info("Running evaluate() API")
@@ -254,6 +349,8 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
                 class_name = str(obj.__class__)
                 if "NaTType" in class_name or "NaT" in class_name:
                     return None
+                elif "Timestamp" in class_name:
+                    return obj.isoformat()
                 elif "DataFrame" in class_name:
                     # Convert DataFrame to dict without NaT
                     return obj.fillna("").to_dict(orient="records")
@@ -270,6 +367,12 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         if isinstance(result, dict):
             result["eval_total_seconds"] = eval_total_seconds
             result["evaluator_durations"] = evaluator_durations
+            durations_sum = sum(evaluator_durations.values())
+            result["eval_overhead_seconds"] = max(0.0, eval_total_seconds - durations_sum)
+
+        # Save results to file
+        with open(output_path, "w") as f:
+            json.dump(result, f, indent=2, default=str)
 
         return result
     except Exception as e:
@@ -369,6 +472,14 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
                 "counted": 0,
                 "avg_score": 0.0,
             },
+            "performance_governance": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+                "avg_score": 0.0,
+            },
         },
         "overall_pass_rate": 0.0,
         "details": result if verbose else None,
@@ -384,7 +495,13 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
             # PATCH B: Track skipped results separately and exclude from pass_rate calculation
             for row in result["rows"]:
                 # Evaluator results are flattened keys in the row (e.g., "outputs.step_accuracy.status")
-                for metric_name in ["step_accuracy", "data_integrity", "completion_rate", "semantic_quality"]:
+                for metric_name in [
+                    "step_accuracy",
+                    "data_integrity",
+                    "completion_rate",
+                    "semantic_quality",
+                    "performance_governance",
+                ]:
                     status_key = f"outputs.{metric_name}.status"
                     if status_key in row:
                         status = row[status_key]
@@ -404,8 +521,10 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
     if total_counted > 0:
         total_passed = sum(summary["metrics"][m]["pass"] for m in summary["metrics"])
         summary["overall_pass_rate"] = total_passed / total_counted
+        summary["overall_pass_rate_percent"] = round(summary["overall_pass_rate"] * 100, 2)
     else:
         summary["overall_pass_rate"] = 0.0
+        summary["overall_pass_rate_percent"] = 0.0
 
     # Save summary report (with NaN/NaT cleanup)
     report_path = output_dir / "evaluation_summary.json"
@@ -420,8 +539,10 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
             isinstance(obj, float)
             and (math.isnan(obj) or math.isinf(obj))
             or hasattr(obj, "__class__")
-            and "NaTType" in str(obj.__class__)
+            and ("NaTType" in str(obj.__class__) or "Timestamp" in str(obj.__class__))
         ):
+            if hasattr(obj, "isoformat"):
+                return obj.isoformat()
             return None
         else:
             return obj
@@ -429,9 +550,29 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
     summary_clean = clean_for_json(summary)
 
     with open(report_path, "w") as f:
-        json.dump(summary_clean, f, indent=2)
+        json.dump(summary_clean, f, indent=2, default=str)
 
     logger.info(f"Summary report saved to {report_path}")
+
+    # Phase 5: Track trends and detect regressions
+    try:
+        history_path = output_dir / "evaluation_history.json"
+        tracker = TrendTracker(history_path=history_path)
+        trend_results = tracker.track_run(summary_clean)
+
+        if trend_results.get("alerts"):
+            logger.warning("\n" + "!" * 30)
+            logger.warning("REGRESSIONS DETECTED")
+            for alert in trend_results["alerts"]:
+                logger.warning(f"- {alert['message']}")
+            logger.warning("!" * 30 + "\n")
+        else:
+            logger.info("No pass-rate regressions detected vs 7-day average.")
+
+        summary["trend_analysis"] = trend_results
+    except Exception as e:
+        logger.warning(f"Trend tracking failed: {e}")
+
     return summary
 
 
@@ -477,8 +618,21 @@ def main(
         queries = load_queries(queries_path)
         responses = load_responses(responses_path)
 
+        # Load performance metrics (Phase 8.2)
+        metrics_path = repo_root / "output" / "PERFORMANCE_SUMMARY.json"
+        performance_metrics = None
+        if metrics_path.exists():
+            try:
+                with open(metrics_path) as f:
+                    performance_metrics = json.load(f)
+                logger.info(f"Loaded performance metrics from {metrics_path}")
+            except Exception as e:
+                logger.warning(f"Failed to load performance metrics: {e}")
+        else:
+            logger.info(f"Performance metrics not found at {metrics_path} (skipping governance check)")
+
         # Create combined dataset
-        dataset = create_evaluation_dataset(queries, responses)
+        dataset = create_evaluation_dataset(queries, responses, performance_metrics)
 
         # Save as JSONL (required by SDK)
         dataset_jsonl = output_dir / "evaluation_dataset.jsonl"
@@ -490,6 +644,37 @@ def main(
         # Generate summary report
         summary = generate_summary_report(result, output_dir, verbose=verbose)
 
+        # Phase 8.3: Persist comprehensive performance history
+        try:
+            # Merge existing performance metrics (verify/hashing) with new eval metrics
+            pm_data = performance_metrics or {}
+            evaluator_durations = summary.get("evaluator_durations", {})
+
+            # Construct metrics object
+            metrics = PerformanceMetrics(
+                verify_total_seconds=pm_data.get("verify_total_seconds", 0.0),
+                hashing_seconds=pm_data.get("hashing_seconds", 0.0),
+                files_hashed_count=pm_data.get("files_hashed_count", 0),
+                cache_hit_rate=pm_data.get("cache_hit_rate", 0.0),
+                tests_seconds=pm_data.get("tests_seconds", 0.0),
+                audit_seconds=pm_data.get("audit_seconds", 0.0),
+                # Eval metrics from current run
+                eval_seconds=summary.get("eval_total_seconds", 0.0),
+                eval_step_accuracy_seconds=evaluator_durations.get("step_accuracy"),
+                eval_data_integrity_seconds=evaluator_durations.get("data_integrity"),
+                eval_completion_rate_seconds=evaluator_durations.get("completion_rate"),
+                eval_semantic_quality_seconds=evaluator_durations.get("semantic_quality"),
+                eval_performance_governance_seconds=evaluator_durations.get("performance_governance"),
+            )
+
+            # Append to history
+            history_path = repo_root / "output" / "performance_history.json"
+            append_to_history(history_path, metrics)
+            logger.info(f"Appended performance metrics to {history_path}")
+
+        except Exception as e:
+            logger.warning(f"Failed to persist performance history: {e}")
+
         # Print summary to console
         logger.info("\n" + "=" * 60)
         logger.info("EVALUATION SUMMARY")
@@ -500,9 +685,27 @@ def main(
         for metric_name, scores in summary["metrics"].items():
             logger.info(f"  {metric_name}:")
             logger.info(f"    Pass:    {scores['pass']}")
-            logger.info(f"    Partial: {scores['partial']}")
+            if scores.get("partial") is not None:
+                logger.info(f"    Partial: {scores['partial']}")
             logger.info(f"    Fail:    {scores['fail']}")
         logger.info("=" * 60 + "\n")
+
+        # Phase 3: Run Diagnostics
+        state = SharedState.get_instance()
+        # In a real run, state would be populated by the agents.
+        # Here we just init diagnostics with current state
+        diagnostics = DiagnosticAgent(state)
+        findings = diagnostics.run_diagnostics(summary)
+
+        if findings:
+            logger.info("\n" + "=" * 60)
+            logger.info("DIAGNOSTIC REPORT")
+            logger.info("=" * 60)
+            report = diagnostics.generate_report()
+            # Print report lines cleaner
+            for line in report.split("\n"):
+                logger.info(line)
+            logger.info("=" * 60 + "\n")
 
         return 0
 
