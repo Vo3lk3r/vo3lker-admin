@@ -89,9 +89,7 @@ class TestPerformanceHistoryTracking:
                 files_hashed_count=200,
                 cache_hit_rate=75.0,
             )
-            run = metrics.to_dict()
-            run["timestamp"] = ts.isoformat()
-            runs.append(run)
+            runs.append({"metrics": metrics.to_dict(), "timestamp": ts.isoformat()})
 
         history = {"runs": runs}
         history_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
@@ -154,9 +152,7 @@ class TestPerformanceDashboard:
                 files_hashed_count=200 + i * 10,
                 cache_hit_rate=75.0 + i,
             )
-            run = metrics.to_dict()
-            run["timestamp"] = ts.isoformat()
-            runs.append(run)
+            runs.append({"metrics": metrics.to_dict(), "timestamp": ts.isoformat()})
 
         history = {"runs": runs}
         history_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
@@ -197,9 +193,7 @@ class TestPerformanceDashboard:
                 files_hashed_count=200,
                 cache_hit_rate=75.0 if i < 9 else 60.0,  # Trigger cache alert
             )
-            run = metrics.to_dict()
-            run["timestamp"] = ts.isoformat()
-            runs.append(run)
+            runs.append({"metrics": metrics.to_dict(), "timestamp": ts.isoformat()})
 
         history = {"runs": runs}
         history_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
@@ -260,7 +254,7 @@ class TestHistoryTrackingScript:
         # Verify success
         assert result.returncode == 0
         assert history_path.exists()
-        assert "Appended metrics to history" in result.stdout
+        assert "Appended performance metrics to" in result.stdout
 
         # Verify history contents
         history_data = json.loads(history_path.read_text(encoding="utf-8"))

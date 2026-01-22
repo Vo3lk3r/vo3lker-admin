@@ -15,7 +15,9 @@ This evaluator never blocks; it's informational only.
 
 from __future__ import annotations
 
+import json
 import logging
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -31,9 +33,21 @@ class PerformanceGovernanceEvaluator:
     - Cache low: cache_hit_rate < 70%
     """
 
-    def __init__(self):
-        """Initialize the performance governance evaluator."""
+    def __init__(self, metrics_path: Path | None = None, history_path: Path | None = None):
+        """
+        Initialize the performance governance evaluator.
+
+        Args:
+            metrics_path: Path to current PERFORMANCE_SUMMARY.json
+            history_path: Path to performance_history.json
+        """
         self.name = "performance_governance"
+        self.metrics_path = metrics_path
+        self.history_path = history_path
+
+    def __call__(self, **kwargs: Any) -> dict:
+        """Alias for evaluate() to support Azure AI Eval SDK."""
+        return self.evaluate(**kwargs)
 
     def evaluate(self, **kwargs: Any) -> dict:
         """
@@ -56,19 +70,83 @@ class PerformanceGovernanceEvaluator:
                 "severity": "info" | "warning",
             }
         """
+        violations = []
+        recommendations = []
 
-        # For Phase 8.1-8.2 (initial): return safe default
-        # (No violations detected without access to 7-day history)
-        # In Phase 8.3, we'll extend this to access performance_history.json
+        # Load current metrics
+        metrics = self._load_current_metrics()
+
+        if metrics:
+            verify_total = metrics.get("verify_total_seconds", 0.0)
+            hashing_seconds = metrics.get("hashing_seconds", 0.0)
+            cache_hit_rate = metrics.get("cache_hit_rate", 0.0)
+
+            # Check Hashing Ratio
+            if self._detect_hashing_high(hashing_seconds, verify_total):
+                violations.append("HASHING_RATIO_HIGH")
+                recommendations.append(
+                    f"Hashing ratio > 60% (verify={verify_total}s, hash={hashing_seconds}s). Optimize denylist."
+                )
+
+            # Check Cache Hit Rate
+            if self._detect_cache_low(cache_hit_rate):
+                violations.append("CACHE_HIT_RATE_LOW")
+                recommendations.append(f"Cache hit rate {cache_hit_rate}% < 70%. Check cache invalidation logic.")
+
+            # Check P95 Regression (if history available)
+            historical_avg = self._calculate_historical_avg()
+            if historical_avg > 0 and self._detect_p95_regression(verify_total, historical_avg):
+                violations.append("P95_REGRESSION")
+                recommendations.append(
+                    f"Regression detected: {verify_total}s > 1.5x 7-day avg ({historical_avg:.2f}s)."
+                )
+
+        status = "partial" if violations else "pass"
+        severity = "warning" if violations else "info"
 
         return {
-            "status": "pass",
-            "score": 1.0,
-            "violations": [],
-            "recommendations": [],
-            "severity": "info",
-            "notes": "Phase 8.2: Baseline evaluator (full implementation in 8.3+)",
+            "status": status,
+            "score": 1.0 if not violations else 0.5,
+            "violations": violations,
+            "recommendations": recommendations,
+            "severity": severity,
+            "notes": "Phase 8.3: Regression detection active (warn-only)",
         }
+
+    def _load_current_metrics(self) -> dict[str, Any] | None:
+        """Load current metrics from file."""
+        if not self.metrics_path or not self.metrics_path.exists():
+            return None
+        try:
+            data = json.loads(self.metrics_path.read_text(encoding="utf-8"))
+            return data.get("metrics", {})
+        except Exception as e:
+            logger.warning(f"Failed to load metrics from {self.metrics_path}: {e}")
+            return None
+
+    def _calculate_historical_avg(self) -> float:
+        """Calculate 7-day average verify time from history."""
+        if not self.history_path or not self.history_path.exists():
+            return 0.0
+
+        try:
+            data = json.loads(self.history_path.read_text(encoding="utf-8"))
+            runs = data.get("runs", [])
+            if not runs:
+                return 0.0
+
+            # Get last 7 days
+            recent_runs = runs[-7:]
+            totals = [r.get("metrics", {}).get("verify_total_seconds", 0.0) for r in recent_runs]
+            totals = [t for t in totals if t > 0]
+
+            if not totals:
+                return 0.0
+
+            return sum(totals) / len(totals)
+        except Exception as e:
+            logger.warning(f"Failed to load history from {self.history_path}: {e}")
+            return 0.0
 
     def _detect_p95_regression(self, verify_total: float, historical_avg: float) -> bool:
         """

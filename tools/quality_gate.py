@@ -34,7 +34,9 @@ def main(argv: list[str]) -> int:
         out_dir = Path(ns.out)
         out_dir.mkdir(parents=True, exist_ok=True)
         report["duration_s"] = round(time.time() - t0, 3)
-        (out_dir / "QUALITY_GATE.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        # Write report
+        (out_dir / "quality_gate_result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(f"Quality gate report written to {out_dir / 'quality_gate_result.json'}")
 
     return 0
 

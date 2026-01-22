@@ -10,6 +10,7 @@ Exports:
 
 from .completion_rate import CompletionRateEvaluator
 from .data_integrity import DataIntegrityEvaluator
+from .performance_governance import PerformanceGovernanceEvaluator
 from .semantic_quality import SemanticQualityEvaluator
 from .step_accuracy import StepAccuracyEvaluator
 
@@ -18,4 +19,5 @@ __all__ = [
     "DataIntegrityEvaluator",
     "CompletionRateEvaluator",
     "SemanticQualityEvaluator",
+    "PerformanceGovernanceEvaluator",
 ]

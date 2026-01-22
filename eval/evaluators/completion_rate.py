@@ -22,7 +22,7 @@ class CompletionRateEvaluator:
     """
 
     # Expected artifacts for verification workflows
-    EXPECTED_VERIFY_OUTPUTS = ["VERIFY_SUMMARY.json", "quality_gate_result.json", "audit_result.json"]
+    EXPECTED_VERIFY_OUTPUTS = ["VERIFY_SUMMARY.json", "quality_gate_result.json", "AUDIT_SUMMARY.json"]
 
     # Expected artifacts for autopilot workflows
     EXPECTED_AUTOPILOT_OUTPUTS = [

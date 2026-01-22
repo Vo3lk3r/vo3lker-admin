@@ -55,26 +55,54 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
     eval_total_seconds_list = []
     evaluator_durations_list = []  # List of dicts
     governance_violations_list = []
+    all_violations_log = []
     eval_pass_rates = []
+    # Phase 8.3 breakdown
+    evaluator_names = set()
 
     for run in history:
+        metrics = run.get("metrics", {})
         ts_str = run.get("timestamp", "")
         try:
             ts = datetime.fromisoformat(ts_str)
             safe_ts = html.escape(ts.strftime("%Y-%m-%d %H:%M"))
             timestamps.append(safe_ts)
         except Exception:
-            timestamps.append(html.escape(str(ts_str)))
+            safe_ts = html.escape(str(ts_str))
+            timestamps.append(safe_ts)
 
-        verify_times.append(run.get("verify_total_seconds", 0.0))
-        hashing_ratios.append(run.get("hashing_ratio_percent", 0.0))
-        cache_hit_rates.append(run.get("cache_hit_rate", 0.0))
-        files_per_sec.append(run.get("files_per_second", 0.0))
+        verify_times.append(metrics.get("verify_total_seconds", 0.0))
+        hashing_ratios.append(metrics.get("hashing_ratio_percent", 0.0))
+        cache_hit_rate = metrics.get("cache_hit_rate", 0.0)
+        # Handle case where cache_hit_rate might be a string (from older versions)
+        if isinstance(cache_hit_rate, str):
+            try:
+                cache_hit_rate = float(cache_hit_rate.replace("%", ""))
+            except ValueError:
+                cache_hit_rate = 0.0
+        cache_hit_rates.append(cache_hit_rate)
+        files_per_sec.append(metrics.get("files_per_second", 0.0))
 
         # Phase 8.3: eval fields (optional for backward compat)
-        eval_total_seconds_list.append(run.get("eval_total_seconds", 0.0))
-        evaluator_durations_list.append(run.get("evaluator_durations", {}))
-        governance_violations_list.append(run.get("governance_violations", 0))
+        eval_total = metrics.get("eval_seconds", 0.0)
+        eval_total_seconds_list.append(eval_total)
+
+        durations = metrics.get("evaluator_durations", {})
+        evaluator_durations_list.append(durations)
+        for name in durations:
+            evaluator_names.add(name)
+
+        # Phase 8.4: Governance violations
+        violations = run.get("governance_violations", [])
+        if not violations:
+            gov = run.get("governance", {})
+            violations = gov.get("triggers_violated", [])
+
+        governance_violations_list.append(len(violations))
+        if violations:
+            all_violations_log.append({"timestamp": safe_ts, "violations": violations})
+
+        # Pass rate from evaluation results if available
         eval_pass_rates.append(run.get("eval_pass_rate", 0.0))
 
     # Calculate statistics
@@ -127,6 +155,43 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
     js_hashing_ratios = json.dumps(hashing_ratios)
     js_cache_hit_rates = json.dumps(cache_hit_rates)
 
+    # Phase 8.3: Evaluator Breakdown Data
+    evaluator_traces = []
+    # Sort names for consistent color assignment
+    sorted_eval_names = sorted(evaluator_names)
+
+    # Color palette for evaluators
+    colors = [
+        "#667eea",
+        "#764ba2",
+        "#17a2b8",
+        "#28a745",
+        "#ffc107",
+        "#dc3545",
+        "#fd7e14",
+        "#20c997",
+        "#e83e8c",
+        "#6f42c1",
+    ]
+
+    for i, name in enumerate(sorted_eval_names):
+        y_values = []
+        for durations in evaluator_durations_list:
+            y_values.append(durations.get(name, 0.0))
+
+        color = colors[i % len(colors)]
+        evaluator_traces.append(
+            {
+                "x": timestamps,  # Will be JSON dumped later if needed, but here we construct the object directly
+                "y": y_values,
+                "name": name,
+                "type": "bar",
+                "marker": {"color": color},
+            }
+        )
+
+    js_evaluator_traces = json.dumps(evaluator_traces)
+
     # Build alerts HTML (escape user-controlled values)
     alerts_html = ""
     if alerts:
@@ -145,6 +210,20 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         alerts_html = (
             '<div class="alert" style="border-left: 4px solid #28a745">✅ All performance metrics within budget</div>'
         )
+
+    # Build violations log HTML
+    violations_log_html = ""
+    if all_violations_log:
+        violations_log_html = '<div class="chart-container"><h2>🚩 Governance Violations Log</h2>'
+        for log in all_violations_log:
+            v_list = ", ".join(html.escape(str(v)) for v in log["violations"])
+            violations_log_html += f"""
+            <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #edf2f7;">
+                <span style="color: #718096; font-size: 12px;">{log["timestamp"]}</span><br/>
+                <span style="color: #dc3545; font-weight: bold;">{v_list}</span>
+            </div>
+            """
+        violations_log_html += "</div>"
 
     # Generate HTML
     # Escape dashboard metadata for header
@@ -300,11 +379,14 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             <h2>⚠️ Governance Violations Timeline (Phase 8.4)</h2>
             <p style=\"font-size: 12px; color: #718096; margin: 10px 0;\">Tracks when performance governance rules trigger (P95 regression, hashing ratio, cache hit rate)</p>
         </div>
-        <div class=\"chart-container\" id=\"passrate-chart\" style=\"display: none;\">
+        <div class="chart-container" id="passrate-chart" style="display: none;">
             <h2>✅ Evaluation Pass Rate Trend (Phase 8.4)</h2>
-            <p style=\"font-size: 12px; color: #718096; margin: 10px 0;\">Percentage of evaluation test scenarios passing</p>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Percentage of evaluation test scenarios passing</p>
         </div>
-        <div class=\"footer\">
+
+        {violations_log_html}
+
+        <div class="footer">
             vo3lkr performance governance • Measure → Trigger → Optimize
         </div>
     </div>
@@ -418,23 +500,22 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         Plotly.newPlot('cache-chart', cacheData, cacheLayout, {{responsive: true}});
 
         // Phase 8.3-8.4: Evaluator Durations Trend Chart (if data present)
+        const evalTraces = {js_evaluator_traces};
         const evalTotalSeconds = {json.dumps(eval_total_seconds_list)};
-        if (evalTotalSeconds.some(x => x > 0)) {{
-            const evalData = [{{
-                x: {js_timestamps},
-                y: evalTotalSeconds,
-                type: 'scatter',
-                mode: 'lines+markers',
-                name: 'Eval Time',
-                line: {{ color: '#fd7e14', width: 2 }},
-                marker: {{ size: 6 }},
-                fill: 'tozeroy',
-                fillcolor: 'rgba(253, 126, 20, 0.1)'
-            }}];
+
+        // Use provided traces first (stacked bar), fallback to total line if no detail
+        if (evalTraces.length > 0) {{
+             // Fix x-axis (it was passed as raw list in Python loop but needs to be the JS array here)
+             // Actually, in the Python loop I assigned "x": timestamps which is a list of strings.
+             // But js_timestamps is already escaped JSON string of that list.
+             // Let's just fix the x-axis for each trace on the client side to match the other charts
+             const timestamps = {js_timestamps};
+             evalTraces.forEach(trace => trace.x = timestamps);
 
             const evalLayout = {{
-                title: 'Evaluator Total Time Trend (Phase 8.3)',
+                title: 'Evaluator Duration Breakdown (Stacked)',
                 yaxis: {{ title: 'Seconds' }},
+                barmode: 'stack',
                 showlegend: true,
                 legend: {{ x: 0, y: 1.1, orientation: 'h' }},
                 margin: {{ t: 30, b: 50, l: 60, r: 30 }}
@@ -442,7 +523,25 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
 
             const evalDiv = document.getElementById('eval-chart');
             if (evalDiv) {{
-                Plotly.newPlot('eval-chart', evalData, evalLayout, {{responsive: true}});
+                Plotly.newPlot('eval-chart', evalTraces, evalLayout, {{responsive: true}});
+                evalDiv.style.display = 'block';
+            }}
+        }} else if (evalTotalSeconds.some(x => x > 0)) {{
+            // Fallback to total time line chart
+            const evalDiv = document.getElementById('eval-chart');
+            if (evalDiv) {{
+                Plotly.newPlot('eval-chart', [{{
+                    x: {js_timestamps},
+                    y: evalTotalSeconds,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    name: 'Eval Time',
+                    line: {{ color: "#e83e8c" }}
+                }}], {{
+                    title: 'Evaluator Total Runtime',
+                    yaxis: {{ title: 'Seconds' }},
+                    margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+                }}, {{responsive: true}});
                 evalDiv.style.display = 'block';
             }}
         }}

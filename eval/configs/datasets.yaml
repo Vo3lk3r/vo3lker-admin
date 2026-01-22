@@ -1,0 +1,13 @@
+datasets:
+  smoke:
+    path: "eval/smoke/dataset.jsonl"
+    description: "Fast sanity checks (<30s)"
+  core:
+    path: "eval/core/dataset.jsonl"
+    description: "Main use cases"
+  regression:
+    path: "eval/regression/dataset.jsonl"
+    description: "Historical failures"
+  adversarial:
+    path: "eval/adversarial/dataset.jsonl"
+    description: "Security and robustness tests"

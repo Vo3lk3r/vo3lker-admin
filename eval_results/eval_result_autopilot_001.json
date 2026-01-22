@@ -1,0 +1,98 @@
+{
+  "query_id": "autopilot_001",
+  "timestamp": "2026-01-21T21:25:50.568237",
+  "evaluators": {
+    "data_integrity": {
+      "query_id": "autopilot_001",
+      "format_compliance": true,
+      "manifest_integrity": true,
+      "invalid_json": [],
+      "missing_manifest_fields": {},
+      "json_files_checked": 72,
+      "manifest_files_checked": 0,
+      "status": "pass",
+      "reason": "JSON valid: True, Manifests valid: True",
+      "counted": true
+    },
+    "completion_rate": {
+      "query_id": "autopilot_001",
+      "completion_rate": 0.6666666666666666,
+      "missing_outputs": [
+        "statepack*.zip"
+      ],
+      "present_outputs": [
+        "AUTOPILOT_SUMMARY.json",
+        "AUTOPILOT_SUMMARY.md"
+      ],
+      "status": "partial",
+      "reason": "Completion rate: 66.7% (threshold: 70%)"
+    },
+    "performance_governance": {
+      "status": "pass",
+      "score": 1.0,
+      "violations": [],
+      "recommendations": [],
+      "severity": "info"
+    },
+    "step_accuracy": {
+      "query_id": "autopilot_001",
+      "exit_code_match": true,
+      "exit_code_accuracy": 1.0,
+      "expected_exit_code": 0,
+      "actual_exit_code": 0,
+      "steps_match_rate": 0.2,
+      "step_details": {
+        "verify": {
+          "expected": "verify",
+          "actual": null,
+          "status": null,
+          "exit_code": null,
+          "accuracy": 0.0,
+          "error": "step_not_executed"
+        },
+        "ingest": {
+          "expected": "ingest",
+          "actual": null,
+          "status": null,
+          "exit_code": null,
+          "accuracy": 0.0,
+          "error": "step_not_executed"
+        },
+        "content_build": {
+          "expected": "content_build",
+          "actual": null,
+          "status": null,
+          "exit_code": null,
+          "accuracy": 0.0,
+          "error": "step_not_executed"
+        },
+        "case_pack": {
+          "expected": "case_pack",
+          "actual": null,
+          "status": null,
+          "exit_code": null,
+          "accuracy": 0.0,
+          "error": "step_not_executed"
+        },
+        "statepack": {
+          "expected": "statepack",
+          "actual": "Build statepack (git archive)",
+          "status": "ok",
+          "exit_code": 0,
+          "accuracy": 1.0
+        }
+      },
+      "overall_accuracy": 0.6799999999999999,
+      "status": "partial"
+    },
+    "semantic_quality": {
+      "status": "partial",
+      "score": 0.56,
+      "completeness": 0.6,
+      "clarity": 0.5,
+      "reason": "Fallback scoring (Claude unavailable)",
+      "error_category": "none"
+    }
+  },
+  "overall_status": "partial"
+}

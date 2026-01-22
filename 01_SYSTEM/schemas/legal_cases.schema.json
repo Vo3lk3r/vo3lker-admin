@@ -2,12 +2,31 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "legal_cases",
   "type": "object",
-  "additionalProperties": true,
+  "additionalProperties": false,
   "properties": {
     "id": { "type": "string", "minLength": 1 },
-    "title": { "type": "string" },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
     "status": { "type": "string" },
-    "created_at_iso": { "type": "string" }
+    "title": { "type": "string" },
+    "priority": { "type": "string" },
+    "deadline": { "type": "string" },
+    "authority": { "type": "string" },
+    "aktenzeichen": { "type": "string" },
+    "doc_type": { "type": "string" },
+    "artifact_path": { "type": "string" },
+    "extra_paths": { "type": "string" },
+    "source": { "type": "string" }
   },
-  "required": ["id", "title", "status", "created_at_iso"]
+  "required": [
+    "id",
+    "created_at",
+    "status",
+    "title",
+    "priority",
+    "authority",
+    "doc_type",
+    "artifact_path",
+    "source"
+  ]
 }

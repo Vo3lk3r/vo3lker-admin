@@ -191,6 +191,35 @@ export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
 
 ---
 
+### 5. Performance Governance Evaluator
+
+**Module**: `eval/evaluators/performance_governance.py`
+
+**Purpose**: Ensures performance does not degrade over time (Phase 8).
+
+**Key Metrics**:
+- **P95 Latency Regression**: Warns if current P95 > 1.5x historical baseline (rolling 30-day window)
+- **Hashing Overhead**: Warns if SHA256 hashing > 5% of total execution time
+- **Cache Hit Rate**: Warns if < 80% (indicates inefficient caching)
+
+**Configuration**:
+- **Mode**: Warn-only (status="partial" on violation, never "fail")
+- **History File**: `performance_history.json` (auto-managed)
+
+**Output Schema**:
+```json
+{
+    "query_id": "verify_001",
+    "status": "partial",
+    "score": 0.5,
+    "violations": ["P95_REGRESSION", "HASHING_RATIO_HIGH"],
+    "recommendations": ["Optimize hashing logic", "Check network latency"],
+    "severity": "warning"
+}
+```
+
+---
+
 ## Evaluator Runner CLI
 
 **Module**: `eval/run_evaluators.py`

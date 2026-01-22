@@ -17,6 +17,7 @@ from src.errors import (
     ComplianceError,
     ErrorContext,
     FileAccessError,
+    IOError_,
     wrap_exception,
 )
 
@@ -60,6 +61,7 @@ def run_automation(
     input_path_str: str,
     output_dir_str: str,
     zip_enabled: bool | None = None,
+    dry_run: bool = False,
 ) -> int:
     """Run automation with comprehensive error handling.
 
@@ -68,6 +70,7 @@ def run_automation(
         input_path_str: Input file/directory path
         output_dir_str: Output directory path
         zip_enabled: Optional zip flag
+        dry_run: If True, do not write output files
 
     Returns:
         Exit code (0=success, other=error)
@@ -84,9 +87,10 @@ def run_automation(
                 span.set_attribute("input_path", str(input_path))
                 span.set_attribute("output_dir", str(out_dir))
                 span.set_attribute("zip_enabled", zip_enabled or False)
-                return _run_automation_impl(input_path, out_dir)
+                span.set_attribute("dry_run", dry_run)
+                return _run_automation_impl(input_path, out_dir, dry_run=dry_run)
         else:
-            return _run_automation_impl(input_path, out_dir)
+            return _run_automation_impl(input_path, out_dir, dry_run=dry_run)
     except ComplianceError as e:
         if _tracing_available and _tracer:
             with _tracer.start_as_current_span("error_handler") as span:
@@ -107,7 +111,7 @@ def run_automation(
             function_name="run_automation",
             affected_data={"input_path": str(input_path)},
         )
-        wrapped = wrap_exception(e, FileAccessError, context=ctx)
+        wrapped = wrap_exception(e, f"{type(e).__name__}: {e}", error_class=IOError_, context=ctx)
         if _tracing_available and _tracer:
             with _tracer.start_as_current_span("error_handler") as span:
                 span.set_attribute("error_type", type(wrapped).__name__)
@@ -115,12 +119,13 @@ def run_automation(
         return wrapped.exit_code
 
 
-def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
+def _run_automation_impl(input_path: Path, out_dir: Path, dry_run: bool = False) -> int:
     """Implementation of run_automation (separated for tracing wrapper).
 
     Args:
         input_path: Input file/directory
         out_dir: Output directory
+        dry_run: If True, do not write output files
 
     Returns:
         Exit code
@@ -131,7 +136,9 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
     except ComplianceError:
         raise  # Re-raise to be caught by wrapper
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if not dry_run:
+        out_dir.mkdir(parents=True, exist_ok=True)
+
     files = list(_iter_txt_files(input_path))
 
     if _tracing_available and _tracer:
@@ -159,18 +166,20 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
                         file_path=str(fpath),
                         function_name="_run_automation_impl",
                     )
-                    err = wrap_exception(exc, FileAccessError, context=ctx)
+                    err = wrap_exception(exc, f"{type(exc).__name__}: {exc}", error_class=IOError_, context=ctx)
                     content = f"Skip reason: {err.message}\n"
-                    _write_report(out_dir, fpath.stem, content)
+                    if not dry_run:
+                        _write_report(out_dir, fpath.stem, content)
                     span.record_exception(exc)
                     continue
                 except FileNotFoundError as exc:
                     skipped += 1
                     span.set_attribute("status", "not_found")
                     ctx = ErrorContext(file_path=str(fpath), function_name="_run_automation_impl")
-                    err = wrap_exception(exc, FileAccessError, context=ctx)
+                    err = wrap_exception(exc, f"{type(exc).__name__}: {exc}", error_class=IOError_, context=ctx)
                     content = f"Skip reason: {err.message}\n"
-                    _write_report(out_dir, fpath.stem, content)
+                    if not dry_run:
+                        _write_report(out_dir, fpath.stem, content)
                     span.record_exception(exc)
                     continue
                 except Exception as exc:
@@ -178,13 +187,15 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
                     span.set_attribute("status", "error")
                     span.set_attribute("error_type", type(exc).__name__)
                     ctx = ErrorContext(file_path=str(fpath), function_name="_run_automation_impl")
-                    err = wrap_exception(exc, FileAccessError, context=ctx)
+                    err = wrap_exception(exc, f"{type(exc).__name__}: {exc}", error_class=IOError_, context=ctx)
                     content = f"Skip reason: {err.message}\n"
-                    _write_report(out_dir, fpath.stem, content)
+                    if not dry_run:
+                        _write_report(out_dir, fpath.stem, content)
                     span.record_exception(exc)
                     continue
                 content = f"OK\nCharacters: {len(text)}\n"
-                _write_report(out_dir, fpath.stem, content)
+                if not dry_run:
+                    _write_report(out_dir, fpath.stem, content)
         else:
             # Non-tracing path
             try:
@@ -192,11 +203,13 @@ def _run_automation_impl(input_path: Path, out_dir: Path) -> int:
             except Exception as exc:
                 skipped += 1
                 ctx = ErrorContext(file_path=str(fpath), function_name="_run_automation_impl")
-                err = wrap_exception(exc, FileAccessError, context=ctx)
+                err = wrap_exception(exc, f"{type(exc).__name__}: {exc}", error_class=IOError_, context=ctx)
                 content = f"Skip reason: {err.message}\n"
-                _write_report(out_dir, fpath.stem, content)
+                if not dry_run:
+                    _write_report(out_dir, fpath.stem, content)
                 continue
             content = f"OK\nCharacters: {len(text)}\n"
-            _write_report(out_dir, fpath.stem, content)
+            if not dry_run:
+                _write_report(out_dir, fpath.stem, content)
 
     return 2 if skipped else 0

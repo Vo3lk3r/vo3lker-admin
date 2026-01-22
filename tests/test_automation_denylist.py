@@ -78,4 +78,4 @@ def test_io_error_skips_file_and_continues(tmp_path, monkeypatch):
     assert skipped_reports, "Skipped file should still produce a report"
     content = skipped_reports[0].read_text(encoding="utf-8")
     # The error report should contain the FileAccessError wrapper message
-    assert "Skip reason:" in content and ("FileAccessError" in content or "Permiss" in content.lower())
+    assert "Skip reason:" in content and ("FileAccessError" in content or "permiss" in content.lower())

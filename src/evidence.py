@@ -114,6 +114,9 @@ def write_manifest_for_path(
     if manifest_stem is None:
         manifest_stem = target_path.stem
 
+    # repo_root = Path(__file__).resolve().parents[1]
+    # debug = debug_paths_enabled()
+
     # Compute SHA256 of target
     target_sha = sha256_file(target_path)
     target_bytes = target_path.stat().st_size if target_path.exists() else 0
@@ -155,7 +158,12 @@ def write_manifest_for_path(
     return manifest_json
 
 
+# Alias for primary artifact manifest generation
+write_manifest_for_primary = write_manifest_for_path
+
+
 __all__ = [
     "sha256_file",
     "write_manifest_for_path",
+    "write_manifest_for_primary",
 ]

@@ -27,6 +27,7 @@ class PerformanceMetrics:
     eval_seconds: float = 0.0
     tests_seconds: float = 0.0
     audit_seconds: float = 0.0
+    evaluator_durations: dict[str, float] = field(default_factory=dict)
 
     # Derived metrics (calculated on-demand)
     hashing_ratio_percent: float = field(init=False, default=0.0)
@@ -54,6 +55,7 @@ class PerformanceMetrics:
             "eval_seconds": round(self.eval_seconds, 3),
             "tests_seconds": round(self.tests_seconds, 3),
             "audit_seconds": round(self.audit_seconds, 3),
+            "evaluator_durations": self.evaluator_durations,
             "hashing_ratio_percent": round(self.hashing_ratio_percent, 1),
             "files_per_second": round(self.files_per_second, 1),
         }
@@ -69,6 +71,7 @@ class PerformanceMetrics:
             eval_seconds=data.get("eval_seconds", 0.0),
             tests_seconds=data.get("tests_seconds", 0.0),
             audit_seconds=data.get("audit_seconds", 0.0),
+            evaluator_durations=data.get("evaluator_durations", {}),
         )
 
 

@@ -33,6 +33,26 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+class TimingWrapper:
+    """Wrapper to measure execution time of evaluators (Phase 8.1)."""
+
+    def __init__(self, name: str, evaluator, durations_dict: dict[str, float]):
+        self.name = name
+        self.evaluator = evaluator
+        self.durations_dict = durations_dict
+        if name not in self.durations_dict:
+            self.durations_dict[name] = 0.0
+
+    def __call__(self, *args, **kwargs):
+        start = time.perf_counter()
+        try:
+            result = self.evaluator(*args, **kwargs)
+        finally:
+            duration = time.perf_counter() - start
+            self.durations_dict[self.name] += duration
+        return result
+
+
 def load_queries(queries_path: Path) -> list[dict]:
     """Load queries from JSON file."""
     logger.info(f"Loading queries from {queries_path}")
@@ -146,6 +166,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
             from evaluators import (
                 CompletionRateEvaluator,
                 DataIntegrityEvaluator,
+                PerformanceGovernanceEvaluator,
                 SemanticQualityEvaluator,
                 StepAccuracyEvaluator,
             )
@@ -153,6 +174,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
             from eval.evaluators import (
                 CompletionRateEvaluator,
                 DataIntegrityEvaluator,
+                PerformanceGovernanceEvaluator,
                 SemanticQualityEvaluator,
                 StepAccuracyEvaluator,
             )
@@ -167,6 +189,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     data_integrity_evaluator = DataIntegrityEvaluator()
     completion_rate_evaluator = CompletionRateEvaluator()
     semantic_quality_evaluator = SemanticQualityEvaluator()
+    performance_governance_evaluator = PerformanceGovernanceEvaluator()
 
     # Configure evaluators for the evaluate() API
     evaluators = {
@@ -174,6 +197,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         "data_integrity": data_integrity_evaluator,
         "completion_rate": completion_rate_evaluator,
         "semantic_quality": semantic_quality_evaluator,
+        "performance_governance": performance_governance_evaluator,
     }
 
     # Phase 8.1: Track evaluator durations
@@ -216,7 +240,16 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
                 "output_sample": "${data.description}",
             }
         },
+        "performance_governance": {
+            "column_mapping": {
+                "query_id": "${data.query_id}",
+            }
+        },
     }
+
+    # Wrap evaluators for timing
+    for name, evaluator in evaluators.items():
+        evaluators[name] = TimingWrapper(name, evaluator, evaluator_durations)
 
     # Run evaluation
     logger.info("Running evaluate() API")
@@ -254,6 +287,8 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
                 class_name = str(obj.__class__)
                 if "NaTType" in class_name or "NaT" in class_name:
                     return None
+                elif "Timestamp" in class_name:
+                    return obj.isoformat()
                 elif "DataFrame" in class_name:
                     # Convert DataFrame to dict without NaT
                     return obj.fillna("").to_dict(orient="records")
@@ -270,6 +305,10 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         if isinstance(result, dict):
             result["eval_total_seconds"] = eval_total_seconds
             result["evaluator_durations"] = evaluator_durations
+
+        # Manual save since we disabled SDK auto-save
+        with open(output_path, "w") as f:
+            json.dump(result, f, indent=2, default=str)
 
         return result
     except Exception as e:
@@ -375,10 +414,24 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
     }
 
     # Parse results and aggregate (assuming result is dict with evaluator results)
+    governance_violations = []
+
     if isinstance(result, dict):
         # Results from evaluate() API include row-level and aggregate metrics
         if "rows" in result:
             summary["total_evaluated"] = len(result["rows"])
+
+            # Check for governance violations in the first row (global check)
+            if len(result["rows"]) > 0:
+                first_row = result["rows"][0]
+                # Try to get performance_governance output
+                # It might be in 'outputs.performance_governance' (dict) or flattened keys
+                pg_out = first_row.get("outputs.performance_governance")
+                if isinstance(pg_out, dict):
+                    governance_violations = pg_out.get("violations", [])
+
+                # Also check for flattened keys if needed (though list values usually stay as lists in objects)
+                # If we can't find it easily, we default to empty list
 
             # Aggregate metrics per evaluator
             # PATCH B: Track skipped results separately and exclude from pass_rate calculation
@@ -397,6 +450,9 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
         # Include aggregate metrics if present
         if "metrics" in result:
             summary["aggregate_metrics"] = result["metrics"]
+
+    # Phase 8.4: Add governance violations to summary
+    summary["governance_violations"] = governance_violations
 
     # Calculate overall pass rate
     # PATCH B: Only count results where counted==true (exclude skipped)

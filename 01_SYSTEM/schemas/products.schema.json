@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vo3lk3r register: products",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "version": { "type": "string" },
+    "price": { "type": "string" },
+    "market": { "type": "string" },
+    "status": { "type": "string" },
+    "title": { "type": "string" },
+    "source": { "type": "string" },
+    "artifact_path": { "type": "string" },
+    "slug": { "type": "string" },
+    "description": { "type": "string" },
+    "language": { "type": "string" },
+    "category": { "type": "string" },
+    "cover_image_path": { "type": "string" },
+    "source_paths": { "type": "string" },
+    "build_profile": { "type": "string" },
+    "release_date": { "type": "string" },
+    "changelog": { "type": "string" },
+    "shopify_title": { "type": "string" },
+    "shopify_tags": { "type": "string" },
+    "digistore_title": { "type": "string" }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "status",
+    "title",
+    "version",
+    "market",
+    "artifact_path"
+  ],
+  "additionalProperties": false
+}

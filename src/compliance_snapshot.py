@@ -21,12 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.errors import (
+from src.errors import (  # noqa: E402
     ConfigError,
     IOError_,
 )
-from src.evidence import sha256_file
-from src.paths import debug_paths_enabled, redact_path_fields
+from src.evidence import sha256_file  # noqa: E402
+from src.paths import debug_paths_enabled, redact_path_fields  # noqa: E402
 
 
 def _get_logger() -> logging.Logger:
@@ -60,7 +60,7 @@ def _parse_date(value: str) -> date_type:
     try:
         return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError as e:
-        raise ValueError(f"Invalid date '{value}' (expected YYYY-MM-DD): {e}")
+        raise ValueError(f"Invalid date '{value}' (expected YYYY-MM-DD): {e}") from e
 
 
 def _date_range_inclusive(start: date_type, end: date_type) -> list[date_type]:
@@ -97,13 +97,39 @@ def _safe_filename(text: str) -> str:
 
 
 def _iter_files(path: Path) -> Iterable[Path]:
+    """Iterate files recursively, skipping common build/output directories."""
+    # Safety: Denylist for recursive scanning
+    denylist = {
+        ".git",
+        ".venv",
+        "venv",
+        "__pycache__",
+        "reports",
+        "output",
+        "out",
+        "backup",
+        "node_modules",
+        "dist",
+        "build",
+        ".pytest_cache",
+        ".mypy_cache",
+    }
+
     if path.is_file():
         yield path
         return
+
     if path.is_dir():
-        for p in sorted(path.rglob("*")):
-            if p.is_file():
-                yield p
+        # Use os.walk for control over recursion
+        for root, dirs, files in os.walk(path):
+            # Modify dirs in-place to skip denylisted directories
+            dirs[:] = [d for d in dirs if d not in denylist]
+
+            # Sort for determinism
+            dirs.sort()
+
+            for f in sorted(files):
+                yield Path(root) / f
 
 
 def _compute_hashes(packet_root: Path, *, exclude_rel_prefixes: list[str] | None = None) -> dict[str, str]:
@@ -188,8 +214,8 @@ def _write_index_md(
 
     lines.append("## Statepack Reference")
     if statepack_ref:
-        lines.append(f"- path: {statepack_ref.get('path','')}")
-        lines.append(f"- sha256: {statepack_ref.get('sha256','')}")
+        lines.append(f"- path: {statepack_ref.get('path', '')}")
+        lines.append(f"- sha256: {statepack_ref.get('sha256', '')}")
     else:
         lines.append("- (none)")
     lines.append("")
@@ -211,9 +237,7 @@ def _make_zip_deterministic(zip_path: Path, packet_root: Path, include_rel_prefi
         rel = p.relative_to(packet_root).as_posix()
         if rel == "00_INDEX/HASHES.sha256":
             return False
-        if rel.startswith("99_EXPORT/"):
-            return False
-        return True
+        return not rel.startswith("99_EXPORT/")
 
     files = [p for p in sorted(packet_root.rglob("*")) if should_include(p)]
 
@@ -748,7 +772,7 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except ConfigError as e:
         logger.error(f"Configuration error: {e.message}")
-        raise SystemExit(e.exit_code)
+        raise SystemExit(e.exit_code) from e
     except IOError_ as e:
         logger.error(f"IO error: {e.message}")
-        raise SystemExit(e.exit_code)
+        raise SystemExit(e.exit_code) from e
