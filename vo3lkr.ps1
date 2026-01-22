@@ -2022,38 +2022,59 @@ switch ($Command) {
         }
 
         # Load config
+        Write-Host "[DEBUG] RepoRoot: $RepoRoot" -ForegroundColor Magenta
         $configPath = Join-Path $RepoRoot '01_SYSTEM/config/autopilot.json'
-        $config = @{}
+
+        # Prefer explicit config path if provided via parameter
+        if ($Config) {
+          $configPath = $Config
+        }
+
+        $fileConfig = @{}
         if (Test-Path $configPath) {
-          $config = Get-Content $configPath | ConvertFrom-Json
+          try {
+            Write-Host "[DEBUG] Loading config from: $configPath" -ForegroundColor Magenta
+            $raw = Get-Content -LiteralPath $configPath -Raw
+            $fileConfig = ConvertFrom-Json -InputObject $raw
+          }
+          catch {
+            Write-Host "[ERROR] Failed to load config: $_" -ForegroundColor Red
+          }
+        }
+        else {
+          if ($Config) {
+            Write-Host "[WARN] Config file not found at $configPath" -ForegroundColor Yellow
+          }
         }
 
         # Parse flags and merge with config
-        $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($config.verify ?? $true) }
-        $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($config.ingest ?? $true) }
-        $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($config.content ?? $true) }
-        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { [bool]$CasePack } else { $($config.case_pack ?? $true) }
-        $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($config.compliance_snapshot ?? $false) }
+        $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($fileConfig.verify ?? $true) }
+        $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($fileConfig.ingest ?? $true) }
+        $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($fileConfig.content ?? $true) }
+        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { [bool]$CasePack } else { $($fileConfig.case_pack ?? $true) }
+        $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($fileConfig.compliance_snapshot ?? $false) }
 
         $flags = @{
           verify              = $verifyFlag
           ingest              = $ingestFlag
-          connectors          = $Connectors ? $Connectors : $($config.connectors ?? @('telegram'))
+          connectors          = $Connectors ? $Connectors : $($fileConfig.connectors ?? @('telegram'))
           content             = $contentFlag
-          content_limit       = $ContentLimit ? $ContentLimit : $($config.content_limit ?? 1)
-          content_next        = $ContentNext.IsPresent ? $ContentNext : $($config.content_next ?? $true)
+          content_limit       = $ContentLimit ? $ContentLimit : $($fileConfig.content_limit ?? 1)
+          content_next        = $ContentNext.IsPresent ? $ContentNext : $($fileConfig.content_next ?? $true)
           case_pack           = $casePackFlag
-          case_id             = $CaseId ? $CaseId : $($config.case_id)
+          case_id             = $CaseId ? $CaseId : $($fileConfig.case_id)
           compliance_snapshot = $complianceFlag
-          snapshot_mode       = $SnapshotMode ? $SnapshotMode : $($config.snapshot_mode ?? 'daily')
-          date_from           = $DateFrom ? $DateFrom : $($config.date_from)
-          date_to             = $DateTo ? $DateTo : $($config.date_to)
-          snapshot_out        = $SnapshotOut ? $SnapshotOut : $($config.snapshot_out ?? 'exports')
-          build_statepack     = $BuildStatepack.IsPresent ? $BuildStatepack : $($config.build_statepack ?? $true)
-          build_supportpack   = $BuildSupportpack.IsPresent ? $BuildSupportpack : $($config.build_supportpack ?? $false)
+          snapshot_mode       = $SnapshotMode ? $SnapshotMode : $($fileConfig.snapshot_mode ?? 'daily')
+          date_from           = $DateFrom ? $DateFrom : $($fileConfig.date_from)
+          date_to             = $DateTo ? $DateTo : $($fileConfig.date_to)
+          snapshot_out        = $SnapshotOut ? $SnapshotOut : $($fileConfig.snapshot_out ?? 'exports')
+          build_statepack     = $BuildStatepack.IsPresent ? $BuildStatepack : $($fileConfig.build_statepack ?? $true)
+          build_supportpack   = $BuildSupportpack.IsPresent ? $BuildSupportpack : $($fileConfig.build_supportpack ?? $false)
           daily_report        = $Daily.IsPresent
           dry_run             = $DryRun.IsPresent
         }
+
+        Write-Host "[DEBUG] Flags: $($flags | ConvertTo-Json -Depth 2 -Compress)" -ForegroundColor Magenta
 
         $steps = @(); $outputs = @(); $errors = @();
         $failureStep = $null
@@ -2086,8 +2107,9 @@ switch ($Command) {
           }
           # Step: ingest
           if ($flags.ingest) {
-            $conns = ($flags.connectors -join ',')
-            $cmdArgs = @('-m', 'src.ingest', '--connectors', $conns, '--ssot-root', '01_SYSTEM', '--out', 'output')
+            $conns = $flags.connectors
+            if ($conns -is [string]) { $conns = @($conns) }
+            $cmdArgs = @('-m', 'src.ingest', '--connectors') + $conns + @('--ssot-root', '01_SYSTEM', '--out', 'output')
             $cmdText = "$venvPython $($cmdArgs -join ' ')"
             Invoke-Step 'ingest' { & $venvPython @cmdArgs } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run -CommandText $cmdText
           }
