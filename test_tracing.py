@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.tracing import get_tracer, setup_tracing, shutdown_tracing
+from src.tracing import get_tracer, setup_tracing, shutdown_tracing  # noqa: E402
 
 
 def test_basic_span():
@@ -158,7 +158,7 @@ def main():
 
     # Initialize tracing
     print("Initializing tracing...")
-    provider = setup_tracing(service_name="vo3lkr-tracing-test")
+    setup_tracing(service_name="vo3lkr-tracing-test")
     print("✓ Tracing initialized with service: vo3lkr-tracing-test")
     print("✓ OTLP endpoint: http://localhost:4318\n")
 

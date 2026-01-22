@@ -10,6 +10,7 @@ import structlog
 from opentelemetry import trace
 
 from src.config import settings
+from src.run_context import get_run_id
 
 
 def add_open_telemetry_spans(logger: Any, method_name: str, event_dict: dict[str, Any]) -> dict[str, Any]:
@@ -21,6 +22,43 @@ def add_open_telemetry_spans(logger: Any, method_name: str, event_dict: dict[str
         ctx = span.get_span_context()
         event_dict["trace_id"] = trace.format_trace_id(ctx.trace_id)
         event_dict["span_id"] = trace.format_span_id(ctx.span_id)
+    return event_dict
+
+
+def add_run_id(logger: Any, method_name: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+    """
+    Add run_id to the event dict.
+    """
+    event_dict["run_id"] = get_run_id()
+    return event_dict
+
+
+def restructure_log_event(logger: Any, method_name: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+    """
+    Restructure event_dict to match Log Contract:
+    - Moves original 'event' (message) to 'message'
+    - Moves 'event_name' (if present) to 'event'
+    - If no 'event_name', uses original 'event' as 'message' and defaults 'event' to 'log' (or keeps it missing if optional, but it's mandatory)
+    """
+    # structlog puts the positional arg in "event"
+    msg = event_dict.pop("event", None)
+    if msg:
+        event_dict["message"] = msg
+
+    if "event_name" in event_dict:
+        event_dict["event"] = event_dict.pop("event_name")
+    else:
+        # Fallback: if no explicit event name, use the message as event or a default?
+        # Spec says event is snake_case identifier.
+        # If developer did logger.info("some message"), we have message="some message".
+        # We need an event. Let's default to "log_entry" or "unknown".
+        # Or maybe the message IS the event if it's short?
+        # Let's stick to strict separation:
+        if "event" not in event_dict:
+            # If we are in this block, we popped "event" to "message".
+            # So we need to set "event".
+            event_dict["event"] = "log_entry"
+
     return event_dict
 
 
@@ -36,6 +74,8 @@ def configure_logging() -> None:
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.processors.StackInfoRenderer(),
         structlog.processors.UnicodeDecoder(),
+        add_run_id,
+        restructure_log_event,
         add_open_telemetry_spans,
     ]
 
@@ -47,7 +87,7 @@ def configure_logging() -> None:
     )
 
     # Configure standard library logging to use structlog
-    if settings.app_env == "prod":
+    if settings.app_env == "prod" or getattr(settings, "log_format", "text") == "json":
         formatter_processors = [
             structlog.stdlib.ProcessorFormatter.remove_processors_meta,
             structlog.processors.format_exc_info,
@@ -78,3 +118,31 @@ def configure_logging() -> None:
 
     # Silence some noisy libraries if needed
     logging.getLogger("urllib3").setLevel(logging.WARNING)
+
+
+def get_logger(name: str, level: int = logging.INFO) -> Any:
+    """
+    Get a configured structlog logger.
+
+    Returns a structlog.stdlib.BoundLogger which wraps a standard logger.
+    """
+    # Ensure logging is configured (idempotent-ish if called multiple times,
+    # but strictly we rely on main entry points calling configure_logging)
+    # For tests/scripts that might just call get_logger:
+    if not logging.getLogger().handlers:
+        configure_logging()
+
+    # Set level on underlying standard logger
+    logging.getLogger(name).setLevel(level)
+    return structlog.get_logger(name)
+
+
+def set_log_level(logger: logging.Logger, level: int) -> None:
+    """
+    Update logger and stdout handler level.
+    Useful for toggling verbose mode in CLI tools.
+    """
+    logger.setLevel(level)
+    for handler in logger.handlers:
+        if isinstance(handler, logging.StreamHandler) and handler.stream == sys.stdout:
+            handler.setLevel(level)

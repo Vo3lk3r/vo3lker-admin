@@ -19,18 +19,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
 import math  # For checking NaN values
 import sys
 import time  # For evaluator timing (Phase 8.1)
+from datetime import datetime
 from pathlib import Path
 
+from src.logging_config import get_logger
+
 # Set up logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class TimingWrapper:
@@ -165,6 +163,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         try:
             from evaluators import (
                 CompletionRateEvaluator,
+                CostGovernanceEvaluator,
                 DataIntegrityEvaluator,
                 PerformanceGovernanceEvaluator,
                 SemanticQualityEvaluator,
@@ -173,6 +172,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         except ImportError:
             from eval.evaluators import (
                 CompletionRateEvaluator,
+                CostGovernanceEvaluator,
                 DataIntegrityEvaluator,
                 PerformanceGovernanceEvaluator,
                 SemanticQualityEvaluator,
@@ -190,6 +190,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     completion_rate_evaluator = CompletionRateEvaluator()
     semantic_quality_evaluator = SemanticQualityEvaluator()
     performance_governance_evaluator = PerformanceGovernanceEvaluator()
+    cost_governance_evaluator = CostGovernanceEvaluator()
 
     # Configure evaluators for the evaluate() API
     evaluators = {
@@ -198,6 +199,7 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         "completion_rate": completion_rate_evaluator,
         "semantic_quality": semantic_quality_evaluator,
         "performance_governance": performance_governance_evaluator,
+        "cost_governance": cost_governance_evaluator,
     }
 
     # Phase 8.1: Track evaluator durations
@@ -243,6 +245,13 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         "performance_governance": {
             "column_mapping": {
                 "query_id": "${data.query_id}",
+            }
+        },
+        "cost_governance": {
+            "column_mapping": {
+                "query_id": "${data.query_id}",
+                # token_usage is optional; evaluator handles None
+                "token_usage": "${data.token_usage}",
             }
         },
     }
@@ -305,6 +314,21 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         if isinstance(result, dict):
             result["eval_total_seconds"] = eval_total_seconds
             result["evaluator_durations"] = evaluator_durations
+
+        # Phase 8.1: Write PERFORMANCE_SUMMARY.json
+        perf_summary = {
+            "schema_version": "1.1",
+            "generated_at": datetime.now().isoformat(),
+            "metrics": {
+                "eval_seconds": eval_total_seconds,
+                "evaluator_durations": evaluator_durations,
+                "verify_total_seconds": eval_total_seconds,  # Approximation for now
+            },
+        }
+        perf_summary_path = output_dir / "PERFORMANCE_SUMMARY.json"
+        with open(perf_summary_path, "w") as f:
+            json.dump(perf_summary, f, indent=2, default=str)
+        logger.info(f"Performance summary written to: {perf_summary_path}")
 
         # Manual save since we disabled SDK auto-save
         with open(output_path, "w") as f:

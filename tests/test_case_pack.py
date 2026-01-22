@@ -126,7 +126,7 @@ def test_case_pack_integrity_hashes_valid(ssot_setup, tmp_path):
 
     # Verify hash format (sha256  filepath)
     hashes_content = hashes_file.read_text()
-    lines = [l for l in hashes_content.strip().split("\n") if l]
+    lines = [line for line in hashes_content.strip().split("\n") if line]
 
     for line in lines:
         parts = line.split()

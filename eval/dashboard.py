@@ -46,7 +46,7 @@ def generate_html_dashboard(summary: dict, output_path: Path) -> None:
     total_partial = 0
     total_fail = 0
 
-    for evaluator, counts in metrics.items():
+    for _evaluator, counts in metrics.items():
         total_pass += counts.get("pass", 0)
         total_partial += counts.get("partial", 0)
         total_fail += counts.get("fail", 0)

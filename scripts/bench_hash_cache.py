@@ -7,9 +7,9 @@ from pathlib import Path
 repo_root = Path(__file__).parent.parent
 sys.path.insert(0, str(repo_root))
 
-import time
+import time  # noqa: E402
 
-from src.hash_cache import get_cached_hasher, sha256_file_cached
+from src.hash_cache import get_cached_hasher, sha256_file_cached  # noqa: E402
 
 
 def main() -> None:
@@ -36,10 +36,10 @@ def main() -> None:
     print("✓ Hash cache benchmark passed")
     print(f"  Hash: {hash1[:16]}...")
     print(f"  Match: {hash1 == hash2}")
-    print(f"  First call: {time1*1000:.2f}ms (miss)")
-    print(f"  Second call: {time2*1000:.2f}ms (hit)")
-    print(f"  Speedup: {time1/time2:.1f}x")
-    print(f'  Cache: {stats["hits"]} hits, {stats["misses"]} misses, {stats["hit_rate"]*100:.1f}% hit rate')
+    print(f"  First call: {time1 * 1000:.2f}ms (miss)")
+    print(f"  Second call: {time2 * 1000:.2f}ms (hit)")
+    print(f"  Speedup: {time1 / time2:.1f}x")
+    print(f"  Cache: {stats['hits']} hits, {stats['misses']} misses, {stats['hit_rate'] * 100:.1f}% hit rate")
 
 
 if __name__ == "__main__":

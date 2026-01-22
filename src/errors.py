@@ -23,29 +23,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any
 
-
-class ExitCode(IntEnum):
-    """Standard exit codes for vo3lkr automation.
-
-    Follows Unix conventions:
-    - 0: Success
-    - 1: General error (non-specific)
-    - 2: Misuse of shell command / Configuration error
-    - 3-5: Reserved for specific error categories
-    - 100-127: Custom application errors
-    """
-
-    SUCCESS = 0
-    GENERAL_ERROR = 1
-    CONFIG_ERROR = 2
-    VALIDATION_ERROR = 3
-    INTEGRITY_ERROR = 4
-    RUNTIME_ERROR = 5
-    COMPLIANCE_ERROR = 10
-    IO_ERROR = 11
-    TIMEOUT_ERROR = 12
-    STATE_ERROR = 13
-    UNKNOWN_ERROR = 127
+from src.cli_exit_codes import ExitCode
 
 
 class ErrorCategory(IntEnum):
@@ -296,14 +274,14 @@ class MissingArtifactError(IntegrityError):
 # ============================================================================
 
 
-class RuntimeError_(Vo3lk3rError):
+class AutomationRuntimeError(Vo3lk3rError):
     """Runtime execution failed (rename to avoid shadowing builtin)."""
 
     category = ErrorCategory.RUNTIME
     exit_code = ExitCode.RUNTIME_ERROR
 
 
-class ExecutionError(RuntimeError_):
+class ExecutionError(AutomationRuntimeError):
     """Command or task execution failed."""
 
     def __init__(
@@ -318,7 +296,7 @@ class ExecutionError(RuntimeError_):
         self.stderr = stderr
 
 
-class TimeoutError_(RuntimeError_):
+class TimeoutExceededError(AutomationRuntimeError):
     """Operation timed out."""
 
     def __init__(self, operation: str, timeout_seconds: float, *, context: ErrorContext | None = None, **kwargs):
@@ -365,14 +343,14 @@ class AuditTrailError(ComplianceError):
 # ============================================================================
 
 
-class IOError_(Vo3lk3rError):
-    """File or I/O operation failed (rename to avoid shadowing builtin)."""
+class FileSystemError(Vo3lk3rError):
+    """File or I/O operation failed."""
 
     category = ErrorCategory.IO
     exit_code = ExitCode.IO_ERROR
 
 
-class FileNotFoundError_(IOError_):
+class MissingFileError(FileSystemError):
     """Required file not found."""
 
     def __init__(
@@ -385,7 +363,7 @@ class FileNotFoundError_(IOError_):
         self.expected_description = expected_description
 
 
-class FileAccessError(IOError_):
+class FileAccessError(FileSystemError):
     """Cannot read or write file (permissions, locks, etc)."""
 
     def __init__(self, file_path: str, operation: str, reason: str, *, context: ErrorContext | None = None, **kwargs):
@@ -396,7 +374,7 @@ class FileAccessError(IOError_):
         self.reason = reason
 
 
-class DirectoryNotFoundError(IOError_):
+class DirectoryNotFoundError(FileSystemError):
     """Required directory not found."""
 
     def __init__(self, dir_path: str, *, context: ErrorContext | None = None, **kwargs):
@@ -518,16 +496,16 @@ __all__ = [
     "ManifestInvalidError",
     "MissingArtifactError",
     # Runtime (5)
-    "RuntimeError_",
+    "AutomationRuntimeError",
     "ExecutionError",
-    "TimeoutError_",
+    "TimeoutExceededError",
     # Compliance (10)
     "ComplianceError",
     "GuardrailViolationError",
     "AuditTrailError",
     # IO (11)
-    "IOError_",
-    "FileNotFoundError_",
+    "FileSystemError",
+    "MissingFileError",
     "FileAccessError",
     "DirectoryNotFoundError",
     # State (13)

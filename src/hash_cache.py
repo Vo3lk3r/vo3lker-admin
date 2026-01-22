@@ -21,12 +21,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-logger = logging.getLogger(__name__)
+from src.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -145,9 +146,7 @@ class CachedHasher:
                 encoding="utf-8",
             )
 
-            logger.debug(
-                f"Saved {len(self._cache)} entries to {self.cache_path} " f"(hits={self._hits}, misses={self._misses})"
-            )
+            # Logging in atexit is risky as stdout might be closed
         except Exception as e:
             logger.warning(f"Failed to save hash cache: {e}")
 

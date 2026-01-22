@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from src.errors import ErrorContext, FileAccessError, FileNotFoundError_
+from src.errors import ErrorContext, FileSystemError, MissingFileError
 
 # Optional: Use hash cache for performance (disabled via config)
 try:
@@ -41,13 +41,13 @@ def sha256_file(path: Path) -> str:
         - Typical hit rate: 80-90% on repeated runs
 
     Raises:
-        FileNotFoundError_: If file does not exist
+        MissingFileError: If file does not exist
     """
     path_obj = Path(path)
 
     # Check file exists
     if not path_obj.exists():
-        raise FileNotFoundError_(
+        raise MissingFileError(
             str(path_obj),
             expected_description="for hashing",
             context=ErrorContext(
@@ -69,7 +69,7 @@ def sha256_file(path: Path) -> str:
             while chunk := f.read(8192):
                 h.update(chunk)
     except Exception as e:
-        raise FileAccessError(
+        raise FileSystemError(
             str(path_obj),
             operation="read",
             reason=str(e),

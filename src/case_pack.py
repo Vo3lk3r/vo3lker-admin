@@ -6,7 +6,6 @@ import contextlib
 import csv
 import hashlib
 import json
-import logging
 import os
 import re
 import shutil
@@ -28,12 +27,15 @@ if str(ROOT) not in sys.path:
 from src.errors import (
     ConfigError,
     ErrorContext,
+    FileAccessError,
+    FileSystemError,
     IntegrityError,
-    IOError_,
+    MissingFileError,
     wrap_exception,
 )  # noqa: E402
 from src.evidence import sha256_file, write_manifest_for_path  # noqa: E402
 from src.legal_render import render_letter_bundle  # noqa: E402
+from src.logging_config import get_logger
 from src.ssot_csv import append_row  # noqa: E402
 
 # Tracing support (optional - degrades gracefully)
@@ -47,26 +49,7 @@ except Exception:
     _tracing_available = False
 
 
-def _get_logger() -> logging.Logger:
-    logger = logging.getLogger(__name__)
-    if logger.handlers:
-        return logger
-    logger.setLevel(logging.INFO)
-    logger.propagate = False
-    formatter = logging.Formatter("%(message)s")
-    handler_out = logging.StreamHandler(sys.stdout)
-    handler_out.setLevel(logging.INFO)
-    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
-    handler_out.setFormatter(formatter)
-    handler_err = logging.StreamHandler(sys.stderr)
-    handler_err.setLevel(logging.ERROR)
-    handler_err.setFormatter(formatter)
-    logger.addHandler(handler_out)
-    logger.addHandler(handler_err)
-    return logger
-
-
-logger = _get_logger()
+logger = get_logger(__name__)
 
 
 def _project_root() -> Path:
@@ -170,16 +153,35 @@ def ensure_csv_has_columns(csv_path: Path, required_columns: list[str], extra_co
 
 
 def _read_registry_row_by_case_id(csv_path: Path, case_id: str) -> dict[str, str] | None:
-    with csv_path.open("r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            rid = (row.get("id") or "").strip()
-            if rid == case_id:
-                return {k: (v or "") for k, v in row.items()}
-            alt = (row.get("CASE_ID") or "").strip()
-            if alt and alt == case_id:
-                return {k: (v or "") for k, v in row.items()}
-    return None
+    try:
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                rid = (row.get("id") or "").strip()
+                if rid == case_id:
+                    return {k: (v or "") for k, v in row.items()}
+                alt = (row.get("CASE_ID") or "").strip()
+                if alt and alt == case_id:
+                    return {k: (v or "") for k, v in row.items()}
+        return None
+    except FileNotFoundError as e:
+        ctx = ErrorContext(
+            file_path=str(csv_path),
+            function_name="_read_registry_row_by_case_id",
+            affected_data={"case_id": case_id},
+        )
+        raise wrap_exception(
+            e, f"Registry file not found: {csv_path}", error_class=MissingFileError, context=ctx
+        ) from e
+    except (PermissionError, OSError) as e:
+        ctx = ErrorContext(
+            file_path=str(csv_path),
+            function_name="_read_registry_row_by_case_id",
+            affected_data={"case_id": case_id},
+        )
+        raise wrap_exception(
+            e, f"Cannot read registry {csv_path}: {e}", error_class=FileAccessError, context=ctx
+        ) from e
 
 
 def _find_outbox_case_dirs(root: Path, case_id: str) -> list[Path]:
@@ -196,8 +198,17 @@ def _find_outbox_case_dirs(root: Path, case_id: str) -> list[Path]:
 def _parse_attachments_from_response_manifest(manifest_path: Path) -> list[Path]:
     try:
         payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except Exception:
-        return []
+    except (json.JSONDecodeError, OSError) as e:
+        # FAIL-FAST: Corrupt manifest implies integrity breach
+        ctx = ErrorContext(
+            file_path=str(manifest_path),
+            function_name="_parse_attachments_from_response_manifest",
+            affected_data={"error": str(e)},
+        )
+        raise IntegrityError(
+            f"Failed to parse response manifest {manifest_path}: {e}",
+            context=ctx,
+        ) from e
 
     ctx = payload.get("context")
     if not isinstance(ctx, dict):
@@ -1223,12 +1234,12 @@ def main() -> int:
     except IntegrityError as e:
         logger.error(f"Integrity error: {e.message}")
         return e.exit_code
-    except IOError_ as e:
+    except FileSystemError as e:
         logger.error(f"IO error: {e.message}")
         return e.exit_code
     except Exception as e:
         ctx = ErrorContext(function_name="case_pack_main")
-        wrapped = wrap_exception(e, IOError_, context=ctx)
+        wrapped = wrap_exception(e, FileSystemError, context=ctx)
         logger.error(f"Unexpected error: {wrapped.message}")
         return wrapped.exit_code
 

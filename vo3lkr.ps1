@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version')]
   [string]$Command = 'help',
 
   [switch]$Overwrite,
@@ -23,7 +23,7 @@ param(
   [switch]$SkipAudit,
   [switch]$SkipStatepack,
   [switch]$Daily,
-  [Nullable[bool]]$StrictGate,
+  [string]$StrictGate,
 
   # autopilot flags
   [switch]$Verify,
@@ -36,7 +36,7 @@ param(
   [switch]$Content,
   [int]$ContentLimit,
   [switch]$ContentNext,
-  [Nullable[bool]]$CasePack,
+  [string]$CasePack,
   [string]$CaseId,
   [switch]$ComplianceSnapshot,
   [string]$SnapshotMode,
@@ -64,6 +64,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Ensure correlation ID for this CLI run (Phase 5 P0)
+if (-not $env:VO3LKR_RUN_ID) {
+  $env:VO3LKR_RUN_ID = [guid]::NewGuid().ToString()
+  Write-Host "Auto-generated VO3LKR_RUN_ID: $env:VO3LKR_RUN_ID" -ForegroundColor Gray
+}
 
 $folderSpecPath = Join-Path $PSScriptRoot 'vo3lkr_folders.ps1'
 try {
@@ -305,6 +311,7 @@ function New-CanonicalAutopilotSummary {
     [Parameter(Mandatory = $true)][hashtable[]]$Steps,
     [Parameter(Mandatory = $true)][hashtable]$Counts,
     [Parameter(Mandatory = $true)][string]$Status,
+    [Parameter(Mandatory = $false)][array]$Outputs,
     [string]$FailureStep,
     [string]$FailureMessage,
     [string]$FailureCommand
@@ -359,6 +366,7 @@ function New-CanonicalAutopilotSummary {
     summary_md_rel   = $summary_md_rel
 
     steps            = $canonSteps
+    outputs          = if ($Outputs) { $Outputs } else { @() }
 
     failure_step     = $(if ($Status -eq "fail") { $FailureStep } else { "" })
     failure_message  = $(if ($Status -eq "fail") { $FailureMessage } else { "" })
@@ -1245,8 +1253,14 @@ function Invoke-Verify {
     [switch]$SkipAudit,
     [switch]$SkipStatepack,
     [switch]$CI,
-    [Nullable[bool]]$StrictGate
+    [string]$StrictGate
   )
+
+  $strictGateBool = $null
+  if (-not [string]::IsNullOrWhiteSpace($StrictGate)) {
+    if ($StrictGate -match '^(true|1)$') { $strictGateBool = $true }
+    elseif ($StrictGate -match '^(false|0)$') { $strictGateBool = $false }
+  }
 
   $steps = @(
     @{ Name = 'Ensure .venv'; Skip = [bool]$SkipVenv },
@@ -1418,10 +1432,10 @@ function Invoke-Verify {
     }
 
     # Step 5: quality gate
-    if ($StrictGate -eq $false) {
+    if ($strictGateBool -eq $false) {
       $qualityGateStrict = $false
     }
-    elseif ($StrictGate -eq $true -or $CI) {
+    elseif ($strictGateBool -eq $true -or $CI) {
       $qualityGateStrict = $true
     }
     else {
@@ -1950,6 +1964,30 @@ switch ($Command) {
 
     Invoke-Verify @verifyParams
   }
+  'version' {
+    $venvPython = Get-VenvPythonPath -RepoRoot $RepoRoot
+    if (Test-Path -LiteralPath $venvPython) {
+      & $venvPython -c "from src.version import __version__; print(__version__)"
+    }
+    else {
+      # Fallback: Parse pyproject.toml directly if venv is missing
+      $tomlPath = Join-Path $RepoRoot "pyproject.toml"
+      if (Test-Path -LiteralPath $tomlPath) {
+        $content = Get-Content -LiteralPath $tomlPath -Raw
+        if ($content -match 'version\s*=\s*["'']([^"'']+)["'']') {
+          Write-Output $matches[1]
+        }
+        else {
+          Write-Error "Version not found in pyproject.toml"
+          exit 1
+        }
+      }
+      else {
+        Write-Error "Version source not found (venv missing, pyproject.toml missing)"
+        exit 1
+      }
+    }
+  }
   'autopilot' {
     try {
       # --- PHASE 7: Robust Autopilot Orchestrator ---
@@ -2051,7 +2089,7 @@ switch ($Command) {
         $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($fileConfig.verify ?? $true) }
         $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($fileConfig.ingest ?? $true) }
         $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($fileConfig.content ?? $true) }
-        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { [bool]$CasePack } else { $($fileConfig.case_pack ?? $true) }
+        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { ($CasePack -match '^(true|1)$') } else { $($fileConfig.case_pack ?? $true) }
         $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($fileConfig.compliance_snapshot ?? $false) }
 
         $flags = @{
@@ -2609,6 +2647,7 @@ switch ($Command) {
           -Steps    $stepsCanon `
           -Counts   $counts `
           -Status   $status `
+          -Outputs  $outputsRef.Value `
           -FailureStep $summary.failure_step `
           -FailureMessage $summary.failure_message `
           -FailureCommand $summary.failure_command
@@ -2975,7 +3014,13 @@ counts:
     function Add-DoctorCheck {
       param([string]$Name, [string]$State, [string]$Message)
       $Script:checks += [pscustomobject]@{ name = $Name; status = $State; message = $Message }
-      if ($State -eq 'fail') { $Script:status = 'fail' }
+      if ($State -eq 'fail') {
+        $Script:status = 'fail'
+        Write-Host "  [FAIL] $Name : $Message" -ForegroundColor Red
+      }
+      elseif ($State -eq 'warn') {
+        Write-Host "  [WARN] $Name : $Message" -ForegroundColor Yellow
+      }
     }
 
     # a) venv + python
@@ -2991,6 +3036,41 @@ counts:
         }
         else {
           Add-DoctorCheck 'venv' 'ok' ("{0}" -f ($out -join ' ').Trim())
+
+          # a.2) Extended Setup Checks (src.setup_check)
+          try {
+            Write-Host "  -> Running extended setup checks..." -ForegroundColor DarkGray
+            # Run src.setup_check --json
+            # Note: we capture stdout for JSON, ignoring stderr (logs suppressed in script anyway)
+            $jsonLines = & $venvPy -m src.setup_check --json
+            $exitCode = $LASTEXITCODE
+
+            # Join lines to form a single JSON string
+            $jsonStr = $jsonLines -join "`n"
+
+            # Parse JSON
+            try {
+              $res = $jsonStr | ConvertFrom-Json
+
+              # Add checks
+              # src.setup_check returns checks as object: { "name": "OK|FAIL|ERROR:...", ... }
+              # We iterate over the properties
+              $props = $res.checks | Get-Member -MemberType NoteProperty
+              foreach ($prop in $props) {
+                $cName = $prop.Name
+                $cVal = $res.checks.($cName)
+                $cStatus = if ($cVal -eq 'OK') { 'ok' } else { 'fail' }
+                Add-DoctorCheck ("py_" + $cName) $cStatus $cVal
+              }
+            }
+            catch {
+              Add-DoctorCheck 'setup_check_json' 'fail' "Failed to parse JSON output from src.setup_check"
+              if ($debugPaths) { Write-Host $jsonStr -ForegroundColor DarkGray }
+            }
+          }
+          catch {
+            Add-DoctorCheck 'setup_check_run' 'fail' "Failed to run src.setup_check: $_"
+          }
         }
       }
     }

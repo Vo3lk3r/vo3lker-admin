@@ -289,19 +289,19 @@ SERVICE_NAME = "vo3lkr-automation"       # Anpassbar per setup_tracing()
 │ ├─ Step Accuracy        │ 51     │ 46      │ 90.2%  │
 │ ├─ Data Integrity       │ 51     │ 51      │ 100%   │
 │ ├─ Completion Rate      │ 51     │ 51      │ 100%   │
-│ └─ Semantic Quality     │ 51     │ 40      │ 78.4%  │
+│ ├─ Semantic Quality     │ 51     │ 40      │ 78.4%  │
+│ └─ Perf. Governance     │ 58     │ 58      │ 100%   │
 │ Tracing Observer        │ ~200   │ ~200    │ 100%   │
 │ Content Build Agent     │ 12     │ 12      │ 100%   │
 └─────────────────────────┴────────┴─────────┴────────┘
-```
 
-### Evaluation Framework Metrics (Phase 2 Complete)
-- **Test Suite**: 115/115 tests passing (was 107 at Phase 1)
+### Evaluation Framework Metrics (Phase 8 Complete)
+- **Test Suite**: 120/120 tests passing (was 115 at Phase 2)
 - **Overall Pass-Rate**: 46.4% baseline (Target: 70%+)
 - **Semantic Quality**: 74.2% avg score (Claude Sonnet 4)
-- **Test Scenarios**: 50 queries + 51 responses
-- **CI Integration**: GitHub Actions quality gates (pytest + security + type checking)
-- **New Evaluators**: Data Integrity + Completion Rate (Phase 2)
+- **Performance Baseline**: N=58 runs, Avg Verify=31.90s, P95=46.78s
+- **Governance Gate**: Active (Warn-Only), Threshold=47.85s
+- **CI Integration**: GitHub Actions quality gates + Performance Check
 - **Documentation**: [docs/EVALUATORS.md](docs/EVALUATORS.md) (400+ lines)
 - **Determinism**: 4 regression tests validating reproducibility
 
@@ -441,7 +441,7 @@ def main() -> int:
         if e.context and e.context.file_path:
             logger.error(f"  File: {e.context.file_path}")
         return e.exit_code  # ExitCode.IO (7)
-    except IOError_ as e:
+    except FileSystemError as e:
         logger.error(f"IO error: {e.message}")
         return e.exit_code  # ExitCode.IO (7)
     except Exception as e:
@@ -497,6 +497,6 @@ if __name__ == "__main__":
 
 ---
 
-**Version**: 1.0.0 (Januar 2026)
+**Version**: 1.1.0 (Januar 2026)
 **Maintainer**: Vo3lk3r Team
 **Repository**: vo3lker-admin (Branch: `fix/audit-guardrails-v2`)

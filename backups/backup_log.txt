@@ -1,0 +1,23 @@
+[2026-01-22 17:31:36] [INFO] Starte Backup (Hourly)...
+[2026-01-22 17:31:36] [INFO] Staging nach: C:\Users\volke\AppData\Local\Temp\VO3LKR_BACKUP_STAGING_20260122_173136
+[2026-01-22 17:31:36] [INFO] Kopiere Verzeichnis: 01_SYSTEM
+[2026-01-22 17:31:36] [ERROR] FEHLER beim Backup: The property 'Length' cannot be found on this object. Verify that the property exists.
+[2026-01-22 17:32:38] [INFO] Starte Backup (Hourly)...
+[2026-01-22 17:32:38] [INFO] Staging nach: C:\Users\volke\AppData\Local\Temp\VO3LKR_BACKUP_STAGING_20260122_173238
+[2026-01-22 17:32:38] [INFO] Sichere Verzeichnis: 01_SYSTEM
+[2026-01-22 17:32:39] [INFO] Sichere Verzeichnis: src
+[2026-01-22 17:32:40] [INFO] Sichere Verzeichnis: docs
+[2026-01-22 17:32:41] [INFO] Kopiere Datei: .env
+[2026-01-22 17:32:41] [ERROR] FEHLER beim Backup: The property 'Length' cannot be found on this object. Verify that the property exists.
+[2026-01-22 17:33:17] [INFO] Starte Backup (Hourly)...
+[2026-01-22 17:33:17] [INFO] Staging nach: C:\Users\volke\AppData\Local\Temp\VO3LKR_BACKUP_STAGING_20260122_173317
+[2026-01-22 17:33:17] [INFO] Sichere Verzeichnis: 01_SYSTEM
+[2026-01-22 17:33:18] [INFO] Sichere Verzeichnis: src
+[2026-01-22 17:33:19] [INFO] Sichere Verzeichnis: docs
+[2026-01-22 17:33:20] [INFO] Kopiere Datei: .env
+[2026-01-22 17:33:20] [INFO] Bereinige Exclusions...
+[2026-01-22 17:33:20] [INFO] Erstelle Archiv: .\backups\VO3LKR_BACKUP_Hourly_20260122_173317.zip
+[2026-01-22 17:33:20] [INFO] Backup erfolgreich erstellt. Größe: 0.2 MB
+[2026-01-22 17:33:20] [INFO] Staging bereinigt.
+[2026-01-22 17:33:20] [INFO] Prüfe Retention (Max: 2)...
+[2026-01-22 17:33:20] [INFO] Backup-Vorgang abgeschlossen.

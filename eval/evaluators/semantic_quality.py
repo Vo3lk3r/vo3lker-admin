@@ -20,6 +20,14 @@ import logging
 import os
 from typing import Any
 
+from src.semantic_cache import SemanticCache
+
+try:
+    from eval.evaluators.cost_governance import CostGovernanceEvaluator
+except ImportError:
+    # Fallback for relative import or if module not found (e.g. during simple tests)
+    CostGovernanceEvaluator = None
+
 logger = logging.getLogger(__name__)
 
 # Import error categories for enhanced evaluation
@@ -46,6 +54,20 @@ class SemanticQualityEvaluator:
         self.client = None
         self.deployment_name = os.getenv("AZURE_OPENAI_DEPLOYMENT", "claude-sonnet-4")
         self.api_version = os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview")
+
+        # Initialize Cache
+        try:
+            self.cache = SemanticCache()
+        except Exception as e:
+            logger.warning(f"Failed to initialize SemanticCache: {e}")
+            self.cache = None
+
+        # Initialize Cost Governance
+        if CostGovernanceEvaluator:
+            self.cost_governance = CostGovernanceEvaluator()
+        else:
+            self.cost_governance = None
+
         self._init_client()
 
     def _init_client(self) -> None:
@@ -98,6 +120,20 @@ class SemanticQualityEvaluator:
         Returns:
             Scoring result with completeness and clarity scores
         """
+        # Truncate output to prevent token explosion
+        max_output_chars = 2000
+        output_sample = (output_sample or "").strip()
+        if len(output_sample) > max_output_chars:
+            output_sample = output_sample[:max_output_chars] + "... (truncated)"
+
+        # Check Cache
+        if self.cache:
+            cache_key = self.cache.generate_key(command_type, exit_code, status, output_sample)
+            cached_result = self.cache.get(cache_key)
+            if cached_result:
+                logger.info(f"✓ Cache Hit for {query_id}")
+                return cached_result
+
         if not self.client:
             return self._score_fallback(exit_code, status, output_sample)
 
@@ -121,6 +157,14 @@ class SemanticQualityEvaluator:
                 max_tokens=200,
             )
 
+            # Log Token Usage
+            if hasattr(response, "usage"):
+                usage = response.usage
+                logger.info(
+                    f"Token Usage [{query_id}]: "
+                    f"Input={usage.prompt_tokens}, Output={usage.completion_tokens}, Total={usage.total_tokens}"
+                )
+
             # Parse Claude's response
             response_text = response.choices[0].message.content.strip()
             result = json.loads(response_text)
@@ -131,12 +175,18 @@ class SemanticQualityEvaluator:
             # Weighted score: 60% completeness + 40% clarity
             score = (completeness * 0.6) + (clarity * 0.4)
 
-            return {
+            final_result = {
                 "completeness": completeness,
                 "clarity": clarity,
                 "overall_score": score,
                 "reason": result.get("reason", ""),
             }
+
+            # Store in Cache
+            if self.cache:
+                self.cache.put(cache_key, final_result)
+
+            return final_result
 
         except json.JSONDecodeError as e:
             logger.warning(f"Failed to parse Claude response: {e}. Using fallback.")

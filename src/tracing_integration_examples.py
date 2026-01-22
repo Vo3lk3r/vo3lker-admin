@@ -14,6 +14,7 @@ Patterns demonstrated:
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Generator
 from contextlib import contextmanager
 
@@ -47,11 +48,8 @@ def trace_operation(
     with _module_tracer.start_as_current_span(operation_name) as span:
         if attributes:
             for key, value in attributes.items():
-                try:
+                with contextlib.suppress(Exception):
                     span.set_attribute(key, value)
-                except Exception:
-                    # Skip attributes that can't be set (types not supported)
-                    pass
         yield
 
 

@@ -2,10 +2,8 @@ import pathlib
 
 m = {
     "-": "-",
-    "-": "-",
     "->": "->",
     "<-": "<-",
-    "'": "'",
     "'": "'",
     """:'"',""": '"',
     "...": "...",
@@ -19,7 +17,7 @@ for p in pathlib.Path(".").rglob("*"):
     if p.is_file() and ".git" not in p.as_posix():
         try:
             s = p.read_text(encoding="utf-8")
-        except:
+        except Exception:
             continue
         s2 = s
         for k, v in m.items():

@@ -4,15 +4,18 @@ Vo3lk3r Setup Check Implementation.
 Validates environment, configuration, dependencies, and directory structure.
 """
 
+import argparse
 import importlib.util
+import json
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import structlog
 import yaml
 
 from src.logging_config import configure_logging
+from src.version import __version__
 
 # Configure logging
 configure_logging()
@@ -53,6 +56,48 @@ def check_dependencies() -> bool:
         return False
     logger.info("Dependencies OK")
     return True
+
+
+def check_run_id_propagation() -> bool:
+    """Check if VO3LK3R_RUN_ID is propagated or can be set."""
+    # This script might be run without the wrapper, so we just check if we can read/write env
+    # In a real scenario, the wrapper sets it.
+    # We'll check if we can access os.environ.
+    try:
+        import os
+
+        _ = os.environ
+        # If running via vo3lkr.ps1, it should be set.
+        # But this script is also the 'doctor'.
+        # We warn if not set, but don't fail as it might be a direct run.
+        val = os.environ.get("VO3LKR_RUN_ID") or os.environ.get("VO3LK3R_RUN_ID")
+        if val:
+            logger.info("Run ID context active", run_id=val)
+        else:
+            logger.warning("No VO3LKR_RUN_ID in environment (OK if running standalone)")
+        return True
+    except Exception as e:
+        logger.error("Environment access failed", error=str(e))
+        return False
+
+
+def check_denylist_load(project_root: Path) -> bool:
+    """Check if denylist can be loaded from settings."""
+    try:
+        # We need to add src to path if not already
+        if str(project_root) not in sys.path:
+            sys.path.insert(0, str(project_root))
+
+        from src.config import settings
+
+        if not isinstance(settings.denylist, list | tuple | set):
+            logger.error("Denylist is not a list/tuple/set", type=type(settings.denylist))
+            return False
+        logger.info("Denylist loaded", count=len(settings.denylist))
+        return True
+    except Exception as e:
+        logger.error("Failed to load denylist from settings", error=str(e))
+        return False
 
 
 def check_config_files(project_root: Path) -> bool:
@@ -106,6 +151,44 @@ def check_directories(project_root: Path) -> bool:
     return ok
 
 
+def check_cache_access(project_root: Path) -> bool:
+    """Check if cache directory is accessible and writable."""
+    cache_dir = project_root / ".cache"
+    if not cache_dir.exists():
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            logger.info("Created cache directory", path=str(cache_dir))
+        except OSError as e:
+            logger.error("Failed to create cache directory", error=str(e))
+            return False
+
+    # Try writing a test file
+    test_file = cache_dir / ".write_test"
+    try:
+        test_file.write_text("test")
+        test_file.unlink()
+        logger.info("Cache directory writable", path=str(cache_dir))
+        return True
+    except OSError as e:
+        logger.error("Cache directory NOT writable", error=str(e))
+        return False
+
+
+def check_logging_handlers() -> bool:
+    """Check if logging handlers are configured correctly."""
+    # This is a bit meta since we are already logging, but we can check the root logger
+    import logging
+
+    root = logging.getLogger()
+    if not root.handlers:
+        logger.warning("No handlers on root logger (structlog might be handling it separately)")
+        # In our setup, structlog configures stdlib logging, so root should have handlers or at least be propagated
+        return True  # Not a hard fail
+
+    logger.info("Logging handlers active", count=len(root.handlers), handlers=[str(h) for h in root.handlers])
+    return True
+
+
 def write_audit_shim(project_root: Path) -> None:
     """Write the audit shim file as expected by the legacy check."""
 
@@ -113,7 +196,7 @@ def write_audit_shim(project_root: Path) -> None:
     audit_dir.mkdir(parents=True, exist_ok=True)
 
     report_path = audit_dir / "AUDIT_SHIM.txt"
-    timestamp = datetime.now(UTC).isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     content = f"AUDIT_SHIM=1\nNOTE=Verified by src/setup_check.py\nROOT={project_root}\nUTC={timestamp}\nSTATUS=OK\n"
 
@@ -126,28 +209,80 @@ def write_audit_shim(project_root: Path) -> None:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Vo3lk3r Setup Doctor")
+    parser.add_argument("--json", action="store_true", help="Output results as JSON")
+    args = parser.parse_args()
+
+    configure_logging()
+
     project_root = Path(__file__).parent.parent.resolve()
-    logger.info(f"Project root: {project_root}")
 
-    checks = [
-        check_python_version,
-        check_dependencies,
-        lambda: check_config_files(project_root),
-        lambda: check_directories(project_root),
-    ]
-
-    all_passed = True
-    for check in checks:
-        if not check():
-            all_passed = False
-
-    if all_passed:
-        logger.info("Setup check PASSED")
-        write_audit_shim(project_root)
-        sys.exit(0)
+    captured_logs = []
+    if not args.json:
+        logger.info(f"Project root: {project_root}")
+        logger.info(f"Vo3lk3r Version: {__version__}")
     else:
-        logger.error("Setup check FAILED")
-        sys.exit(1)
+        # Capture logs instead of printing to stdout to preserve JSON integrity
+        import logging
+
+        root_logger = logging.getLogger()
+        # Remove existing StreamHandlers
+        for h in root_logger.handlers[:]:
+            if isinstance(h, logging.StreamHandler):
+                root_logger.removeHandler(h)
+
+        # Add capturing handler
+        class ListHandler(logging.Handler):
+            def emit(self, record):
+                captured_logs.append({"level": record.levelname, "message": record.getMessage(), "logger": record.name})
+
+        root_logger.addHandler(ListHandler())
+        root_logger.setLevel(logging.INFO)
+
+    checks = {
+        "python_version": check_python_version,
+        "dependencies": check_dependencies,
+        "run_id": check_run_id_propagation,
+        "config_files": lambda: check_config_files(project_root),
+        "directories": lambda: check_directories(project_root),
+        "denylist": lambda: check_denylist_load(project_root),
+        "cache": lambda: check_cache_access(project_root),
+        "logging": check_logging_handlers,
+    }
+
+    results = {}
+    all_passed = True
+
+    for name, check in checks.items():
+        try:
+            passed = check()
+            results[name] = "OK" if passed else "FAIL"
+            if not passed:
+                all_passed = False
+        except Exception as e:
+            results[name] = f"ERROR: {e}"
+            all_passed = False
+            logger.error(f"Check {name} crashed", error=str(e))
+
+    if args.json:
+        output = {
+            "status": "OK" if all_passed else "FAIL",
+            "version": __version__,
+            "checks": results,
+            "project_root": str(project_root),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "logs": captured_logs,
+        }
+        print(json.dumps(output, indent=2))
+        sys.exit(0 if all_passed else 1)
+    else:
+        if all_passed:
+            logger.info("Setup check PASSED")
+            write_audit_shim(project_root)
+            sys.exit(0)
+        else:
+            logger.error("Setup check FAILED")
+            sys.exit(1)
 
 
 if __name__ == "__main__":
