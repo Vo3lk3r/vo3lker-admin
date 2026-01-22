@@ -305,6 +305,7 @@ function New-CanonicalAutopilotSummary {
     [Parameter(Mandatory = $true)][hashtable[]]$Steps,
     [Parameter(Mandatory = $true)][hashtable]$Counts,
     [Parameter(Mandatory = $true)][string]$Status,
+    [Parameter(Mandatory = $false)][array]$Outputs,
     [string]$FailureStep,
     [string]$FailureMessage,
     [string]$FailureCommand
@@ -359,6 +360,7 @@ function New-CanonicalAutopilotSummary {
     summary_md_rel   = $summary_md_rel
 
     steps            = $canonSteps
+    outputs          = if ($Outputs) { $Outputs } else { @() }
 
     failure_step     = $(if ($Status -eq "fail") { $FailureStep } else { "" })
     failure_message  = $(if ($Status -eq "fail") { $FailureMessage } else { "" })
@@ -2609,6 +2611,7 @@ switch ($Command) {
           -Steps    $stepsCanon `
           -Counts   $counts `
           -Status   $status `
+          -Outputs  $outputsRef.Value `
           -FailureStep $summary.failure_step `
           -FailureMessage $summary.failure_message `
           -FailureCommand $summary.failure_command
