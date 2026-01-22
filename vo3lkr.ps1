@@ -2137,7 +2137,12 @@ switch ($Command) {
             Invoke-Step 'statepack' {
               if ($env:VO3LK3R_TEST_FAIL_STATEPACK -eq '1') { throw "forced fail (test)" }
               $spPath = (& pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK' | Select-Object -Last 1)
-              if ($spPath) { $spPath = $spPath.Trim() }
+              if ($spPath) {
+                $spPath = $spPath.Trim()
+                if ($spPath -match '^STATEPACK_PATH=') {
+                  $spPath = $spPath -replace '^STATEPACK_PATH=', ''
+                }
+              }
               if (-not $spPath) { throw "Statepack path missing (no output from make_repo_root_zip.ps1)" }
               if (-not (Test-Path -LiteralPath $spPath)) { throw "Statepack path not found: $spPath" }
               $statepackPathRef.Value = $spPath

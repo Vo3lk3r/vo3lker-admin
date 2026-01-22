@@ -4,19 +4,46 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "minLength": 1 },
-    "created_at": { "type": "string" },
-    "updated_at": { "type": "string" },
-    "status": { "type": "string" },
-    "title": { "type": "string" },
-    "priority": { "type": "string" },
-    "deadline": { "type": "string" },
-    "authority": { "type": "string" },
-    "aktenzeichen": { "type": "string" },
-    "doc_type": { "type": "string" },
-    "artifact_path": { "type": "string" },
-    "extra_paths": { "type": "string" },
-    "source": { "type": "string" }
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string"
+    },
+    "deadline": {
+      "type": "string"
+    },
+    "authority": {
+      "type": "string"
+    },
+    "aktenzeichen": {
+      "type": "string"
+    },
+    "doc_type": {
+      "type": "string"
+    },
+    "artifact_path": {
+      "type": "string"
+    },
+    "extra_paths": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    }
   },
   "required": [
     "id",
@@ -24,9 +51,12 @@
     "status",
     "title",
     "priority",
+    "deadline",
     "authority",
+    "aktenzeichen",
     "doc_type",
     "artifact_path",
+    "extra_paths",
     "source"
   ]
 }
