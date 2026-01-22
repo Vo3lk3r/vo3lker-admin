@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vo3lk3r Meta-Governor Configuration",
+  "type": "object",
+  "required": ["version", "defaults", "gates", "routing"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Configuration version"
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "language": { "type": "string", "default": "de" },
+        "timezone": { "type": "string", "default": "Europe/Berlin" }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "hard_categories": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "hard_flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" }
+        },
+        "conditional": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "when", "gate"],
+            "properties": {
+              "name": { "type": "string" },
+              "when": { "type": "string" },
+              "gate": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "properties": {
+        "map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "fallback": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "properties": {
+        "jsonl_filename": { "type": "string" },
+        "include_input_hashes": { "type": "boolean" },
+        "max_reason_chars": { "type": "integer" }
+      }
+    },
+    "review_package": {
+      "type": "object",
+      "properties": {
+        "summary_max_chars": { "type": "integer" },
+        "include_open_questions": { "type": "boolean" },
+        "include_audit_excerpt": { "type": "boolean" }
+      }
+    }
+  }
+}

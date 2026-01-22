@@ -9,9 +9,9 @@ from typing import Any
 
 
 def _root() -> Path:
-    root = os.getenv("VO3LKR_ROOT", "").strip()
+    root = os.getenv("VO3LK3R_REPO_ROOT", os.getenv("VO3LK3R_HOME", "")).strip()
     if not root:
-        raise RuntimeError("VO3LKR_ROOT not set. Point it to your Vo3lk3r repo root.")
+        raise RuntimeError("VO3LK3R_REPO_ROOT not set. Point it to your Vo3lk3r repo root.")
     return Path(root).expanduser().resolve()
 
 
@@ -117,7 +117,7 @@ def classify_only(intake: dict[str, Any]) -> dict[str, Any]:
 
 def _compute_risk(intake: dict[str, Any], category: str) -> dict[str, int]:
     flags = intake.get("flags", {}) or {}
-    risk = dict(legal=0, financial=0, public=0, security=0, operational=0)
+    risk = {"legal": 0, "financial": 0, "public": 0, "security": 0, "operational": 0}
     if category in ("BEHOERDEN", "RECHT"):
         risk["legal"] = 8
     if flags.get("money"):
@@ -244,7 +244,7 @@ def run_governor(intake: dict[str, Any], write_outputs: bool) -> dict[str, Any]:
             "|---|---:|",
         ]
         for dim in ["legal", "financial", "public", "security", "operational"]:
-            rm.append(f"| {dim} | {risk.get(dim,0)} |")
+            rm.append(f"| {dim} | {risk.get(dim, 0)} |")
         rm += ["", "## Reasons"] + [f"- {r}" for r in reasons] + [""]
         (out_base / "risk_matrix.md").write_text("\n".join(rm), encoding="utf-8")
 
