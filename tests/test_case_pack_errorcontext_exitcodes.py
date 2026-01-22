@@ -30,8 +30,9 @@ from src.errors import (
     ErrorContext,
     ExitCode,
     FileAccessError,
+    FileSystemError,
     IntegrityError,
-    IOError_,
+    MissingFileError,
 )
 
 
@@ -85,15 +86,15 @@ class TestCasePackIOErrors:
     """Test I/O errors and exit code 11 (IO_ERROR)."""
 
     def test_missing_ssot_root_raises_file_access_error(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-        """Missing SSOT root directory triggers FileNotFoundError."""
+        """Missing SSOT root directory triggers MissingFileError."""
         # Use non-existent SSOT root (don't create it)
         ssot_root = tmp_path / "nonexistent_ssot"
         out_dir = tmp_path / "output"
         out_dir.mkdir()
 
         # Attempt to build case pack without creating ssot_root
-        # This should fail early with FileNotFoundError
-        with pytest.raises(FileNotFoundError):
+        # This should fail early with MissingFileError
+        with pytest.raises(MissingFileError):
             build_case_pack(
                 case_id="test_case_001",
                 ssot_root=ssot_root,
@@ -235,8 +236,8 @@ class TestExitCodeMapping:
         assert integrity_err.exit_code == ExitCode.INTEGRITY_ERROR
         assert integrity_err.exit_code == 4
 
-        # IOError_ should have exit code 11
-        io_err = IOError_("test")
+        # FileSystemError should have exit code 11
+        io_err = FileSystemError("test")
         assert io_err.exit_code == ExitCode.IO_ERROR
         assert io_err.exit_code == 11
 
@@ -253,8 +254,8 @@ class TestCasePackIntegrationErrorFlow:
         out_dir = tmp_path / "output"
         out_dir.mkdir()
 
-        # Attempt to build case pack (should fail with FileNotFoundError or IOError_)
-        with pytest.raises((FileNotFoundError, IOError_, FileAccessError)):
+        # Attempt to build case pack (should fail with MissingFileError or FileSystemError)
+        with pytest.raises((MissingFileError, FileSystemError, FileAccessError)):
             build_case_pack(
                 case_id="test_case",
                 ssot_root=ssot_root,

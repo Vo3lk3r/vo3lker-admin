@@ -33,17 +33,24 @@ class PerformanceGovernanceEvaluator:
     - Cache low: cache_hit_rate < 70%
     """
 
-    def __init__(self, metrics_path: Path | None = None, history_path: Path | None = None):
+    def __init__(
+        self,
+        metrics_path: Path | None = None,
+        history_path: Path | None = None,
+        system_metrics: dict[str, Any] | None = None,
+    ):
         """
         Initialize the performance governance evaluator.
 
         Args:
-            metrics_path: Path to current PERFORMANCE_SUMMARY.json
+            metrics_path: Path to current PERFORMANCE_SUMMARY.json (legacy)
             history_path: Path to performance_history.json
+            system_metrics: Dictionary containing current system metrics
         """
         self.name = "performance_governance"
         self.metrics_path = metrics_path
         self.history_path = history_path
+        self.system_metrics = system_metrics
 
     def __call__(self, **kwargs: Any) -> dict:
         """Alias for evaluate() to support Azure AI Eval SDK."""
@@ -52,6 +59,8 @@ class PerformanceGovernanceEvaluator:
     def evaluate(self, **kwargs: Any) -> dict:
         """
         Evaluate performance metrics for governance violations.
+
+        Integrated with SharedStateManager for real-time metric retrieval.
 
         This evaluator checks Phase 6D/7 performance metrics and reports
         violations without blocking. Status is always "pass" (compliant)
@@ -72,6 +81,9 @@ class PerformanceGovernanceEvaluator:
         """
         violations = []
         recommendations = []
+
+        # Load Shared State (Phase 3 Integration)
+        self._check_shared_state(violations, recommendations)
 
         # Load current metrics
         metrics = self._load_current_metrics()
@@ -113,8 +125,50 @@ class PerformanceGovernanceEvaluator:
             "notes": "Phase 8.3: Regression detection active (warn-only)",
         }
 
+    def _check_shared_state(self, violations: list[str], recommendations: list[str]) -> None:
+        """Check SharedStateManager for cross-agent governance violations."""
+        try:
+            # Lazy import to avoid circular dependencies
+            from src.shared_state import SharedStateManager
+
+            # 1. Determine path
+            state_path = None
+            if self.metrics_path:
+                state_path = self.metrics_path.parent / "shared_state.json"
+
+            if not state_path or not state_path.exists():
+                # Try relative to CWD if metrics_path not set
+                candidate = Path("output/shared_state.json")
+                if candidate.exists():
+                    state_path = candidate
+                else:
+                    return
+
+            # 2. Load State
+            state = SharedStateManager()
+            state.load_from_file(state_path)
+
+            # 3. Governance Checks
+
+            # Check Compliance Agent Status
+            comp_status = state.get("compliance.status")
+            if comp_status and comp_status != "success":
+                violations.append("COMPLIANCE_AGENT_FAILED")
+                recommendations.append(f"Compliance Agent failed (status={comp_status}). Check compliance logs.")
+
+            # Check Autopilot Skips
+            skipped = state.get("autopilot.files_skipped", 0)
+            if isinstance(skipped, int) and skipped > 0:
+                recommendations.append(f"Autopilot skipped {skipped} files. Verify input quality.")
+
+        except Exception as e:
+            logger.warning(f"Failed to check shared state: {e}")
+
     def _load_current_metrics(self) -> dict[str, Any] | None:
-        """Load current metrics from file."""
+        """Load current metrics from system_metrics or file."""
+        if self.system_metrics:
+            return self.system_metrics
+
         if not self.metrics_path or not self.metrics_path.exists():
             return None
         try:

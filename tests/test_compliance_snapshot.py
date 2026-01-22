@@ -139,10 +139,10 @@ def test_digest_parsing_artifact_extraction(daily_digests):
 
     content = digest_md.read_text()
     # Look for manifest lines
-    manifest_lines = [l for l in content.split("\n") if "manifest.json" in l]
+    manifest_lines = [line for line in content.split("\n") if "manifest.json" in line]
 
     assert len(manifest_lines) == 2, f"Expected 2 manifests, found {len(manifest_lines)}"
-    assert all("sha256=" in l for l in manifest_lines), "All lines should have sha256 hashes"
+    assert all("sha256=" in line for line in manifest_lines), "All lines should have sha256 hashes"
 
 
 def test_ssot_changes_loading(daily_digests):

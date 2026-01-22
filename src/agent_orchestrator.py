@@ -13,11 +13,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import sys
 from dataclasses import dataclass, field
 from typing import Any
 
 from src.agents.base import Agent, AgentResult
+from src.logging_config import get_logger
 from src.shared_state import SharedStateManager
 
 try:
@@ -30,21 +30,7 @@ except Exception:
     _tracing_available = False
 
 
-def _get_logger() -> logging.Logger:
-    """Get module logger."""
-    logger = logging.getLogger(__name__)
-    if logger.handlers:
-        return logger
-    logger.setLevel(logging.INFO)
-    logger.propagate = False
-    formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(formatter)
-    logger.addHandler(handler)
-    return logger
-
-
-logger = _get_logger()
+logger = get_logger(__name__)
 
 
 @dataclass

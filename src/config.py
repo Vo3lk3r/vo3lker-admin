@@ -86,11 +86,16 @@ class Settings:
 
     # Logging
     log_level: str
+    log_format: str
     timezone: str
     app_env: str
 
     # MCP
     mcp_server_name: str
+
+    # Denylist
+    denylist: set[str]
+    denylist_ext: set[str]
 
 
 def load_settings() -> Settings:
@@ -150,6 +155,11 @@ def load_settings() -> Settings:
             ),
         )
 
+    # Logging
+    log_level = _env("VO3LK3R_LOG_LEVEL", "INFO")
+    app_env = _env("VO3LK3R_ENV", "dev")
+    log_format = _env("VO3LK3R_LOG_FORMAT", "json" if app_env == "prod" else "text")
+
     return Settings(
         # Paths
         repo_root=repo_root,
@@ -174,11 +184,15 @@ def load_settings() -> Settings:
         azure_openai_deployment=_env("AZURE_OPENAI_DEPLOYMENT", ""),
         azure_openai_api_version=_env("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
         # Logging
-        log_level=_env("VO3LK3R_LOG_LEVEL", "INFO"),
+        log_level=log_level,
+        log_format=log_format,
         timezone=_env("VO3LK3R_TZ", "Europe/Berlin"),
-        app_env=_env("VO3LK3R_ENV", "dev"),
+        app_env=app_env,
         # MCP
         mcp_server_name=_env("MCP_SERVER_NAME", "Vo3lk3r Automation"),
+        # Denylist
+        denylist={".DS_Store", "Thumbs.db", "__pycache__", "output", "out", "backup", ".venv", ".git"},
+        denylist_ext={".pyc"},
     )
 
 

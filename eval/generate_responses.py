@@ -20,7 +20,7 @@ def generate_edge_case_responses():
 
     # Load queries
     with open(queries_path) as f:
-        queries = json.load(f)
+        json.load(f)
 
     # Load existing responses
     with open(responses_path) as f:

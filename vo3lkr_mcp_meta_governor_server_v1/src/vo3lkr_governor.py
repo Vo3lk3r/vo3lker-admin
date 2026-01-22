@@ -117,7 +117,7 @@ def classify_only(intake: dict[str, Any]) -> dict[str, Any]:
 
 def _compute_risk(intake: dict[str, Any], category: str) -> dict[str, int]:
     flags = intake.get("flags", {}) or {}
-    risk = dict(legal=0, financial=0, public=0, security=0, operational=0)
+    risk = {"legal": 0, "financial": 0, "public": 0, "security": 0, "operational": 0}
     if category in ("BEHOERDEN", "RECHT"):
         risk["legal"] = 8
     if flags.get("money"):

@@ -431,18 +431,207 @@ function Invoke-Autopilot {
     if ($NoDigest) { $dailyArgs += '--no-digest' }
     if ($DryRun) { $dailyArgs += '--dry-run' }
 
-    Write-Host "[AUTOPILOT] Running daily: $venvPython $($dailyArgs -join ' ')" -ForegroundColor Cyan
-    if (-not $DryRun) {
-      & $venvPython @dailyArgs
-      $dailyExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
-      if ($dailyExit -ne 0) {
-        throw "Daily autopilot failed with exit code: $dailyExit"
+    # Unified Task List
+    $allTasks = @()
+
+    # 1. Daily Autopilot
+    $allTasks += [pscustomobject]@{
+      Name    = "Daily Autopilot"
+      Exe     = $venvPython
+      RawArgs = $dailyArgs
+      IsDaily = $true
+    }
+    $dailyRan = $true
+
+    # 2. Secondary Tasks (Compliance, Content)
+    if ($ComplianceSnapshot) {
+      $complianceRan = $true
+      $compArgs = @()
+      if ($SnapshotMode) { $compArgs += '--mode', $SnapshotMode }
+      if ($DateFrom) { $compArgs += '--from', $DateFrom }
+      if ($DateTo) { $compArgs += '--to', $DateTo }
+      if ($SnapshotOut) { $compArgs += '--output', $SnapshotOut }
+      $compArgs += '--ssot-root', $paths.ssot_root_abs
+
+      $allTasks += [pscustomobject]@{
+        Name       = "Compliance Agent"
+        Exe        = $venvPython
+        ScriptPath = "$RepoRoot/src/compliance_snapshot.py"
+        Args       = $compArgs
       }
     }
-    else {
-      $dailyExit = 0
+
+    if ($Content) {
+      $contentRan = $true
+      $contArgs = @()
+      $contArgs += '--ssot-root', $paths.ssot_root_abs
+      $contArgs += '--out', $paths.out_abs
+
+      $allTasks += [pscustomobject]@{
+        Name       = "Content Agent"
+        Exe        = $venvPython
+        ScriptPath = "$RepoRoot/src/content_build.py"
+        Args       = $contArgs
+      }
     }
-    $dailyOk = $true
+
+    # Execute Tasks Strategy:
+    # 1. Run Daily Autopilot (Primary Dependency) - Sequential
+    # 2. Run Secondary Agents (Compliance, Content) - Parallel if enabled
+
+    $taskResults = @()
+
+    $dailyTask = $allTasks | Where-Object { $_.Name -eq "Daily Autopilot" }
+    # Split secondary tasks: Compliance must run last (sequentially) to capture all artifacts
+    $complianceTask = $allTasks | Where-Object { $_.Name -eq "Compliance Agent" }
+    $secondaryTasks = @($allTasks | Where-Object { $_.Name -ne "Daily Autopilot" -and $_.Name -ne "Compliance Agent" })
+
+    # 1. Primary Task Execution
+    if ($dailyTask) {
+      $t = $dailyTask
+      $res = [pscustomobject]@{ Name = $t.Name; Success = $false; Error = $null; ExitCode = 0; IsDaily = $t.IsDaily }
+      try {
+        if ($DryRun) {
+          Write-Host "[DRYRUN] Would run $($t.Name)" -ForegroundColor Cyan
+          $res.Success = $true
+        }
+        else {
+          Write-Host "[$($t.Name)] Starting..."
+          & $t.Exe $t.RawArgs
+          $res.ExitCode = $LASTEXITCODE
+          if ($LASTEXITCODE -ne 0) { throw "$($t.Name) failed: $LASTEXITCODE" }
+          Write-Host "[$($t.Name)] Done."
+          $res.Success = $true
+        }
+      }
+      catch {
+        Write-Host "[ERROR] $($t.Name): $_" -ForegroundColor Red
+        $res.Error = $_
+        $res.ExitCode = 1
+        $taskResults += $res
+        throw # Abort if Daily fails
+      }
+      $taskResults += $res
+    }
+
+    # 2. Secondary Tasks Execution
+    if ($secondaryTasks.Count -gt 0) {
+      $enableParallel = $Parallel
+      if ($enableParallel -and $secondaryTasks.Count -le 1) { $enableParallel = $false }
+
+      if ($enableParallel) {
+        if ($PSVersionTable.PSVersion.Major -lt 7) {
+          Write-Host "[WARN] Parallel execution requires PowerShell 7+. Falling back to sequential." -ForegroundColor Yellow
+          $enableParallel = $false
+        }
+      }
+
+      if ($enableParallel) {
+        Write-Host "[AUTOPILOT] Running $($secondaryTasks.Count) secondary agents in PARALLEL..." -ForegroundColor Cyan
+        $traceParent = $env:TRACEPARENT
+
+        $secResults = $secondaryTasks | ForEach-Object -Parallel {
+          $t = $_
+          $res = [pscustomobject]@{ Name = $t.Name; Success = $false; Error = $null; ExitCode = 0; IsDaily = $t.IsDaily }
+          try {
+            $dry = $using:DryRun
+            $tp = $using:traceParent
+            if ($tp) { $env:TRACEPARENT = $tp }
+
+            if ($dry) {
+              Write-Host "[DRYRUN] Would run $($t.Name)" -ForegroundColor Cyan
+              $res.Success = $true
+              return $res
+            }
+
+            Write-Host "[$($t.Name)] Starting..."
+            & $t.Exe $t.ScriptPath $t.Args
+
+            $res.ExitCode = $LASTEXITCODE
+            if ($LASTEXITCODE -ne 0) { throw "$($t.Name) failed: $LASTEXITCODE" }
+
+            Write-Host "[$($t.Name)] Done."
+            $res.Success = $true
+          }
+          catch {
+            Write-Host "[PARALLEL ERROR] $($t.Name): $_" -ForegroundColor Red
+            $res.Error = $_
+            $res.ExitCode = 1
+          }
+          return $res
+        } -ThrottleLimit 5
+        $taskResults += $secResults
+      }
+      else {
+        # Sequential Secondary
+        Write-Host "[AUTOPILOT] Running $($secondaryTasks.Count) secondary agents sequentially..." -ForegroundColor Cyan
+        foreach ($t in $secondaryTasks) {
+          $res = [pscustomobject]@{ Name = $t.Name; Success = $false; Error = $null; ExitCode = 0; IsDaily = $t.IsDaily }
+          try {
+            if ($DryRun) {
+              Write-Host "[DRYRUN] Would run $($t.Name)" -ForegroundColor Cyan
+              $res.Success = $true
+              $taskResults += $res
+              continue
+            }
+
+            Write-Host "[$($t.Name)] Starting..."
+            & $t.Exe $t.ScriptPath $t.Args
+
+            $res.ExitCode = $LASTEXITCODE
+            if ($LASTEXITCODE -ne 0) { throw "$($t.Name) failed: $LASTEXITCODE" }
+            Write-Host "[$($t.Name)] Done."
+            $res.Success = $true
+          }
+          catch {
+            Write-Host "[ERROR] $($t.Name): $_" -ForegroundColor Red
+            $res.Error = $_
+            $res.ExitCode = 1
+          }
+          $taskResults += $res
+        }
+      }
+    }
+
+    # 3. Compliance Task Execution (Sequential, Last)
+    if ($complianceTask) {
+      $t = $complianceTask
+      $res = [pscustomobject]@{ Name = $t.Name; Success = $false; Error = $null; ExitCode = 0; IsDaily = $t.IsDaily }
+      try {
+        if ($DryRun) {
+          Write-Host "[DRYRUN] Would run $($t.Name)" -ForegroundColor Cyan
+          $res.Success = $true
+        }
+        else {
+          Write-Host "[$($t.Name)] Starting..."
+          & $t.Exe $t.ScriptPath $t.Args
+          $res.ExitCode = $LASTEXITCODE
+          if ($LASTEXITCODE -ne 0) { throw "$($t.Name) failed: $LASTEXITCODE" }
+          Write-Host "[$($t.Name)] Done."
+          $res.Success = $true
+        }
+      }
+      catch {
+        Write-Host "[ERROR] $($t.Name): $_" -ForegroundColor Red
+        $res.Error = $_
+        $res.ExitCode = 1
+      }
+      $taskResults += $res
+    }
+
+    # Process Results
+    foreach ($res in $taskResults) {
+      if ($res.Name -eq "Daily Autopilot") {
+        $dailyOk = $res.Success
+        $dailyExit = $res.ExitCode
+      }
+      if ($res.Name -eq "Compliance Agent") { $complianceOk = $res.Success }
+      if ($res.Name -eq "Content Agent") { $contentOk = $res.Success }
+    }
+
+    if (-not $dailyOk) {
+      throw "Daily autopilot failed with exit code: $dailyExit"
+    }
 
     $dailyDigestPath = [System.IO.Path]::GetFullPath((Join-Path $paths.out_abs "$dateStr\DAILY_DIGEST.md"))
 
@@ -458,133 +647,6 @@ function Invoke-Autopilot {
         $statepackExit = 1
         $statepackOk = $false
         throw
-      }
-    }
-
-    # --- Secondary Tasks (Compliance, Content) ---
-    $secondaryTasks = @()
-
-    if ($ComplianceSnapshot) {
-      $complianceRan = $true
-      $compArgs = @()
-      if ($SnapshotMode) { $compArgs += '--mode', $SnapshotMode }
-      if ($DateFrom) { $compArgs += '--from', $DateFrom }
-      if ($DateTo) { $compArgs += '--to', $DateTo }
-      if ($SnapshotOut) { $compArgs += '--output', $SnapshotOut }
-      $compArgs += '--ssot-root', $paths.ssot_root_abs
-      # compliance_snapshot.py does not support --dry-run currently
-
-      $secondaryTasks += [pscustomobject]@{
-        Name       = "Compliance Agent"
-        Exe        = $venvPython
-        ScriptPath = "$RepoRoot/src/compliance_snapshot.py"
-        Args       = $compArgs
-      }
-    }
-
-    if ($Content) {
-      $contentRan = $true
-      $contArgs = @()
-      $contArgs += '--ssot-root', $paths.ssot_root_abs
-      $contArgs += '--out', $paths.out_abs
-      # content_build.py does not support --dry-run in arguments currently
-
-      $secondaryTasks += [pscustomobject]@{
-        Name       = "Content Agent"
-        Exe        = $venvPython
-        ScriptPath = "$RepoRoot/src/content_build.py"
-        Args       = $contArgs
-      }
-    }
-
-    if ($secondaryTasks.Count -gt 0) {
-      # Pre-loop validation of secondary tasks
-      foreach ($task in $secondaryTasks) {
-        if (-not $task.Exe) { throw "Missing Exe property for $($task.Name)" }
-        if (-not $task.ScriptPath) { throw "Missing ScriptPath property for $($task.Name)" }
-        if (-not $task.Args) { throw "Missing Args property for $($task.Name)" }
-      }
-
-      if ($Parallel) {
-        if ($PSVersionTable.PSVersion.Major -lt 7) {
-          Write-Host "[WARN] Parallel execution requires PowerShell 7+. Falling back to sequential." -ForegroundColor Yellow
-          $Parallel = $false
-        }
-      }
-
-      if ($Parallel) {
-        Write-Host "[AUTOPILOT] Running $($secondaryTasks.Count) secondary agents in PARALLEL..." -ForegroundColor Cyan
-        $traceParent = $env:TRACEPARENT
-
-        try {
-          $results = $secondaryTasks | ForEach-Object -Parallel {
-            $t = $_
-            $res = [pscustomobject]@{ Name = $t.Name; Success = $false; Error = $null }
-            try {
-              $dry = $using:DryRun
-              $tp = $using:traceParent
-              if ($tp) { $env:TRACEPARENT = $tp }
-
-              if ($dry) {
-                Write-Host "[DRYRUN] Would run $($t.Name)" -ForegroundColor Cyan
-                $res.Success = $true
-                return $res
-              }
-
-              Write-Host "[$($t.Name)] Starting..."
-              if (-not $t.Exe) { throw "Executable is null for $($t.Name)" }
-              if (-not $t.ScriptPath) { throw "ScriptPath is null for $($t.Name)" }
-
-              # Call operator with array arguments
-              & $t.Exe $t.ScriptPath $t.Args
-
-              if ($LASTEXITCODE -ne 0) { throw "$($t.Name) failed: $LASTEXITCODE" }
-              Write-Host "[$($t.Name)] Done."
-              $res.Success = $true
-            }
-            catch {
-              Write-Host "[PARALLEL ERROR] $($t.Name): $_" -ForegroundColor Red
-              $res.Error = $_
-            }
-            return $res
-          } -ThrottleLimit 5
-
-          # Process results
-          foreach ($res in $results) {
-            if ($res.Success) {
-              if ($res.Name -eq "Compliance Agent") { $complianceOk = $true }
-              if ($res.Name -eq "Content Agent") { $contentOk = $true }
-            }
-            else {
-              Write-Host "[FAILURE] $($res.Name) failed." -ForegroundColor Red
-            }
-          }
-        }
-        catch {
-          Write-Host "[LOOP ERROR] $_" -ForegroundColor Red
-          throw
-        }
-      }
-      else {
-        Write-Host "[AUTOPILOT] Running $($secondaryTasks.Count) secondary agents sequentially..." -ForegroundColor Cyan
-        foreach ($t in $secondaryTasks) {
-          if ($DryRun) {
-            Write-Host "[DRYRUN] Would run $($t.Name)" -ForegroundColor Cyan
-            if ($t.Name -eq "Compliance Agent") { $complianceOk = $true }
-            if ($t.Name -eq "Content Agent") { $contentOk = $true }
-            continue
-          }
-          Write-Host "[$($t.Name)] Starting..."
-          & $t.Exe $t.ScriptPath $t.Args
-          if ($LASTEXITCODE -ne 0) {
-            throw "$($t.Name) failed: $LASTEXITCODE"
-          }
-          else {
-            if ($t.Name -eq "Compliance Agent") { $complianceOk = $true }
-            if ($t.Name -eq "Content Agent") { $contentOk = $true }
-          }
-          Write-Host "[$($t.Name)] Done."
-        }
       }
     }
 

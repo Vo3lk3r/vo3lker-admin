@@ -11,14 +11,19 @@ Provides:
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
-import sys
+import os
+import time
 from collections.abc import Callable
+from contextlib import contextmanager, suppress
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from src.logging_config import get_logger
 
 try:
     from src.tracing import get_tracer
@@ -30,21 +35,7 @@ except Exception:
     _tracing_available = False
 
 
-def _get_logger() -> logging.Logger:
-    """Get module logger."""
-    logger = logging.getLogger(__name__)
-    if logger.handlers:
-        return logger
-    logger.setLevel(logging.INFO)
-    logger.propagate = False
-    formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(formatter)
-    logger.addHandler(handler)
-    return logger
-
-
-logger = _get_logger()
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -65,6 +56,35 @@ class StateVersion:
 
     state: dict[str, Any]
     """Complete state snapshot at this version"""
+
+
+@contextmanager
+def _file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
+    """Simple file lock for inter-process synchronization."""
+    start = time.monotonic()
+    fd = None
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+            break
+        except FileExistsError:
+            if time.monotonic() - start >= timeout_s:
+                raise TimeoutError(f"Timed out acquiring lock {lock_path}") from None
+            time.sleep(poll_s)
+        except OSError as e:
+            if not lock_path.parent.exists():
+                lock_path.parent.mkdir(parents=True, exist_ok=True)
+                continue
+            raise e
+    try:
+        os.write(fd, str(os.getpid()).encode("utf-8"))
+        yield
+    finally:
+        with suppress(OSError):
+            os.close(fd)
+        with suppress(OSError):
+            if lock_path.exists():
+                lock_path.unlink()
 
 
 class SharedStateManager:
@@ -280,8 +300,6 @@ class SharedStateManager:
         Returns:
             State dict
         """
-        import json
-
         state_copy = deepcopy(self._state)
 
         if output_path:
@@ -289,6 +307,52 @@ class SharedStateManager:
             self.logger.info(f"State dumped to {output_path}")
 
         return state_copy
+
+    def set_sync(
+        self,
+        key: str,
+        value: Any,
+        agent_name: str = "unknown",
+        change_summary: str = "",
+    ) -> None:
+        """Synchronous version of set (not thread-safe with async loop)."""
+        self._set_nested(self._state, key, value)
+        self._version += 1
+
+        self._history.append(
+            StateVersion(
+                version=self._version,
+                timestamp=datetime.now().isoformat(),
+                agent_name=agent_name,
+                change_summary=change_summary or f"Set {key}",
+                state=deepcopy(self._state),
+            )
+        )
+        self.logger.debug(f"State updated (sync): {key} (v{self._version}) by {agent_name}")
+
+    def load_from_file(self, path: Path) -> None:
+        """Load state from JSON file with file locking."""
+        lock_path = path.with_suffix(path.suffix + ".lock")
+        try:
+            with _file_lock(lock_path):
+                if not path.exists():
+                    return
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self._state = data
+                self.logger.info(f"Loaded state from {path}")
+        except Exception as e:
+            self.logger.error(f"Failed to load state from {path}: {e}")
+
+    def save_to_file(self, path: Path) -> None:
+        """Save state to JSON file with file locking."""
+        lock_path = path.with_suffix(path.suffix + ".lock")
+        try:
+            with _file_lock(lock_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(self._state, indent=2, default=str), encoding="utf-8")
+                self.logger.info(f"Saved state to {path}")
+        except Exception as e:
+            self.logger.error(f"Failed to save state to {path}: {e}")
 
 
 __all__ = [

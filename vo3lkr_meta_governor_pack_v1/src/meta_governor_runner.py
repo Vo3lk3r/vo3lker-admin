@@ -70,7 +70,7 @@ def load_yaml_like(path: Path) -> dict[str, Any]:
 def compute_risk(intake: dict[str, Any], category: str) -> dict[str, int]:
     """Heuristic risk scoring (replace with your own rules)."""
     flags = intake.get("flags", {}) or {}
-    risk = dict(legal=0, financial=0, public=0, security=0, operational=0)
+    risk = {"legal": 0, "financial": 0, "public": 0, "security": 0, "operational": 0}
 
     if category in ("BEHOERDEN", "RECHT"):
         risk["legal"] = 8

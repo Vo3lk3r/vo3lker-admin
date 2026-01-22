@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import logging
 import os
 import shutil
 import sys
@@ -21,34 +20,20 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.config import settings  # noqa: E402
 from src.errors import (  # noqa: E402
     ConfigError,
-    IOError_,
+    FileSystemError,
+    MissingFileError,
 )
 from src.evidence import sha256_file  # noqa: E402
+from src.logging_config import get_logger  # noqa: E402
 from src.paths import debug_paths_enabled, redact_path_fields  # noqa: E402
+from src.run_context import run_context  # noqa: E402
+from src.shared_state import SharedStateManager  # noqa: E402
+from src.version import __version__  # noqa: E402
 
-
-def _get_logger() -> logging.Logger:
-    logger = logging.getLogger(__name__)
-    if logger.handlers:
-        return logger
-    logger.setLevel(logging.INFO)
-    logger.propagate = False
-    formatter = logging.Formatter("%(message)s")
-    handler_out = logging.StreamHandler(sys.stdout)
-    handler_out.setLevel(logging.INFO)
-    handler_out.addFilter(lambda record: record.levelno < logging.ERROR)
-    handler_out.setFormatter(formatter)
-    handler_err = logging.StreamHandler(sys.stderr)
-    handler_err.setLevel(logging.ERROR)
-    handler_err.setFormatter(formatter)
-    logger.addHandler(handler_out)
-    logger.addHandler(handler_err)
-    return logger
-
-
-logger = _get_logger()
+logger = get_logger(__name__)
 
 
 def _project_root() -> Path:
@@ -98,22 +83,6 @@ def _safe_filename(text: str) -> str:
 
 def _iter_files(path: Path) -> Iterable[Path]:
     """Iterate files recursively, skipping common build/output directories."""
-    # Safety: Denylist for recursive scanning
-    denylist = {
-        ".git",
-        ".venv",
-        "venv",
-        "__pycache__",
-        "reports",
-        "output",
-        "out",
-        "backup",
-        "node_modules",
-        "dist",
-        "build",
-        ".pytest_cache",
-        ".mypy_cache",
-    }
 
     if path.is_file():
         yield path
@@ -123,7 +92,7 @@ def _iter_files(path: Path) -> Iterable[Path]:
         # Use os.walk for control over recursion
         for root, dirs, files in os.walk(path):
             # Modify dirs in-place to skip denylisted directories
-            dirs[:] = [d for d in dirs if d not in denylist]
+            dirs[:] = [d for d in dirs if d not in settings.denylist]
 
             # Sort for determinism
             dirs.sort()
@@ -262,6 +231,7 @@ def _maybe_write_pdf_cover(
     run_count: int,
     message_count: int,
     artifact_count: int,
+    version: str,
 ) -> Path | None:
     try:
         from reportlab.lib.pagesizes import A4
@@ -292,6 +262,7 @@ def _maybe_write_pdf_cover(
         ("run_count", str(run_count)),
         ("message_count", str(message_count)),
         ("artifact_count", str(artifact_count)),
+        ("version", version),
     ]
     for k, v in lines:
         c.drawString(left, y, f"{k}: {v}")
@@ -400,6 +371,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    """Entry point with run context wrapper."""
+    with run_context():
+        return _main_impl()
+
+
+def _main_impl() -> int:
     args = build_parser().parse_args()
     # Fehlerfall: Keine Daten vorhanden
     # Prüfe, ob mindestens ein CasePack/Indexdatei existiert, sonst abbrechen
@@ -671,6 +648,7 @@ def main() -> int:
             run_count=run_count,
             message_count=total_messages,
             artifact_count=total_artifacts_in_md,
+            version=__version__,
         )
 
     # Inventory for payload files (exclude 00_INDEX to avoid circular self-reporting).
@@ -753,6 +731,18 @@ def main() -> int:
     final_hashes = _compute_hashes(packet_root)
     _write_hashes_sha256(packet_root, final_hashes)
 
+    # Shared State Update
+    state = SharedStateManager()
+    state.set_sync("compliance.status", "success", agent_name="compliance")
+    state.set_sync("compliance.timestamp", created_at_iso, agent_name="compliance")
+    state.set_sync("compliance.output_dir", str(packet_root), agent_name="compliance")
+    state.set_sync("compliance.message_count", total_messages, agent_name="compliance")
+    state.set_sync("compliance.artifact_count", total_artifacts_in_md, agent_name="compliance")
+    state.set_sync("compliance.zip_enabled", bool(args.zip), agent_name="compliance")
+
+    state_path = packet_root / "shared_state.json"
+    state.save_to_file(state_path)
+
     # Ensure deterministic permissions/paths in printed output (use relpaths).
     logger.info("COMPLIANCE SNAPSHOT: OK")
     logger.info("packet_root: %s", _relpath_for_display(packet_root, repo_root=repo_root))
@@ -773,6 +763,9 @@ if __name__ == "__main__":
     except ConfigError as e:
         logger.error(f"Configuration error: {e.message}")
         raise SystemExit(e.exit_code) from e
-    except IOError_ as e:
-        logger.error(f"IO error: {e.message}")
+    except MissingFileError as e:
+        logger.error(f"Missing file: {e.message}")
+        raise SystemExit(e.exit_code) from e
+    except FileSystemError as e:
+        logger.error(f"I/O error: {e.message}")
         raise SystemExit(e.exit_code) from e

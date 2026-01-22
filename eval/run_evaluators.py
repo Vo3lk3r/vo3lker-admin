@@ -26,32 +26,61 @@ from typing import Any
 
 from eval.evaluators import (
     CompletionRateEvaluator,
+    CostGovernanceEvaluator,
     DataIntegrityEvaluator,
     PerformanceGovernanceEvaluator,
     SemanticQualityEvaluator,
     StepAccuracyEvaluator,
 )
+from src.logging_config import get_logger, set_log_level
 
 EXIT_SUCCESS = 0
 EXIT_EVAL_FAIL = 10
 EXIT_RUNTIME_ERR = 2
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _setup_logging(verbose: bool = False) -> None:
     """Configure logging."""
     level = logging.DEBUG if verbose else logging.INFO
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    )
+    set_log_level(logger, level)
 
 
 def _write_json(path: Path, obj: dict[str, Any]) -> None:
     """Write JSON object to file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _parse_autopilot_metrics(output_dir: Path) -> dict[str, Any]:
+    """Parse metrics from AUTOPILOT_SUMMARY.json."""
+    summary_path = output_dir / "AUTOPILOT_SUMMARY.json"
+    metrics = {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "cache_hit_rate": 0.0,
+    }
+
+    if not summary_path.exists():
+        logger.warning(f"Summary not found at {summary_path}")
+        return metrics
+
+    try:
+        data = json.loads(summary_path.read_text(encoding="utf-8"))
+        steps = data.get("steps", [])
+
+        for step in steps:
+            if step["name"] == "verify":
+                metrics["verify_total_seconds"] = step.get("duration_s", 0.0)
+            elif step["name"] == "statepack":
+                # Hashing mostly happens in statepack
+                metrics["hashing_seconds"] = step.get("duration_s", 0.0)
+
+    except Exception as e:
+        logger.warning(f"Failed to parse metrics: {e}")
+
+    return metrics
 
 
 def run_evaluators(
@@ -91,14 +120,18 @@ def run_evaluators(
         # Resolve metrics path relative to output directory
         metrics_path = output_dir / "PERFORMANCE_SUMMARY.json"
 
+        # Phase 8.2: Parse system metrics from AUTOPILOT_SUMMARY.json
+        system_metrics = _parse_autopilot_metrics(output_dir)
+
         evaluators.extend(
             [
                 ("step_accuracy", StepAccuracyEvaluator()),
                 ("semantic_quality", SemanticQualityEvaluator()),
                 (
                     "performance_governance",
-                    PerformanceGovernanceEvaluator(metrics_path=metrics_path),
+                    PerformanceGovernanceEvaluator(metrics_path=metrics_path, system_metrics=system_metrics),
                 ),
+                ("cost_governance", CostGovernanceEvaluator()),
             ]
         )
 
@@ -160,7 +193,8 @@ def run_evaluators(
             duration = (datetime.now() - start_time).total_seconds()
             evaluator_durations[eval_name] = duration
 
-            results["evaluators"][eval_name] = result.get("status", "unknown")
+            # Store full result for detailed reporting
+            results["evaluators"][eval_name] = result
 
             if result.get("status") == "fail":
                 results["overall_status"] = "fail"

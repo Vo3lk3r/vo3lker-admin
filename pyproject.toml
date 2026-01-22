@@ -1,5 +1,18 @@
 # Vo3lkr Project Configuration (Sprint 0)
 
+[project]
+name = "vo3lkr-automation"
+version = "1.1.0"
+description = "Vo3lk3r Automation Orchestrator"
+authors = [{name = "Vo3lk3r Team"}]
+requires-python = ">=3.10"
+dependencies = [
+    "structlog>=24.1.0",
+    "pydantic>=2.0.0",
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+]
+
 [tool.ruff]
 # Fast Python linter & formatter
 target-version = "py310"

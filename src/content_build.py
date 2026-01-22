@@ -158,7 +158,7 @@ def main() -> None:
     for row in selected:
         status = (row.get("status") or "").strip().lower()
         if status == "ready" and not args.rebuild:
-            print(f"[SKIP] already ready: {row.get('id')}")
+            logger.info(f"[SKIP] already ready: {row.get('id')}")
             skipped += 1
             continue
 
@@ -166,13 +166,31 @@ def main() -> None:
         row["status"] = "ready"
         row["artifact_path"] = f"output/content/{row.get('id')}/"
         row["updated_at"] = _now_iso()
-        print(f"[OK] content built: {row.get('id')} -> {bundle}")
+        logger.info(f"[OK] content built: {row.get('id')} -> {bundle}")
         built += 1
 
     if built > 0:
         _save_queue(rows, csv_path)
     elif skipped == 0:
-        print("[SKIP] no matching rows")
+        logger.info("[SKIP] no matching rows")
+
+    # Update Shared State
+    try:
+        from src.shared_state import SharedStateManager
+
+        state_path = out_dir / "shared_state.json"
+        state = SharedStateManager()
+        if state_path.exists():
+            state.load_from_file(state_path)
+
+        state.set_sync("content.built_count", built, agent_name="content_agent")
+        state.set_sync("content.skipped_count", skipped, agent_name="content_agent")
+        state.set_sync("content.status", "success", agent_name="content_agent")
+        state.set_sync("content.timestamp", _now_iso(), agent_name="content_agent")
+
+        state.save_to_file(state_path)
+    except Exception as e:
+        logger.warning(f"Failed to update shared state: {e}")
 
 
 if __name__ == "__main__":

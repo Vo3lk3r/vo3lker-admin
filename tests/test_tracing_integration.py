@@ -2,6 +2,7 @@
 Test suite for tracing.py: OpenTelemetry setup, spans, attributes, graceful degradation.
 """
 
+import contextlib
 import os
 from unittest.mock import patch
 
@@ -31,10 +32,8 @@ def clean_tracing_state():
 
     # Cleanup
     if tracing_module._tracer_provider is not None:
-        try:
+        with contextlib.suppress(Exception):
             tracing_module._tracer_provider.shutdown()
-        except Exception:
-            pass
     tracing_module._tracer_provider = original_provider
 
 
@@ -165,21 +164,25 @@ def test_should_skip_exporter_when_disabled():
 
 def test_should_skip_exporter_when_offline():
     """Verify exporter is skipped when endpoint unreachable and skip_offline=1."""
-    with patch.dict(os.environ, {"VO3LK3R_TRACE_SKIP_OFFLINE": "1"}):
-        with patch("src.tracing._is_endpoint_reachable", return_value=False):
-            # localhost should be skipped if unreachable
-            result = _should_skip_exporter("http://localhost:4318")
-            # Result depends on actual connectivity
+    with (
+        patch.dict(os.environ, {"VO3LK3R_TRACE_SKIP_OFFLINE": "1"}),
+        patch("src.tracing._is_endpoint_reachable", return_value=False),
+    ):
+        # localhost should be skipped if unreachable
+        _should_skip_exporter("http://localhost:4318")
+        # Result depends on actual connectivity
 
 
 def test_setup_tracing_env_override():
     """Verify OTEL_EXPORTER_OTLP_ENDPOINT environment variable is respected."""
     custom_endpoint = "http://jaeger:4318"
 
-    with patch.dict(os.environ, {"OTEL_EXPORTER_OTLP_ENDPOINT": custom_endpoint}):
-        with patch("src.tracing._should_skip_exporter", return_value=True):
-            provider = setup_tracing(service_name="test")
-            assert provider is not None
+    with (
+        patch.dict(os.environ, {"OTEL_EXPORTER_OTLP_ENDPOINT": custom_endpoint}),
+        patch("src.tracing._should_skip_exporter", return_value=True),
+    ):
+        provider = setup_tracing(service_name="test")
+        assert provider is not None
 
 
 def test_tracing_shutdown(clean_tracing_state, mock_otlp_endpoint):
@@ -216,15 +219,17 @@ def test_tracing_multiple_modules(clean_tracing_state, mock_otlp_endpoint):
 def test_tracing_graceful_degradation_when_endpoint_unavailable(clean_tracing_state):
     """Verify tracing continues even if endpoint is unavailable."""
     # This tests the auto-skip logic for localhost when unreachable
-    with patch.dict(os.environ, {"VO3LK3R_TRACE_SKIP_OFFLINE": "1"}):
-        with patch("src.tracing._is_endpoint_reachable", return_value=False):
-            # Should still create a valid provider
-            provider = setup_tracing(otlp_endpoint="http://localhost:4318")
-            assert provider is not None
+    with (
+        patch.dict(os.environ, {"VO3LK3R_TRACE_SKIP_OFFLINE": "1"}),
+        patch("src.tracing._is_endpoint_reachable", return_value=False),
+    ):
+        # Should still create a valid provider
+        provider = setup_tracing(otlp_endpoint="http://localhost:4318")
+        assert provider is not None
 
-            tracer = get_tracer("test")
-            with tracer.start_as_current_span("test_span") as span:
-                span.set_attribute("test", "value")
+        tracer = get_tracer("test")
+        with tracer.start_as_current_span("test_span") as span:
+            span.set_attribute("test", "value")
 
 
 def test_tracing_attribute_type_handling(clean_tracing_state, mock_otlp_endpoint):

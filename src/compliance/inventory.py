@@ -3,8 +3,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-EXCLUDE = {".DS_Store", "Thumbs.db", "__pycache__"}
-EXCLUDE_EXT = {".pyc"}
+from src.config import settings
+from src.errors import ErrorContext, ExitCode, FileAccessError
 
 
 def normalize_rel(path: Path, base: Path) -> str:
@@ -22,9 +22,9 @@ def build_inventory(folder: Path, base: Path, debug_paths: bool = False) -> dict
     max_mtime = None
     for root, dirs, files in os.walk(folder):
         # Exclude noise dirs
-        dirs[:] = [d for d in dirs if d not in EXCLUDE]
+        dirs[:] = [d for d in dirs if d not in settings.denylist]
         for fname in files:
-            if fname in EXCLUDE or any(fname.endswith(ext) for ext in EXCLUDE_EXT):
+            if fname in settings.denylist or any(fname.endswith(ext) for ext in settings.denylist_ext):
                 continue
             fpath = Path(root) / fname
             rel = normalize_rel(fpath, base)
@@ -35,10 +35,22 @@ def build_inventory(folder: Path, base: Path, debug_paths: bool = False) -> dict
                 mtime = fpath.stat().st_mtime
                 with open(fpath, "rb") as f:
                     sha = hashlib.sha256(f.read()).hexdigest()
-            except Exception:
-                size = 0
-                sha = ""
-                mtime = None
+            except (PermissionError, OSError) as e:
+                # FAIL-FAST: Enforce governance gate on read errors (Exit 10)
+                ctx = ErrorContext(
+                    file_path=str(fpath),
+                    function_name="build_inventory",
+                    original_exception=e,
+                    affected_data={"rel_path": rel},
+                )
+                raise FileAccessError(
+                    f"Inventory build failed: Cannot read {fpath}",
+                    operation="read_bytes",
+                    reason=str(e),
+                    context=ctx,
+                    exit_code=ExitCode.COMPLIANCE_ERROR,
+                ) from e
+
             kind = fpath.suffix.lstrip(".") if fpath.suffix else "file"
             entries.append(
                 {

@@ -333,7 +333,7 @@ def load_config() -> dict:
             return json.load(f)
     except FileNotFoundError as e:
         ctx = ErrorContext(file_path="config.json")
-        raise wrap_exception(e, IOError_, context=ctx) from e
+        raise wrap_exception(e, FileSystemError, context=ctx) from e
     except json.JSONDecodeError as e:
         ctx = ErrorContext(file_path="config.json", line_number=e.lineno)
         raise ConfigError("Invalid JSON in config file", context=ctx) from e
