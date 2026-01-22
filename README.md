@@ -393,3 +393,13 @@ See [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) for monitoring.
 **Version**: 2.0.0 (Phase 2 Complete)
 **License**: MIT
 **Maintainer**: Vo3lk3r Team
+
+## 🤝 Contribution Guidelines
+
+1. Fork the repository.
+2. Create a feature branch (feat/feature-name).
+3. Commit your changes following Conventional Commits.
+4. Push to the branch.
+5. Open a Pull Request.
+
+Please ensure all tests pass and pre-commit hooks are verified.
