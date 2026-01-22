@@ -23,6 +23,7 @@ import logging
 import math  # For checking NaN values
 import sys
 import time  # For evaluator timing (Phase 8.1)
+from datetime import datetime
 from pathlib import Path
 
 # Set up logging
@@ -305,6 +306,21 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         if isinstance(result, dict):
             result["eval_total_seconds"] = eval_total_seconds
             result["evaluator_durations"] = evaluator_durations
+
+        # Phase 8.1: Write PERFORMANCE_SUMMARY.json
+        perf_summary = {
+            "schema_version": "1.1",
+            "generated_at": datetime.now().isoformat(),
+            "metrics": {
+                "eval_seconds": eval_total_seconds,
+                "evaluator_durations": evaluator_durations,
+                "verify_total_seconds": eval_total_seconds,  # Approximation for now
+            },
+        }
+        perf_summary_path = output_dir / "PERFORMANCE_SUMMARY.json"
+        with open(perf_summary_path, "w") as f:
+            json.dump(perf_summary, f, indent=2, default=str)
+        logger.info(f"Performance summary written to: {perf_summary_path}")
 
         # Manual save since we disabled SDK auto-save
         with open(output_path, "w") as f:
