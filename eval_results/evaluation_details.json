@@ -1,0 +1,59 @@
+[
+  {
+    "query_id": "smoke_001",
+    "evaluators": {
+      "step_accuracy": {
+        "query_id": "smoke_001",
+        "step_details": {
+          "Ensure .venv": {
+            "accuracy": 1.0,
+            "actual": "Ensure .venv"
+          },
+          "Install deps": {
+            "accuracy": 1.0,
+            "actual": "Install deps"
+          },
+          "Run tests": {
+            "accuracy": 1.0,
+            "actual": "Run tests"
+          }
+        },
+        "steps_match_rate": 1.0
+      }
+    }
+  },
+  {
+    "query_id": "smoke_002",
+    "evaluators": {
+      "step_accuracy": {
+        "query_id": "smoke_002",
+        "step_details": {
+          "Ensure .venv": {
+            "accuracy": 1.0,
+            "actual": "Ensure .venv"
+          },
+          "Run tests": {
+            "accuracy": 1.0,
+            "actual": "Run tests"
+          }
+        },
+        "steps_match_rate": 1.0
+      }
+    }
+  },
+  {
+    "query_id": "smoke_003",
+    "evaluators": {
+      "step_accuracy": {
+        "query_id": "smoke_003",
+        "step_details": {
+          "Audit": {
+            "accuracy": 1.0,
+            "actual": "Audit"
+          }
+        },
+        "steps_match_rate": 1.0
+      }
+    }
+  }
+]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 from src.orchestrator.contracts import AgentInput, AgentResult, ExitCode
 from src.orchestrator.runner import run_agents_parallel
@@ -43,6 +44,6 @@ def test_parallel_results_are_deterministic(tmp_path) -> None:
 
     agent_ids = [res.agent_id for res in result.agent_results]
     assert agent_ids == ["agent-a", "agent-b"]
-    artifact_paths = [artifact.path for artifact in result.all_artifacts()]
+    artifact_paths = [Path(artifact.path).as_posix() for artifact in result.all_artifacts()]
     assert artifact_paths == ["a/output.txt", "b/output.txt"]
     assert result.exit_code == 0

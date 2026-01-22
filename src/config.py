@@ -87,6 +87,10 @@ class Settings:
     # Logging
     log_level: str
     timezone: str
+    app_env: str
+
+    # MCP
+    mcp_server_name: str
 
 
 def load_settings() -> Settings:
@@ -159,6 +163,7 @@ def load_settings() -> Settings:
         tracing_service_name=_env("OTEL_SERVICE_NAME", "vo3lkr-automation"),
         # Compliance
         patch_max_mb=patch_max_mb_value,
+        debug_paths=_env_bool("VO3LK3R_DEBUG_PATHS", False),
         no_cache=_env_bool("VO3LK3R_NO_CACHE", False),
         # Evaluation
         evaluation_output=evaluation_output,
@@ -171,6 +176,9 @@ def load_settings() -> Settings:
         # Logging
         log_level=_env("VO3LK3R_LOG_LEVEL", "INFO"),
         timezone=_env("VO3LK3R_TZ", "Europe/Berlin"),
+        app_env=_env("VO3LK3R_ENV", "dev"),
+        # MCP
+        mcp_server_name=_env("MCP_SERVER_NAME", "Vo3lk3r Automation"),
     )
 
 
@@ -190,8 +198,13 @@ def get_settings() -> Settings:
     return _settings
 
 
+# Alias for easier import
+settings = get_settings()
+
+
 __all__ = [
     "Settings",
     "load_settings",
     "get_settings",
+    "settings",
 ]

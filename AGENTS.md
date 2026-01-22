@@ -71,6 +71,14 @@ Input → Validation → Processing → Report Generation → Manifest
    - Scoring: 60% completeness + 40% clarity
    - Status: ✅ **Implemented** (Phase 1), AI backend optional
 
+5. **Performance Governance Evaluator** (`eval/evaluators/performance_governance.py`) 🚀
+   - **Phase 8 Addition** (Performance Governance Framework)
+   - Checks for P95 latency regressions (1.5x baseline)
+   - Validates hashing performance ratio (< 5% of total time)
+   - Monitors cache hit rates (warning if < 80%)
+   - **Mode**: Warn-only (does not fail build)
+   - Status: ✅ **Implemented** (Phase 8), Integration Verified
+
 **Evaluation Modes**:
 - **Core Mode** (default): `python -m eval.run_evaluators --query verify_001 --output output/`
 - **Full Mode**: `python -m eval.run_evaluators --query verify_001 --output output/ --full`

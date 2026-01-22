@@ -2,7 +2,7 @@
 
 [tool.ruff]
 # Fast Python linter & formatter
-target-version = "py312"
+target-version = "py310"
 line-length = 120
 indent-width = 4
 
@@ -37,6 +37,10 @@ warn_return_any = false
 warn_unused_configs = true
 ignore_missing_imports = true
 no_strict_optional = true
+exclude = [
+    "VO3LK3R_EVALPACK_workflows_v2",
+    "VO3LK3R_EVALPACK_workflows_v2_1"
+]
 
 [tool.pytest.ini_options]
 # Test configuration

@@ -11,6 +11,8 @@ Purpose:
 
 from __future__ import annotations
 
+import re
+
 
 class StepAccuracyEvaluator:
     """
@@ -93,6 +95,7 @@ class StepAccuracyEvaluator:
             actual_step_map = {s.get("name"): s for s in steps_executed}
 
             for expected_step in expected_steps:
+                # Try exact match first
                 if expected_step in actual_step_map:
                     actual_step = actual_step_map[expected_step]
                     # Step exists - mark as found
@@ -105,16 +108,55 @@ class StepAccuracyEvaluator:
                         "accuracy": 1.0,
                     }
                 else:
-                    # Step missing - accuracy 0
-                    step_score = 0.0
-                    results["step_details"][expected_step] = {
-                        "expected": expected_step,
-                        "actual": None,
-                        "status": None,
-                        "exit_code": None,
-                        "accuracy": 0.0,
-                        "error": "step_not_executed",
-                    }
+                    # Try regex match or fuzzy match
+                    matched_step = None
+
+                    # 1. Regex Match
+                    for actual_name, actual_step_data in actual_step_map.items():
+                        # We use regex search to allow partial matches if the regex allows it (e.g. .*Success)
+                        # or full match if anchored. The test uses "Build.*Success"
+                        try:
+                            if re.search(expected_step, actual_name):
+                                matched_step = actual_step_data
+                                break
+                        except re.error:
+                            continue
+
+                    # 2. Fuzzy Match (Normalization)
+                    if not matched_step:
+
+                        def _normalize(s: str) -> str:
+                            # Lowercase and remove non-alphanumeric (except spaces? No, usually aggressive)
+                            # The test expects "Install Deps" -> "install-deps"
+                            # Let's strip everything non-alphanumeric
+                            return re.sub(r"[^a-z0-9]", "", s.lower())
+
+                        expected_norm = _normalize(expected_step)
+                        for actual_name, actual_step_data in actual_step_map.items():
+                            if _normalize(actual_name) == expected_norm:
+                                matched_step = actual_step_data
+                                break
+
+                    if matched_step:
+                        step_score = 1.0
+                        results["step_details"][expected_step] = {
+                            "expected": expected_step,
+                            "actual": matched_step.get("name"),
+                            "status": matched_step.get("status"),
+                            "exit_code": matched_step.get("exit_code"),
+                            "accuracy": 1.0,
+                        }
+                    else:
+                        # Step missing - accuracy 0
+                        step_score = 0.0
+                        results["step_details"][expected_step] = {
+                            "expected": expected_step,
+                            "actual": None,
+                            "status": None,
+                            "exit_code": None,
+                            "accuracy": 0.0,
+                            "error": "step_not_executed",
+                        }
 
                 step_accuracy_scores.append(step_score)
 

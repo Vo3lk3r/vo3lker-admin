@@ -17,6 +17,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import Any
 
+import structlog
+
 try:
     from src.tracing import get_tracer
 
@@ -106,15 +108,17 @@ class Agent:
         result = await agent.run({"input": "data"})
     """
 
-    def __init__(self, config: AgentConfig) -> None:
+    def __init__(self, config: AgentConfig, memory: Any = None) -> None:
         """
         Initialize agent with configuration.
 
         Args:
             config: Agent configuration
+            memory: Optional memory interface (VectorMemory)
         """
         self.config = config
-        self.logger = logging.getLogger(f"{__name__}.{config.name}")
+        self.memory = memory
+        self.logger = structlog.get_logger(agent_name=config.name)
         if _tracing_available and _tracer:
             self.tracer = _tracer
         else:
@@ -148,6 +152,18 @@ class Agent:
                 retries_used=0,
             )
 
+        # Context Injection
+        if self.memory and "request" in input_data:
+            try:
+                # Search relevant context
+                context_items = self.memory.search(input_data["request"], limit=3)
+                if context_items:
+                    input_data["memory_context"] = [
+                        f"[Memory {item.score:.2f}]: {item.content}" for item in context_items
+                    ]
+            except Exception as e:
+                self.logger.warning(f"Memory retrieval failed: {e}")
+
         # Execute with retries
         for attempt in range(self.config.retries + 1):
             try:
@@ -172,6 +188,16 @@ class Agent:
                 self.logger.info(
                     f"Agent {self.config.name} succeeded (attempt {attempt + 1}/{self.config.retries + 1})"
                 )
+
+                # Memory Consolidation
+                if self.memory and "request" in input_data:
+                    try:
+                        # Store the interaction
+                        # We store the request and a summary of the action/result
+                        content = f"Request: {input_data['request']}\nResult: {str(output)}"
+                        self.memory.add(content, metadata={"agent": self.config.name})
+                    except Exception as e:
+                        self.logger.warning(f"Memory storage failed: {e}")
 
                 return AgentResult(
                     agent_name=self.config.name,

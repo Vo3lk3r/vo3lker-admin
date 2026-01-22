@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vo3lk3r register: content_queue",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "created_at": { "type": "string" },
+    "status": { "type": "string" },
+    "title": { "type": "string" },
+    "priority": { "type": "string" },
+    "due": { "type": "string" },
+    "platform": { "type": "string" },
+    "format": { "type": "string" },
+    "length": { "type": "string" },
+    "artifact_path": { "type": "string" },
+    "channel": { "type": "string" },
+    "hook": { "type": "string" },
+    "script_path": { "type": "string" },
+    "caption": { "type": "string" },
+    "hashtags": { "type": "string" },
+    "publish_date": { "type": "string" },
+    "publish_url": { "type": "string" },
+    "notes": { "type": "string" }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "status",
+    "title",
+    "priority",
+    "platform",
+    "format",
+    "artifact_path"
+  ],
+  "additionalProperties": false
+}

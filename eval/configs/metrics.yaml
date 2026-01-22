@@ -1,0 +1,13 @@
+metrics:
+  passrate:
+    description: "Percentage of tests passed"
+    unit: "percent"
+  critical_failures:
+    description: "Number of safety/security violations"
+    unit: "count"
+  latency_p95:
+    description: "95th percentile response time"
+    unit: "ms"
+  cost_per_1k:
+    description: "Estimated cost per 1000 runs"
+    unit: "usd"

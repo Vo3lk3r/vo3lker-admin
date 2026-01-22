@@ -2,16 +2,60 @@
 Test Phase 8.1: Evaluator Timing Collection
 
 Validates that:
-- evaluation_summary.json includes eval_total_seconds
-- eval_total_seconds is >= 0
-- evaluator_durations dict is present
+- TimingWrapper correctly measures execution time
+- TimingWrapper accumulates time for multiple calls
+- evaluation_summary.json structure is correct (backward compatible)
 """
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
+
+from eval.runner import TimingWrapper
+
+
+def test_timing_wrapper_captures_duration():
+    """Test that TimingWrapper captures execution time."""
+    durations = {}
+
+    def dummy_func():
+        time.sleep(0.01)
+        return "result"
+
+    wrapper = TimingWrapper("test_eval", dummy_func, durations)
+    result = wrapper()
+
+    assert result == "result"
+    assert "test_eval" in durations
+    assert durations["test_eval"] > 0.0
+    # Allow some buffer, but it should be small
+    assert durations["test_eval"] < 1.0
+
+
+def test_timing_wrapper_accumulates_duration():
+    """Test that TimingWrapper accumulates time for multiple calls."""
+    durations = {}
+
+    def dummy_func():
+        time.sleep(0.01)
+
+    wrapper = TimingWrapper("test_eval", dummy_func, durations)
+
+    # First call
+    wrapper()
+    first_duration = durations["test_eval"]
+    assert first_duration > 0.0
+
+    # Second call
+    wrapper()
+    total_duration = durations["test_eval"]
+
+    assert total_duration > first_duration
+    # Should be roughly double, but allow variance
+    assert total_duration > 0.015
 
 
 def test_eval_runner_timing_in_summary(tmp_path: Path):

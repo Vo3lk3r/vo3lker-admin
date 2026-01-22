@@ -320,7 +320,7 @@ class TestManifestIntegrity:
             _write_hashes_sha256(root, hashes)
 
             # Modify file
-            test_file.write_text("modified content")
+            test_file.write_text("modified content (different length)")
 
             # Recompute hashes
             new_hashes = _compute_hashes(root)

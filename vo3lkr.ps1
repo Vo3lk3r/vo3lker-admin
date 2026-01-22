@@ -893,7 +893,8 @@ Root: {{ROOT}}
 function Invoke-Audit {
   param(
     [Parameter(Mandatory = $true)][string]$Vo3lkrRoot,
-    [Parameter(Mandatory = $true)][string]$RepoRoot
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [string]$Out = "output"
   )
 
   Assert-PatchesSizeGuard -RepoRoot $RepoRoot
@@ -1092,6 +1093,21 @@ function Invoke-Audit {
   }
   Write-Host "`n--- SSOT / Registers (resolved ssot-root) ---" -ForegroundColor Cyan
   Assert-SsotRegistersStrict -SsotRoot $ssotRootResolved -Label 'ssot-root'
+
+  # Generate AUDIT_SUMMARY.json for evaluators
+  $summary = [ordered]@{
+    timestamp = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss")
+    status    = "pass"
+    checks    = @(
+      @{ name = "ssot_registers_strict"; status = "ok"; details = "All mandatory registers valid" }
+    )
+  }
+
+  $outAbs = if ([System.IO.Path]::IsPathRooted($Out)) { $Out } else { Join-Path $RepoRoot $Out }
+  New-DirectoryIfMissing -Path $outAbs
+  $summaryPath = Join-Path $outAbs "AUDIT_SUMMARY.json"
+  $summary | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $summaryPath -Encoding utf8
+  Write-Host "[AUDIT] Summary written: $summaryPath" -ForegroundColor Cyan
 }
 
 function Invoke-Bootstrap {
@@ -1412,9 +1428,9 @@ function Invoke-Verify {
       $qualityGateStrict = $false
     }
     $gateScript = Join-Path $RepoRoot 'tools\quality_gate.py'
-    $gateArgs = @($gateScript)
+    $gateArgs = @($gateScript, '--out', $outDirAbs)
     if ($qualityGateStrict) { $gateArgs += '--strict' }
-    $step5Cmd = "`"$venvPythonResolved`" -u `"$gateScript`"" + $(if ($qualityGateStrict) { " --strict" } else { "" })
+    $step5Cmd = "`"$venvPythonResolved`" -u `"$gateScript`" --out `"$outDirAbs`"" + $(if ($qualityGateStrict) { " --strict" } else { "" })
     Run-Step -Index 5 -Total $total -Name $steps[4].Name -Skip $steps[4].Skip -CommandDisplay $step5Cmd -Action {
       if (-not (Test-Path -LiteralPath $gateScript)) {
         throw "Quality gate script not found: $gateScript"
@@ -1435,7 +1451,7 @@ function Invoke-Verify {
     # Step 7: audit
     $step7Cmd = 'pwsh ./vo3lkr.ps1 audit'
     Run-Step -Index 7 -Total $total -Name $steps[6].Name -Skip $steps[6].Skip -CommandDisplay $step7Cmd -Action {
-      Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot
+      Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot -Out $outDirAbs
     }
 
     # Step 8: statepack
@@ -1471,6 +1487,7 @@ function Invoke-Verify {
       if ($evalExit -ne 0) {
         Write-Host "[WARN] Evaluation failed with exit code $evalExit (non-critical)" -ForegroundColor Yellow
         # Don't throw; evaluation failure doesn't block verify
+        $global:LASTEXITCODE = 0
       }
 
       # Extract pass-rate from summary if available
@@ -2005,38 +2022,59 @@ switch ($Command) {
         }
 
         # Load config
+        Write-Host "[DEBUG] RepoRoot: $RepoRoot" -ForegroundColor Magenta
         $configPath = Join-Path $RepoRoot '01_SYSTEM/config/autopilot.json'
-        $config = @{}
+
+        # Prefer explicit config path if provided via parameter
+        if ($Config) {
+          $configPath = $Config
+        }
+
+        $fileConfig = @{}
         if (Test-Path $configPath) {
-          $config = Get-Content $configPath | ConvertFrom-Json
+          try {
+            Write-Host "[DEBUG] Loading config from: $configPath" -ForegroundColor Magenta
+            $raw = Get-Content -LiteralPath $configPath -Raw
+            $fileConfig = ConvertFrom-Json -InputObject $raw
+          }
+          catch {
+            Write-Host "[ERROR] Failed to load config: $_" -ForegroundColor Red
+          }
+        }
+        else {
+          if ($Config) {
+            Write-Host "[WARN] Config file not found at $configPath" -ForegroundColor Yellow
+          }
         }
 
         # Parse flags and merge with config
-        $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($config.verify ?? $true) }
-        $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($config.ingest ?? $true) }
-        $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($config.content ?? $true) }
-        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { [bool]$CasePack } else { $($config.case_pack ?? $true) }
-        $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($config.compliance_snapshot ?? $false) }
+        $verifyFlag = if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $($fileConfig.verify ?? $true) }
+        $ingestFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $($fileConfig.ingest ?? $true) }
+        $contentFlag = if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $($fileConfig.content ?? $true) }
+        $casePackFlag = if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { [bool]$CasePack } else { $($fileConfig.case_pack ?? $true) }
+        $complianceFlag = if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $($fileConfig.compliance_snapshot ?? $false) }
 
         $flags = @{
           verify              = $verifyFlag
           ingest              = $ingestFlag
-          connectors          = $Connectors ? $Connectors : $($config.connectors ?? @('telegram'))
+          connectors          = $Connectors ? $Connectors : $($fileConfig.connectors ?? @('telegram'))
           content             = $contentFlag
-          content_limit       = $ContentLimit ? $ContentLimit : $($config.content_limit ?? 1)
-          content_next        = $ContentNext.IsPresent ? $ContentNext : $($config.content_next ?? $true)
+          content_limit       = $ContentLimit ? $ContentLimit : $($fileConfig.content_limit ?? 1)
+          content_next        = $ContentNext.IsPresent ? $ContentNext : $($fileConfig.content_next ?? $true)
           case_pack           = $casePackFlag
-          case_id             = $CaseId ? $CaseId : $($config.case_id)
+          case_id             = $CaseId ? $CaseId : $($fileConfig.case_id)
           compliance_snapshot = $complianceFlag
-          snapshot_mode       = $SnapshotMode ? $SnapshotMode : $($config.snapshot_mode ?? 'daily')
-          date_from           = $DateFrom ? $DateFrom : $($config.date_from)
-          date_to             = $DateTo ? $DateTo : $($config.date_to)
-          snapshot_out        = $SnapshotOut ? $SnapshotOut : $($config.snapshot_out ?? 'exports')
-          build_statepack     = $BuildStatepack.IsPresent ? $BuildStatepack : $($config.build_statepack ?? $true)
-          build_supportpack   = $BuildSupportpack.IsPresent ? $BuildSupportpack : $($config.build_supportpack ?? $false)
+          snapshot_mode       = $SnapshotMode ? $SnapshotMode : $($fileConfig.snapshot_mode ?? 'daily')
+          date_from           = $DateFrom ? $DateFrom : $($fileConfig.date_from)
+          date_to             = $DateTo ? $DateTo : $($fileConfig.date_to)
+          snapshot_out        = $SnapshotOut ? $SnapshotOut : $($fileConfig.snapshot_out ?? 'exports')
+          build_statepack     = $BuildStatepack.IsPresent ? $BuildStatepack : $($fileConfig.build_statepack ?? $true)
+          build_supportpack   = $BuildSupportpack.IsPresent ? $BuildSupportpack : $($fileConfig.build_supportpack ?? $false)
           daily_report        = $Daily.IsPresent
           dry_run             = $DryRun.IsPresent
         }
+
+        Write-Host "[DEBUG] Flags: $($flags | ConvertTo-Json -Depth 2 -Compress)" -ForegroundColor Magenta
 
         $steps = @(); $outputs = @(); $errors = @();
         $failureStep = $null
@@ -2069,8 +2107,9 @@ switch ($Command) {
           }
           # Step: ingest
           if ($flags.ingest) {
-            $conns = ($flags.connectors -join ',')
-            $cmdArgs = @('-m', 'src.ingest', '--connectors', $conns, '--ssot-root', '01_SYSTEM', '--out', 'output')
+            $conns = $flags.connectors
+            if ($conns -is [string]) { $conns = @($conns) }
+            $cmdArgs = @('-m', 'src.ingest', '--connectors') + $conns + @('--ssot-root', '01_SYSTEM', '--out', 'output')
             $cmdText = "$venvPython $($cmdArgs -join ' ')"
             Invoke-Step 'ingest' { & $venvPython @cmdArgs } $stepsRef $outputsRef $errorsRef -DryRun:$flags.dry_run -CommandText $cmdText
           }
@@ -2120,7 +2159,12 @@ switch ($Command) {
             Invoke-Step 'statepack' {
               if ($env:VO3LK3R_TEST_FAIL_STATEPACK -eq '1') { throw "forced fail (test)" }
               $spPath = (& pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\make_repo_root_zip.ps1') -OutDir exports -Prefix 'VO3LK3R_STATEPACK' | Select-Object -Last 1)
-              if ($spPath) { $spPath = $spPath.Trim() }
+              if ($spPath) {
+                $spPath = $spPath.Trim()
+                if ($spPath -match '^STATEPACK_PATH=') {
+                  $spPath = $spPath -replace '^STATEPACK_PATH=', ''
+                }
+              }
               if (-not $spPath) { throw "Statepack path missing (no output from make_repo_root_zip.ps1)" }
               if (-not (Test-Path -LiteralPath $spPath)) { throw "Statepack path not found: $spPath" }
               $statepackPathRef.Value = $spPath

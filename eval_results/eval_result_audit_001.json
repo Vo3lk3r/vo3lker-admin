@@ -1,0 +1,53 @@
+{
+  "query_id": "audit_001",
+  "timestamp": "2026-01-21T21:25:11.973786",
+  "evaluators": {
+    "data_integrity": {
+      "query_id": "audit_001",
+      "format_compliance": true,
+      "manifest_integrity": true,
+      "invalid_json": [],
+      "missing_manifest_fields": {},
+      "json_files_checked": 72,
+      "manifest_files_checked": 0,
+      "status": "pass",
+      "reason": "JSON valid: True, Manifests valid: True",
+      "counted": true
+    },
+    "completion_rate": {
+      "query_id": "audit_001",
+      "completion_rate": 0.0,
+      "missing_outputs": [],
+      "present_outputs": [],
+      "status": "partial",
+      "reason": "No expected outputs defined for query type"
+    },
+    "performance_governance": {
+      "status": "pass",
+      "score": 1.0,
+      "violations": [],
+      "recommendations": [],
+      "severity": "info"
+    },
+    "step_accuracy": {
+      "query_id": "audit_001",
+      "exit_code_match": true,
+      "exit_code_accuracy": 1.0,
+      "expected_exit_code": 0,
+      "actual_exit_code": 0,
+      "steps_match_rate": 1.0,
+      "step_details": {},
+      "overall_accuracy": 1.0,
+      "status": "pass"
+    },
+    "semantic_quality": {
+      "status": "partial",
+      "score": 0.56,
+      "completeness": 0.6,
+      "clarity": 0.5,
+      "reason": "Fallback scoring (Claude unavailable)",
+      "error_category": "none"
+    }
+  },
+  "overall_status": "partial"
+}

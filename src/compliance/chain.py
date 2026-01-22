@@ -7,12 +7,13 @@ from __future__ import annotations
 from typing import Any
 
 
-def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
+def build_chain(inventory_obj: dict[str, Any], case_id: str | None = None) -> dict[str, Any]:
     """
     Build chain of custody from inventory data.
 
     Args:
         inventory_obj: Inventory object from build_inventory
+        case_id: Optional Case ID to link this chain to
 
     Returns:
         Chain of custody JSON object
@@ -23,6 +24,9 @@ def build_chain(inventory_obj: dict[str, Any]) -> dict[str, Any]:
         "inventory_hash": inventory_obj.get("hash", ""),
         "artifacts": [],
     }
+
+    if case_id:
+        chain_payload["case_id"] = case_id
 
     # Build artifact list from inventory
     for artifact_group in inventory_obj.get("artifacts", {}).values():

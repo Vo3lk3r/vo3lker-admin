@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  vo3lkr-mcp:
+    build: .
+    image: vo3lkr-setup-check:latest
+    container_name: vo3lkr-mcp
+    environment:
+      - VO3LKR_ENV=production
+      - VO3LKR_LOG_LEVEL=INFO
+      - MCP_SERVER_NAME=vo3lkr-meta-governor
+    volumes:
+      - ./output:/app/output
+    # If using stdio, we typically attach to it.
+    # If using SSE/HTTP, we would expose ports.
+    # For now, we assume this container might be used as part of a larger composition
+    # or run interactively.
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    restart: unless-stopped

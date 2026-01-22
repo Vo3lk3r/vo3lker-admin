@@ -1,0 +1,16 @@
+gates:
+  critical_failures:
+    max: 0
+    action: "block"
+  core_passrate:
+    min: 95.0
+    action: "block"
+  regression_passrate:
+    min: 90.0
+    action: "warn"
+  latency_p95:
+    max: 2000
+    action: "warn"
+  cost_per_1k:
+    max: 5.00
+    action: "notify"

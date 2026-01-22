@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -85,13 +86,39 @@ def _resolve_user_path(root: Path, ssot_root: Path, path_str: str) -> Path:
 
 
 def _iter_files(path: Path) -> Iterable[Path]:
+    """Iterate files recursively, skipping common build/output directories."""
+    # Safety: Denylist for recursive scanning
+    denylist = {
+        ".git",
+        ".venv",
+        "venv",
+        "__pycache__",
+        "reports",
+        "output",
+        "out",
+        "backup",
+        "node_modules",
+        "dist",
+        "build",
+        ".pytest_cache",
+        ".mypy_cache",
+    }
+
     if path.is_file():
         yield path
         return
+
     if path.is_dir():
-        for p in sorted(path.rglob("*")):
-            if p.is_file():
-                yield p
+        # Use os.walk for control over recursion
+        for root, dirs, files in os.walk(path):
+            # Modify dirs in-place to skip denylisted directories
+            dirs[:] = [d for d in dirs if d not in denylist]
+
+            # Sort for determinism
+            dirs.sort()
+
+            for f in sorted(files):
+                yield Path(root) / f
 
 
 def _load_schema_required(schema_path: Path) -> list[str]:
@@ -644,7 +671,7 @@ def _build_case_pack_impl(
 
     # Build chain.json
     chain_json = (idx_dir / "chain.json").resolve()
-    chain_obj = build_chain(inventory_obj)
+    chain_obj = build_chain(inventory_obj, case_id=case_id)
     chain_json.write_text(json.dumps(chain_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     # Manifest for chain.json
     chain_manifest = idx_dir / "chain.manifest.json"

@@ -6,10 +6,10 @@ import hashlib
 import json
 import os
 import time
+from collections.abc import Iterable
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterable
 
 from .contracts import (
     AgentCallable,
@@ -25,12 +25,14 @@ from .contracts import (
 
 def _stable_trace_id(case_id: str, payload: dict) -> str:
     serialized = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    digest = hashlib.sha256(f"{case_id}:{serialized}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(f"{case_id}:{serialized}".encode()).hexdigest()
     return digest[:16]
 
 
 def _stable_timestamp(timestamp_s: float) -> str:
-    return datetime.fromtimestamp(timestamp_s, tz=timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return (
+        datetime.fromtimestamp(timestamp_s, tz=timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    )
 
 
 def _sorted_errors(errors: Iterable[ErrorInfo]) -> tuple[ErrorInfo, ...]:
@@ -47,7 +49,7 @@ def _file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
             break
         except FileExistsError:
             if time.monotonic() - start >= timeout_s:
-                raise TimeoutError(f"Timed out acquiring lock {lock_path}")
+                raise TimeoutError(f"Timed out acquiring lock {lock_path}") from None
             time.sleep(poll_s)
     try:
         os.write(fd, str(os.getpid()).encode("utf-8"))
@@ -81,7 +83,9 @@ def _ensure_within_out_dir(out_dir: Path, target: Path) -> None:
         raise ValueError(f"Artifact path {target} escapes out_dir {out_dir}")
 
 
-def write_artifact(out_dir: Path, relative_path: str, data: bytes | str, *, case_id: str, trace_id: str) -> ArtifactInfo:
+def write_artifact(
+    out_dir: Path, relative_path: str, data: bytes | str, *, case_id: str, trace_id: str
+) -> ArtifactInfo:
     if isinstance(data, str):
         payload = data.encode("utf-8")
     else:
@@ -97,7 +101,9 @@ def write_artifact(out_dir: Path, relative_path: str, data: bytes | str, *, case
         if path.exists():
             existing = path.read_bytes()
             if _sha256_bytes(existing) == payload_hash:
-                return ArtifactInfo(path=str(path.relative_to(out_dir)), sha256=payload_hash, bytes=len(payload), reused=True)
+                return ArtifactInfo(
+                    path=str(path.relative_to(out_dir)), sha256=payload_hash, bytes=len(payload), reused=True
+                )
         _atomic_write(path, payload)
         metadata_path = path.with_suffix(path.suffix + ".meta.json")
         mtime = path.stat().st_mtime

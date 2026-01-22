@@ -125,10 +125,34 @@ class DataIntegrityEvaluator:
                 missing_fields[manifest_file.name] = ["(invalid JSON)"]
                 manifest_valid = False
 
+        # Check PDF compliance
+        pdf_files = list(output_path.glob("*.pdf"))
+        pdf_valid = True
+        invalid_pdfs = []
+
+        for pdf_file in pdf_files:
+            try:
+                # Check header magic bytes
+                with open(pdf_file, "rb") as f:
+                    header = f.read(5)
+                if not header.startswith(b"%PDF-"):
+                    invalid_pdfs.append(pdf_file.name)
+                    pdf_valid = False
+            except Exception:
+                invalid_pdfs.append(pdf_file.name)
+                pdf_valid = False
+
+        pdf_compliance = {
+            "valid": len(pdf_files) - len(invalid_pdfs),
+            "invalid": len(invalid_pdfs),
+            "invalid_files": invalid_pdfs,
+            "status": pdf_valid,
+        }
+
         # Determine status
-        if format_valid and manifest_valid and not missing_fields:
+        if format_valid and manifest_valid and pdf_valid and not missing_fields:
             status = "pass"
-        elif format_valid or manifest_valid:
+        elif format_valid or manifest_valid or pdf_valid:
             status = "partial"
         else:
             status = "fail"
@@ -137,11 +161,13 @@ class DataIntegrityEvaluator:
             "query_id": query_id,
             "format_compliance": format_valid,
             "manifest_integrity": manifest_valid,
+            "pdf_compliance": pdf_compliance,
             "invalid_json": invalid_json,
             "missing_manifest_fields": missing_fields,
             "json_files_checked": len(json_files),
             "manifest_files_checked": len(manifest_files),
+            "pdf_files_checked": len(pdf_files),
             "status": status,
-            "reason": f"JSON valid: {format_valid}, Manifests valid: {manifest_valid}",
+            "reason": f"JSON: {format_valid}, Manifests: {manifest_valid}, PDF: {pdf_valid}",
             "counted": True,
         }
