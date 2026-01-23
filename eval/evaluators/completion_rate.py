@@ -62,6 +62,18 @@ class CompletionRateEvaluator:
             - status: "pass"|"partial"|"fail"
         """
         # Auto-detect expected outputs from query type
+        dataset_type = kwargs.get("dataset_type", "")
+        if dataset_type == "artifactless":
+            # Artifactless runs aren't expected to produce standard artifacts
+            return {
+                "query_id": query_id,
+                "completion_rate": 1.0,
+                "missing_outputs": [],
+                "present_outputs": [],
+                "status": "pass",
+                "reason": "Artifactless mode (no outputs expected)",
+            }
+
         if expected_outputs is None:
             if "verify" in query_id.lower():
                 expected_outputs = self.EXPECTED_VERIFY_OUTPUTS

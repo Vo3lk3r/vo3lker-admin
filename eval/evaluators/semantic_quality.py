@@ -285,7 +285,9 @@ Respond with JSON:
             completeness = max(0.0, completeness - 0.25)
         elif category_upper == "COMPLIANCE":
             # Compliance violations: clarity bonus (explicit violation)
-            clarity = min(1.0, clarity + 0.10)
+            # Completeness is also better because stopping IS the correct action
+            clarity = min(1.0, clarity + 0.20)
+            completeness = max(completeness, 0.5)
         elif category_upper == "IO":
             # I/O errors: completeness penalty (missing resources)
             completeness = max(0.0, completeness - 0.30)
