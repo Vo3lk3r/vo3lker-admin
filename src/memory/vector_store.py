@@ -1,124 +1,75 @@
-"""
-Vector store implementation using ChromaDB.
-"""
-
+import os
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 import chromadb
-import structlog
-from chromadb.utils import embedding_functions
 
 from src.config import settings
-from src.tracing import trace_operation
-
-from .base import MemoryInterface, MemoryItem
-
-logger = structlog.get_logger()
 
 
-class VectorMemory(MemoryInterface):
+@dataclass
+class VectorSearchResult:
+    id: str
+    document: str
+    metadata: dict[str, Any]
+    distance: float
+
+
+class VectorStore:
     """
-    Persistent memory using ChromaDB for vector storage.
+    Local Vector Store using ChromaDB.
     """
 
-    def __init__(
-        self, collection_name: str | None = None, persist_path: str | None = None, use_ephemeral: bool = False
-    ):
+    def __init__(self, collection_name: str = "vo3lkr_memory"):
+        self.persist_dir = str(settings.repo_root / "data" / "chroma_db")
+        os.makedirs(self.persist_dir, exist_ok=True)
+
+        self.client = chromadb.PersistentClient(path=self.persist_dir)
+
+        # Use default embedding function for now (SentenceTransformer)
+        # In prod, we might want OpenAIEmbeddingFunction if we have the key
+        self.collection = self.client.get_or_create_collection(name=collection_name)
+
+    def add_documents(self, documents: list[str], metadatas: list[dict[str, Any]] | None = None) -> list[str]:
         """
-        Initialize the vector memory.
-
-        Args:
-            collection_name: Name of the collection to use.
-            persist_path: Directory to store the database.
-            use_ephemeral: Force use of in-memory database (for testing).
+        Add documents to the store.
+        Returns list of IDs.
         """
-        self.collection_name = collection_name or settings.memory_collection_name
-        self.persist_path = persist_path or str(settings.memory_path)
+        ids = [str(uuid.uuid4()) for _ in documents]
 
-        # Initialize Client
-        if use_ephemeral:
-            self.client = chromadb.EphemeralClient()
-        else:
-            try:
-                self.client = chromadb.PersistentClient(path=self.persist_path)
-            except Exception as e:
-                logger.warning("failed_to_init_chromadb_persistent", error=str(e))
-                logger.info("falling_back_to_ephemeral_client")
-                self.client = chromadb.EphemeralClient()
+        # Ensure metadatas is a list if provided
+        if metadatas is None:
+            metadatas = [{"timestamp": "unknown"} for _ in documents]
 
-        # Initialize Embedding Function (using default sentence-transformers)
-        # Note: This downloads the model on first run.
-        try:
-            self.embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(model_name="all-MiniLM-L6-v2")
-        except Exception as e:
-            logger.error("failed_to_load_embedding_model", error=str(e))
-            # Fallback or raise? For now, we rely on default being available or installed.
-            raise
+        self.collection.add(documents=documents, metadatas=metadatas, ids=ids)
+        return ids
 
-        # Get or Create Collection
-        self.collection = self.client.get_or_create_collection(
-            name=self.collection_name, embedding_function=self.embedding_fn, metadata={"hnsw:space": "cosine"}
-        )
+    def query(self, query_text: str, n_results: int = 3) -> list[VectorSearchResult]:
+        """
+        Semantic search.
+        """
+        results = self.collection.query(query_texts=[query_text], n_results=n_results)
 
-        logger.info("vector_memory_initialized", collection=self.collection_name, path=self.persist_path)
+        # Parse Chroma result structure
+        # results is a dict of lists of lists (batch format)
+        output = []
+        if results["ids"] and results["ids"][0]:
+            count = len(results["ids"][0])
+            for i in range(count):
+                output.append(
+                    VectorSearchResult(
+                        id=results["ids"][0][i],
+                        document=results["documents"][0][i] if results["documents"] else "",
+                        metadata=results["metadatas"][0][i] if results["metadatas"] else {},
+                        distance=results["distances"][0][i] if results["distances"] else 0.0,
+                    )
+                )
 
-    def add(self, content: str, metadata: dict[str, Any] | None = None) -> str:
-        """Add content to vector store."""
-        with trace_operation("memory.add", {"collection": self.collection_name}):
-            doc_id = str(uuid.uuid4())
-            meta = metadata or {}
+        return output
 
-            # Chroma requires non-empty metadata dicts or None?
-            # Actually it handles empty dicts fine usually, but let's ensure it's safe.
-            if not meta:
-                meta = {"timestamp": "unknown"}
+    def delete(self, ids: list[str]) -> None:
+        self.collection.delete(ids=ids)
 
-            try:
-                self.collection.add(documents=[content], metadatas=[meta], ids=[doc_id])
-                logger.debug("memory_added", id=doc_id)
-                return doc_id
-            except Exception as e:
-                logger.error("failed_to_add_memory", error=str(e))
-                raise
-
-    def search(self, query: str, limit: int = 5, min_score: float = 0.0) -> list[MemoryItem]:
-        """Search vector store."""
-        with trace_operation("memory.search", {"query": query, "limit": limit}):
-            try:
-                results = self.collection.query(query_texts=[query], n_results=limit)
-
-                items = []
-                if results["documents"]:
-                    # results structure is list of lists (for batch queries)
-                    docs = results["documents"][0]
-                    metas = results["metadatas"][0]
-                    distances = results["distances"][0] if results["distances"] else [0.0] * len(docs)
-
-                    for i in range(len(docs)):
-                        # Chroma returns distance. Convert to similarity score (approximate).
-                        # Cosine distance: 0 is identical, 2 is opposite.
-                        # Score = 1 - (distance / 2) roughly, or just use distance.
-                        # For simplicity, we pass raw distance as score inverse or just 1-dist.
-                        dist = distances[i]
-                        score = 1.0 - dist  # Simple linear conversion, not mathematically perfect but usable.
-
-                        if score >= min_score:
-                            items.append(MemoryItem(content=docs[i], metadata=metas[i], score=score))
-
-                return items
-
-            except Exception as e:
-                logger.error("failed_to_search_memory", error=str(e))
-                return []
-
-    def clear(self) -> None:
-        """Delete and recreate collection."""
-        try:
-            self.client.delete_collection(self.collection_name)
-            self.collection = self.client.get_or_create_collection(
-                name=self.collection_name, embedding_function=self.embedding_fn
-            )
-            logger.info("memory_cleared")
-        except Exception as e:
-            logger.error("failed_to_clear_memory", error=str(e))
+    def count(self) -> int:
+        return self.collection.count()
