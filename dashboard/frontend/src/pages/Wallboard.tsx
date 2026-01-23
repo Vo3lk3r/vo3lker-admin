@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Grid, Typography, LinearProgress } from '@mui/material';
-import { getSystemStatus, getAgents, getEvalMetrics, getComplianceAlerts, getSystemLogs } from '../api';
-import { SystemStatus, Agent, EvalMetrics, ComplianceAlert } from '../types';
+import { getSystemStatus, getAgents, getEvalMetrics, getComplianceAlerts, getSystemLogs, getCostMetrics } from '../api';
+import { SystemStatus, Agent, EvalMetrics, ComplianceAlert, CostMetrics } from '../types';
 import { GlassPanel, SF_COLORS, StatusIndicator, MetricCard, NetworkGraph, LogTerminal } from '../components/SciFiComponents';
+import { CostWidget } from '../components/CostWidget';
 
 const Wallboard: React.FC = () => {
     const [status, setStatus] = useState<SystemStatus | null>(null);
     const [agents, setAgents] = useState<Agent[]>([]);
     const [metrics, setMetrics] = useState<EvalMetrics | null>(null);
+    const [costMetrics, setCostMetrics] = useState<CostMetrics | null>(null);
     const [alerts, setAlerts] = useState<ComplianceAlert[]>([]);
     const [logs, setLogs] = useState<string[]>([]);
     const [netHistory, setNetHistory] = useState<number[]>(new Array(30).fill(0));
@@ -15,18 +17,20 @@ const Wallboard: React.FC = () => {
 
     const fetchData = async () => {
         try {
-            const [s, a, m, c, l] = await Promise.all([
+            const [s, a, m, c, l, cm] = await Promise.all([
                 getSystemStatus(),
                 getAgents(),
                 getEvalMetrics(),
                 getComplianceAlerts(),
-                getSystemLogs()
+                getSystemLogs(),
+                getCostMetrics()
             ]);
             setStatus(s.data);
             setAgents(a.data);
             setMetrics(m.data);
             setAlerts(c.data);
             setLogs(prev => [...l.data, ...prev].slice(0, 50));
+            setCostMetrics(cm);
             setNetHistory(prev => [...prev.slice(1), s.data.net_mbps]);
             setLastUpdate(new Date());
         } catch (error) {
@@ -154,6 +158,12 @@ const Wallboard: React.FC = () => {
                         <Typography variant="h6" color={SF_COLORS.cyan} sx={{ mb: 2, fontFamily: '"Share Tech Mono"', borderBottom: `1px solid ${SF_COLORS.cyan}40` }}>
                             SYSTEM RESOURCES
                         </Typography>
+
+                        {/* Cost Widget Integration */}
+                        <Box sx={{ mb: 3 }}>
+                            <CostWidget metrics={costMetrics} />
+                        </Box>
+
                         <Box sx={{ mb: 4 }}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                                 <Typography variant="overline" sx={{ color: SF_COLORS.text, fontFamily: '"Share Tech Mono"' }}>CPU CORE 0-3</Typography>

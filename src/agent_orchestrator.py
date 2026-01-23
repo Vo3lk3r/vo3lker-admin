@@ -52,6 +52,15 @@ class AgentNode:
     retries: int = 2
     """Number of retries on failure"""
 
+    requires_approval: bool = False
+    """If True, workflow pauses before this agent runs"""
+
+
+class ApprovalTimeoutError(Exception):
+    """Raised when approval is not granted within timeout."""
+
+    pass
+
 
 @dataclass(frozen=True)
 class WorkflowResult:
@@ -111,12 +120,14 @@ class AgentOrchestrator:
             self.tracer = _tracer
         else:
             self.tracer = None
+        self._approvals: dict[str, asyncio.Future] = {}
 
     def register_agent(
         self,
         name: str,
         agent: Agent,
         depends_on: list[str] | None = None,
+        requires_approval: bool = False,
     ) -> None:
         """
         Register an agent in the orchestrator.
@@ -125,9 +136,7 @@ class AgentOrchestrator:
             name: Agent name (unique identifier)
             agent: Agent instance
             depends_on: Optional list of agent names this depends on
-
-        Raises:
-            ValueError: If name already registered
+            requires_approval: If True, workflow waits for manual approval
         """
         if name in self._agents:
             raise ValueError(f"Agent {name} already registered")
@@ -138,9 +147,31 @@ class AgentOrchestrator:
             depends_on=depends_on or [],
             timeout=agent.config.timeout,
             retries=agent.config.retries,
+            requires_approval=requires_approval,
         )
         self._agents[name] = node
-        self.logger.info(f"Registered agent: {name}")
+        self.logger.info(f"Registered agent: {name} (approval_required={requires_approval})")
+
+    def approve_agent(self, agent_name: str) -> bool:
+        """
+        Grant approval for a pending agent.
+
+        Returns:
+            True if agent was waiting and approved, False otherwise
+        """
+        if agent_name in self._approvals and not self._approvals[agent_name].done():
+            self._approvals[agent_name].set_result(True)
+            return True
+        return False
+
+    def reject_agent(self, agent_name: str) -> bool:
+        """
+        Reject a pending agent (cancels execution).
+        """
+        if agent_name in self._approvals and not self._approvals[agent_name].done():
+            self._approvals[agent_name].set_result(False)
+            return True
+        return False
 
     async def run_workflow(
         self,
@@ -239,7 +270,7 @@ class AgentOrchestrator:
                         failed.add(agent_name)
                         # Create artificial failure result
                         agent_results[agent_name] = AgentResult(
-                            status="failure", output={}, duration_seconds=0.0, error=str(result)
+                            agent_name=agent_name, status="failure", output={}, duration_seconds=0.0, error=str(result)
                         )
                     elif result.status == "failure":
                         failed.add(agent_name)
@@ -271,6 +302,32 @@ class AgentOrchestrator:
     async def _run_single_agent(self, agent_name: str) -> AgentResult:
         """Run a single agent and update state."""
         node = self._agents[agent_name]
+
+        # Approval Check
+        if node.requires_approval:
+            self.logger.info(f"Agent {agent_name} waiting for approval...")
+            await self._state.set(f"{agent_name}.status", "waiting_approval", agent_name="orchestrator")
+
+            loop = asyncio.get_running_loop()
+            approval_future = loop.create_future()
+            self._approvals[agent_name] = approval_future
+
+            try:
+                approved = await asyncio.wait_for(approval_future, timeout=86400)  # 24h timeout
+                del self._approvals[agent_name]
+
+                if not approved:
+                    self.logger.info(f"Agent {agent_name} was rejected.")
+                    return AgentResult(
+                        agent_name=agent_name,
+                        status="skipped",
+                        output={"reason": "Manual rejection"},
+                        duration_seconds=0.0,
+                    )
+            except asyncio.TimeoutError as e:
+                del self._approvals[agent_name]
+                raise ApprovalTimeoutError(f"Agent {agent_name} timed out waiting for approval") from e
+
         self.logger.info(f"Starting agent: {agent_name}")
 
         # Get current state snapshot
@@ -281,7 +338,7 @@ class AgentOrchestrator:
             result = await node.agent.run(input_data)
         except Exception as e:
             self.logger.exception(f"Unhandled exception in agent {agent_name}")
-            return AgentResult(agent_name=agent_name, status="failure", output={}, duration_seconds=0.0, error=str(e))
+            return AgentResult(status="failure", output={}, duration_seconds=0.0, error=str(e))
 
         # Update shared state with results (thread-safe via lock)
         await self._state.set(

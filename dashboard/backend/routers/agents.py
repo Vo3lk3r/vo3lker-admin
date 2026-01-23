@@ -71,11 +71,17 @@ def get_agents():
             else:
                 last_active_str = "never"
 
+            # Fetch extra metrics from orchestrator state (if available)
+            # For now, we return placeholders or extract from logs/traces if implemented
+            token_usage = 0
+            retries = 0
+
             agent_list.append(
                 {
                     "name": agent_name,
                     "status": status,
                     "last_active": last_active_str,
+                    "metrics": {"token_usage": token_usage, "retries": retries},
                 }
             )
 

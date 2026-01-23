@@ -30,6 +30,10 @@ export const getRecentTraces = async (): Promise<Trace[]> => {
     const response = await api.get('/traces/recent');
     return response.data;
 };
+export const getCostMetrics = async (): Promise<CostMetrics> => {
+    const response = await api.get('/metrics/cost');
+    return response.data;
+};
 export const getSystemLogs = () => api.get<string[]>('/system/logs');
 
 export default api;

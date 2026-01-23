@@ -46,6 +46,14 @@ export interface Trace {
     status: 'ok' | 'error';
 }
 
+export interface CostMetrics {
+    used_tokens: number;
+    limit_tokens: number;
+    remaining_tokens: number;
+    is_exceeded: boolean;
+    usage_pct: number;
+}
+
 export enum TaskPriority {
     LOW = 'low',
     MEDIUM = 'medium',

@@ -121,6 +121,23 @@ def get_compliance_alerts():
     return sorted(alerts, key=lambda x: x["timestamp"], reverse=True)
 
 
+@router.get("/metrics/cost")
+def get_cost_metrics():
+    """Get current token budget status."""
+    from src.cost_control import get_token_budget
+
+    budget = get_token_budget()
+    status = budget.get_status()
+
+    return {
+        "used_tokens": status.used,
+        "limit_tokens": status.limit,
+        "remaining_tokens": status.remaining,
+        "is_exceeded": status.is_exceeded,
+        "usage_pct": round((status.used / status.limit) * 100, 1) if status.limit > 0 else 100.0,
+    }
+
+
 @router.get("/metrics/eval")
 def get_eval_metrics():
     """Get evaluation metrics from eval/results/evaluation_summary.json."""
