@@ -350,6 +350,20 @@
         "time_to_effect": "2min",
         "difficulty": "low"
       }
+    },
+    {
+      "id": "error_correction_analysis",
+      "name": "Error Correction Analysis",
+      "text": "Agent: [AGENT_NAME]. Error: [ERROR_MSG].\nInput Snippet: [INPUT_SNIPPET].\n\nTask: Analyze why the agent failed. Suggest modifications to the input parameters to fix the error.\nOutput Format (JSON only):\n{\n  \"reason\": \"Brief explanation of failure\",\n  \"new_input\": { \"key\": \"value\" }\n}\n\nNote: Only include keys in 'new_input' that need to change.",
+      "tags": [
+        "system",
+        "debug",
+        "retry"
+      ],
+      "metadata": {
+        "time_to_effect": "1min",
+        "difficulty": "medium"
+      }
     }
   ]
 }
