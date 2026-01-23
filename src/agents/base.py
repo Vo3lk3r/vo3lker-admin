@@ -77,6 +77,9 @@ class AgentResult:
     retries_used: int = 0
     """Number of retries actually used"""
 
+    token_usage: dict[str, int] | None = None
+    """Token usage statistics"""
+
 
 class Agent:
     """

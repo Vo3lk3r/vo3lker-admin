@@ -85,9 +85,14 @@ class LLMClient:
         max_tokens: int = 500,
         retries: int = 3,
         base_delay: float = 1.0,
+        json_mode: bool = False,
     ) -> dict[str, Any]:
         """
         Generate completion with retry logic.
+
+        Args:
+            ...
+            json_mode: If True, enforces JSON output format
 
         Returns:
             Dict containing:
@@ -96,11 +101,18 @@ class LLMClient:
             - model: str
 
         Raises:
-            RuntimeError: If LLM is not configured
+            RuntimeError: If LLM is not configured or budget exceeded
             Exception: If call fails after retries
         """
         if not self.client:
             raise RuntimeError("LLM Client is not configured or failed to initialize.")
+
+        # Check budget before proceeding
+        from src.cost_control import get_token_budget
+
+        budget = get_token_budget()
+        if not budget.check_and_reserve():
+            raise RuntimeError("Token budget exceeded. Operation blocked by Cost Control.")
 
         last_exception = None
 
@@ -108,15 +120,20 @@ class LLMClient:
         with trace_operation("llm_generate", {"model": self.deployment_name}) as span:
             for attempt in range(retries + 1):
                 try:
-                    response = self.client.chat.completions.create(
-                        model=self.deployment_name,
-                        messages=[
+                    kwargs = {
+                        "model": self.deployment_name,
+                        "messages": [
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": user_prompt},
                         ],
-                        temperature=temperature,
-                        max_tokens=max_tokens,
-                    )
+                        "temperature": temperature,
+                        "max_tokens": max_tokens,
+                    }
+
+                    if json_mode:
+                        kwargs["response_format"] = {"type": "json_object"}
+
+                    response = self.client.chat.completions.create(**kwargs)
 
                     content = response.choices[0].message.content
                     usage = {
@@ -124,6 +141,9 @@ class LLMClient:
                         "completion_tokens": response.usage.completion_tokens,
                         "total_tokens": response.usage.total_tokens,
                     }
+
+                    # Record consumption
+                    budget.consume(usage["total_tokens"])
 
                     # Add token usage to span
                     if hasattr(span, "set_attribute"):
