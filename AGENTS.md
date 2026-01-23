@@ -208,28 +208,43 @@ else { Write-Warning "⚠ Eval metrics below threshold" }
 
 ## 🔄 Agent-Interaktionen
 
+Das System nutzt nun eine **parallele Orchestrierung** (ab Phase 3), um unabhängige Agenten gleichzeitig auszuführen.
+
 ```
 ┌──────────────────────────────────────────────────────────┐
 │                   CI/CD Orchestrator                     │
 │                     (vo3lkr.ps1)                         │
 └───────────┬──────────────────────────────────────────────┘
             │
-            ├─► Autopilot Agent (automation.py)
-            │   └─► Tracing Observer (src/tracing.py)
-            │
-            ├─► Compliance Agent (compliance_snapshot.py)
-            │   └─► case_pack.py → Evidence Bundle
-            │
-            ├─► Content Build Agent (content_build.py)
-            │   └─► vo3lkr_template_pdf.py → PDF Reports
-            │
-            └─► Evaluation Agent (eval/runner.py)
-                ├─► Step Accuracy Evaluator
-                ├─► Data Integrity Evaluator
-                ├─► Completion Rate Evaluator
-                └─► Semantic Quality Evaluator
-                    └─► Azure OpenAI (Claude Sonnet 4)
+            ▼
+┌──────────────────────────────────────────────────────────┐
+│               Agent Orchestrator (Async)                 │
+│                 (src/agent_orchestrator.py)              │
+└───────────┬──────────────────────────────────┬───────────┘
+            │                                  │
+    ┌───────▼────────┐                ┌────────▼───────┐
+    │ Autopilot      │                │ Compliance     │
+    │ (Validation)   │                │ (Snapshot)     │
+    └───────┬────────┘                └────────┬───────┘
+            │                                  │
+            │          (Parallel)              │
+            ├──────────────────────────────────┤
+            │                                  │
+    ┌───────▼────────┐                ┌────────▼───────┐
+    │ Content Build  │                │ Evaluation     │
+    │ (Reports)      │                │ (Quality)      │
+    └────────────────┘                └────────────────┘
 ```
+
+Die Orchestrierung basiert auf einem **Dependency Graph**. Agenten warten nur auf ihre expliziten Abhängigkeiten. Unabhängige Pfade (z.B. Compliance-Checks und Content-Generierung) laufen parallel.
+
+### Shared State Management
+Die Kommunikation zwischen Agenten erfolgt über den `SharedStateManager` (Thread-safe, Versioned).
+- **Write**: `await state.set("compliance.result", {...})`
+- **Read**: `state.get("compliance.result")`
+- **Subscription**: Agenten können auf Änderungen reagieren (`state.subscribe("*.status", callback)`).
+
+---
 
 ---
 

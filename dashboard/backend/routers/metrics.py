@@ -153,6 +153,50 @@ def get_eval_metrics():
     return metrics
 
 
+@router.get("/metrics/eval/details")
+def get_eval_details():
+    """Get detailed evaluation results from eval/results/evaluation_results.json."""
+    results_file = settings.repo_root / "eval" / "results" / "evaluation_results.json"
+    details = []
+
+    if results_file.exists():
+        try:
+            content = json.loads(results_file.read_text(encoding="utf-8"))
+            rows = content.get("rows", [])
+
+            for row in rows:
+                # Extract core info
+                query_id = row.get("inputs.query_id", "unknown")
+                timestamp = row.get("inputs.execution_timestamp", "")
+
+                # Extract evaluator results
+                evaluators = {}
+                for key, val in row.items():
+                    if key.startswith("outputs.") and ".status" in key:
+                        # key format: outputs.evaluator_name.status
+                        parts = key.split(".")
+                        if len(parts) >= 3:
+                            eval_name = parts[1]
+                            if eval_name not in evaluators:
+                                evaluators[eval_name] = {}
+                            evaluators[eval_name]["status"] = val
+
+                    if key.startswith("outputs.") and ".score" in key:
+                        parts = key.split(".")
+                        if len(parts) >= 3:
+                            eval_name = parts[1]
+                            if eval_name not in evaluators:
+                                evaluators[eval_name] = {}
+                            evaluators[eval_name]["score"] = val
+
+                details.append({"query_id": query_id, "timestamp": timestamp, "evaluators": evaluators})
+
+        except Exception as e:
+            logger.error("failed_to_load_eval_details", error=str(e))
+
+    return details
+
+
 @router.get("/traces/recent")
 def get_recent_traces():
     """Get recent operation traces from logs/traces.jsonl."""

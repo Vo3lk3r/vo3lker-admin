@@ -28,6 +28,17 @@ export interface EvalMetrics {
     p95_latency_ms: number;
 }
 
+export interface EvalResult {
+    status: string;
+    score?: number;
+}
+
+export interface EvalDetail {
+    query_id: string;
+    timestamp: string;
+    evaluators: Record<string, EvalResult>;
+}
+
 export interface Trace {
     span_id: string;
     name: string;

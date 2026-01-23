@@ -16,8 +16,20 @@ export const deleteTask = (id: number) => api.delete(`/tasks/${id}`);
 // New Command Center Endpoints
 export const getSystemStatus = () => api.get<SystemStatus>('/system/status');
 export const getComplianceAlerts = () => api.get<ComplianceAlert[]>('/compliance/alerts');
-export const getEvalMetrics = () => api.get<EvalMetrics>('/metrics/eval');
-export const getRecentTraces = () => api.get<Trace[]>('/traces/recent');
+export const getEvalMetrics = async (): Promise<EvalMetrics> => {
+    const response = await api.get('/metrics/eval');
+    return response.data;
+};
+
+export const getEvalDetails = async (): Promise<EvalDetail[]> => {
+    const response = await api.get('/metrics/eval/details');
+    return response.data;
+};
+
+export const getRecentTraces = async (): Promise<Trace[]> => {
+    const response = await api.get('/traces/recent');
+    return response.data;
+};
 export const getSystemLogs = () => api.get<string[]>('/system/logs');
 
 export default api;

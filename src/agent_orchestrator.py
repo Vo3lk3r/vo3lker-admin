@@ -181,53 +181,79 @@ class AgentOrchestrator:
                 await self._state.set(key, value, agent_name="orchestrator")
 
         try:
-            # Resolve execution order
-            execution_order = self._resolve_execution_order(workflow)
-            self.logger.info(f"Execution order: {' → '.join(execution_order)}")
+            # Resolve execution order (for info logging)
+            execution_order_linear = self._resolve_execution_order(workflow)
+            self.logger.info(f"Target flow: {' → '.join(execution_order_linear)}")
 
-            # Group agents into batches by dependency depth
+            # Parallel Execution Loop
             agent_results: dict[str, AgentResult] = {}
             executed: set[str] = set()
+            failed: set[str] = set()
 
-            for agent_name in execution_order:
-                node = self._agents[agent_name]
+            # Agents to run (set of names)
+            remaining_agents = set(workflow)
 
-                # Wait for dependencies to complete
-                while not all(dep in executed for dep in node.depends_on):
-                    await asyncio.sleep(0.1)
+            while remaining_agents:
+                # Find runnable agents:
+                # 1. Dependencies are met (in executed set)
+                # 2. Dependencies did not fail
+                # 3. Not yet executed
+                runnable_batch = []
 
-                # Execute agent
-                self.logger.info(f"Starting agent: {agent_name}")
-                input_data = self._state.dump_state()
+                for agent_name in list(remaining_agents):
+                    node = self._agents[agent_name]
 
-                result = await node.agent.run(input_data)
-                agent_results[agent_name] = result
+                    # Check if dependencies failed
+                    if any(dep in failed for dep in node.depends_on):
+                        self.logger.warning(f"Skipping {agent_name} due to failed dependencies")
+                        failed.add(agent_name)
+                        remaining_agents.remove(agent_name)
+                        continue
 
-                # Update shared state with results
-                await self._state.set(
-                    f"{agent_name}.result",
-                    {
-                        "status": result.status,
-                        "output": result.output,
-                        "duration": result.duration_seconds,
-                    },
-                    agent_name="orchestrator",
-                    change_summary=f"Agent {agent_name} completed with status {result.status}",
-                )
+                    # Check if dependencies completed
+                    if all(dep in executed for dep in node.depends_on):
+                        runnable_batch.append(agent_name)
 
-                executed.add(agent_name)
+                if not runnable_batch and remaining_agents:
+                    # No progress possible (should be caught by cycle check, but safety net)
+                    raise RuntimeError(f"Deadlock detected. Remaining: {remaining_agents}")
 
-                if result.status == "failure":
-                    self.logger.error(f"Agent {agent_name} failed: {result.error}")
-                else:
-                    self.logger.info(f"Agent {agent_name} succeeded")
+                if not runnable_batch:
+                    break
 
-            success = all(r.status == "success" for r in agent_results.values())
+                # Run batch in parallel
+                self.logger.info(f"Executing batch: {runnable_batch}")
+
+                tasks = []
+                for agent_name in runnable_batch:
+                    remaining_agents.remove(agent_name)
+                    tasks.append(self._run_single_agent(agent_name))
+
+                # Wait for all in batch to complete
+                results = await asyncio.gather(*tasks, return_exceptions=True)
+
+                # Process results
+                for agent_name, result in zip(runnable_batch, results, strict=False):
+                    if isinstance(result, Exception):
+                        self.logger.error(f"Agent {agent_name} crashed: {result}")
+                        failed.add(agent_name)
+                        # Create artificial failure result
+                        agent_results[agent_name] = AgentResult(
+                            status="failure", output={}, duration_seconds=0.0, error=str(result)
+                        )
+                    elif result.status == "failure":
+                        failed.add(agent_name)
+                        agent_results[agent_name] = result
+                    else:
+                        executed.add(agent_name)
+                        agent_results[agent_name] = result
+
+            success = len(failed) == 0
 
             return WorkflowResult(
                 success=success,
                 agent_results=agent_results,
-                execution_order=execution_order,
+                execution_order=list(executed),  # Approximate order
                 total_duration_seconds=time.time() - start_time,
             )
 
@@ -241,6 +267,40 @@ class AgentOrchestrator:
                 total_duration_seconds=time.time() - start_time,
                 error=error_msg,
             )
+
+    async def _run_single_agent(self, agent_name: str) -> AgentResult:
+        """Run a single agent and update state."""
+        node = self._agents[agent_name]
+        self.logger.info(f"Starting agent: {agent_name}")
+
+        # Get current state snapshot
+        input_data = self._state.dump_state()
+
+        try:
+            # Run agent (thread-safe due to asyncio, assuming agent.run is async)
+            result = await node.agent.run(input_data)
+        except Exception as e:
+            self.logger.exception(f"Unhandled exception in agent {agent_name}")
+            return AgentResult(agent_name=agent_name, status="failure", output={}, duration_seconds=0.0, error=str(e))
+
+        # Update shared state with results (thread-safe via lock)
+        await self._state.set(
+            f"{agent_name}.result",
+            {
+                "status": result.status,
+                "output": result.output,
+                "duration": result.duration_seconds,
+            },
+            agent_name="orchestrator",
+            change_summary=f"Agent {agent_name} completed with status {result.status}",
+        )
+
+        if result.status == "failure":
+            self.logger.error(f"Agent {agent_name} failed: {result.error}")
+        else:
+            self.logger.info(f"Agent {agent_name} succeeded")
+
+        return result
 
     def _resolve_execution_order(self, agents: list[str]) -> list[str]:
         """
