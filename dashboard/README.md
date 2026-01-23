@@ -15,9 +15,9 @@ Eine Fullstack-Anwendung zur Verwaltung von Tasks.
    ```bash
    cd C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check
    ```
-2. Installieren Sie die Abhängigkeiten:
+2. Installieren Sie die Abhängigkeiten (via pyproject.toml):
    ```bash
-   pip install -r dashboard/backend/requirements.txt
+   pip install -e ".[dashboard]"
    ```
 3. Starten Sie den Server:
    ```bash

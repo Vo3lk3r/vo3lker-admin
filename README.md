@@ -229,7 +229,7 @@ pytest tests/test_determinism.py -v
 - [EVALUATORS.md](docs/EVALUATORS.md) - Evaluator framework contracts
 - [ERROR_HANDLING.md](ERROR_HANDLING.md) - Exit codes + error categories
 - [TRACING.md](TRACING.md) - OpenTelemetry observability
-- [PHASE_4_5_IMPLEMENTATION.md](PHASE_4_5_IMPLEMENTATION.md) - Semantic evaluator details
+- [PHASE_4_5_IMPLEMENTATION.md](docs/archive/PHASE_4_5_IMPLEMENTATION.md) - Semantic evaluator details
 
 ---
 

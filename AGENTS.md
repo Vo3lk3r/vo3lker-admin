@@ -159,6 +159,41 @@ else { Write-Warning "⚠ Eval metrics below threshold" }
 
 ---
 
+### 7. **Meta Governor** (`src/agents/base.py`, `src/mcp_server.py`)
+**Rolle**: Übergeordnete Kontrolle und MCP-Integration
+
+**Modules**:
+- `src/agents/`: Base classes und Implementierungen für spezialisierte Agenten
+- `src/mcp_server.py`: MCP Server Entry Point für externe Tools
+- `src/connectors/`: Integrationen (Telegram, Filesystem, Mock)
+- `src/memory/`: Vector Store (ChromaDB) und State Management
+
+**Integration**:
+- **Connectors**: `pip install -e ".[telegram]"` für Telegram-Support
+- **Memory**: `pip install -e ".[memory]"` für ChromaDB-Support
+
+---
+
+### 8. **Dashboard Service** (`dashboard/`)
+**Rolle**: Web-UI für Task-Management & Monitoring
+
+**Components**:
+- **Backend**: FastAPI (`dashboard/backend/`)
+- **Frontend**: React + Vite (`dashboard/frontend/`)
+- **Database**: SQLite (lokal)
+
+**Capabilities**:
+- Visualisierung von Agent-Status
+- Management von Tasks
+- Prometheus Metrics (`/metrics`)
+
+**Start**:
+- **Setup**: `pip install -e ".[dashboard]"`
+- **Backend**: `uvicorn dashboard.backend.main:app --reload`
+- **Frontend**: `npm run dev` (in `dashboard/frontend`)
+
+---
+
 ## 🔄 Agent-Interaktionen
 
 ```
@@ -337,7 +372,7 @@ SERVICE_NAME = "vo3lkr-automation"       # Anpassbar per setup_tracing()
 
 - **Tracing**: [TRACING.md](TRACING.md) - OpenTelemetry Setup
 - **Error Handling**: [ERROR_HANDLING.md](ERROR_HANDLING.md) - Rich Exception Framework (19 error classes, exit codes, patterns)
-- **Evaluation**: [PHASE_4_5_IMPLEMENTATION.md](PHASE_4_5_IMPLEMENTATION.md) - Semantic Evaluator
+- **Evaluation**: [PHASE_4_5_IMPLEMENTATION.md](docs/archive/PHASE_4_5_IMPLEMENTATION.md) - Semantic Evaluator
 - **CI/CD**: [vo3lkr.ps1](vo3lkr.ps1) - PowerShell Orchestrator
 - **Templates**: [README_TEMPLATES.md](README_TEMPLATES.md) - JSON-Templates
 

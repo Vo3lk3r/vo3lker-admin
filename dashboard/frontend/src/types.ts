@@ -1,0 +1,51 @@
+export interface Agent {
+    id?: string;
+    name: string;
+    status: string;
+    last_active: string;
+}
+
+export interface SystemStatus {
+    cpu_percent: number;
+    ram_percent: number;
+    net_mbps: number;
+    uptime_seconds: number;
+    active_terminals: number;
+}
+
+export interface ComplianceAlert {
+    id: string;
+    rule_id: string;
+    severity: 'ok' | 'warn' | 'crit';
+    description: string;
+    timestamp: string;
+}
+
+export interface EvalMetrics {
+    pass_rate: number;
+    trend_pct: number;
+    mean_duration_ms: number;
+    p95_latency_ms: number;
+}
+
+export interface Trace {
+    span_id: string;
+    name: string;
+    duration_ms: number;
+    status: 'ok' | 'error';
+}
+
+export enum TaskPriority {
+    LOW = 'low',
+    MEDIUM = 'medium',
+    HIGH = 'high',
+}
+
+export interface Task {
+    id?: number;
+    description: string;
+    status: string;
+    priority: TaskPriority;
+    due_date?: string | null;
+    assignee?: string | null;
+}

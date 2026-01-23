@@ -1,7 +1,0 @@
-fastapi
-uvicorn
-sqlalchemy
-pydantic
-PyYAML
-httpx
-prometheus-fastapi-instrumentator

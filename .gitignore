@@ -58,3 +58,7 @@ _artifacts_*/      # local artifacts, never commit
 # accidental boolean marker files
 /True
 /False
+
+# runtime logs
+STARTUP_LOG.txt
+backups/backup_log.txt

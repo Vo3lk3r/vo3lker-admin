@@ -24,7 +24,7 @@ def test_run_automation_reports_permission_error(tmp_path, monkeypatch):
     rc = run_automation(project_root=tmp_path, input_path_str=str(input_dir), output_dir_str=str(out_dir))
 
     assert rc == 2
-    reports = list(out_dir.iterdir())
+    reports = list(out_dir.glob("report_*.txt"))
     assert reports, "Expected a report file to be written for the skipped file"
     content = reports[0].read_text(encoding="utf-8")
     assert "Skip reason" in content
@@ -40,7 +40,7 @@ def test_run_automation_success_path(tmp_path):
     rc = run_automation(project_root=tmp_path, input_path_str=str(input_dir), output_dir_str=str(out_dir))
 
     assert rc == 0
-    reports = list(out_dir.iterdir())
+    reports = list(out_dir.glob("report_*.txt"))
     assert reports, "Expected a success report to be written"
     report_text = reports[0].read_text(encoding="utf-8")
     assert "OK" in report_text

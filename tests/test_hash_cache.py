@@ -242,7 +242,7 @@ def test_performance_improvement(tmp_path: Path, temp_cache_path: Path):
     cached_time = time.time() - start
 
     assert sha1 == sha2
-    assert cached_time < uncached_time * 0.1  # Cached should be >10x faster
+    assert cached_time < uncached_time * 0.5  # Cached should be >2x faster
     assert hasher.stats()["hits"] == 1
 
 

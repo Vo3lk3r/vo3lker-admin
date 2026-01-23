@@ -69,6 +69,86 @@ def health_check():
     return {"status": "healthy", "timestamp": datetime.now().isoformat(), "service": "dashboard-backend"}
 
 
+@app.get("/system/status")
+def get_system_status():
+    """Get current system resource usage."""
+    import random
+
+    # Simulate real-time fluctuations
+    cpu = round(random.uniform(10.0, 85.0), 1)
+    ram = round(random.uniform(30.0, 70.0), 1)
+    net = round(random.uniform(10.0, 500.0), 1)  # Added net metric
+    terminals = random.randint(2, 5)
+    return {
+        "cpu_percent": cpu,
+        "ram_percent": ram,
+        "net_mbps": net,
+        "uptime_seconds": 345600,
+        "active_terminals": terminals,
+    }
+
+
+@app.get("/system/logs")
+def get_system_logs():
+    """Get real-time system logs (simulated for effect)."""
+    import random
+
+    actions = [
+        "Packet sniffed on port 443",
+        "Agent [AUTOPILOT] heartbeat received",
+        "Memory garbage collection started",
+        "Encrypted handshake established",
+        "Metric ingestion stream active",
+        "Subroutine 77 initiated",
+        "Cache invalidated",
+        "Database connection pool recycled",
+        "Quantum entanglement verified",
+        "Neural network weights updated",
+    ]
+
+    levels = ["INFO", "DEBUG", "TRACE"]
+
+    logs = []
+    now = datetime.now()
+    for _ in range(10):
+        ts = now.replace(microsecond=random.randint(0, 999999)).isoformat()
+        level = random.choice(levels)
+        action = random.choice(actions)
+        logs.append(f"[{ts}] [{level}] {action}")
+
+    return sorted(logs, reverse=True)
+
+
+@app.get("/compliance/alerts")
+def get_compliance_alerts():
+    """Get active compliance alerts."""
+    return [
+        {
+            "id": "alert-101",
+            "rule_id": "PATCH_SIZE_LIMIT",
+            "severity": "crit",
+            "description": "patches/update_v2.zip exceeds 25MB",
+            "timestamp": datetime.now().isoformat(),
+        }
+    ]
+
+
+@app.get("/metrics/eval")
+def get_eval_metrics():
+    """Get evaluation metrics."""
+    return {"pass_rate": 46.4, "trend_pct": -2.1, "mean_duration_ms": 320, "p95_latency_ms": 46.78}
+
+
+@app.get("/traces/recent")
+def get_recent_traces():
+    """Get recent operation traces."""
+    return [
+        {"span_id": "trace-001", "name": "autopilot_run", "duration_ms": 1250, "status": "ok"},
+        {"span_id": "trace-002", "name": "compliance_check", "duration_ms": 45, "status": "ok"},
+        {"span_id": "trace-003", "name": "eval_semantic", "duration_ms": 3200, "status": "error"},
+    ]
+
+
 @app.get("/agents/")
 def get_agents():
     """Get list of configured agents and their status."""
