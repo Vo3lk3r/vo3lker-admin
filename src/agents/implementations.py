@@ -33,6 +33,81 @@ except ImportError:
         yield
 
 
+from src.automation import run_automation
+from src.compliance_snapshot import run_compliance_snapshot
+
+
+class AutopilotAgent(Agent):
+    """
+    Agent responsible for running the automation pipeline.
+    Wraps src/automation.py logic in an async agent interface.
+    """
+
+    async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        self.logger.info("AutopilotAgent executing task")
+
+        # Extract params from input
+        input_path = input_data.get("input_path", "data/input.txt")
+        output_dir = input_data.get("output_dir", "output")
+        dry_run = input_data.get("dry_run", False)
+
+        # Run blocking code in thread
+        loop = asyncio.get_running_loop()
+        exit_code = await loop.run_in_executor(
+            None,
+            lambda: run_automation(
+                project_root=settings.repo_root, input_path_str=input_path, output_dir_str=output_dir, dry_run=dry_run
+            ),
+        )
+
+        if exit_code != 0:
+            raise RuntimeError(f"Automation failed with exit code {exit_code}")
+
+        return {"action": "automation_run", "status": "success", "exit_code": exit_code, "output_dir": output_dir}
+
+
+class ComplianceAgent(Agent):
+    """
+    Agent responsible for compliance snapshots.
+    Wraps src/compliance_snapshot.py logic in an async agent interface.
+    """
+
+    async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        self.logger.info("ComplianceAgent executing task")
+
+        # Extract params
+        from_date = input_data.get("from_date")
+        to_date = input_data.get("to_date")
+
+        if not from_date or not to_date:
+            # Default to today if not specified
+            today = datetime.now().strftime("%Y-%m-%d")
+            from_date = from_date or today
+            to_date = to_date or today
+
+        out_dir = input_data.get("output_dir")
+        zip_enabled = input_data.get("zip", False)
+
+        # Run blocking code in thread
+        loop = asyncio.get_running_loop()
+        exit_code = await loop.run_in_executor(
+            None,
+            lambda: run_compliance_snapshot(
+                from_date=from_date, to_date=to_date, out_dir_str=out_dir, zip_enabled=zip_enabled
+            ),
+        )
+
+        if exit_code != 0:
+            raise RuntimeError(f"Compliance snapshot failed with exit code {exit_code}")
+
+        return {
+            "action": "compliance_snapshot",
+            "status": "success",
+            "range": {"from": from_date, "to": to_date},
+            "exit_code": exit_code,
+        }
+
+
 class LegalNavigatorAgent(Agent):
     """Agent responsible for handling legal inquiries and 'BEHOERDEN' category tasks."""
 

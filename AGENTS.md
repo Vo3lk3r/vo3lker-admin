@@ -6,8 +6,8 @@ Das vo3lkr-Projekt ist ein **Automation Orchestrator** mit Multi-Agent-Architekt
 
 ## 🤖 Agent-Übersicht
 
-### 1. **Autopilot Agent** (`src/automation.py`)
-**Rolle**: Hauptorchestrierung aller Automation-Tasks
+### 1. **Autopilot Agent** (`src.agents.implementations.AutopilotAgent`)
+**Rolle**: Hauptorchestrierung aller Automation-Tasks (Async Wrapper für `src/automation.py`)
 
 **Capabilities**:
 - Verarbeitung von Input-Dateien (`.txt`, Bulk-Processing)
@@ -20,12 +20,12 @@ Das vo3lkr-Projekt ist ein **Automation Orchestrator** mit Multi-Agent-Architekt
 Input → Validation → Processing → Report Generation → Manifest
 ```
 
-**Entry Point**: `main.py --input data/input.txt --out output`
+**Entry Point**: `AgentOrchestrator` oder `src.automation:main` (Legacy CLI)
 
 ---
 
-### 2. **Compliance Agent** (`src/compliance_snapshot.py`)
-**Rolle**: Compliance-Checks & Audit-Trail-Generierung
+### 2. **Compliance Agent** (`src.agents.implementations.ComplianceAgent`)
+**Rolle**: Compliance-Checks & Audit-Trail-Generierung (Async Wrapper für `src/compliance_snapshot.py`)
 
 **Capabilities**:
 - Prüfung von Dateien gegen Guardrails (z.B. `patches/` max 25MB)
@@ -35,6 +35,8 @@ Input → Validation → Processing → Report Generation → Manifest
 **Guardrails**:
 - Patch-Größe-Limit: 25 MB (Override via `VO3LK3R_PATCH_MAX_MB`)
 - Line-Ending-Normalisierung (LF via `.gitattributes`)
+
+**Entry Point**: `AgentOrchestrator` oder `src.compliance_snapshot:main` (Legacy CLI)
 
 ---
 

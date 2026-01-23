@@ -375,18 +375,26 @@ def main() -> int:
         return _main_impl()
 
 
-def _main_impl() -> int:
-    args = build_parser().parse_args()
+def run_compliance_snapshot(
+    *,
+    from_date: str,
+    to_date: str,
+    ssot_root_str: str | None = None,
+    out_dir_str: str | None = None,
+    zip_enabled: bool = False,
+    pdf_enabled: bool = False,
+) -> int:
+    """Run compliance snapshot with explicit arguments."""
     repo_root = _project_root()
 
-    from_d = _parse_date(str(args.from_date))
-    to_d = _parse_date(str(args.to_date))
+    from_d = _parse_date(str(from_date))
+    to_d = _parse_date(str(to_date))
     from_str = from_d.isoformat()
     to_str = to_d.isoformat()
 
-    # Use --ssot-root if provided, else try config, else try env var
-    if args.ssot_root:
-        ssot_root_str = str(args.ssot_root).strip()
+    # Use ssot_root if provided, else try config, else try env var
+    if ssot_root_str:
+        ssot_root_str = str(ssot_root_str).strip()
     else:
         try:
             from src.config import get_settings
@@ -440,7 +448,7 @@ def _main_impl() -> int:
         logger.error("ERROR: No case data found (no index.json in any referenced CasePack)")
         return 1
 
-    out_base = args.out or f"output/compliance/{from_str}_{to_str}"
+    out_base = out_dir_str or f"output/compliance/{from_str}_{to_str}"
     out_base_abs = _as_abs_under_repo(str(out_base), repo_root=repo_root)
 
     packet_root = (out_base_abs / f"COMPLIANCE_{from_str}_{to_str}").resolve()
@@ -636,7 +644,7 @@ def _main_impl() -> int:
     )
 
     pdf_path: Path | None = None
-    if bool(args.pdf):
+    if bool(pdf_enabled):
         pdf_path = _maybe_write_pdf_cover(
             packet_root,
             from_date=from_str,
@@ -702,7 +710,7 @@ def _main_impl() -> int:
             "hashes_sha256": "00_INDEX/HASHES.sha256",
             "manifest_json": "00_INDEX/compliance.manifest.json",
             "manifest_sha256": "00_INDEX/compliance.manifest.sha256",
-            "zip": "99_EXPORT/" + zip_path.name if bool(args.zip) else "",
+            "zip": "99_EXPORT/" + zip_path.name if bool(zip_enabled) else "",
             "pdf": "00_INDEX/COMPLIANCE_COVER.pdf" if pdf_path else "",
         },
         "totals": {
@@ -722,7 +730,7 @@ def _main_impl() -> int:
     manifest_sha_path.write_text(sha256_file(manifest_json) + "\n", encoding="utf-8")
 
     # Export zip (deterministic contents). ZIP excludes HASHES.sha256 to avoid circular hashing.
-    if bool(args.zip):
+    if bool(zip_enabled):
         _make_zip_deterministic(zip_path, packet_root, include_rel_prefix=packet_root.name)
 
     # Final HASHES.sha256 (excludes itself; includes zip, index, inventory, manifest)
@@ -736,7 +744,7 @@ def _main_impl() -> int:
     state.set_sync("compliance.output_dir", str(packet_root), agent_name="compliance")
     state.set_sync("compliance.message_count", total_messages, agent_name="compliance")
     state.set_sync("compliance.artifact_count", total_artifacts_in_md, agent_name="compliance")
-    state.set_sync("compliance.zip_enabled", bool(args.zip), agent_name="compliance")
+    state.set_sync("compliance.zip_enabled", bool(zip_enabled), agent_name="compliance")
 
     state_path = packet_root / "shared_state.json"
     state.save_to_file(state_path)
@@ -747,12 +755,24 @@ def _main_impl() -> int:
     logger.info("index: %s", _relpath_for_display(index_md, repo_root=repo_root))
     logger.info("inventory: %s", _relpath_for_display(inv_path, repo_root=repo_root))
     logger.info("manifest: %s", _relpath_for_display(manifest_json, repo_root=repo_root))
-    if bool(args.zip):
+    if bool(zip_enabled):
         logger.info("zip: %s", _relpath_for_display(zip_path, repo_root=repo_root))
     if pdf_path:
         logger.info("pdf: %s", _relpath_for_display(pdf_path, repo_root=repo_root))
 
     return 0
+
+
+def _main_impl() -> int:
+    args = build_parser().parse_args()
+    return run_compliance_snapshot(
+        from_date=args.from_date,
+        to_date=args.to_date,
+        ssot_root_str=str(args.ssot_root) if args.ssot_root else None,
+        out_dir_str=args.out,
+        zip_enabled=args.zip,
+        pdf_enabled=args.pdf,
+    )
 
 
 if __name__ == "__main__":
