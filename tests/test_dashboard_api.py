@@ -13,9 +13,16 @@ from dashboard.backend.main import app
 @pytest.fixture(scope="module")
 def client():
     # Mock tracing setup to avoid OTLP errors
+    # Set default credentials for testing
+    import os
     from unittest.mock import patch
 
+    os.environ["VO3LKR_DASHBOARD_USER"] = "admin"
+    os.environ["VO3LKR_DASHBOARD_PASSWORD"] = "admin"
+
     with patch("dashboard.backend.main.setup_tracing"), TestClient(app) as c:
+        # Add Basic Auth to all requests
+        c.auth = ("admin", "admin")
         yield c
 
 

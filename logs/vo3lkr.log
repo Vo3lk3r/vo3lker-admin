@@ -1,0 +1,5 @@
+{"logger": "httpx", "level": "info", "timestamp": "2026-01-23T15:59:11.749413Z", "run_id": "unknown", "message": "HTTP Request: GET http://testserver/agents/ \"HTTP/1.1 200 OK\"", "event": "log_entry"}
+{"logger": "httpx", "level": "info", "timestamp": "2026-01-23T16:00:20.570094Z", "run_id": "unknown", "message": "HTTP Request: GET http://testserver/system/logs \"HTTP/1.1 200 OK\"", "event": "log_entry"}
+{"logger": "httpx", "level": "info", "timestamp": "2026-01-23T16:00:20.573156Z", "run_id": "unknown", "message": "HTTP Request: GET http://testserver/traces/recent \"HTTP/1.1 200 OK\"", "event": "log_entry"}
+{"logger": "httpx", "level": "info", "timestamp": "2026-01-23T16:00:20.576233Z", "run_id": "unknown", "message": "HTTP Request: GET http://testserver/metrics/eval \"HTTP/1.1 200 OK\"", "event": "log_entry"}
+{"logger": "httpx", "level": "info", "timestamp": "2026-01-23T16:00:20.579431Z", "run_id": "unknown", "message": "HTTP Request: GET http://testserver/compliance/alerts \"HTTP/1.1 200 OK\"", "event": "log_entry"}

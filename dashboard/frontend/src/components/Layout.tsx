@@ -6,6 +6,7 @@ import WarningIcon from '@mui/icons-material/Warning';
 import RateReviewIcon from '@mui/icons-material/RateReview';
 import PeopleIcon from '@mui/icons-material/People';
 import AssignmentIcon from '@mui/icons-material/Assignment';
+import TimelineIcon from '@mui/icons-material/Timeline';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { SciFiContainer, SF_COLORS } from './SciFiComponents';
 import api from '../api';
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { path: '/review', label: 'REVIEW', icon: <RateReviewIcon /> },
   { path: '/agents', label: 'AGENTS', icon: <PeopleIcon /> },
   { path: '/tasks', label: 'TASKS', icon: <AssignmentIcon /> },
+  { path: '/traces', label: 'TRACES', icon: <TimelineIcon /> },
 ];
 
 const Layout: React.FC = () => {

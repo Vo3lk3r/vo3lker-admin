@@ -35,8 +35,8 @@ const Wallboard: React.FC = () => {
     };
 
     useEffect(() => {
-        fetchData();
-        const interval = setInterval(fetchData, 2000);
+        fetchData(); // Initial fetch
+        const interval = setInterval(fetchData, 5000); // Auto-refresh every 5s
         return () => clearInterval(interval);
     }, []);
 

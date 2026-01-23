@@ -1,9 +1,10 @@
 from pathlib import Path
 
+import uvicorn
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .main import app
+from dashboard.backend.main import app
 
 # Path to frontend build
 # dashboard/backend/production.py -> ../frontend/dist
@@ -38,3 +39,6 @@ if FRONTEND_DIR.exists():
         return FileResponse(FRONTEND_DIR / "index.html")
 else:
     print(f"WARNING: Frontend build not found at {FRONTEND_DIR}")
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8001)

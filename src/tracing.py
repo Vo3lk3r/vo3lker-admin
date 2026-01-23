@@ -13,16 +13,48 @@ Usage:
 
 from __future__ import annotations
 
+import json
 import socket
+from pathlib import Path
 from urllib.parse import urlparse
 
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
 
 _tracer_provider: TracerProvider | None = None
+
+
+class JsonFileSpanExporter(SpanExporter):
+    def __init__(self, file_path: Path):
+        self.file_path = file_path
+        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def export(self, spans):
+        try:
+            with open(self.file_path, "a", encoding="utf-8") as f:
+                for span in spans:
+                    span_dict = {
+                        "name": span.name,
+                        "trace_id": f"{span.context.trace_id:032x}",
+                        "span_id": f"{span.context.span_id:016x}",
+                        "start_time": span.start_time,
+                        "end_time": span.end_time,
+                        "duration_ms": round((span.end_time - span.start_time) / 1e6, 2)
+                        if span.end_time and span.start_time
+                        else 0,
+                        "status": str(span.status.status_code).replace("StatusCode.", ""),
+                        "attributes": dict(span.attributes) if span.attributes else {},
+                    }
+                    f.write(json.dumps(span_dict) + "\n")
+            return SpanExportResult.SUCCESS
+        except Exception:
+            return SpanExportResult.FAILURE
+
+    def shutdown(self):
+        pass
 
 
 def _parse_endpoint_host_port(endpoint: str) -> tuple[str | None, int | None, str | None]:
@@ -93,6 +125,16 @@ def setup_tracing(
     if not _should_skip_exporter(endpoint):
         otlp_exporter = OTLPSpanExporter(endpoint=endpoint)
         tracer_provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
+
+    # Add File Exporter for Dashboard
+    try:
+        from src.config import get_settings
+
+        log_dir = get_settings().repo_root / "logs"
+        file_exporter = JsonFileSpanExporter(log_dir / "traces.jsonl")
+        tracer_provider.add_span_processor(BatchSpanProcessor(file_exporter))
+    except Exception as e:
+        print(f"Failed to setup file exporter: {e}")
 
     # Set as global tracer provider
     trace.set_tracer_provider(tracer_provider)

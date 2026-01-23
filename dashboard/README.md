@@ -48,3 +48,29 @@ Eine Fullstack-Anwendung zur Verwaltung von Tasks.
 - Filterung und Suche
 - Responsive Design (Material UI)
 - Persistente Speicherung (SQLite)
+- **Live-Monitoring**: Anzeige von Agenten-Status, Logs und Traces
+- **Tracing**: Integration mit OpenTelemetry Spans
+- **Metriken**: Echtzeit-Visualisierung von System- und Business-Metriken
+
+## Production Build
+
+Das Dashboard kann auch im Production-Mode gestartet werden, wobei das Backend das Frontend ausliefert:
+
+```powershell
+# Build Frontend
+cd dashboard/frontend
+npm run build
+
+# Start via Orchestrator (Backend port 8001)
+cd ../..
+.\vo3lkr.ps1 start-dashboard
+```
+
+## Security
+
+Das Dashboard ist per Basic Authentication geschützt.
+Standard-Credentials: `admin` / `admin`
+
+Konfigurierbar via Environment Variables:
+- `VO3LKR_DASHBOARD_USER`
+- `VO3LKR_DASHBOARD_PASSWORD`

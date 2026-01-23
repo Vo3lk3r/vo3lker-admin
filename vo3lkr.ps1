@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version', 'start-dashboard')]
   [string]$Command = 'help',
 
   [switch]$Overwrite,
@@ -1928,6 +1928,16 @@ function Get-CasepackCount {
   catch { return 0 }
 }
 
+function Start-Dashboard {
+  param([string]$RepoRoot)
+  Write-Host "→ Starting Vo3lk3r Dashboard (http://localhost:8001)..." -ForegroundColor Cyan
+  $venvPython = Get-VenvPythonPath -RepoRoot $RepoRoot
+  if (-not (Test-Path -LiteralPath $venvPython)) {
+    throw "Python venv not found. Please run: .\vo3lkr.ps1 bootstrap"
+  }
+  & $venvPython -m dashboard.backend.production
+}
+
 $RepoRoot = Get-RepoRoot -ScriptRoot $PSScriptRoot
 $DetectedVo3lkrRoot = Try-Detect-Vo3lkrRoot -RepoRoot $RepoRoot
 Assert-Vo3lkrRootOrExplain -RepoRoot $RepoRoot -DetectedVo3lkrRoot $DetectedVo3lkrRoot
@@ -1940,6 +1950,7 @@ else {
 }
 
 switch ($Command) {
+  'start-dashboard' { Start-Dashboard -RepoRoot $RepoRoot }
   'audit' { Invoke-Audit -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot }
   'bootstrap' { Invoke-Bootstrap -Vo3lkrRoot $Vo3lkrRoot -RepoRoot $RepoRoot -Overwrite:$Overwrite }
   'verify' {

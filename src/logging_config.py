@@ -114,6 +114,28 @@ def configure_logging() -> None:
             root_logger.removeHandler(h)
 
     root_logger.addHandler(handler)
+
+    # NEW: Add RotatingFileHandler to logs/vo3lkr.log
+    from logging.handlers import RotatingFileHandler
+
+    log_dir = settings.repo_root / "logs"
+    log_dir.mkdir(exist_ok=True)
+    log_file = log_dir / "vo3lkr.log"
+
+    # Always use JSON for file logs to ensure machine readability
+    file_formatter = structlog.stdlib.ProcessorFormatter(
+        foreign_pre_chain=shared_processors,
+        processors=[
+            structlog.stdlib.ProcessorFormatter.remove_processors_meta,
+            structlog.processors.format_exc_info,
+            structlog.processors.JSONRenderer(),
+        ],
+    )
+
+    file_handler = RotatingFileHandler(log_file, maxBytes=10 * 1024 * 1024, backupCount=5, encoding="utf-8")
+    file_handler.setFormatter(file_formatter)
+    root_logger.addHandler(file_handler)
+
     root_logger.setLevel(settings.log_level.upper())
 
     # Silence some noisy libraries if needed

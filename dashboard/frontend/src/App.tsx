@@ -6,6 +6,7 @@ import Incident from './pages/Incident';
 import Review from './pages/Review';
 import Agents from './pages/Agents';
 import Tasks from './pages/Tasks';
+import Traces from './pages/Traces';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="review" element={<Review />} />
           <Route path="agents" element={<Agents />} />
           <Route path="tasks" element={<Tasks />} />
+          <Route path="traces" element={<Traces />} />
         </Route>
       </Routes>
     </BrowserRouter>

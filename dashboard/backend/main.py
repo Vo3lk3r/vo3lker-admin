@@ -1,21 +1,24 @@
 import os
+import secrets
 from datetime import datetime
 from pathlib import Path
 
 import structlog
 import yaml
-from fastapi import Depends, FastAPI, HTTPException, Security, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Security, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.security import APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPBasic, HTTPBasicCredentials
 from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy.orm import Session
 
+from src.logging_config import configure_logging
 from src.tracing import setup_tracing
 
 from . import crud, models, schemas
 from .database import SessionLocal, engine
 
 # Setup Logging
+configure_logging()
 logger = structlog.get_logger("dashboard-backend")
 
 # Setup Tracing
@@ -23,7 +26,43 @@ setup_tracing(service_name="dashboard-backend")
 
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Task Dashboard API")
+
+# Security
+security = HTTPBasic(auto_error=False)
+
+
+def get_current_username(request: Request, credentials: HTTPBasicCredentials = Depends(security)):
+    # Allow health check without auth
+    if request.url.path == "/health":
+        return "anonymous"
+
+    auth_enabled = os.getenv("VO3LKR_AUTH_ENABLED", "true").lower() == "true"
+    if not auth_enabled:
+        return "anonymous"
+
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+
+    current_username = os.getenv("VO3LKR_DASHBOARD_USER", "admin").encode("utf8")
+    current_password = os.getenv("VO3LKR_DASHBOARD_PASSWORD", "admin").encode("utf8")
+
+    is_correct_username = secrets.compare_digest(credentials.username.encode("utf8"), current_username)
+    is_correct_password = secrets.compare_digest(credentials.password.encode("utf8"), current_password)
+
+    if not (is_correct_username and is_correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
+
+
+app = FastAPI(title="Task Dashboard API", dependencies=[Depends(get_current_username)])
 
 # Instrument Prometheus
 Instrumentator().instrument(app).expose(app)
@@ -90,68 +129,193 @@ def get_system_status():
 
 @app.get("/system/logs")
 def get_system_logs():
-    """Get real-time system logs (simulated for effect)."""
-    import random
+    """Get real-time system logs from file storage."""
+    import json
 
-    actions = [
-        "Packet sniffed on port 443",
-        "Agent [AUTOPILOT] heartbeat received",
-        "Memory garbage collection started",
-        "Encrypted handshake established",
-        "Metric ingestion stream active",
-        "Subroutine 77 initiated",
-        "Cache invalidated",
-        "Database connection pool recycled",
-        "Quantum entanglement verified",
-        "Neural network weights updated",
-    ]
-
-    levels = ["INFO", "DEBUG", "TRACE"]
+    from src.config import settings
 
     logs = []
-    now = datetime.now()
-    for _ in range(10):
-        ts = now.replace(microsecond=random.randint(0, 999999)).isoformat()
-        level = random.choice(levels)
-        action = random.choice(actions)
-        logs.append(f"[{ts}] [{level}] {action}")
 
-    return sorted(logs, reverse=True)
+    # 1. Read STARTUP_LOG.txt (Text format)
+    # This file usually exists in repo root
+    startup_log_path = settings.repo_root / "STARTUP_LOG.txt"
+    if startup_log_path.exists():
+        try:
+            # Read last 50 lines
+            lines = startup_log_path.read_text(encoding="utf-8").splitlines()
+            # Simple format: assume lines are already formatted nicely or just prepend date if missing
+            # STARTUP_LOG usually has "[LEVEL] timestamp message"
+            logs.extend(lines[-50:])
+        except Exception as e:
+            logs.append(f"[ERROR] Failed to read STARTUP_LOG: {e}")
+
+    # 2. Read logs/vo3lkr.log (JSON format)
+    app_log_path = settings.repo_root / "logs" / "vo3lkr.log"
+    if app_log_path.exists():
+        try:
+            lines = app_log_path.read_text(encoding="utf-8").splitlines()
+            for line in lines[-50:]:  # Last 50 lines
+                if not line.strip():
+                    continue
+                try:
+                    entry = json.loads(line)
+                    # Format: [timestamp] [level] message
+                    ts = entry.get("timestamp", "unknown")
+                    level = entry.get("level", "INFO").upper()
+                    msg = entry.get("message", "")
+                    event = entry.get("event", "")
+                    # Combine message and event if distinct
+                    full_msg = f"{msg} ({event})" if event and event != "log_entry" else msg
+                    logs.append(f"[{ts}] [{level}] {full_msg}")
+                except json.JSONDecodeError:
+                    # Fallback for non-JSON lines
+                    logs.append(line)
+        except Exception as e:
+            logs.append(f"[ERROR] Failed to read vo3lkr.log: {e}")
+
+    # Sort logs?
+    # Mixing different timestamp formats is hard. STARTUP_LOG might use diff format than ISO.
+    # For now, just return them concatenated (Startup first, then recent runtime logs).
+    # Or reverse to show newest first?
+    # The frontend usually expects newest at bottom if it's a "tail", or newest at top if "feed".
+    # The mock returned sorted(reverse=True), so newest first.
+
+    # Let's try to parse dates if we want strict sorting, but for now let's just reverse the list
+    # assuming file append order is chronological.
+    # So we have: [Oldest Startup ... Newest Startup, Oldest Runtime ... Newest Runtime]
+    # We want: [Newest Runtime ... Oldest Runtime, Newest Startup ... Oldest Startup]
+
+    return list(reversed(logs))
 
 
 @app.get("/compliance/alerts")
 def get_compliance_alerts():
-    """Get active compliance alerts."""
-    return [
-        {
-            "id": "alert-101",
-            "rule_id": "PATCH_SIZE_LIMIT",
-            "severity": "crit",
-            "description": "patches/update_v2.zip exceeds 25MB",
-            "timestamp": datetime.now().isoformat(),
-        }
-    ]
+    """Get active compliance alerts from output/alert_history.json."""
+    import ast
+    import json
+
+    from src.config import settings
+
+    alerts = []
+    alert_file = settings.repo_root / "output" / "alert_history.json"
+
+    if alert_file.exists():
+        try:
+            data = json.loads(alert_file.read_text(encoding="utf-8"))
+            for key, timestamp in data.items():
+                parts = key.split("|", 1)
+                rule_id = parts[0]
+                details = {}
+
+                if len(parts) > 1:
+                    try:
+                        # Safe eval for dict string
+                        if parts[1].strip().startswith("{"):
+                            details = ast.literal_eval(parts[1])
+                        else:
+                            details = {"message": parts[1]}
+                    except Exception:
+                        details = {"message": parts[1]}
+
+                alerts.append(
+                    {
+                        "id": f"alert-{int(timestamp)}",
+                        "rule_id": rule_id,
+                        "severity": details.get("severity", "medium"),
+                        "description": details.get("message", "Governance violation detected"),
+                        "timestamp": datetime.fromtimestamp(timestamp).isoformat(),
+                    }
+                )
+        except Exception as e:
+            logger.error("failed_to_load_alerts", error=str(e))
+
+    # Sort by timestamp desc
+    return sorted(alerts, key=lambda x: x["timestamp"], reverse=True)
 
 
 @app.get("/metrics/eval")
 def get_eval_metrics():
-    """Get evaluation metrics."""
-    return {"pass_rate": 46.4, "trend_pct": -2.1, "mean_duration_ms": 320, "p95_latency_ms": 46.78}
+    """Get evaluation metrics from eval/results/evaluation_summary.json."""
+    import json
+
+    from src.config import settings
+
+    summary_file = settings.repo_root / "eval" / "results" / "evaluation_summary.json"
+
+    metrics = {
+        "pass_rate": 0.0,
+        "trend_pct": 0.0,
+        "mean_duration_ms": 0.0,
+        "p95_latency_ms": 0.0,
+    }
+
+    if summary_file.exists():
+        try:
+            data = json.loads(summary_file.read_text(encoding="utf-8"))
+
+            # Calculate aggregate pass rate
+            # Simple approach: Use step_accuracy as primary or average of all available metrics
+            # Let's use step_accuracy for now as it's the core verify metric
+            step_acc = data.get("metrics", {}).get("step_accuracy", {})
+            total = step_acc.get("counted", 0)
+            passed = step_acc.get("pass", 0)
+
+            if total > 0:
+                metrics["pass_rate"] = round((passed / total) * 100, 1)
+
+            # Duration
+            eval_seconds = data.get("eval_total_seconds", 0)
+            if total > 0:
+                metrics["mean_duration_ms"] = round((eval_seconds * 1000) / total, 1)
+
+        except Exception as e:
+            logger.error("failed_to_load_eval_metrics", error=str(e))
+
+    return metrics
 
 
 @app.get("/traces/recent")
 def get_recent_traces():
-    """Get recent operation traces."""
-    return [
-        {"span_id": "trace-001", "name": "autopilot_run", "duration_ms": 1250, "status": "ok"},
-        {"span_id": "trace-002", "name": "compliance_check", "duration_ms": 45, "status": "ok"},
-        {"span_id": "trace-003", "name": "eval_semantic", "duration_ms": 3200, "status": "error"},
-    ]
+    """Get recent operation traces from logs/traces.jsonl."""
+    import json
+
+    from src.config import settings
+
+    traces = []
+    trace_file = settings.repo_root / "logs" / "traces.jsonl"
+
+    if trace_file.exists():
+        try:
+            lines = trace_file.read_text(encoding="utf-8").splitlines()
+            for line in lines[-50:]:  # Last 50 traces
+                if not line.strip():
+                    continue
+                try:
+                    span = json.loads(line)
+                    status_code = span.get("status", "UNSET")
+                    status_map = {"OK": "ok", "ERROR": "error", "UNSET": "pending"}
+
+                    traces.append(
+                        {
+                            "span_id": span.get("span_id", "unknown"),
+                            "name": span.get("name", "unknown"),
+                            "duration_ms": span.get("duration_ms", 0),
+                            "status": status_map.get(status_code, "ok"),
+                        }
+                    )
+                except json.JSONDecodeError:
+                    continue
+        except Exception as e:
+            logger.error("failed_to_load_traces", error=str(e))
+
+    return list(reversed(traces))
 
 
 @app.get("/agents/")
 def get_agents():
     """Get list of configured agents and their status."""
+    from src.config import settings
+
     try:
         # dashboard/backend/main.py -> ../../meta_governor_config.yaml
         config_path = Path(__file__).parents[2] / "meta_governor_config.yaml"
@@ -173,12 +337,48 @@ def get_agents():
             agents.add(agent)
 
         agent_list = []
+        now = datetime.now()
+
         for agent_name in sorted(agents):
+            status = "idle"
+            last_active = None
+
+            # Heuristics for status
+            # 1. Autopilot: Check output reports
+            if "autopilot" in agent_name.lower():
+                reports = list(settings.repo_root.glob("output/report_*.txt"))
+                if reports:
+                    latest = max(reports, key=lambda f: f.stat().st_mtime)
+                    last_active = datetime.fromtimestamp(latest.stat().st_mtime)
+
+            # 2. Compliance: Check audit logs or manifests
+            elif "compliance" in agent_name.lower():
+                manifests = list(settings.repo_root.glob("output/*.manifest.json"))
+                if manifests:
+                    latest = max(manifests, key=lambda f: f.stat().st_mtime)
+                    last_active = datetime.fromtimestamp(latest.stat().st_mtime)
+
+            # 3. Evaluation: Check results
+            elif "eval" in agent_name.lower():
+                results = list(settings.repo_root.glob("eval/results/*.json"))
+                if results:
+                    latest = max(results, key=lambda f: f.stat().st_mtime)
+                    last_active = datetime.fromtimestamp(latest.stat().st_mtime)
+
+            # Determine status based on recency (e.g., active if < 1 hour ago)
+            if last_active:
+                delta = now - last_active
+                if delta.total_seconds() < 3600:  # 1 hour
+                    status = "active"
+                last_active_str = last_active.isoformat()
+            else:
+                last_active_str = "never"
+
             agent_list.append(
                 {
                     "name": agent_name,
-                    "status": "active",  # Mock status, assuming all configured are active
-                    "last_active": datetime.now().isoformat(),
+                    "status": status,
+                    "last_active": last_active_str,
                 }
             )
 
