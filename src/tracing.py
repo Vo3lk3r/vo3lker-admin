@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import json
 import socket
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -25,6 +27,26 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
 
 _tracer_provider: TracerProvider | None = None
+
+
+@contextmanager
+def trace_operation(name: str, attributes: dict[str, str | int | float | bool] | None = None) -> Iterator[trace.Span]:
+    """
+    Context manager for tracing an operation.
+
+    Args:
+        name: Name of the operation/span
+        attributes: Optional dictionary of attributes to add to the span
+
+    Yields:
+        The created Span object
+    """
+    tracer = get_tracer("vo3lkr.tracing")
+    with tracer.start_as_current_span(name) as span:
+        if attributes:
+            for key, value in attributes.items():
+                span.set_attribute(key, value)
+        yield span
 
 
 class JsonFileSpanExporter(SpanExporter):
@@ -189,4 +211,5 @@ __all__ = [
     "setup_tracing",
     "get_tracer",
     "shutdown_tracing",
+    "trace_operation",
 ]

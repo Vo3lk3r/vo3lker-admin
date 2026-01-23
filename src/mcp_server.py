@@ -6,17 +6,27 @@ validation, and logging.
 """
 
 import json
-from pathlib import Path
 
 import structlog
 import yaml
 
 from src.logging_config import configure_logging
+from src.tracing import trace_operation
 
 try:
     from mcp.server.fastmcp import FastMCP
-except ImportError as e:
-    raise ImportError("The 'mcp' package is required. Please install it.") from e
+except ImportError:
+    # Fallback if mcp is not installed (though it should be a core dependency now)
+    class FastMCP:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def tool(self, *args, **kwargs):
+            return lambda f: f
+
+        def run(self, *args, **kwargs):
+            print("Error: 'mcp' package is missing. Please run 'pip install -e .'")
+
 
 from src.agents import (
     AgentConfig,
@@ -39,7 +49,7 @@ mcp = FastMCP(settings.mcp_server_name)
 
 def load_meta_config() -> dict:
     """Load meta governor configuration."""
-    config_path = Path("meta_governor_config.yaml")
+    config_path = settings.repo_root / "meta_governor_config.yaml"
     if not config_path.exists():
         logger.warning("meta_governor_config.yaml not found, using defaults")
         return {}
@@ -94,21 +104,22 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
     logger.info("Starting agent", name=name, agent_type=agent_type)
 
     try:
-        config = AgentConfig(name=name, agent_type=agent_type)
-        agent = agent_class(config)
+        with trace_operation("run_agent", {"agent.name": name, "agent.type": agent_type}):
+            config = AgentConfig(name=name, agent_type=agent_type)
+            agent = agent_class(config)
 
-        input_data = {"request": request}
-        if context:
-            input_data.update(context)
+            input_data = {"request": request}
+            if context:
+                input_data.update(context)
 
-        result = await agent.run(input_data)
+            result = await agent.run(input_data)
 
-        if result.status == "success":
-            logger.info("Agent succeeded", name=name)
-            return json.dumps(result.output, ensure_ascii=False, indent=2)
-        else:
-            logger.error("Agent failed", name=name, error=result.error)
-            return json.dumps({"status": "failure", "error": result.error, "retries": result.retries_used})
+            if result.status == "success":
+                logger.info("Agent succeeded", name=name)
+                return json.dumps(result.output, ensure_ascii=False, indent=2)
+            else:
+                logger.error("Agent failed", name=name, error=result.error)
+                return json.dumps({"status": "failure", "error": result.error, "retries": result.retries_used})
 
     except Exception as e:
         logger.exception("Unexpected error in agent", name=name)
@@ -121,9 +132,10 @@ async def consult_legal(request: str, context_json: str | None = None) -> str:
     Consult the Legal Navigator agent for 'BEHOERDEN' or legal tasks.
     Validates deadlines and provides actionable steps.
     """
-    ctx = await _parse_context(context_json)
-    ctx["meta_config"] = META_CONFIG
-    return await _run_agent(LegalNavigatorAgent, "legal_nav", "LEGAL_NAVIGATOR", request, context=ctx)
+    with trace_operation("consult_legal", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        ctx["meta_config"] = META_CONFIG
+        return await _run_agent(LegalNavigatorAgent, "legal_nav", "LEGAL_NAVIGATOR", request, context=ctx)
 
 
 @mcp.tool()
@@ -132,9 +144,10 @@ async def consult_finance(request: str, context_json: str | None = None) -> str:
     Consult the Finance Controller agent for 'FINANZEN' or budget tasks.
     Checks amounts and categories for approval.
     """
-    ctx = await _parse_context(context_json)
-    ctx["meta_config"] = META_CONFIG
-    return await _run_agent(FinanceControllerAgent, "finance_ctrl", "FINANCE_CONTROLLER", request, context=ctx)
+    with trace_operation("consult_finance", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        ctx["meta_config"] = META_CONFIG
+        return await _run_agent(FinanceControllerAgent, "finance_ctrl", "FINANCE_CONTROLLER", request, context=ctx)
 
 
 @mcp.tool()
@@ -143,9 +156,10 @@ async def run_devops_task(request: str, context_json: str | None = None) -> str:
     Execute technical tasks via the DevOps Engineer agent.
     Handles deployments, fixes, and diagnostics.
     """
-    ctx = await _parse_context(context_json)
-    ctx["meta_config"] = META_CONFIG
-    return await _run_agent(DevOpsEngineerAgent, "devops", "DEVOPS_ENGINEER", request, context=ctx)
+    with trace_operation("run_devops_task", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        ctx["meta_config"] = META_CONFIG
+        return await _run_agent(DevOpsEngineerAgent, "devops", "DEVOPS_ENGINEER", request, context=ctx)
 
 
 @mcp.tool()
@@ -154,9 +168,10 @@ async def generate_content(request: str, context_json: str | None = None) -> str
     Generate content via the Content Producer agent.
     Supports TikTok, LinkedIn, and Blog formats.
     """
-    ctx = await _parse_context(context_json)
-    ctx["meta_config"] = META_CONFIG
-    return await _run_agent(ContentProducerAgent, "content", "CONTENT_PRODUCER", request, context=ctx)
+    with trace_operation("generate_content", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        ctx["meta_config"] = META_CONFIG
+        return await _run_agent(ContentProducerAgent, "content", "CONTENT_PRODUCER", request, context=ctx)
 
 
 @mcp.tool()
@@ -165,9 +180,10 @@ async def optimize_funnel(request: str, context_json: str | None = None) -> str:
     Optimize sales funnels via the Funnel Builder agent.
     Projects conversion rates and leads.
     """
-    ctx = await _parse_context(context_json)
-    ctx["meta_config"] = META_CONFIG
-    return await _run_agent(FunnelBuilderAgent, "funnel", "FUNNEL_BUILDER", request, context=ctx)
+    with trace_operation("optimize_funnel", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        ctx["meta_config"] = META_CONFIG
+        return await _run_agent(FunnelBuilderAgent, "funnel", "FUNNEL_BUILDER", request, context=ctx)
 
 
 @mcp.tool()
@@ -176,9 +192,10 @@ async def consult_generalist(request: str, context_json: str | None = None) -> s
     Consult the Generalist agent for unclassified queries.
     Provides analysis and general responses.
     """
-    ctx = await _parse_context(context_json)
-    ctx["meta_config"] = META_CONFIG
-    return await _run_agent(GeneralistAgent, "generalist", "GENERALIST", request, context=ctx)
+    with trace_operation("consult_generalist", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        ctx["meta_config"] = META_CONFIG
+        return await _run_agent(GeneralistAgent, "generalist", "GENERALIST", request, context=ctx)
 
 
 if __name__ == "__main__":

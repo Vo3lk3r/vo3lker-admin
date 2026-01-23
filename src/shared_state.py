@@ -334,7 +334,7 @@ class SharedStateManager:
         """Load state from JSON file with file locking."""
         lock_path = path.with_suffix(path.suffix + ".lock")
         try:
-            with _file_lock(lock_path):
+            with _file_lock(lock_path, timeout_s=5.0):
                 if not path.exists():
                     return
                 data = json.loads(path.read_text(encoding="utf-8"))
@@ -347,7 +347,7 @@ class SharedStateManager:
         """Save state to JSON file with file locking."""
         lock_path = path.with_suffix(path.suffix + ".lock")
         try:
-            with _file_lock(lock_path):
+            with _file_lock(lock_path, timeout_s=5.0):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps(self._state, indent=2, default=str), encoding="utf-8")
                 self.logger.info(f"Saved state to {path}")

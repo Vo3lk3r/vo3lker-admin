@@ -9,6 +9,9 @@ import chromadb
 import structlog
 from chromadb.utils import embedding_functions
 
+from src.config import settings
+from src.tracing import trace_operation
+
 from .base import MemoryInterface, MemoryItem
 
 logger = structlog.get_logger()
@@ -20,7 +23,7 @@ class VectorMemory(MemoryInterface):
     """
 
     def __init__(
-        self, collection_name: str = "vo3lkr_memory", persist_path: str = "./.chroma_db", use_ephemeral: bool = False
+        self, collection_name: str | None = None, persist_path: str | None = None, use_ephemeral: bool = False
     ):
         """
         Initialize the vector memory.
@@ -30,15 +33,15 @@ class VectorMemory(MemoryInterface):
             persist_path: Directory to store the database.
             use_ephemeral: Force use of in-memory database (for testing).
         """
-        self.collection_name = collection_name
-        self.persist_path = persist_path
+        self.collection_name = collection_name or settings.memory_collection_name
+        self.persist_path = persist_path or str(settings.memory_path)
 
         # Initialize Client
         if use_ephemeral:
             self.client = chromadb.EphemeralClient()
         else:
             try:
-                self.client = chromadb.PersistentClient(path=persist_path)
+                self.client = chromadb.PersistentClient(path=self.persist_path)
             except Exception as e:
                 logger.warning("failed_to_init_chromadb_persistent", error=str(e))
                 logger.info("falling_back_to_ephemeral_client")
@@ -55,57 +58,59 @@ class VectorMemory(MemoryInterface):
 
         # Get or Create Collection
         self.collection = self.client.get_or_create_collection(
-            name=collection_name, embedding_function=self.embedding_fn, metadata={"hnsw:space": "cosine"}
+            name=self.collection_name, embedding_function=self.embedding_fn, metadata={"hnsw:space": "cosine"}
         )
 
-        logger.info("vector_memory_initialized", collection=collection_name, path=persist_path)
+        logger.info("vector_memory_initialized", collection=self.collection_name, path=self.persist_path)
 
     def add(self, content: str, metadata: dict[str, Any] | None = None) -> str:
         """Add content to vector store."""
-        doc_id = str(uuid.uuid4())
-        meta = metadata or {}
+        with trace_operation("memory.add", {"collection": self.collection_name}):
+            doc_id = str(uuid.uuid4())
+            meta = metadata or {}
 
-        # Chroma requires non-empty metadata dicts or None?
-        # Actually it handles empty dicts fine usually, but let's ensure it's safe.
-        if not meta:
-            meta = {"timestamp": "unknown"}
+            # Chroma requires non-empty metadata dicts or None?
+            # Actually it handles empty dicts fine usually, but let's ensure it's safe.
+            if not meta:
+                meta = {"timestamp": "unknown"}
 
-        try:
-            self.collection.add(documents=[content], metadatas=[meta], ids=[doc_id])
-            logger.debug("memory_added", id=doc_id)
-            return doc_id
-        except Exception as e:
-            logger.error("failed_to_add_memory", error=str(e))
-            raise
+            try:
+                self.collection.add(documents=[content], metadatas=[meta], ids=[doc_id])
+                logger.debug("memory_added", id=doc_id)
+                return doc_id
+            except Exception as e:
+                logger.error("failed_to_add_memory", error=str(e))
+                raise
 
     def search(self, query: str, limit: int = 5, min_score: float = 0.0) -> list[MemoryItem]:
         """Search vector store."""
-        try:
-            results = self.collection.query(query_texts=[query], n_results=limit)
+        with trace_operation("memory.search", {"query": query, "limit": limit}):
+            try:
+                results = self.collection.query(query_texts=[query], n_results=limit)
 
-            items = []
-            if results["documents"]:
-                # results structure is list of lists (for batch queries)
-                docs = results["documents"][0]
-                metas = results["metadatas"][0]
-                distances = results["distances"][0] if results["distances"] else [0.0] * len(docs)
+                items = []
+                if results["documents"]:
+                    # results structure is list of lists (for batch queries)
+                    docs = results["documents"][0]
+                    metas = results["metadatas"][0]
+                    distances = results["distances"][0] if results["distances"] else [0.0] * len(docs)
 
-                for i in range(len(docs)):
-                    # Chroma returns distance. Convert to similarity score (approximate).
-                    # Cosine distance: 0 is identical, 2 is opposite.
-                    # Score = 1 - (distance / 2) roughly, or just use distance.
-                    # For simplicity, we pass raw distance as score inverse or just 1-dist.
-                    dist = distances[i]
-                    score = 1.0 - dist  # Simple linear conversion, not mathematically perfect but usable.
+                    for i in range(len(docs)):
+                        # Chroma returns distance. Convert to similarity score (approximate).
+                        # Cosine distance: 0 is identical, 2 is opposite.
+                        # Score = 1 - (distance / 2) roughly, or just use distance.
+                        # For simplicity, we pass raw distance as score inverse or just 1-dist.
+                        dist = distances[i]
+                        score = 1.0 - dist  # Simple linear conversion, not mathematically perfect but usable.
 
-                    if score >= min_score:
-                        items.append(MemoryItem(content=docs[i], metadata=metas[i], score=score))
+                        if score >= min_score:
+                            items.append(MemoryItem(content=docs[i], metadata=metas[i], score=score))
 
-            return items
+                return items
 
-        except Exception as e:
-            logger.error("failed_to_search_memory", error=str(e))
-            return []
+            except Exception as e:
+                logger.error("failed_to_search_memory", error=str(e))
+                return []
 
     def clear(self) -> None:
         """Delete and recreate collection."""

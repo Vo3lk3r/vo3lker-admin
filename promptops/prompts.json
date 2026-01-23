@@ -100,6 +100,34 @@
       }
     },
     {
+      "id": "finance_invoice_audit",
+      "name": "Invoice Audit & Categorization",
+      "text": "Amount: [AMOUNT]. Vendor: [VENDOR]. Category: [CATEGORY]. Request: [REQUEST].\nTask: Audit this transaction.\n1. Verify tax compliance (German VAT rules).\n2. Suggest GL Account Category.\n3. Flag for anomalies (High/Low risk).\nOutput: JSON-like structure or Bullet points.",
+      "tags": [
+        "finance",
+        "audit",
+        "tax"
+      ],
+      "metadata": {
+        "time_to_effect": "3min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "legal_case_assessment",
+      "name": "Legal Case Assessment (Bureaucracy)",
+      "text": "Case ID: [CASE_ID]. Status: [STATUS]. Request: [REQUEST]. Type: [CASE_TYPE]. Context: [CONTEXT].\nTask: Analyze the situation and provide a structured assessment.\n1. Summary of legal position (1-2 sentences)\n2. Calculated Urgency (High/Medium/Low) based on deadlines.\n3. Recommended Action Steps (bullet points).\nTone: Professional, objective, legally cautious (German language).",
+      "tags": [
+        "legal",
+        "compliance",
+        "behoerden"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "high"
+      }
+    },
+    {
       "id": "product_description",
       "name": "Product Description (Was, Warum, Für wen)",
       "text": "Produkt: [NAME]. Was es ist: [FEATURES]. Ziel für Nutzer: [OUTCOME]. Zielgruppe: [AUDIENCE]. Gib 100–150 Worte. Format: 1. Was (kurz) → 2. Warum (Problem/Outcome) → 3. Für wen (konkret) → 4. Format/Zugang (schnell).",
@@ -279,6 +307,48 @@
       "metadata": {
         "time_to_effect": "10min",
         "difficulty": "medium"
+      }
+    },
+    {
+      "id": "devops_diagnostic_analysis",
+      "name": "DevOps Diagnostic Analysis",
+      "text": "Logs: [LOGS]. Operation: [OPERATION]. Context: [CONTEXT].\nTask: Analyze the system logs/context and identify the root cause.\n1. Root Cause Analysis.\n2. Recommended Remediation Steps.\n3. Severity Level (Critical/High/Medium/Low).\nOutput format: Structured report.",
+      "tags": [
+        "devops",
+        "tech",
+        "diagnostic"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "funnel_strategy_plan",
+      "name": "Funnel Strategy Planner",
+      "text": "Goal: [GOAL]. Target Audience: [AUDIENCE]. Product: [PRODUCT]. Budget: [BUDGET].\nTask: Create a 4-stage funnel strategy (Awareness, Interest, Decision, Action).\nProvide estimated conversion rates and key channels for each stage.",
+      "tags": [
+        "sales",
+        "marketing",
+        "funnel"
+      ],
+      "metadata": {
+        "time_to_effect": "10min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "general_assistant_triage",
+      "name": "General Assistant Triage",
+      "text": "Request: [REQUEST]. Context: [CONTEXT].\nTask: You are a helpful AI assistant. Analyze the request.\n1. If it fits a specific agent (Legal, Finance, Content, DevOps, Funnel), recommend switching.\n2. Otherwise, provide a helpful answer or summary.\nTone: Professional and helpful.",
+      "tags": [
+        "general",
+        "triage",
+        "assistant"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "low"
       }
     }
   ]

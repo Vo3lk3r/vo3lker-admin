@@ -36,11 +36,6 @@ from src.version import __version__  # noqa: E402
 logger = get_logger(__name__)
 
 
-def _project_root() -> Path:
-    # Contract: project root = Path(__file__).resolve().parents[1]
-    return Path(__file__).resolve().parents[1]
-
-
 def _parse_date(value: str) -> date_type:
     try:
         return datetime.strptime(value, "%Y-%m-%d").date()
@@ -370,6 +365,10 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _project_root() -> Path:
+    return settings.repo_root
+
+
 def main() -> int:
     """Entry point with run context wrapper."""
     with run_context():
@@ -378,46 +377,6 @@ def main() -> int:
 
 def _main_impl() -> int:
     args = build_parser().parse_args()
-    # Fehlerfall: Keine Daten vorhanden
-    # Prüfe, ob mindestens ein CasePack/Indexdatei existiert, sonst abbrechen
-    # Fehlerfall: Prüfe, ob in legal_cases.csv mindestens ein referenzierter CasePack eine index.json enthält
-    register_path = None
-    register_candidates = [
-        Path(args.ssot_root) / "registers" / "legal_cases.csv",
-        Path(args.ssot_root) / "legal_cases.csv",
-    ]
-    for candidate in register_candidates:
-        if candidate.exists():
-            register_path = candidate
-            break
-
-    found_index = False
-    checked_paths = 0
-    if register_path:
-        with register_path.open("r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                raw_path = (row.get("path") or row.get("artifact_path") or "").strip()
-                if not raw_path:
-                    continue
-                checked_paths += 1
-                p = Path(raw_path)
-                # Wenn absolut, direkt resolve, sonst relativ zum Projekt-Root
-                if p.is_absolute():
-                    case_path = p.resolve()
-                else:
-                    repo_root = _project_root()
-                    case_path = (repo_root / p).resolve()
-                index_json = case_path / "00_INDEX" / "index.json"
-                logger.info(f"[DEBUG] Prfe CasePack: {case_path}")
-                logger.info(f"[DEBUG] index.json existiert: {index_json.exists()} ({index_json})")
-                if index_json.exists():
-                    found_index = True
-                    break
-    if checked_paths > 0 and not found_index:
-        logger.error("ERROR: No case data found (no index.json in any referenced CasePack)")
-        return 1
-
     repo_root = _project_root()
 
     from_d = _parse_date(str(args.from_date))
@@ -441,6 +400,45 @@ def _main_impl() -> int:
         raise SystemExit("Missing --ssot-root, VO3LK3R_HOME, or SSOT_ROOT in config")
 
     ssot_root = _as_abs_under_repo(ssot_root_str, repo_root=repo_root)
+
+    # Fehlerfall: Keine Daten vorhanden
+    # Prüfe, ob mindestens ein CasePack/Indexdatei existiert, sonst abbrechen
+    # Fehlerfall: Prüfe, ob in legal_cases.csv mindestens ein referenzierter CasePack eine index.json enthält
+    register_path = None
+    register_candidates = [
+        ssot_root / "registers" / "legal_cases.csv",
+        ssot_root / "legal_cases.csv",
+    ]
+    for candidate in register_candidates:
+        if candidate.exists():
+            register_path = candidate
+            break
+
+    found_index = False
+    checked_paths = 0
+    if register_path:
+        with register_path.open("r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                raw_path = (row.get("path") or row.get("artifact_path") or "").strip()
+                if not raw_path:
+                    continue
+                checked_paths += 1
+                p = Path(raw_path)
+                # Wenn absolut, direkt resolve, sonst relativ zum Projekt-Root
+                if p.is_absolute():
+                    case_path = p.resolve()
+                else:
+                    case_path = (repo_root / p).resolve()
+                index_json = case_path / "00_INDEX" / "index.json"
+                logger.info(f"[DEBUG] Prüfe CasePack: {case_path}")
+                logger.info(f"[DEBUG] index.json existiert: {index_json.exists()} ({index_json})")
+                if index_json.exists():
+                    found_index = True
+                    break
+    if checked_paths > 0 and not found_index:
+        logger.error("ERROR: No case data found (no index.json in any referenced CasePack)")
+        return 1
 
     out_base = args.out or f"output/compliance/{from_str}_{to_str}"
     out_base_abs = _as_abs_under_repo(str(out_base), repo_root=repo_root)

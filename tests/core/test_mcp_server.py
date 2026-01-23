@@ -1,0 +1,201 @@
+import json
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from src.agents import FinanceControllerAgent, LegalNavigatorAgent
+from src.mcp_server import (
+    MAX_REQUEST_LENGTH,
+    _parse_context,
+    _run_agent,
+    consult_finance,
+    consult_generalist,
+    consult_legal,
+    generate_content,
+    load_meta_config,
+    optimize_funnel,
+    run_devops_task,
+)
+
+# --- load_meta_config Tests ---
+
+
+def test_load_meta_config_missing():
+    with patch("src.mcp_server.Path.exists", return_value=False):
+        assert load_meta_config() == {}
+
+
+def test_load_meta_config_valid():
+    with (
+        patch("src.mcp_server.Path.exists", return_value=True),
+        patch("src.mcp_server.Path.read_text", return_value="key: value"),
+    ):
+        assert load_meta_config() == {"key": "value"}
+
+
+def test_load_meta_config_invalid_yaml():
+    with (
+        patch("src.mcp_server.Path.exists", return_value=True),
+        patch("src.mcp_server.Path.read_text", return_value=": invalid yaml"),
+    ):
+        assert load_meta_config() == {}
+
+
+# --- _run_agent Validation Tests ---
+
+
+@pytest.mark.asyncio
+async def test_run_agent_empty_request():
+    result_str = await _run_agent(MagicMock(), "test", "TEST", "")
+    result = json.loads(result_str)
+    assert result["status"] == "error"
+    assert "Request cannot be empty" in result["error"]
+
+
+@pytest.mark.asyncio
+async def test_run_agent_too_long():
+    long_request = "a" * (MAX_REQUEST_LENGTH + 1)
+    result_str = await _run_agent(MagicMock(), "test", "TEST", long_request)
+    result = json.loads(result_str)
+    assert result["status"] == "error"
+    assert "Request too long" in result["error"]
+
+
+@pytest.mark.asyncio
+async def test_run_agent_context_merging():
+    mock_agent_instance = MagicMock()
+    mock_agent_instance.run = MagicMock()
+
+    # Mock successful run
+    class MockResult:
+        status = "success"
+        output = {"response": "ok"}
+
+    async def async_return(*args, **kwargs):
+        return MockResult()
+
+    mock_agent_instance.run.side_effect = async_return
+    mock_agent_class = MagicMock(return_value=mock_agent_instance)
+
+    context = {"extra": "data"}
+    await _run_agent(mock_agent_class, "test", "TEST", "req", context=context)
+
+    # Verify run was called with merged data
+    mock_agent_instance.run.assert_called_once_with({"request": "req", "extra": "data"})
+
+
+# --- Original Tests ---
+
+
+@pytest.mark.asyncio
+async def test_parse_context_valid():
+    context_json = '{"key": "value"}'
+    result = await _parse_context(context_json)
+    assert result == {"key": "value"}
+
+
+@pytest.mark.asyncio
+async def test_parse_context_invalid_json():
+    context_json = "invalid-json"
+    result = await _parse_context(context_json)
+    assert result == {}
+
+
+@pytest.mark.asyncio
+async def test_parse_context_none():
+    result = await _parse_context(None)
+    assert result == {}
+
+
+@pytest.mark.asyncio
+async def test_run_devops_task_smoke():
+    result_str = await run_devops_task("Check logs")
+    result = json.loads(result_str)
+    assert isinstance(result, dict)
+    if "status" in result:
+        assert result["status"] in ["completed", "success", "failure", "error"]
+
+
+@pytest.mark.asyncio
+async def test_generate_content_smoke():
+    result_str = await generate_content("Write a blog post")
+    result = json.loads(result_str)
+    assert isinstance(result, dict)
+
+
+@pytest.mark.asyncio
+async def test_optimize_funnel_smoke():
+    result_str = await optimize_funnel("Optimize landing page")
+    result = json.loads(result_str)
+    assert isinstance(result, dict)
+
+
+@pytest.mark.asyncio
+async def test_consult_generalist_smoke():
+    result_str = await consult_generalist("Hello world")
+    result = json.loads(result_str)
+    assert isinstance(result, dict)
+
+
+@pytest.mark.asyncio
+async def test_run_agent_unexpected_exception():
+    mock_agent_class = MagicMock()
+    mock_agent_class.side_effect = Exception("Boom")
+
+    result_str = await _run_agent(mock_agent_class, "test_agent", "TEST", "request")
+    result = json.loads(result_str)
+
+    assert result["status"] == "system_error"
+    assert "Boom" in result["error"]
+
+
+@pytest.mark.asyncio
+async def test_run_agent_failure_result():
+    mock_agent_instance = MagicMock()
+    mock_agent_instance.run = MagicMock()
+
+    class MockResult:
+        status = "failure"
+        error = "Some error"
+        retries_used = 0
+        output = {}
+
+    async def async_return():
+        return MockResult()
+
+    mock_agent_instance.run.return_value = async_return()
+
+    mock_agent_class = MagicMock(return_value=mock_agent_instance)
+
+    result_str = await _run_agent(mock_agent_class, "test_agent", "TEST", "request")
+    result = json.loads(result_str)
+
+    assert result["status"] == "failure"
+    assert result["error"] == "Some error"
+
+
+# --- New Tool Tests ---
+
+
+@pytest.mark.asyncio
+async def test_consult_legal_smoke():
+    with patch("src.mcp_server._run_agent") as mock_run:
+        mock_run.return_value = '{"status": "success"}'
+        await consult_legal("Check contract")
+        mock_run.assert_called_once()
+        args = mock_run.call_args
+        assert args[0][0] == LegalNavigatorAgent
+        assert args[0][3] == "Check contract"
+        assert "meta_config" in args[1]["context"]
+
+
+@pytest.mark.asyncio
+async def test_consult_finance_smoke():
+    with patch("src.mcp_server._run_agent") as mock_run:
+        mock_run.return_value = '{"status": "success"}'
+        await consult_finance("Approve budget")
+        mock_run.assert_called_once()
+        args = mock_run.call_args
+        assert args[0][0] == FinanceControllerAgent
+        assert args[0][3] == "Approve budget"
+        assert "meta_config" in args[1]["context"]

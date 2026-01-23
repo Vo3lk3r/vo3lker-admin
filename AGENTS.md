@@ -79,15 +79,22 @@ Input → Validation → Processing → Report Generation → Manifest
    - **Mode**: Warn-only (does not fail build)
    - Status: ✅ **Implemented** (Phase 8), Integration Verified
 
+6. **Cost Governance Evaluator** (`eval/evaluators/cost_governance.py`) 💰
+   - **Phase 9 Addition** (Cost Control Framework)
+   - Checks per-query token limits (Input < 3k, Output < 1k)
+   - Monitors retry behavior and API costs
+   - **Mode**: Warn-only (partial pass on violation)
+   - Status: ✅ **Implemented** (Phase 9)
+
 **Evaluation Modes**:
 - **Core Mode** (default): `python -m eval.run_evaluators --query verify_001 --output output/`
 - **Full Mode**: `python -m eval.run_evaluators --query verify_001 --output output/ --full`
 - **CI Integration**: Step 9 of verify workflow (non-blocking baseline)
 
 **Test Coverage**:
-- 2 runner CLI tests (`tests/test_evaluator_runner.py`)
-- 2 evaluator smoke tests (`tests/test_evaluators_smoke.py`)
-- 4 determinism regression tests (`tests/test_determinism.py`)
+- 2 runner CLI tests (`tests/eval/test_evaluator_runner.py`)
+- 2 evaluator smoke tests (`tests/eval/test_evaluators_smoke.py`)
+- 4 determinism regression tests (`tests/eval/test_determinism.py`)
 - Total: **115/115 tests passing**
 
 **Exit Codes**:
@@ -165,7 +172,7 @@ else { Write-Warning "⚠ Eval metrics below threshold" }
 **Modules**:
 - `src/agents/`: Base classes und Implementierungen für spezialisierte Agenten
 - `src/mcp_server.py`: MCP Server Entry Point für externe Tools
-- `src/connectors/`: Integrationen (Telegram, Filesystem, Mock)
+- `src/connectors/`: Integrationen (Telegram, Filesystem)
 - `src/memory/`: Vector Store (ChromaDB) und State Management
 
 **Integration**:
@@ -183,14 +190,19 @@ else { Write-Warning "⚠ Eval metrics below threshold" }
 - **Database**: SQLite (lokal)
 
 **Capabilities**:
-- Visualisierung von Agent-Status
-- Management von Tasks
+- Visualisierung von Agent-Status und Logs
+- Management von Tasks (CRUD, Filter, Suche)
 - Prometheus Metrics (`/metrics`)
+- **Live-Monitoring**: Echtzeit-Updates via Polling
+- **Tracing**: Anzeige von OpenTelemetry Spans
+
+**Security**:
+- Basic Authentication (Default: `admin`/`admin`)
+- Konfigurierbar via `VO3LKR_DASHBOARD_USER` / `_PASSWORD`
 
 **Start**:
-- **Setup**: `pip install -e ".[dashboard]"`
-- **Backend**: `uvicorn dashboard.backend.main:app --reload`
-- **Frontend**: `npm run dev` (in `dashboard/frontend`)
+- **Dev**: `uvicorn dashboard.backend.main:app --reload` & `npm run dev`
+- **Prod**: `.\vo3lkr.ps1 start-dashboard` (Frontend Build + Backend Serve)
 
 ---
 
@@ -526,6 +538,8 @@ if __name__ == "__main__":
 **Evaluation Agent**:
 - `eval/queries_expanded.json`: Test-Dataset (50 Scenarios)
 - `eval/responses_expanded.json`: Expected Outputs (51 Responses)
+- `VO3LKR_COST_MAX_INPUT_TOKENS`: Max Input Tokens (Default: 3000)
+- `VO3LKR_COST_MAX_OUTPUT_TOKENS`: Max Output Tokens (Default: 1000)
 
 **Tracing Observer**:
 - `OTLP_ENDPOINT`: Collector-URL (Default: `http://localhost:4318`)

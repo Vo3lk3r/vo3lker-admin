@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 from typing import Any
 
+from src.llm_client import LLMClient
 from src.semantic_cache import SemanticCache
 
 try:
@@ -51,9 +51,8 @@ class SemanticQualityEvaluator:
 
     def __init__(self):
         """Initialize Azure OpenAI client for semantic evaluation."""
-        self.client = None
-        self.deployment_name = os.getenv("AZURE_OPENAI_DEPLOYMENT", "claude-sonnet-4")
-        self.api_version = os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview")
+        self.llm = LLMClient()
+        self.deployment_name = self.llm.deployment_name  # Mirror for compatibility
 
         # Initialize Cache
         try:
@@ -67,37 +66,6 @@ class SemanticQualityEvaluator:
             self.cost_governance = CostGovernanceEvaluator()
         else:
             self.cost_governance = None
-
-        self._init_client()
-
-    def _init_client(self) -> None:
-        """Initialize Azure OpenAI client if credentials are available."""
-        try:
-            endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
-            api_key = os.getenv("AZURE_OPENAI_API_KEY")
-
-            if not endpoint or not api_key:
-                logger.warning(
-                    "AZURE_OPENAI_ENDPOINT or AZURE_OPENAI_API_KEY not set. "
-                    "Semantic evaluator will use fallback mode (code-based scoring)."
-                )
-                self.client = None
-                return
-
-            from azure.ai.openai import AzureOpenAI
-
-            self.client = AzureOpenAI(
-                endpoint=endpoint,
-                api_key=api_key,
-                api_version=self.api_version,
-            )
-            logger.info(f"✓ Azure OpenAI client initialized (deployment: {self.deployment_name})")
-        except ImportError:
-            logger.warning("azure-ai-openai not installed. Install with: pip install azure-ai-openai")
-            self.client = None
-        except Exception as e:
-            logger.warning(f"Failed to initialize Azure OpenAI client: {e}. Using fallback mode.")
-            self.client = None
 
     def _score_with_claude(
         self,
@@ -134,65 +102,56 @@ class SemanticQualityEvaluator:
                 logger.info(f"✓ Cache Hit for {query_id}")
                 return cached_result
 
-        if not self.client:
+        if not self.llm.is_available():
             return self._score_fallback(exit_code, status, output_sample)
 
         try:
             prompt = self._build_evaluation_prompt(command_type, exit_code, status, output_sample)
 
-            response = self.client.chat.completions.create(
-                model=self.deployment_name,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "You are a quality evaluator for automation outputs. "
-                            "Respond with JSON only: "
-                            '{"completeness": 0-100, "clarity": 0-100, "reason": "brief reason"}'
-                        ),
-                    },
-                    {"role": "user", "content": prompt},
-                ],
+            # Retry logic handled by LLMClient, but we can pass params if needed
+            max_retries = self.cost_governance.max_retries if self.cost_governance else 3
+            base_delay = self.cost_governance.retry_base_delay if self.cost_governance else 1.0
+
+            system_prompt = (
+                "You are a quality evaluator for automation outputs. "
+                "Respond with JSON only: "
+                '{"completeness": 0-100, "clarity": 0-100, "reason": "brief reason"}'
+            )
+
+            response_data = self.llm.generate(
+                system_prompt=system_prompt,
+                user_prompt=prompt,
                 temperature=0.3,
                 max_tokens=200,
+                retries=max_retries,
+                base_delay=base_delay,
             )
 
             # Log Token Usage
-            if hasattr(response, "usage"):
-                usage = response.usage
-                logger.info(
-                    f"Token Usage [{query_id}]: "
-                    f"Input={usage.prompt_tokens}, Output={usage.completion_tokens}, Total={usage.total_tokens}"
-                )
+            usage = response_data["usage"]
+            logger.info(
+                f"Token Usage [{query_id}]: "
+                f"Input={usage['prompt_tokens']}, Output={usage['completion_tokens']}, Total={usage['total_tokens']}"
+            )
 
-            # Parse Claude's response
-            response_text = response.choices[0].message.content.strip()
-            result = json.loads(response_text)
+            # Check Cost Governance
+            governance_violations = []
+            if self.cost_governance:
+                gov_result = self.cost_governance(query_id, token_usage=usage)
+                if gov_result["status"] != "pass":
+                    governance_violations = gov_result["violations"]
 
-            completeness = int(result.get("completeness", 0)) / 100.0
-            clarity = int(result.get("clarity", 0)) / 100.0
+            final_result = self._parse_claude_response(response_data["content"], governance_violations)
 
-            # Weighted score: 60% completeness + 40% clarity
-            score = (completeness * 0.6) + (clarity * 0.4)
-
-            final_result = {
-                "completeness": completeness,
-                "clarity": clarity,
-                "overall_score": score,
-                "reason": result.get("reason", ""),
-            }
-
-            # Store in Cache
+            # Save to Cache
             if self.cache:
+                cache_key = self.cache.generate_key(command_type, exit_code, status, output_sample)
                 self.cache.put(cache_key, final_result)
 
             return final_result
 
-        except json.JSONDecodeError as e:
-            logger.warning(f"Failed to parse Claude response: {e}. Using fallback.")
-            return self._score_fallback(exit_code, status, output_sample)
         except Exception as e:
-            logger.warning(f"Claude evaluation failed: {e}. Using fallback.")
+            logger.warning(f"Semantic evaluation failed: {e}. Falling back to heuristic.")
             return self._score_fallback(exit_code, status, output_sample)
 
     def _build_evaluation_prompt(
@@ -219,6 +178,32 @@ Answer these questions:
 
 Respond with JSON:
 {{"completeness": <score>, "clarity": <score>, "reason": "<one sentence>"}}"""
+
+    def _parse_claude_response(self, response_text: str, governance_violations: list[str]) -> dict[str, Any]:
+        """Parse JSON response from Claude."""
+        try:
+            result = json.loads(response_text)
+
+            completeness = int(result.get("completeness", 0)) / 100.0
+            clarity = int(result.get("clarity", 0)) / 100.0
+
+            # Weighted score: 60% completeness + 40% clarity
+            score = (completeness * 0.6) + (clarity * 0.4)
+
+            final_result = {
+                "completeness": completeness,
+                "clarity": clarity,
+                "overall_score": score,
+                "reason": result.get("reason", ""),
+            }
+
+            if governance_violations:
+                final_result["governance_violations"] = governance_violations
+
+            return final_result
+        except json.JSONDecodeError as e:
+            logger.warning(f"Failed to parse Claude response: {e}")
+            raise
 
     def _score_fallback(self, exit_code: int, status: str, output_sample: str | None) -> dict[str, Any]:
         """

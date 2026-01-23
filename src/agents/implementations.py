@@ -11,20 +11,34 @@ import json
 import random
 import re
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 
 from src.agents.base import Agent
+from src.config import settings
+from src.llm_client import LLMClient
+from src.prompts import render
 from src.ssot_csv import read_register
 
+# Try to import tracing, handle missing dependency
+try:
+    from src.tracing import trace_operation
 
-def _project_root() -> Path:
-    """Get project root directory."""
-    return Path(__file__).parents[2]
+    TRACING_AVAILABLE = True
+except ImportError:
+    TRACING_AVAILABLE = False
+    from contextlib import contextmanager
+
+    @contextmanager
+    def trace_operation(name, attributes=None):
+        yield
 
 
 class LegalNavigatorAgent(Agent):
     """Agent responsible for handling legal inquiries and 'BEHOERDEN' category tasks."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.llm = LLMClient()
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("LegalNavigator executing task")
@@ -38,8 +52,7 @@ class LegalNavigatorAgent(Agent):
 
         if case_id_match:
             case_id = case_id_match.group(1)
-            ssot_root = _project_root() / "01_SYSTEM"
-            cases = read_register(ssot_root, "legal_cases")
+            cases = read_register(settings.ssot_root, "legal_cases")
             for case in cases:
                 if case["id"] == case_id:
                     matched_case = case
@@ -70,19 +83,66 @@ class LegalNavigatorAgent(Agent):
             # (This would be a future enhancement, currently deadlines.csv doesn't link strictly by ID in this simple mock)
             pass
 
-        # 3. Formulate Action Plan
-        steps = ["Review document", "Check local regulations"]
-        if matched_case:
-            steps = [
-                f"Retrieve file for {matched_case['id']}",
-                "Check status: " + matched_case.get("status", "Unknown"),
-            ]
+        # 3. Formulate Action Plan (via LLM)
+        steps = []
+        assessment_text = ""
 
-        if "widerspruch" in request_text:
-            steps.append("Draft formal objection")
-            steps.append("Send via registered mail")
-        elif "anhörung" in request_text:
-            steps.append("Draft statement of facts")
+        # Prepare Context for Prompt
+        context_str = ""
+        if matched_case:
+            context_str += f"Existing Case Found: {matched_case}. "
+        if due_date:
+            context_str += f"Calculated Deadline: {due_date}. "
+
+        # Add Memory Context
+        memory_context = input_data.get("memory_context")
+        if memory_context:
+            context_str += "\nRelated Memories:\n" + "\n".join(memory_context)
+
+        # Hydrate Prompt
+        try:
+            prompt_id = "legal_case_assessment"
+            hydrated_prompt = render(
+                prompt_id,
+                case_id=matched_case["id"] if matched_case else "NEW",
+                status=matched_case.get("status", "New") if matched_case else "New",
+                request=input_data.get("request", ""),
+                case_type=case_type,
+                context=context_str,
+            )
+
+            if self.llm.is_available():
+                self.logger.info("Generating legal assessment with LLM")
+                response = self.llm.generate(
+                    system_prompt="You are a German legal assistant (paralegal). Be precise, formal, and structured.",
+                    user_prompt=hydrated_prompt,
+                    max_tokens=400,
+                )
+                assessment_text = response["content"]
+                # Heuristic step extraction (looking for lines starting with - or 1.)
+                steps = [
+                    line.strip()
+                    for line in assessment_text.split("\n")
+                    if line.strip().startswith(("-", "*", "1.", "2.", "3."))
+                ]
+            else:
+                assessment_text = "[LLM Unavailable] Using fallback logic."
+
+        except Exception as e:
+            self.logger.error(f"Legal assessment failed: {e}")
+            assessment_text = f"Error generating assessment: {e}"
+
+        # Fallback if LLM failed or unavailable
+        if not steps:
+            steps = ["Review document", "Check local regulations"]
+            if matched_case:
+                steps = [
+                    f"Retrieve file for {matched_case['id']}",
+                    "Check status: " + matched_case.get("status", "Unknown"),
+                ]
+            if "widerspruch" in request_text:
+                steps.append("Draft formal objection")
+                steps.append("Send via registered mail")
 
         # Simulate processing time
         await asyncio.sleep(0.1)
@@ -94,7 +154,7 @@ class LegalNavigatorAgent(Agent):
             "urgency": urgency,
             "calculated_deadline": due_date,
             "recommended_steps": steps,
-            "assessment": f"Legal review for {case_type} completed. Urgency: {urgency}.",
+            "assessment": assessment_text,
             "original_request": input_data.get("request"),
             "related_case": matched_case,
         }
@@ -103,57 +163,92 @@ class LegalNavigatorAgent(Agent):
 class FinanceControllerAgent(Agent):
     """Agent responsible for financial oversight and 'FINANZEN' category tasks."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.llm = LLMClient()
+
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("FinanceController executing task")
 
         request_text = input_data.get("request", "").lower()
 
         # 1. Extract Amount
-        amount_match = re.search(r"(\d+([.,]\d{1,2})?)", request_text)
         amount = 0.0
-        if amount_match:
-            with contextlib.suppress(ValueError):
-                amount = float(amount_match.group(1).replace(",", "."))
+        with trace_operation("extract_amount"):
+            amount_match = re.search(r"(\d+([.,]\d{1,2})?)", request_text)
+            if amount_match:
+                with contextlib.suppress(ValueError):
+                    amount = float(amount_match.group(1).replace(",", "."))
 
         # 2. Determine Category
         category = "misc"
-        if "rechnung" in request_text:
-            category = "invoice_processing"
-        elif "steuer" in request_text:
-            category = "tax"
-        elif "budget" in request_text:
-            category = "planning"
+        with trace_operation("determine_category"):
+            if "rechnung" in request_text:
+                category = "invoice_processing"
+            elif "steuer" in request_text:
+                category = "tax"
+            elif "budget" in request_text:
+                category = "planning"
 
         # 3. Approval Logic (Real Budget Check)
         approval_status = "approved"
         reason = "Amount within auto-approval limit"
 
-        # Hardcoded policy for now, could be moved to config/register
-        auto_approve_limit = 1000.0
-        tax_requires_review = True
+        with trace_operation("check_approval_rules"):
+            # Hardcoded policy for now, could be moved to config/register
+            auto_approve_limit = 1000.0
+            tax_requires_review = True
 
-        # Check if project phase is active (mock check against tasks)
-        ssot_root = _project_root() / "01_SYSTEM"
-        tasks = read_register(ssot_root, "tasks")
-        active_tasks = [t for t in tasks if t.get("status") == "in_progress"]
+            # Check if project phase is active (mock check against tasks)
+            tasks = read_register(settings.ssot_root, "tasks")
+            active_tasks = [t for t in tasks if t.get("status") == "in_progress"]
 
-        if not active_tasks and amount > 0:
-            # If no tasks are active, be conservative
-            reason += " (Warning: No active tasks found in register)"
+            if not active_tasks and amount > 0:
+                # If no tasks are active, be conservative
+                reason += " (Warning: No active tasks found in register)"
 
-        if amount > auto_approve_limit:
-            approval_status = "pending_review"
-            reason = f"Amount {amount} > {auto_approve_limit} requires manual sign-off"
-        elif category == "tax" and tax_requires_review:
-            approval_status = "pending_review"
-            reason = "Tax matters require specialized review"
+            if amount > auto_approve_limit:
+                approval_status = "pending_review"
+                reason = f"Amount {amount} > {auto_approve_limit} requires manual sign-off"
+            elif category == "tax" and tax_requires_review:
+                approval_status = "pending_review"
+                reason = "Tax matters require specialized review"
+
+        # LLM Audit
+        audit_notes = ""
+        try:
+            prompt_id = "finance_invoice_audit"
+            hydrated_prompt = render(
+                prompt_id,
+                amount=str(amount),
+                vendor="Unknown Vendor",  # Placeholder - extraction logic could be improved
+                category=category,
+                request=request_text,
+            )
+
+            if self.llm.is_available():
+                self.logger.info("Auditing transaction with LLM")
+                response = self.llm.generate(
+                    system_prompt="You are a strict financial auditor. Verify compliance.",
+                    user_prompt=hydrated_prompt,
+                    max_tokens=200,
+                )
+                audit_notes = response["content"]
+            else:
+                audit_notes = "[LLM Unavailable] Standard VAT check applied."
+        except Exception as e:
+            self.logger.error(f"Finance audit failed: {e}")
+            audit_notes = f"Audit Error: {e}"
 
         return {
             "action": "financial_review",
             "status": approval_status,
             "category": category,
             "detected_amount": amount,
+            "amount_gross": round(amount * 1.19, 2),
+            "vat_rate": "19%",
             "approval_reason": reason,
+            "audit_notes": audit_notes,
             "original_request": input_data.get("request"),
             "active_project_tasks": len(active_tasks),
         }
@@ -161,6 +256,10 @@ class FinanceControllerAgent(Agent):
 
 class DevOpsEngineerAgent(Agent):
     """Agent responsible for technical operations and 'TECH' category tasks."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.llm = LLMClient()
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("DevOpsEngineer executing task")
@@ -171,7 +270,7 @@ class DevOpsEngineerAgent(Agent):
         logs = []
 
         # Load Connector Config for validation
-        config_path = _project_root() / "01_SYSTEM" / "base" / "CONNECTOR_CONFIG.json"
+        config_path = settings.ssot_root / "base" / "CONNECTOR_CONFIG.json"
         allowed_connectors = []
         if config_path.exists():
             try:
@@ -184,31 +283,58 @@ class DevOpsEngineerAgent(Agent):
 
         if "deploy" in request_text:
             operation_type = "deployment"
-            logs.append("Initiating deployment pipeline...")
+            with trace_operation("deployment_pipeline"):
+                logs.append("Initiating deployment pipeline...")
 
-            # Check if target is allowed
-            target_match = re.search(r"deploy to (\w+)", request_text)
-            target = target_match.group(1) if target_match else "unknown"
+                # Check if target is allowed
+                target_match = re.search(r"deploy to (\w+)", request_text)
+                target = target_match.group(1) if target_match else "unknown"
 
-            # Mock validation against connectors (if we had deployment targets there)
-            # For now, just log the check
-            logs.append(f"Validating target '{target}' against configuration...")
-
-            logs.append("Building Docker image...")
-            logs.append("Pushing to registry...")
-            logs.append("Updating service definitions...")
-            version = f"v{datetime.now().strftime('%Y%m%d')}.{random.randint(1, 99)}"  # nosec B311
-            logs.append(f"Deployed {version} successfully.")
+                logs.append(f"Validating target '{target}' against configuration...")
+                logs.append("Building Docker image...")
+                logs.append("Pushing to registry...")
+                logs.append("Updating service definitions...")
+                version = f"v{datetime.now().strftime('%Y%m%d')}.{random.randint(1, 99)}"  # nosec B311
+                logs.append(f"Deployed {version} successfully.")
         elif "fix" in request_text or "error" in request_text:
             operation_type = "remediation"
-            logs.append("Scanning logs for errors...")
-            logs.append("Identified stack trace in module 'auth'.")
-            logs.append("Applying hotfix patch...")
-            logs.append("Restarting services...")
+
+            # LLM-based Diagnostics
+            analysis_report = ""
+            try:
+                prompt_id = "devops_diagnostic_analysis"
+                hydrated_prompt = render(
+                    prompt_id,
+                    logs="Sample StackTrace: ConnectionRefusedError at /api/v1/auth",
+                    operation="System Recovery",
+                    context=f"Request: {request_text}",
+                )
+
+                if self.llm.is_available():
+                    self.logger.info("Running AI Diagnostics")
+                    response = self.llm.generate(
+                        system_prompt="You are a Senior DevOps Engineer. Analyze logs and suggest fixes.",
+                        user_prompt=hydrated_prompt,
+                        max_tokens=300,
+                    )
+                    analysis_report = response["content"]
+                    logs.append("AI Analysis Complete.")
+                    logs.append(analysis_report[:100] + "...")  # Log snippet
+                else:
+                    analysis_report = "[LLM Unavailable] Standard remediation protocol applied."
+                    logs.append("Scanning logs for errors...")
+                    logs.append("Identified stack trace in module 'auth'.")
+                    logs.append("Applying hotfix patch...")
+                    logs.append("Restarting services...")
+            except Exception as e:
+                self.logger.error(f"DevOps AI Analysis failed: {e}")
+                logs.append(f"AI Analysis failed: {e}")
+
         else:
-            logs.append("Running system health check...")
-            logs.append("CPU: 45%, Memory: 60%, Disk: 80%")
-            logs.append(f"Active Connectors: {list(allowed_connectors)}")
+            with trace_operation("system_health_check"):
+                logs.append("Running system health check...")
+                logs.append("CPU: 45%, Memory: 60%, Disk: 80%")
+                logs.append(f"Active Connectors: {list(allowed_connectors)}")
 
         return {
             "action": "tech_execution",
@@ -223,38 +349,79 @@ class DevOpsEngineerAgent(Agent):
 class ContentProducerAgent(Agent):
     """Agent responsible for content creation and 'CONTENT' category tasks."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.llm = LLMClient()
+
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("ContentProducer executing task")
 
         request_text = input_data.get("request", "").lower()
 
-        platform = "blog"
-        if "tiktok" in request_text:
-            platform = "tiktok"
-        elif "linkedin" in request_text:
-            platform = "linkedin"
-        elif "twitter" in request_text or "x" in request_text:
-            platform = "twitter"
+        # 1. Platform Detection
+        platform = "generic"
+        with trace_operation("detect_platform"):
+            if "linkedin" in request_text or "post" in request_text:
+                platform = "linkedin"
+            elif "blog" in request_text or "article" in request_text:
+                platform = "blog"
+            elif "tweet" in request_text or "twitter" in request_text:
+                platform = "twitter"
 
+        # 2. Generate Content (PromptOps)
         draft = ""
-        hashtags = []
+        hydrated_prompt = ""
 
-        if platform == "tiktok":
-            draft = "[Scene: Fast paced music]\n[Text Overlay: Top 3 Tips]\nSpeaker: Here is how you solve X...\n[Cut to screen recording]"
-            hashtags = ["#fyp", "#tutorial", "#tech"]
-        elif platform == "linkedin":
-            draft = "🚀 Excited to share our latest update!\n\nWe have been working hard on...\n\n#innovation #growth"
-            hashtags = ["#business", "#networking"]
-        else:
-            draft = "# Title: How to solve the problem\n\n## Introduction\nIn this post, we discuss..."
-            hashtags = ["#blog", "#guide"]
+        # Prepare context prompt ID
+        prompt_id = "content_hook_generator"
+        if platform == "blog":
+            prompt_id = "content_blog_outline"  # Hypothetical prompt
+
+        try:
+            # Fallback for demo: use hook generator for everything
+            prompt_id = "content_hook_generator"
+
+            hydrated_prompt = render(
+                prompt_id,
+                topic=input_data.get("request", "General Topic"),
+                target_audience="Professionals",
+                goal="Engagement",
+                format=platform,
+            )
+
+            if self.llm.is_available():
+                self.logger.info(f"Generating content for {platform}")
+                response = self.llm.generate(
+                    system_prompt="You are an expert content creator. Be viral but professional.",
+                    user_prompt=hydrated_prompt,
+                    max_tokens=500,
+                )
+                draft = response["content"]
+            else:
+                draft = f"[LLM Unavailable] Mock draft for {platform}: {request_text}"
+
+        except Exception as e:
+            self.logger.error(f"Content generation failed: {e}")
+            draft = f"[Error] Could not generate content: {e}"
+            # Don't raise, return error state in draft
+
+        # 3. SEO Check (Mock)
+        seo_score = 0
+        with trace_operation("seo_check"):
+            if len(draft) > 100:
+                seo_score = 80
+            else:
+                seo_score = 40
+
+        self.logger.info("Content produced", platform=platform, length=len(draft))
 
         return {
             "action": "content_generation",
             "status": "completed",
             "platform": platform,
             "content_draft": draft,
-            "hashtags": hashtags,
+            "generated_prompt": hydrated_prompt,
+            "seo_score": seo_score,
             "word_count": len(draft.split()),
             "original_request": input_data.get("request"),
         }
@@ -263,18 +430,49 @@ class ContentProducerAgent(Agent):
 class FunnelBuilderAgent(Agent):
     """Agent responsible for sales funnels and 'SALES' category tasks."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.llm = LLMClient()
+
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("FunnelBuilder executing task")
 
+        request_text = input_data.get("request", "").lower()
+
+        # Strategy Generation
+        strategy_text = ""
+        try:
+            prompt_id = "funnel_strategy_plan"
+            hydrated_prompt = render(
+                prompt_id,
+                goal="Conversion Optimization" if "optimize" in request_text else "Lead Gen",
+                audience="SMBs",  # Placeholder
+                product="Vo3lk3r Automation",  # Placeholder
+                budget="Medium",
+            )
+
+            if self.llm.is_available():
+                self.logger.info("Generating Funnel Strategy")
+                response = self.llm.generate(
+                    system_prompt="You are a Marketing Strategist.", user_prompt=hydrated_prompt, max_tokens=300
+                )
+                strategy_text = response["content"]
+            else:
+                strategy_text = "[LLM Unavailable] Using standard 4-stage funnel template."
+        except Exception as e:
+            self.logger.error(f"Funnel generation failed: {e}")
+            strategy_text = f"Error: {e}"
+
         # Simple dynamic calculation
         base_conversion = 0.02
-        if "optimize" in input_data.get("request", "").lower():
+        if "optimize" in request_text:
             base_conversion = 0.045
 
         return {
             "action": "funnel_optimization",
             "status": "completed",
             "stages": ["Awareness", "Interest", "Decision", "Action"],
+            "strategy_details": strategy_text,
             "conversion_rate_projection": base_conversion,
             "projected_leads": 150,
             "original_request": input_data.get("request"),
@@ -284,16 +482,42 @@ class FunnelBuilderAgent(Agent):
 class GeneralistAgent(Agent):
     """Fallback agent for unclassified or general tasks."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.llm = LLMClient()
+
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("Generalist executing task")
 
-        # Echo back with some analysis
-        request_len = len(input_data.get("request", ""))
+        request_text = input_data.get("request", "")
+        response_text = ""
+
+        try:
+            prompt_id = "general_assistant_triage"
+            hydrated_prompt = render(
+                prompt_id, request=request_text, context="User is asking for help via Vo3lk3r System."
+            )
+
+            if self.llm.is_available():
+                self.logger.info("Generating General Response")
+                response = self.llm.generate(
+                    system_prompt="You are Vo3lk3r, a helpful AI automation assistant.",
+                    user_prompt=hydrated_prompt,
+                    max_tokens=200,
+                )
+                response_text = response["content"]
+            else:
+                response_text = "Processed by Generalist Agent. No specific domain detected."
+        except Exception as e:
+            self.logger.error(f"Generalist failed: {e}")
+            response_text = f"Error: {e}"
+
+        request_len = len(request_text)
 
         return {
             "action": "general_response",
             "status": "completed",
-            "response": "Processed by Generalist Agent. No specific domain detected.",
+            "response": response_text,
             "metrics": {"input_length": request_len, "complexity": "low" if request_len < 50 else "medium"},
-            "original_request": input_data.get("request"),
+            "original_request": request_text,
         }

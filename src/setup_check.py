@@ -7,6 +7,7 @@ Validates environment, configuration, dependencies, and directory structure.
 import argparse
 import importlib.util
 import json
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -189,6 +190,134 @@ def check_logging_handlers() -> bool:
     return True
 
 
+def check_node_environment() -> bool:
+    """Check if Node.js and npm are installed (required for dashboard)."""
+    try:
+        # Check Node.js
+        node_res = subprocess.run(["node", "--version"], capture_output=True, text=True, check=False, shell=True)
+        if node_res.returncode != 0:
+            logger.warning("Node.js not found (required for dashboard)", error=node_res.stderr.strip())
+            return False
+
+        node_version = node_res.stdout.strip()
+        logger.info("Node.js found", version=node_version)
+
+        # Check npm
+        npm_res = subprocess.run(["npm", "--version"], capture_output=True, text=True, check=False, shell=True)
+        if npm_res.returncode != 0:
+            logger.warning("npm not found (required for dashboard)", error=npm_res.stderr.strip())
+            return False
+
+        npm_version = npm_res.stdout.strip()
+        logger.info("npm found", version=npm_version)
+
+        return True
+    except Exception as e:
+        logger.error("Failed to check Node.js environment", error=str(e))
+        return False
+
+
+def check_requirements_consistency(project_root: Path) -> bool:
+    """Check if packages in requirements.txt are installed."""
+    req_path = project_root / "requirements.txt"
+    if not req_path.exists():
+        logger.error("requirements.txt not found", path=str(req_path))
+        return False
+
+    try:
+        from importlib.metadata import PackageNotFoundError, version
+    except ImportError:
+        # Fallback for older python versions if necessary, but 3.8+ is required
+        logger.warning("importlib.metadata not available")
+        return True
+
+    missing = []
+    try:
+        with open(req_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                # Skip editable installs or urls for now
+                if line.startswith("-e") or "://" in line:
+                    continue
+
+                # Parse package name (simple split on common operators)
+                # e.g. "pydantic>=2.0.0" -> "pydantic"
+                pkg_name = line.split(">")[0].split("<")[0].split("=")[0].strip()
+
+                # Handle brackets e.g. "fastapi[standard]"
+                pkg_name = pkg_name.split("[")[0].strip()
+
+                try:
+                    version(pkg_name)
+                except PackageNotFoundError:
+                    missing.append(pkg_name)
+
+    except Exception as e:
+        logger.error("Failed to parse requirements.txt", error=str(e))
+        return False
+
+    if missing:
+        logger.error("Missing requirements from requirements.txt", missing=missing)
+        return False
+
+    logger.info("requirements.txt consistency OK")
+    return True
+
+
+def check_production_security() -> bool:
+    """Check if production security settings are valid."""
+    import os
+
+    env = os.environ.get("VO3LK3R_ENV", "dev")
+    if env != "prod":
+        logger.info(f"Skipping production security check (env={env})")
+        return True
+
+    # Check Dashboard Password
+    pw = os.environ.get("VO3LK3R_DASHBOARD_PASSWORD", "admin")
+    auth_val = os.environ.get("VO3LK3R_AUTH_ENABLED", "true").lower()
+    auth = auth_val not in ("false", "0", "no", "off")
+
+    if auth and pw == "admin":
+        logger.error("Production Security Violation: Default password 'admin' is not allowed in production.")
+        return False
+
+    logger.info("Production security checks passed")
+    return True
+
+
+def check_evaluator_config(project_root: Path) -> bool:
+    """Check if evaluator configurations are valid."""
+    gates_path = project_root / "eval" / "configs" / "gates.yaml"
+    metrics_path = project_root / "eval" / "configs" / "metrics.yaml"
+
+    if not gates_path.exists():
+        logger.error("Missing gates configuration", path=str(gates_path))
+        return False
+
+    if not metrics_path.exists():
+        logger.error("Missing metrics configuration", path=str(metrics_path))
+        return False
+
+    try:
+        with open(gates_path, encoding="utf-8") as f:
+            gates = yaml.safe_load(f)
+
+        # Check for latency_p95
+        latency = gates.get("gates", {}).get("latency_p95", {})
+        if not latency:
+            logger.warning("No latency_p95 gate defined")
+        elif "max" in latency:
+            logger.info(f"Latency P95 threshold: {latency['max']}ms")
+
+        return True
+    except Exception as e:
+        logger.error("Failed to parse evaluator config", error=str(e))
+        return False
+
+
 def write_audit_shim(project_root: Path) -> None:
     """Write the audit shim file as expected by the legacy check."""
 
@@ -248,6 +377,10 @@ def main():
         "denylist": lambda: check_denylist_load(project_root),
         "cache": lambda: check_cache_access(project_root),
         "logging": check_logging_handlers,
+        "node": check_node_environment,
+        "security": check_production_security,
+        "requirements": lambda: check_requirements_consistency(project_root),
+        "eval_config": lambda: check_evaluator_config(project_root),
     }
 
     results = {}

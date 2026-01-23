@@ -49,6 +49,7 @@ def test_env_override():
             "VO3LK3R_ENV": "prod",
             "VO3LK3R_LOG_LEVEL": "DEBUG",
             "MCP_SERVER_NAME": "Test Server",
+            "VO3LK3R_DASHBOARD_PASSWORD": "secure-password-123",
         },
     ):
         settings = load_settings()

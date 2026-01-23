@@ -1,8 +1,10 @@
 import axios from 'axios';
 import { Agent, Task, SystemStatus, ComplianceAlert, EvalMetrics, Trace } from './types';
 
+const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 const api = axios.create({
-    baseURL: 'http://localhost:8000',
+    baseURL: baseURL,
 });
 
 export const getAgents = () => api.get<Agent[]>('/agents/');

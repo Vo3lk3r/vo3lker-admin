@@ -1,6 +1,6 @@
 # Task Dashboard
 
-Eine Fullstack-Anwendung zur Verwaltung von Tasks.
+Eine Fullstack-Anwendung zur Verwaltung von Tasks und Monitoring der [Agent-Architektur](../AGENTS.md).
 
 ## Voraussetzungen
 
@@ -51,6 +51,8 @@ Eine Fullstack-Anwendung zur Verwaltung von Tasks.
 - **Live-Monitoring**: Anzeige von Agenten-Status, Logs und Traces
 - **Tracing**: Integration mit OpenTelemetry Spans
 - **Metriken**: Echtzeit-Visualisierung von System- und Business-Metriken
+
+Detaillierte API-Dokumentation finden Sie unter [docs/API_REFERENCE.md](../docs/API_REFERENCE.md).
 
 ## Production Build
 

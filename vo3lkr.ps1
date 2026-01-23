@@ -898,6 +898,211 @@ Root: {{ROOT}}
   }
 }
 
+function Invoke-Doctor {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [Parameter(Mandatory = $true)][object]$FolderSpec
+  )
+
+  $doctorSummaryPath = Join-Path $RepoRoot 'output/DOCTOR_SUMMARY.json'
+  $debugPaths = $env:VO3LK3R_DEBUG_PATHS -eq '1'
+  $checks = [System.Collections.Generic.List[pscustomobject]]::new()
+  $status = 'ok'
+
+  function Add-DoctorCheck {
+    param([string]$Name, [string]$State, [string]$Message)
+    $checks.Add([pscustomobject]@{ name = $Name; status = $State; message = $Message })
+    if ($State -eq 'fail') {
+      Set-Variable -Name status -Value 'fail' -Scope 1
+      Write-Host "  [FAIL] $Name : $Message" -ForegroundColor Red
+    }
+    elseif ($State -eq 'warn') {
+      Write-Host "  [WARN] $Name : $Message" -ForegroundColor Yellow
+    }
+  }
+
+  # a) venv + python
+  try {
+    $venvPy = Get-VenvPythonPath -RepoRoot $RepoRoot
+    if (-not (Test-Path -LiteralPath $venvPy)) {
+      Add-DoctorCheck 'venv' 'fail' "Repo-local venv python missing: $venvPy"
+    }
+    else {
+      $out = & $venvPy '-c' "import sys; print('python_ok', sys.version.split()[0])"
+      if ($LASTEXITCODE -ne 0) {
+        Add-DoctorCheck 'venv' 'fail' "Repo-local venv python not runnable (exit $LASTEXITCODE)"
+      }
+      else {
+        Add-DoctorCheck 'venv' 'ok' ("{0}" -f ($out -join ' ').Trim())
+
+        # a.2) Extended Setup Checks (src.setup_check)
+        try {
+          Write-Host "  -> Running extended setup checks..." -ForegroundColor DarkGray
+          # Run src.setup_check --json
+          # Note: we capture stdout for JSON, ignoring stderr (logs suppressed in script anyway)
+          $jsonLines = & $venvPy -m src.setup_check --json
+          $exitCode = $LASTEXITCODE
+
+          # Join lines to form a single JSON string
+          $jsonStr = $jsonLines -join "`n"
+
+          # Parse JSON
+          try {
+            $res = $jsonStr | ConvertFrom-Json
+
+            # Add checks
+            # src.setup_check returns checks as object: { "name": "OK|FAIL|ERROR:...", ... }
+            # We iterate over the properties
+            $props = $res.checks | Get-Member -MemberType NoteProperty
+            foreach ($prop in $props) {
+              $cName = $prop.Name
+              $cVal = $res.checks.($cName)
+              $cStatus = if ($cVal -eq 'OK') { 'ok' } else { 'fail' }
+              Add-DoctorCheck ("py_" + $cName) $cStatus $cVal
+            }
+          }
+          catch {
+            Add-DoctorCheck 'setup_check_json' 'fail' "Failed to parse JSON output from src.setup_check"
+            if ($debugPaths) { Write-Host $jsonStr -ForegroundColor DarkGray }
+          }
+        }
+        catch {
+          Add-DoctorCheck 'setup_check_run' 'fail' "Failed to run src.setup_check: $_"
+        }
+      }
+    }
+  }
+  catch {
+    Add-DoctorCheck 'venv' 'fail' $_.Exception.Message
+  }
+
+  # b) legacy refs scan
+  $legacyFiles = @(
+    (Join-Path $RepoRoot 'vo3lkr.ps1'),
+    (Join-Path $RepoRoot 'tools')
+  )
+  $legacyFiles += Get-ChildItem -LiteralPath (Join-Path $RepoRoot '.vscode') -Filter 'tasks.json' -ErrorAction SilentlyContinue
+  $legacyFiles += Get-ChildItem -LiteralPath (Join-Path $RepoRoot '.github\workflows') -Filter '*.yml' -ErrorAction SilentlyContinue
+  $legacyTargets = @()
+  foreach ($f in $legacyFiles) {
+    if ($f -is [System.IO.FileSystemInfo]) { $legacyTargets += $f.FullName }
+    elseif (Test-Path -LiteralPath $f) {
+      $legacyTargets += Get-ChildItem -LiteralPath $f -Recurse -File -Filter '*.ps1' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+    }
+  }
+  $legacyHits = @()
+  if ($legacyTargets.Count -gt 0) {
+    $legacyPatterns = @(
+      ("src/" + "statepack" + ".py"),
+      ("src/" + "verify" + ".py")
+    )
+    $legacyHits = Select-String -LiteralPath $legacyTargets -SimpleMatch -Pattern $legacyPatterns -ErrorAction SilentlyContinue
+  }
+  if ($legacyHits.Count -gt 0) {
+    $paths = $legacyHits | ForEach-Object { "{0}:{1}" -f $_.Path, $_.LineNumber }
+    Add-DoctorCheck 'legacy_refs' 'fail' ("Legacy references found: {0}" -f ($paths -join '; '))
+  }
+  else {
+    Add-DoctorCheck 'legacy_refs' 'ok' "No legacy references found"
+  }
+
+  # c) repo root exists
+  if (-not (Test-Path -LiteralPath $RepoRoot)) {
+    Add-DoctorCheck 'repo_root' 'fail' "RepoRoot missing: $RepoRoot"
+  }
+  else {
+    Add-DoctorCheck 'repo_root' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $RepoRoot -DebugPaths:$debugPaths)
+  }
+
+  # d) required runtime folders
+  foreach ($dirName in @('out', 'output', 'exports')) {
+    $path = Join-Path $RepoRoot $dirName
+    if (-not (Test-Path -LiteralPath $path)) {
+      try {
+        New-DirectoryIfMissing -Path $path
+        Add-DoctorCheck "dir_$dirName" 'ok' "Created $path"
+      }
+      catch {
+        Add-DoctorCheck "dir_$dirName" 'fail' ("Failed to create {0}: {1}" -f $path, ($_.Exception.Message))
+      }
+    }
+    else {
+      Add-DoctorCheck "dir_$dirName" 'ok' "Exists: $path"
+    }
+  }
+
+  # e) SSOT registers + schemas
+  $ssotRoot = Join-Path $RepoRoot '01_SYSTEM'
+  $regRoot = Join-Path $ssotRoot 'registers'
+  $schemaRoot = Join-Path $ssotRoot 'schemas'
+  $missing = @()
+  foreach ($reg in $FolderSpec.Registers) {
+    $csv = Join-Path $regRoot ("{0}.csv" -f $reg.Name)
+    $schema = Join-Path $schemaRoot ("{0}.schema.json" -f $reg.Name)
+    if (-not (Test-Path -LiteralPath $csv)) { $missing += $csv }
+    if (-not (Test-Path -LiteralPath $schema)) { $missing += $schema }
+  }
+  if ($missing.Count -gt 0) {
+    Add-DoctorCheck 'ssot' 'fail' ("Missing SSOT files: {0}" -f (($missing | ForEach-Object { Mask-PathForSummary -RepoRoot $RepoRoot -Path $_ -DebugPaths:$debugPaths }) -join '; '))
+  }
+  else {
+    Add-DoctorCheck 'ssot' 'ok' 'Registers and schemas present'
+  }
+
+  # f) connector config + inbox roots
+  $cfgTemplate = Join-Path $RepoRoot '01_SYSTEM/base/CONNECTOR_CONFIG.template.json'
+  $cfgReal = Join-Path $RepoRoot '01_SYSTEM/base/CONNECTOR_CONFIG.json'
+  if (-not (Test-Path -LiteralPath $cfgTemplate)) {
+    Add-DoctorCheck 'connector_template' 'warn' "Template missing: $cfgTemplate"
+  }
+  elseif (-not (Test-Path -LiteralPath $cfgReal)) {
+    Add-DoctorCheck 'connector_config' 'fail' "CONNECTOR_CONFIG.json missing (copy template): $cfgReal"
+  }
+  else {
+    Add-DoctorCheck 'connector_config' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $cfgReal -DebugPaths:$debugPaths)
+  }
+
+  # g) evaluator config
+  $evalDuration = $env:VO3LK3R_EVAL_MAX_DURATION_SECONDS
+  if ([string]::IsNullOrWhiteSpace($evalDuration)) {
+    Add-DoctorCheck 'eval_config' 'warn' "VO3LK3R_EVAL_MAX_DURATION_SECONDS not set (using default: 60)"
+  }
+  elseif ($evalDuration -match '^\d+$') {
+    Add-DoctorCheck 'eval_config' 'ok' "Max duration limit: ${evalDuration}s"
+  }
+  else {
+    Add-DoctorCheck 'eval_config' 'fail' "Invalid duration format: $evalDuration"
+  }
+
+  foreach ($dirName in @('data/inbox/telegram_export', 'data/inbox/eml')) {
+    $path = Join-Path $RepoRoot $dirName
+    if (-not (Test-Path -LiteralPath $path)) {
+      try {
+        New-DirectoryIfMissing -Path $path
+        Add-DoctorCheck "inbox_$dirName" 'ok' "Created $path"
+      }
+      catch {
+        Add-DoctorCheck "inbox_$dirName" 'fail' ("Failed to create {0}: {1}" -f $path, ($_.Exception.Message))
+      }
+    }
+    else {
+      Add-DoctorCheck "inbox_$dirName" 'ok' "Exists: $path"
+    }
+  }
+
+  $doctorSummary = [pscustomobject]@{
+    timestamp = (Get-Date).ToString('o')
+    repo_root = (Mask-PathForSummary -RepoRoot $RepoRoot -Path $RepoRoot -DebugPaths:$debugPaths)
+    status    = $status
+    checks    = $checks
+  }
+
+  $doctorSummary | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $doctorSummaryPath -Encoding utf8
+  Write-Host "[INFO] DOCTOR_SUMMARY.json written to $doctorSummaryPath" -ForegroundColor Green
+  if ($status -eq 'fail') { exit 2 }
+  exit 0
+}
+
 function Invoke-Audit {
   param(
     [Parameter(Mandatory = $true)][string]$Vo3lkrRoot,
@@ -3017,191 +3222,8 @@ counts:
     Write-Host "  pwsh ./vo3lkr.ps1 meta:governor  # Run Meta Governor demo (venv auto-setup)" -ForegroundColor Cyan
   }
   'doctor' {
-    $doctorSummaryPath = Join-Path $RepoRoot 'output/DOCTOR_SUMMARY.json'
-    $debugPaths = $env:VO3LK3R_DEBUG_PATHS -eq '1'
-    $checks = @()
-    $status = 'ok'
+    Invoke-Doctor -RepoRoot $RepoRoot -FolderSpec $FolderSpec
 
-    function Add-DoctorCheck {
-      param([string]$Name, [string]$State, [string]$Message)
-      $Script:checks += [pscustomobject]@{ name = $Name; status = $State; message = $Message }
-      if ($State -eq 'fail') {
-        $Script:status = 'fail'
-        Write-Host "  [FAIL] $Name : $Message" -ForegroundColor Red
-      }
-      elseif ($State -eq 'warn') {
-        Write-Host "  [WARN] $Name : $Message" -ForegroundColor Yellow
-      }
-    }
-
-    # a) venv + python
-    try {
-      $venvPy = Get-VenvPythonPath -RepoRoot $RepoRoot
-      if (-not (Test-Path -LiteralPath $venvPy)) {
-        Add-DoctorCheck 'venv' 'fail' "Repo-local venv python missing: $venvPy"
-      }
-      else {
-        $out = & $venvPy '-c' "import sys; print('python_ok', sys.version.split()[0])"
-        if ($LASTEXITCODE -ne 0) {
-          Add-DoctorCheck 'venv' 'fail' "Repo-local venv python not runnable (exit $LASTEXITCODE)"
-        }
-        else {
-          Add-DoctorCheck 'venv' 'ok' ("{0}" -f ($out -join ' ').Trim())
-
-          # a.2) Extended Setup Checks (src.setup_check)
-          try {
-            Write-Host "  -> Running extended setup checks..." -ForegroundColor DarkGray
-            # Run src.setup_check --json
-            # Note: we capture stdout for JSON, ignoring stderr (logs suppressed in script anyway)
-            $jsonLines = & $venvPy -m src.setup_check --json
-            $exitCode = $LASTEXITCODE
-
-            # Join lines to form a single JSON string
-            $jsonStr = $jsonLines -join "`n"
-
-            # Parse JSON
-            try {
-              $res = $jsonStr | ConvertFrom-Json
-
-              # Add checks
-              # src.setup_check returns checks as object: { "name": "OK|FAIL|ERROR:...", ... }
-              # We iterate over the properties
-              $props = $res.checks | Get-Member -MemberType NoteProperty
-              foreach ($prop in $props) {
-                $cName = $prop.Name
-                $cVal = $res.checks.($cName)
-                $cStatus = if ($cVal -eq 'OK') { 'ok' } else { 'fail' }
-                Add-DoctorCheck ("py_" + $cName) $cStatus $cVal
-              }
-            }
-            catch {
-              Add-DoctorCheck 'setup_check_json' 'fail' "Failed to parse JSON output from src.setup_check"
-              if ($debugPaths) { Write-Host $jsonStr -ForegroundColor DarkGray }
-            }
-          }
-          catch {
-            Add-DoctorCheck 'setup_check_run' 'fail' "Failed to run src.setup_check: $_"
-          }
-        }
-      }
-    }
-    catch {
-      Add-DoctorCheck 'venv' 'fail' $_.Exception.Message
-    }
-
-    # b) legacy refs scan
-    $legacyFiles = @(
-      (Join-Path $RepoRoot 'vo3lkr.ps1'),
-      (Join-Path $RepoRoot 'tools')
-    )
-    $legacyFiles += Get-ChildItem -LiteralPath (Join-Path $RepoRoot '.vscode') -Filter 'tasks.json' -ErrorAction SilentlyContinue
-    $legacyFiles += Get-ChildItem -LiteralPath (Join-Path $RepoRoot '.github\workflows') -Filter '*.yml' -ErrorAction SilentlyContinue
-    $legacyTargets = @()
-    foreach ($f in $legacyFiles) {
-      if ($f -is [System.IO.FileSystemInfo]) { $legacyTargets += $f.FullName }
-      elseif (Test-Path -LiteralPath $f) {
-        $legacyTargets += Get-ChildItem -LiteralPath $f -Recurse -File -Filter '*.ps1' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
-      }
-    }
-    $legacyHits = @()
-    if ($legacyTargets.Count -gt 0) {
-      $legacyPatterns = @(
-        ("src/" + "statepack" + ".py"),
-        ("src/" + "verify" + ".py")
-      )
-      $legacyHits = Select-String -LiteralPath $legacyTargets -SimpleMatch -Pattern $legacyPatterns -ErrorAction SilentlyContinue
-    }
-    if ($legacyHits.Count -gt 0) {
-      $paths = $legacyHits | ForEach-Object { "{0}:{1}" -f $_.Path, $_.LineNumber }
-      Add-DoctorCheck 'legacy_refs' 'fail' ("Legacy references found: {0}" -f ($paths -join '; '))
-    }
-    else {
-      Add-DoctorCheck 'legacy_refs' 'ok' "No legacy references found"
-    }
-
-    # c) repo root exists
-    if (-not (Test-Path -LiteralPath $RepoRoot)) {
-      Add-DoctorCheck 'repo_root' 'fail' "RepoRoot missing: $RepoRoot"
-    }
-    else {
-      Add-DoctorCheck 'repo_root' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $RepoRoot -DebugPaths:$debugPaths)
-    }
-
-    # d) required runtime folders
-    foreach ($dirName in @('out', 'output', 'exports')) {
-      $path = Join-Path $RepoRoot $dirName
-      if (-not (Test-Path -LiteralPath $path)) {
-        try {
-          New-DirectoryIfMissing -Path $path
-          Add-DoctorCheck "dir_$dirName" 'ok' "Created $path"
-        }
-        catch {
-          Add-DoctorCheck "dir_$dirName" 'fail' ("Failed to create {0}: {1}" -f $path, ($_.Exception.Message))
-        }
-      }
-      else {
-        Add-DoctorCheck "dir_$dirName" 'ok' "Exists: $path"
-      }
-    }
-
-    # e) SSOT registers + schemas
-    $ssotRoot = Join-Path $RepoRoot '01_SYSTEM'
-    $regRoot = Join-Path $ssotRoot 'registers'
-    $schemaRoot = Join-Path $ssotRoot 'schemas'
-    $missing = @()
-    foreach ($reg in $FolderSpec.Registers) {
-      $csv = Join-Path $regRoot ("{0}.csv" -f $reg.Name)
-      $schema = Join-Path $schemaRoot ("{0}.schema.json" -f $reg.Name)
-      if (-not (Test-Path -LiteralPath $csv)) { $missing += $csv }
-      if (-not (Test-Path -LiteralPath $schema)) { $missing += $schema }
-    }
-    if ($missing.Count -gt 0) {
-      Add-DoctorCheck 'ssot' 'fail' ("Missing SSOT files: {0}" -f (($missing | ForEach-Object { Mask-PathForSummary -RepoRoot $RepoRoot -Path $_ -DebugPaths:$debugPaths }) -join '; '))
-    }
-    else {
-      Add-DoctorCheck 'ssot' 'ok' 'Registers and schemas present'
-    }
-
-    # f) connector config + inbox roots
-    $cfgTemplate = Join-Path $RepoRoot '01_SYSTEM/base/CONNECTOR_CONFIG.template.json'
-    $cfgReal = Join-Path $RepoRoot '01_SYSTEM/base/CONNECTOR_CONFIG.json'
-    if (-not (Test-Path -LiteralPath $cfgTemplate)) {
-      Add-DoctorCheck 'connector_template' 'warn' "Template missing: $cfgTemplate"
-    }
-    elseif (-not (Test-Path -LiteralPath $cfgReal)) {
-      Add-DoctorCheck 'connector_config' 'fail' "CONNECTOR_CONFIG.json missing (copy template): $cfgReal"
-    }
-    else {
-      Add-DoctorCheck 'connector_config' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $cfgReal -DebugPaths:$debugPaths)
-    }
-
-    foreach ($dirName in @('data/inbox/telegram_export', 'data/inbox/eml')) {
-      $path = Join-Path $RepoRoot $dirName
-      if (-not (Test-Path -LiteralPath $path)) {
-        try {
-          New-DirectoryIfMissing -Path $path
-          Add-DoctorCheck "inbox_$dirName" 'ok' "Created $path"
-        }
-        catch {
-          Add-DoctorCheck "inbox_$dirName" 'fail' ("Failed to create {0}: {1}" -f $path, ($_.Exception.Message))
-        }
-      }
-      else {
-        Add-DoctorCheck "inbox_$dirName" 'ok' "Exists: $path"
-      }
-    }
-
-    $doctorSummary = [pscustomobject]@{
-      timestamp = (Get-Date).ToString('o')
-      repo_root = (Mask-PathForSummary -RepoRoot $RepoRoot -Path $RepoRoot -DebugPaths:$debugPaths)
-      status    = $status
-      checks    = $checks
-    }
-
-    $doctorSummary | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $doctorSummaryPath -Encoding utf8
-    Write-Host "[INFO] DOCTOR_SUMMARY.json written to $doctorSummaryPath" -ForegroundColor Green
-    if ($status -eq 'fail') { exit 2 }
-    exit 0
   }
   'doctor:install' {
     Write-Host ""

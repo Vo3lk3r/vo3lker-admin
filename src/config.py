@@ -84,6 +84,15 @@ class Settings:
     azure_openai_deployment: str | None
     azure_openai_api_version: str
 
+    # Evaluation constraints
+    eval_max_duration_seconds: int
+
+    # Cost Governance
+    cost_max_input_tokens: int
+    cost_max_output_tokens: int
+    cost_max_retries: int
+    cost_retry_delay: float
+
     # Logging
     log_level: str
     log_format: str
@@ -92,6 +101,19 @@ class Settings:
 
     # MCP
     mcp_server_name: str
+
+    # Memory
+    memory_path: Path
+    memory_collection_name: str
+
+    # Connectors
+    data_inbox_dir: Path
+    data_outbox_dir: Path
+
+    # Dashboard Auth
+    dashboard_user: str
+    dashboard_password: str
+    dashboard_auth_enabled: bool
 
     # Denylist
     denylist: set[str]
@@ -155,13 +177,48 @@ def load_settings() -> Settings:
             ),
         )
 
+    # Evaluation constraints
+    eval_max_duration_seconds = _env_int("VO3LK3R_EVAL_MAX_DURATION_SECONDS", 60)
+
     # Logging
     log_level = _env("VO3LK3R_LOG_LEVEL", "INFO")
     app_env = _env("VO3LK3R_ENV", "dev")
     log_format = _env("VO3LK3R_LOG_FORMAT", "json" if app_env == "prod" else "text")
 
+    # MCP
+    mcp_server_name = _env("MCP_SERVER_NAME", "Vo3lk3r Automation")
+
+    # Memory
+    memory_path = (repo_root / _env("VO3LKR_MEMORY_PATH", ".chroma_db")).resolve()
+    memory_collection_name = _env("VO3LKR_MEMORY_COLLECTION", "vo3lkr_memory")
+
+    # Connectors
+    data_inbox_dir = (repo_root / _env("VO3LKR_INBOX_DIR", "data/inbox")).resolve()
+    data_outbox_dir = (repo_root / _env("VO3LKR_OUTBOX_DIR", "data/outbox")).resolve()
+
+    # Dashboard Auth
+    dashboard_user = _env("VO3LK3R_DASHBOARD_USER", "admin")
+    dashboard_password = _env("VO3LK3R_DASHBOARD_PASSWORD", "admin")
+    dashboard_auth_enabled = _env_bool("VO3LK3R_AUTH_ENABLED", True)
+
+    if app_env == "prod" and dashboard_auth_enabled and dashboard_password == "admin":
+        raise ConfigError(
+            "Default password 'admin' is not allowed in production environment.",
+            context=ErrorContext(
+                file_path="config.py",
+                function_name="load_settings",
+                affected_data={"dashboard_user": dashboard_user},
+            ),
+        )
+
+    # Cost Governance
+    cost_max_input_tokens = int(os.getenv("VO3LKR_COST_MAX_INPUT_TOKENS", "3000"))
+    cost_max_output_tokens = int(os.getenv("VO3LKR_COST_MAX_OUTPUT_TOKENS", "1000"))
+    cost_max_retries = int(os.getenv("VO3LKR_COST_MAX_RETRIES", "3"))
+    cost_retry_delay = float(os.getenv("VO3LKR_COST_RETRY_DELAY", "1.0"))
+
     return Settings(
-        # Paths
+        # Project Paths
         repo_root=repo_root,
         ssot_root=ssot_root,
         vo3lkr_home=vo3lkr_home,
@@ -178,6 +235,12 @@ def load_settings() -> Settings:
         # Evaluation
         evaluation_output=evaluation_output,
         evaluation_debug=_env_bool("VO3LK3R_EVAL_DEBUG", False),
+        eval_max_duration_seconds=eval_max_duration_seconds,
+        # Cost Governance
+        cost_max_input_tokens=cost_max_input_tokens,
+        cost_max_output_tokens=cost_max_output_tokens,
+        cost_max_retries=cost_max_retries,
+        cost_retry_delay=cost_retry_delay,
         # Azure OpenAI (optional)
         azure_openai_endpoint=_env("AZURE_OPENAI_ENDPOINT", ""),
         azure_openai_api_key=_env("AZURE_OPENAI_API_KEY", ""),
@@ -189,7 +252,17 @@ def load_settings() -> Settings:
         timezone=_env("VO3LK3R_TZ", "Europe/Berlin"),
         app_env=app_env,
         # MCP
-        mcp_server_name=_env("MCP_SERVER_NAME", "Vo3lk3r Automation"),
+        mcp_server_name=mcp_server_name,
+        # Memory
+        memory_path=memory_path,
+        memory_collection_name=memory_collection_name,
+        # Connectors
+        data_inbox_dir=data_inbox_dir,
+        data_outbox_dir=data_outbox_dir,
+        # Dashboard Auth
+        dashboard_user=dashboard_user,
+        dashboard_password=dashboard_password,
+        dashboard_auth_enabled=dashboard_auth_enabled,
         # Denylist
         denylist={".DS_Store", "Thumbs.db", "__pycache__", "output", "out", "backup", ".venv", ".git"},
         denylist_ext={".pyc"},

@@ -14,6 +14,11 @@ dependencies = [
     "PyYAML>=6.0",
     "python-dotenv>=1.0.0",
     "reportlab>=4.0.0",
+    "mcp>=1.0.0",
+    "openai>=1.0.0",
+    "chromadb>=0.4.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0",
 ]
 
 [project.optional-dependencies]
@@ -23,18 +28,16 @@ eval = [
     "azure-ai-evaluation>=1.0.0",
 ]
 dashboard = [
-    "fastapi>=0.100.0",
-    "uvicorn>=0.20.0",
     "sqlalchemy>=2.0.0",
     "httpx>=0.24.0",
     "prometheus-fastapi-instrumentator>=6.0.0",
+    "psutil>=5.9.0",
 ]
-mcp = [
-    "mcp>=1.0.0", # Pinned for security/stability
+ai = [
+    "tiktoken>=0.5.0",
 ]
-memory = [
-    "chromadb>=0.4.0",
-]
+mcp = []
+memory = []
 telegram = [
     "telethon>=1.30.0",
 ]
