@@ -65,5 +65,6 @@ _artifacts_*/      # local artifacts, never commit
 /False
 
 # runtime logs
+logs/
 STARTUP_LOG.txt
 backups/backup_log.txt
