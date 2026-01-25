@@ -1,53 +1,36 @@
-# Vo3lk3r Meta-Governor Config (v1.0)
-version: "1.0"
-defaults:
-  language: "de"
-  timezone: "Europe/Berlin"
+# Vo3lk3r Meta Governor Configuration
+# This file defines routing rules, thresholds, and governance policies for agents.
 
-gates:
-  # hard rules: always gate
-  hard_categories:
-    - "BEHOERDEN"
-    - "RECHT"
-  hard_flags:
-    - "deadline_present"
-    - "legal_document"
-  # risk thresholds
-  thresholds:
-    legal: 7
-    financial: 7
-    public: 7
-    security: 7
-    operational: 7
-  # conditional triggers
-  conditional:
-    - name: "Behoerden + legal >=5"
-      when: "category == 'BEHOERDEN' and risk.legal >= 5"
-      gate: true
-    - name: "Publish + public >=6"
-      when: "flags.publish == true and risk.public >= 6"
-      gate: true
-    - name: "Low confidence"
-      when: "confidence < 0.70"
-      gate: true
+governance:
+  auto_approval_limit: 1000.0
+  tax_review_required: true
+  max_request_length: 5000
 
 routing:
-  # mapping of categories to agents (logical names)
-  map:
-    BEHOERDEN: ["LEGAL_NAVIGATOR"]
-    RECHT: ["LEGAL_NAVIGATOR"]
-    FINANZEN: ["FINANCE_CONTROLLER"]
-    TECH: ["DEVOPS_ENGINEER"]
-    CONTENT: ["CONTENT_PRODUCER"]
-    SALES: ["FUNNEL_BUILDER"]
-  fallback: ["GENERALIST"]
+  categories:
+    LEGAL:
+      agent: "legal_navigator"
+      keywords: ["frist", "gesetz", "anwalt", "gericht", "behoerde"]
+    FINANCE:
+      agent: "finance_controller"
+      keywords: ["rechnung", "geld", "budget", "steuer", "zahlung"]
+    TECH:
+      agent: "devops_engineer"
+      keywords: ["deploy", "fix", "error", "server", "docker"]
+    CONTENT:
+      agent: "content_producer"
+      keywords: ["post", "blog", "linkedin", "tweet", "content"]
 
-audit:
-  jsonl_filename: "audit.jsonl"
-  include_input_hashes: true
-  max_reason_chars: 800
-
-review_package:
-  summary_max_chars: 2500
-  include_open_questions: true
-  include_audit_excerpt: true
+agents:
+  legal_navigator:
+    timeout: 600
+    retries: 2
+  finance_controller:
+    timeout: 300
+    retries: 3
+  devops_engineer:
+    timeout: 900
+    retries: 1
+  content_producer:
+    timeout: 300
+    retries: 2

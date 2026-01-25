@@ -1,0 +1,4 @@
+- Evaluation Agent Details: Semantic Quality Scoring (60% completeness + 40% clarity), Performance Governance (P95 latency regressions, hashing ratio < 5%, cache hit rates > 80%), Cost Governance (Input < 3k tokens, Output < 1k tokens).
+- Guardrails: VO3LK3R_PATCH_MAX_MB=25MB default.
+- Metriken: Overall Pass-Rate 46.4% baseline (Target: 70%+), Performance Baseline Avg 31.90s, P95 46.78s, Governance Threshold 47.85s.
+- Cost Governance: Token limits for input/output, retry behavior monitoring.

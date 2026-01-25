@@ -42,7 +42,7 @@
 
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 20px;
             margin-bottom: 40px;
         }
@@ -50,23 +50,36 @@
         .metric-card {
             background: white;
             border-radius: 10px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
         }
 
         .metric-card h3 {
-            color: #999;
-            margin-bottom: 15px;
-            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 0.8em;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .metric-value {
-            font-size: 2.5em;
+            font-size: 1.8em;
             font-weight: bold;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
+        }
+
+        .metric-tokens {
+            color: #6366f1;
+        }
+
+        .metric-time {
+            color: #8b5cf6;
         }
 
         .metric-pass {
@@ -82,8 +95,18 @@
         }
 
         .metric-label {
+            color: #999;
+            font-size: 0.75em;
+        }
+
+        .token-breakdown {
+            font-size: 0.7em;
             color: #666;
-            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .metric-cost {
+            color: #10b981;
         }
 
         .pass-rate-card {
@@ -192,41 +215,48 @@
     <div class="container">
         <header>
             <h1>📊 vo3lkr Evaluation Dashboard</h1>
-            <p class="timestamp">Generated: 2026-01-06 04:23:16</p>
+            <p class="timestamp">Generated: 2026-01-24 08:16:49</p>
         </header>
 
         <div class="metrics-grid">
             <div class="metric-card">
-                <h3>Total Evaluated</h3>
-                <div class="metric-value">80</div>
-                <div class="metric-label">test scenarios</div>
+                <h3>Evaluated</h3>
+                <div class="metric-value">51</div>
+                <div class="metric-label">scenarios</div>
             </div>
             <div class="metric-card">
                 <h3>Passed</h3>
-                <div class="metric-value metric-pass">80</div>
-                <div class="metric-label">100.0% success</div>
-            </div>
-            <div class="metric-card">
-                <h3>Partial</h3>
-                <div class="metric-value metric-partial">67</div>
-                <div class="metric-label">83.8% partial</div>
+                <div class="metric-value metric-pass">155</div>
+                <div class="metric-label">303.9%</div>
             </div>
             <div class="metric-card">
                 <h3>Failed</h3>
-                <div class="metric-value metric-fail">173</div>
-                <div class="metric-label">216.2% failed</div>
+                <div class="metric-value metric-fail">2</div>
+                <div class="metric-label">3.9%</div>
+            </div>
+            <div class="metric-card">
+                <h3>Token Usage</h3>
+                <div class="metric-value metric-tokens">0.0k</div>
+                <div class="token-breakdown">
+                    In: 0.0k | Out: 0.0k
+                </div>
+            </div>
+            <div class="metric-card">
+                <h3>Eval Time</h3>
+                <div class="metric-value metric-time">1.3s</div>
+                <div class="metric-label">total duration</div>
             </div>
         </div>
 
         <div class="pass-rate-card">
             <h2>Overall Pass Rate</h2>
             <div class="progress-bar">
-                <div class="progress-fill" style="width: 100.0%;">
-                    100.0%
+                <div class="progress-fill" style="width: 303.9%;">
+                    303.9%
                 </div>
             </div>
             <p style="color: #666; font-size: 0.9em;">
-                Baseline: 30% | Target: 50%+ | Current: 100.0%
+                Baseline: 30% | Target: 50%+ | Current: 303.9%
             </p>
         </div>
 
@@ -240,40 +270,54 @@
                         <th style="text-align: center;">Fail</th>
                         <th style="text-align: right;">Total</th>
                         <th style="text-align: right;">Pass Rate</th>
+                        <th style="text-align: right;">Duration</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><strong>Step Accuracy</strong></td>
-                        <td style="text-align: center;"><span class="status-badge badge-pass">29</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-partial">51</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-fail">0</span></td>
-                        <td style="text-align: right;"><strong>80</strong></td>
-                        <td style="text-align: right;"><strong style="color: #667eea;">36.2%</strong></td>
+                        <td style="text-align: center;"><span class="status-badge badge-pass">44</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-partial">6</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-fail">1</span></td>
+                        <td style="text-align: right;"><strong>51</strong></td>
+                        <td style="text-align: right;"><strong style="color: #667eea;">86.3%</strong></td>
+                        <td style="text-align: right;"><code style="color: #8b5cf6;">0.00s</code></td>
                     </tr>
                     <tr>
                         <td><strong>Data Integrity</strong></td>
                         <td style="text-align: center;"><span class="status-badge badge-pass">0</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-partial">0</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-fail">80</span></td>
-                        <td style="text-align: right;"><strong>80</strong></td>
+                        <td style="text-align: center;"><span class="status-badge badge-partial">12</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-fail">0</span></td>
+                        <td style="text-align: right;"><strong>12</strong></td>
                         <td style="text-align: right;"><strong style="color: #667eea;">0.0%</strong></td>
+                        <td style="text-align: right;"><code style="color: #8b5cf6;">0.80s</code></td>
                     </tr>
                     <tr>
                         <td><strong>Completion Rate</strong></td>
-                        <td style="text-align: center;"><span class="status-badge badge-pass">0</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-partial">16</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-fail">64</span></td>
-                        <td style="text-align: right;"><strong>80</strong></td>
-                        <td style="text-align: right;"><strong style="color: #667eea;">0.0%</strong></td>
+                        <td style="text-align: center;"><span class="status-badge badge-pass">10</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-partial">41</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-fail">0</span></td>
+                        <td style="text-align: right;"><strong>51</strong></td>
+                        <td style="text-align: right;"><strong style="color: #667eea;">19.6%</strong></td>
+                        <td style="text-align: right;"><code style="color: #8b5cf6;">0.07s</code></td>
                     </tr>
                     <tr>
                         <td><strong>Semantic Quality</strong></td>
+                        <td style="text-align: center;"><span class="status-badge badge-pass">50</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-partial">0</span></td>
+                        <td style="text-align: center;"><span class="status-badge badge-fail">1</span></td>
+                        <td style="text-align: right;"><strong>51</strong></td>
+                        <td style="text-align: right;"><strong style="color: #667eea;">98.0%</strong></td>
+                        <td style="text-align: right;"><code style="color: #8b5cf6;">0.01s</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance Governance</strong></td>
                         <td style="text-align: center;"><span class="status-badge badge-pass">51</span></td>
                         <td style="text-align: center;"><span class="status-badge badge-partial">0</span></td>
-                        <td style="text-align: center;"><span class="status-badge badge-fail">29</span></td>
-                        <td style="text-align: right;"><strong>80</strong></td>
-                        <td style="text-align: right;"><strong style="color: #667eea;">63.7%</strong></td>
+                        <td style="text-align: center;"><span class="status-badge badge-fail">0</span></td>
+                        <td style="text-align: right;"><strong>51</strong></td>
+                        <td style="text-align: right;"><strong style="color: #667eea;">100.0%</strong></td>
+                        <td style="text-align: right;"><code style="color: #8b5cf6;">0.00s</code></td>
                     </tr>
                 </tbody>
             </table>

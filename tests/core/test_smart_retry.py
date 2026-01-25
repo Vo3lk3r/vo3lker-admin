@@ -27,9 +27,10 @@ async def test_smart_retry_success():
     mock_llm.is_available.return_value = True
 
     # Mock the response to suggest adding "fixed=True"
-    mock_llm.generate.return_value = {
-        "content": '```json\n{"reason": "Input missing required flag", "new_input": {"fixed": true}}\n```'
-    }
+    async def mock_gen(*args, **kwargs):
+        return {"content": '```json\n{"reason": "Input missing required flag", "new_input": {"fixed": true}}\n```'}
+
+    mock_llm.generate_async.side_effect = mock_gen
 
     # Setup agents
     inner = FlakyAgent()
@@ -43,7 +44,7 @@ async def test_smart_retry_success():
     assert result.retries_used == 1  # Should succeed on second attempt
 
     # Verify LLM was called with error info
-    call_args = mock_llm.generate.call_args
+    call_args = mock_llm.generate_async.call_args
     assert call_args is not None
     user_prompt = call_args.kwargs["user_prompt"]
     assert "Invalid input: missing 'fixed' flag" in user_prompt
@@ -56,9 +57,13 @@ async def test_smart_retry_failure():
     # Mock LLM to return useless correction
     mock_llm = MagicMock()
     mock_llm.is_available.return_value = True
-    mock_llm.generate.return_value = {
-        "content": '{"reason": "dunno", "new_input": {}}'  # No actual fix
-    }
+
+    async def mock_gen_fail(*args, **kwargs):
+        return {
+            "content": '{"reason": "dunno", "new_input": {}}'  # No actual fix
+        }
+
+    mock_llm.generate_async.side_effect = mock_gen_fail
 
     inner = FlakyAgent()
     smart_agent = SmartRetryAgent(inner, llm_client=mock_llm)

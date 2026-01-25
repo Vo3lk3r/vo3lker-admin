@@ -16,7 +16,7 @@ import logging
 import os
 import time
 from collections.abc import Callable
-from contextlib import contextmanager, suppress
+from contextlib import asynccontextmanager, contextmanager, suppress
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
@@ -58,9 +58,9 @@ class StateVersion:
     """Complete state snapshot at this version"""
 
 
-@contextmanager
-def _file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
-    """Simple file lock for inter-process synchronization."""
+@asynccontextmanager
+async def _async_file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
+    """Async-friendly file lock for inter-process synchronization with stale lock detection."""
     start = time.monotonic()
     fd = None
     while True:
@@ -68,6 +68,71 @@ def _file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
             fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
             break
         except FileExistsError:
+            # Stale lock detection
+            try:
+                content = lock_path.read_text(encoding="utf-8").strip()
+                if content:
+                    pid = int(content)
+                    if not _is_pid_running(pid):
+                        logger.warning(f"Detected stale lock file {lock_path} from PID {pid}. Removing.")
+                        lock_path.unlink(missing_ok=True)
+                        continue
+            except (ValueError, OSError, ProcessLookupError):
+                pass
+
+            if time.monotonic() - start >= timeout_s:
+                raise TimeoutError(f"Timed out acquiring lock {lock_path}") from None
+            await asyncio.sleep(poll_s)
+        except OSError as e:
+            if not lock_path.parent.exists():
+                lock_path.parent.mkdir(parents=True, exist_ok=True)
+                continue
+            raise e
+    try:
+        os.write(fd, str(os.getpid()).encode("utf-8"))
+        yield
+    finally:
+        if fd is not None:
+            with suppress(OSError):
+                os.close(fd)
+            with suppress(OSError):
+                if lock_path.exists():
+                    lock_path.unlink()
+
+
+_shared_state_instance = None
+
+
+def get_shared_state_manager(max_history: int = 100) -> SharedStateManager:
+    """Factory function to retrieve the SharedStateManager singleton instance."""
+    global _shared_state_instance
+    if _shared_state_instance is None:
+        _shared_state_instance = SharedStateManager(max_history=max_history)
+    return _shared_state_instance
+
+
+@contextmanager
+def _file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
+    """Simple file lock for inter-process synchronization with stale lock detection."""
+    start = time.monotonic()
+    fd = None
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+            break
+        except FileExistsError:
+            # Stale lock detection
+            try:
+                content = lock_path.read_text(encoding="utf-8").strip()
+                if content:
+                    pid = int(content)
+                    if not _is_pid_running(pid):
+                        logger.warning(f"Detected stale lock file {lock_path} from PID {pid}. Removing.")
+                        lock_path.unlink(missing_ok=True)
+                        continue
+            except (ValueError, OSError, ProcessLookupError):
+                pass
+
             if time.monotonic() - start >= timeout_s:
                 raise TimeoutError(f"Timed out acquiring lock {lock_path}") from None
             time.sleep(poll_s)
@@ -80,11 +145,40 @@ def _file_lock(lock_path: Path, timeout_s: float = 5.0, poll_s: float = 0.05):
         os.write(fd, str(os.getpid()).encode("utf-8"))
         yield
     finally:
-        with suppress(OSError):
-            os.close(fd)
-        with suppress(OSError):
-            if lock_path.exists():
-                lock_path.unlink()
+        if fd is not None:
+            with suppress(OSError):
+                os.close(fd)
+            with suppress(OSError):
+                if lock_path.exists():
+                    lock_path.unlink()
+
+
+def _is_pid_running(pid: int) -> bool:
+    """Check if a process is still running (Windows/Linux compatible)."""
+    if pid <= 0:
+        return False
+    try:
+        if os.name == "nt":
+            # Windows
+            import ctypes
+
+            process_query_information = 0x0400
+            process_still_active = 259
+            handle = ctypes.windll.kernel32.OpenProcess(process_query_information, False, pid)
+            if not handle:
+                return False
+            exit_code = ctypes.c_ulong()
+            ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code))
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return exit_code.value == process_still_active
+        else:
+            # Unix
+            os.kill(pid, 0)
+            return True
+    except (OSError, ProcessLookupError):
+        return False
+    except Exception:
+        return False
 
 
 class SharedStateManager:
@@ -107,16 +201,18 @@ class SharedStateManager:
         history = state.get_history(limit=10)
     """
 
-    def __init__(self, initial_state: dict[str, Any] | None = None) -> None:
+    def __init__(self, initial_state: dict[str, Any] | None = None, max_history: int = 100) -> None:
         """
         Initialize shared state.
 
         Args:
             initial_state: Optional initial state dict
+            max_history: Maximum number of history entries to keep (prevents memory leaks)
         """
         self._state: dict[str, Any] = deepcopy(initial_state or {})
         self._lock = asyncio.Lock()
         self._version = 0
+        self._max_history = max_history
         self._history: list[StateVersion] = []
         self._subscribers: dict[str, list[Callable]] = {}
         self.logger = logging.getLogger(f"{__name__}")
@@ -171,6 +267,10 @@ class SharedStateManager:
                     state=deepcopy(self._state),
                 )
             )
+
+            # Truncate history if needed
+            if len(self._history) > self._max_history:
+                self._history.pop(0)
 
             self.logger.debug(f"State updated: {key} (v{self._version}) by {agent_name}")
 
@@ -328,7 +428,48 @@ class SharedStateManager:
                 state=deepcopy(self._state),
             )
         )
+        # Truncate history if needed
+        if len(self._history) > self._max_history:
+            self._history.pop(0)
         self.logger.debug(f"State updated (sync): {key} (v{self._version}) by {agent_name}")
+
+    async def load_from_file_async(self, path: Path) -> None:
+        """Load state from JSON file asynchronously with file locking."""
+        lock_path = path.with_suffix(path.suffix + ".lock")
+        try:
+            async with _async_file_lock(lock_path, timeout_s=5.0):
+                if not await asyncio.to_thread(path.exists):
+                    return
+                content = await asyncio.to_thread(path.read_text, encoding="utf-8")
+                data = json.loads(content)
+                self._state = data
+                self.logger.info(f"Loaded state from {path} (async)")
+        except Exception as e:
+            self.logger.error(f"Failed to load state from {path}: {e}")
+
+    async def save_to_file_async(self, path: Path) -> None:
+        """Save state to JSON file atomically with file locking."""
+        lock_path = path.with_suffix(path.suffix + ".lock")
+        temp_path = path.with_suffix(path.suffix + ".tmp")
+        try:
+            async with _async_file_lock(lock_path, timeout_s=5.0):
+                await asyncio.to_thread(path.parent.mkdir, parents=True, exist_ok=True)
+                content = json.dumps(self._state, indent=2, default=str)
+                # Write to temp file first for atomicity
+                await asyncio.to_thread(temp_path.write_text, content, encoding="utf-8")
+                # Atomic rename (replace existing)
+                if os.name == "nt":
+                    # On Windows, os.replace can fail if the destination is open
+                    # but we are under a file lock, so it should be safe.
+                    await asyncio.to_thread(os.replace, str(temp_path), str(path))
+                else:
+                    await asyncio.to_thread(os.rename, str(temp_path), str(path))
+                self.logger.info(f"Saved state to {path} (atomic async)")
+        except Exception as e:
+            self.logger.error(f"Failed to save state to {path}: {e}")
+            if temp_path.exists():
+                with suppress(OSError):
+                    temp_path.unlink()
 
     def load_from_file(self, path: Path) -> None:
         """Load state from JSON file with file locking."""
@@ -344,15 +485,23 @@ class SharedStateManager:
             self.logger.error(f"Failed to load state from {path}: {e}")
 
     def save_to_file(self, path: Path) -> None:
-        """Save state to JSON file with file locking."""
+        """Save state to JSON file atomically with file locking."""
         lock_path = path.with_suffix(path.suffix + ".lock")
+        temp_path = path.with_suffix(path.suffix + ".tmp")
         try:
             with _file_lock(lock_path, timeout_s=5.0):
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(json.dumps(self._state, indent=2, default=str), encoding="utf-8")
-                self.logger.info(f"Saved state to {path}")
+                content = json.dumps(self._state, indent=2, default=str)
+                # Write to temp file first for atomicity
+                temp_path.write_text(content, encoding="utf-8")
+                # Atomic rename
+                os.replace(str(temp_path), str(path))
+                self.logger.info(f"Saved state to {path} (atomic)")
         except Exception as e:
             self.logger.error(f"Failed to save state to {path}: {e}")
+            if temp_path.exists():
+                with suppress(OSError):
+                    temp_path.unlink()
 
 
 __all__ = [

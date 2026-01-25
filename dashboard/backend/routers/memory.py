@@ -29,9 +29,13 @@ def search_memory(q: str, limit: int = 5):
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
+class AddMemoryRequest(BaseModel):
+    text: str
+    metadata: dict[str, Any] | None = None
+
+
 @router.post("/add")
-def add_memory(text: str):
-    """Manually add memory (for testing)."""
+def add_memory(req: AddMemoryRequest):
     manager = get_memory_manager()
-    mid = manager.add_memory(text, metadata={"source": "manual_dashboard"})
+    mid = manager.add_memory(req.text, metadata=req.metadata or {"source": "manual_dashboard"})
     return {"id": mid, "status": "added"}

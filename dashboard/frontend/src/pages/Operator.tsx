@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Grid, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Box, Typography, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -74,8 +74,8 @@ const Operator: React.FC = () => {
                 <Typography variant="h6" color={SF_COLORS.text} sx={{ mb: 2, fontFamily: '"Share Tech Mono"', borderBottom: `1px solid ${SF_COLORS.border}` }}>
                     COMMAND INTERFACE
                 </Typography>
-                <Grid container spacing={2}>
-                    <Grid item>
+                <Box component="div" sx={{ display: 'flex', gap: 2 }}>
+                    <Box component="div">
                         <TechButton
                             startIcon={<PlayArrowIcon />}
                             onClick={() => setOpenDialog('autopilot')}
@@ -83,8 +83,8 @@ const Operator: React.FC = () => {
                         >
                             INIT_AUTOPILOT
                         </TechButton>
-                    </Grid>
-                    <Grid item>
+                    </Box>
+                    <Box component="div">
                         <TechButton
                             startIcon={<CheckCircleIcon />}
                             onClick={() => setOpenDialog('verify')}
@@ -92,8 +92,8 @@ const Operator: React.FC = () => {
                         >
                             RUN_VERIFY
                         </TechButton>
-                    </Grid>
-                    <Grid item>
+                    </Box>
+                    <Box component="div">
                         <TechButton
                             startIcon={<DeleteIcon />}
                             onClick={() => setOpenDialog('prune')}
@@ -101,8 +101,8 @@ const Operator: React.FC = () => {
                         >
                             PURGE_CACHE
                         </TechButton>
-                    </Grid>
-                </Grid>
+                    </Box>
+                </Box>
             </GlassPanel>
 
             {/* ROW 2: Terminal Output */}

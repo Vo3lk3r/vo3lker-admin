@@ -74,6 +74,8 @@ class SemanticQualityEvaluator:
         exit_code: int,
         status: str,
         output_sample: str | None,
+        custom_template: str | None = None,
+        on_feedback: callable | None = None,
     ) -> dict[str, Any]:
         """
         Score using Claude Sonnet 4 semantic analysis.
@@ -84,6 +86,8 @@ class SemanticQualityEvaluator:
             exit_code: Exit code from execution
             status: Status string (success, partial, failed)
             output_sample: Sample output text to analyze
+            custom_template: Optional custom prompt template
+            on_feedback: Optional callback for real-time feedback
 
         Returns:
             Scoring result with completeness and clarity scores
@@ -95,18 +99,31 @@ class SemanticQualityEvaluator:
             output_sample = output_sample[:max_output_chars] + "... (truncated)"
 
         # Check Cache
-        if self.cache:
+        if self.cache and not custom_template:
             cache_key = self.cache.generate_key(command_type, exit_code, status, output_sample)
             cached_result = self.cache.get(cache_key)
             if cached_result:
                 logger.info(f"✓ Cache Hit for {query_id}")
+                if on_feedback:
+                    on_feedback(cached_result)
                 return cached_result
 
         if not self.llm.is_available():
-            return self._score_fallback(exit_code, status, output_sample)
+            result = self._score_fallback(exit_code, status, output_sample)
+            if on_feedback:
+                on_feedback(result)
+            return result
 
         try:
-            prompt = self._build_evaluation_prompt(command_type, exit_code, status, output_sample)
+            if custom_template:
+                prompt = custom_template.format(
+                    command_type=command_type,
+                    exit_code=exit_code,
+                    status=status,
+                    output_sample=output_sample,
+                )
+            else:
+                prompt = self._build_evaluation_prompt(command_type, exit_code, status, output_sample)
 
             # Retry logic handled by LLMClient, but we can pass params if needed
             max_retries = self.cost_governance.max_retries if self.cost_governance else 3
@@ -144,15 +161,21 @@ class SemanticQualityEvaluator:
             final_result = self._parse_claude_response(response_data["content"], governance_violations)
 
             # Save to Cache
-            if self.cache:
+            if self.cache and not custom_template:
                 cache_key = self.cache.generate_key(command_type, exit_code, status, output_sample)
                 self.cache.put(cache_key, final_result)
+
+            if on_feedback:
+                on_feedback(final_result)
 
             return final_result
 
         except Exception as e:
             logger.warning(f"Semantic evaluation failed: {e}. Falling back to heuristic.")
-            return self._score_fallback(exit_code, status, output_sample)
+            result = self._score_fallback(exit_code, status, output_sample)
+            if on_feedback:
+                on_feedback(result)
+            return result
 
     def _build_evaluation_prompt(
         self,

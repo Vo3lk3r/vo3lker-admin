@@ -21,6 +21,11 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+# Ensure repo root on sys.path when run as a script from /tools
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 
 def load_performance_history(history_path: Path, days: int = 30) -> list[dict]:
     """Load performance history from JSON file."""
@@ -106,6 +111,20 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         eval_pass_rates.append(run.get("eval_pass_rate", 0.0))
 
     # Calculate statistics
+    last_forecast = {}
+    [len(run.get("governance_violations", [])) for run in history]
+    healing_actions = [run.get("healing_actions", []) for run in history]
+
+    # Flatten healing actions for summary
+    all_healing = []
+    for run_actions in healing_actions:
+        all_healing.extend(run_actions)
+
+    if history:
+        last_run = history[-1]
+        gov = last_run.get("governance", {})
+        last_forecast = gov.get("forecast", {})
+
     if verify_times:
         avg_verify = sum(verify_times) / len(verify_times)
         last_verify = verify_times[-1]
@@ -132,19 +151,19 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
                 "severity": "high",
             }
         )
-    if last_hashing > 60.0:
+    if last_hashing > 5.0:
         alerts.append(
             {
                 "type": "Hashing Ratio",
-                "message": f"Hashing takes {last_hashing:.1f}% of verify time (warning: >60%)",
+                "message": f"Hashing takes {last_hashing:.1f}% of verify time (warning: >5%)",
                 "severity": "medium",
             }
         )
-    if 0 < last_cache < 70.0:
+    if 0 < last_cache < 80.0:
         alerts.append(
             {
                 "type": "Cache Hit Rate",
-                "message": f"Cache hit rate {last_cache:.1f}% below 70% target",
+                "message": f"Cache hit rate {last_cache:.1f}% below 80% target",
                 "severity": "medium",
             }
         )
@@ -154,6 +173,25 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
     js_verify_times = json.dumps(verify_times)
     js_hashing_ratios = json.dumps(hashing_ratios)
     js_cache_hit_rates = json.dumps(cache_hit_rates)
+    js_forecast = json.dumps(last_forecast)
+
+    # Phase 13.2: Z-Score data for anomaly detection chart
+    z_scores = []
+    if len(verify_times) >= 2:
+        try:
+            from src.performance_metrics import calculate_z_scores
+
+            z_scores = calculate_z_scores(verify_times)
+        except Exception:
+            mean = sum(verify_times) / len(verify_times)
+            # Fallback std dev if src isn't importable
+            variance = sum((v - mean) ** 2 for v in verify_times) / max(len(verify_times) - 1, 1)
+            stdev = variance**0.5
+            if stdev == 0:
+                z_scores = [0.0 for _ in verify_times]
+            else:
+                z_scores = [(v - mean) / stdev for v in verify_times]
+    js_z_scores = json.dumps([round(z, 2) for z in z_scores])
 
     # Phase 8.3: Evaluator Breakdown Data
     evaluator_traces = []
@@ -194,6 +232,27 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
 
     # Build alerts HTML (escape user-controlled values)
     alerts_html = ""
+    if last_forecast.get("slope", 0) > 0:
+        slope = last_forecast["slope"]
+        r2 = last_forecast.get("r_squared", 0)
+        color = "#dc3545" if slope > 0.1 else "#fd7e14"
+        alerts_html += f"""
+        <div class="alert" style="border-left: 4px solid {color}">
+            <strong>Trend Analysis</strong>: Performance is changing by <b>{slope:+.3f}s/run</b> (R²={r2:.2f})
+        </div>
+        """
+
+    if last_forecast.get("z_score") is not None:
+        z = last_forecast["z_score"]
+        if abs(z) > 2.0:
+            color = "#dc3545" if abs(z) > 2.5 else "#ffc107"
+            direction = "high" if z > 0 else "low"
+            alerts_html += f"""
+            <div class="alert" style="border-left: 4px solid {color}">
+                <strong>Anomaly Detected (Phase 13)</strong>: Current run is <b>{abs(z):.2f}σ</b> {direction}er than mean.
+            </div>
+            """
+
     if alerts:
         for alert in alerts:
             severity_color = {"high": "#dc3545", "medium": "#ffc107", "low": "#17a2b8"}.get(
@@ -224,6 +283,21 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             </div>
             """
         violations_log_html += "</div>"
+
+    # Phase 12: Healing Actions Log
+    healing_log_html = ""
+    if all_healing:
+        healing_log_html = """
+        <div class="chart-container">
+            <h2>🛠️ Self-Healing Actions (Phase 12)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Automated corrective actions taken by the governance system</p>
+            <div style="max-height: 200px; overflow-y: auto;">
+        """
+        # Show last 10 actions
+        for action in reversed(all_healing[-10:]):
+            healing_log_html += f'<div style="padding: 8px; border-bottom: 1px solid #edf2f7; font-size: 14px;"><strong>Action:</strong> {html.escape(action)}</div>'
+
+        healing_log_html += "</div></div>"
 
     # Generate HTML
     # Escape dashboard metadata for header
@@ -366,9 +440,16 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             <h2>Hashing Ratio Trend</h2>
             <div id=\"hashing-chart\"></div>
         </div>
-        <div class=\"chart-container\">
+        <div class="chart-container">
             <h2>Cache Hit Rate Trend</h2>
-            <div id=\"cache-chart\"></div>
+            <div id="cache-chart"></div>
+        </div>
+        <div class="chart-container">
+            <h2>Statistical Anomaly Detection (Z-Score)</h2>
+            <div id="zscore-chart"></div>
+            <p style="font-size: 12px; color: #718096; margin-top: 10px;">
+                Identifies outliers. Values outside [-2.0, 2.0] are flagged as significant anomalies.
+            </p>
         </div>
         <!-- Phase 8.3-8.4: New Evaluation Charts -->
         <div class=\"chart-container\" id=\"eval-chart\" style=\"display: none;\">
@@ -385,6 +466,7 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         </div>
 
         {violations_log_html}
+        {healing_log_html}
 
         <div class="footer">
             vo3lkr performance governance • Measure → Trigger → Optimize
@@ -426,6 +508,22 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
             legend: {{ x: 0, y: 1.1, orientation: 'h' }},
             margin: {{ t: 30, b: 50, l: 60, r: 30 }}
         }};
+
+        const forecast = {js_forecast};
+        if (forecast.slope && verifyData[0].y.length > 1) {{
+            const lastY = verifyData[0].y[verifyData[0].y.length - 1];
+            const slope = forecast.slope;
+            const trendY = verifyData[0].y.map((_, i) => lastY - (verifyData[0].y.length - 1 - i) * slope);
+
+            verifyData.push({{
+                x: {js_timestamps},
+                y: trendY,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Trend Line',
+                line: {{ color: 'rgba(118, 75, 162, 0.4)', width: 3, dash: 'dot' }}
+            }});
+        }}
 
         Plotly.newPlot('verify-chart', verifyData, verifyLayout, {{responsive: true}});
 
@@ -498,6 +596,44 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         }};
 
         Plotly.newPlot('cache-chart', cacheData, cacheLayout, {{responsive: true}});
+
+        // Phase 13.2: Z-Score chart
+        const zScoreData = [
+            {{
+                x: {js_timestamps},
+                y: {js_z_scores},
+                type: 'bar',
+                name: 'Z-Score',
+                marker: {{
+                    color: {js_z_scores}.map(z => Math.abs(z) > 2.0 ? '#dc3545' : (Math.abs(z) > 1.5 ? '#ffc107' : '#17a2b8'))
+                }}
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(2.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Upper Bound (2.0σ)',
+                line: {{color: '#dc3545', width: 1, dash: 'dash' }}
+            }},
+            {{
+                x: {js_timestamps},
+                y: Array({len(timestamps)}).fill(-2.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Lower Bound (-2.0σ)',
+                line: {{color: '#dc3545', width: 1, dash: 'dash' }}
+            }}
+        ];
+
+        const zScoreLayout = {{
+            yaxis: {{title: 'Standard Deviations (σ)', range: [-5, 5] }},
+            showlegend: true,
+            legend: {{x: 0, y: 1.1, orientation: 'h' }},
+            margin: {{t: 30, b: 50, l: 60, r: 30 }}
+        }};
+
+        Plotly.newPlot('zscore-chart', zScoreData, zScoreLayout, {{responsive: true}});
 
         // Phase 8.3-8.4: Evaluator Durations Trend Chart (if data present)
         const evalTraces = {js_evaluator_traces};

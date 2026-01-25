@@ -15,9 +15,9 @@ This guide provides instructions on how to use the newly implemented Agent Syste
 The backend provides the API for the dashboard and manages agent state.
 
 ```powershell
-uvicorn dashboard.backend.main:app --reload --port 8000
+uvicorn dashboard.backend.main:app --reload --port 8001
 ```
-*Access API Docs at: http://localhost:8000/docs*
+*Access API Docs at: http://localhost:8001/docs*
 
 #### 2. Start the Dashboard Frontend
 The frontend visualizes agent status and tasks.

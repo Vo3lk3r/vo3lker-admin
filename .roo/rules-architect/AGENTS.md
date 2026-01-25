@@ -1,0 +1,4 @@
+- Agent-Interaktionen: Parallele Orchestrierung mit Dependency Graph; Agenten warten nur auf explizite Abhängigkeiten.
+- Shared State Management: Thread-safe via asyncio.Lock, versioned mit StateVersion history, subscriptions mit callbacks.
+- AgentOrchestrator: Uses dependency graph for parallel execution, agents wait only on explicit dependencies.
+- Roadmap: Phase 3 (Parallel agent execution via shared state), Advanced Evaluation (Custom templates, real-time feedback), Advanced Tracing (Token metrics, distributed scenarios).

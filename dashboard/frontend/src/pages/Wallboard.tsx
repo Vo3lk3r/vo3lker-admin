@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid, Typography, LinearProgress } from '@mui/material';
+import { Box, Typography, LinearProgress } from '@mui/material';
+import Grid from '@mui/material/Grid';
 import { getSystemStatus, getAgents, getEvalMetrics, getComplianceAlerts, getSystemLogs, getCostMetrics } from '../api';
 import { SystemStatus, Agent, EvalMetrics, ComplianceAlert, CostMetrics } from '../types';
 import { GlassPanel, SF_COLORS, StatusIndicator, MetricCard, NetworkGraph, LogTerminal } from '../components/SciFiComponents';
@@ -27,7 +28,7 @@ const Wallboard: React.FC = () => {
             ]);
             setStatus(s.data);
             setAgents(a.data);
-            setMetrics(m.data);
+            setMetrics(m);
             setAlerts(c.data);
             setLogs(prev => [...l.data, ...prev].slice(0, 50));
             setCostMetrics(cm);

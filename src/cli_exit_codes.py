@@ -27,6 +27,6 @@ class ExitCode(IntEnum):
     RUNTIME_ERROR = 5
     COMPLIANCE_ERROR = 10
     IO_ERROR = 11
+    STATE_ERROR = 8
     TIMEOUT_ERROR = 12
-    STATE_ERROR = 13
     UNKNOWN_ERROR = 127

@@ -28,7 +28,7 @@ app = FastAPI(title="Task Dashboard API", dependencies=[Depends(auth.get_current
 Instrumentator().instrument(app).expose(app)
 
 # Allow CORS for frontend
-origins = os.getenv("VO3LKR_CORS_ORIGINS", "http://localhost:5173").split(",")
+origins = os.getenv("VO3LKR_CORS_ORIGINS", "http://localhost:5173,http://localhost:5174").split(",")
 
 app.add_middleware(
     CORSMiddleware,

@@ -68,3 +68,10 @@ export interface Task {
     due_date?: string | null;
     assignee?: string | null;
 }
+
+export interface MemoryItem {
+    id: string;
+    document: string;
+    metadata: Record<string, any>;
+    distance: number;
+}

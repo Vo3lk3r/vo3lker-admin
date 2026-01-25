@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid, Typography, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { Box, Typography, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import DescriptionIcon from '@mui/icons-material/Description';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -44,9 +44,9 @@ const Review: React.FC = () => {
                 <Typography variant="h6" sx={{ fontFamily: '"Share Tech Mono"', color: SF_COLORS.blue, mb: 2 }}>
                     GENERATED REPORTS
                 </Typography>
-                <Grid container spacing={2}>
+                <Box component="div" sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
                     {['report_2026-01-22_0800.pdf', 'audit_trail_v2.json', 'compliance_snapshot.zip'].map((file) => (
-                        <Grid item xs={12} md={4} key={file}>
+                        <Box component="div" key={file}>
                             <Box sx={{
                                 p: 2,
                                 border: `1px solid ${SF_COLORS.blue}40`,
@@ -70,9 +70,9 @@ const Review: React.FC = () => {
                                     <TechButton size="small" startIcon={<DownloadIcon />} color={SF_COLORS.blue}>Download</TechButton>
                                 </Box>
                             </Box>
-                        </Grid>
+                        </Box>
                     ))}
-                </Grid>
+                </Box>
             </GlassPanel>
 
             {/* ROW 2: Evaluation Details Table */}
@@ -120,15 +120,15 @@ const Review: React.FC = () => {
                 <Typography variant="h6" sx={{ fontFamily: '"Share Tech Mono"', color: SF_COLORS.gold, mb: 2 }}>
                     DEPLOYMENT GATES
                 </Typography>
-                <Grid container alignItems="center" justifyContent="space-between">
-                    <Grid item>
+                <Box component="div" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Box component="div">
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <CheckCircleOutlineIcon sx={{ color: SF_COLORS.success }} />
                             <Typography variant="h6" sx={{ fontFamily: '"Share Tech Mono"', color: SF_COLORS.success }}>ALL CHECKS PASSED</Typography>
                         </Box>
                         <Typography variant="body2" sx={{ fontFamily: '"Share Tech Mono"', color: SF_COLORS.text, ml: 4 }}>System ready for immediate deployment.</Typography>
-                    </Grid>
-                    <Grid item>
+                    </Box>
+                    <Box component="div">
                         <Box sx={{ display: 'flex', gap: 2 }}>
                             <TechButton color={SF_COLORS.success} sx={{ minWidth: 150 }}>
                                 APPROVE RELEASE
@@ -137,8 +137,8 @@ const Review: React.FC = () => {
                                 REJECT
                             </TechButton>
                         </Box>
-                    </Grid>
-                </Grid>
+                    </Box>
+                </Box>
             </GlassPanel>
         </Box>
     );

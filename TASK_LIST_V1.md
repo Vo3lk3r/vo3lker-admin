@@ -11,38 +11,28 @@
 - **Risiken**: Fehlende Berechtigungen im Output-Verzeichnis.
 - **Test**: `.\vo3lkr.ps1 verify` in Clean Environment.
 
-## 2. Integration von `src/ingest.py` (Priority: High)
-- **Aufgabe**: Implementierung des fehlenden `src/ingest.py` Moduls zur Datenaufnahme, das in der Architektur referenziert, aber nicht vorhanden ist.
-- **Kriterien**: Modul existiert, `python -m src.ingest` läuft fehlerfrei.
-- **Deadline**: T+2 Tage.
-- **Verantwortlich**: Python Developer.
-- **Ressourcen**: `AGENTS.md` (Spezifikation).
-- **Abhängigkeiten**: Stabilisierung der CI/CD-Pipeline.
-- **Qualitätsstandard**: 90% Testabdeckung, Type-Checks (mypy) pass.
-- **Risiken**: Unklare Anforderungen an Input-Formate.
-- **Test**: Unit-Tests in `tests/test_ingest.py`.
+## 2. Integration von `src/ingest.py` (Status: Erledigt)
+- **Aufgabe**: Implementierung des fehlenden `src/ingest.py` Moduls zur Datenaufnahme.
+- **Status**: Erledigt. Modul existiert und ist funktionsfähig.
+- **Test**: `python -m src.ingest` läuft fehlerfrei.
 
-## 3. Behebung der rekursiven Duplizierung (Priority: Medium)
-- **Aufgabe**: Analyse und Fix des Problems, bei dem `vo3lkr-setup-check` sich selbst rekursiv in Unterordner kopiert/entpackt (siehe `COMPREHENSIVE_ANALYSIS_REPORT.md`).
+## 3. Behebung der rekursiven Duplizierung (Status: In Prüfung/Unbestätigt)
+- **Aufgabe**: Analyse und Fix des Problems, bei dem `vo3lkr-setup-check` sich selbst rekursiv in Unterordner kopiert/entpackt.
+- **Status**: Aktuell nicht reproduzierbar. Verzeichnisstruktur ist sauber. `backup/` enthält lediglich komprimierte Projekt-Snapshots.
 - **Kriterien**: Keine geschachtelten Projektordner mehr nach `bootstrap` oder `statepack` Erstellung.
-- **Deadline**: T+3 Tage.
-- **Verantwortlich**: Setup Expert.
-- **Ressourcen**: `tools/make_repo_root_zip.ps1`, `.gitignore`.
-- **Abhängigkeiten**: Keine.
-- **Qualitätsstandard**: Saubere Verzeichnisstruktur nach 10 Runs.
-- **Risiken**: Datenverlust bei falscher Löschlogik.
-- **Test**: `.\vo3lkr.ps1 cleanup; .\vo3lkr.ps1 verify` mehrfach ausführen.
 
 ## 4. Refactoring der PowerShell-Module (Priority: Medium)
 - **Aufgabe**: Vollständige Integration von `tools/modules/AuditModule.psm1` in `vo3lkr.ps1` und Entfernung von redundanten Shims (`check.ps1`).
+- **Status**: Teilerfolg. `check.ps1` Shim wurde entfernt. Vollständige Integration in `vo3lkr.ps1` steht noch aus.
 - **Kriterien**: `Invoke-Audit` nutzt das Modul, keine Hardcoded-Logic im Hauptskript.
-- **Deadline**: T+4 Tage.
-- **Verantwortlich**: PowerShell Developer.
-- **Ressourcen**: `tools/modules/`.
-- **Abhängigkeiten**: Pipeline-Stabilisierung.
-- **Qualitätsstandard**: PSScriptAnalyzer Clean.
-- **Risiken**: Breaking Changes in der Parameter-Übergabe.
-- **Test**: `Invoke-Pester tests/test_audit.ps1`.
+
+## 11. Fehlerbehebung & Stabilisierung (Status: Erledigt)
+- **Aufgabe**: Behebung kritischer Laufzeitfehler in Dashboard und MCP-Server.
+- **Fixes**:
+    - `eval/dashboard.py`: `ZeroDivisionError` in Stress-Automation behoben.
+    - `src/mcp_server.py`: Fehlender Import von `get_stress_automation` behoben.
+    - `src/config.py`: JSON-Parsing-Konflikt durch Umleitung von Warnungen nach stderr gelöst.
+- **Status**: Erledigt. Systemkomponenten sind stabil.
 
 ## 5. Implementierung der Semantic Quality Evaluation (Priority: Low/Strategic)
 - **Aufgabe**: Aktivierung der Azure OpenAI Integration für `eval/evaluators/semantic_quality.py` (aktuell Fallback-Modus).

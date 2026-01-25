@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vo3lk3r register: finances",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "finance_id": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "effective_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "type": {"type": "string", "enum": ["income", "expense"]},
+    "category": {"type": "string"},
+    "amount_eur": {"type": "number"},
+    "counterparty": {"type": "string"},
+    "memo": {"type": "string"},
+    "source_ref": {"type": "string"},
+    "artifact_path": {"type": "string"},
+    "status": {"type": "string", "enum": ["new", "posted", "reconciled"]}
+  },
+  "required": [
+    "finance_id",
+    "created_at",
+    "effective_date",
+    "type",
+    "category",
+    "amount_eur",
+    "counterparty",
+    "memo",
+    "source_ref",
+    "artifact_path",
+    "status"
+  ]
+}

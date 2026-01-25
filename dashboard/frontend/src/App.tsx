@@ -7,6 +7,7 @@ import Review from './pages/Review';
 import Agents from './pages/Agents';
 import Tasks from './pages/Tasks';
 import Traces from './pages/Traces';
+import MemoryExplorer from './pages/MemoryExplorer';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="agents" element={<Agents />} />
           <Route path="tasks" element={<Tasks />} />
           <Route path="traces" element={<Traces />} />
+          <Route path="memory" element={<MemoryExplorer />} />
         </Route>
       </Routes>
     </BrowserRouter>

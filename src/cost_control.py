@@ -15,7 +15,7 @@ class TokenBudgetManager:
     Thread-safe manager for enforcing token budgets.
     """
 
-    def __init__(self, limit: int = 100_000):
+    def __init__(self, limit: int = 10_000_000):
         self._limit = limit
         self._used = 0
         self._lock = threading.Lock()

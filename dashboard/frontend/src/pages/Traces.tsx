@@ -9,8 +9,8 @@ const Traces: React.FC = () => {
 
   const fetchTraces = async () => {
     try {
-      const response = await getRecentTraces();
-      setTraces(response.data);
+      const data = await getRecentTraces();
+      setTraces(data);
     } catch (error) {
       console.error('Failed to fetch traces', error);
     }

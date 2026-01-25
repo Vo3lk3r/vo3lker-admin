@@ -14,8 +14,17 @@ from src.mcp_server import (
     generate_content,
     load_meta_config,
     optimize_funnel,
+    orchestrator,
     run_devops_task,
 )
+
+
+@pytest.fixture(autouse=True)
+def clear_orchestrator():
+    """Clear orchestrator agents before each test."""
+    orchestrator._agents.clear()
+    yield
+
 
 # --- load_meta_config Tests ---
 
@@ -64,24 +73,24 @@ async def test_run_agent_too_long():
 @pytest.mark.asyncio
 async def test_run_agent_context_merging():
     mock_agent_instance = MagicMock()
-    mock_agent_instance.run = MagicMock()
-
-    # Mock successful run
-    class MockResult:
-        status = "success"
-        output = {"response": "ok"}
+    # SmartRetryAgent calls _execute, not run
+    mock_agent_instance._execute = MagicMock()
+    mock_agent_instance.config = MagicMock()
+    mock_agent_instance.config.retries = 0
+    mock_agent_instance.config.name = "test"
+    mock_agent_instance.memory = None
 
     async def async_return(*args, **kwargs):
-        return MockResult()
+        return {"response": "ok"}
 
-    mock_agent_instance.run.side_effect = async_return
+    mock_agent_instance._execute.side_effect = async_return
     mock_agent_class = MagicMock(return_value=mock_agent_instance)
 
     context = {"extra": "data"}
     await _run_agent(mock_agent_class, "test", "TEST", "req", context=context)
 
-    # Verify run was called with merged data
-    mock_agent_instance.run.assert_called_once_with({"request": "req", "extra": "data"})
+    # Verify _execute was called with merged data
+    mock_agent_instance._execute.assert_called_once_with({"request": "req", "extra": "data"})
 
 
 # --- Original Tests ---
@@ -152,26 +161,23 @@ async def test_run_agent_unexpected_exception():
 @pytest.mark.asyncio
 async def test_run_agent_failure_result():
     mock_agent_instance = MagicMock()
-    mock_agent_instance.run = MagicMock()
+    mock_agent_instance._execute = MagicMock()
+    mock_agent_instance.config = MagicMock()
+    mock_agent_instance.config.retries = 0
+    mock_agent_instance.config.name = "test_agent"
+    mock_agent_instance.memory = None
 
-    class MockResult:
-        status = "failure"
-        error = "Some error"
-        retries_used = 0
-        output = {}
+    async def async_fail(*args, **kwargs):
+        raise RuntimeError("Some error")
 
-    async def async_return():
-        return MockResult()
-
-    mock_agent_instance.run.return_value = async_return()
-
+    mock_agent_instance._execute.side_effect = async_fail
     mock_agent_class = MagicMock(return_value=mock_agent_instance)
 
     result_str = await _run_agent(mock_agent_class, "test_agent", "TEST", "request")
     result = json.loads(result_str)
 
     assert result["status"] == "failure"
-    assert result["error"] == "Some error"
+    assert "Some error" in result["error"]
 
 
 # --- New Tool Tests ---

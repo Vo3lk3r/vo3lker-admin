@@ -11,11 +11,15 @@ def mock_llm_client():
     with patch("src.agents.implementations.LLMClient") as mock_class:
         mock_instance = mock_class.return_value
         mock_instance.is_available.return_value = True
-        mock_instance.generate.return_value = {
-            "content": "Mocked LLM Response",
-            "usage": {"total_tokens": 10},
-            "model": "mock-model",
-        }
+
+        async def mock_gen(*args, **kwargs):
+            return {
+                "content": "Mocked LLM Response",
+                "usage": {"total_tokens": 10},
+                "model": "mock-model",
+            }
+
+        mock_instance.generate_async.side_effect = mock_gen
         yield mock_instance
 
 
@@ -35,11 +39,11 @@ async def test_legal_navigator_memory_integration(mock_llm_client):
     assert result.status == "success"
 
     # Verify LLM was called
-    assert mock_llm_client.generate.called
+    assert mock_llm_client.generate_async.called
 
     # Verify memory context was injected into the prompt
-    # We need to check the call args of generate
-    call_args = mock_llm_client.generate.call_args
+    # We need to check the call args of generate_async
+    call_args = mock_llm_client.generate_async.call_args
     user_prompt = call_args.kwargs["user_prompt"]
 
     assert "Memory 1: Case 123 is urgent" in user_prompt

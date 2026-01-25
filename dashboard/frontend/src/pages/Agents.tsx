@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { Agent } from '../types';
 import api from '../api';
 import { StatusIndicator, SF_COLORS, GlassPanel } from '../components/SciFiComponents';
@@ -38,9 +38,9 @@ const Agents: React.FC = () => {
                 </Box>
             </Box>
 
-            <Grid container spacing={3}>
+            <Box component="div" sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' } }}>
                 {agents.map((agent) => (
-                    <Grid item xs={12} md={6} lg={4} key={agent.name}>
+                    <Box component="div" key={agent.name}>
                         <GlassPanel sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                             <Box sx={{
                                 display: 'flex',
@@ -97,9 +97,9 @@ const Agents: React.FC = () => {
                                 </Box>
                             </Box>
                         </GlassPanel>
-                    </Grid>
+                    </Box>
                 ))}
-            </Grid>
+            </Box>
         </Box>
     );
 };

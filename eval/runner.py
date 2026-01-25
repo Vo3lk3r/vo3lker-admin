@@ -124,6 +124,15 @@ def create_evaluation_dataset(queries: list[dict], responses: dict) -> list[dict
 
         # Merge query and response
         record = {**query, **response}
+
+        # Ensure required fields for evaluators exist (Phase 8.1 Fix)
+        if "token_usage" not in record:
+            record["token_usage"] = None
+        if "case_dir" not in record:
+            record["case_dir"] = None
+        if "artifact_paths" not in record:
+            record["artifact_paths"] = []
+
         dataset.append(record)
 
     logger.info(f"Created evaluation dataset with {len(dataset)} records")
@@ -218,6 +227,8 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
         "data_integrity": {
             "column_mapping": {
                 "query_id": "${data.query_id}",
+                "case_dir": "${data.case_dir}",
+                "artifact_paths": "${data.artifact_paths}",
                 "file_to_check": "${data.file_to_check}",
                 "schema_file": "${data.schema_file}",
                 "validation_rules": "${data.validation_rules}",
@@ -486,6 +497,47 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
         summary["overall_pass_rate"] = total_passed / total_counted
     else:
         summary["overall_pass_rate"] = 0.0
+
+    # Phase 4: Aggregate total token usage
+    total_token_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    if "rows" in result:
+        for row in result["rows"]:
+            usage = row.get("outputs.cost_governance.metrics")
+            if isinstance(usage, dict):
+                total_token_usage["prompt_tokens"] += usage.get("prompt_tokens", 0)
+                total_token_usage["completion_tokens"] += usage.get("completion_tokens", 0)
+                total_token_usage["total_tokens"] += usage.get("total_tokens", 0)
+    summary["total_token_usage"] = total_token_usage
+
+    # Phase 8.3: Append to performance history
+    try:
+        from src.performance_metrics import PerformanceMetrics, append_to_history
+
+        # Use consolidated history path in output/
+        history_path = Path("output/performance_history.json")
+        eval_metrics = PerformanceMetrics(
+            eval_seconds=summary.get("eval_total_seconds", 0.0),
+            evaluator_durations=summary.get("evaluator_durations", {}),
+            # We don't have verify/hashing metrics here, so they stay 0.0
+        )
+        # We also want to store governance violations and pass rate in the history run
+        # append_to_history currently only takes PerformanceMetrics.
+        # Let's see if we should extend it or just rely on the dictionary it creates.
+        append_to_history(history_path, eval_metrics)
+
+        # Since append_to_history just appends to a list, we can manually add
+        # the extra fields to the last entry if needed, or better, update
+        # append_to_history to accept extra fields.
+        if history_path.exists():
+            data = json.loads(history_path.read_text(encoding="utf-8"))
+            if data.get("runs"):
+                last_run = data["runs"][-1]
+                last_run["governance_violations"] = governance_violations
+                last_run["eval_pass_rate"] = summary["overall_pass_rate"]
+                history_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    except Exception as e:
+        logger.warning(f"Failed to update performance history: {e}")
 
     # Save summary report (with NaN/NaT cleanup)
     report_path = output_dir / "evaluation_summary.json"

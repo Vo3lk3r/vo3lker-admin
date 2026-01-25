@@ -1,6 +1,6 @@
 # Dashboard API Reference
 
-Base URL: `http://localhost:8000`
+Base URL: `http://localhost:8001`
 
 ## 🔐 Authentication
 The API uses **Basic Authentication**.

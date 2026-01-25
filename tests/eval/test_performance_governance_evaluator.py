@@ -80,15 +80,15 @@ def test_performance_governance_evaluator_detection_methods():
     assert evaluator._detect_p95_regression(15.1, 10.0) is True  # 15.1 > 10*1.5=15.0
     assert evaluator._detect_p95_regression(14.0, 10.0) is False  # 14.0 < 10*1.5
 
-    # Test hashing high (> is strict)
-    assert evaluator._detect_hashing_high(6.0, 10.0) is False  # 6.0/10=0.60, == 0.60 not >
-    assert evaluator._detect_hashing_high(6.1, 10.0) is True  # 6.1/10=0.61 > 0.60
-    assert evaluator._detect_hashing_high(5.9, 10.0) is False  # 5.9/10=0.59 < 0.60
+    # Test hashing high (> 0.05 per AGENTS.md)
+    assert evaluator._detect_hashing_high(0.5, 10.0) is False  # 0.5/10=0.05, == 0.05 not >
+    assert evaluator._detect_hashing_high(0.6, 10.0) is True  # 0.6/10=0.06 > 0.05
+    assert evaluator._detect_hashing_high(0.4, 10.0) is False  # 0.4/10=0.04 < 0.05
 
-    # Test cache low (< is strict)
-    assert evaluator._detect_cache_low(0.69) is True  # 0.69 < 0.70
-    assert evaluator._detect_cache_low(0.70) is False  # 0.70 == 0.70
-    assert evaluator._detect_cache_low(0.71) is False  # 0.71 > 0.70
+    # Test cache low (< 0.80 per AGENTS.md)
+    assert evaluator._detect_cache_low(0.79) is True  # 0.79 < 0.80
+    assert evaluator._detect_cache_low(0.80) is False  # 0.80 == 0.80
+    assert evaluator._detect_cache_low(0.81) is False  # 0.81 > 0.80
 
 
 if __name__ == "__main__":

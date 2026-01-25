@@ -1,52 +1,75 @@
 from typing import Any
 
-from src.memory.vector_store import VectorSearchResult, VectorStore
+from src.memory.base import MemoryInterface, MemoryItem
+from src.memory.vector_store import VectorStore
 
 
-class MemoryManager:
+class MemoryManager(MemoryInterface):
     """
     High-level interface for agent memory (RAG).
     """
 
-    def __init__(self):
-        self.vector_store = VectorStore()
+    def __init__(self, persist_dir: str | None = None):
+        self.vector_store = VectorStore(persist_dir=persist_dir)
 
-    def add_memory(self, text: str, metadata: dict[str, Any] | None = None) -> str:
+    def add(self, content: str, metadata: dict[str, Any] | None = None) -> str:
         """
         Store a single memory chunk.
         """
-        ids = self.vector_store.add_documents([text], [metadata] if metadata else None)
+        ids = self.vector_store.add_documents([content], [metadata] if metadata else None)
         return ids[0]
+
+    def search(self, query: str, limit: int = 5, min_score: float = 0.0) -> list[MemoryItem]:
+        """
+        Search memory for relevant items.
+        """
+        results = self.vector_store.query(query, n_results=limit)
+
+        items = []
+        for res in results:
+            score = 1.0 - res.distance  # Simple distance to score conversion
+            if score >= min_score:
+                items.append(MemoryItem(content=res.document, metadata=res.metadata, score=score))
+        return items
 
     def retrieve_context(self, query: str, limit: int = 3) -> str:
         """
         Retrieve relevant context formatted for LLM prompt.
         """
-        results = self.vector_store.query(query, n_results=limit)
+        items = self.search(query, limit=limit)
 
-        if not results:
+        if not items:
             return "No relevant context found."
 
         context_parts = []
-        for i, res in enumerate(results):
-            source = res.metadata.get("source", "unknown")
-            context_parts.append(f"[{i+1}] (Source: {source}): {res.document}")
+        for i, item in enumerate(items):
+            source = item.metadata.get("agent") or item.metadata.get("source", "unknown")
+            context_parts.append(f"[{i + 1}] (Source: {source}): {item.content}")
 
         return "\n\n".join(context_parts)
 
-    def search(self, query: str, limit: int = 5) -> list[VectorSearchResult]:
-        """
-        Raw search for dashboard/inspection.
-        """
-        return self.vector_store.query(query, n_results=limit)
+    def clear(self) -> None:
+        """Clear all memory."""
+        self.vector_store.clear()
+
+    def delete(self, ids: list[str]) -> None:
+        """Delete specific memory items by ID."""
+        self.vector_store.delete(ids)
 
 
 # Singleton
 _GLOBAL_MEMORY = None
 
 
-def get_memory_manager() -> MemoryManager:
+def get_memory_manager() -> MemoryInterface:
     global _GLOBAL_MEMORY
     if _GLOBAL_MEMORY is None:
-        _GLOBAL_MEMORY = MemoryManager()
+        from src.config import settings
+
+        if settings.federated_repos:
+            from src.memory.federated_manager import get_federated_memory_manager
+
+            _GLOBAL_MEMORY = get_federated_memory_manager()
+        else:
+            _GLOBAL_MEMORY = MemoryManager()
     return _GLOBAL_MEMORY

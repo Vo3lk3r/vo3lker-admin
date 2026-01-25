@@ -60,6 +60,28 @@ jobs:
           python eval/runner.py --output "$output_dir"
           echo "OUTPUT_DIR=$output_dir" >> $GITHUB_ENV
 
+      - name: '[DASHBOARD] Generate Dashboards'
+        if: always()
+        run: |
+          python eval/dashboard.py --results "${{ env.OUTPUT_DIR }}"
+          python tools/performance_dashboard.py --history output/performance_history.json
+
+      - name: '[ALERT] Performance Governance Alerts'
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          python tools/performance_alerts.py --history output/performance_history.json
+
+      - name: '[PERSIST] Update Performance History'
+        if: github.event_name != 'pull_request' && always()
+        run: |
+          git config --global user.name "vo3lkr-bot"
+          git config --global user.email "bot@vo3lkr.ai"
+          git add output/performance_history.json
+          git commit -m "chore: update performance history [skip ci]" || echo "No changes to commit"
+          git push origin main || echo "Failed to push history"
+
       - name: '[UPLOAD] Evaluation Results'
         if: always()
         uses: actions/upload-artifact@v4

@@ -892,6 +892,36 @@ Root: {{ROOT}}
 '@
       return Set-TemplateTokens $tpl
     }
+    'CONNECTOR_CONFIG.json' {
+      $tpl = @'
+{
+  "system": {
+    "id": "vo3lkr-01",
+    "version": "1.0.0",
+    "root": "{{ROOT}}"
+  },
+  "connectors": {
+    "email": {
+      "status": "configured",
+      "last_sync": "{{GENERATED_AT}}"
+    },
+    "telegram": {
+      "status": "configured",
+      "last_sync": "{{GENERATED_AT}}"
+    }
+  },
+  "enabled_connectors": [
+    "email",
+    "telegram"
+  ],
+  "automation": {
+    "enabled": true,
+    "audit_level": "strict"
+  }
+}
+'@
+      return Set-TemplateTokens $tpl
+    }
     default {
       throw "Unknown doc name: $Name"
     }
@@ -2147,7 +2177,10 @@ $RepoRoot = Get-RepoRoot -ScriptRoot $PSScriptRoot
 $DetectedVo3lkrRoot = Try-Detect-Vo3lkrRoot -RepoRoot $RepoRoot
 Assert-Vo3lkrRootOrExplain -RepoRoot $RepoRoot -DetectedVo3lkrRoot $DetectedVo3lkrRoot
 
-$Vo3lkrRoot = if ($DetectedVo3lkrRoot) {
+$Vo3lkrRoot = if ($env:VO3LKR_ROOT_OVERRIDE) {
+  $env:VO3LKR_ROOT_OVERRIDE
+}
+elseif ($DetectedVo3lkrRoot) {
   $DetectedVo3lkrRoot
 }
 else {

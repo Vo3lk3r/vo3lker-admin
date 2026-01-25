@@ -1,0 +1,4 @@
+- Tracing: OpenTelemetry Integration mit OTLP Export für Observability; Span-Creation für Tasks, Sub-Operations, Fehler.
+- Error Framework: Exit Codes 0-8 mit spezifischen Scoring Impacts; nutze ErrorContext für rich context.
+- Performance Governance: P95 latency regressions (1.5x baseline), hashing ratio < 5%, cache hit rates > 80% (Warn-only).
+- SharedStateManager: Versioned mit StateVersion history für rollback; subscribe to key patterns mit callbacks.

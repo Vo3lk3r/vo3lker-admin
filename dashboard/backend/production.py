@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import structlog
@@ -44,4 +45,5 @@ else:
     logger.warning(f"Frontend build not found at {FRONTEND_DIR}")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    port = int(os.getenv("VO3LKR_DASHBOARD_PORT", "8001"))
+    uvicorn.run(app, host="0.0.0.0", port=port)

@@ -1,4 +1,19 @@
 {
+  "system": {
+    "id": "vo3lkr-01",
+    "version": "1.0.0",
+    "root": "<auto>"
+  },
+  "connectors": {
+    "email": {
+      "status": "configured",
+      "last_sync": "2026-01-24T20:25:00Z"
+    },
+    "telegram": {
+      "status": "configured",
+      "last_sync": "2026-01-24T20:25:00Z"
+    }
+  },
   "enabled_connectors": [
     "telegram",
     "email"

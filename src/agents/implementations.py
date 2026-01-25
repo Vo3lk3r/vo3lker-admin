@@ -43,6 +43,8 @@ class AutopilotAgent(Agent):
     Wraps src/automation.py logic in an async agent interface.
     """
 
+    DEFAULT_CAPABILITIES = ["automation", "pipeline_execution", "tool_orchestration"]
+
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("AutopilotAgent executing task")
 
@@ -71,6 +73,8 @@ class ComplianceAgent(Agent):
     Agent responsible for compliance snapshots.
     Wraps src/compliance_snapshot.py logic in an async agent interface.
     """
+
+    DEFAULT_CAPABILITIES = ["compliance_snapshot", "data_integrity", "audit_logging"]
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("ComplianceAgent executing task")
@@ -110,6 +114,8 @@ class ComplianceAgent(Agent):
 
 class LegalNavigatorAgent(Agent):
     """Agent responsible for handling legal inquiries and 'BEHOERDEN' category tasks."""
+
+    DEFAULT_CAPABILITIES = ["legal_analysis", "deadline_tracking", "social_law", "tenancy_law"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -188,18 +194,28 @@ class LegalNavigatorAgent(Agent):
 
             if self.llm.is_available():
                 self.logger.info("Generating legal assessment with LLM")
-                response = self.llm.generate(
+                response = await self.llm.generate_async(
                     system_prompt="You are a German legal assistant (paralegal). Be precise, formal, and structured.",
                     user_prompt=hydrated_prompt,
                     max_tokens=400,
                 )
                 assessment_text = response["content"]
                 # Heuristic step extraction (looking for lines starting with - or 1.)
-                steps = [
-                    line.strip()
-                    for line in assessment_text.split("\n")
-                    if line.strip().startswith(("-", "*", "1.", "2.", "3."))
-                ]
+                steps = []
+                for line in assessment_text.split("\n"):
+                    line = line.strip()
+                    if not line:
+                        continue
+
+                    # Check for markers
+                    for marker in ["- ", "* ", "1. ", "2. ", "3. "]:
+                        if line.startswith(marker):
+                            steps.append(line[len(marker) :].strip())
+                            break
+                    else:
+                        # Also check single char markers if no space
+                        if line.startswith(("-", "*")):
+                            steps.append(line[1:].strip())
             else:
                 assessment_text = "[LLM Unavailable] Using fallback logic."
 
@@ -238,6 +254,8 @@ class LegalNavigatorAgent(Agent):
 class FinanceControllerAgent(Agent):
     """Agent responsible for financial oversight and 'FINANZEN' category tasks."""
 
+    DEFAULT_CAPABILITIES = ["financial_oversight", "budgeting", "expense_tracking", "roi_analysis"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.llm = LLMClient()
@@ -270,9 +288,12 @@ class FinanceControllerAgent(Agent):
         reason = "Amount within auto-approval limit"
 
         with trace_operation("check_approval_rules"):
-            # Hardcoded policy for now, could be moved to config/register
-            auto_approve_limit = 1000.0
-            tax_requires_review = True
+            # Use meta_config from input if available, otherwise defaults
+            meta_config = input_data.get("meta_config", {})
+            gov_config = meta_config.get("governance", {})
+
+            auto_approve_limit = gov_config.get("auto_approval_limit", 1000.0)
+            tax_requires_review = gov_config.get("tax_review_required", True)
 
             # Check if project phase is active (mock check against tasks)
             tasks = read_register(settings.ssot_root, "tasks")
@@ -303,7 +324,7 @@ class FinanceControllerAgent(Agent):
 
             if self.llm.is_available():
                 self.logger.info("Auditing transaction with LLM")
-                response = self.llm.generate(
+                response = await self.llm.generate_async(
                     system_prompt="You are a strict financial auditor. Verify compliance.",
                     user_prompt=hydrated_prompt,
                     max_tokens=200,
@@ -332,6 +353,8 @@ class FinanceControllerAgent(Agent):
 class DevOpsEngineerAgent(Agent):
     """Agent responsible for technical operations and 'TECH' category tasks."""
 
+    DEFAULT_CAPABILITIES = ["infrastructure", "deployment", "monitoring", "diagnostics"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.llm = LLMClient()
@@ -350,9 +373,18 @@ class DevOpsEngineerAgent(Agent):
         if config_path.exists():
             try:
                 content = config_path.read_text(encoding="utf-8")
-                # Handle comments in JSON if any (standard json doesn't support, but let's assume valid json)
                 data = json.loads(content)
-                allowed_connectors = data.get("connectors", {}).keys()
+                # Flexible loading: dict of dicts (connectors) or list (enabled_connectors)
+                connectors_data = data.get("connectors")
+                if isinstance(connectors_data, dict):
+                    allowed_connectors = list(connectors_data.keys())
+                elif isinstance(connectors_data, list):
+                    # Handle list of dicts or list of strings
+                    allowed_connectors = [c.get("name") if isinstance(c, dict) else c for c in connectors_data]
+
+                # Fallback to enabled_connectors if connectors is missing or empty
+                if not allowed_connectors:
+                    allowed_connectors = data.get("enabled_connectors", [])
             except Exception as e:
                 self.logger.warning("Failed to load connector config", error=str(e))
 
@@ -387,7 +419,7 @@ class DevOpsEngineerAgent(Agent):
 
                 if self.llm.is_available():
                     self.logger.info("Running AI Diagnostics")
-                    response = self.llm.generate(
+                    response = await self.llm.generate_async(
                         system_prompt="You are a Senior DevOps Engineer. Analyze logs and suggest fixes.",
                         user_prompt=hydrated_prompt,
                         max_tokens=300,
@@ -423,6 +455,8 @@ class DevOpsEngineerAgent(Agent):
 
 class ContentProducerAgent(Agent):
     """Agent responsible for content creation and 'CONTENT' category tasks."""
+
+    DEFAULT_CAPABILITIES = ["content_creation", "copywriting", "seo_optimization", "social_media"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -466,7 +500,7 @@ class ContentProducerAgent(Agent):
 
             if self.llm.is_available():
                 self.logger.info(f"Generating content for {platform}")
-                response = self.llm.generate(
+                response = await self.llm.generate_async(
                     system_prompt="You are an expert content creator. Be viral but professional.",
                     user_prompt=hydrated_prompt,
                     max_tokens=500,
@@ -505,6 +539,8 @@ class ContentProducerAgent(Agent):
 class FunnelBuilderAgent(Agent):
     """Agent responsible for sales funnels and 'SALES' category tasks."""
 
+    DEFAULT_CAPABILITIES = ["sales_funnels", "conversion_optimization", "marketing_strategy"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.llm = LLMClient()
@@ -528,7 +564,7 @@ class FunnelBuilderAgent(Agent):
 
             if self.llm.is_available():
                 self.logger.info("Generating Funnel Strategy")
-                response = self.llm.generate(
+                response = await self.llm.generate_async(
                     system_prompt="You are a Marketing Strategist.", user_prompt=hydrated_prompt, max_tokens=300
                 )
                 strategy_text = response["content"]
@@ -557,6 +593,8 @@ class FunnelBuilderAgent(Agent):
 class GeneralistAgent(Agent):
     """Fallback agent for unclassified or general tasks."""
 
+    DEFAULT_CAPABILITIES = ["triage", "general_assistance", "fallback_processing"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.llm = LLMClient()
@@ -575,7 +613,7 @@ class GeneralistAgent(Agent):
 
             if self.llm.is_available():
                 self.logger.info("Generating General Response")
-                response = self.llm.generate(
+                response = await self.llm.generate_async(
                     system_prompt="You are Vo3lk3r, a helpful AI automation assistant.",
                     user_prompt=hydrated_prompt,
                     max_tokens=200,

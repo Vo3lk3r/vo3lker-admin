@@ -148,7 +148,7 @@ function Resolve-AutopilotPaths {
   }
 }
 
-function Ensure-AutopilotConfig {
+function Confirm-AutopilotConfig {
   param(
     [Parameter(Mandatory = $true)][string]$ConfigPath,
     [Parameter(Mandatory = $true)][string]$TemplatePath,
@@ -377,7 +377,7 @@ function Invoke-Autopilot {
     New-DirectoryIfMissing -Path $paths.statepack_out_abs
   }
 
-  $cfgEnsure = Ensure-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs -DryRun:$DryRun
+  $cfgEnsure = Confirm-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs -DryRun:$DryRun
 
   $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
   if (-not (Test-Path -LiteralPath $venvPython)) {
@@ -441,7 +441,6 @@ function Invoke-Autopilot {
       RawArgs = $dailyArgs
       IsDaily = $true
     }
-    $dailyRan = $true
 
     # 2. Secondary Tasks (Compliance, Content)
     if ($ComplianceSnapshot) {

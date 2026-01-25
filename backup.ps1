@@ -73,27 +73,27 @@ if (-not (Test-Path $TargetDir)) {
 }
 
 # Logging Funktion
-function Log-Message([string]$Msg, [string]$Level = "INFO") {
+function Write-Log([string]$Msg, [string]$Level = "INFO") {
     $LogEntry = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] [$Level] $Msg"
     Write-Host $LogEntry -ForegroundColor ($Level -eq "ERROR" ? "Red" : "Green")
     Add-Content -Path $LogPath -Value $LogEntry
 }
 
 try {
-    Log-Message "Starte Backup ($Type)..."
+    Write-Log "Starte Backup ($Type)..."
 
     # 1. Temporäres Staging-Verzeichnis für sauberes Zippen
     $TempDir = Join-Path $env:TEMP "VO3LKR_BACKUP_STAGING_$Timestamp"
     New-Item -ItemType Directory -Path $TempDir | Out-Null
 
-    Log-Message "Staging nach: $TempDir"
+    Write-Log "Staging nach: $TempDir"
 
     foreach ($Item in $SourceDirs) {
         if (Test-Path $Item) {
             $Dest = Join-Path $TempDir $Item
             if (Test-Path -Path $Item -PathType Container) {
                 # Verzeichnis kopieren mit Robocopy (Robust & Schnell)
-                Log-Message "Sichere Verzeichnis: $Item"
+                Write-Log "Sichere Verzeichnis: $Item"
 
                 # Zielverzeichnis explizit angeben (Robocopy spiegelt Inhalt)
                 if (-not (Test-Path $Dest)) { New-Item -ItemType Directory -Path $Dest | Out-Null }
@@ -107,12 +107,12 @@ try {
 
                 # Robocopy Exit Codes: 0-7 = Success/Partial Success
                 if ($Proc.ExitCode -gt 7) {
-                    Log-Message "WARNUNG: Robocopy Fehler bei $Item (Code $($Proc.ExitCode))" "WARN"
+                    Write-Log "WARNUNG: Robocopy Fehler bei $Item (Code $($Proc.ExitCode))" "WARN"
                 }
             }
             else {
                 # Datei kopieren
-                Log-Message "Kopiere Datei: $Item"
+                Write-Log "Kopiere Datei: $Item"
                 $Parent = Split-Path $Item -Parent
                 if ([string]::IsNullOrEmpty($Parent)) { $Parent = "." }
                 $File = Split-Path $Item -Leaf
@@ -121,17 +121,17 @@ try {
                 $RoboArgs = @($Parent, $TempDir, $File, "/R:1", "/W:1", "/NFL", "/NDL")
                 $Proc = Start-Process robocopy -ArgumentList $RoboArgs -NoNewWindow -Wait -PassThru
                 if ($Proc.ExitCode -gt 7) {
-                    Log-Message "WARNUNG: Robocopy Fehler bei $Item (Code $($Proc.ExitCode))" "WARN"
+                    Write-Log "WARNUNG: Robocopy Fehler bei $Item (Code $($Proc.ExitCode))" "WARN"
                 }
             }
         }
         else {
-            Log-Message "WARNUNG: Quelle nicht gefunden: $Item" "WARN"
+            Write-Log "WARNUNG: Quelle nicht gefunden: $Item" "WARN"
         }
     }
 
     # 2. Bereinigen (Fein-Granulare Exclusions)
-    Log-Message "Bereinige Exclusions..."
+    Write-Log "Bereinige Exclusions..."
     foreach ($Excl in $ExcludePatterns) {
         Get-ChildItem -Path $TempDir -Recurse -Force -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -like $Excl } |
@@ -139,13 +139,13 @@ try {
     }
 
     # 3. Komprimieren
-    Log-Message "Erstelle Archiv: $ZipPath"
+    Write-Log "Erstelle Archiv: $ZipPath"
     Compress-Archive -Path "$TempDir\*" -DestinationPath $ZipPath -CompressionLevel Optimal
 
     # 4. Verifizieren
     if (Test-Path $ZipPath) {
         $Size = (Get-Item $ZipPath).Length / 1MB
-        Log-Message "Backup erfolgreich erstellt. Größe: $([math]::Round($Size, 2)) MB"
+        Write-Log "Backup erfolgreich erstellt. Größe: $([math]::Round($Size, 2)) MB"
     }
     else {
         throw "Zip-Datei wurde nicht erstellt!"
@@ -153,23 +153,23 @@ try {
 
     # 5. Aufräumen (Staging)
     Remove-Item -Path $TempDir -Recurse -Force
-    Log-Message "Staging bereinigt."
+    Write-Log "Staging bereinigt."
 
     # 6. Retention Policy anwenden
-    Log-Message "Prüfe Retention (Max: $RetentionCount)..."
+    Write-Log "Prüfe Retention (Max: $RetentionCount)..."
     $OldBackups = Get-ChildItem -Path $TargetDir -Filter "VO3LKR_BACKUP_${Type}_*.zip" | Sort-Object CreationTime
     if ($OldBackups.Count -gt $RetentionCount) {
         $ToDelete = $OldBackups[0..($OldBackups.Count - $RetentionCount - 1)]
         foreach ($File in $ToDelete) {
-            Log-Message "Lösche altes Backup: $($File.Name)"
+            Write-Log "Lösche altes Backup: $($File.Name)"
             Remove-Item $File.FullName -Force
         }
     }
 
-    Log-Message "Backup-Vorgang abgeschlossen."
+    Write-Log "Backup-Vorgang abgeschlossen."
 
 }
 catch {
-    Log-Message "FEHLER beim Backup: $_" "ERROR"
+    Write-Log "FEHLER beim Backup: $_" "ERROR"
     exit 1
 }

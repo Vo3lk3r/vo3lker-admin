@@ -1,0 +1,4 @@
+- Tracing-First: Alle Agents nutzen OpenTelemetry Spans mit get_tracer und start_as_current_span für Observability.
+- Error Framework: Verwende ErrorContext und wrap_exception für konsistente Fehlerbehandlung mit Exit Codes 0-8.
+- SharedStateManager: Thread-safe via asyncio.Lock, versioned mit StateVersion history für rollback; nutze set/get/subscribe für Agent-Kommunikation.
+- Agent Templates: Neue Module mit Tracing-Integration und Fail-Fast Exit Codes erstellen.

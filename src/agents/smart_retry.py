@@ -63,6 +63,11 @@ class SmartRetryAgent(Agent):
         start_time = time.time()
         retries_used = 0
 
+        # Reset token usage for this run
+        from src.llm_client import token_usage_var
+
+        token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+
         current_input = input_data.copy()
 
         # We use the config's retry count
@@ -84,20 +89,28 @@ class SmartRetryAgent(Agent):
                 # Validation (from base class logic)
                 self.inner_agent._validate_output(output)
 
+                # Collect token usage from LLMClient context
+                from src.llm_client import token_usage_var
+
+                token_usage = token_usage_var.get()
+
                 return AgentResult(
                     agent_name=self.config.name,
                     status="success",
                     output=output,
                     duration_seconds=time.time() - start_time,
                     retries_used=retries_used,
+                    token_usage=token_usage if token_usage["total_tokens"] > 0 else None,
                 )
 
             except Exception as e:
-                retries_used = attempt
+                will_retry = attempt < self.config.retries
+                if will_retry:
+                    retries_used += 1
                 error_msg = str(e)
                 self.logger.warning(f"Attempt {attempt + 1} failed: {error_msg}")
 
-                if attempt < self.config.retries:
+                if will_retry:
                     # Smart Correction Step
                     if self.llm.is_available():
                         self.logger.info("Analyzing failure with LLM...")
@@ -153,7 +166,7 @@ class SmartRetryAgent(Agent):
             Return ONLY valid JSON with keys: "reason" (string) and "new_input" (dict).
             """
 
-        response = self.llm.generate(
+        response = await self.llm.generate_async(
             system_prompt="You are an expert system debugger. Analyze runtime errors and suggest fixes.",
             user_prompt=prompt,
             max_tokens=300,

@@ -10,7 +10,7 @@ def test_governance_pass(tmp_path: Path):
     """Test governance pass with good metrics."""
     system_metrics = {
         "verify_total_seconds": 10.0,
-        "hashing_seconds": 1.0,
+        "hashing_seconds": 0.4,  # 4% (Threshold is 5%)
         "cache_hit_rate": 0.9,
     }
 

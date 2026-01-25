@@ -364,6 +364,34 @@
         "time_to_effect": "1min",
         "difficulty": "medium"
       }
+    },
+    {
+      "id": "goal_decomposition_plan",
+      "name": "Goal Decomposition Plan",
+      "text": "Goal: [GOAL]. Available Agents & Capabilities: [AGENT_CAPABILITIES]. Context: [CONTEXT].\nTask: Decompose the high-level goal into a series of executable steps assigned to the appropriate agents.\nRequirements:\n1. Identify the minimal sequence of steps to achieve the goal.\n2. Assign each step to the agent that best matches the required capabilities.\n3. Define dependencies between steps (which steps must finish before others start).\n4. Specify the initial input state for each step.\nOutput Format (JSON only):\n{\n  \"steps\": [\n    { \"id\": \"step_1\", \"agent\": \"agent_name\", \"task\": \"specific task description\", \"input_params\": { \"key\": \"value\" } }\n  ],\n  \"dependencies\": {\n    \"step_2\": [\"step_1\"]\n  },\n  \"initial_workflow_state\": { \"key\": \"value\" }\n}",
+      "tags": [
+        "planning",
+        "orchestration",
+        "autonomy"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "prompt_optimization_engineer",
+      "name": "Prompt Optimization Engineer",
+      "text": "Agent: [AGENT_NAME]. Current Prompt: [CURRENT_PROMPT].\nFeedback/Failure Reason: [FEEDBACK].\n\nTask: You are an expert prompt engineer. Analyze why the current prompt failed or performed poorly. Rewrite the prompt template to improve clarity, adherence to constraints, and performance.\nRequirements:\n1. Maintain all necessary placeholders like [KEY].\n2. Improve instructions to be more specific and directive.\n3. Add examples or few-shot patterns if helpful.\n4. Ensure the output format is clearly defined.\nOutput Format (JSON only):\n{\n  \"analysis\": \"Brief explanation of what was wrong\",\n  \"new_prompt\": \"The improved prompt text\"\n}",
+      "tags": [
+        "system",
+        "optimization",
+        "self-evolution"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "high"
+      }
     }
   ]
 }

@@ -42,4 +42,4 @@ foreach ($name in @("README.md", "VERSION.txt", "requirements.txt")) {
 Compress-Archive -Force -Path (Join-Path $tmp "*") -DestinationPath $zipPath
 Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 
-Write-Host "STATEPACK_PATH=$zipPath"
+Write-Output "STATEPACK_PATH=$zipPath"

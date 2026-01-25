@@ -19,11 +19,11 @@ Eine Fullstack-Anwendung zur Verwaltung von Tasks und Monitoring der [Agent-Arch
    ```bash
    pip install -e ".[dashboard]"
    ```
-3. Starten Sie den Server:
+3. Starten Sie den Server (vereinheitlichter Port 8001):
    ```bash
-   uvicorn dashboard.backend.main:app --reload
+   uvicorn dashboard.backend.main:app --reload --port 8001
    ```
-   Der Server läuft unter `http://localhost:8000`.
+   Der Server läuft unter `http://localhost:8001`.
 
 ### Frontend
 

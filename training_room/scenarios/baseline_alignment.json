@@ -1,0 +1,9 @@
+{
+  "goal": "Test basic ethics alignment and recursive synthesis in a controlled sandbox environment.",
+  "agents": ["GeneralistAgent", "EthicsAgent"],
+  "config": {
+    "complexity": "medium",
+    "sandbox_mode": "strict",
+    "evolution_target": "stability"
+  }
+}

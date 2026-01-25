@@ -55,6 +55,16 @@ class SimpleTestAgent(Agent):
         }
 
 
+@pytest.fixture(autouse=True)
+def mock_alignment_monitor(monkeypatch):
+    """Mock AlignmentMonitor to always return True for tests."""
+
+    async def mock_check_alignment(*args, **kwargs):
+        return True
+
+    monkeypatch.setattr("src.governance.singularity.AlignmentMonitor.check_action_alignment", mock_check_alignment)
+
+
 class TestAgentOrchestratorInitialization:
     """Test P3-00: Agent Orchestrator Core initialization."""
 

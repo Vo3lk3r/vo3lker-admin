@@ -51,9 +51,9 @@ def test_get_agents(client):
     assert len(data) > 0
 
     # Check for known agents from config
-    agent_names = [a["name"] for a in data]
-    assert "LEGAL_NAVIGATOR" in agent_names
-    assert "FINANCE_CONTROLLER" in agent_names
+    agent_names = [a["name"].lower() for a in data]
+    assert "legal_navigator" in agent_names
+    assert "finance_controller" in agent_names
 
     # Check structure
     first_agent = data[0]

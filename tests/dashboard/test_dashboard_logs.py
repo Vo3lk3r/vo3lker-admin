@@ -15,10 +15,14 @@ def client():
     # Mock tracing setup to avoid OTLP errors
     from unittest.mock import patch
 
-    with patch("dashboard.backend.main.setup_tracing"), TestClient(app) as c:
-        # Auth disabled by default for tests unless mocked otherwise,
-        # but app might have it enabled via config.
-        # We should set auth just in case.
+    with (
+        patch("dashboard.backend.main.setup_tracing"),
+        patch("dashboard.backend.routers.auth.settings") as mock_settings,
+        TestClient(app) as c,
+    ):
+        mock_settings.dashboard_password = "admin"
+        mock_settings.dashboard_user = "admin"
+        mock_settings.dashboard_auth_enabled = True
         c.auth = ("admin", "admin")
         yield c
 

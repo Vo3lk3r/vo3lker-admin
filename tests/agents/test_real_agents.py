@@ -45,7 +45,7 @@ def agent_config():
 
 
 @pytest.mark.asyncio
-async def test_legal_agent_real_lookup(mock_root, agent_config):
+async def test_legal_agent_real_lookup(mock_root, agent_config, monkeypatch):
     with (
         patch("src.agents.implementations.settings") as mock_settings,
         patch("src.agents.base.structlog.get_logger") as mock_get_logger,
@@ -53,6 +53,17 @@ async def test_legal_agent_real_lookup(mock_root, agent_config):
         mock_settings.ssot_root = mock_root / "01_SYSTEM"
         # Configure mock logger to handle any args/kwargs
         _ = mock_get_logger.return_value
+
+        # Mock LLM to avoid real API calls and ensure English output for the test
+        async def mock_generate_async(*args, **kwargs):
+            return {
+                "content": "- Retrieve file for TEST-999\n- Review status Active",
+                "usage": {"total_tokens": 10},
+                "model": "test-model",
+            }
+
+        monkeypatch.setattr("src.llm_client.LLMClient.generate_async", mock_generate_async)
+        monkeypatch.setattr("src.llm_client.LLMClient.is_available", lambda x: True)
 
         agent = LegalNavigatorAgent(agent_config)
         result = await agent._execute({"request": "Check status of TEST-999"})

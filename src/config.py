@@ -84,6 +84,9 @@ class Settings:
     azure_openai_deployment: str | None
     azure_openai_api_version: str
 
+    # Standard OpenAI (optional)
+    openai_api_key: str | None
+
     # Evaluation constraints
     eval_max_duration_seconds: int
 
@@ -101,10 +104,19 @@ class Settings:
 
     # MCP
     mcp_server_name: str
+    mcp_server_version: str
+
+    # Optimization
+    auto_optimize_prompts: bool
+
+    # Stress Test Automation
+    stress_test_automation_enabled: bool
+    stress_test_interval_minutes: int
 
     # Memory
     memory_path: Path
     memory_collection_name: str
+    federated_repos: list[Path]
 
     # Connectors
     data_inbox_dir: Path
@@ -187,10 +199,25 @@ def load_settings() -> Settings:
 
     # MCP
     mcp_server_name = _env("MCP_SERVER_NAME", "Vo3lk3r Automation")
+    mcp_server_version = _env("MCP_SERVER_VERSION", "1.0.0")
+
+    # Optimization
+    auto_optimize_prompts = _env_bool("VO3LKR_AUTO_OPTIMIZE_PROMPTS", False)
+
+    # Stress Test Automation
+    stress_test_automation_enabled = _env_bool("VO3LKR_STRESS_TEST_AUTO", True)
+    stress_test_interval_minutes = _env_int("VO3LKR_STRESS_TEST_INTERVAL", 60)
 
     # Memory
     memory_path = (repo_root / _env("VO3LKR_MEMORY_PATH", ".chroma_db")).resolve()
     memory_collection_name = _env("VO3LKR_MEMORY_COLLECTION", "vo3lkr_memory")
+    federated_repos_raw = _env("VO3LKR_FEDERATED_REPOS", "")
+    federated_repos = []
+    if federated_repos_raw:
+        for path_str in federated_repos_raw.split(","):
+            path_str = path_str.strip()
+            if path_str:
+                federated_repos.append(Path(path_str).resolve())
 
     # Connectors
     data_inbox_dir = (repo_root / _env("VO3LKR_INBOX_DIR", "data/inbox")).resolve()
@@ -198,18 +225,36 @@ def load_settings() -> Settings:
 
     # Dashboard Auth
     dashboard_user = _env("VO3LK3R_DASHBOARD_USER", "admin")
-    dashboard_password = _env("VO3LK3R_DASHBOARD_PASSWORD", "admin")
+    dashboard_password = _env("VO3LK3R_DASHBOARD_PASSWORD", "")  # Default empty for safety
     dashboard_auth_enabled = _env_bool("VO3LK3R_AUTH_ENABLED", True)
 
-    if app_env == "prod" and dashboard_auth_enabled and dashboard_password == "admin":
-        raise ConfigError(
-            "Default password 'admin' is not allowed in production environment.",
-            context=ErrorContext(
-                file_path="config.py",
-                function_name="load_settings",
-                affected_data={"dashboard_user": dashboard_user},
-            ),
-        )
+    if dashboard_auth_enabled:
+        if app_env == "prod":
+            if not dashboard_password:
+                raise ConfigError(
+                    "Dashboard password must be set via VO3LK3R_DASHBOARD_PASSWORD in production.",
+                    context=ErrorContext(
+                        file_path="config.py",
+                        function_name="load_settings",
+                        affected_data={"dashboard_user": dashboard_user},
+                    ),
+                )
+            if dashboard_password == "admin":
+                raise ConfigError(
+                    "Default password 'admin' is not allowed in production. Please set a secure password via VO3LK3R_DASHBOARD_PASSWORD.",
+                    context=ErrorContext(
+                        file_path="config.py",
+                        function_name="load_settings",
+                        affected_data={"dashboard_user": dashboard_user},
+                    ),
+                )
+        elif not dashboard_password:
+            # In dev, we can allow a default but warn strongly
+            import sys
+
+            print(
+                "WARNING: VO3LK3R_DASHBOARD_PASSWORD is not set. Dashboard access might be restricted.", file=sys.stderr
+            )
 
     # Cost Governance
     cost_max_input_tokens = int(os.getenv("VO3LKR_COST_MAX_INPUT_TOKENS", "3000"))
@@ -246,6 +291,8 @@ def load_settings() -> Settings:
         azure_openai_api_key=_env("AZURE_OPENAI_API_KEY", ""),
         azure_openai_deployment=_env("AZURE_OPENAI_DEPLOYMENT", ""),
         azure_openai_api_version=_env("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
+        # Standard OpenAI
+        openai_api_key=_env("OPENAI_API_KEY", ""),
         # Logging
         log_level=log_level,
         log_format=log_format,
@@ -253,9 +300,16 @@ def load_settings() -> Settings:
         app_env=app_env,
         # MCP
         mcp_server_name=mcp_server_name,
+        mcp_server_version=mcp_server_version,
+        # Optimization
+        auto_optimize_prompts=auto_optimize_prompts,
+        # Stress Test Automation
+        stress_test_automation_enabled=stress_test_automation_enabled,
+        stress_test_interval_minutes=stress_test_interval_minutes,
         # Memory
         memory_path=memory_path,
         memory_collection_name=memory_collection_name,
+        federated_repos=federated_repos,
         # Connectors
         data_inbox_dir=data_inbox_dir,
         data_outbox_dir=data_outbox_dir,

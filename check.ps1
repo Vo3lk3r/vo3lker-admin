@@ -1,30 +1,26 @@
-[CmdletBinding()]
-param(
-  [string]$OutDir = "output/audit"
-)
+# check.ps1
+# Vo3lk3r Audit Wrapper Script
 
-Set-StrictMode -Version Latest
-$ErrorActionPreference = "Stop"
+Write-Host "[CHECK] Starting setup validation..." -ForegroundColor Cyan
 
-try {
-  $root = (Resolve-Path (Join-Path $PSScriptRoot ".")).Path
-  $outAbs = Join-Path $root $OutDir
-  New-Item -ItemType Directory -Force -Path $outAbs | Out-Null
-
-  $report = @(
-    "AUDIT_SHIM=1"
-    "NOTE=check.ps1 shim - no audit checks executed"
-    ("ROOT={0}" -f $root)
-    ("UTC={0:o}" -f ([DateTime]::UtcNow))
-  )
-
-  $reportPath = Join-Path $outAbs "AUDIT_SHIM.txt"
-  $report | Set-Content -LiteralPath $reportPath -Encoding UTF8
-
-  Write-Host "AUDIT_REPORT_PATH=$reportPath"
-  exit 0
+# Determine Python executable
+$pythonExe = "python"
+if (Test-Path -LiteralPath ".venv\Scripts\python.exe") {
+    $pythonExe = ".venv\Scripts\python.exe"
 }
-catch {
-  Write-Error $_
-  exit 1
+elseif (Test-Path -LiteralPath ".venv\bin\python") {
+    $pythonExe = ".venv\bin\python"
 }
+
+# Run the Python setup check
+& $pythonExe src/setup_check.py
+$exitCode = $LASTEXITCODE
+
+if ($exitCode -eq 0) {
+    Write-Host "[CHECK] Setup validation successful." -ForegroundColor Green
+}
+else {
+    Write-Host "[CHECK] Setup validation failed with exit code $exitCode." -ForegroundColor Red
+}
+
+exit $exitCode

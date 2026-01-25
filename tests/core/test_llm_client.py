@@ -45,6 +45,7 @@ def test_llm_client_init_no_deps(mock_settings):
 def test_llm_client_init_missing_creds(mock_settings, mock_azure_openai):
     """Verify LLMClient handles missing credentials."""
     mock_settings.azure_openai_endpoint = None
+    mock_settings.openai_api_key = None
     with patch("src.llm_client.AZURE_AVAILABLE", True):
         client = LLMClient()
         assert client.client is None

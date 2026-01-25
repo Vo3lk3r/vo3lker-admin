@@ -33,7 +33,11 @@ def test_governance_evaluator_no_violations():
     """Test governance evaluator with good metrics."""
     evaluator = PerformanceGovernanceEvaluator(history_path=None)
 
-    current_metrics = {"verify_total_seconds": 9.0, "hashing_seconds": 1.0, "cache_hit_rate": 0.95}
+    # Use metrics that are within thresholds:
+    # - hashing: 0.4 / 10.0 = 4% (< 5%)
+    # - cache: 0.95 (> 80%)
+    # - verify: 9.0 (vs 10.0 baseline, no regression)
+    current_metrics = {"verify_total_seconds": 9.0, "hashing_seconds": 0.3, "cache_hit_rate": 0.95}
 
     with (
         patch.object(PerformanceGovernanceEvaluator, "_load_current_metrics", return_value=current_metrics),
@@ -94,8 +98,8 @@ def test_governance_evaluator_cache_low():
 
     current_metrics = {
         "verify_total_seconds": 10.0,
-        "hashing_seconds": 1.0,
-        "cache_hit_rate": 0.60,  # < 70%
+        "hashing_seconds": 0.4,
+        "cache_hit_rate": 0.75,  # < 80% (Threshold from AGENTS.md)
     }
 
     with (

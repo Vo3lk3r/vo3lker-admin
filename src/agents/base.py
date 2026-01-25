@@ -42,6 +42,9 @@ class AgentConfig:
     agent_type: str
     """Agent type (e.g., 'autopilot', 'compliance', 'content_build')"""
 
+    goal: str = ""
+    """The high-level objective of this agent (Phase 68)"""
+
     timeout: int = 600
     """Execution timeout in seconds"""
 
@@ -53,6 +56,9 @@ class AgentConfig:
 
     tags: dict[str, str] = field(default_factory=dict)
     """Optional tags for agent categorization"""
+
+    capabilities: list[str] = field(default_factory=list)
+    """List of semantically defined capabilities (Phase 21)"""
 
 
 @dataclass(frozen=True)
@@ -97,6 +103,9 @@ class Agent:
         result = await agent.run({"input": "data"})
     """
 
+    DEFAULT_CAPABILITIES: list[str] = []
+    """Default capabilities for the agent class if not overridden in config."""
+
     def __init__(self, config: AgentConfig, memory: Any = None) -> None:
         """
         Initialize agent with configuration.
@@ -113,6 +122,10 @@ class Agent:
         else:
             self.tracer = None
 
+    def get_capabilities(self) -> list[str]:
+        """Return the capabilities of this agent for Phase 21 discovery."""
+        return self.config.capabilities if self.config.capabilities else self.DEFAULT_CAPABILITIES
+
     async def run(self, input_data: dict[str, Any]) -> AgentResult:
         """
         Execute agent with retry logic and error handling.
@@ -128,6 +141,11 @@ class Agent:
         start_time = time.time()
         retries_used = 0
 
+        # Reset token usage for this run
+        from src.llm_client import token_usage_var
+
+        token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+
         # Validate input
         try:
             self._validate_input(input_data)
@@ -142,16 +160,25 @@ class Agent:
             )
 
         # Context Injection
-        if self.memory and "request" in input_data:
+        if "request" in input_data:
             try:
-                # Search relevant context
-                context_items = self.memory.search(input_data["request"], limit=3)
-                if context_items:
-                    input_data["memory_context"] = [
-                        f"[Memory {item.score:.2f}]: {item.content}" for item in context_items
-                    ]
+                from src.context_provider import get_context_provider
+
+                provider = get_context_provider()
+                context = await provider.get_context(input_data["request"], limit=3)
+
+                if context:
+                    input_data["global_context"] = context
+                    # Also provide a formatted version for easier prompt insertion
+                    input_data["formatted_context"] = provider.format_context_for_prompt(context)
+
+                    # Compatibility with legacy memory_context
+                    if context.get("memory"):
+                        input_data["memory_context"] = [
+                            f"[Memory {item['score']:.2f}]: {item['content']}" for item in context["memory"]
+                        ]
             except Exception as e:
-                self.logger.warning(f"Memory retrieval failed: {e}")
+                self.logger.warning(f"Global context retrieval failed: {e}")
 
         # Execute with retries
         for attempt in range(self.config.retries + 1):
@@ -165,6 +192,18 @@ class Agent:
                             self._execute(input_data),
                             timeout=self.config.timeout,
                         )
+
+                        # Collect and record token usage while span is active
+                        from src.llm_client import token_usage_var
+                        from src.tracing import record_span_tokens
+
+                        token_usage = token_usage_var.get()
+                        record_span_tokens(
+                            span,
+                            prompt=token_usage.get("prompt_tokens", 0),
+                            completion=token_usage.get("completion_tokens", 0),
+                            total=token_usage.get("total_tokens", 0),
+                        )
                 else:
                     output = await asyncio.wait_for(
                         self._execute(input_data),
@@ -177,6 +216,11 @@ class Agent:
                 self.logger.info(
                     f"Agent {self.config.name} succeeded (attempt {attempt + 1}/{self.config.retries + 1})"
                 )
+
+                # Collect token usage from LLMClient context for result object
+                from src.llm_client import token_usage_var
+
+                token_usage = token_usage_var.get()
 
                 # Memory Consolidation
                 if self.memory and "request" in input_data:
@@ -194,6 +238,7 @@ class Agent:
                     output=output,
                     duration_seconds=time.time() - start_time,
                     retries_used=retries_used,
+                    token_usage=token_usage if token_usage["total_tokens"] > 0 else None,
                 )
 
             except TimeoutError:

@@ -1279,7 +1279,7 @@ def _main_impl() -> int:
     logger.info("casepack_root: %s", res.casepack_root)
     logger.info("zip: %s", res.export_zip)
     logger.info("manifest: %s", res.manifest_json)
-    logger.info("CASEPACK_PATH=%s", res.export_zip)
+    print(f"CASEPACK_PATH={res.export_zip}")
     return 0
 
 

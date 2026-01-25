@@ -193,6 +193,18 @@ class CachedHasher:
         self._hits = 0
         self._misses = 0
 
+    def clear(self) -> None:
+        """Clear all cache entries."""
+        self._cache = {}
+        self._hits = 0
+        self._misses = 0
+        if self.cache_path.exists():
+            try:
+                self.cache_path.unlink()
+                logger.info(f"Cache file cleared: {self.cache_path}")
+            except Exception as e:
+                logger.error(f"Failed to delete cache file: {e}")
+
     def stats(self) -> dict[str, Any]:
         """Get cache statistics."""
         total = self._hits + self._misses

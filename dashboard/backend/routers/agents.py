@@ -25,13 +25,26 @@ def get_agents():
         agents = set()
         routing_map = config.get("routing", {}).get("map", {})
         fallback = config.get("routing", {}).get("fallback", [])
+        categories = config.get("routing", {}).get("categories", {})
 
-        for _cat, agent_list in routing_map.items():
-            for agent in agent_list:
-                agents.add(agent)
+        for _cat, agent_list_item in routing_map.items():
+            if isinstance(agent_list_item, list):
+                for agent in agent_list_item:
+                    agents.add(agent)
+            else:
+                agents.add(agent_list_item)
 
         for agent in fallback:
             agents.add(agent)
+
+        for _cat, cat_info in categories.items():
+            if "agent" in cat_info:
+                agents.add(cat_info["agent"])
+
+        # Also add from the 'agents' section if it exists
+        if "agents" in config:
+            for agent_name in config["agents"]:
+                agents.add(agent_name)
 
         agent_list = []
         now = datetime.now()

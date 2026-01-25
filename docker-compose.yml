@@ -1,83 +1,31 @@
-version: '3.8'
-
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.backend
-    container_name: vo3lkr-backend
-    ports:
-      - "8000:8000"
+  vo3lkr-agent:
+    build: .
+    image: vo3lkr-agent:latest
+    container_name: vo3lkr-agent
     environment:
-      - VO3LKR_ENV=production
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
-      - CHROMA_DB_HOST=chromadb
-      - CHROMA_DB_PORT=8000
-    depends_on:
-      - chromadb
-      - jaeger
-    networks:
-      - vo3lkr-net
-
-  frontend:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.frontend
-    container_name: vo3lkr-frontend
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    networks:
-      - vo3lkr-net
-
-  chromadb:
-    image: chromadb/chroma:latest
-    container_name: vo3lkr-chromadb
-    ports:
-      - "8001:8000"
+      - VO3LK3R_ENV=prod
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
+      - OTEL_SERVICE_NAME=vo3lkr-agent
+      - VO3LKR_COST_MAX_INPUT_TOKENS=5000
     volumes:
-      - chroma-data:/chroma/chroma
-    networks:
-      - vo3lkr-net
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./output:/app/output
+    ports:
+      - "8000:8000" # If a dashboard or API is exposed
+    depends_on:
+      - jaeger
 
   jaeger:
     image: jaegertracing/all-in-one:latest
-    container_name: vo3lkr-jaeger
+    container_name: jaeger
     ports:
       - "16686:16686" # UI
-      - "4317:4317"   # OTLP gRPC
       - "4318:4318"   # OTLP HTTP
     environment:
       - COLLECTOR_OTLP_ENABLED=true
-    networks:
-      - vo3lkr-net
-
-  prometheus:
-    image: prom/prometheus:latest
-    container_name: vo3lkr-prometheus
-    volumes:
-      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml
-    ports:
-      - "9090:9090"
-    networks:
-      - vo3lkr-net
-
-  grafana:
-    image: grafana/grafana:latest
-    container_name: vo3lkr-grafana
-    volumes:
-      - ./docker/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml
-    ports:
-      - "3001:3000"
-    depends_on:
-      - prometheus
-    networks:
-      - vo3lkr-net
-
-networks:
-  vo3lkr-net:
-    driver: bridge
 
 volumes:
-  chroma-data:
+  data:
+  logs:

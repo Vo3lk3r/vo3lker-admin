@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlparse
 
-from opentelemetry import trace
+from opentelemetry import propagate, trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -29,24 +29,70 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, Spa
 _tracer_provider: TracerProvider | None = None
 
 
+def inject_context(carrier: dict[str, str]) -> None:
+    """
+    Inject current trace context into a carrier (e.g., HTTP headers).
+    Used for distributed tracing.
+    """
+    propagate.inject(carrier)
+
+
+def extract_context(carrier: dict[str, str]) -> trace.Context:
+    """
+    Extract trace context from a carrier (e.g., HTTP headers).
+    Used for distributed tracing.
+    """
+    return propagate.extract(carrier)
+
+
+def get_correlation_id() -> str | None:
+    """
+    Get the current trace ID as a correlation ID string.
+    """
+    span = trace.get_current_span()
+    if span and span.get_span_context().is_valid:
+        return f"{span.get_span_context().trace_id:032x}"
+    return None
+
+
 @contextmanager
-def trace_operation(name: str, attributes: dict[str, str | int | float | bool] | None = None) -> Iterator[trace.Span]:
+def trace_operation(
+    name: str,
+    attributes: dict[str, str | int | float | bool] | None = None,
+    context: trace.Context | None = None,
+) -> Iterator[trace.Span]:
     """
     Context manager for tracing an operation.
 
     Args:
         name: Name of the operation/span
         attributes: Optional dictionary of attributes to add to the span
+        context: Optional context for distributed tracing
 
     Yields:
         The created Span object
     """
     tracer = get_tracer("vo3lkr.tracing")
-    with tracer.start_as_current_span(name) as span:
+    with tracer.start_as_current_span(name, context=context) as span:
         if attributes:
             for key, value in attributes.items():
                 span.set_attribute(key, value)
         yield span
+
+
+def record_span_tokens(span: trace.Span, prompt: int = 0, completion: int = 0, total: int = 0) -> None:
+    """Record token metrics as attributes on a span."""
+    if not span or not span.is_recording():
+        return
+
+    if prompt > 0:
+        span.set_attribute("llm.usage.prompt_tokens", prompt)
+    if completion > 0:
+        span.set_attribute("llm.usage.completion_tokens", completion)
+    if total > 0:
+        span.set_attribute("llm.usage.total_tokens", total)
+    elif prompt > 0 or completion > 0:
+        span.set_attribute("llm.usage.total_tokens", prompt + completion)
 
 
 class JsonFileSpanExporter(SpanExporter):
@@ -212,4 +258,6 @@ __all__ = [
     "get_tracer",
     "shutdown_tracing",
     "trace_operation",
+    "inject_context",
+    "extract_context",
 ]
