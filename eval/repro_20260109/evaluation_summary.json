@@ -1,0 +1,77 @@
+{
+  "evaluation_timestamp": "1769785828.5918477",
+  "semantic_mode": "azure",
+  "dataset_type": "artifactless",
+  "data_integrity_applicable": false,
+  "expected_baseline_pass_rate": 0.33,
+  "total_evaluated": 80,
+  "eval_total_seconds": 1.4438884999999573,
+  "evaluator_durations": {
+    "step_accuracy": 0.0008742999998503365,
+    "data_integrity": 0.2808755999958521,
+    "completion_rate": 0.02728209999804676,
+    "semantic_quality": 0.26393730000745563,
+    "performance_governance": 0.0007114000000001397,
+    "cost_governance": 0.0001708999916445464
+  },
+  "metrics": {
+    "step_accuracy": {
+      "pass": 80,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    },
+    "data_integrity": {
+      "pass": 28,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 52,
+      "counted": 28,
+      "avg_score": 0.0
+    },
+    "completion_rate": {
+      "pass": 57,
+      "partial": 23,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    },
+    "semantic_quality": {
+      "pass": 63,
+      "partial": 17,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    }
+  },
+  "overall_pass_rate": 0.8507462686567164,
+  "details": null,
+  "aggregate_metrics": {
+    "step_accuracy.exit_code_match": 1.0,
+    "step_accuracy.exit_code_accuracy": 1.0,
+    "step_accuracy.expected_exit_code": 0.3625,
+    "step_accuracy.actual_exit_code": 0.3625,
+    "step_accuracy.steps_match_rate": 1.0,
+    "step_accuracy.overall_accuracy": 1.0,
+    "data_integrity.json_files_checked": 0.5625,
+    "data_integrity.manifest_files_checked": 0.0,
+    "data_integrity.pdf_files_checked": 0.0,
+    "data_integrity.counted": 0.35,
+    "completion_rate.completion_rate": 0.7125,
+    "semantic_quality.score": 0.849,
+    "semantic_quality.completeness": 0.8425,
+    "semantic_quality.clarity": 0.85875,
+    "performance_governance.score": 1.0,
+    "cost_governance.score": 1.0
+  },
+  "governance_violations": [],
+  "total_token_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  }
+}

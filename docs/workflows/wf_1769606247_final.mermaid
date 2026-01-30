@@ -1,0 +1,14 @@
+%% Workflow: wf_1769606247_final
+graph TD
+    compliance[compliance<br/>(0.01s)<br/>[AUTO: claude-sonnet-4]]
+    style compliance fill:#9f9,stroke:#333,stroke-width:2px
+    content_build[content_build<br/>(0.00s)<br/>[AUTO: claude-sonnet-4]]
+    style content_build fill:#9f9,stroke:#333,stroke-width:2px
+    compliance --> content_build
+    evaluation[evaluation<br/>(2.40s)<br/>[AUTO: claude-sonnet-4]]
+    style evaluation fill:#9f9,stroke:#333,stroke-width:2px
+    content_build --> evaluation
+    TestSwarm_test_agent_1[TestSwarm_test_agent_1<br/>(0.00s)<br/>[AUTO: claude-sonnet-4]]
+    style TestSwarm_test_agent_1 fill:#9f9,stroke:#333,stroke-width:2px
+    TestSwarm_test_agent_2[TestSwarm_test_agent_2<br/>(0.00s)]
+    style TestSwarm_test_agent_2 fill:#f99,stroke:#333,stroke-width:4px

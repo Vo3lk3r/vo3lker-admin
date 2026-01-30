@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\logging_config.py
+# hypothesis_version: 6.151.4
+
+[1024, '********', '1.1.0', 'api_key', 'auth', 'azure_openai_api_key', 'credentials', 'event', 'event_name', 'iso', 'json', 'log_entry', 'log_format', 'log_schema_version', 'logs', 'message', 'nt', 'openai_api_key', 'password', 'prod', 'run_id', 'secret', 'span_id', 'stripe_api_key', 'telegram_bot_token', 'text', 'token', 'trace_id', 'urllib3', 'utf-8', 'vo3lkr.log']

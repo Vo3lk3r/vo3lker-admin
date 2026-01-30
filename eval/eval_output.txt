@@ -1,0 +1,126 @@
+2026-01-28 23:17:53,874 - __main__ - INFO - ======================================================================
+2026-01-28 23:17:53,876 - __main__ - INFO - \U0001f680 VO3LK3R EVALUATION FRAMEWORK - RUNNER
+2026-01-28 23:17:53,876 - __main__ - INFO - ======================================================================
+2026-01-28 23:17:53,876 - __main__ - INFO - \U0001f4c1 Output directory: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\results
+2026-01-28 23:17:53,876 - __main__ - INFO -
+\U0001f4c2 Loading test datasets...
+2026-01-28 23:17:53,876 - __main__ - INFO -   \u2705 Loaded 15 queries from evaluation_queries.json
+2026-01-28 23:17:53,877 - __main__ - INFO -   \u2705 Loaded 15 expected responses from evaluation_responses.json
+2026-01-28 23:17:53,877 - __main__ - INFO -
+\U0001f527 Loading evaluators...
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2705 Scoring Accuracy Evaluator loaded
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2705 Forecast Correctness Evaluator loaded
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2705 Decision Completeness Evaluator loaded
+2026-01-28 23:17:53,882 - __main__ - INFO -
+\u2699\ufe0f  Initializing evaluators...
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2705 All evaluators initialized
+2026-01-28 23:17:53,882 - __main__ - INFO -
+\U0001f504 Running evaluation on test scenarios...
+2026-01-28 23:17:53,882 - __main__ - INFO - ----------------------------------------------------------------------
+2026-01-28 23:17:53,882 - __main__ - INFO -
+[ 1/15] Testing Q001: AI-Copywriting Tool
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -
+[ 2/15] Testing Q002: Email-Template Library
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -
+[ 3/15] Testing Q003: SEO Audit Tool
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,882 - __main__ - INFO -
+[ 4/15] Testing Q004: Python for Beginners Course
+2026-01-28 23:17:53,882 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: partial      (score: 0.50)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -
+[ 5/15] Testing Q005: WordPress Image Optimizer Plugin
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -
+[ 6/15] Testing Q006: Niche Product For Underwater Basket Weavers
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -
+[ 7/15] Testing Q007: Something
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: partial      (score: 0.50)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -
+[ 8/15] Testing Q008: Enterprise Analytics Dashboard
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -
+[ 9/15] Testing Q009: Free Utility Tool with Premium Upsell
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -
+[10/15] Testing Q010: Monthly Subscription Service
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,884 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -
+[11/15] Testing Q011: Machine Learning Platform as a Service
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -
+[12/15] Testing Q012: Perfect Product Idea
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -
+[13/15] Testing Q013: Minimal Product
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -
+[14/15] Testing Q014: Maximum Complexity Product with Extreme Parameters
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -
+[15/15] Testing Q015: Mobile App for Habit Tracking
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4ca Scoring Accuracy:     fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \U0001f4b9 Forecast Correctness: pass         (score: 1.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -   \u2713 Decision Completeness: fail         (score: 0.00)
+2026-01-28 23:17:53,885 - __main__ - INFO -
+======================================================================
+2026-01-28 23:17:53,885 - __main__ - INFO - \U0001f4ca EVALUATION RESULTS
+2026-01-28 23:17:53,885 - __main__ - INFO - ======================================================================
+2026-01-28 23:17:53,887 - __main__ - INFO - \u2705 Detailed results saved: eval\results\evaluation_results.json
+2026-01-28 23:17:53,890 - __main__ - INFO - \u2705 Summary saved: eval\results\evaluation_summary.json
+2026-01-28 23:17:53,890 - __main__ - INFO -
+----------------------------------------------------------------------
+2026-01-28 23:17:53,890 - __main__ - INFO - \U0001f4c8 METRIC SUMMARY
+2026-01-28 23:17:53,890 - __main__ - INFO - ----------------------------------------------------------------------
+2026-01-28 23:17:53,890 - __main__ - INFO -
+scoring_accuracy:
+  \u2705 PASS:     0/15
+  \U0001f7e1 PARTIAL:  0/15
+  \U0001f534 FAIL:    15/15
+2026-01-28 23:17:53,890 - __main__ - INFO -
+forecast_correctness:
+  \u2705 PASS:    13/15
+  \U0001f7e1 PARTIAL:  2/15
+  \U0001f534 FAIL:     0/15
+2026-01-28 23:17:53,890 - __main__ - INFO -
+decision_completeness:
+  \u2705 PASS:     0/15
+  \U0001f7e1 PARTIAL:  0/15
+  \U0001f534 FAIL:    15/15
+2026-01-28 23:17:53,890 - __main__ - INFO -
+\U0001f3af Overall Pass Rate: 28.9%
+2026-01-28 23:17:53,890 - __main__ - INFO -    \U0001f534 NEEDS IMPROVEMENT - Review failures
+2026-01-28 23:17:53,890 - __main__ - INFO -
+======================================================================
+2026-01-28 23:17:53,890 - __main__ - INFO - \u2728 EVALUATION COMPLETE!
+2026-01-28 23:17:53,890 - __main__ - INFO - ======================================================================

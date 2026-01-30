@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\utils\platform_connectors.py
+# hypothesis_version: 6.151.4
+
+[125.0, 15000.0, 100, 120, 50000000, 'Content-Type', 'OUTCOME_SALES', 'PAUSED', 'USD', 'access_token', 'admin_url', 'application/json', 'average_order_value', 'body_html', 'campaign_id', 'comments', 'currency', 'id', 'info', 'key', 'likes', 'message', 'meta_access_token', 'meta_ad_account_id', 'mock_meta_camp_111', 'mock_sp_112233', 'mock_success', 'mock_tt_67890', 'mock_yt_12345', 'name', 'objective', 'order_count', 'part', 'product', 'product_id', 'product_type', 'publish_id', 'shopify_access_token', 'shopify_shop_url', 'statistics', 'status', 'tiktok_access_token', 'title', 'total_sales', 'url', 'vendor', 'video_id', 'videos', 'views', 'youtube_api_key']

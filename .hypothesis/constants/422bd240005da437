@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\forecast_correctness.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.5, 0.7, 1.0, 1.5, '12m', '12m_baseline', '12m_conservative', '12m_optimistic', '3m', '3m_baseline', '3m_conservative', '3m_optimistic', '6m', '6m_baseline', '6m_conservative', '6m_optimistic', 'baseline', 'calculated', 'conservative', 'decision', 'difference', 'expected', 'fail', 'forecast', 'forecast_correctness', 'key', 'mismatches', 'optimistic', 'partial', 'pass', 'reason', 'score', 'status']

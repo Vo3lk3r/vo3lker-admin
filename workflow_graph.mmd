@@ -1,0 +1,6 @@
+graph TD
+    DataCollector[DataCollector]
+    Processor[Processor]
+    DataCollector --> Processor
+    CriticalAuditor{CriticalAuditor <br/>(Approval Required)}
+    Processor --> CriticalAuditor

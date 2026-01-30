@@ -20,8 +20,8 @@ class PromptOptimizer:
     Orchestrates the self-evolution of agent prompts.
     """
 
-    def __init__(self):
-        self.llm = LLMClient()
+    def __init__(self, llm: LLMClient | None = None):
+        self.llm = llm or LLMClient()
         self.prompts_file = _get_prompts_file()
 
     async def optimize_agent_prompt(self, agent_name: str, feedback: str) -> dict[str, Any] | None:
@@ -54,7 +54,7 @@ class PromptOptimizer:
                 return None
 
             response = await self.llm.generate_async(
-                system_prompt="You are a senior AI systems engineer specializing in recursive self-optimization.",
+                system_prompt=render("recursive_self_optimization_system"),
                 user_prompt=meta_prompt,
                 max_tokens=1000,
                 json_mode=True,
@@ -70,11 +70,11 @@ class PromptOptimizer:
 
     def apply_optimization(self, prompt_id: str, new_prompt_text: str) -> bool:
         """
-        Applies the optimized prompt to prompts.json with backup.
+        Applies the optimized prompt to prompts.json with backup and versioning.
         """
         try:
             # 1. Create backup
-            backup_path = self.prompts_file.with_suffix(f".backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+            backup_path = self.prompts_file.parent / f"prompts.backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             shutil.copy2(self.prompts_file, backup_path)
             logger.info(f"Created backup of prompts at {backup_path}")
 
@@ -83,13 +83,41 @@ class PromptOptimizer:
             updated = False
             for p in data.get("prompts", []):
                 if p.get("id") == prompt_id:
+                    # Versioning & History
+                    metadata = p.get("metadata", {})
+                    old_version = metadata.get("version", "1.0")
+                    old_text = p.get("text", "")
+
+                    # Increment version
+                    try:
+                        major, minor = map(int, old_version.split("."))
+                        new_version = f"{major}.{minor + 1}"
+                    except Exception:
+                        new_version = "1.1"
+
+                    # Add to history
+                    history = metadata.get("history", [])
+                    history.append(
+                        {
+                            "version": old_version,
+                            "text": old_text,
+                            "applied_at": datetime.now().isoformat(),
+                            "reason": "recursive_evolution",
+                        }
+                    )
+
+                    # Update prompt
                     p["text"] = new_prompt_text
+                    metadata["version"] = new_version
+                    metadata["history"] = history
+                    p["metadata"] = metadata
+
                     updated = True
                     break
 
             if updated:
                 self.prompts_file.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-                logger.info(f"Successfully updated prompt '{prompt_id}' in prompts.json")
+                logger.info(f"Successfully updated prompt '{prompt_id}' to version {new_version} in prompts.json")
                 return True
             else:
                 logger.warning(f"Prompt ID '{prompt_id}' not found in prompts.json")

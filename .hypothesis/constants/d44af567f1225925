@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\performance_governance.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.05, 0.5, 0.8, 1.0, 1.5, 100.0, 'CACHE_HIT_RATE_LOW', 'HASHING_RATIO_HIGH', 'P95_REGRESSION', 'cache_hit_rate', 'compliance.status', 'hashing_seconds', 'info', 'metrics', 'notes', 'partial', 'pass', 'recommendations', 'runs', 'score', 'severity', 'shared_state.json', 'status', 'success', 'utf-8', 'verify_total_seconds', 'violations', 'warning']

@@ -1,0 +1,2630 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-01-26T06:21:09.685754+00:00",
+      "transactions": [
+        {
+          "action": "GENESIS",
+          "details": "Sovereign Mesh Initialized"
+        }
+      ],
+      "previous_hash": "0",
+      "hash": "e2109f091373074db0c8e561e0eb7ba92c67c91bbdfa98b446f6449cbe0e3117"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-01-26T06:21:09.685754+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "l2_test_swarm",
+            "new_policy": {
+              "mode": "l2_test"
+            }
+          },
+          "tx_id": "76d59f57be53ec29"
+        }
+      ],
+      "previous_hash": "e2109f091373074db0c8e561e0eb7ba92c67c91bbdfa98b446f6449cbe0e3117",
+      "hash": "1fe5b702494a4176a4d30df3f5f0abb45f999ff9d98103c003eba2c919851b08"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-01-26T06:21:09.686757+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "engine_a",
+            "state_hash": "a9617aba0e2d9829c6564bf7ed4b25e3eb84ad6ef8b8166550963ef192a3fd81"
+          },
+          "tx_id": "b90a1a38527ecee1"
+        }
+      ],
+      "previous_hash": "1fe5b702494a4176a4d30df3f5f0abb45f999ff9d98103c003eba2c919851b08",
+      "hash": "e0883bbd469f2566b1991402c078b6141b4b3c4fcf68340ae3e1db1975bf3899"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-01-26T06:21:09.686757+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "engine_b",
+            "state_hash": "bb06b9f1f7ad3492f1edf3e4b7bd547df55f1d0a2b17a9ac4cd2a07657037b50"
+          },
+          "tx_id": "b90a1a38527ecee1"
+        }
+      ],
+      "previous_hash": "e0883bbd469f2566b1991402c078b6141b4b3c4fcf68340ae3e1db1975bf3899",
+      "hash": "4dbcab865c38b03000e4ea2db99d898bba6baa33f8d104fb7e0df5b74cada894"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-01-26T06:21:09.690108+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "l2_agent_swarm",
+            "new_policy": {
+              "allowed_actions": [
+                "l2_action"
+              ]
+            }
+          },
+          "tx_id": "77d2f2d3c9ab0164"
+        }
+      ],
+      "previous_hash": "4dbcab865c38b03000e4ea2db99d898bba6baa33f8d104fb7e0df5b74cada894",
+      "hash": "11671f1b15772077157dec4334759590c20387560f42c551febee01640facf6c"
+    },
+    {
+      "index": 5,
+      "timestamp": "2026-01-26T06:25:33.547784+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "1ae696796d4ccb08"
+        }
+      ],
+      "previous_hash": "11671f1b15772077157dec4334759590c20387560f42c551febee01640facf6c",
+      "hash": "9e94215739f613778a59c614b682acef149166774669485984f7c17de80a4c0e"
+    },
+    {
+      "index": 6,
+      "timestamp": "2026-01-26T06:25:33.548289+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "0b7309566df1b51d"
+        }
+      ],
+      "previous_hash": "9e94215739f613778a59c614b682acef149166774669485984f7c17de80a4c0e",
+      "hash": "7150c411532f6006f73235df3edbdecf9300fd54251f5c65f186848eb261e418"
+    },
+    {
+      "index": 7,
+      "timestamp": "2026-01-26T06:25:33.549292+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "53621f6eb477e88d"
+        }
+      ],
+      "previous_hash": "7150c411532f6006f73235df3edbdecf9300fd54251f5c65f186848eb261e418",
+      "hash": "831021c96aadcf56cba7612e24a27cefaa3b4577fcd6f5044f7e3159b4237bd2"
+    },
+    {
+      "index": 8,
+      "timestamp": "2026-01-26T06:28:21.664118+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "47be392c4e2b5d0c"
+        }
+      ],
+      "previous_hash": "831021c96aadcf56cba7612e24a27cefaa3b4577fcd6f5044f7e3159b4237bd2",
+      "hash": "d56f07e643582999b4edf8a9a30a1542baba0686941ee1c2499603504b357bce"
+    },
+    {
+      "index": 9,
+      "timestamp": "2026-01-26T06:28:21.665130+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "e4dba5246ccb48eb"
+        }
+      ],
+      "previous_hash": "d56f07e643582999b4edf8a9a30a1542baba0686941ee1c2499603504b357bce",
+      "hash": "7b0c3baee73f425378b528b403dc652f306d201671e6d612a84f07a155b1a5c8"
+    },
+    {
+      "index": 10,
+      "timestamp": "2026-01-26T06:28:21.665634+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "d7b0b8b6775d3949"
+        }
+      ],
+      "previous_hash": "7b0c3baee73f425378b528b403dc652f306d201671e6d612a84f07a155b1a5c8",
+      "hash": "d253178747df94df224881864bdd6cb4220674e41d8b86dc57b04429b1b68c91"
+    },
+    {
+      "index": 11,
+      "timestamp": "2026-01-26T06:32:05.516098+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "2480c6ee66dd5702"
+        }
+      ],
+      "previous_hash": "d253178747df94df224881864bdd6cb4220674e41d8b86dc57b04429b1b68c91",
+      "hash": "8283a1aab07eca487f4b79888541e6547d0da1aa6747086e36061928af0a0fb9"
+    },
+    {
+      "index": 12,
+      "timestamp": "2026-01-26T06:32:05.518604+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "64e7a7956dca3447"
+        }
+      ],
+      "previous_hash": "8283a1aab07eca487f4b79888541e6547d0da1aa6747086e36061928af0a0fb9",
+      "hash": "3e52144cdc97f08cc406acf975e9bab00a8c217f40dae351f2dee6c4e8082ccc"
+    },
+    {
+      "index": 13,
+      "timestamp": "2026-01-26T06:32:05.519634+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6cbb50452570890a"
+        }
+      ],
+      "previous_hash": "3e52144cdc97f08cc406acf975e9bab00a8c217f40dae351f2dee6c4e8082ccc",
+      "hash": "04d04f9039aa2921c4c19ccc3fb4e6b4f21c26457799fa3050a1b9f526ec6491"
+    },
+    {
+      "index": 14,
+      "timestamp": "2026-01-26T06:32:44.987958+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9adae90f9f9ccff6"
+        }
+      ],
+      "previous_hash": "04d04f9039aa2921c4c19ccc3fb4e6b4f21c26457799fa3050a1b9f526ec6491",
+      "hash": "e904236d0fabec1fa1c24430522ca1b3ec92c0601b15ae9f79536ac446bea2ca"
+    },
+    {
+      "index": 15,
+      "timestamp": "2026-01-26T06:32:44.989513+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "60287810f0b04b39"
+        }
+      ],
+      "previous_hash": "e904236d0fabec1fa1c24430522ca1b3ec92c0601b15ae9f79536ac446bea2ca",
+      "hash": "c79b15d71ad1d466bde5d3936c36f15e0dd7bd7604737281c508e56e3ac6454d"
+    },
+    {
+      "index": 16,
+      "timestamp": "2026-01-26T06:32:44.989513+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "60287810f0b04b39"
+        }
+      ],
+      "previous_hash": "c79b15d71ad1d466bde5d3936c36f15e0dd7bd7604737281c508e56e3ac6454d",
+      "hash": "e665c1a2132dde09958bcff2519aa02817a4061172bc1130a986c638d9bf3852"
+    },
+    {
+      "index": 17,
+      "timestamp": "2026-01-26T06:33:09.527371+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "c6672ddced012b8b"
+        }
+      ],
+      "previous_hash": "e665c1a2132dde09958bcff2519aa02817a4061172bc1130a986c638d9bf3852",
+      "hash": "282f261cf300905ff0d3cbc83e9e1abfc5e43c6b472e4332fcc01d7bcb45f09a"
+    },
+    {
+      "index": 18,
+      "timestamp": "2026-01-26T06:33:09.528878+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "5e8aaf7363bc6ddc"
+        }
+      ],
+      "previous_hash": "282f261cf300905ff0d3cbc83e9e1abfc5e43c6b472e4332fcc01d7bcb45f09a",
+      "hash": "29071bd754671af3084c4144769b27ae52172e0bb9881348cdac2e447c4b2348"
+    },
+    {
+      "index": 19,
+      "timestamp": "2026-01-26T06:33:09.529382+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "5abd47fb906ebd93"
+        }
+      ],
+      "previous_hash": "29071bd754671af3084c4144769b27ae52172e0bb9881348cdac2e447c4b2348",
+      "hash": "7d0b1b1411131c14519f6dc2c3deef0214748044cdec50f551b09fe56b46af72"
+    },
+    {
+      "index": 20,
+      "timestamp": "2026-01-26T06:37:08.244641+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "1e078c215deaab46"
+        }
+      ],
+      "previous_hash": "7d0b1b1411131c14519f6dc2c3deef0214748044cdec50f551b09fe56b46af72",
+      "hash": "b77163c68e867f52b78daa08c5c3506f0df60104c0d5a17253313adad1e3417d"
+    },
+    {
+      "index": 21,
+      "timestamp": "2026-01-26T06:37:08.246156+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "b0e5ad381e3ffb09"
+        }
+      ],
+      "previous_hash": "b77163c68e867f52b78daa08c5c3506f0df60104c0d5a17253313adad1e3417d",
+      "hash": "8ed96a238a62f3c4d2d2d3ecfd65ae6916918625f29f86132e63a97d245c4165"
+    },
+    {
+      "index": 22,
+      "timestamp": "2026-01-26T06:37:08.247667+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "333727eaf653e75e"
+        }
+      ],
+      "previous_hash": "8ed96a238a62f3c4d2d2d3ecfd65ae6916918625f29f86132e63a97d245c4165",
+      "hash": "8611aa551fd01b2bd450a107432b1fb2e6296eb58b369b777faf1ff10b57d933"
+    },
+    {
+      "index": 23,
+      "timestamp": "2026-01-26T06:41:05.210597+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "4118d6f40064a68c"
+        }
+      ],
+      "previous_hash": "8611aa551fd01b2bd450a107432b1fb2e6296eb58b369b777faf1ff10b57d933",
+      "hash": "404436b78a621e456cb497e9035a91919c1d094bf92e3c11d89526f09d4dbb2b"
+    },
+    {
+      "index": 24,
+      "timestamp": "2026-01-26T06:41:05.212131+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "8860756ae82bc170"
+        }
+      ],
+      "previous_hash": "404436b78a621e456cb497e9035a91919c1d094bf92e3c11d89526f09d4dbb2b",
+      "hash": "4ee2c1f1a9c896ab6230e412913b9619839ebe89486179504514e79332efcec0"
+    },
+    {
+      "index": 25,
+      "timestamp": "2026-01-26T06:41:05.213136+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "e92e4d7ecf8f3ac7"
+        }
+      ],
+      "previous_hash": "4ee2c1f1a9c896ab6230e412913b9619839ebe89486179504514e79332efcec0",
+      "hash": "3a001f410873072c05b5df8f1f5625b2a8a76c03fb5b5d10df9ea9789b58a09c"
+    },
+    {
+      "index": 26,
+      "timestamp": "2026-01-26T06:42:46.629572+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "870b9378b36e7f05"
+        }
+      ],
+      "previous_hash": "3a001f410873072c05b5df8f1f5625b2a8a76c03fb5b5d10df9ea9789b58a09c",
+      "hash": "cb767c2078ec9ebf308003217c93adefeb64f12afa2cb37eb1a7ec71a5e9c5ae"
+    },
+    {
+      "index": 27,
+      "timestamp": "2026-01-26T06:42:46.629572+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "870b9378b36e7f05"
+        }
+      ],
+      "previous_hash": "cb767c2078ec9ebf308003217c93adefeb64f12afa2cb37eb1a7ec71a5e9c5ae",
+      "hash": "f56e9c7ac8a7fb3107f59224d6710e357e5f8c5722a76866ef04e3f6b26e8774"
+    },
+    {
+      "index": 28,
+      "timestamp": "2026-01-26T06:42:46.631602+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6654ddb39cfcb0fb"
+        }
+      ],
+      "previous_hash": "f56e9c7ac8a7fb3107f59224d6710e357e5f8c5722a76866ef04e3f6b26e8774",
+      "hash": "61f9530af27093ad7c979512b9f16ed28089f7ca8f9cf22b4356db6b1cc9dfa5"
+    },
+    {
+      "index": 29,
+      "timestamp": "2026-01-26T06:45:39.201680+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "42a4d82bcd67bb27"
+        }
+      ],
+      "previous_hash": "61f9530af27093ad7c979512b9f16ed28089f7ca8f9cf22b4356db6b1cc9dfa5",
+      "hash": "3bc215784ee6f30422df1449dee17ebe2b4ac51debaba4afd3ec2d849d18d8ea"
+    },
+    {
+      "index": 30,
+      "timestamp": "2026-01-26T06:45:39.203185+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "39e6245e288d0199"
+        }
+      ],
+      "previous_hash": "3bc215784ee6f30422df1449dee17ebe2b4ac51debaba4afd3ec2d849d18d8ea",
+      "hash": "a55934baca0f72b83964884a0c6efa5e9cf5c16e7f23d00b3cfe087a11531e38"
+    },
+    {
+      "index": 31,
+      "timestamp": "2026-01-26T06:45:39.204188+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "a458f5db5dd898a9"
+        }
+      ],
+      "previous_hash": "a55934baca0f72b83964884a0c6efa5e9cf5c16e7f23d00b3cfe087a11531e38",
+      "hash": "c8c3baad23ac3a338d19c9c445ff3252f7c9645a2113bdcb165abcc9d485c2c2"
+    },
+    {
+      "index": 32,
+      "timestamp": "2026-01-26T06:48:39.443808+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "813e8e8cfb123e08"
+        }
+      ],
+      "previous_hash": "c8c3baad23ac3a338d19c9c445ff3252f7c9645a2113bdcb165abcc9d485c2c2",
+      "hash": "b72e30f21af6a2884fcdef7d027a9e7e0f886d52aeb62f80f9be71eadf01909e"
+    },
+    {
+      "index": 33,
+      "timestamp": "2026-01-26T06:48:39.445424+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6a72984e542a38e1"
+        }
+      ],
+      "previous_hash": "b72e30f21af6a2884fcdef7d027a9e7e0f886d52aeb62f80f9be71eadf01909e",
+      "hash": "f2e5d79dacdc01306db88b2e222858467f7d17651c9ed26c979fec80294287b6"
+    },
+    {
+      "index": 34,
+      "timestamp": "2026-01-26T06:48:39.446954+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "c3320181a46f3c5e"
+        }
+      ],
+      "previous_hash": "f2e5d79dacdc01306db88b2e222858467f7d17651c9ed26c979fec80294287b6",
+      "hash": "fde67033c915af4d2073d0450ca46ebdd3bb1eddd1cf4b1eb4de4cb423a6fc7a"
+    },
+    {
+      "index": 35,
+      "timestamp": "2026-01-26T06:49:13.895185+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6aced92f7223edd0"
+        }
+      ],
+      "previous_hash": "fde67033c915af4d2073d0450ca46ebdd3bb1eddd1cf4b1eb4de4cb423a6fc7a",
+      "hash": "ea61f7368cce7569dc54f0ede5d5841efac48c350ebbfd267b77a161c1e7fff9"
+    },
+    {
+      "index": 36,
+      "timestamp": "2026-01-26T06:49:13.896690+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "eb23e61a7cb98ca0"
+        }
+      ],
+      "previous_hash": "ea61f7368cce7569dc54f0ede5d5841efac48c350ebbfd267b77a161c1e7fff9",
+      "hash": "5a851a374bfed76f9ee47d0af254c700bb34d2cc25b36ce437946fa01bc43a4e"
+    },
+    {
+      "index": 37,
+      "timestamp": "2026-01-26T06:49:13.898215+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "de0a2f7c8e9fcd50"
+        }
+      ],
+      "previous_hash": "5a851a374bfed76f9ee47d0af254c700bb34d2cc25b36ce437946fa01bc43a4e",
+      "hash": "ba19d0510210c201441f9e72d8d32d20551ca04dada2a73404aa404ba45f3332"
+    },
+    {
+      "index": 38,
+      "timestamp": "2026-01-26T06:57:44.646602+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "deb2b6f5cbb9d6b5"
+        }
+      ],
+      "previous_hash": "ba19d0510210c201441f9e72d8d32d20551ca04dada2a73404aa404ba45f3332",
+      "hash": "4cce87c135734ca84c55835a961221b723918c1626903ae124ec0d58adaf4afa"
+    },
+    {
+      "index": 39,
+      "timestamp": "2026-01-26T06:57:44.648130+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "38a3d515d7d5688f"
+        }
+      ],
+      "previous_hash": "4cce87c135734ca84c55835a961221b723918c1626903ae124ec0d58adaf4afa",
+      "hash": "9dff90133339014c8777d94261186d81dc8ba08416355acdf42faa0e27f4b426"
+    },
+    {
+      "index": 40,
+      "timestamp": "2026-01-26T06:57:44.649655+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "db1241bdde8d7993"
+        }
+      ],
+      "previous_hash": "9dff90133339014c8777d94261186d81dc8ba08416355acdf42faa0e27f4b426",
+      "hash": "060aa4a0a2c861d2eb2e6e9e42fe8b53d2dac2b9c29f3ad0546afc0274488fbb"
+    },
+    {
+      "index": 41,
+      "timestamp": "2026-01-26T07:04:12.420344+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "5f96a54a19bf2151"
+        }
+      ],
+      "previous_hash": "060aa4a0a2c861d2eb2e6e9e42fe8b53d2dac2b9c29f3ad0546afc0274488fbb",
+      "hash": "2cabea0a2a39f7e9b9b83e61c729a046edd1480fc6bf871982dfaa92d3ad1ad7"
+    },
+    {
+      "index": 42,
+      "timestamp": "2026-01-26T07:04:12.421933+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "a19a9d2d8a998635"
+        }
+      ],
+      "previous_hash": "2cabea0a2a39f7e9b9b83e61c729a046edd1480fc6bf871982dfaa92d3ad1ad7",
+      "hash": "8f7787e39da29474145066507c82a7132ab6547da9b71dcee440592181fd454e"
+    },
+    {
+      "index": 43,
+      "timestamp": "2026-01-26T07:04:12.423486+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "13e9d7a90473f526"
+        }
+      ],
+      "previous_hash": "8f7787e39da29474145066507c82a7132ab6547da9b71dcee440592181fd454e",
+      "hash": "b475fe01b0d5b4bc4abc92162a099cd46aac54eaab11a3292b84e0d4cf84f6fc"
+    },
+    {
+      "index": 44,
+      "timestamp": "2026-01-26T07:06:09.735940+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6e9acfc93c2e2517"
+        }
+      ],
+      "previous_hash": "b475fe01b0d5b4bc4abc92162a099cd46aac54eaab11a3292b84e0d4cf84f6fc",
+      "hash": "4ea9eee6f440afb1bc12e48ebcdc8f82a80c6e6fb95aeeb569518f610ca7650b"
+    },
+    {
+      "index": 45,
+      "timestamp": "2026-01-26T07:06:09.737445+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "0fcc278c9a37129a"
+        }
+      ],
+      "previous_hash": "4ea9eee6f440afb1bc12e48ebcdc8f82a80c6e6fb95aeeb569518f610ca7650b",
+      "hash": "15c7fe8cd5948c164d26e0a2435c885386e77b232f7e5cc14c0f0a42325d1407"
+    },
+    {
+      "index": 46,
+      "timestamp": "2026-01-26T07:06:09.738950+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "18d7ebeff81c4d3c"
+        }
+      ],
+      "previous_hash": "15c7fe8cd5948c164d26e0a2435c885386e77b232f7e5cc14c0f0a42325d1407",
+      "hash": "dd5a0152b9fcf0b13689542ee8d280387c4f3b7b20c726c156f5f0d2d391523a"
+    },
+    {
+      "index": 47,
+      "timestamp": "2026-01-26T07:07:06.486068+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "2830c65b6c2ce721"
+        }
+      ],
+      "previous_hash": "dd5a0152b9fcf0b13689542ee8d280387c4f3b7b20c726c156f5f0d2d391523a",
+      "hash": "a8920d29c1d766f22de73375b5ebc5bb3cb626af936523f25bc43665750ea6d2"
+    },
+    {
+      "index": 48,
+      "timestamp": "2026-01-26T07:07:06.487602+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "ef6eaf64fd3ef89a"
+        }
+      ],
+      "previous_hash": "a8920d29c1d766f22de73375b5ebc5bb3cb626af936523f25bc43665750ea6d2",
+      "hash": "5e9deb258da512d40ce1bf4eef66a75967f0bd9b021916715f6ba2e794d27ea0"
+    },
+    {
+      "index": 49,
+      "timestamp": "2026-01-26T07:07:06.489125+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9fffcd6564dbb099"
+        }
+      ],
+      "previous_hash": "5e9deb258da512d40ce1bf4eef66a75967f0bd9b021916715f6ba2e794d27ea0",
+      "hash": "5487afcd491a16bb62060c8031854380f4ea9bd295d2d34287f623de3795c6b3"
+    },
+    {
+      "index": 50,
+      "timestamp": "2026-01-26T07:10:13.549671+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "b1c1b2ae78b37883"
+        }
+      ],
+      "previous_hash": "5487afcd491a16bb62060c8031854380f4ea9bd295d2d34287f623de3795c6b3",
+      "hash": "a6c94270944e35dde37e88de45613cc63165e0f71b2218881f4fb77a4b95a3c4"
+    },
+    {
+      "index": 51,
+      "timestamp": "2026-01-26T07:10:13.551218+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "d8845248dd62c5e0"
+        }
+      ],
+      "previous_hash": "a6c94270944e35dde37e88de45613cc63165e0f71b2218881f4fb77a4b95a3c4",
+      "hash": "e52d16a2e95e495ce734cc953029442212df580814709da19e10977c795a9abf"
+    },
+    {
+      "index": 52,
+      "timestamp": "2026-01-26T07:10:13.554290+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "c3a3a744d7a16b2c"
+        }
+      ],
+      "previous_hash": "e52d16a2e95e495ce734cc953029442212df580814709da19e10977c795a9abf",
+      "hash": "62f3ee81837e7fc052b743b8cf189c4ca31c01c88d04b625e3c7785b4dcc2f26"
+    },
+    {
+      "index": 53,
+      "timestamp": "2026-01-26T07:15:47.558621+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "efc96ec14b66d315"
+        }
+      ],
+      "previous_hash": "62f3ee81837e7fc052b743b8cf189c4ca31c01c88d04b625e3c7785b4dcc2f26",
+      "hash": "9a9214a1891b2e9ef3d22d757239187f9ac1c3b02aaf63bf78e8cb8c32d3784a"
+    },
+    {
+      "index": 54,
+      "timestamp": "2026-01-26T07:15:47.560640+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "f2889a78d4987f82"
+        }
+      ],
+      "previous_hash": "9a9214a1891b2e9ef3d22d757239187f9ac1c3b02aaf63bf78e8cb8c32d3784a",
+      "hash": "9874d9028c04c5b70350f8e80740697570af107c7e74b217ec355e6820d0c9db"
+    },
+    {
+      "index": 55,
+      "timestamp": "2026-01-26T07:15:47.562144+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9a0c4a7779034ffe"
+        }
+      ],
+      "previous_hash": "9874d9028c04c5b70350f8e80740697570af107c7e74b217ec355e6820d0c9db",
+      "hash": "a533dd3b575b67243e37cb5d111d3802dbff8c9f6db7a383618bae0a8c50664a"
+    },
+    {
+      "index": 56,
+      "timestamp": "2026-01-26T07:17:05.580152+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "08c9a77dd9bf55c6"
+        }
+      ],
+      "previous_hash": "a533dd3b575b67243e37cb5d111d3802dbff8c9f6db7a383618bae0a8c50664a",
+      "hash": "62c573b88544f01ee9177c23a073d5d66c7fc93905967a464206127219e28e59"
+    },
+    {
+      "index": 57,
+      "timestamp": "2026-01-26T07:17:05.581678+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9b17b8737e53a16f"
+        }
+      ],
+      "previous_hash": "62c573b88544f01ee9177c23a073d5d66c7fc93905967a464206127219e28e59",
+      "hash": "c36f354bf8f56d64983a2d424890a038ec146265c7f7b4ca091aac8cfc3f1a8a"
+    },
+    {
+      "index": 58,
+      "timestamp": "2026-01-26T07:17:05.583329+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "abfe7b7ead50ccc7"
+        }
+      ],
+      "previous_hash": "c36f354bf8f56d64983a2d424890a038ec146265c7f7b4ca091aac8cfc3f1a8a",
+      "hash": "9cab37eb0a16392ff4ff83df4d85d60244f22bbfdce9d1e53e356ef7cd5dcb0a"
+    },
+    {
+      "index": 59,
+      "timestamp": "2026-01-26T07:18:26.622746+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "5b8d78b221566276"
+        }
+      ],
+      "previous_hash": "9cab37eb0a16392ff4ff83df4d85d60244f22bbfdce9d1e53e356ef7cd5dcb0a",
+      "hash": "bd15b910bb6809025f9fdc3aabe29e7299e2bb2b0c57593d733b47f1b2252484"
+    },
+    {
+      "index": 60,
+      "timestamp": "2026-01-26T07:18:26.624269+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "a4e9caeca109466b"
+        }
+      ],
+      "previous_hash": "bd15b910bb6809025f9fdc3aabe29e7299e2bb2b0c57593d733b47f1b2252484",
+      "hash": "a137aaa7b52b5e6e92c7f50719309fc087b83174f9f7cf4ac0a47b4d965883b3"
+    },
+    {
+      "index": 61,
+      "timestamp": "2026-01-26T07:18:26.625775+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "12d41a1a7595d906"
+        }
+      ],
+      "previous_hash": "a137aaa7b52b5e6e92c7f50719309fc087b83174f9f7cf4ac0a47b4d965883b3",
+      "hash": "2e4ae72f76e24ba9bc62fcb5e24c819e25984a034e40eab74aae0490ff11d3e1"
+    },
+    {
+      "index": 62,
+      "timestamp": "2026-01-26T07:20:37.630297+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "467cbbd8da743fc0"
+        }
+      ],
+      "previous_hash": "2e4ae72f76e24ba9bc62fcb5e24c819e25984a034e40eab74aae0490ff11d3e1",
+      "hash": "12154f5b051d35952903913a34057db7b7d2e95e7c9a5764c486fad4c15ed336"
+    },
+    {
+      "index": 63,
+      "timestamp": "2026-01-26T07:20:37.631826+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "4185cde7e6c6f7ec"
+        }
+      ],
+      "previous_hash": "12154f5b051d35952903913a34057db7b7d2e95e7c9a5764c486fad4c15ed336",
+      "hash": "897598e30175c9534e2e4090f82dcfafda8ac5c60a7034890b7857efdbac70be"
+    },
+    {
+      "index": 64,
+      "timestamp": "2026-01-26T07:20:37.633352+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "30835da3f6bcdf5c"
+        }
+      ],
+      "previous_hash": "897598e30175c9534e2e4090f82dcfafda8ac5c60a7034890b7857efdbac70be",
+      "hash": "5d7468d34f77721a008868b5b815b35b97297e0045caf252a42e63746cd20f32"
+    },
+    {
+      "index": 65,
+      "timestamp": "2026-01-26T07:24:51.739176+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "add7134c00a20f16"
+        }
+      ],
+      "previous_hash": "5d7468d34f77721a008868b5b815b35b97297e0045caf252a42e63746cd20f32",
+      "hash": "f7c89b47f76e7064a1fec485797f35129fb9a81349d40a0565152d3e8d388f02"
+    },
+    {
+      "index": 66,
+      "timestamp": "2026-01-26T07:24:51.740706+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "476179955579e407"
+        }
+      ],
+      "previous_hash": "f7c89b47f76e7064a1fec485797f35129fb9a81349d40a0565152d3e8d388f02",
+      "hash": "8482a9ab571181010f8982d47da24b350f3f80598ca1242858945965eb29b7b6"
+    },
+    {
+      "index": 67,
+      "timestamp": "2026-01-26T07:24:51.742232+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "ad8895a403953497"
+        }
+      ],
+      "previous_hash": "8482a9ab571181010f8982d47da24b350f3f80598ca1242858945965eb29b7b6",
+      "hash": "4e45d08301a889bbd493686fbf88e303dec099ddc5cf4f3e7fc38ad3ce620f7c"
+    },
+    {
+      "index": 68,
+      "timestamp": "2026-01-26T07:31:06.600430+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "de1f5df0223b44cf"
+        }
+      ],
+      "previous_hash": "4e45d08301a889bbd493686fbf88e303dec099ddc5cf4f3e7fc38ad3ce620f7c",
+      "hash": "319bc8613be84ab7e8c01a7b757aa078312e8237b0bbf2484970de2dc386e64c"
+    },
+    {
+      "index": 69,
+      "timestamp": "2026-01-26T07:31:06.601970+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "3e70e1d11dc0c90b"
+        }
+      ],
+      "previous_hash": "319bc8613be84ab7e8c01a7b757aa078312e8237b0bbf2484970de2dc386e64c",
+      "hash": "7b669275a358fc68c2b44ca4a4302156a57355229f71201c0ef145b6d364d7c2"
+    },
+    {
+      "index": 70,
+      "timestamp": "2026-01-26T07:31:06.603621+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "433bbe9cc9393765"
+        }
+      ],
+      "previous_hash": "7b669275a358fc68c2b44ca4a4302156a57355229f71201c0ef145b6d364d7c2",
+      "hash": "9c9f7967b36713d0bce8dc64afb522123da4556a3d113fae7df0ad961d93398a"
+    },
+    {
+      "index": 71,
+      "timestamp": "2026-01-26T07:33:17.920985+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "2bc536cde2f88320"
+        }
+      ],
+      "previous_hash": "9c9f7967b36713d0bce8dc64afb522123da4556a3d113fae7df0ad961d93398a",
+      "hash": "435ac1914e39ab59c6f8bbd781674ce6fca9f5ae1fb8992ce328dcdbc8f8b455"
+    },
+    {
+      "index": 72,
+      "timestamp": "2026-01-26T07:33:17.922515+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "2e9e0308fcffedc4"
+        }
+      ],
+      "previous_hash": "435ac1914e39ab59c6f8bbd781674ce6fca9f5ae1fb8992ce328dcdbc8f8b455",
+      "hash": "63532232529f1ff9fa3296cbcdc83fe002533c6ccc5d2f3a0fefe8952f7c801d"
+    },
+    {
+      "index": 73,
+      "timestamp": "2026-01-26T07:33:17.924047+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "08d4b1cc1d983818"
+        }
+      ],
+      "previous_hash": "63532232529f1ff9fa3296cbcdc83fe002533c6ccc5d2f3a0fefe8952f7c801d",
+      "hash": "d45035e2b3753a14bc7911bfca4ea5254c4aeb229a93fa0f7f76bd498245f006"
+    },
+    {
+      "index": 74,
+      "timestamp": "2026-01-26T07:34:36.792042+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "a9614510587e3d41"
+        }
+      ],
+      "previous_hash": "d45035e2b3753a14bc7911bfca4ea5254c4aeb229a93fa0f7f76bd498245f006",
+      "hash": "0522002950f061e9aef5d40db243f2ff72b1cff10960e1db4fde95b0f9d5b6b1"
+    },
+    {
+      "index": 75,
+      "timestamp": "2026-01-26T07:34:36.793581+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "8fa788c267cbb6e6"
+        }
+      ],
+      "previous_hash": "0522002950f061e9aef5d40db243f2ff72b1cff10960e1db4fde95b0f9d5b6b1",
+      "hash": "0429c21fab652b33f28549d4631465479e5af1bf59840d0876f2bc11b7fc3252"
+    },
+    {
+      "index": 76,
+      "timestamp": "2026-01-26T07:34:36.795111+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "0a7636aa565e9e87"
+        }
+      ],
+      "previous_hash": "0429c21fab652b33f28549d4631465479e5af1bf59840d0876f2bc11b7fc3252",
+      "hash": "ab1eb16b7ebe382b35c2e012c649043cbd579aad640590beed19983da59b618a"
+    },
+    {
+      "index": 77,
+      "timestamp": "2026-01-26T07:38:39.516183+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "5923da9a76eaebdb"
+        }
+      ],
+      "previous_hash": "ab1eb16b7ebe382b35c2e012c649043cbd579aad640590beed19983da59b618a",
+      "hash": "f53cb91da609e22e10da1bf2d7753c7b31cb130f7c59be9d49ed9b8832ef9a76"
+    },
+    {
+      "index": 78,
+      "timestamp": "2026-01-26T07:38:39.519271+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "3ba89d41db77e2fa"
+        }
+      ],
+      "previous_hash": "f53cb91da609e22e10da1bf2d7753c7b31cb130f7c59be9d49ed9b8832ef9a76",
+      "hash": "97289729c6524da08f500fc7eb018ba826ab809a5afd6e9f692cde11994ec2a6"
+    },
+    {
+      "index": 79,
+      "timestamp": "2026-01-26T07:38:39.520829+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "32cf86e0b62fd360"
+        }
+      ],
+      "previous_hash": "97289729c6524da08f500fc7eb018ba826ab809a5afd6e9f692cde11994ec2a6",
+      "hash": "a7d16b1cca4a0f403824a786fb638c76137b6ba26708aaafdf41091ebdafee8d"
+    },
+    {
+      "index": 80,
+      "timestamp": "2026-01-26T07:39:25.151376+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "a8fead0bdc5ceb19"
+        }
+      ],
+      "previous_hash": "a7d16b1cca4a0f403824a786fb638c76137b6ba26708aaafdf41091ebdafee8d",
+      "hash": "a8b79dc7273e02f316def0f2775fa84a13e55aba09d5d4db4c27b1ffe45826ce"
+    },
+    {
+      "index": 81,
+      "timestamp": "2026-01-26T07:39:25.153405+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "96e7c7e300b5d00f"
+        }
+      ],
+      "previous_hash": "a8b79dc7273e02f316def0f2775fa84a13e55aba09d5d4db4c27b1ffe45826ce",
+      "hash": "ea14ca1fd45ef87fefa9c51e1ff4153a57afef7067f6eb47f03dcf34eeca5037"
+    },
+    {
+      "index": 82,
+      "timestamp": "2026-01-26T07:39:25.154943+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "8058202e7f2c136e"
+        }
+      ],
+      "previous_hash": "ea14ca1fd45ef87fefa9c51e1ff4153a57afef7067f6eb47f03dcf34eeca5037",
+      "hash": "51bc5358c5e0bb95401e082e9204269e4bb832a5388f6a9f0209fa5ec4f5c1aa"
+    },
+    {
+      "index": 83,
+      "timestamp": "2026-01-26T07:47:04.243459+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "0186a1d5dcbebe87"
+        }
+      ],
+      "previous_hash": "51bc5358c5e0bb95401e082e9204269e4bb832a5388f6a9f0209fa5ec4f5c1aa",
+      "hash": "8c8bfecfad6842ebc99e41ac5bf00db5f38159d02bdc817d7831cd5ff6f760d8"
+    },
+    {
+      "index": 84,
+      "timestamp": "2026-01-26T07:47:04.245002+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "29036856721788a7"
+        }
+      ],
+      "previous_hash": "8c8bfecfad6842ebc99e41ac5bf00db5f38159d02bdc817d7831cd5ff6f760d8",
+      "hash": "46c6b6cfd2927d169abd4bf6929f6adc895637770f18985971603c76393e65cd"
+    },
+    {
+      "index": 85,
+      "timestamp": "2026-01-26T07:47:04.248078+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "a93780cc5eb4d789"
+        }
+      ],
+      "previous_hash": "46c6b6cfd2927d169abd4bf6929f6adc895637770f18985971603c76393e65cd",
+      "hash": "ef54904253d85c7f5323a6314bda912398532a949a1d63f9d740d14ba0fd1bab"
+    },
+    {
+      "index": 86,
+      "timestamp": "2026-01-26T07:58:44.720798+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "4b6b61c8ee69e83d"
+        }
+      ],
+      "previous_hash": "ef54904253d85c7f5323a6314bda912398532a949a1d63f9d740d14ba0fd1bab",
+      "hash": "cf60c8efc06a155423bb206b9a61821c0115fe743fa2e1daf1bcb2b3ce9b7f67"
+    },
+    {
+      "index": 87,
+      "timestamp": "2026-01-26T07:58:44.722323+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "fc2e2b6d0091f613"
+        }
+      ],
+      "previous_hash": "cf60c8efc06a155423bb206b9a61821c0115fe743fa2e1daf1bcb2b3ce9b7f67",
+      "hash": "777b60781a3baa804baf595e8a1a9a6052dcfb001e2546b18c4479427db5619b"
+    },
+    {
+      "index": 88,
+      "timestamp": "2026-01-26T07:58:44.723847+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6a678c19b1979b7e"
+        }
+      ],
+      "previous_hash": "777b60781a3baa804baf595e8a1a9a6052dcfb001e2546b18c4479427db5619b",
+      "hash": "61a08f149182f2fc5c72c7e36366c5b7cc5e0af08eb77e422e8d5368e453e7ce"
+    },
+    {
+      "index": 89,
+      "timestamp": "2026-01-26T08:00:59.133413+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "8bbcbd22cfc601d6"
+        }
+      ],
+      "previous_hash": "61a08f149182f2fc5c72c7e36366c5b7cc5e0af08eb77e422e8d5368e453e7ce",
+      "hash": "e416be955f29dee3c0825d0c004a083b8cd393140ae2448ba38d3c84d7e89579"
+    },
+    {
+      "index": 90,
+      "timestamp": "2026-01-26T08:00:59.134951+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "27d428d4babf3e30"
+        }
+      ],
+      "previous_hash": "e416be955f29dee3c0825d0c004a083b8cd393140ae2448ba38d3c84d7e89579",
+      "hash": "12a7ff0c34e84695d5789f897da6a738566d8c5886140cc886ad0016e727919a"
+    },
+    {
+      "index": 91,
+      "timestamp": "2026-01-26T08:00:59.136487+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "48c0a813a2d1dabe"
+        }
+      ],
+      "previous_hash": "12a7ff0c34e84695d5789f897da6a738566d8c5886140cc886ad0016e727919a",
+      "hash": "83173f44bc2df6267260d2db4a48b76b931809d0bbc08e6e43c8076f2755a740"
+    },
+    {
+      "index": 92,
+      "timestamp": "2026-01-26T08:02:01.078870+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "f9947ca4440b3716"
+        }
+      ],
+      "previous_hash": "83173f44bc2df6267260d2db4a48b76b931809d0bbc08e6e43c8076f2755a740",
+      "hash": "55c6b96d7f69d72f9a50d6cd993bfb1b835ebd0cd0405c47406a328494158422"
+    },
+    {
+      "index": 93,
+      "timestamp": "2026-01-26T08:02:01.081939+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "4aeb97d080d7030f"
+        }
+      ],
+      "previous_hash": "55c6b96d7f69d72f9a50d6cd993bfb1b835ebd0cd0405c47406a328494158422",
+      "hash": "73b151df5d71be4f70c6f69e6d77028040dd761160b4974642a9d63f2195897a"
+    },
+    {
+      "index": 94,
+      "timestamp": "2026-01-26T08:02:01.083509+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "d307886c9e0bb08c"
+        }
+      ],
+      "previous_hash": "73b151df5d71be4f70c6f69e6d77028040dd761160b4974642a9d63f2195897a",
+      "hash": "32e1059732ccb12140dfac6d0b20b5aaf2f3fa05448b1f8e819703e44f7ae585"
+    },
+    {
+      "index": 95,
+      "timestamp": "2026-01-26T08:12:49.529905+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "775d9c0e47d592a9"
+        }
+      ],
+      "previous_hash": "32e1059732ccb12140dfac6d0b20b5aaf2f3fa05448b1f8e819703e44f7ae585",
+      "hash": "839ee1c25d547692f1699abe2c655a51efd12a2c4f31e958a4610c38f8904b16"
+    },
+    {
+      "index": 96,
+      "timestamp": "2026-01-26T08:12:49.531929+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9a3532f151ca3b06"
+        }
+      ],
+      "previous_hash": "839ee1c25d547692f1699abe2c655a51efd12a2c4f31e958a4610c38f8904b16",
+      "hash": "2a2f460dc5588a3e9b8adc1a731d63d95dc6cec7cb0194fbfe77bcfe9fb1c4c6"
+    },
+    {
+      "index": 97,
+      "timestamp": "2026-01-26T08:12:49.534470+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "3e2542d40edc8380"
+        }
+      ],
+      "previous_hash": "2a2f460dc5588a3e9b8adc1a731d63d95dc6cec7cb0194fbfe77bcfe9fb1c4c6",
+      "hash": "6e288eb49e3962b5fef8678e62539c85d7085d19b2a3c42e029c7cf60124ec72"
+    },
+    {
+      "index": 98,
+      "timestamp": "2026-01-26T08:14:12.331128+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "dd7bc9ef77560b85"
+        }
+      ],
+      "previous_hash": "6e288eb49e3962b5fef8678e62539c85d7085d19b2a3c42e029c7cf60124ec72",
+      "hash": "18a368603dc456b1cff0a8244a375c36a9e450dca3369d280d171afcd4937ab8"
+    },
+    {
+      "index": 99,
+      "timestamp": "2026-01-26T08:14:12.333757+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "d82c67e030daa6de"
+        }
+      ],
+      "previous_hash": "18a368603dc456b1cff0a8244a375c36a9e450dca3369d280d171afcd4937ab8",
+      "hash": "f2eff98e2ac79c2427ba1ee53412c9aa6736a20ce2fb68a7198ce52f36ed67c0"
+    },
+    {
+      "index": 100,
+      "timestamp": "2026-01-26T08:14:12.335771+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9b0764cbe89c124d"
+        }
+      ],
+      "previous_hash": "f2eff98e2ac79c2427ba1ee53412c9aa6736a20ce2fb68a7198ce52f36ed67c0",
+      "hash": "926cc758ee807ec9296e76f152adc93f38b30cf96665ce5d51c3b2bf4bb772ff"
+    },
+    {
+      "index": 101,
+      "timestamp": "2026-01-26T08:16:02.788115+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "be791f833d5e93c7"
+        }
+      ],
+      "previous_hash": "926cc758ee807ec9296e76f152adc93f38b30cf96665ce5d51c3b2bf4bb772ff",
+      "hash": "78a834cb78b244c142d5dfe827b689aa08c267ec8131b22005805f953c99e602"
+    },
+    {
+      "index": 102,
+      "timestamp": "2026-01-26T08:16:02.789642+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "c25d07e4c043902c"
+        }
+      ],
+      "previous_hash": "78a834cb78b244c142d5dfe827b689aa08c267ec8131b22005805f953c99e602",
+      "hash": "214ce2fee8f5be872d92d1af2ea1aa28346f5f7f743423e63cb31e1457f6f5d3"
+    },
+    {
+      "index": 103,
+      "timestamp": "2026-01-26T08:16:02.791190+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "9c0088d5571eef83"
+        }
+      ],
+      "previous_hash": "214ce2fee8f5be872d92d1af2ea1aa28346f5f7f743423e63cb31e1457f6f5d3",
+      "hash": "094a93fa42d637476ba02bfe8f0394925f203a25ae4771ee17c31df8c56e17c6"
+    },
+    {
+      "index": 104,
+      "timestamp": "2026-01-26T08:16:19.383823+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "907bebab0fcfeb38"
+        }
+      ],
+      "previous_hash": "094a93fa42d637476ba02bfe8f0394925f203a25ae4771ee17c31df8c56e17c6",
+      "hash": "11ea5786e3d8105ae5de2c4c6f30704bbe9fb4e1087819cc2e0e33265a4fb713"
+    },
+    {
+      "index": 105,
+      "timestamp": "2026-01-26T08:16:19.386870+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "52831258f1c7dd91"
+        }
+      ],
+      "previous_hash": "11ea5786e3d8105ae5de2c4c6f30704bbe9fb4e1087819cc2e0e33265a4fb713",
+      "hash": "3b4c6a479b5eef24885559a3e336f4f46b6c420dfec71e940a25c7ba74f2a43b"
+    },
+    {
+      "index": 106,
+      "timestamp": "2026-01-26T08:16:19.388396+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "3c532e94adb7979e"
+        }
+      ],
+      "previous_hash": "3b4c6a479b5eef24885559a3e336f4f46b6c420dfec71e940a25c7ba74f2a43b",
+      "hash": "675c9bded3f54ba2d68f29a4f7e3672d700e0648abf2313cc352608a86918a5b"
+    },
+    {
+      "index": 107,
+      "timestamp": "2026-01-26T08:19:16.468591+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "6dbb143aa5b30587"
+        }
+      ],
+      "previous_hash": "675c9bded3f54ba2d68f29a4f7e3672d700e0648abf2313cc352608a86918a5b",
+      "hash": "297210318d43891fca5c9c81a998281aef6b77c8e86e06880bd2ee43fc0d9779"
+    },
+    {
+      "index": 108,
+      "timestamp": "2026-01-26T08:19:16.470150+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "b3ca4b72e32f5b58"
+        }
+      ],
+      "previous_hash": "297210318d43891fca5c9c81a998281aef6b77c8e86e06880bd2ee43fc0d9779",
+      "hash": "ef5dfd92d1fd316796ecc29f8fdb9593f069ac96339bfc31e7e5820af30ec068"
+    },
+    {
+      "index": 109,
+      "timestamp": "2026-01-26T08:19:16.473200+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "fda6c9c11655a86c"
+        }
+      ],
+      "previous_hash": "ef5dfd92d1fd316796ecc29f8fdb9593f069ac96339bfc31e7e5820af30ec068",
+      "hash": "4fb6d51205d379595e68d93a1e0448902cd0dd7c94566944d5ece54cbe785f8f"
+    },
+    {
+      "index": 110,
+      "timestamp": "2026-01-26T09:36:15.651735+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "4c19242c560baa62"
+        }
+      ],
+      "previous_hash": "4fb6d51205d379595e68d93a1e0448902cd0dd7c94566944d5ece54cbe785f8f",
+      "hash": "49eb802e7265294d45797aa33b52b74f770aef825f8b3422de5dcbf73f62ad02"
+    },
+    {
+      "index": 111,
+      "timestamp": "2026-01-26T09:36:15.654814+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "b89931add8448d4f"
+        }
+      ],
+      "previous_hash": "49eb802e7265294d45797aa33b52b74f770aef825f8b3422de5dcbf73f62ad02",
+      "hash": "8adef57d25c2beea6fceb4dfd455dd1da24296580504c91d675146edb22b87f7"
+    },
+    {
+      "index": 112,
+      "timestamp": "2026-01-26T09:36:15.656339+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "776bc079fc986542"
+        }
+      ],
+      "previous_hash": "8adef57d25c2beea6fceb4dfd455dd1da24296580504c91d675146edb22b87f7",
+      "hash": "3aab3d184501c074b6fa65ca1c4480bbec50d4786071a4fb0505a663219bcbcb"
+    },
+    {
+      "index": 113,
+      "timestamp": "2026-01-26T09:37:59.905086+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "4bba868bf338f2d7"
+        }
+      ],
+      "previous_hash": "3aab3d184501c074b6fa65ca1c4480bbec50d4786071a4fb0505a663219bcbcb",
+      "hash": "9ea7f3a5c6b364d3162ae50aa7ae0986d7c74f19145562a8ec235f43d9bfaa38"
+    },
+    {
+      "index": 114,
+      "timestamp": "2026-01-26T09:37:59.906644+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "b1a4f95c343c158b"
+        }
+      ],
+      "previous_hash": "9ea7f3a5c6b364d3162ae50aa7ae0986d7c74f19145562a8ec235f43d9bfaa38",
+      "hash": "c8b67f7d0a22e04feb1e56aefe463af6b48c97b10727036b5091886b261f5ded"
+    },
+    {
+      "index": 115,
+      "timestamp": "2026-01-26T09:37:59.909828+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "b2aa6e974b8e0c26"
+        }
+      ],
+      "previous_hash": "c8b67f7d0a22e04feb1e56aefe463af6b48c97b10727036b5091886b261f5ded",
+      "hash": "ca74a1526854cf3dd79c08c834e4270cb19bf7685d8c846c974918168ae814f0"
+    },
+    {
+      "index": 116,
+      "timestamp": "2026-01-26T09:39:09.788318+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "A",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "816157a5c61f3593"
+        }
+      ],
+      "previous_hash": "ca74a1526854cf3dd79c08c834e4270cb19bf7685d8c846c974918168ae814f0",
+      "hash": "8079b3f88116af90956855f684d2b84885b9d88b4b621c1f9af10ba73ba85eff"
+    },
+    {
+      "index": 117,
+      "timestamp": "2026-01-26T09:39:09.790025+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "B",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "d07836ce90fa438b"
+        }
+      ],
+      "previous_hash": "8079b3f88116af90956855f684d2b84885b9d88b4b621c1f9af10ba73ba85eff",
+      "hash": "bfc589412692204902360ceddd5a4e0c65524a233d414ddf9039bcdff702ab29"
+    },
+    {
+      "index": 118,
+      "timestamp": "2026-01-26T09:39:09.793079+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "C",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "some_other_action"
+              ],
+              "max_tokens_per_run": 10000
+            }
+          },
+          "tx_id": "14b32bb289a1fb1b"
+        }
+      ],
+      "previous_hash": "bfc589412692204902360ceddd5a4e0c65524a233d414ddf9039bcdff702ab29",
+      "hash": "e9d050b3511e9d4607f17753c17701c16cb9f068e76707508027c6b5992e1061"
+    }
+  ],
+  "policies": {
+    "l2_test_swarm": {
+      "mode": "l2_test"
+    },
+    "l2_agent_swarm": {
+      "allowed_actions": [
+        "l2_action"
+      ]
+    },
+    "A": {
+      "allowed_actions": [
+        "agent_execution",
+        "some_other_action"
+      ],
+      "max_tokens_per_run": 10000
+    },
+    "B": {
+      "allowed_actions": [
+        "agent_execution",
+        "some_other_action"
+      ],
+      "max_tokens_per_run": 10000
+    },
+    "C": {
+      "allowed_actions": [
+        "agent_execution",
+        "some_other_action"
+      ],
+      "max_tokens_per_run": 10000
+    }
+  },
+  "state_roots": {
+    "engine_a": "a9617aba0e2d9829c6564bf7ed4b25e3eb84ad6ef8b8166550963ef192a3fd81",
+    "engine_b": "bb06b9f1f7ad3492f1edf3e4b7bd547df55f1d0a2b17a9ac4cd2a07657037b50"
+  },
+  "latest_block_hash": "e9d050b3511e9d4607f17753c17701c16cb9f068e76707508027c6b5992e1061"
+}

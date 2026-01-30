@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\dashboard\backend\database.py
+# hypothesis_version: 6.151.4
+
+['VO3LKR_DB_URL', 'check_same_thread', 'sqlite:///./tasks.db']

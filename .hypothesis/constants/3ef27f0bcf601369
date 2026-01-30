@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\smart_retry.py
+# hypothesis_version: 6.151.4
+
+[300, 500, 'Max retries exceeded', '```', '```json', 'attempt', 'completion_tokens', 'content', 'failure', 'is_retry', 'new_input', 'prompt_tokens', 'success', 'total_tokens']

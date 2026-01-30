@@ -29,4 +29,5 @@ class ExitCode(IntEnum):
     IO_ERROR = 11
     STATE_ERROR = 8
     TIMEOUT_ERROR = 12
+    LLM_ERROR = 14
     UNKNOWN_ERROR = 127

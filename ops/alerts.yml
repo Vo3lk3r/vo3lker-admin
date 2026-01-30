@@ -1,0 +1,13 @@
+alerts:
+  - id: ALRT-001
+    condition: "System_Integrity < 95%"
+    severity: Critical
+    channel: Telegram/Email
+  - id: ALRT-002
+    condition: "Omega_Drift > 0.70"
+    severity: Emergency
+    action: "Auto-Halt Triggered"
+  - id: ALRT-003
+    condition: "Budget_Consumption > 80%"
+    severity: Warning
+    action: "Throttle Enabled"

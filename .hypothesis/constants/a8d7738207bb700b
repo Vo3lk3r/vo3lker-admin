@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\speculative_engine.py
+# hypothesis_version: 6.151.4
+
+[300, ':', 'duration_seconds', 'history', 'logs', 'success', 'timestamp', 'trace_id']

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\utils\stripe_client.py
+# hypothesis_version: 6.151.4
+
+['Authorization', 'Content-Type', 'GET', 'POST', '_request', 'action', 'balance', 'customers', 'email', 'error', 'method', 'name', 'now', 'quantity', 'set', 'timestamp', 'url']

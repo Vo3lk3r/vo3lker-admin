@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\data_integrity.py
+# hypothesis_version: 6.151.4
+
+[b'%PDF-', '(invalid JSON)', '*.json', '*.manifest.json', '*.pdf', 'NO_ARTIFACTS', 'VERIFY_SUMMARY.json', 'audit_result.json', 'bytes', 'counted', 'fail', 'field_presence', 'format_compliance', 'invalid', 'invalid_files', 'invalid_json', 'json_files_checked', 'manifest_integrity', 'output', 'partial', 'pass', 'path', 'pdf_compliance', 'pdf_files_checked', 'query_id', 'rb', 'reason', 'reason_codes', 'sha256', 'skipped', 'status', 'utf-8', 'valid']

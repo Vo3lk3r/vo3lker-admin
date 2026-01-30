@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\hash_cache.py
+# hypothesis_version: 6.151.4
+
+[0.0, 8192, 10000, '.cache', '1.0', 'CacheKey', 'CachedHasher', 'cache_path', 'entries', 'get_cached_hasher', 'hash_cache.json', 'hit_rate', 'hits', 'misses', 'mtime_ns', 'path', 'rb', 'sha256_file_cached', 'size', 'stats', 'utf-8', 'version']

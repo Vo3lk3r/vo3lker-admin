@@ -1,0 +1,16 @@
+Area,Priority,Task,Output/Artifact,DoD
+Foundation,P0,"Finalize repo structure: docs/, ops/, compliance/, revenue/, content/, registers/",Folder tree committed,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Foundation,P0,"Standard paths: docs/ssot, docs/metrics, docs/evidence; remove file:/// links",Docs updated,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Governance,P0,Create audit_log.csv + risk_register.md + changes.md,registers/*,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Security,P0,Secrets policy + secret scanning (pre-commit + CI),policies/SECRETS_POLICY.md + CI,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Security,P0,RBAC matrix + split keys by env,ops/rbac_matrix.csv,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Ops,P0,Runbooks: start/stop + backup/restore tested,ops/runbook_*.md,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Compliance,P0,Impressum/DSGVO/Affiliate disclosure templates,compliance/templates/*,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Compliance,P0,Retention + VVT + TOMs,compliance/*.md,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Revenue,P0,Offer catalog + pricing rules,revenue/offer_catalog.yml,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Revenue,P0,Tracking taxonomy + UTM standard + KPI schema,revenue/kpi_schema.yml,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Revenue,P0,Payments/webhooks + delivery + refund process,revenue/delivery/*,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Content,P0,Asset registry + no-strike policy,content/asset_registry.csv,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Analytics,P1,Dashboard MVP: revenue/funnel/ops/compliance,dashboard/*,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+QA,P1,E2E: publish→sale→deliver→report,tests/e2e/*,Output exists + evidence (EVID-xxx) OR TODO evidence-missing
+Authorities,P0,Monthly report PDF + evidence pack ZIP export,reports/monthly/*.pdf + exports/*.zip,Output exists + evidence (EVID-xxx) OR TODO evidence-missing

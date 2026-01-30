@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\verification_agent.py
+# hypothesis_version: 6.151.4
+
+[0.0, 500, 'FAIL', 'PARTIAL_CONSENSUS', 'PASS', '\\{.*\\}', 'average_score', 'claude-3-5-sonnet', 'consensus_analysis', 'consensus_status', 'content', 'criteria', 'cross_validation', 'error', 'gpt-4o', 'individual_results', 'model', 'recommendation', 'result_to_verify', 'result_verification', 'score', 'verified']

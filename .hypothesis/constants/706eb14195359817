@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\security\quantum_resilience.py
+# hypothesis_version: 6.151.4
+
+[1000, 100000, 'Payload too short', 'prod', 'quantum', 'salt', 'secret']

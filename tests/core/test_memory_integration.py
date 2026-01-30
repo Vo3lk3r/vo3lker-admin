@@ -1,24 +1,21 @@
-import uuid
-
 import pytest
 
-from src.memory.vector_store import VectorMemory
+from src.memory.manager import MemoryManager
 
 
 @pytest.fixture
 def memory_store():
     """Create an ephemeral memory store for testing."""
-    # use_ephemeral=True forces EphemeralClient, avoiding disk usage
-    # Use unique collection name to ensure isolation between tests
-    collection_name = f"test_collection_{uuid.uuid4()}"
-    return VectorMemory(collection_name=collection_name, use_ephemeral=True)
+    manager = MemoryManager()
+    manager.clear()  # Ensure clean state for tests
+    return manager
 
 
 def test_memory_initialization(memory_store):
-    """Verify memory initializes with correct client type."""
-    assert memory_store.collection_name.startswith("test_collection_")
+    """Verify memory initializes correctly."""
+    assert memory_store.vector_store is not None
     # Basic check to ensure client is active
-    assert memory_store.client.heartbeat() is not None
+    assert memory_store.vector_store.client.heartbeat() is not None
 
 
 def test_add_and_search_memory(memory_store):
@@ -52,8 +49,8 @@ def test_clear_memory(memory_store):
     memory_store.add("Item 1")
     memory_store.add("Item 2")
 
-    assert memory_store.collection.count() == 2
+    assert memory_store.vector_store.count() == 2
 
     memory_store.clear()
 
-    assert memory_store.collection.count() == 0
+    assert memory_store.vector_store.count() == 0

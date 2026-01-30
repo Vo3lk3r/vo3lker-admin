@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\tracing.py
+# hypothesis_version: 6.151.4
+
+[0.2, 1000000.0, 443, '1.0.0', '127.0.0.1', '::1', 'StatusCode.', 'a', 'attributes', 'duration_ms', 'end_time', 'extract_context', 'get_tracer', 'https', 'inject_context', 'localhost', 'logs', 'name', 'service.name', 'setup_tracing', 'shutdown_tracing', 'span_id', 'start_time', 'status', 'trace_id', 'trace_operation', 'traces.jsonl', 'utf-8', 'vo3lkr', 'vo3lkr.tracing']

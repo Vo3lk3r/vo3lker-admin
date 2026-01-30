@@ -1,0 +1,24 @@
+{
+    "name": "Autonomous Code Review Companion",
+    "description": "Performs deep analysis of PRs for logic, security, and performance.",
+    "steps": [
+        {
+            "id": "static_analysis",
+            "agent": "GeneralistAgent",
+            "description": "Check for syntax errors, style violations, and simple bugs.",
+            "depends_on": []
+        },
+        {
+            "id": "logic_verification",
+            "agent": "GeneralistAgent",
+            "description": "Analyze logical flow and edge case handling.",
+            "depends_on": ["static_analysis"]
+        },
+        {
+            "id": "performance_review",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Evaluate potential performance impacts and resource leaks.",
+            "depends_on": ["logic_verification"]
+        }
+    ]
+}

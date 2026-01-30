@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { Agent, Task, SystemStatus, ComplianceAlert, EvalMetrics, Trace, MemoryItem, EvalDetail, CostMetrics } from './types';
+import { Agent, Task, SystemStatus, ComplianceAlert, EvalMetrics, Trace, MemoryItem, EvalDetail, CostMetrics, TrainingStatus, TopologyData } from './types';
 
-const baseURL = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8001');
+const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8005';
 
 const api = axios.create({
     baseURL: baseURL,
@@ -9,7 +9,7 @@ const api = axios.create({
 
 // Basic Auth for protected backend endpoints
 const DASHBOARD_USER = import.meta.env.VITE_DASHBOARD_USER || 'admin';
-const DASHBOARD_PASSWORD = import.meta.env.VITE_DASHBOARD_PASSWORD || 'admin';
+const DASHBOARD_PASSWORD = import.meta.env.VITE_DASHBOARD_PASSWORD || 'Vo3lk3r-2026-Secure!';
 
 api.interceptors.request.use((config) => {
     const token = btoa(`${DASHBOARD_USER}:${DASHBOARD_PASSWORD}`);
@@ -19,6 +19,7 @@ api.interceptors.request.use((config) => {
 });
 
 export const getAgents = () => api.get<Agent[]>('/agents/');
+export const getTopology = () => api.get<TopologyData>('/agents/topology');
 export const getTasks = () => api.get<Task[]>('/tasks/');
 export const createTask = (task: Partial<Task>) => api.post<Task>('/tasks/', task);
 export const updateTask = (id: number, task: Partial<Task>) => api.put<Task>(`/tasks/${id}`, task);
@@ -45,7 +46,20 @@ export const getCostMetrics = async (): Promise<CostMetrics> => {
     const response = await api.get('/metrics/cost');
     return response.data;
 };
+export const getTrainingStatus = () => api.get<TrainingStatus>('/training/status');
 export const getSystemLogs = () => api.get<string[]>('/system/logs');
+
+// Governance & Economic Endpoints
+export const getEconomicStatus = () => api.get<any>('/governance/economic/status');
+export const getMarketStatus = () => api.get<any>('/governance/market/status');
+export const getMarketEquilibrium = () => api.get<any>('/governance/market/equilibrium');
+export const getConsensusProposals = () => api.get<any>('/governance/consensus/proposals');
+export const getCapabilities = () => api.get<any>('/governance/discovery/capabilities');
+export const getActiveAuctions = () => api.get<any>('/governance/auctions/active');
+export const getSLAAgreements = () => api.get<any>('/governance/sla/agreements');
+export const getSovereigntyStatus = () => api.get<any>('/governance/sovereignty/status');
+export const getNeuralStatus = () => api.get<any>('/governance/neural/status');
+export const applyNeuralProposal = (id: string) => api.post(`/governance/neural/apply/${id}`);
 
 // Memory endpoints
 export const searchMemory = async (q: string, limit = 10): Promise<MemoryItem[]> => {

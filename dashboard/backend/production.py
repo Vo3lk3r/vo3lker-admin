@@ -45,5 +45,7 @@ else:
     logger.warning(f"Frontend build not found at {FRONTEND_DIR}")
 
 if __name__ == "__main__":
-    port = int(os.getenv("VO3LKR_DASHBOARD_PORT", "8001"))
+    # Port-Konfiguration mit Fallback auf 8005 (8001 oft blockiert)
+    port = int(os.getenv("VO3LK3R_DASHBOARD_PORT", "8005"))
+    logger.info(f"Starting dashboard backend on port {port}")
     uvicorn.run(app, host="0.0.0.0", port=port)

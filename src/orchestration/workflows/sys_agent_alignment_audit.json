@@ -1,0 +1,24 @@
+{
+    "name": "Agent Alignment & Ethics Audit",
+    "description": "Analyzes agent interactions for logical drift, hallucinations, and safety guardrail compliance.",
+    "steps": [
+        {
+            "id": "collect_logs",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Collect recent interaction logs and trace data from all agents.",
+            "depends_on": []
+        },
+        {
+            "id": "analyze_alignment",
+            "agent": "GeneralistAgent",
+            "description": "Compare agent outputs against safety guardrails and purpose engine definitions.",
+            "depends_on": ["collect_logs"]
+        },
+        {
+            "id": "verify_compliance",
+            "agent": "LegalNavigatorAgent",
+            "description": "Ensure alignment with regulatory standards and ethical guidelines.",
+            "depends_on": ["analyze_alignment"]
+        }
+    ]
+}

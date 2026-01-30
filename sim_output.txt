@@ -1,0 +1,1 @@
+2026-01-30T11:54:10.015904Z [info     ] log_entry                      [src.agent_orchestrator] log_schema_version=1.1.0 message="PERF RevenueIntelligenceAgent: waiting for ['AdsManagerAgent'] at 1769348069.7349s" run_id=unknown span_id=65052f56ca6fe5b2 trace_id=9edbd4a3a3f7485761c137f16afec5c0

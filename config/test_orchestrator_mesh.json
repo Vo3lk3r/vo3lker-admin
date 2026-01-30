@@ -1,0 +1,103 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-01-30T15:05:23.887650+00:00",
+      "transactions": [
+        {
+          "action": "GENESIS",
+          "details": "Sovereign Mesh Initialized"
+        }
+      ],
+      "previous_hash": "0",
+      "hash": "713092ec6d186ce62d85ec8625ec550b025f454a0ba7e664b9e2c486a939678a"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-01-30T15:05:23.890169+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "allowed_agent",
+            "new_policy": {
+              "allowed_actions": [
+                "agent_execution",
+                "tool_use"
+              ],
+              "max_tokens_per_run": 5000
+            }
+          },
+          "tx_id": "98746f2fda5932c3"
+        }
+      ],
+      "previous_hash": "713092ec6d186ce62d85ec8625ec550b025f454a0ba7e664b9e2c486a939678a",
+      "hash": "4a0d077a497b5b110897a0f002c91df5363bcd8e3879e1c617c286e0a0d1b285"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-01-30T15:05:27.717051+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "test_swarm_engine",
+            "new_policy": {
+              "governance_mode": "restricted",
+              "allowed_actions": [
+                "read"
+              ]
+            }
+          },
+          "tx_id": "a19446e3f90f7f49"
+        }
+      ],
+      "previous_hash": "4a0d077a497b5b110897a0f002c91df5363bcd8e3879e1c617c286e0a0d1b285",
+      "hash": "797bcec1728a4f81f6d584711e82b179bd997c05215c4d926d3c940f7e052214"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-01-30T15:05:27.733983+00:00",
+      "transactions": [
+        {
+          "type": "POLICY_UPDATE",
+          "details": {
+            "swarm_id": "policy_update_swarm",
+            "new_policy": {
+              "governance_mode": "manual",
+              "allowed_actions": [
+                "shutdown"
+              ]
+            }
+          },
+          "tx_id": "a48ed04e9cd8e86d"
+        }
+      ],
+      "previous_hash": "797bcec1728a4f81f6d584711e82b179bd997c05215c4d926d3c940f7e052214",
+      "hash": "ad5a1244223fe84ab8f610c909f4c2b75de5450832502c3a82b658b43a74a166"
+    }
+  ],
+  "policies": {
+    "allowed_agent": {
+      "allowed_actions": [
+        "agent_execution",
+        "tool_use"
+      ],
+      "max_tokens_per_run": 5000
+    },
+    "test_swarm_engine": {
+      "governance_mode": "restricted",
+      "allowed_actions": [
+        "read"
+      ]
+    },
+    "policy_update_swarm": {
+      "governance_mode": "manual",
+      "allowed_actions": [
+        "shutdown"
+      ]
+    }
+  },
+  "state_roots": {},
+  "latest_block_hash": "ad5a1244223fe84ab8f610c909f4c2b75de5450832502c3a82b658b43a74a166"
+}

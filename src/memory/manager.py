@@ -29,7 +29,7 @@ class MemoryManager(MemoryInterface):
         for res in results:
             score = 1.0 - res.distance  # Simple distance to score conversion
             if score >= min_score:
-                items.append(MemoryItem(content=res.document, metadata=res.metadata, score=score))
+                items.append(MemoryItem(id=res.id, content=res.document, metadata=res.metadata, score=score))
         return items
 
     def retrieve_context(self, query: str, limit: int = 3) -> str:
@@ -56,6 +56,10 @@ class MemoryManager(MemoryInterface):
         """Delete specific memory items by ID."""
         self.vector_store.delete(ids)
 
+    def update_metadata(self, id: str, metadata: dict[str, Any]) -> None:
+        """Update metadata for a specific memory item."""
+        self.vector_store.update_metadata(id, metadata)
+
 
 # Singleton
 _GLOBAL_MEMORY = None
@@ -73,3 +77,9 @@ def get_memory_manager() -> MemoryInterface:
         else:
             _GLOBAL_MEMORY = MemoryManager()
     return _GLOBAL_MEMORY
+
+
+def reset_memory_manager_singleton():
+    """Reset the global memory manager instance (for testing)."""
+    global _GLOBAL_MEMORY
+    _GLOBAL_MEMORY = None

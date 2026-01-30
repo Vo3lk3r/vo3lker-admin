@@ -1,0 +1,16 @@
+slos:
+  - id: SLO-001
+    name: "Content Publishing Success"
+    target: 99.0%
+    window: 30d
+    metric: "successful_uploads / total_attempts"
+  - id: SLO-002
+    name: "Revenue Tracking Integrity"
+    target: 100%
+    window: 24h
+    metric: "valid_transactions_in_log"
+  - id: SLO-003
+    name: "P95 Subsystem Latency"
+    target: < 0.50s
+    window: 1h
+    metric: "subsystem_mesh_save_p95"

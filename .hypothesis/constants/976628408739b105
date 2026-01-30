@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\sovereignty_agent.py
+# hypothesis_version: 6.151.4
+
+['SOVEREIGNTY_GOVERNOR', 'SovereigntyAgent', 'action', 'allowed', 'allowed_actions', 'anchor_state', 'autonomous', 'blocked', 'check_autonomy', 'decision', 'default_swarm', 'details', 'error', 'failed', 'governance_mode', 'l2_backed', 'l2_block', 'l2_details', 'l2_synced', 'l2_verifiable', 'latest_block', 'mode', 'new_policy', 'policy_summary', 'policy_update_l2', 'reason', 'receipt', 'states', 'status', 'success', 'swarm_id', 'target_action', 'update_policy', 'validate_action', 'verified', 'verify_governance']

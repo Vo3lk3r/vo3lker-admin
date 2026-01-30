@@ -1,0 +1,16 @@
+{
+  "timestamp": "20260128_024300",
+  "version": "1.0",
+  "description": "Ecosystem Snapshot",
+  "backed_up_items": [
+    "data",
+    "logs",
+    "config",
+    "eval/results",
+    "docs/workflows",
+    ".env",
+    "AGENTS.md",
+    "src/config.py",
+    "pyproject.toml"
+  ]
+}

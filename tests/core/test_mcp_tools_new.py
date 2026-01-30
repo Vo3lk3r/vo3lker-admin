@@ -18,7 +18,7 @@ async def test_execute_workflow_success():
         mock_result.success = True
         mock_result.agent_results = {"finance_ctrl": MagicMock(output="output1")}
         mock_result.error = None
-        mock_result.duration_seconds = 1.5
+        mock_result.total_duration_seconds = 1.5
         mock_orchestrator.run_workflow = AsyncMock(return_value=mock_result)
 
         result_json = await execute_workflow(["finance_ctrl"], '{"key": "value"}')
@@ -38,7 +38,7 @@ async def test_execute_workflow_failure():
         mock_result.success = False
         mock_result.agent_results = {}
         mock_result.error = "Workflow failed"
-        mock_result.duration_seconds = 0.5
+        mock_result.total_duration_seconds = 0.5
         mock_orchestrator.run_workflow = AsyncMock(return_value=mock_result)
 
         result_json = await execute_workflow(["finance_ctrl"])

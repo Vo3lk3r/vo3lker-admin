@@ -102,6 +102,51 @@ export const GlassPanel: React.FC<{ children: React.ReactNode; sx?: any }> = ({ 
     </Box>
 );
 
+export const SciFiCard: React.FC<{ children: React.ReactNode; sx?: any }> = ({ children, sx }) => (
+    <Box sx={{
+        bgcolor: 'rgba(5, 11, 20, 0.8)',
+        border: `1px solid ${SF_COLORS.border}`,
+        position: 'relative',
+        p: 2,
+        '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '10px',
+            height: '10px',
+            borderTop: `2px solid ${SF_COLORS.cyan}`,
+            borderLeft: `2px solid ${SF_COLORS.cyan}`,
+        },
+        '&::after': {
+            content: '""',
+            position: 'absolute',
+            bottom: 0,
+            right: 0,
+            width: '10px',
+            height: '10px',
+            borderBottom: `2px solid ${SF_COLORS.cyan}`,
+            borderRight: `2px solid ${SF_COLORS.cyan}`,
+        },
+        ...sx
+    }}>
+        {children}
+    </Box>
+);
+
+export const SciFiHeader: React.FC<{ title: string; subtitle?: string }> = ({ title, subtitle }) => (
+    <Box sx={{ mb: 2, borderBottom: `1px solid ${SF_COLORS.border}`, pb: 1 }}>
+        <Typography variant="h6" sx={{ fontFamily: '"Share Tech Mono"', color: SF_COLORS.gold, textTransform: 'uppercase' }}>
+            {title}
+        </Typography>
+        {subtitle && (
+            <Typography variant="caption" sx={{ color: SF_COLORS.cyan, opacity: 0.8 }}>
+                {subtitle.toUpperCase()}
+            </Typography>
+        )}
+    </Box>
+);
+
 export const MetricCard: React.FC<{
     label: string;
     value: string | number;

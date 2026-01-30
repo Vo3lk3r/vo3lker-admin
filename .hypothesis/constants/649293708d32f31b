@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\cost_governance.py
+# hypothesis_version: 6.151.4
+
+[0.5, 1.0, 'No token usage data', 'completion_tokens', 'cost_governance', 'details', 'metrics', 'partial', 'pass', 'prompt_tokens', 'score', 'status', 'violations']

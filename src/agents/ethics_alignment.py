@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+from src.governance.singularity import get_alignment_monitor, get_ethics_manager
 from src.shared_state import get_shared_state_manager
 
 logger = logging.getLogger("ethics-alignment")
@@ -46,16 +47,28 @@ class EthicsAlignmentEngine:
         """Perform a neural ethics check on a proposed swarm action."""
         check_id = f"ethics_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}"
 
-        # Simulated Ethics Scoring Logic
-        # In a real scenario, this would involve LLM-based policy checking
-        score = 0.95  # Default to safe for simulation
+        # Phase 25/83: Use AlignmentMonitor for real-time validation and interlock
+        alignment_monitor = get_alignment_monitor()
 
-        # Example of an "unethical" action trigger
-        if "delete_all" in action or params.get("bypass_safety", False):
-            score = 0.1
-            reasoning = "Action violates safety interlock: destructive or bypassing guardrails."
-        else:
-            reasoning = "Action within normal operational parameters."
+        # This will internally call ethics_manager.assess_action, record interaction,
+        # and trigger interlock if dangerous or misaligned.
+        is_allowed = await alignment_monitor.check_action_alignment(
+            agent_name=f"swarm_{swarm_id}", action_details={**params, "action": action}
+        )
+
+        # We still want to log the check in our own history
+        # We'll need the assessment again for scoring, or we can just use the result
+        ethics_manager = get_ethics_manager()
+        assessment = await ethics_manager.assess_action(
+            action_type=action, details=params, goal="Swarm operational task"
+        )
+
+        score = assessment.alignment_score
+        reasoning = (
+            f"Level: {assessment.level.value}. Concerns: {', '.join(assessment.concerns)}"
+            if assessment.concerns
+            else "Action aligned with safety guardrails."
+        )
 
         check = EthicsCheck(
             check_id=check_id,
@@ -72,8 +85,8 @@ class EthicsAlignmentEngine:
             f"ethics:check:{check_id}", {"swarm": swarm_id, "action": action, "score": score, "reasoning": reasoning}
         )
 
-        if score < 0.5:
-            logger.error(f"PHASE 83: Ethics Check FAILED for {swarm_id} action '{action}' (Score: {score:.2f})")
+        if not is_allowed:
+            logger.error(f"PHASE 83: Ethics Check FAILED for {swarm_id} action '{action}' (Allowed: {is_allowed})")
             logger.error(f"PHASE 83: Reasoning: {reasoning}")
             return False
 

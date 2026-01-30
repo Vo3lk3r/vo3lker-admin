@@ -1,0 +1,25 @@
+{
+    "name": "Agent-DNA Refinement Loop",
+    "id": "tech_ops_dna_refinement",
+    "description": "Analyzes agent performance and optimizes prompt templates.",
+    "steps": [
+        {
+            "id": "analyze_performance",
+            "agent": "GeneralistAgent",
+            "description": "Evaluate historical pass-rates and latency data.",
+            "depends_on": []
+        },
+        {
+            "id": "optimize_prompts",
+            "agent": "GeneralistAgent",
+            "description": "Generate evolved prompt templates based on performance analysis.",
+            "depends_on": ["analyze_performance"]
+        },
+        {
+            "id": "verify_dna",
+            "agent": "GeneralistAgent",
+            "description": "Perform smoke tests on new prompt templates.",
+            "depends_on": ["optimize_prompts"]
+        }
+    ]
+}

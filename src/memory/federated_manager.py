@@ -70,9 +70,20 @@ class FederatedMemoryManager(MemoryInterface):
         """Clear only the LOCAL memory."""
         self.local_manager.clear()
 
+    def search_neural_states(self, query: str, limit: int = 3) -> list[MemoryItem]:
+        """
+        Specialized search for neural states across federated repositories.
+        """
+        neural_query = f"TYPE: neural_state {query}"
+        return self.search(neural_query, limit=limit)
+
     def delete(self, ids: list[str]) -> None:
         """Delete specific memory items from the LOCAL store by ID."""
         self.local_manager.delete(ids)
+
+    def update_metadata(self, id: str, metadata: dict[str, Any]) -> None:
+        """Update metadata for a specific memory item in the LOCAL store."""
+        self.local_manager.update_metadata(id, metadata)
 
 
 # Singleton

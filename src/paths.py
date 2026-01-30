@@ -57,7 +57,20 @@ def redact_path_fields(
     return result
 
 
+def to_rel(path: Path | str, base: Path | str) -> str:
+    """
+    Convert path to relative string, with forward slashes.
+    """
+    p = Path(path).resolve()
+    b = Path(base).resolve()
+    try:
+        return str(p.relative_to(b)).replace("\\", "/")
+    except ValueError:
+        return str(p).replace("\\", "/")
+
+
 __all__ = [
     "debug_paths_enabled",
     "redact_path_fields",
+    "to_rel",
 ]

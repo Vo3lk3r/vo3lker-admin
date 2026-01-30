@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\efficiency.py
+# hypothesis_version: 6.151.4
+
+[0.05, 1.0, 999.0, 400, 'AVERAGE', 'Collect more data.', 'OPTIMAL', '\\{.*\\}', 'advice', 'avg_cost_per_success', 'balanced', 'content', 'cost', 'efficiency_monitor', 'efficiency_rating', 'error', 'no_data', 'score', 'status', 'success', 'success_rate', 'tokens', 'total_cost_usd', 'total_tokens']

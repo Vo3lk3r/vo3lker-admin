@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\nas_manager.py
+# hypothesis_version: 6.151.4
+
+[0.5, 0.8, 1.0, 30.0, 2048, 'NASManager', 'agent_id', 'agent_synthesis', 'agents', 'arch_optimization', 'bottlenecks', 'bottlenecks_found', 'metrics', 'nas_optimization', 'p95_latency', 'performance_analysis', 'status', 'success', 'success_rate', 'suggestions']

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\testing\stress_tester.py
+# hypothesis_version: 6.151.4
+
+[0.0, 100, 'Resource Exhaustion', 'State Concurrency', 'cpu_usage', 'depth', 'is_allowed', 'is_system_file', 'keys_written', 'max_depth_reached', 'path', 'recursive', 'stress_key_', 'stress_tester', 'task_id', 'val']

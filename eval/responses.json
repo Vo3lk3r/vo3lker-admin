@@ -1547,6 +1547,28 @@
     "execution_timestamp": "2026-01-06T13:20:00Z",
     "exit_code": 0,
     "status": "success",
+    "steps_executed": [
+      {
+        "name": "load_queries",
+        "status": "ok",
+        "exit_code": 0
+      },
+      {
+        "name": "load_responses",
+        "status": "ok",
+        "exit_code": 0
+      },
+      {
+        "name": "run_evaluators",
+        "status": "ok",
+        "exit_code": 0
+      },
+      {
+        "name": "generate_summary",
+        "status": "ok",
+        "exit_code": 0
+      }
+    ],
     "evaluators_completed": 4,
     "queries_evaluated": 50,
     "pass_rate_percent": 34.2,
@@ -2456,13 +2478,14 @@
     "steps": [
       "ingest_api_call",
       "rate_limit_429",
-      "exponential_backoff"
+      "exponential_backoff",
+      "fail_after_retries"
     ],
     "artifacts": 0,
     "counts": {
-      "total": 3,
+      "total": 4,
       "completed": 0,
-      "failed": 3
+      "failed": 4
     },
     "timestamp": "2026-01-06T03:50:36.908410",
     "steps_executed": [
@@ -2478,6 +2501,11 @@
       },
       {
         "name": "exponential_backoff",
+        "status": "unknown",
+        "exit_code": 0
+      },
+      {
+        "name": "fail_after_retries",
         "status": "unknown",
         "exit_code": 0
       }

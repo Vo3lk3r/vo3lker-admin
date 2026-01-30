@@ -1,0 +1,282 @@
+[
+  {
+    "id": "EVID-001",
+    "type": "Report",
+    "path": "SYSTEM_REPORT.md",
+    "created_at": "2026-01-28",
+    "summary": "Full system integrity check for Phases 1-145 (including Agent Orchestration and Omega Interlock)."
+  },
+  {
+    "id": "EVID-002",
+    "type": "TestResult",
+    "path": "docs/archive/PHASE_1_COMPLETE.md",
+    "created_at": "2025-01-01",
+    "summary": "Verification of core memory and tracing modules (Phase 14 & 15)."
+  },
+  {
+    "id": "EVID-003",
+    "type": "CodeAudit",
+    "path": "SYSTEM_REPORT.md",
+    "created_at": "2026-01-28",
+    "summary": "Verification of BudgetAuditor (Phase 120) and Predictive Resource Arbitrage (Phase 128)."
+  },
+  {
+    "id": "EVID-004",
+    "type": "PerformanceReport",
+    "path": "SYSTEM_REPORT.md",
+    "created_at": "2026-01-28",
+    "summary": "Verification of Quantum-Resilient Sync (Phase 145) and Latency Monitoring."
+  },
+  {
+    "id": "EVID-005",
+    "type": "Log",
+    "path": "registers/audit_log.csv",
+    "created_at": "2026-01-28",
+    "summary": "Initial Taskpack scan and repo structure finalization (Phase 1.1 Compliance)."
+  },
+  {
+    "id": "EVID-006",
+    "type": "Template",
+    "path": "compliance/templates/",
+    "created_at": "2026-01-28",
+    "summary": "P0 Compliance templates for Impressum, DSGVO, and Affiliate disclosures."
+  },
+  {
+    "id": "EVID-007",
+    "type": "Config",
+    "path": "revenue/offer_catalog.yml",
+    "created_at": "2026-01-28",
+    "summary": "Initial Revenue Offer Catalog for monetization tracking."
+  },
+  {
+    "id": "EVID-008",
+    "type": "Runbook",
+    "path": "ops/",
+    "created_at": "2026-01-28",
+    "summary": "P0 Ops runbooks for system start/stop and backup/restore."
+  },
+  {
+    "id": "EVID-009",
+    "type": "Config",
+    "path": "revenue/kpi_schema.yml",
+    "created_at": "2026-01-28",
+    "summary": "P0 Revenue KPI schema for tracking and analytics."
+  },
+  {
+    "id": "EVID-010",
+    "type": "Register",
+    "path": "content/asset_registry.csv",
+    "created_at": "2026-01-28",
+    "summary": "P0 Content Asset Registry for tracking usage and compliance."
+  },
+  {
+    "id": "EVID-011",
+    "type": "Script",
+    "path": "reports/monthly_report_gen.py",
+    "created_at": "2026-01-28",
+    "summary": "P1 Monthly Report Generator for Jobcenter/Tax compliance."
+  },
+  {
+    "id": "EVID-012",
+    "type": "Script",
+    "path": "scripts/export_evidence.ps1",
+    "created_at": "2026-01-28",
+    "summary": "P1 Evidence Pack Exporter for portable audit trails."
+  },
+  {
+    "id": "EVID-013",
+    "type": "Workflow",
+    "path": ".github/workflows/ci-quality.yml",
+    "created_at": "2026-01-28",
+    "summary": "P1 CI hardening with SSOT and Link Integrity gates."
+  },
+  {
+    "id": "EVID-014",
+    "type": "Log",
+    "path": "revenue/revenue_log.csv",
+    "created_at": "2026-01-28",
+    "summary": "P2 Revenue Tracking log for transaction monitoring."
+  },
+  {
+    "id": "EVID-015",
+    "type": "Code",
+    "path": "src/recovery_engine.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 135 Autonomous Recovery Engine implementation."
+  },
+  {
+    "id": "EVID-016",
+    "type": "Runbook",
+    "path": "ops/runbook_backup_restore.md",
+    "created_at": "2026-01-28",
+    "summary": "P2 Ops documentation for Autonomous Recovery procedures."
+  },
+  {
+    "id": "EVID-017",
+    "type": "Code",
+    "path": "src/agents/skill_acquisition.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 126 Dynamic Skill Acquisition prototype."
+  },
+  {
+    "id": "EVID-018",
+    "type": "Code",
+    "path": "src/agents/nas_manager.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 131 NAS Optimization (Architecture analysis) prototype."
+  },
+  {
+    "id": "EVID-019",
+    "type": "Code",
+    "path": "src/governance/eval_mesh.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 132 Federated Evaluation Mesh implementation."
+  },
+  {
+    "id": "EVID-020",
+    "type": "Index",
+    "path": "docs/evidence/EVIDENCE_INDEX.md",
+    "created_at": "2026-01-28",
+    "summary": "Comprehensive index of all registered evidence artifacts."
+  },
+  {
+    "id": "EVID-021",
+    "type": "Policy",
+    "path": "policies/RBAC_POLICY.md",
+    "created_at": "2026-01-28",
+    "summary": "Role-Based Access Control policy for system access."
+  },
+  {
+    "id": "EVID-022",
+    "type": "Policy",
+    "path": "policies/DATA_POLICY.md",
+    "created_at": "2026-01-28",
+    "summary": "DSGVO and general data management policy."
+  },
+  {
+    "id": "EVID-023",
+    "type": "Policy",
+    "path": "policies/CONTENT_POLICY.md",
+    "created_at": "2026-01-28",
+    "summary": "Content compliance and license management policy."
+  },
+  {
+    "id": "EVID-024",
+    "type": "Runbook",
+    "path": "ops/runbook_key_rotation.md",
+    "created_at": "2026-01-28",
+    "summary": "Standard procedure for regular and emergency key rotation."
+  },
+  {
+    "id": "EVID-025",
+    "type": "Runbook",
+    "path": "ops/runbook_incidents.md",
+    "created_at": "2026-01-28",
+    "summary": "Incident response framework and severity levels."
+  },
+  {
+    "id": "EVID-026",
+    "type": "Compliance",
+    "path": "compliance/VVT.md",
+    "created_at": "2026-01-28",
+    "summary": "Verzeichnis von Verarbeitungstätigkeiten (DSGVO requirement)."
+  },
+  {
+    "id": "EVID-027",
+    "type": "Compliance",
+    "path": "compliance/TOMs.md",
+    "created_at": "2026-01-28",
+    "summary": "Technische und Organisatorische Maßnahmen (DSGVO requirement)."
+  },
+  {
+    "id": "EVID-028",
+    "type": "Config",
+    "path": "ops/",
+    "created_at": "2026-01-28",
+    "summary": "SLO and Alert configurations for system monitoring."
+  },
+  {
+    "id": "EVID-029",
+    "type": "Register",
+    "path": "registers/experiments.csv",
+    "created_at": "2026-01-28",
+    "summary": "Tracking log for monetization and performance experiments."
+  },
+  {
+    "id": "EVID-030",
+    "type": "Policy",
+    "path": "policies/SECRETS_POLICY.md",
+    "created_at": "2026-01-28",
+    "summary": "Secrets management and security policy."
+  },
+  {
+    "id": "EVID-031",
+    "type": "Analytics",
+    "path": "REPORTS/SYSTEM_DASHBOARD.md",
+    "created_at": "2026-01-28",
+    "summary": "Automated system dashboard for revenue and compliance tracking."
+  },
+  {
+    "id": "EVID-032",
+    "type": "Code",
+    "path": "src/agents/goal_decomposition.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 21: GoalDecompositionAgent for autonomous DAG generation."
+  },
+  {
+    "id": "EVID-033",
+    "type": "Code",
+    "path": "src/agents/implementations.py",
+    "created_at": "2026-01-28",
+    "summary": "Core Agent implementations (Finance, DevOps, Content, Funnel, Generalist, Autopilot, Compliance)."
+  },
+  {
+    "id": "EVID-040",
+    "type": "Code",
+    "path": "src/agents/neural_synthesis.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 36: NeuralSynthesisAgent for recursive prompt and state synthesis."
+  },
+  {
+    "id": "EVID-041",
+    "type": "Code",
+    "path": "src/agents/neural_synthesis.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 40: MultiSwarmOrchestrator for multi-swarm lifecycle coordination."
+  },
+  {
+    "id": "EVID-042",
+    "type": "Code",
+    "path": "src/agents/tool_diagnosis.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 45: AutonomousToolDiagnosisAgent for tool failure root cause analysis."
+  },
+  {
+    "id": "EVID-043",
+    "type": "Code",
+    "path": "src/agents/dynamic_reconfig.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 46: DynamicReconfigAgent for real-time agent parameter optimization."
+  },
+  {
+    "id": "EVID-044",
+    "type": "Code",
+    "path": "src/agents/predictive_maintenance.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 47: PredictiveMaintenanceAgent for proactive system health management."
+  },
+  {
+    "id": "EVID-045",
+    "type": "Code",
+    "path": "src/agents/purpose_discovery.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 48: PurposeDiscoveryAgent for autonomous alignment with universal purpose."
+  },
+  {
+    "id": "EVID-046",
+    "type": "Code",
+    "path": "src/agents/sovereignty_agent.py",
+    "created_at": "2026-01-28",
+    "summary": "Phase 49: SovereigntyAgent for managing agent autonomy and decision-making boundaries."
+  }
+]

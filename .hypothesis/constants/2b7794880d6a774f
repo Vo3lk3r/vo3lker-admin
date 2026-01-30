@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\analytics\trace_manager.py
+# hypothesis_version: 6.151.4
+
+['*.json', 'current_trace_id', 'in_progress', 'output', 'r', 'success', 'traces', 'utf-8', 'w']

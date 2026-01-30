@@ -69,7 +69,7 @@ const MemoryExplorer: React.FC = () => {
   };
 
   const exportItemJSON = (item: MemoryItem) => {
-    const payload = { id: item.id, distance: item.distance, metadata: item.metadata };
+    const payload = { id: item.id, score: item.score, metadata: item.metadata };
     download(JSON.stringify(payload, null, 2), 'application/json', `memory_${item.id}.json`);
   };
 
@@ -77,12 +77,12 @@ const MemoryExplorer: React.FC = () => {
     const rows = Object.entries(item.metadata || {}).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
     const header = 'key,value';
     const body = rows.map(r => r.map(x => '"' + x.replaceAll('"', '""') + '"').join(',')).join('\n');
-    const pre = `id,${item.id}\n` + `distance,${item.distance}\n`;
+    const pre = `id,${item.id}\n` + `score,${item.score}\n`;
     download(`${header}\n${body}\n${pre}`, 'text/csv', `memory_${item.id}.csv`);
   };
 
   const exportAllJSON = () => {
-    const payload = results.map(item => ({ id: item.id, distance: item.distance, metadata: item.metadata }));
+    const payload = results.map(item => ({ id: item.id, score: item.score, metadata: item.metadata }));
     download(JSON.stringify(payload, null, 2), 'application/json', `memory_results.json`);
   };
 
@@ -143,13 +143,13 @@ const MemoryExplorer: React.FC = () => {
                 <Box key={item.id} sx={{ borderBottom: `1px solid ${SF_COLORS.border}` }}>
                   <ListItem sx={{ py: 1 }}>
                     <ListItemText
-                      primary={item.document}
-                      secondary={`distance=${item.distance.toFixed(3)} | source=${item.metadata?.source ?? 'unknown'}`}
+                      primary={item.content}
+                      secondary={`score=${item.score.toFixed(3)} | source=${item.metadata?.source ?? 'unknown'}`}
                       primaryTypographyProps={{ sx: { color: SF_COLORS.text, fontFamily: '"Share Tech Mono"' } }}
                       secondaryTypographyProps={{ sx: { color: SF_COLORS.cyan, fontFamily: '"Share Tech Mono"' } }}
                     />
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Chip label={`d=${item.distance.toFixed(3)}`} size="small" sx={{ bgcolor: `${SF_COLORS.cyan}10`, color: SF_COLORS.cyan }} />
+                      <Chip label={`s=${item.score.toFixed(3)}`} size="small" sx={{ bgcolor: `${SF_COLORS.cyan}10`, color: SF_COLORS.cyan }} />
                       <Tooltip title="ID kopieren">
                         <IconButton size="small" onClick={() => handleCopy(item.id)}>
                           <ContentCopyIcon fontSize="small" />
@@ -165,7 +165,7 @@ const MemoryExplorer: React.FC = () => {
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <Box sx={{ display: 'flex', gap: 2 }}>
                           <Chip label={`id=${item.id}`} size="small" sx={{ bgcolor: `${SF_COLORS.blue}10`, color: SF_COLORS.blue }} />
-                          <Chip label={`distance=${item.distance.toFixed(6)}`} size="small" sx={{ bgcolor: `${SF_COLORS.gold}10`, color: SF_COLORS.gold }} />
+                          <Chip label={`score=${item.score.toFixed(6)}`} size="small" sx={{ bgcolor: `${SF_COLORS.gold}10`, color: SF_COLORS.gold }} />
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <Typography variant="overline" sx={{ fontFamily: '"Share Tech Mono"', color: SF_COLORS.cyan }}>METADATA</Typography>

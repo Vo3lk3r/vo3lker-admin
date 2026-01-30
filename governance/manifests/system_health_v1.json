@@ -1,0 +1,15 @@
+{
+    "id": "system_health_v1",
+    "type": "maintenance",
+    "version": "1.0.0",
+    "policies": {
+        "drift_tolerance": 0.15,
+        "latency_baseline_p95": 45.0,
+        "re_synthesis_trigger": "p95 > baseline * 1.5",
+        "health_check_interval": 3600
+    },
+    "priority": 10,
+    "metadata": {
+        "description": "Policies for autonomous system maintenance."
+    }
+}

@@ -2,7 +2,7 @@
 
 [project]
 name = "vo3lkr-automation"
-version = "1.1.0"
+version = "1.100.0"
 description = "Vo3lk3r Automation Orchestrator"
 authors = [{name = "Vo3lk3r Team"}]
 requires-python = ">=3.10"

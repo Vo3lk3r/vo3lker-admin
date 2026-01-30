@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\scoring_accuracy.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.5, 1.0, 100, 200, 'analyzed', 'calculated', 'category', 'conversion_rate', 'decision', 'description', 'difference', 'drafted', 'expected', 'fail', 'owner', 'partial', 'pass', 'reason', 'reviewed', 'risk', 'score', 'scoring_accuracy', 'status', 'traffic_monthly']

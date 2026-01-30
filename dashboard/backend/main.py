@@ -11,7 +11,7 @@ from src.tracing import setup_tracing
 
 from . import models
 from .database import engine
-from .routers import agents, auth, memory, metrics, tasks
+from .routers import agents, auth, billing, governance, memory, metrics, tasks
 
 # Setup Logging
 configure_logging()
@@ -43,6 +43,8 @@ app.include_router(agents.router)
 app.include_router(metrics.router)
 app.include_router(tasks.router)
 app.include_router(memory.router)
+app.include_router(governance.router)
+app.include_router(billing.router)
 
 
 @app.get("/health")

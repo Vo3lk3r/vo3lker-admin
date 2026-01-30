@@ -1,0 +1,38 @@
+benchmarks:
+  - workflow_name: MasterTestSuite_FullRun
+    environment: Windows_Local
+    N: 58
+    avg: 31.90s
+    p95: 46.78s
+    date: 2026-01-28
+    threshold: 47.85s
+    source: "AGENTS.md L93"
+  - workflow_name: Subsystem_MeshSave
+    environment: Windows_Local
+    N: 100
+    avg: 0.12s
+    p95: 0.48s
+    date: 2026-01-28
+    threshold: 0.50s
+    source: "AGENTS.md L261"
+  - workflow_name: System_Integrity_Check
+    environment: Windows_Local
+    metric_name: Pass-Rate
+    value: 99.1%
+    date: 2026-01-28
+    threshold: 70.0%
+    source: "SYSTEM_REPORT.md L53"
+  - workflow_name: System_Integrity_Readiness
+    environment: Windows_Local
+    metric_name: System-Integrity
+    value: 100%
+    date: 2026-01-28
+    threshold: 95.0%
+    source: "SYSTEM_REPORT.md L52"
+  - workflow_name: Latency_Threshold_Check
+    environment: Windows_Local
+    metric_name: P95_Latency_Threshold
+    value: 0.50s
+    date: 2026-01-28
+    threshold: 0.50s
+    source: "Subsystem_MeshSave p95"

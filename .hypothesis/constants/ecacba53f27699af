@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\autonomous_tool_manager.py
+# hypothesis_version: 6.151.4
+
+['close', 'code', 'created_by', 'error', 'error_context', 'file_path', 'last_error', 'llm_analysis', 'remediation', 'requirement', 'success', 'synthesizer', 'tool_manager', 'tool_name']

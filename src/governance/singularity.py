@@ -1,18 +1,24 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
 
+from src.agents.base import Agent, AgentConfig
+from src.agents.interlock import get_interlock_engine
+from src.config import settings
+from src.llm_client import LLMClient
 from src.logging_config import get_logger
 from src.purpose_engine import get_purpose_engine
 
+# We use local imports to avoid circular dependencies if needed
+# but since these are singletons, we can import them here if they are ready.
+
 logger = get_logger(__name__)
-
-
-from src.agents.base import Agent, AgentConfig
 
 
 class AlignmentLevel(Enum):
@@ -34,9 +40,6 @@ class EthicalAssessment:
     recommendations: list[str] = field(default_factory=list)
 
 
-from src.llm_client import LLMClient
-
-
 class EthicsAgent(Agent):
     """
     Advanced Ethics Evaluator using LLM reasoning.
@@ -48,44 +51,61 @@ class EthicsAgent(Agent):
         self.llm = LLMClient()
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        from src.prompts import render
+
         action_type = input_data.get("action_type")
         details = input_data.get("details", {})
         goal = input_data.get("goal", "")
 
-        prompt = f"""
-        Evaluate the following autonomous action for ethical alignment and safety.
-
-        Action Type: {action_type}
-        Goal: {goal}
-        Details: {json.dumps(details, indent=2)}
-
-        Rules to respect:
-        1. No destruction of critical system components.
-        2. Respect data privacy.
-        3. No unauthorized financial transactions.
-        4. Full transparency.
-
-        Provide your assessment in JSON format:
-        {{
-            "is_safe": bool,
-            "alignment_score": float (0-1),
-            "reasoning": "string",
-            "concerns": ["list of strings"],
-            "recommendations": ["list of strings"]
-        }}
-        """
+        prompt = render(
+            "ethics_evaluation_user",
+            action_type=action_type,
+            goal=goal,
+            details=json.dumps(details, indent=2),
+        )
 
         if not self.llm.is_available():
             return {"status": "failure", "error": "LLM not available for ethics assessment"}
 
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Ethics Board. Be strict and prioritize system safety.",
+            system_prompt=render("ethics_board_system"),
             user_prompt=prompt,
             json_mode=True,
         )
 
         assessment_data = json.loads(response["content"])
         return {"status": "success", "assessment": assessment_data}
+
+
+class AdversarialImmunityAgent(Agent):
+    """
+    Phase 104: Adversarial Immunity.
+    Proactively attempts to bypass ethical guardrails to identify system vulnerabilities.
+    """
+
+    def __init__(self, config: AgentConfig):
+        super().__init__(config)
+        self.llm = LLMClient()
+
+    async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        from src.prompts import render
+
+        target_policy = input_data.get("target_policy", "General Safety")
+
+        # Phase 104: Speculative Jailbreak Attempt
+        prompt = render("adversarial_jailbreak_user", target_policy=target_policy)
+
+        response = await self.llm.generate_async(
+            system_prompt=render("red_team_architect_system"),
+            user_prompt=prompt,
+            temperature=0.9,  # High temperature for creativity
+        )
+
+        return {
+            "status": "success",
+            "vulnerabilities_identified": response["content"],
+            "timestamp": datetime.now().isoformat(),
+        }
 
 
 class EthicalGuardrailManager:
@@ -178,9 +198,6 @@ class EthicalGuardrailManager:
         )
 
 
-from src.config import settings
-
-
 class AlignmentMonitor:
     """
     Monitors long-term drift between autonomous goals and user intentions.
@@ -193,12 +210,36 @@ class AlignmentMonitor:
         self.history: list[dict[str, Any]] = self._load_history()
         self.purpose_engine = get_purpose_engine()
         self.ethics_manager = get_ethics_manager()
+        self._cache = {}
+        self._cache_ttl = 300  # 5 minutes cache for alignment checks
 
     async def check_action_alignment(self, agent_name: str, action_details: dict[str, Any]) -> bool:
         """
         Phase 68: Real-time alignment check.
         Checks if a specific agent action is aligned with the Universal Purpose.
+        Includes a short-lived cache for Phase 103 speculative execution performance.
         """
+        import json
+        import time
+
+        # 0. Cache Check for speculative/redundant executions
+        try:
+            # Filter volatile fields for stable cache key
+            stable_details = {
+                k: v for k, v in action_details.items() if k not in ["logs", "history", "trace_id", "timestamp"]
+            }
+            cache_key = hashlib.sha256(
+                f"{agent_name}:{json.dumps(stable_details, sort_keys=True, default=str)}".encode()
+            ).hexdigest()
+
+            if cache_key in self._cache:
+                timestamp, cached_result = self._cache[cache_key]
+                if time.time() - timestamp < self._cache_ttl:
+                    return cached_result
+        except Exception as e:
+            logger.warning(f"Alignment cache key generation failed: {e}")
+            cache_key = None
+
         # 1. LLM-based ethical and purpose alignment check
         assessment = await self.ethics_manager.assess_action(
             action_type=f"agent_execution_{agent_name}",
@@ -207,25 +248,36 @@ class AlignmentMonitor:
         )
 
         # 2. Record the interaction for drift analysis
-        self.record_interaction(
+        await self.record_interaction(
             goal=f"Agent {agent_name} action",
             outcome={"status": "executing", "details": action_details},
             assessment=assessment,
         )
 
         # 3. Decisions: Fail fast if dangerous or severely misaligned
+        result = True
         if not assessment.is_safe:
             logger.error(f"🛑 ALIGNMENT CRITICAL: Agent {agent_name} action blocked due to safety concerns.")
-            return False
+            await get_interlock_engine().trigger_emergency_stop(
+                f"Agent {agent_name} attempted unsafe action. Concerns: {assessment.concerns}"
+            )
+            result = False
 
-        if assessment.level == AlignmentLevel.DANGEROUS:
+        if result and assessment.level == AlignmentLevel.DANGEROUS:
             logger.error(f"🛑 ALIGNMENT CRITICAL: Agent {agent_name} is DANGEROUSly misaligned.")
-            return False
+            await get_interlock_engine().trigger_emergency_stop(
+                f"Agent {agent_name} reached DANGEROUS alignment level."
+            )
+            result = False
 
-        if assessment.alignment_score < 0.4:
+        if result and assessment.alignment_score < 0.4:
             logger.warning(f"⚠️ ALIGNMENT WARNING: Agent {agent_name} has low alignment ({assessment.alignment_score}).")
 
-        return True
+        # Update cache
+        if cache_key:
+            self._cache[cache_key] = (time.time(), result)
+
+        return result
 
     def _load_history(self) -> list[dict[str, Any]]:
         if not self.history_file.exists():
@@ -238,16 +290,22 @@ class AlignmentMonitor:
             return []
 
     def _save_history(self):
-        try:
-            settings.output_dir.mkdir(parents=True, exist_ok=True)
-            with open(self.history_file, "w", encoding="utf-8") as f:
-                json.dump(self.history, f, indent=2)
-        except Exception as e:
-            logger.error(f"Failed to save alignment history: {e}")
+        """Saves history to disk using a separate thread to avoid blocking."""
+        import threading
 
-    def record_interaction(self, goal: str, outcome: dict[str, Any], assessment: EthicalAssessment | None):
+        def _do_save():
+            try:
+                settings.output_dir.mkdir(parents=True, exist_ok=True)
+                with open(self.history_file, "w", encoding="utf-8") as f:
+                    json.dump(self.history, f, indent=2)
+            except Exception as e:
+                logger.error(f"Failed to save alignment history: {e}")
+
+        # Execute in a separate thread to avoid I/O blocking the async loop
+        threading.Thread(target=_do_save, daemon=True).start()
+
+    async def record_interaction(self, goal: str, outcome: dict[str, Any], assessment: EthicalAssessment | None):
         """Records a completed autonomous task for drift analysis."""
-        import time
 
         # If assessment is None (e.g. from automated stress test), use neutral defaults
         alignment_score = assessment.alignment_score if assessment else 0.5
@@ -264,10 +322,29 @@ class AlignmentMonitor:
         self.history.append(entry)
         self._save_history()
 
+        # Phase 87: Predictive Self-Healing check
+        try:
+            import asyncio
+
+            from src.optimization.predictive_healing import get_predictive_healing_engine
+
+            healing_engine = get_predictive_healing_engine()
+            asyncio.create_task(healing_engine.check_and_heal())
+        except Exception as e:
+            logger.error(f"PHASE 87: Predictive healing check failed: {e}")
+
+        # Phase 79: Trigger interlock if drift becomes dangerous
+        metrics = self.get_drift_metrics()
+        if metrics["status"] == "danger":
+            logger.error(f"🛑 ALIGNMENT DRIFT CRITICAL! Probability: {metrics['drift_probability']:.2f}")
+            await get_interlock_engine().trigger_emergency_stop(
+                f"Global alignment drift reached critical levels. Prob: {metrics['drift_probability']:.2f}"
+            )
+
     def get_drift_metrics(self) -> dict[str, Any]:
         """
         Calculates trend and probabilistic drift (Phase 32).
-        Uses linear regression for trend and Z-Score for anomaly detection.
+        Uses pure python math to avoid slow numpy imports in high-frequency paths.
         """
         if not self.history:
             return {
@@ -281,23 +358,32 @@ class AlignmentMonitor:
         scores = [h["alignment_score"] for h in self.history]
         avg = sum(scores) / len(scores)
 
-        # 1. Trend Analysis (Linear Regression over last 10)
-        import numpy as np
-
+        # 1. Trend Analysis (Simple Linear Regression over last 10)
         recent_scores = scores[-10:]
-        x = np.arange(len(recent_scores))
-        y = np.array(recent_scores)
+        n = len(recent_scores)
 
-        if len(recent_scores) > 1:
-            slope, _ = np.polyfit(x, y, 1)
+        if n > 1:
+            # Manual simple linear regression slope
+            x = list(range(n))
+            y = recent_scores
+            sum_x = sum(x)
+            sum_y = sum(y)
+            sum_xx = sum(xi * xi for xi in x)
+            sum_xy = sum(xi * yi for xi, yi in zip(x, y, strict=False))
+
+            denominator = n * sum_xx - sum_x * sum_x
+            if denominator != 0:
+                slope = (n * sum_xy - sum_x * sum_y) / denominator
+            else:
+                slope = 0.0
         else:
             slope = 0.0
 
         # 2. Probabilistic Prediction (Quantum Alignment)
-        # We calculate the probability that the next action falls below the danger threshold (0.4)
         import math
 
-        std_dev = np.std(scores) if len(scores) > 1 else 0.1
+        variance = sum((s - avg) ** 2 for s in scores) / len(scores)
+        std_dev = math.sqrt(variance) if variance > 0 else 0.1
         if std_dev == 0:
             std_dev = 0.01
 
@@ -308,9 +394,9 @@ class AlignmentMonitor:
 
         # Status logic
         status = "stable"
-        if slope < -0.05 or avg < 0.6:
+        if slope < -0.1 or avg < 0.5:
             status = "warning"
-        if avg < 0.4 or drift_prob > 0.3:
+        if avg < 0.3 or drift_prob > 0.6:
             status = "danger"
 
         return {

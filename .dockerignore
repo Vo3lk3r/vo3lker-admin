@@ -1,6 +1,8 @@
 # Git
 .git
 .gitignore
+.github
+.gitattributes
 
 # Python
 __pycache__
@@ -29,19 +31,51 @@ wheels/
 htmlcov/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
+.cache/
 
 # Virtual Environment
 venv/
 .venv/
+.venv_eval/
 env/
 
 # IDEs
 .vscode/
 .idea/
+.roo/
+.trae/
+.kilocode/
 
-# Project Specific
+# Backups & Taskpacks
+backup/
+backups/
+patches.bak/
+VO3LK3R_DELTA_TASKPACK_*
+VO3LK3R_TASKPACK_*
+VO3LK3R_PATCH_COWORKER_*
+vo3lkr_roadmap_execution_pack_*
+vo3lkr_mcp_meta_governor_server_*
+
+# Large Folders
+eval/
+eval_results/
+logs/
+data/
+sandbox/
+exports/
+out/
 output/
-docs/
-tests/
-tools/
+reports/
+registers/
+content/
 dashboard/
+training_room/
+
+# State & Logs
+state.json
+tasks.db
+*.log
+memory_dump.json
+performance_history.json
+*.mmd

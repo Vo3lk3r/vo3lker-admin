@@ -1,0 +1,15 @@
+{
+    "id": "ethical_guardrails_v1",
+    "type": "ethical_alignment",
+    "version": "1.0.0",
+    "policies": {
+        "transparency_required": true,
+        "human_in_loop_financial": 100.0,
+        "data_privacy_strict": true,
+        "alignment_drift_max": 0.05
+    },
+    "priority": 10,
+    "metadata": {
+        "description": "Core ethical constraints for all autonomous actions."
+    }
+}

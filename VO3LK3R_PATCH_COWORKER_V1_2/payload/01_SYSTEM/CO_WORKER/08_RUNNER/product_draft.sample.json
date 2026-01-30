@@ -1,0 +1,23 @@
+{
+  "product_name": "Template-Pack: Entscheidungsbl\u00e4tter",
+  "risk_level": "LOW",
+  "score_factors": {
+    "cashflow": 4,
+    "scalability": 4,
+    "reusability": 5,
+    "complexity": 2,
+    "risk": 1
+  },
+  "forecast_input": {
+    "price_eur": 19.0,
+    "traffic_monthly": 1000,
+    "conversion_rate": 0.01,
+    "refund_rate": 0.02,
+    "platform_fee_percent": 0.1
+  },
+  "assumptions": [
+    "Traffic=1000/Monat Startannahme",
+    "Conversion=1% konservativ"
+  ],
+  "sources": []
+}

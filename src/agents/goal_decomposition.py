@@ -57,11 +57,7 @@ class GoalDecompositionAgent(Agent):
             if self.llm.is_available():
                 self.logger.info("Generating decomposition plan with LLM")
                 response = await self.llm.generate_async(
-                    system_prompt=(
-                        "You are the Vo3lk3r Goal Architect. "
-                        "Decompose complex goals into steps and assign them to agents based on capabilities. "
-                        "Return a valid JSON object with 'steps', 'dependencies', and 'initial_state'."
-                    ),
+                    system_prompt=render("goal_architect_system"),
                     user_prompt=prompt,
                     max_tokens=800,
                     json_mode=True,

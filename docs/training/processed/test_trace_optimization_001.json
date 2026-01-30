@@ -1,0 +1,18 @@
+{
+  "trace_id": "test_trace_optimization_001",
+  "agent_name": "LegalNavigatorAgent",
+  "steps": [
+    {
+      "step_type": "reasoning",
+      "content": "Analyzing contract..."
+    },
+    {
+      "step_type": "error",
+      "content": "The agent failed to identify the specific clause regarding liability limits in EU law."
+    },
+    {
+      "step_type": "reasoning",
+      "content": "Retrying with broader search..."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+scoring:
+  factors:
+    cashflow: {min: 0, max: 5, weight: 1.0}
+    scalability: {min: 0, max: 5, weight: 1.0}
+    reusability: {min: 0, max: 5, weight: 1.0}
+    complexity: {min: 0, max: 5, weight: -0.8}
+    risk: {min: 0, max: 5, weight: -1.2}
+
+ampel:
+  green: {min_total: 18}
+  yellow: {min_total: 12}
+  red: {min_total: 0}

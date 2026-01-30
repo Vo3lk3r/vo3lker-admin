@@ -34,28 +34,30 @@ async def test_global_context_provider_aggregation(mock_settings):
     ]
 
     # Mock SSOT read_register
-    with patch("src.context_provider.get_federated_memory_manager", return_value=mock_memory):
-        with patch("src.context_provider.read_register") as mock_read:
-            mock_read.side_effect = [
-                [{"title": "Task 1", "status": "in_progress"}],  # tasks
-                [{"id": "LAW-123", "status": "open"}],  # legal_cases
-            ]
+    with (
+        patch("src.context_provider.get_federated_memory_manager", return_value=mock_memory),
+        patch("src.context_provider.read_register") as mock_read,
+    ):
+        mock_read.side_effect = [
+            [{"title": "Task 1", "status": "in_progress"}],  # tasks
+            [{"id": "LAW-123", "status": "open"}],  # legal_cases
+        ]
 
-            provider = GlobalContextProvider()
-            context = await provider.get_context("query about LAW-123")
+        provider = GlobalContextProvider()
+        context = await provider.get_context("query about LAW-123")
 
-            assert "memory" in context
-            assert len(context["memory"]) == 1
-            assert context["memory"][0]["content"] == "federated knowledge"
+        assert "memory" in context
+        assert len(context["memory"]) == 1
+        assert context["memory"][0]["content"] == "federated knowledge"
 
-            assert "registers" in context
-            assert "active_tasks" in context["registers"]
-            assert context["registers"]["matched_case"]["id"] == "LAW-123"
+        assert "registers" in context
+        assert "active_tasks" in context["registers"]
+        assert context["registers"]["matched_case"]["id"] == "LAW-123"
 
-            formatted = provider.format_context_for_prompt(context)
-            assert "GLOBAL CONTEXT" in formatted
-            assert "Task 1" in formatted
-            assert "LAW-123" in formatted
+        formatted = provider.format_context_for_prompt(context)
+        assert "GLOBAL CONTEXT" in formatted
+        assert "Task 1" in formatted
+        assert "LAW-123" in formatted
 
 
 def test_shared_policy_manager_aggregation(mock_policy_settings, tmp_path):

@@ -3,6 +3,6 @@ Memory system for vo3lkr agents.
 """
 
 from .base import MemoryInterface
-from .vector_store import VectorMemory
+from .manager import MemoryManager, get_memory_manager
 
-__all__ = ["MemoryInterface", "VectorMemory"]
+__all__ = ["MemoryInterface", "MemoryManager", "get_memory_manager"]

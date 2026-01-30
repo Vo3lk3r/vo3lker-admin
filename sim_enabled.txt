@@ -1,0 +1,1 @@
+2026-01-30T09:03:25.847481Z [info     ] log_entry                      [src.agent_orchestrator] log_schema_version=1.1.0 message='Starting agent: RevenueIntelligenceAgent' run_id=unknown span_id=89e8a6abed1ee3a9 trace_id=336dcdf5d9620c514e70d3530196c3d4

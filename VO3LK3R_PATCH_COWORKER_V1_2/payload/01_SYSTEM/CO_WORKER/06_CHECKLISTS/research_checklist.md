@@ -1,0 +1,4 @@
+- [ ] Zielgruppe
+- [ ] 3–5 Wettbewerber
+- [ ] Preisspanne
+- [ ] Quellenliste

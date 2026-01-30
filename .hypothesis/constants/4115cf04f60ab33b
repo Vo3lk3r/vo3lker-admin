@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\sovereignty_engine.py
+# hypothesis_version: 6.151.4
+
+[5000, '.tmp', '0', 'GENESIS', 'GOVERNANCE_ACTION', 'L2_POLICY_UPDATE', 'L2_STATE_ANCHOR', 'POLICY_UPDATE', 'STATE_ANCHOR', 'a', 'action', 'agent_execution', 'allowed_actions', 'anchored_to_l2', 'anchored_to_l2_mesh', 'autonomous', 'block_hash', 'block_height', 'chain', 'consensus_vote', 'created_at', 'details', 'engine', 'global_l2_backbone', 'governance_mode', 'hash', 'index', 'l2_anchors', 'l2_integrity', 'l2_synced', 'latest_block', 'latest_block_hash', 'latest_hash', 'maintenance', 'market_trade', 'max_tokens_per_run', 'name', 'new_policy', 'nt', 'policies', 'policy', 'policy_verifiable', 'previous_hash', 'resource_usage', 'sovereign_mesh.json', 'state_hash', 'state_key', 'state_roots', 'status', 'swarm_id', 'timestamp', 'tool_use', 'total_tokens', 'transactions', 'tx_id', 'type', 'utf-8']

@@ -1,0 +1,20 @@
+{
+    "name": "Paid Growth Accelerator",
+    "description": "Orchestrates paid ad campaigns on Meta/Google and monitors ROI.",
+    "steps": [
+        {
+            "id": "ad_creative",
+            "agent": "AdsManagerAgent",
+            "description": "Generate high-conversion ad copy and creative assets.",
+            "depends_on": []
+        },
+        {
+            "id": "roi_analysis",
+            "agent": "RevenueIntelligenceAgent",
+            "description": "Analyze projected ROI and revenue impact.",
+            "depends_on": [
+                "AdsManagerAgent"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\meta_reasoning.py
+# hypothesis_version: 6.151.4
+
+[0.5, 'CRITICAL', 'MEDIUM', 'PENDING', 'PRIORITY_BYPASS', 'RESOLVED', 'RESOLVING', 'RESOURCE_SHARING', 'meta-reasoning', 'resolution', 'resolved_at', 'resource', 'severity', 'status', 'swarms']

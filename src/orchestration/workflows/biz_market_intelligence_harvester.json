@@ -1,0 +1,24 @@
+{
+    "name": "Market Intelligence Harvester",
+    "description": "Monitors market trends and competitor activity for strategy adjustment.",
+    "steps": [
+        {
+            "id": "competitor_scan",
+            "agent": "FunnelBuilderAgent",
+            "description": "Scan competitor releases and pricing changes.",
+            "depends_on": []
+        },
+        {
+            "id": "trend_analysis",
+            "agent": "GeneralistAgent",
+            "description": "Identify emerging technology and business trends.",
+            "depends_on": ["competitor_scan"]
+        },
+        {
+            "id": "budget_impact",
+            "agent": "FinanceControllerAgent",
+            "description": "Estimate financial impact and ROI for potential strategic shifts.",
+            "depends_on": ["trend_analysis"]
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "name": "Marketing Content Multiplier",
+    "description": "Transforms core assets into platform-optimized formats with SEO checks.",
+    "steps": [
+        {
+            "id": "analyze_source",
+            "agent": "ContentProducerAgent",
+            "description": "Extract key insights and value propositions from the source asset.",
+            "depends_on": []
+        },
+        {
+            "id": "generate_variants",
+            "agent": "ContentProducerAgent",
+            "description": "Create platform-specific drafts for LinkedIn, Twitter, and Newsletter.",
+            "depends_on": ["analyze_source"]
+        },
+        {
+            "id": "seo_optimization",
+            "agent": "GeneralistAgent",
+            "description": "Optimize keywords and metadata for maximum search visibility.",
+            "depends_on": ["generate_variants"]
+        },
+        {
+            "id": "strategy_alignment",
+            "agent": "FunnelBuilderAgent",
+            "description": "Align calls-to-action with current marketing funnels.",
+            "depends_on": ["seo_optimization"]
+        }
+    ]
+}

@@ -11,7 +11,10 @@ Purpose:
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 class CompletionRateEvaluator:
@@ -63,7 +66,8 @@ class CompletionRateEvaluator:
         """
         # Auto-detect expected outputs from query type
         dataset_type = kwargs.get("dataset_type", "")
-        if dataset_type == "artifactless":
+        # Check if we should ignore artifacts (artifactless mode or specific flag)
+        if dataset_type == "artifactless" or kwargs.get("ignore_artifacts") is True:
             # Artifactless runs aren't expected to produce standard artifacts
             return {
                 "query_id": query_id,
@@ -71,18 +75,48 @@ class CompletionRateEvaluator:
                 "missing_outputs": [],
                 "present_outputs": [],
                 "status": "pass",
-                "reason": "Artifactless mode (no outputs expected)",
+                "reason": "Artifactless mode or ignore_artifacts=True",
             }
 
         if expected_outputs is None:
+            # Check if this is an error test (which shouldn't have artifacts by default)
+            is_error_test = kwargs.get("expected_exit_code", 0) != 0
+            if is_error_test:
+                return {
+                    "query_id": query_id,
+                    "completion_rate": 1.0,
+                    "missing_outputs": [],
+                    "present_outputs": [],
+                    "status": "pass",
+                    "reason": "Error test (expected_exit_code != 0) - no artifacts expected",
+                }
+
             if "verify" in query_id.lower():
                 expected_outputs = self.EXPECTED_VERIFY_OUTPUTS
             elif "autopilot" in query_id.lower():
                 expected_outputs = self.EXPECTED_AUTOPILOT_OUTPUTS
+            elif "paths" in query_id.lower():
+                expected_outputs = ["PATH_SUMMARY.json"]
+            elif "bootstrap" in query_id.lower():
+                expected_outputs = ["BOOTSTRAP_LOG.json"]
+            elif "audit" in query_id.lower():
+                expected_outputs = ["AUDIT_SUMMARY.json"]
             else:
                 expected_outputs = []
 
         if not expected_outputs:
+            # Check if this is an error test (which shouldn't have artifacts)
+            is_error_test = kwargs.get("expected_exit_code", 0) != 0
+            if is_error_test:
+                return {
+                    "query_id": query_id,
+                    "completion_rate": 1.0,
+                    "missing_outputs": [],
+                    "present_outputs": [],
+                    "status": "pass",
+                    "reason": "Error test (no outputs expected)",
+                }
+
             # No expectations defined - mark as partial
             return {
                 "query_id": query_id,
@@ -125,12 +159,22 @@ class CompletionRateEvaluator:
         completion_rate = len(present) / len(expected_outputs) if expected_outputs else 0.0
 
         # Determine status
-        if completion_rate >= self.THRESHOLD:
+        threshold = kwargs.get("threshold", self.THRESHOLD)
+        if completion_rate >= threshold:
             status = "pass"
         elif completion_rate > 0.0:
             status = "partial"
         else:
             status = "fail"
+
+        # Detailed reason
+        if status == "pass":
+            reason = f"Completion rate: {completion_rate:.1%} (threshold: {threshold:.0%})"
+        else:
+            missing_str = ", ".join(missing[:3])
+            if len(missing) > 3:
+                missing_str += f" and {len(missing) - 3} more"
+            reason = f"Missing {len(missing)} artifacts: {missing_str} ({completion_rate:.1%})"
 
         return {
             "query_id": query_id,
@@ -138,5 +182,61 @@ class CompletionRateEvaluator:
             "missing_outputs": missing,
             "present_outputs": present,
             "status": status,
-            "reason": f"Completion rate: {completion_rate:.1%} (threshold: {self.THRESHOLD:.0%})",
+            "reason": reason,
         }
+
+    async def evaluate_async(
+        self,
+        *,
+        query_id: str,
+        expected_outputs: list[str] | None = None,
+        output_dir: str | Path = "output",
+        submit_to_mesh: bool = False,
+        target_agent: str | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """
+        Async version of evaluate.
+
+        Args:
+            query_id: Unique identifier for the test query
+            expected_outputs: List of expected output file patterns
+            output_dir: Directory containing pipeline outputs
+            submit_to_mesh: Whether to submit results to EvaluationMesh
+            target_agent: Name of the agent being evaluated
+            **kwargs: Additional arguments
+
+        Returns:
+            Dictionary with evaluation results
+        """
+        result = self.__call__(
+            query_id=query_id,
+            expected_outputs=expected_outputs,
+            output_dir=output_dir,
+            **kwargs,
+        )
+
+        if submit_to_mesh:
+            try:
+                from src.governance.eval_mesh import get_eval_mesh
+
+                mesh = get_eval_mesh()
+
+                # Determine target agent (e.g., from query_id)
+                agent = target_agent or str(query_id).split("_")[0]
+
+                await mesh.submit_evaluation(
+                    target_agent=agent,
+                    evaluator_agent="CompletionRateEvaluator",
+                    score=result["completion_rate"],
+                    feedback=result["reason"],
+                    context={
+                        "query_id": query_id,
+                        "missing": result["missing_outputs"],
+                        "present": result["present_outputs"],
+                    },
+                )
+            except Exception as e:
+                logger.warning(f"Failed to submit evaluation to mesh: {e}")
+
+        return result

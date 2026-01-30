@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\dashboard\backend\routers\agents.py
+# hypothesis_version: 6.151.4
+
+[500, 3600, '/', '/agents', '/topology', 'Config not found', 'MetaReasoningEngine', '_', 'active', 'agent', 'agents', 'ai', 'automation', 'autopilot', 'categories', 'compliance', 'content', 'content_producer', 'core', 'dashboard-backend', 'decomposition', 'devops_engineer', 'error', 'eval', 'eval/results/*.json', 'fallback', 'finance', 'finance_controller', 'funnel_builder', 'generalist', 'goal_architect', 'governance', 'group', 'healing', 'id', 'idle', 'label', 'last_active', 'legal', 'legal_navigator', 'links', 'logs', 'map', 'marketing', 'metrics', 'name', 'never', 'nodes', 'operations', 'orchestration', 'output/report_*.txt', 'path', 'reasoning', 'retries', 'routing', 'source', 'status', 'swarm', 'target', 'token_usage', 'training', 'training.log', 'utf-8']

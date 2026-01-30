@@ -1,5 +1,5 @@
 # Backend Dockerfile
-FROM python:3.11-slim
+FROM python:3.10-slim
 
 WORKDIR /app
 
@@ -12,18 +12,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY pyproject.toml .
-RUN pip install --no-cache-dir -e .[dashboard]
+# No need for -e .[dashboard] if requirements.txt has all deps and we copy code
+# COPY pyproject.toml .
+# RUN pip install --no-cache-dir -e .[dashboard]
 
 # Copy application code
 COPY src/ src/
 COPY dashboard/ dashboard/
 # Copy config files
 COPY meta_governor_config.yaml .
-# COPY logging_config.yaml .
+COPY state.json . 2>/dev/null || echo "{}" > state.json
 
 # Set PYTHONPATH
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app \
+    VO3LK3R_ENV=prod
 
 # Expose port
 EXPOSE 8001

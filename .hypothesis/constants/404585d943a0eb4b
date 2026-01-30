@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\completion_rate.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.7, 1.0, '*', 'AUDIT_SUMMARY.json', 'AUTOPILOT_SUMMARY.md', 'BOOTSTRAP_LOG.json', 'PATH_SUMMARY.json', 'VERIFY_SUMMARY.json', '_', 'artifactless', 'audit', 'autopilot', 'bootstrap', 'completion_rate', 'dataset_type', 'expected_exit_code', 'fail', 'ignore_artifacts', 'missing', 'missing_outputs', 'output', 'partial', 'pass', 'paths', 'present', 'present_outputs', 'query_id', 'reason', 'statepack*.zip', 'status', 'verify']

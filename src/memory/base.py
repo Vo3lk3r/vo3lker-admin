@@ -13,6 +13,7 @@ class MemoryItem:
 
     content: str
     metadata: dict[str, Any]
+    id: str | None = None
     score: float = 0.0  # Relevance score (0-1)
 
 
@@ -51,4 +52,9 @@ class MemoryInterface(ABC):
     @abstractmethod
     def clear(self) -> None:
         """Clear all memory."""
+        pass
+
+    @abstractmethod
+    def update_metadata(self, id: str, metadata: dict[str, Any]) -> None:
+        """Update metadata for a specific memory item."""
         pass

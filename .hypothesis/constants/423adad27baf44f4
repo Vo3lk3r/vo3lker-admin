@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\conflict_resolver.py
+# hypothesis_version: 6.151.4
+
+[0.0, 100, 110, 'AgentOrchestrator', 'ComplianceGuardrails', 'DevOpsEngineerAgent', 'GeneralistAgent', 'GoalArchitect', 'LegalNavigatorAgent', 'OmegaInterlock', 'agent_name', 'confidence', 'conflict_resolution', 'content', 'detected', 'llm_call', 'prompt_preview', 'rationale', 'resolved', 'resolved_fallback', 'resolved_value', 'resolving', 'step_type', 'steps']

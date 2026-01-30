@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\connectors\telegram_fs.py
+# hypothesis_version: 6.151.4
+
+['(no subject)', '*.txt', 'FROM', 'SUBJECT', 'TITLE', '_', '__attach_', '_processed', 'message_id', 'telegram', 'utf-8']

@@ -95,22 +95,22 @@ class DataIntegrityEvaluator:
             }
 
         # Check JSON format compliance
-        json_files = list(output_path.glob("*.json"))
+        json_files = list(output_path.rglob("*.json"))
         format_valid = True
         invalid_json = []
 
         for json_file in json_files:
             try:
                 data = json.loads(json_file.read_text(encoding="utf-8"))
-                if not isinstance(data, dict | list):
-                    invalid_json.append(json_file.name)
+                if not isinstance(data, (dict, list)):
+                    invalid_json.append(str(json_file.relative_to(output_path)))
                     format_valid = False
             except Exception:
-                invalid_json.append(json_file.name)
+                invalid_json.append(str(json_file.relative_to(output_path)))
                 format_valid = False
 
         # Check manifest integrity
-        manifest_files = list(output_path.glob("*.manifest.json"))
+        manifest_files = list(output_path.rglob("*.manifest.json"))
         manifest_valid = True
         missing_fields = {}
 
@@ -119,14 +119,14 @@ class DataIntegrityEvaluator:
                 manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
                 missing = [f for f in self.REQUIRED_MANIFEST_FIELDS if f not in manifest]
                 if missing:
-                    missing_fields[manifest_file.name] = missing
+                    missing_fields[str(manifest_file.relative_to(output_path))] = missing
                     manifest_valid = False
             except Exception:
-                missing_fields[manifest_file.name] = ["(invalid JSON)"]
+                missing_fields[str(manifest_file.relative_to(output_path))] = ["(invalid JSON)"]
                 manifest_valid = False
 
         # Check PDF compliance
-        pdf_files = list(output_path.glob("*.pdf"))
+        pdf_files = list(output_path.rglob("*.pdf"))
         pdf_valid = True
         invalid_pdfs = []
 

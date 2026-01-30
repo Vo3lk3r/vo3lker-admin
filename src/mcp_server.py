@@ -35,14 +35,19 @@ except ImportError:
 from src.agent_orchestrator import AgentOrchestrator
 from src.agents import (
     AgentConfig,
+    AutonomousToolDiagnosisAgent,
     ContentProducerAgent,
     DevOpsEngineerAgent,
+    DynamicReconfigAgent,
     FinanceControllerAgent,
     FunnelBuilderAgent,
     GeneralistAgent,
     LegalNavigatorAgent,
+    MultiSwarmOrchestrator,
 )
 from src.config import settings
+from src.errors import ErrorCategory, ExitCode, Vo3lk3rError, wrap_exception
+from src.hotfix_engine import get_hotfix_engine
 from src.testing.stress_automation import get_stress_automation
 
 # Configure structured logging
@@ -53,7 +58,13 @@ logger = structlog.get_logger()
 mcp = FastMCP(settings.mcp_server_name)
 
 # Initialize Orchestrator for agent execution
-orchestrator = AgentOrchestrator()
+chaos_engine = None
+if settings.stress_test_automation_enabled:
+    from src.chaos_engine import get_chaos_engine
+
+    chaos_engine = get_chaos_engine()
+
+orchestrator = AgentOrchestrator(chaos_engine=chaos_engine)
 
 # ---- PowerShell Execution Helpers ------------------------------------------
 
@@ -79,7 +90,7 @@ def _run_pwsh(repo_root: str, args: list[str], timeout_s: int = 900) -> CmdResul
     if not os.path.isfile(script):
         return CmdResult(
             ok=False,
-            exit_code=2,
+            exit_code=ExitCode.IO_ERROR,
             stdout="",
             stderr=f"vo3lkr.ps1 not found at: {script}",
             cmd=[],
@@ -112,7 +123,7 @@ def _run_pwsh(repo_root: str, args: list[str], timeout_s: int = 900) -> CmdResul
     except FileNotFoundError as e:
         return CmdResult(
             ok=False,
-            exit_code=2,
+            exit_code=ExitCode.CONFIG_ERROR,
             stdout="",
             stderr=f"Failed to start pwsh. Set VO3LK3R_PWSH or install PowerShell 7. Details: {e}",
             cmd=cmd,
@@ -121,7 +132,7 @@ def _run_pwsh(repo_root: str, args: list[str], timeout_s: int = 900) -> CmdResul
     except subprocess.TimeoutExpired:
         return CmdResult(
             ok=False,
-            exit_code=124,
+            exit_code=ExitCode.TIMEOUT_ERROR,
             stdout="",
             stderr=f"Timeout after {timeout_s}s",
             cmd=cmd,
@@ -144,10 +155,19 @@ ALLOWED_COMMANDS = {
 ALLOWED_AGENTS = {
     "finance_ctrl",
     "devops",
-    "legal",
+    "legal_nav",
     "generalist",
     "content_gen",
     "funnel_opt",
+    "tool_diagnosis",
+    "dynamic_reconfig",
+    "multi_swarm",
+    "autopilot",
+    "compliance",
+    "predictive_maintenance",
+    "purpose_discovery",
+    "sovereignty",
+    "goal_decomposition",
 }
 
 SENSITIVE_STATE_KEYS = {
@@ -191,6 +211,14 @@ async def _parse_context(context_json: str | None) -> dict:
         return {}
 
 
+async def _ensure_agent_registered(agent_class: type, name: str, agent_type: str):
+    """Helper to ensure an agent is registered in the orchestrator."""
+    if name not in orchestrator._agents:
+        config = AgentConfig(name=name, agent_type=agent_type)
+        agent_instance = agent_class(config)
+        orchestrator.register_agent(name, agent_instance, use_smart_retry=True)
+
+
 async def _run_agent(agent_class: type, name: str, agent_type: str, request: str, context: dict | None = None) -> str:
     """
     Helper to run an agent with validation and error handling via AgentOrchestrator.
@@ -199,21 +227,32 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
     if not request:
         msg = "Request cannot be empty"
         logger.warning("Validation Error", error=msg)
-        return json.dumps({"status": "error", "error": msg})
+        return json.dumps(
+            {
+                "status": "error",
+                "error": msg,
+                "category": ErrorCategory.VALIDATION.name,
+                "exit_code": ExitCode.VALIDATION_ERROR,
+            }
+        )
 
     if len(request) > MAX_REQUEST_LENGTH:
         msg = f"Request too long ({len(request)} chars). Max is {MAX_REQUEST_LENGTH}"
         logger.warning("Validation Error", error=msg, length=len(request))
-        return json.dumps({"status": "error", "error": msg})
+        return json.dumps(
+            {
+                "status": "error",
+                "error": msg,
+                "category": ErrorCategory.VALIDATION.name,
+                "exit_code": ExitCode.VALIDATION_ERROR,
+            }
+        )
 
     logger.info("Starting agent execution", name=name, agent_type=agent_type)
 
     try:
         # Dynamic registration if needed
-        if name not in orchestrator._agents:
-            config = AgentConfig(name=name, agent_type=agent_type)
-            agent_instance = agent_class(config)
-            orchestrator.register_agent(name, agent_instance, use_smart_retry=True)
+        await _ensure_agent_registered(agent_class, name, agent_type)
 
         input_data = {"request": request}
         if context:
@@ -230,12 +269,86 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
             # Safely get error message
             agent_res = workflow_result.agent_results.get(name)
             error_msg = workflow_result.error or (agent_res.error if agent_res else "Unknown error")
+
+            # --- SELF HEALING DIAGNOSIS & HOT-FIXING ---
+            diagnosis = None
+            hot_fix_result = None
+            if settings.self_healing_enabled and name not in ("tool_diagnosis", "dynamic_reconfig"):
+                try:
+                    logger.info("Attempting autonomous diagnosis", name=name)
+
+                    # Ensure diagnosis and reconfig agents are registered
+                    await _ensure_agent_registered(AutonomousToolDiagnosisAgent, "tool_diagnosis", "TOOL_DIAGNOSIS")
+                    await _ensure_agent_registered(DynamicReconfigAgent, "dynamic_reconfig", "DYNAMIC_RECONFIG")
+
+                    diag_input = {
+                        "tool_name": name,
+                        "last_error": str(error_msg),
+                        "error_context": context or {},
+                    }
+                    diag_wf = await orchestrator.run_workflow(
+                        workflow=["tool_diagnosis"],
+                        initial_state=diag_input,
+                    )
+                    if diag_wf.success:
+                        diagnosis = diag_wf.agent_results["tool_diagnosis"].output
+
+                        # --- PHASE 98: DYNAMIC HOT-FIXING ---
+                        if diagnosis.get("self_healing_possible"):
+                            logger.info("Attempting dynamic hot-fix", name=name)
+                            # 1. Generate plan via DynamicReconfigAgent
+                            reconfig_wf = await orchestrator.run_workflow(
+                                workflow=["dynamic_reconfig"],
+                                initial_state={"diagnosis": diagnosis, "tool_name": name, "context": context or {}},
+                            )
+                            if reconfig_wf.success:
+                                plan = reconfig_wf.agent_results["dynamic_reconfig"].output
+                                logger.info("Hot-fix plan generated", plan=plan)
+                                # 2. Apply fix via HotFixEngine
+                                engine = get_hotfix_engine()
+                                hot_fix_result = await engine.apply_fix(diagnosis)
+                                logger.info("Hot-fix applied", name=name, result=hot_fix_result)
+
+                except Exception as diag_err:
+                    logger.warning("Self-healing failed", error=str(diag_err))
+
+            # Determine error category and exit code
+            category = ErrorCategory.RUNTIME
+            exit_code = ExitCode.RUNTIME_ERROR
+
+            if isinstance(error_msg, Vo3lk3rError):
+                category = error_msg.category
+                exit_code = error_msg.exit_code
+            elif "validation" in str(error_msg).lower():
+                category = ErrorCategory.VALIDATION
+                exit_code = ExitCode.VALIDATION_ERROR
+            elif "config" in str(error_msg).lower():
+                category = ErrorCategory.CONFIG
+                exit_code = ExitCode.CONFIG_ERROR
+
             logger.error("Agent execution failed", name=name, error=error_msg)
-            return json.dumps({"status": "failure", "error": str(error_msg)})
+            return json.dumps(
+                {
+                    "status": "failure",
+                    "error": str(error_msg),
+                    "category": category.name,
+                    "exit_code": exit_code,
+                    "diagnosis": diagnosis,
+                    "hot_fix": hot_fix_result,
+                }
+            )
 
     except Exception as e:
+        wrapped = wrap_exception(e, f"Unexpected error in agent orchestration: {e}")
         logger.exception("Unexpected error in agent orchestration", name=name)
-        return json.dumps({"status": "system_error", "error": str(e)})
+        return json.dumps(
+            {
+                "status": "system_error",
+                "error": str(wrapped.message),
+                "category": wrapped.category.name,
+                "exit_code": wrapped.exit_code,
+            }
+        )
 
 
 @mcp.tool()
@@ -251,9 +364,16 @@ async def execute_workflow(agents: list[str], initial_state_json: str | None = N
     forbidden = [a for a in agents if a not in ALLOWED_AGENTS]
     if forbidden:
         logger.warning("Unauthorized agent requested in workflow", forbidden=forbidden)
-        return json.dumps({"status": "error", "error": f"Unauthorized agents requested: {forbidden}"})
+        return json.dumps(
+            {
+                "status": "error",
+                "error": f"Unauthorized agents requested: {forbidden}",
+                "category": ErrorCategory.COMPLIANCE.name,
+                "exit_code": ExitCode.COMPLIANCE_ERROR,
+            }
+        )
 
-    with trace_operation("execute_workflow", {"agents": agents}):
+    with trace_operation("execute_workflow", {"agents_count": len(agents)}):
         initial_state = await _parse_context(initial_state_json)
         logger.info("Starting multi-agent workflow", agents=agents)
 
@@ -261,21 +381,43 @@ async def execute_workflow(agents: list[str], initial_state_json: str | None = N
             workflow_result = await orchestrator.run_workflow(workflow=agents, initial_state=initial_state)
 
             status = "success" if workflow_result.success else "failure"
+
+            # Error mapping for workflow level
+            category = ErrorCategory.UNKNOWN.name
+            exit_code = ExitCode.GENERAL_ERROR
+
+            if not workflow_result.success:
+                category = ErrorCategory.RUNTIME.name
+                exit_code = ExitCode.RUNTIME_ERROR
+                if workflow_result.error and "validation" in str(workflow_result.error).lower():
+                    category = ErrorCategory.VALIDATION.name
+                    exit_code = ExitCode.VALIDATION_ERROR
+
             return json.dumps(
                 {
                     "status": status,
                     "success": workflow_result.success,
                     "results": {name: res.output for name, res in workflow_result.agent_results.items()},
-                    "error": workflow_result.error,
-                    "duration": workflow_result.duration_seconds,
+                    "error": str(workflow_result.error) if workflow_result.error else None,
+                    "category": category,
+                    "exit_code": exit_code,
+                    "duration": workflow_result.total_duration_seconds,
                 },
                 ensure_ascii=False,
                 indent=2,
             )
 
         except Exception as e:
+            wrapped = wrap_exception(e, "Workflow execution failed")
             logger.exception("Workflow execution failed")
-            return json.dumps({"status": "error", "error": str(e)})
+            return json.dumps(
+                {
+                    "status": "error",
+                    "error": str(wrapped.message),
+                    "category": wrapped.category.name,
+                    "exit_code": wrapped.exit_code,
+                }
+            )
 
 
 @mcp.tool()
@@ -284,49 +426,52 @@ async def inspect_state(key: str | None = None) -> str:
     Inspect the current shared state of the system.
     If key is provided, returns only that nested state (dot notation).
     """
-    # Security check: Prevent access to sensitive root keys
-    if key:
-        root_key = key.split(".")[0]
-        if root_key in SENSITIVE_STATE_KEYS:
-            logger.warning("Attempted access to sensitive state key", key=key)
-            return json.dumps({"error": "Access to sensitive state denied"}, indent=2)
+    with trace_operation("inspect_state", {"key": key or "root"}):
+        # Security check: Prevent access to sensitive root keys
+        if key:
+            root_key = key.split(".")[0]
+            if root_key in SENSITIVE_STATE_KEYS:
+                logger.warning("Attempted access to sensitive state key", key=key)
+                return json.dumps({"error": "Access to sensitive state denied"}, indent=2)
 
-    state_data = orchestrator.get_state()
-    if key:
-        # Simple dot-notation walk
-        parts = key.split(".")
-        for part in parts:
-            if isinstance(state_data, dict) and part in state_data:
-                state_data = state_data[part]
-            else:
-                return json.dumps({"error": f"Key '{key}' not found"}, indent=2)
+        state_data = orchestrator.get_state()
+        if key:
+            # Simple dot-notation walk
+            parts = key.split(".")
+            for part in parts:
+                if isinstance(state_data, dict) and part in state_data:
+                    state_data = state_data[part]
+                else:
+                    return json.dumps({"error": f"Key '{key}' not found"}, indent=2)
 
-    # Redact sensitive info if returning full state
-    if not key and isinstance(state_data, dict):
-        redacted_state = {k: ("REDACTED" if k in SENSITIVE_STATE_KEYS else v) for k, v in state_data.items()}
-        return json.dumps(redacted_state, ensure_ascii=False, indent=2, default=str)
+        # Redact sensitive info if returning full state
+        if not key and isinstance(state_data, dict):
+            redacted_state = {k: ("REDACTED" if k in SENSITIVE_STATE_KEYS else v) for k, v in state_data.items()}
+            return json.dumps(redacted_state, ensure_ascii=False, indent=2, default=str)
 
-    return json.dumps(state_data, ensure_ascii=False, indent=2, default=str)
+        return json.dumps(state_data, ensure_ascii=False, indent=2, default=str)
 
 
 @mcp.tool()
 async def get_state_history(limit: int = 10) -> str:
     """Get the history of state changes (audit trail)."""
-    history = orchestrator._state.get_history(limit=limit)
-    return json.dumps(
-        [
-            {"version": h.version, "timestamp": h.timestamp, "agent": h.agent_name, "summary": h.change_summary}
-            for h in history
-        ],
-        indent=2,
-    )
+    with trace_operation("get_state_history", {"limit": limit}):
+        history = orchestrator._state.get_history(limit=limit)
+        return json.dumps(
+            [
+                {"version": h.version, "timestamp": h.timestamp, "agent": h.agent_name, "summary": h.change_summary}
+                for h in history
+            ],
+            indent=2,
+        )
 
 
 @mcp.tool()
 async def rollback_system_state(version: int) -> str:
     """Rollback the shared state to a specific version."""
-    success = await orchestrator._state.rollback(version)
-    return json.dumps({"success": success, "version": version})
+    with trace_operation("rollback_system_state", {"version": version}):
+        success = await orchestrator._state.rollback(version)
+        return json.dumps({"success": success, "version": version})
 
 
 # ---- PowerShell Tools -----------------------------------------------------
@@ -438,6 +583,18 @@ async def run_devops_task(request: str, context_json: str | None = None) -> str:
 
 
 @mcp.tool()
+async def run_multi_swarm_goal(goal: str, context_json: str | None = None) -> str:
+    """
+    Execute a massive, multi-domain goal using the Multi-Swarm Orchestrator.
+    This handles decomposition, parallel swarm execution, and singularity phases.
+    """
+    with trace_operation("run_multi_swarm_goal", {"goal_len": len(goal)}):
+        ctx = await _parse_context(context_json)
+        ctx["goal"] = goal  # MultiSwarmOrchestrator expects 'goal'
+        return await _run_agent(MultiSwarmOrchestrator, "multi_swarm", "MULTI_SWARM_ORCHESTRATOR", goal, context=ctx)
+
+
+@mcp.tool()
 async def generate_content(request: str, context_json: str | None = None) -> str:
     """
     Generate content via the Content Producer agent.
@@ -462,6 +619,17 @@ async def optimize_funnel(request: str, context_json: str | None = None) -> str:
 
 
 @mcp.tool()
+async def consult_legal_navigator(request: str, context_json: str | None = None) -> str:
+    """
+    Consult the Legal Navigator agent for legal inquiries and 'BEHOERDEN' category tasks.
+    Handles social law, tenancy law, and existing legal cases.
+    """
+    with trace_operation("consult_legal_navigator", {"request_len": len(request)}):
+        ctx = await _parse_context(context_json)
+        return await _run_agent(LegalNavigatorAgent, "legal_nav", "LEGAL_NAV", request, context=ctx)
+
+
+@mcp.tool()
 async def consult_generalist(request: str, context_json: str | None = None) -> str:
     """
     Consult the Generalist agent for unclassified queries.
@@ -471,6 +639,23 @@ async def consult_generalist(request: str, context_json: str | None = None) -> s
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(GeneralistAgent, "generalist", "GENERALIST", request, context=ctx)
+
+
+@mcp.tool()
+async def diagnose_mcp_failure(tool_name: str, error_message: str, context_json: str | None = None) -> str:
+    """
+    Diagnose a failure in an MCP tool using the Autonomous Tool Diagnosis agent.
+    Provides root cause analysis and suggested self-healing actions.
+    """
+    with trace_operation("diagnose_mcp_failure", {"tool": tool_name}):
+        ctx = await _parse_context(context_json)
+        return await _run_agent(
+            AutonomousToolDiagnosisAgent,
+            "tool_diagnosis",
+            "TOOL_DIAGNOSIS",
+            error_message,
+            context={"tool_name": tool_name, "error_context": ctx},
+        )
 
 
 @mcp.tool()

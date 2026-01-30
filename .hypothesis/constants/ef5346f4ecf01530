@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\run_summary.py
+# hypothesis_version: 6.151.4
+
+['FAILURE', 'SUCCESS', 'USER', 'USERNAME', 'config_snapshot', 'duration_seconds', 'environment', 'exit_code', 'input_files', 'latest_summary.json', 'metrics', 'modules_executed', 'platform', 'processed_files', 'python_version', 'run_id', 'status', 'summary.json', 'timestamp_end_iso', 'timestamp_start_iso', 'user', 'utf-8', 'vo3lkr_version']

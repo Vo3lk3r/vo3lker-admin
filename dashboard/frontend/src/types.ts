@@ -71,7 +71,63 @@ export interface Task {
 
 export interface MemoryItem {
     id: string;
-    document: string;
+    content: string;
     metadata: Record<string, any>;
-    distance: number;
+    score: number;
+}
+
+export interface TrainingStatus {
+    status: 'active' | 'inactive';
+    iteration: number;
+    last_goal: string;
+    log_tail: string[];
+    swarm_metrics?: {
+        evolution_speed: number;
+        memory_density: number;
+        alignment_score: number;
+    };
+}
+
+export interface Capability {
+    name: string;
+    swarm_id: string;
+    repo: string;
+    version: string;
+    last_seen: string;
+    description: string;
+}
+
+export interface NeuralProposal {
+    id: string;
+    target: string;
+    issue: string;
+    change: string;
+    confidence: number;
+    status: 'pending' | 'applied' | 'rejected';
+}
+
+export interface TopologyNode {
+    id: string;
+    label: string;
+    group: string;
+    color?: string;
+    x?: number;
+    y?: number;
+}
+
+export interface TopologyLink {
+    source: string;
+    target: string;
+}
+
+export interface TopologyData {
+    nodes: TopologyNode[];
+    links: TopologyLink[];
+}
+
+export interface NeuralStatus {
+    generation: number;
+    global_intelligence_score: number;
+    active_proposals: NeuralProposal[];
+    history: string[];
 }

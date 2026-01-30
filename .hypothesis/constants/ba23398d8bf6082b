@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\llm_cache.py
+# hypothesis_version: 6.151.4
+
+[100, 10000, '1.1', 'api_key', 'base_url', 'cache_key', 'entries', 'hits', 'llm_cache', 'llm_cache_semantic', 'misses', 'model', 'params', 'response', 'semantic_hits', 'stats', 'system', 'timestamp', 'type', 'user', 'utf-8', 'version']

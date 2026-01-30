@@ -1,0 +1,24 @@
+{
+    "name": "Ecosystem Growth & MCP Scout",
+    "description": "Searches for new tools, APIs, and MCP servers to expand system capabilities.",
+    "steps": [
+        {
+            "id": "discover_tools",
+            "agent": "GeneralistAgent",
+            "description": "Scan GitHub, API registries, and MCP directories for relevant new capabilities.",
+            "depends_on": []
+        },
+        {
+            "id": "evaluate_integration",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Assess technical feasibility and integration effort for discovered tools.",
+            "depends_on": ["discover_tools"]
+        },
+        {
+            "id": "growth_strategy",
+            "agent": "FunnelBuilderAgent",
+            "description": "Align new capabilities with business growth goals and expansion strategy.",
+            "depends_on": ["evaluate_integration"]
+        }
+    ]
+}

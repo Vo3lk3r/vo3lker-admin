@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-01-28T23:09:17.273494",
+  "total_responses": 15,
+  "score_distribution": {
+    "GO": 7,
+    "CONDITIONAL": 5,
+    "NO-GO": 3
+  },
+  "average_score": 60.93333333333333,
+  "responses": [
+    {
+      "response_id": "R_AI-COPY-001",
+      "query_id": "Q001_HIGH_SCORE_SAAS",
+      "idea_id": "AI-COPY-001",
+      "title": "AI-Copywriting Tool",
+      "score": 84,
+      "status": "GO"
+    },
+    {
+      "response_id": "R_EMAIL-TEMPLATE-001",
+      "query_id": "Q002_HIGH_SCORE_DIGITAL",
+      "idea_id": "EMAIL-TEMPLATE-001",
+      "title": "Email-Template Library",
+      "score": 79,
+      "status": "GO"
+    },
+    {
+      "response_id": "R_SEO-AUDIT-001",
+      "query_id": "Q003_MEDIUM_SCORE_TOOL",
+      "idea_id": "SEO-AUDIT-001",
+      "title": "SEO Audit Tool",
+      "score": 64,
+      "status": "CONDITIONAL"
+    },
+    {
+      "response_id": "R_PYTHON-COURSE-001",
+      "query_id": "Q004_MEDIUM_SCORE_COURSE",
+      "idea_id": "PYTHON-COURSE-001",
+      "title": "Python for Beginners Course",
+      "score": 56,
+      "status": "CONDITIONAL"
+    },
+    {
+      "response_id": "R_WORDPRESS-PLUGIN-001",
+      "query_id": "Q005_MEDIUM_SCORE_PLUGIN",
+      "idea_id": "WORDPRESS-PLUGIN-001",
+      "title": "WordPress Image Optimizer Plugin",
+      "score": 73,
+      "status": "GO"
+    },
+    {
+      "response_id": "R_NICHE-TOOL-001",
+      "query_id": "Q006_LOW_SCORE_NICHE",
+      "idea_id": "NICHE-TOOL-001",
+      "title": "Niche Product For Underwater Basket Weavers",
+      "score": 19,
+      "status": "NO-GO"
+    },
+    {
+      "response_id": "R_UNFINISHED-001",
+      "query_id": "Q007_LOW_SCORE_UNFINISHED",
+      "idea_id": "UNFINISHED-001",
+      "title": "Something",
+      "score": 13,
+      "status": "NO-GO"
+    },
+    {
+      "response_id": "R_PREMIUM-TOOL-001",
+      "query_id": "Q008_EDGE_CASE_HIGH_PRICE",
+      "idea_id": "PREMIUM-TOOL-001",
+      "title": "Enterprise Analytics Dashboard",
+      "score": 71,
+      "status": "GO"
+    },
+    {
+      "response_id": "R_FREE-TOOL-001",
+      "query_id": "Q009_EDGE_CASE_FREE",
+      "idea_id": "FREE-TOOL-001",
+      "title": "Free Utility Tool with Premium Upsell",
+      "score": 64,
+      "status": "CONDITIONAL"
+    },
+    {
+      "response_id": "R_SUBSCRIPTION-001",
+      "query_id": "Q010_EDGE_CASE_HIGH_REFUND",
+      "idea_id": "SUBSCRIPTION-001",
+      "title": "Monthly Subscription Service",
+      "score": 68,
+      "status": "CONDITIONAL"
+    },
+    {
+      "response_id": "R_ML-PLATFORM-001",
+      "query_id": "Q011_EDGE_CASE_HIGH_COMPLEXITY",
+      "idea_id": "ML-PLATFORM-001",
+      "title": "Machine Learning Platform as a Service",
+      "score": 62,
+      "status": "CONDITIONAL"
+    },
+    {
+      "response_id": "R_PERFECT-PRODUCT-001",
+      "query_id": "Q012_PERFECT_SCORE",
+      "idea_id": "PERFECT-PRODUCT-001",
+      "title": "Perfect Product Idea",
+      "score": 86,
+      "status": "GO"
+    },
+    {
+      "response_id": "R_BOUNDARY-MIN-001",
+      "query_id": "Q013_BOUNDARY_CASE_MIN_VALUES",
+      "idea_id": "BOUNDARY-MIN-001",
+      "title": "Minimal Product",
+      "score": 8,
+      "status": "NO-GO"
+    },
+    {
+      "response_id": "R_BOUNDARY-MAX-001",
+      "query_id": "Q014_BOUNDARY_CASE_MAX_VALUES",
+      "idea_id": "BOUNDARY-MAX-001",
+      "title": "Maximum Complexity Product with Extreme Parameters",
+      "score": 94,
+      "status": "GO"
+    },
+    {
+      "response_id": "R_STARTUP-MVP-001",
+      "query_id": "Q015_REALISTIC_STARTUP",
+      "idea_id": "STARTUP-MVP-001",
+      "title": "Mobile App for Habit Tracking",
+      "score": 73,
+      "status": "GO"
+    }
+  ]
+}

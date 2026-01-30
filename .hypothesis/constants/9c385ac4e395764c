@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\utils\cross_repo_analyzer.py
+# hypothesis_version: 6.151.4
+
+['"', '#', "'", '.git', '=', 'CrossRepoAnalyzer', 'dependencies', 'dependents', 'modified_files', 'name =', 'path =', 'pyproject.toml', 'requirements.txt', 'root', 'utf-8']

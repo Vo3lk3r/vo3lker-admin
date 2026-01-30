@@ -38,21 +38,23 @@ def test_federated_memory_search_aggregation():
     mock_settings = MagicMock()
     mock_settings.federated_repos = [Path("/fake/path")]
 
-    with patch("src.memory.federated_manager.MemoryManager", side_effect=[mock_local, mock_external]):
-        with patch("src.memory.federated_manager.settings", mock_settings):
-            # Ensure the path exists check passes
-            with patch("pathlib.Path.exists", return_value=True):
-                manager = FederatedMemoryManager()
-                print(f"Local manager: {manager.local_manager}")
-                print(f"External managers: {manager.external_managers}")
+    with (
+        patch("src.memory.federated_manager.MemoryManager", side_effect=[mock_local, mock_external]),
+        patch("src.memory.federated_manager.settings", mock_settings),
+        # Ensure the path exists check passes
+        patch("pathlib.Path.exists", return_value=True),
+    ):
+        manager = FederatedMemoryManager()
+        print(f"Local manager: {manager.local_manager}")
+        print(f"External managers: {manager.external_managers}")
 
-                results = manager.search("test query", limit=2)
-                print(f"Results: {results}")
+        results = manager.search("test query", limit=2)
+        print(f"Results: {results}")
 
-                assert len(results) == 2
-                # Should be sorted by score (0.95 first)
-                assert results[0].content == "external doc"
-                assert results[1].content == "local doc"
+        assert len(results) == 2
+        # Should be sorted by score (0.95 first)
+        assert results[0].content == "external doc"
+        assert results[1].content == "local doc"
 
 
 def test_singleton_federated_manager():

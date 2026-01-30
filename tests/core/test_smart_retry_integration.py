@@ -7,16 +7,16 @@ from src.agents.base import Agent, AgentConfig
 from src.agents.smart_retry import SmartRetryAgent
 
 
-class FailOnceAgent(Agent):
-    """Fails on first attempt, succeeds on second."""
+class FailTwiceAgent(Agent):
+    """Fails on first two attempts, succeeds on third."""
 
     def __init__(self):
-        super().__init__(AgentConfig(name="fail_once", agent_type="test", retries=1))
+        super().__init__(AgentConfig(name="fail_twice", agent_type="test", retries=1))
         self.attempts = 0
 
     async def _execute(self, input_data: dict) -> dict:
         self.attempts += 1
-        if self.attempts == 1:
+        if self.attempts <= 2:
             raise ValueError("Artificial failure")
         return {"success": True}
 
@@ -26,13 +26,18 @@ async def test_orchestrator_with_smart_retry():
     """Verify Orchestrator works with SmartRetryAgent wrappers."""
     orchestrator = AgentOrchestrator()
 
-    # Create an agent that fails initially
-    inner_agent = FailOnceAgent()
+    # Create an agent that fails twice initially
+    inner_agent = FailTwiceAgent()
 
     # Wrap it with Smart Retry (mocking LLM to simulate "fix")
     mock_llm = MagicMock()
     mock_llm.is_available.return_value = True
-    mock_llm.generate.return_value = {"content": '{"reason": "retry", "new_input": {}}'}
+
+    # We need to mock generate_async since SmartRetryAgent calls it
+    async def mock_generate_async(*args, **kwargs):
+        return {"content": '{"reason": "retry", "new_input": {}}'}
+
+    mock_llm.generate_async = mock_generate_async
 
     smart_agent = SmartRetryAgent(inner_agent, llm_client=mock_llm)
 
@@ -45,5 +50,8 @@ async def test_orchestrator_with_smart_retry():
     assert result.success
     assert result.agent_results["smart_test"].status == "success"
     # The wrapped agent handles the retry internally, so the orchestrator sees one success
-    # But the inner agent should have been called twice
-    assert inner_agent.attempts == 2
+    # But the inner agent should have been called three times:
+    # 1. Speculative execution (fails)
+    # 2. Real execution attempt 1 (fails)
+    # 3. Real execution attempt 2 (succeeds)
+    assert inner_agent.attempts == 3

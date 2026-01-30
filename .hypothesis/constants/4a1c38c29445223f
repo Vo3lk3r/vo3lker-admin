@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\sub_swarm_manager.py
+# hypothesis_version: 6.151.4
+
+[300, '(\\{.*\\})', '1', 'Find data', 'OLLAMA_HOST', 'SubSwarm', 'TestSwarm', 'VO3LK3R_TEST_MODE', 'Write report', 'agents', 'content', 'depends_on', 'general', 'goal', 'name', 'neural_sync', 'reasoning', 'requires_swarm', 'researcher', 'role', 'specialist', 'swarm', 'swarm_name', 'test_agent_1', 'test_agent_2', 'writer']

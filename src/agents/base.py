@@ -12,12 +12,19 @@ Provides common functionality:
 from __future__ import annotations
 
 import asyncio
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
-import structlog
+try:
+    import structlog
+except ImportError:
+    structlog = None
 
+from src import llm_client
+from src.analytics.trace_manager import trace_manager
 from src.logging_config import get_logger
+from src.utils.dependency_manager import validate_agent_dependencies
 
 try:
     from src.tracing import get_tracer
@@ -60,6 +67,9 @@ class AgentConfig:
     capabilities: list[str] = field(default_factory=list)
     """List of semantically defined capabilities (Phase 21)"""
 
+    nas_metadata: dict[str, Any] = field(default_factory=dict)
+    """PHASE 146: Metadata from Neural Architecture Search (model, strategy, etc.)"""
+
 
 @dataclass(frozen=True)
 class AgentResult:
@@ -86,6 +96,9 @@ class AgentResult:
     token_usage: dict[str, int] | None = None
     """Token usage statistics"""
 
+    routing_info: dict[str, Any] | None = None
+    """PHASE 125: Latency-aware routing info (tier, model, latency)"""
+
 
 class Agent:
     """
@@ -96,15 +109,27 @@ class Agent:
     Example:
         class MyAgent(Agent):
             async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
-                # Agent logic here
                 return {"result": "success"}
 
         agent = MyAgent(AgentConfig("my_agent", "custom"))
         result = await agent.run({"input": "data"})
     """
 
+    async def _on_failure_hook(
+        self, error: Exception, input_data: dict[str, Any], attempt: int
+    ) -> dict[str, Any] | None:
+        """
+        Phase 86: Self-Correction Engine Hook.
+        Override this to modify input_data or state before the next retry attempt.
+        Returns modified input_data or None to continue with original.
+        """
+        return None
+
     DEFAULT_CAPABILITIES: list[str] = []
     """Default capabilities for the agent class if not overridden in config."""
+
+    REQUIRED_DEPENDENCIES: dict[str, list[str]] = {}
+    """Modules and symbols required for this agent to function."""
 
     def __init__(self, config: AgentConfig, memory: Any = None) -> None:
         """
@@ -112,11 +137,14 @@ class Agent:
 
         Args:
             config: Agent configuration
-            memory: Optional memory interface (VectorMemory)
+            memory: Optional memory interface (MemoryInterface)
         """
         self.config = config
         self.memory = memory
-        self.logger = structlog.get_logger(agent_name=config.name)
+        if structlog:
+            self.logger = structlog.get_logger(agent_name=config.name)
+        else:
+            self.logger = get_logger(config.name)
         if _tracing_available and _tracer:
             self.tracer = _tracer
         else:
@@ -136,160 +164,191 @@ class Agent:
         Returns:
             AgentResult with status, output, and metadata
         """
-        import time
-
         start_time = time.time()
         retries_used = 0
 
         # Reset token usage for this run
-        from src.llm_client import token_usage_var
 
-        token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+        # Use a token to ensure we can restore if needed, though usually not required for reset
+        llm_client.token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+        # routing_info_var will be set by LLMClient.generate_async if called
 
-        # Validate input
-        try:
-            self._validate_input(input_data)
-        except Exception as e:
+        # Phase 55: Dependency Validation
+        if self.REQUIRED_DEPENDENCIES and not validate_agent_dependencies(
+            self.__class__.__name__, self.REQUIRED_DEPENDENCIES
+        ):
             return AgentResult(
                 agent_name=self.config.name,
                 status="failure",
                 output={},
-                error=f"Input validation failed: {str(e)}",
+                error=f"Dependency validation failed for {self.__class__.__name__}",
                 duration_seconds=time.time() - start_time,
                 retries_used=0,
             )
 
-        # Context Injection
-        if "request" in input_data:
+        # PHASE 22: Start CoT Trace
+        trace_id = trace_manager.start_trace(self.config.name, input_data)
+
+        try:
+            # Validate input
             try:
-                from src.context_provider import get_context_provider
-
-                provider = get_context_provider()
-                context = await provider.get_context(input_data["request"], limit=3)
-
-                if context:
-                    input_data["global_context"] = context
-                    # Also provide a formatted version for easier prompt insertion
-                    input_data["formatted_context"] = provider.format_context_for_prompt(context)
-
-                    # Compatibility with legacy memory_context
-                    if context.get("memory"):
-                        input_data["memory_context"] = [
-                            f"[Memory {item['score']:.2f}]: {item['content']}" for item in context["memory"]
-                        ]
+                self._validate_input(input_data)
             except Exception as e:
-                self.logger.warning(f"Global context retrieval failed: {e}")
+                result = AgentResult(
+                    agent_name=self.config.name,
+                    status="failure",
+                    output={},
+                    error=f"Input validation failed: {str(e)}",
+                    duration_seconds=time.time() - start_time,
+                    retries_used=0,
+                )
+                trace_manager.complete_trace(output_data={}, status="failure", error=str(e))
+                return result
 
-        # Execute with retries
-        for attempt in range(self.config.retries + 1):
-            try:
-                if self.tracer:
-                    with self.tracer.start_as_current_span(f"agent.{self.config.name}") as span:
-                        span.set_attribute("agent.name", self.config.name)
-                        span.set_attribute("agent.type", self.config.agent_type)
-                        span.set_attribute("attempt", attempt + 1)
+            # Context Injection
+            if "request" in input_data:
+                try:
+                    from src.context_provider import get_context_provider
+
+                    self.logger.info(f"DEBUG [{self.config.name}]: Starting global context retrieval...")
+                    provider = get_context_provider()
+                    context = await provider.get_context(input_data["request"], limit=3)
+                    self.logger.info(f"DEBUG [{self.config.name}]: Global context retrieval finished.")
+
+                    if context:
+                        input_data["global_context"] = context
+                        # Also provide a formatted version for easier prompt insertion
+                        input_data["formatted_context"] = provider.format_context_for_prompt(context)
+
+                        # Compatibility with legacy memory_context
+                        if context.get("memory"):
+                            new_memories = [
+                                f"[Memory {item['score']:.2f}]: {item['content']}" for item in context["memory"]
+                            ]
+                            if "memory_context" in input_data:
+                                # Merge, preserving existing ones
+                                existing = input_data["memory_context"]
+                                if isinstance(existing, list):
+                                    input_data["memory_context"] = existing + new_memories
+                                else:
+                                    input_data["memory_context"] = [str(existing)] + new_memories
+                            else:
+                                input_data["memory_context"] = new_memories
+                except Exception as e:
+                    self.logger.warning(f"Global context retrieval failed: {e}")
+
+            # Execute with retries
+            output = None
+            final_error = None
+            retries_used = 0
+
+            for attempt in range(self.config.retries + 1):
+                retries_used = attempt
+                try:
+                    self.logger.info(f"DEBUG [{self.config.name}]: Starting _execute attempt {attempt + 1}...")
+                    trace_manager.add_step("reasoning", f"Starting execution attempt {attempt + 1}")
+                    if self.tracer:
+                        with self.tracer.start_as_current_span(f"agent.{self.config.name}") as span:
+                            span.set_attribute("agent.name", self.config.name)
+                            span.set_attribute("agent.type", self.config.agent_type)
+                            span.set_attribute("attempt", attempt + 1)
+                            output = await asyncio.wait_for(
+                                self._execute(input_data),
+                                timeout=self.config.timeout,
+                            )
+                            self.logger.info(f"DEBUG [{self.config.name}]: _execute finished.")
+
+                            # Collect and record token usage while span is active
+                            from src.tracing import record_span_tokens
+
+                            token_usage = llm_client.token_usage_var.get()
+                            record_span_tokens(
+                                span,
+                                prompt=token_usage.get("prompt_tokens", 0),
+                                completion=token_usage.get("completion_tokens", 0),
+                                total=token_usage.get("total_tokens", 0),
+                            )
+                    else:
+                        self.logger.info(f"DEBUG [{self.config.name}]: Calling _execute (no tracer)...")
                         output = await asyncio.wait_for(
                             self._execute(input_data),
                             timeout=self.config.timeout,
                         )
+                        self.logger.info(f"DEBUG [{self.config.name}]: _execute (no tracer) finished.")
 
-                        # Collect and record token usage while span is active
-                        from src.llm_client import token_usage_var
-                        from src.tracing import record_span_tokens
+                    # Validate output
+                    self._validate_output(output)
 
-                        token_usage = token_usage_var.get()
-                        record_span_tokens(
-                            span,
-                            prompt=token_usage.get("prompt_tokens", 0),
-                            completion=token_usage.get("completion_tokens", 0),
-                            total=token_usage.get("total_tokens", 0),
-                        )
-                else:
-                    output = await asyncio.wait_for(
-                        self._execute(input_data),
-                        timeout=self.config.timeout,
+                    self.logger.info(
+                        f"Agent {self.config.name} succeeded (attempt {attempt + 1}/{self.config.retries + 1})"
                     )
 
-                # Validate output
-                self._validate_output(output)
+                    # If we reached here, execution was successful
+                    break
 
-                self.logger.info(
-                    f"Agent {self.config.name} succeeded (attempt {attempt + 1}/{self.config.retries + 1})"
-                )
+                except Exception as e:
+                    final_error = str(e)
+                    self.logger.error(f"Agent {self.config.name} failed (attempt {attempt + 1}): {e}")
+                    trace_manager.add_step("error", f"Attempt {attempt + 1} failed: {str(e)}")
 
-                # Collect token usage from LLMClient context for result object
-                from src.llm_client import token_usage_var
+                    if attempt < self.config.retries:
+                        # Exponential backoff
+                        delay = self.config.retry_delay * (2**attempt)
+                        await asyncio.sleep(delay)
 
-                token_usage = token_usage_var.get()
+                        # Call failure hook for self-correction
+                        new_input = await self._on_failure_hook(e, input_data, attempt)
+                        if new_input:
+                            input_data = new_input
+                    else:
+                        # All retries failed
+                        trace_manager.complete_trace(output_data={}, status="failure", error=final_error)
+                        return AgentResult(
+                            agent_name=self.config.name,
+                            status="failure",
+                            output={},
+                            error=final_error,
+                            duration_seconds=time.time() - start_time,
+                            retries_used=retries_used,
+                        )
 
-                # Memory Consolidation
-                if self.memory and "request" in input_data:
-                    try:
-                        # Store the interaction
-                        # We store the request and a summary of the action/result
-                        content = f"Request: {input_data['request']}\nResult: {str(output)}"
-                        self.memory.add(content, metadata={"agent": self.config.name})
-                    except Exception as e:
-                        self.logger.warning(f"Memory storage failed: {e}")
+            # Post-execution success logic
+            token_usage = llm_client.token_usage_var.get()
+            self.logger.info(f"DEBUG: Agent {self.config.name} collected token_usage: {token_usage}")
+            routing_info = llm_client.routing_info_var.get()
 
-                return AgentResult(
-                    agent_name=self.config.name,
-                    status="success",
-                    output=output,
-                    duration_seconds=time.time() - start_time,
-                    retries_used=retries_used,
-                    token_usage=token_usage if token_usage["total_tokens"] > 0 else None,
-                )
+            # PHASE 22: Complete CoT Trace
+            trace_manager.complete_trace(output_data=output, status="success")
 
-            except TimeoutError:
-                error_msg = f"Agent execution timeout after {self.config.timeout}s"
-                self.logger.warning(f"{error_msg} (attempt {attempt + 1})")
-                retries_used = attempt
+            # Memory Consolidation
+            if self.memory and "request" in input_data:
+                try:
+                    # Store the interaction
+                    content = f"Request: {input_data['request']}\nResult: {str(output)}"
+                    self.memory.add(content, metadata={"agent": self.config.name})
+                except Exception as e:
+                    self.logger.warning(f"Memory storage failed: {e}")
 
-                if attempt < self.config.retries:
-                    delay = self.config.retry_delay * (2**attempt)
-                    self.logger.info(f"Retrying in {delay}s...")
-                    await asyncio.sleep(delay)
-                    continue
-
-                return AgentResult(
-                    agent_name=self.config.name,
-                    status="failure",
-                    output={},
-                    error=error_msg,
-                    duration_seconds=time.time() - start_time,
-                    retries_used=retries_used,
-                )
-
-            except Exception as e:
-                error_msg = str(e)
-                self.logger.warning(f"Agent error: {error_msg} (attempt {attempt + 1})")
-                retries_used = attempt
-
-                if attempt < self.config.retries:
-                    delay = self.config.retry_delay * (2**attempt)
-                    self.logger.info(f"Retrying in {delay}s...")
-                    await asyncio.sleep(delay)
-                    continue
-
-                return AgentResult(
-                    agent_name=self.config.name,
-                    status="failure",
-                    output={},
-                    error=error_msg,
-                    duration_seconds=time.time() - start_time,
-                    retries_used=retries_used,
-                )
-
-        # Should not reach here, but handle gracefully
-        return AgentResult(
-            agent_name=self.config.name,
-            status="failure",
-            output={},
-            error="Unknown error during agent execution",
-            duration_seconds=time.time() - start_time,
-            retries_used=retries_used,
-        )
+            return AgentResult(
+                agent_name=self.config.name,
+                status="success",
+                output=output,
+                duration_seconds=time.time() - start_time,
+                retries_used=retries_used,
+                token_usage=token_usage,
+                routing_info=routing_info,
+            )
+        except Exception as e:
+            self.logger.error(f"Unhandled error in agent {self.config.name}: {e}")
+            trace_manager.complete_trace(output_data={}, status="failure", error=str(e))
+            return AgentResult(
+                agent_name=self.config.name,
+                status="failure",
+                output={},
+                error=str(e),
+                duration_seconds=time.time() - start_time,
+                retries_used=retries_used,
+            )
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         """

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\infra_replicator.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.1, 0.85, '#', '1.0', '150', '2026-01-30', 'VO3LK3R_', 'VO3LK3R_CURRENT_TIME', 'agent_node', 'agent_worker', 'config_placeholder', 'content', 'cpu_count', 'cwd', 'dependencies', 'details', 'directories', 'directory', 'docs', 'executed', 'failed', 'governance', 'healthy', 'id', 'linux', 'load', 'master', 'node_count', 'node_id', 'nodes', 'os', 'os_release', 'path', 'pending', 'phase', 'primary', 'promptops', 'provisioning', 'python_version', 'replications_count', 'requester', 'requirements.txt', 'scripts', 'source_environment', 'src', 'status', 'target_load', 'timestamp', 'type', 'utf-8', 'version', 'w', 'worker']

@@ -8,21 +8,26 @@ GITOPS:
   stack:
     language: python
     framework: fastapi
-    package_manager: poetry
+    package_manager: pip
     testing: pytest
     lint: ruff
-    format: black
+    format: ruff
   services:
-    - name: api
+    - name: mcp-server
       port: 8000
       docker: true
       health: /health
       env:
-        - APP_ENV=dev
-      secrets:
-        - DATABASE_URL
-      db: sqlite
-      cache: none
+        - APP_ENV=prod
+    - name: dashboard-backend
+      port: 8001
+      docker: true
+      health: /health
+      env:
+        - APP_ENV=prod
+    - name: dashboard-frontend
+      port: 80
+      docker: true
   cicd:
     targets: actions
     jobs: [build, test, lint, scan, release, deploy]

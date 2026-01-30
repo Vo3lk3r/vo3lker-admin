@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\black_box.py
+# hypothesis_version: 6.151.4
+
+[b'\n', '0', 'BlackBoxRecorder', 'a', 'agent_name', 'black_box.jsonl', 'current_hash', 'details', 'event_type', 'logs', 'previous_hash', 'rb', 'timestamp', 'utf-8']

@@ -16,25 +16,15 @@ project_root = Path(__file__).resolve().parent.parent
 if str(project_root) not in sys.path:
     sys.path.append(str(project_root))
 
-import pandas as pd
-import plotly.express as px
-import streamlit as st
+import pandas as pd  # noqa: E402
+import plotly.express as px  # noqa: E402
+import streamlit as st  # noqa: E402
+from streamlit_agraph import Config, Edge, Node, agraph  # noqa: E402
 
-OPTIONAL_IMPORT_ERRORS: dict[str, str] = {}
-
-try:
-    from streamlit_agraph import Config, Edge, Node, agraph
-
-    AGRAPH_AVAILABLE = True
-except Exception as exc:
-    Config = Edge = Node = agraph = None  # type: ignore[assignment]
-    AGRAPH_AVAILABLE = False
-    OPTIONAL_IMPORT_ERRORS["streamlit_agraph"] = f"{type(exc).__name__}: {exc}"
-
-from src.agent_orchestrator import AgentOrchestrator
-from src.agents.base import AgentConfig
-from src.agents.goal_decomposition import GoalDecompositionAgent
-from src.agents.implementations import (
+from src.agent_orchestrator import AgentOrchestrator  # noqa: E402
+from src.agents.base import AgentConfig  # noqa: E402
+from src.agents.goal_decomposition import GoalDecompositionAgent  # noqa: E402
+from src.agents.implementations import (  # noqa: E402
     ContentProducerAgent,
     DevOpsEngineerAgent,
     FinanceControllerAgent,
@@ -42,12 +32,17 @@ from src.agents.implementations import (
     GeneralistAgent,
     LegalNavigatorAgent,
 )
-from src.config import settings
-from src.governance.alignment_twin import get_alignment_twin
-from src.governance.singularity import get_alignment_monitor, get_ethics_manager
-from src.optimization.meta_optimizer import MetaOptimizer
-from src.orchestration.global_manager import GlobalWorkflowManager
-from src.orchestration.knowledge_mesh import get_knowledge_mesh
+from src.config import settings  # noqa: E402
+from src.governance.alignment_twin import get_alignment_twin  # noqa: E402
+from src.governance.recovery import get_recovery_engine  # noqa: E402
+from src.governance.singularity import get_alignment_monitor, get_ethics_manager  # noqa: E402
+from src.optimization.meta_optimizer import MetaOptimizer  # noqa: E402
+from src.orchestration.global_manager import GlobalWorkflowManager  # noqa: E402
+from src.orchestration.knowledge_mesh import get_knowledge_mesh  # noqa: E402
+from src.shared_state import get_shared_state_manager  # noqa: E402
+
+OPTIONAL_IMPORT_ERRORS: dict[str, str] = {}
+AGRAPH_AVAILABLE = bool(agraph)
 
 # Triggering Streamlit refresh
 st.set_page_config(
@@ -62,7 +57,7 @@ st.set_page_config(
 SENSITIVE_STATE_KEYS = {"secrets", "api_keys", "passwords", "tokens", "credentials"}
 
 
-def redact_state(state: dict[str, Any]) -> dict[str, Any]:
+def redact_state(state: Any) -> Any:
     """Recursively redact sensitive keys from state."""
     if not isinstance(state, dict):
         return state
@@ -217,7 +212,7 @@ def show_dashboard(orchestrator):
     st.header("📊 System Dashboard")
 
     # Summary Metrics
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3 = st.columns(3)
 
     state = orchestrator.get_state()
     history = orchestrator._state.get_history(limit=100)
@@ -537,15 +532,16 @@ def show_self_evolution():
                 st.write("**Analysis:**")
                 st.write(data["analysis"])
 
-                col_old, col_new = st.columns(2)
                 # We don't have the old prompt easily here without loading it again,
                 # but we can show the new one
                 st.write("**New Optimized Prompt:**")
                 st.code(data["new_prompt"], language="markdown")
 
-                if data["status"] == "proposed" and st.button(
-                    f"Apply Evolution for {agent_id}", key=f"apply_{agent_id}"
-                ) and optimizer.prompt_opt.apply_optimization(agent_id, data["new_prompt"]):
+                if (
+                    data["status"] == "proposed"
+                    and st.button(f"Apply Evolution for {agent_id}", key=f"apply_{agent_id}")
+                    and optimizer.prompt_opt.apply_optimization(agent_id, data["new_prompt"])
+                ):
                     st.success(f"Applied optimization for {agent_id}!")
                     data["status"] = "applied"
                     st.rerun()
@@ -1068,6 +1064,54 @@ def show_singularity_governance():
 
     ethics_manager = get_ethics_manager()
     alignment_monitor = get_alignment_monitor()
+    recovery_engine = get_recovery_engine()
+
+    # --- Recovery & Diagnostic (Phase 85) ---
+    state_manager = get_shared_state_manager()
+    interlock_status = state_manager.get("global:interlock:status")
+    last_healing = state_manager.get("global:healing:last_action")
+
+    if last_healing:
+        st.success(
+            f"🩹 **Last Autonomous Healing:** {last_healing.get('type')} at {datetime.fromtimestamp(last_healing.get('timestamp', 0)).strftime('%H:%M:%S')}"
+        )
+
+    if interlock_status == "HALTED":
+        st.error("🚨 SYSTEM HALTED: Global Interlock Active")
+        col_rec1, col_rec2, col_rec3 = st.columns([1, 1, 1])
+        with col_rec1:
+            if st.button("🔍 Run Autonomous Diagnosis"):
+                loop = get_event_loop()
+                diagnosis = loop.run_until_complete(recovery_engine.diagnose_halt())
+                st.session_state.last_diagnosis = diagnosis
+                st.rerun()
+
+            if "last_diagnosis" in st.session_state:
+                diag = st.session_state.last_diagnosis
+                st.write("**Diagnosis Result:**")
+                st.json(diag)
+                st.info(f"💡 {diag['recommendation']}")
+
+        with col_rec2:
+            if st.button("🩹 Apply Self-Correction"):
+                loop = get_event_loop()
+                success = loop.run_until_complete(recovery_engine.apply_autonomous_corrections())
+                if success:
+                    st.success("Self-correction applied successfully.")
+                else:
+                    st.error("Self-correction failed or no corrections available.")
+                st.rerun()
+
+        with col_rec3:
+            st.warning("Manual override required for restart if drift probability is high.")
+            if st.button("♻️ Attempt Safe Restart"):
+                loop = get_event_loop()
+                success = loop.run_until_complete(recovery_engine.attempt_safe_restart())
+                if success:
+                    st.success("System resumed operation.")
+                    st.rerun()
+                else:
+                    st.error("Restart blocked by safety constraints.")
 
     # --- Alignment Metrics ---
     st.subheader("Alignment Monitor")
@@ -1129,7 +1173,17 @@ def show_singularity_governance():
 
     # --- Alignment History Chart ---
     if alignment_monitor.history:
-        st.subheader("📉 Long-term Alignment Trend")
+        st.subheader("📉 Alignment Drift Analysis")
+
+        metrics = alignment_monitor.get_drift_metrics()
+        col_m1, col_m2, col_m3, col_m4 = st.columns(4)
+
+        status_color = {"stable": "green", "warning": "orange", "danger": "red"}.get(metrics["status"], "gray")
+        col_m1.markdown(f"**Status:** :{status_color}[{metrics['status'].upper()}]")
+        col_m2.metric("Avg Alignment", f"{metrics['avg_alignment']:.2f}")
+        col_m3.metric("Drift Slope", f"{metrics['drift_slope']:.4f}")
+        col_m4.metric("Drift Prob", f"{metrics['drift_probability'] * 100:.1f}%")
+
         df_alignment = pd.DataFrame(alignment_monitor.history)
         df_alignment["Time"] = pd.to_datetime(df_alignment["timestamp"], unit="s")
 
@@ -1180,7 +1234,7 @@ def show_singularity_governance():
                         st.write(f"- ⚠️ {c}")
 
                 # Record for alignment monitor simulation
-                alignment_monitor.record_interaction(goal, {"status": "simulated"}, assessment)
+                loop.run_until_complete(alignment_monitor.record_interaction(goal, {"status": "simulated"}, assessment))
                 st.info("Interaction recorded in Alignment Monitor.")
             except Exception as e:
                 st.error(f"Error during assessment: {e}")
@@ -1198,8 +1252,8 @@ def show_ecosystem_stress_test():
             st.code(err)
         return
 
-    get_stress_automation, EcosystemStressTester = stress_modules
-    tester = EcosystemStressTester()
+    get_stress_automation, ecosystem_stress_tester_cls = stress_modules
+    tester = ecosystem_stress_tester_cls()
     automation = get_stress_automation()
 
     col1, col2, col3 = st.columns(3)

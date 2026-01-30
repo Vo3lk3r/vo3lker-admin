@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.1",
+  "generated_at": "2026-01-30T16:10:28.591337",
+  "metrics": {
+    "eval_seconds": 1.4438884999999573,
+    "evaluator_durations": {
+      "step_accuracy": 0.0008742999998503365,
+      "data_integrity": 0.2808755999958521,
+      "completion_rate": 0.02728209999804676,
+      "semantic_quality": 0.26393730000745563,
+      "performance_governance": 0.0007114000000001397,
+      "cost_governance": 0.0001708999916445464
+    },
+    "verify_total_seconds": 1.4438884999999573
+  }
+}

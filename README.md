@@ -227,8 +227,8 @@ pytest tests/test_determinism.py -v
 
 - [AGENTS.md](AGENTS.md) - Multi-agent architecture
 - [EVALUATORS.md](docs/EVALUATORS.md) - Evaluator framework contracts
-- [ERROR_HANDLING.md](ERROR_HANDLING.md) - Exit codes + error categories
-- [TRACING.md](TRACING.md) - OpenTelemetry observability
+- [ERROR_HANDLING.md](docs/ERROR_HANDLING.md) - Exit codes + error categories
+- [TRACING.md](docs/TRACING.md) - OpenTelemetry observability
 - [PHASE_4_5_IMPLEMENTATION.md](docs/archive/PHASE_4_5_IMPLEMENTATION.md) - Semantic evaluator details
 
 ---
@@ -347,13 +347,13 @@ pwsh ./vo3lkr.ps1 verify
 - **Target Phase 6**: 75%+
 - **Enforcement**: Phase 4 (`--fail-under=50`), Phase 5+ graduated thresholds
 
-See [COVERAGE_THRESHOLDS.md](COVERAGE_THRESHOLDS.md) for details.
+See [COVERAGE_THRESHOLDS.md](docs/COVERAGE_THRESHOLDS.md) for details.
 
 ### Security Baseline
 - **CVE Scan**: 1 finding (urllib3 2.6.2 → upgrade to 2.6.3)
 - **Static Analysis**: 9 LOW-severity warnings (acceptable for DevOps tooling)
 
-See [SECURITY_BASELINE.md](SECURITY_BASELINE.md) for remediation roadmap.
+See [SECURITY_BASELINE.md](docs/SECURITY_BASELINE.md) for remediation roadmap.
 
 ### Performance Baseline
 - **Test Suite**: ~15s (132 tests)
@@ -361,7 +361,7 @@ See [SECURITY_BASELINE.md](SECURITY_BASELINE.md) for remediation roadmap.
 - **Evaluation Core**: ~2.5s (50 scenarios)
 - **Evaluation Full**: ~10-25s (50 scenarios + Azure OpenAI)
 
-See [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) for monitoring.
+See [PERFORMANCE_BASELINE.md](docs/PERFORMANCE_BASELINE.md) for monitoring.
 
 ---
 

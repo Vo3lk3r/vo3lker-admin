@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -45,18 +45,24 @@ def test_llm_client_enforces_budget(mock_azure_client):
     budget.reset()
     budget.set_limit(50)  # Very low limit
 
-    client = LLMClient()
-    client.client = mock_azure_client  # Inject mock
+    # PHASE 103: Disable cache for this test to ensure budget accounting works
+    mock_settings = MagicMock()
+    mock_settings.llm_cache_enabled = False
+    mock_settings.app_env = "test"
 
-    # First call (usage 30) - Should succeed
-    client.generate("sys", "user")
-    assert budget.get_status().used == 30
+    with patch("src.llm_client.settings", mock_settings):
+        client = LLMClient()
+        client.client = mock_azure_client  # Inject mock
 
-    # Second call (usage 30, total 60) - Should succeed initially but trip limit after
-    client.generate("sys", "user")
-    assert budget.get_status().used == 60
-    assert budget.get_status().is_exceeded
-
-    # Third call - Should be blocked BEFORE API call
-    with pytest.raises(RuntimeError, match="Token budget exceeded"):
+        # First call (usage 30) - Should succeed
         client.generate("sys", "user")
+        assert budget.get_status().used == 30
+
+        # Second call (usage 30, total 60) - Should succeed initially but trip limit after
+        client.generate("sys", "user")
+        assert budget.get_status().used == 60
+        assert budget.get_status().is_exceeded
+
+        # Third call - Should be blocked BEFORE API call
+        with pytest.raises(RuntimeError, match="Token budget exceeded"):
+            client.generate("sys", "user")

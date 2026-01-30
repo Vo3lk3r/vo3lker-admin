@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\tools\performance_dashboard.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.1, 0.5, 1.5, 2.0, 2.5, 5.0, 80.0, '#17a2b8', '#20c997', '#28a745', '#667eea', '#6c757d', '#6f42c1', '#764ba2', '#dc3545', '#e83e8c', '#fd7e14', '#ffc107', '%', '%Y-%m-%d %H:%M', '%Y-%m-%d %H:%M:%S', ', ', '--days', '--history', '--output', '--verbose', '-v', '</div>', '</div></div>', 'Cache Hit Rate', 'Hashing Ratio', 'P95 Regression', '__main__', 'bar', 'cache_hit_rate', 'color', 'eval_pass_rate', 'eval_seconds', 'evaluator_durations', 'files_per_second', 'forecast', 'governance', 'healing_actions', 'high', 'low', 'marker', 'medium', 'message', 'metrics', 'name', 'r_squared', 'runs', 'severity', 'slope', 'store_true', 'timestamp', 'triggers_violated', 'type', 'utf-8', 'verify_total_seconds', 'violations', 'x', 'y', 'z_score']

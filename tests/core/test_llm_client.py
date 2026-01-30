@@ -16,6 +16,13 @@ def mock_settings():
         mock_settings.azure_openai_api_version = "2024-08-01-preview"
         mock_settings.azure_openai_endpoint = "https://test.openai.azure.com/"
         mock_settings.azure_openai_api_key = "test-key"
+        mock_settings.llm_cache_enabled = False
+        mock_settings.app_env = "test"  # Use test env to allow budget reset
+
+        from src.cost_control import get_token_budget
+
+        get_token_budget().reset()
+
         yield mock_settings
 
 

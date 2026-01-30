@@ -1,0 +1,25 @@
+{
+    "name": "Automated Funnel Optimization",
+    "id": "biz_funnel_opt",
+    "description": "Optimizes sales funnels through data analysis and content iteration.",
+    "steps": [
+        {
+            "id": "analyze_funnel",
+            "agent": "FunnelBuilderAgent",
+            "description": "Review current conversion rates and drop-off points.",
+            "depends_on": []
+        },
+        {
+            "id": "create_variants",
+            "agent": "ContentProducerAgent",
+            "description": "Draft new ad copy and landing page variants for A/B testing.",
+            "depends_on": ["analyze_funnel"]
+        },
+        {
+            "id": "deploy_test",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Configure and deploy the A/B test infrastructure.",
+            "depends_on": ["create_variants"]
+        }
+    ]
+}

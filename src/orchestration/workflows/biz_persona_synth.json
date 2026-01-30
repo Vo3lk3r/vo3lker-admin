@@ -1,0 +1,29 @@
+{
+    "name": "Customer Persona Synthesis",
+    "id": "biz_persona_synth",
+    "description": "Derives product features from customer feedback and market analysis.",
+    "steps": [
+        {
+            "id": "feedback_extraction",
+            "agent": "GeneralistAgent",
+            "description": "Analyze customer support logs and social feedback for pain points.",
+            "depends_on": []
+        },
+        {
+            "id": "feature_ideation",
+            "agent": "GeneralistAgent",
+            "description": "Decompose pain points into concrete product feature requirements.",
+            "depends_on": [
+                "feedback_extraction"
+            ]
+        },
+        {
+            "id": "compliance_check",
+            "agent": "LegalNavigatorAgent",
+            "description": "Verify proposed features against regulatory and privacy standards.",
+            "depends_on": [
+                "feature_ideation"
+            ]
+        }
+    ]
+}

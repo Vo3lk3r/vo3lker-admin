@@ -1,0 +1,24 @@
+{
+    "name": "Cloud Cost & FinOps Optimizer",
+    "description": "Audits infrastructure spending and performs automatic rightsizing.",
+    "steps": [
+        {
+            "id": "audit_costs",
+            "agent": "FinanceControllerAgent",
+            "description": "Analyze cloud billing data and identify cost spikes.",
+            "depends_on": []
+        },
+        {
+            "id": "resource_mapping",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Map costs to specific services and identify underutilized resources.",
+            "depends_on": ["audit_costs"]
+        },
+        {
+            "id": "optimize_scaling",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Adjust scaling policies and instance types for cost efficiency.",
+            "depends_on": ["resource_mapping"]
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "Affiliate Revenue Accelerator",
+    "id": "biz_affiliate_acc",
+    "description": "Identifies trends and automates affiliate content creation.",
+    "steps": [
+        {
+            "id": "trend_discovery",
+            "agent": "GeneralistAgent",
+            "description": "Scan platforms for trending products and high-gravity affiliate offers.",
+            "depends_on": []
+        },
+        {
+            "id": "generate_content",
+            "agent": "ContentProducerAgent",
+            "description": "Create SEO-optimized reviews and bridge page content.",
+            "depends_on": ["trend_discovery"]
+        },
+        {
+            "id": "design_funnel",
+            "agent": "FunnelBuilderAgent",
+            "description": "Construct the affiliate bridge funnel and email sequence.",
+            "depends_on": ["generate_content"]
+        }
+    ]
+}

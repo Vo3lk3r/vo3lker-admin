@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\ssot_csv.py
+# hypothesis_version: 6.151.4
+
+[1024, ',', '_id', 'append_row', 'ensure_register', 'id', 'r', 'rb', 'read_csv', 'read_register', 'read_schema_required', 'registers', 'required', 'sha256_bytes', 'update_csv_row_by_id', 'update_row_by_pk', 'updated_at', 'utf-8', 'w']

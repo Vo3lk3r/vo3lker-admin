@@ -1,0 +1,24 @@
+{
+    "name": "Revenue Leakage Detector",
+    "description": "Audits financial data to identify inefficiencies, cost spikes, and unbilled services.",
+    "steps": [
+        {
+            "id": "financial_audit",
+            "agent": "FinanceControllerAgent",
+            "description": "Cross-reference API costs, infrastructure spend, and revenue streams.",
+            "depends_on": []
+        },
+        {
+            "id": "detect_inefficiencies",
+            "agent": "FinanceControllerAgent",
+            "description": "Identify cost-revenue gaps and operational leakage points.",
+            "depends_on": ["financial_audit"]
+        },
+        {
+            "id": "optimization_plan",
+            "agent": "FunnelBuilderAgent",
+            "description": "Generate a strategic plan to recover lost revenue and optimize margins.",
+            "depends_on": ["detect_inefficiencies"]
+        }
+    ]
+}

@@ -93,6 +93,7 @@ class SmartRetryAgent(Agent):
                 from src.llm_client import token_usage_var
 
                 token_usage = token_usage_var.get()
+                self.logger.info(f"DEBUG: SmartRetryAgent collected token_usage: {token_usage}")
 
                 return AgentResult(
                     agent_name=self.config.name,
@@ -100,7 +101,7 @@ class SmartRetryAgent(Agent):
                     output=output,
                     duration_seconds=time.time() - start_time,
                     retries_used=retries_used,
-                    token_usage=token_usage if token_usage["total_tokens"] > 0 else None,
+                    token_usage=token_usage if token_usage and token_usage.get("total_tokens", 0) > 0 else None,
                 )
 
             except Exception as e:
@@ -149,26 +150,17 @@ class SmartRetryAgent(Agent):
         """
         Ask LLM to analyze the error and suggest input modifications.
         """
-        prompt = render(
+        system_msg = render("error_correction_system")
+        user_msg = render(
             "error_correction_analysis",
             agent_name=self.config.name,
             input_snippet=str(original_input)[:500],
             error_msg=error_msg,
         )
 
-        # Fallback prompt if template missing
-        if not prompt:
-            prompt = f"""
-            The agent '{self.config.name}' failed with error: {error_msg}.
-            Input was: {str(original_input)[:500]}...
-
-            Suggest corrections to the input parameters to fix this error.
-            Return ONLY valid JSON with keys: "reason" (string) and "new_input" (dict).
-            """
-
         response = await self.llm.generate_async(
-            system_prompt="You are an expert system debugger. Analyze runtime errors and suggest fixes.",
-            user_prompt=prompt,
+            system_prompt=system_msg,
+            user_prompt=user_msg,
             max_tokens=300,
             json_mode=True,
         )

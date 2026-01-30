@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\eval\evaluators\decision_completeness.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.6, 1.0, 100, '12m', '12m_baseline', '12m_conservative', '12m_optimistic', '3m', '3m_baseline', '3m_conservative', '3m_optimistic', '6m', '6m_baseline', '6m_conservative', '6m_optimistic', 'CONDITIONAL', 'GO', 'NO-GO', 'baseline', 'conservative', 'decision', 'fail', 'fields_validated', 'forecast', 'idea_id', 'invalid_fields', 'metadata', 'missing_fields', 'optimistic', 'partial', 'pass', 'query_id', 'reason', 'reasoning', 'response_id', 'score', 'status', 'title']

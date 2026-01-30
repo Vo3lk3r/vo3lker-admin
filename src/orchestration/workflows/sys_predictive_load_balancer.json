@@ -1,0 +1,24 @@
+{
+    "name": "Predictive Load Balancer",
+    "description": "Uses historical data to predict resource needs and scale infrastructure proactively.",
+    "steps": [
+        {
+            "id": "analyze_load_history",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Process historical traffic and resource consumption data.",
+            "depends_on": []
+        },
+        {
+            "id": "predict_peaks",
+            "agent": "GeneralistAgent",
+            "description": "Forecast upcoming load peaks using pattern recognition.",
+            "depends_on": ["analyze_load_history"]
+        },
+        {
+            "id": "preemptive_scaling",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Adjust infrastructure capacity ahead of predicted demand peaks.",
+            "depends_on": ["predict_peaks"]
+        }
+    ]
+}

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\recovery.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.4, 0.5, 0.7, 1.0, 'HALTED', 'RUNNING', '_instance', 'alignment_score', 'critical_violations', 'drift', 'drift_metrics', 'drift_probability', 'message', 'primary_reason', 'recommendation', 'status', 'timestamp', 'unsafe action']

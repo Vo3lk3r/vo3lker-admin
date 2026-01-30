@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\tool_diagnosis.py
+# hypothesis_version: 6.151.4
+
+[500, 'FIX:', 'LLM diagnosis failed', 'SUGGESTION:', 'TOOL_DIAGNOSTICIAN', 'completed', 'config', 'connection', 'content', 'denied', 'detected_categories', 'diagnosing', 'disconnected', 'environment', 'error_analysis', 'error_context', 'findings', 'forbidden', 'invalid', 'last_error', 'llm_analysis', 'mcp_governance', 'missing', 'not found', 'permission', 'refused', 'remediation', 'required', 'schema', 'self_healing', 'status', 'suggested_category', 'suggested_exit_code', 'timeout', 'timestamp', 'tool', 'tool_diagnosis', 'tool_diagnosis_agent', 'tool_name', 'typeerror', 'unauthorized', 'unavailable', 'unknown', 'validation']

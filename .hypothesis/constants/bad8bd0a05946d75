@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\utils\forecasting.py
+# hypothesis_version: 6.151.4
+
+[0.0, 1.0, 3600, 'ForecastingEngine', 'avg_daily', 'avg_daily_cost', 'down', 'elapsed_seconds', 'eta_timestamp', 'inf', 'monthly_forecast', 'remaining_seconds', 'total_forecast', 'trend', 'up', 'velocity_per_hour']

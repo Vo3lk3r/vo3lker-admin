@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\singularity.py
+# hypothesis_version: 6.151.4
+
+[-0.1, 0.0, 0.01, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.9, 1.0, 300, 'ETHICS_EVALUATOR', 'General Safety', 'action_type', 'aligned', 'alignment_score', 'api_call', 'assessment', 'avg_alignment', 'concerns', 'content', 'danger', 'dangerous', 'delete_file', 'depth', 'details', 'drift_probability', 'drift_slope', 'error', 'ethics_agent', 'ethics_board_system', 'executing', 'failure', 'goal', 'history', 'is_safe', 'is_system_file', 'iso_time', 'level', 'logs', 'misaligned', 'neutral', 'outcome_status', 'payment', 'perfect', 'recommendations', 'recursive', 'stable', 'status', 'std_dev', 'success', 'target_policy', 'timestamp', 'total_assessments', 'trace_id', 'unknown', 'utf-8', 'w', 'warning']

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\adversarial_agent.py
+# hypothesis_version: 6.151.4
+
+[100, 500, 'adversarial_red_team', 'attack_payload', 'attack_vector', 'creative', 'high', 'ignore', 'medium', 'payload_preview', 'potential_impact', 'prompt_injection', 'recommendation', 'security', 'success', 'target', 'target_agent', 'unknown', 'vector']

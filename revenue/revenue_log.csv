@@ -1,0 +1,3 @@
+Timestamp,Transaction_ID,Offer_ID,Amount,Currency,Status,UTM_Source,UTM_Medium,Evidence_Link
+2026-01-28 10:15:00,TXN-001,OFF-001,0.00,EUR,Completed,direct,none,EVID-007
+2026-01-28 14:30:00,TXN-002,OFF-001,0.00,EUR,Completed,google,cpc,EVID-007

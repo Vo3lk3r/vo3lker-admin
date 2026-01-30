@@ -83,6 +83,89 @@ def get_system_logs():
     return list(reversed(logs))
 
 
+@router.get("/training/status")
+def get_training_status():
+    """Get status of the background trainer."""
+
+    training_log = settings.repo_root / "logs" / "training.log"
+    status = "inactive"
+    last_iteration = 0
+    last_goal = "None"
+
+    # Check if process might be running (simplified heuristic)
+    if training_log.exists():
+        try:
+            lines = training_log.read_text(encoding="utf-8").splitlines()
+            if lines:
+                last_line = lines[-1]
+                if "Batch-Iteration" in last_line:
+                    status = "active"
+
+                # Try to find last iteration and goal
+                for line in reversed(lines):
+                    if "Iteration" in line and last_iteration == 0:
+                        parts = line.split("Iteration")
+                        if len(parts) > 1:
+                            try:
+                                last_iteration = int(parts[1].split()[0])
+                            except:
+                                pass
+                    if "Ziel:" in line and last_goal == "None":
+                        last_goal = line.split("Ziel:")[1].strip()
+        except Exception:
+            pass
+
+    return {
+        "status": status,
+        "current_iteration": last_iteration,
+        "last_goal": last_goal,
+        "total_cycles": 500,  # Hardcoded target for now
+    }
+
+
+@router.get("/training/blindspots")
+def get_training_blindspots():
+    """Returns identified code blindspots for the heatmap."""
+    from src.utils.blindspot_scanner import BlindspotScanner
+
+    scanner = BlindspotScanner()
+    report = scanner.scan()
+    return report
+
+
+@router.get("/training/heatmap")
+def get_training_heatmap():
+    """Generates data for a 2D heatmap of code coverage/blindspots."""
+    from src.utils.blindspot_scanner import BlindspotScanner
+
+    scanner = BlindspotScanner()
+    report = scanner.scan()
+
+    # Transform blindspots into heatmap-friendly format
+    heatmap_data = []
+    for category, files in report.items():
+        if category == "critical_areas":
+            for f in files:
+                heatmap_data.append({"file": f, "intensity": 0.9, "status": "CRITICAL"})
+        elif category == "untested_files":
+            for f in files:
+                heatmap_data.append({"file": f, "intensity": 0.6, "status": "UNTESTED"})
+
+    return heatmap_data
+
+
+def get_training_logs():
+    """Helper to get training logs."""
+    training_log = settings.repo_root / "logs" / "training.log"
+    if training_log.exists():
+        try:
+            lines = training_log.read_text(encoding="utf-8").splitlines()
+            return list(reversed(lines[-20:]))
+        except Exception:
+            return []
+    return []
+
+
 @router.get("/compliance/alerts")
 def get_compliance_alerts():
     """Get active compliance alerts from output/alert_history.json."""

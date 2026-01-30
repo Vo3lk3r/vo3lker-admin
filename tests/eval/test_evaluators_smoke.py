@@ -4,6 +4,7 @@ from pathlib import Path
 
 from eval.evaluators.completion_rate import CompletionRateEvaluator
 from eval.evaluators.data_integrity import DataIntegrityEvaluator
+from eval.evaluators.semantic_quality import SemanticQualityEvaluator
 
 
 def test_data_integrity_evaluator_smoke(tmp_path: Path):
@@ -52,3 +53,37 @@ def test_completion_rate_evaluator_smoke(tmp_path: Path):
     assert result["completion_rate"] > 0.0
     assert result["status"] in ("pass", "partial", "fail")
     assert "present_outputs" in result
+
+
+def test_semantic_quality_evaluator_smoke():
+    """Test SemanticQualityEvaluator with fallback heuristic."""
+    evaluator = SemanticQualityEvaluator()
+    evaluator.cache = None  # Disable cache to test new logic
+
+    # Test success case (should be pass)
+    result_success = evaluator(
+        query_id="verify_001",
+        exit_code=0,
+        status="success",
+        output_sample="All steps completed successfully. VERIFY_SUMMARY generated.",
+    )
+    assert result_success["status"] == "pass"
+    assert result_success["score"] >= 0.70
+
+    # Test failure case with clear message (should be pass due to error category recognition)
+    result_fail = evaluator(
+        query_id="verify_002",
+        exit_code=1,
+        status="failed",
+        output_sample="Connection timeout: Could not reach the API server.",
+    )
+    # With exit_code 1, fallback completeness=0.6, clarity=0.7 -> score=0.65
+    # Plus error category adjustment (+0.15) -> 0.80 (pass)
+    assert result_fail["status"] == "pass"
+    assert result_fail["score"] >= 0.75
+
+    # Test ambiguous failure case (should be partial)
+    result_ambiguous = evaluator(query_id="verify_003", exit_code=1, status="failed", output_sample="Error occurred.")
+    # completeness=0.6, clarity=0.7 (length > 5) -> score=0.65
+    # No category adjustment -> 0.65 (partial)
+    assert result_ambiguous["status"] == "partial"

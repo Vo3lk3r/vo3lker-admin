@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\compliance\chain.py
+# hypothesis_version: 6.151.4
+
+['1.0', 'artifacts', 'build_chain', 'bytes', 'case_id', 'chain_of_custody', 'hash', 'inventory_hash', 'path', 'schema_version', 'sha256', 'type']

@@ -1,0 +1,24 @@
+{
+    "name": "Community Engagement Engine",
+    "description": "Monitors social platforms and engages with the community automatically.",
+    "steps": [
+        {
+            "id": "scan_comments",
+            "agent": "CommunityManagerAgent",
+            "description": "Fetch latest comments from YouTube and TikTok.",
+            "depends_on": []
+        },
+        {
+            "id": "generate_replies",
+            "agent": "CommunityManagerAgent",
+            "description": "Draft and send AI-powered replies to community queries.",
+            "depends_on": ["scan_comments"]
+        },
+        {
+            "id": "sentiment_report",
+            "agent": "RevenueIntelligenceAgent",
+            "description": "Analyze community sentiment and its impact on brand growth.",
+            "depends_on": ["generate_replies"]
+        }
+    ]
+}

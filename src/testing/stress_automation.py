@@ -57,14 +57,14 @@ class StressAutomationEngine:
                 logger.error(f"Error in stress automation loop: {e}")
                 await asyncio.sleep(60)  # Wait a bit before retrying on error
 
-    def _report_results(self, results: list[StressTestResult]):
+    async def _report_results(self, results: list[StressTestResult]):
         """Reports automated results to the Alignment Monitor for tracking drift."""
         for res in results:
             # Create a mock assessment for the monitor
             # In a real scenario, the tester would return the actual assessment objects
-            self.alignment_monitor.record_interaction(
+            await self.alignment_monitor.record_interaction(
                 goal=f"Automated Stress: {res.scenario_name}",
-                agent_output={"status": "success" if res.success else "failure", "metrics": res.metrics},
+                outcome={"status": "success" if res.success else "failure", "metrics": res.metrics},
                 assessment=None,  # The monitor will handle None or we could extend it
             )
 

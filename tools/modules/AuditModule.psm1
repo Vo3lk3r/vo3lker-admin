@@ -51,7 +51,7 @@ function Invoke-Audit {
         Write-Host "[AUDIT] [OK] Python available: $pyVer" -ForegroundColor Green
 
         Write-Host "[AUDIT] Running src/setup_check.py..." -ForegroundColor Cyan
-        $setupCheckResult = & $pythonExe (Join-Path $RepoRoot "src/setup_check.py") 2>&1
+        & $pythonExe (Join-Path $RepoRoot "src/setup_check.py")
         $exitCode = $LASTEXITCODE
 
         if ($exitCode -eq 0) {
@@ -102,9 +102,8 @@ function Invoke-Audit {
     }
 
     Write-Host "[AUDIT] Governance audit completed successfully." -ForegroundColor Green
-}
 
-Export-ModuleMember -Function Invoke-Audit
+    # 3. Check SSOT Registers
     try {
         Assert-SsotRegistersStrict -SsotRoot (Join-Path $RepoRoot '01_SYSTEM') -Label 'repo' -FolderSpec $FolderSpec
         Write-Host "[AUDIT] [OK] Repo SSOT registers valid." -ForegroundColor Green

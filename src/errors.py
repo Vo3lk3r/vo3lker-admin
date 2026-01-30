@@ -36,6 +36,8 @@ class ErrorCategory(IntEnum):
     COMPLIANCE = 5
     IO = 6
     STATE = 7
+    DEPENDENCY = 8
+    LLM = 9
     UNKNOWN = 127
 
 
@@ -470,6 +472,30 @@ def wrap_exception(
 
 
 # ============================================================================
+# LLM Errors (Exit Code 14)
+# ============================================================================
+
+
+class LLMError(Vo3lk3rError):
+    """Base class for LLM-related errors."""
+
+    category = ErrorCategory.LLM
+    exit_code = ExitCode.LLM_ERROR
+
+
+class LLMTransientError(LLMError):
+    """Errors that are temporary and should be retried (e.g. Rate Limit, Timeout)."""
+
+    pass
+
+
+class LLMLogicError(LLMError):
+    """Errors that indicate a failure in reasoning or validation (should trigger Refactor)."""
+
+    pass
+
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -512,6 +538,10 @@ __all__ = [
     "StateError",
     "InvalidStateTransitionError",
     "DependencyError",
-    # Helpers
+    # LLM (14)
+    "LLMError",
+    "LLMTransientError",
+    "LLMLogicError",
+    # Recovery
     "wrap_exception",
 ]

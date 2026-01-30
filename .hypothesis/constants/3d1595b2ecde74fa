@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\resource_trading.py
+# hypothesis_version: 6.151.4
+
+[0.8, 5.0, 100, 'amount', 'buy', 'buyer', 'created_at', 'delivery_time_max', 'filled', 'id', 'market_order', 'open', 'order_id', 'order_type', 'price', 'quality_min', 'repo', 'resource', 'sell', 'seller', 'status', 'swarm_id', 'timestamp', 'trade_execution', 'type', 'updated_at']

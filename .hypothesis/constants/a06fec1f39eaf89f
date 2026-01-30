@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\neural_sync.py
+# hypothesis_version: 6.151.4
+
+[100, 500, 'NeuralSyncEngine', 'content', 'data', 'goal', 'neural_state', 'success_rate', 'swarm_id', 'timestamp', 'type']

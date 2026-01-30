@@ -266,6 +266,85 @@ class PerformanceTracker:
         self.duration = self.end_time - self.start_time
 
 
+_performance_tracker: PerformanceTracker | None = None
+
+
+class MetricsEngine:
+    """
+    PHASE 131: MetricsEngine for architectural analysis.
+    Aggregates performance data for NAS and optimization triggers.
+    """
+
+    def __init__(self, history_path: Path | None = None):
+        self.history_path = history_path or Path("output/performance_history.json")
+
+    async def get_aggregated_metrics(self) -> dict[str, Any]:
+        """
+        Aggregate metrics from history for architectural analysis.
+        PHASE 131: Includes per-agent breakdowns.
+        """
+        history = load_performance_history(self.history_path, days=30)
+
+        aggregated = {
+            "agents": {},
+            "global": {
+                "total_runs": len(history),
+                "p95_latency": 0.0,
+                "avg_success_rate": 0.0,
+            },
+        }
+
+        if not history:
+            return aggregated
+
+        # 1. Global Stats
+        eval_times = [run.get("metrics", {}).get("eval_seconds", 0.0) for run in history if "metrics" in run]
+        if eval_times:
+            aggregated["global"]["p95_latency"] = sorted(eval_times)[int(len(eval_times) * 0.95)]
+            aggregated["global"]["avg_success_rate"] = statistics.mean(
+                [run.get("metrics", {}).get("eval_pass_rate", 0.0) for run in history if "metrics" in run]
+            )
+
+        # 2. Per-Agent Stats (if available in history)
+        # History format: [{"metrics": {"evaluator_durations": {"AgentA": 1.2, ...}}, ...}]
+        agent_data = {}
+        for run in history:
+            durations = run.get("metrics", {}).get("evaluator_durations", {})
+            for agent_name, duration in durations.items():
+                if agent_name not in agent_data:
+                    agent_data[agent_name] = {"durations": [], "successes": 0, "total": 0}
+                agent_data[agent_name]["durations"].append(duration)
+                # Assume success if no specific agent failure in run (simplified for Phase 131)
+                agent_data[agent_name]["total"] += 1
+                if run.get("metrics", {}).get("eval_pass_rate", 1.0) > 0.5:
+                    agent_data[agent_name]["successes"] += 1
+
+        for agent_name, data in agent_data.items():
+            if data["durations"]:
+                p95 = sorted(data["durations"])[int(len(data["durations"]) * 0.95)]
+                avg_rate = data["successes"] / data["total"]
+                aggregated["agents"][agent_name] = {
+                    "p95_latency": round(p95, 3),
+                    "success_rate": round(avg_rate, 2),
+                    "run_count": data["total"]
+                }
+
+        return aggregated
+
+
+def get_metrics_engine() -> MetricsEngine:
+    """Factory for MetricsEngine singleton (simulated)."""
+    return MetricsEngine()
+
+
+def get_performance_tracker() -> PerformanceTracker:
+    """Singleton factory for PerformanceTracker."""
+    global _performance_tracker
+    if _performance_tracker is None:
+        _performance_tracker = PerformanceTracker("global_tracker")
+    return _performance_tracker
+
+
 def write_performance_summary(
     metrics: PerformanceMetrics, output_path: Path, triggers: GovernanceTriggers | None = None
 ) -> None:
@@ -350,6 +429,9 @@ __all__ = [
     "PerformanceMetrics",
     "GovernanceTriggers",
     "PerformanceTracker",
+    "MetricsEngine",
+    "get_metrics_engine",
+    "get_performance_tracker",
     "write_performance_summary",
     "load_performance_history",
     "append_to_history",

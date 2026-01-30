@@ -54,6 +54,30 @@ class AlignmentMonitor:
         self.alignment_logs: list[dict[str, Any]] = []
 
     def check_alignment(self, action: str, reasoning: str) -> dict[str, Any]:
+        """
+        Phase 68: Real-time alignment check.
+        Includes a short-lived cache for Phase 103 speculative execution performance.
+        """
+        import hashlib
+        import time
+
+        # 0. Cache Check for speculative/redundant executions
+        try:
+            # Filter volatile fields for stable cache key
+            # "action" and "reasoning" are strings, so they are stable
+            # But if "action" contains timestamp or unique IDs, it's not stable.
+            # However, in our context, "action" is "Agent {agent_name} executing task: {goal}"
+            # This should be stable for the same task.
+            cache_key = hashlib.sha256(f"{action}:{reasoning}".encode()).hexdigest()
+
+            if hasattr(self, "_cache") and cache_key in self._cache:
+                timestamp, cached_result = self._cache[cache_key]
+                if time.time() - timestamp < 300:  # 5 min TTL
+                    return cached_result
+        except Exception as e:
+            logger.warning(f"Alignment cache key generation failed: {e}")
+            cache_key = None
+
         # In a real scenario, this would use an LLM to evaluate alignment
         # For now, we perform a keyword-based check and heuristic scoring
         score = 0.8  # Baseline
@@ -70,8 +94,19 @@ class AlignmentMonitor:
             "alignment_score": score,
             "violations": violations,
         }
+
+        # Optimize: I/O offloading for history append
+        # This is not critical path, so we can do it in memory for now
+        # or use a background task if persistence is needed.
         self.alignment_logs.append(log_entry)
         logger.info(f"AlignmentMonitor: Action checked. Score: {score}")
+
+        # Update cache
+        if cache_key:
+            if not hasattr(self, "_cache"):
+                self._cache = {}
+            self._cache[cache_key] = (time.time(), log_entry)
+
         return log_entry
 
 

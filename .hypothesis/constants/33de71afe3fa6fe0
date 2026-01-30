@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\policy_manager.py
+# hypothesis_version: 6.151.4
+
+['agent_execution', 'allow', 'allowed_actions', 'condition', 'config/policies.json', 'deny', 'description', 'effect', 'global', 'global:policies', 'id', 'metadata', 'policies', 'scope', 'warn']

@@ -192,12 +192,6 @@ class CachedHasher:
         self._cache.clear()
         self._hits = 0
         self._misses = 0
-
-    def clear(self) -> None:
-        """Clear all cache entries."""
-        self._cache = {}
-        self._hits = 0
-        self._misses = 0
         if self.cache_path.exists():
             try:
                 self.cache_path.unlink()

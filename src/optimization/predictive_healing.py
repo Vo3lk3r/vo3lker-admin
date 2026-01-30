@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import asyncio
+
+import structlog
+
+from src.governance.recovery import get_recovery_engine
+from src.governance.singularity import get_alignment_monitor
+from src.optimization.self_correction import get_self_correction_engine
+from src.shared_state import get_shared_state_manager
+
+logger = structlog.get_logger(__name__)
+
+
+class PredictiveSelfHealingEngine:
+    """
+    Phase 87: Predictive Self-Healing.
+    Combines predictive analytics (Phase 13) with self-correction (Phase 86)
+    to prevent system halts or automatically resolve them.
+    """
+
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._initialized = False
+        return cls._instance
+
+    def __init__(self):
+        if self._initialized:
+            return
+        self.state_manager = get_shared_state_manager()
+        self.alignment_monitor = get_alignment_monitor()
+        self.self_correction = get_self_correction_engine()
+        self.recovery = get_recovery_engine()
+        self._initialized = True
+        logger.info("PredictiveSelfHealingEngine (Phase 87) initialized.")
+
+    async def check_and_heal(self):
+        """
+        Periodically checks system health and drift predictions to apply
+        pre-emptive or reactive healing.
+        """
+        metrics = self.alignment_monitor.get_drift_metrics()
+        drift_prob = metrics.get("drift_probability", 0.0)
+        status = self.state_manager.get("global:interlock:status")
+
+        # 1. Pre-emptive Healing (Prevent Halt)
+        if status == "STABLE" and drift_prob > 0.5:
+            logger.warning(f"PHASE 87: PRE-EMPTIVE HEALING TRIGGERED. Drift Probability: {drift_prob:.2f}")
+            diagnosis = {"primary_reason": "High drift prediction (pre-emptive)", "drift_metrics": metrics}
+            suggestions = await self.self_correction.suggest_corrections(diagnosis)
+            for suggestion in suggestions:
+                await self.self_correction.apply_correction(suggestion)
+
+            # Record the healing action
+            await self.state_manager.set(
+                "global:healing:last_action",
+                {
+                    "timestamp": asyncio.get_event_loop().time(),
+                    "type": "pre-emptive",
+                    "drift_prob": drift_prob,
+                    "corrections_applied": len(suggestions),
+                },
+            )
+
+        # 2. Automated Recovery (During Halt)
+        elif status == "HALTED":
+            last_healing = self.state_manager.get("global:healing:last_action")
+            # Don't heal too frequently (once every 30 seconds for same halt)
+            current_time = asyncio.get_event_loop().time()
+            if not last_healing or (current_time - last_healing.get("timestamp", 0) > 30):
+                logger.info("PHASE 87: AUTOMATED RECOVERY TRIGGERED.")
+                diagnosis = await self.recovery.diagnose_halt()
+                if diagnosis.get("suggested_corrections"):
+                    await self.recovery.apply_autonomous_corrections()
+                    # After correction, attempt restart if drift is low
+                    metrics_after = self.alignment_monitor.get_drift_metrics()
+                    if metrics_after.get("drift_probability", 0.0) < 0.4:
+                        await self.recovery.attempt_safe_restart()
+                        await self.state_manager.set(
+                            "global:healing:last_action",
+                            {"timestamp": current_time, "type": "reactive_recovery", "success": True},
+                        )
+
+
+def get_predictive_healing_engine() -> PredictiveSelfHealingEngine:
+    return PredictiveSelfHealingEngine()

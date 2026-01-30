@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\dashboard\backend\routers\tasks.py
+# hypothesis_version: 6.151.4
+
+[100, 404, '/', '/tasks', '/{task_id}', '/{task_id}/approve', '/{task_id}/reject', 'Task not found', 'approved', 'rejected', 'tasks']

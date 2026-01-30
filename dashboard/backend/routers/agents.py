@@ -10,10 +10,60 @@ router = APIRouter(prefix="/agents", tags=["agents"])
 logger = structlog.get_logger("dashboard-backend")
 
 
+@router.get("/topology")
+def get_topology():
+    """Get agent dependency topology for graph visualization."""
+    # Nodes: {id: str, label: str, group: str}
+    # Links: {source: str, target: str}
+    nodes = []
+    links = []
+
+    # 1. Define Core Agents and their Groups
+    core_agents = {
+        "legal_navigator": "legal",
+        "finance_controller": "finance",
+        "devops_engineer": "operations",
+        "content_producer": "content",
+        "funnel_builder": "marketing",
+        "generalist": "core",
+        "autopilot": "automation",
+        "compliance": "governance",
+        "goal_architect": "orchestration",
+        "MultiSwarmOrchestrator": "orchestration",
+        "MetaReasoningEngine": "ai",
+        "EthicsAlignmentEngine": "governance",
+    }
+
+    # 2. Add Nodes
+    for name, group in core_agents.items():
+        nodes.append({"id": name, "label": name.replace("_", " ").title(), "group": group})
+
+    # 3. Define Logical Links (Heuristics)
+    logical_links = [
+        ("goal_architect", "MultiSwarmOrchestrator"),
+        ("MultiSwarmOrchestrator", "legal_navigator"),
+        ("MultiSwarmOrchestrator", "finance_controller"),
+        ("MultiSwarmOrchestrator", "devops_engineer"),
+        ("MultiSwarmOrchestrator", "content_producer"),
+        ("MultiSwarmOrchestrator", "funnel_builder"),
+        ("legal_navigator", "compliance"),
+        ("finance_controller", "compliance"),
+        ("devops_engineer", "autopilot"),
+        ("autopilot", "compliance"),
+        ("MetaReasoningEngine", "MultiSwarmOrchestrator"),
+        ("EthicsAlignmentEngine", "MultiSwarmOrchestrator"),
+        ("EthicsAlignmentEngine", "legal_navigator"),
+    ]
+
+    for source, target in logical_links:
+        links.append({"source": source, "target": target})
+
+    return {"nodes": nodes, "links": links}
+
+
 @router.get("/")
 def get_agents():
-    """Get list of configured agents and their status."""
-
+    """Get list of all registered agents and their status."""
     try:
         config_path = settings.repo_root / "meta_governor_config.yaml"
         if not config_path.exists():
@@ -46,6 +96,26 @@ def get_agents():
             for agent_name in config["agents"]:
                 agents.add(agent_name)
 
+        # Core & Swarm Orchestrator Agents
+        swarm_agents = [
+            "legal_navigator",
+            "finance_controller",
+            "devops_engineer",
+            "content_producer",
+            "funnel_builder",
+            "generalist",
+            "goal_architect",
+            "DomainDecompositionAgent",
+            "MultiSwarmOrchestrator",
+            "MetaReasoningEngine",
+            "EthicsAlignmentEngine",
+            "PredictiveResourceForecaster",
+            "AutonomousSelfHealingAgent",
+            "KnowledgeMeshSynchronizer",
+        ]
+        for sa in swarm_agents:
+            agents.add(sa)
+
         agent_list = []
         now = datetime.now()
 
@@ -74,6 +144,12 @@ def get_agents():
                 if results:
                     latest = max(results, key=lambda f: f.stat().st_mtime)
                     last_active = datetime.fromtimestamp(latest.stat().st_mtime)
+
+            # 4. Swarm/Training: Check training logs
+            elif any(x in agent_name.lower() for x in ["swarm", "training", "decomposition", "reasoning", "healing"]):
+                training_log = settings.repo_root / "logs" / "training.log"
+                if training_log.exists():
+                    last_active = datetime.fromtimestamp(training_log.stat().st_mtime)
 
             # Determine status based on recency (e.g., active if < 1 hour ago)
             if last_active:

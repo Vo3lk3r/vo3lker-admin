@@ -1,0 +1,25 @@
+{
+    "name": "Infrastructure Auto-Scaler",
+    "id": "tech_ops_auto_scaler",
+    "description": "Monitors resources and scales infrastructure within budget constraints.",
+    "steps": [
+        {
+            "id": "monitor_resources",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Check current CPU, RAM, and token consumption metrics.",
+            "depends_on": []
+        },
+        {
+            "id": "audit_budget",
+            "agent": "FinanceControllerAgent",
+            "description": "Verify if scaling action is within monthly/session budget.",
+            "depends_on": ["monitor_resources"]
+        },
+        {
+            "id": "execute_scaling",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Apply scaling plan (increase limits or spin up nodes).",
+            "depends_on": ["audit_budget"]
+        }
+    ]
+}

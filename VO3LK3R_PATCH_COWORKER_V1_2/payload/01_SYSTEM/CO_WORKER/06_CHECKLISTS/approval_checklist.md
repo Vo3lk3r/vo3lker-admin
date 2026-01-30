@@ -1,0 +1,4 @@
+- [ ] Decision Sheet
+- [ ] Forecast
+- [ ] Risiko != HIGH
+- [ ] Charta-konform

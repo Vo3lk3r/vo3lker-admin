@@ -1,0 +1,677 @@
+[
+  {
+    "response_id": "R_AI-COPY-001",
+    "query_id": "Q001_HIGH_SCORE_SAAS",
+    "idea_id": "AI-COPY-001",
+    "title": "AI-Copywriting Tool",
+    "generated_at": "2026-01-28T23:09:16.936889",
+    "decision": {
+      "status": "GO",
+      "score": 84,
+      "reasoning": {
+        "category_score": 28,
+        "detail_score": 14,
+        "ownership_score": 20,
+        "status_score": 10,
+        "market_score": 12
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2940,
+        "baseline": 4200,
+        "optimistic": 6300
+      },
+      "6m": {
+        "conservative": 5880,
+        "baseline": 8400,
+        "optimistic": 12600
+      },
+      "12m": {
+        "conservative": 11760,
+        "baseline": 16800,
+        "optimistic": 25200
+      }
+    },
+    "metadata": {
+      "category": 28,
+      "owner": "team_content",
+      "stage": 3,
+      "complexity": 3,
+      "price_eur": 47.0,
+      "conversion_rate": 0.08,
+      "traffic_monthly": 1200
+    }
+  },
+  {
+    "response_id": "R_EMAIL-TEMPLATE-001",
+    "query_id": "Q002_HIGH_SCORE_DIGITAL",
+    "idea_id": "EMAIL-TEMPLATE-001",
+    "title": "Email-Template Library",
+    "generated_at": "2026-01-28T23:09:16.949524",
+    "decision": {
+      "status": "GO",
+      "score": 79,
+      "reasoning": {
+        "category_score": 25,
+        "detail_score": 9,
+        "ownership_score": 20,
+        "status_score": 10,
+        "market_score": 15
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2765,
+        "baseline": 3950,
+        "optimistic": 5925
+      },
+      "6m": {
+        "conservative": 5530,
+        "baseline": 7900,
+        "optimistic": 11850
+      },
+      "12m": {
+        "conservative": 11060,
+        "baseline": 15800,
+        "optimistic": 23700
+      }
+    },
+    "metadata": {
+      "category": 25,
+      "owner": "team_templates",
+      "stage": 3,
+      "complexity": 2,
+      "price_eur": 27.0,
+      "conversion_rate": 0.12,
+      "traffic_monthly": 800
+    }
+  },
+  {
+    "response_id": "R_SEO-AUDIT-001",
+    "query_id": "Q003_MEDIUM_SCORE_TOOL",
+    "idea_id": "SEO-AUDIT-001",
+    "title": "SEO Audit Tool",
+    "generated_at": "2026-01-28T23:09:16.960351",
+    "decision": {
+      "status": "CONDITIONAL",
+      "score": 64,
+      "reasoning": {
+        "category_score": 20,
+        "detail_score": 11,
+        "ownership_score": 20,
+        "status_score": 7,
+        "market_score": 6
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2240,
+        "baseline": 3200,
+        "optimistic": 4800
+      },
+      "6m": {
+        "conservative": 4480,
+        "baseline": 6400,
+        "optimistic": 9600
+      },
+      "12m": {
+        "conservative": 8960,
+        "baseline": 12800,
+        "optimistic": 19200
+      }
+    },
+    "metadata": {
+      "category": 20,
+      "owner": "team_marketing",
+      "stage": 2,
+      "complexity": 4,
+      "price_eur": 99.0,
+      "conversion_rate": 0.06,
+      "traffic_monthly": 600
+    }
+  },
+  {
+    "response_id": "R_PYTHON-COURSE-001",
+    "query_id": "Q004_MEDIUM_SCORE_COURSE",
+    "idea_id": "PYTHON-COURSE-001",
+    "title": "Python for Beginners Course",
+    "generated_at": "2026-01-28T23:09:16.971543",
+    "decision": {
+      "status": "CONDITIONAL",
+      "score": 56,
+      "reasoning": {
+        "category_score": 18,
+        "detail_score": 9,
+        "ownership_score": 20,
+        "status_score": 5,
+        "market_score": 4
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 1959,
+        "baseline": 2800,
+        "optimistic": 4200
+      },
+      "6m": {
+        "conservative": 3918,
+        "baseline": 5600,
+        "optimistic": 8400
+      },
+      "12m": {
+        "conservative": 7836,
+        "baseline": 11200,
+        "optimistic": 16800
+      }
+    },
+    "metadata": {
+      "category": 18,
+      "owner": "team_education",
+      "stage": 2,
+      "complexity": 3,
+      "price_eur": 199.0,
+      "conversion_rate": 0.04,
+      "traffic_monthly": 500
+    }
+  },
+  {
+    "response_id": "R_WORDPRESS-PLUGIN-001",
+    "query_id": "Q005_MEDIUM_SCORE_PLUGIN",
+    "idea_id": "WORDPRESS-PLUGIN-001",
+    "title": "WordPress Image Optimizer Plugin",
+    "generated_at": "2026-01-28T23:09:17.001780",
+    "decision": {
+      "status": "GO",
+      "score": 73,
+      "reasoning": {
+        "category_score": 22,
+        "detail_score": 9,
+        "ownership_score": 20,
+        "status_score": 7,
+        "market_score": 15
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2555,
+        "baseline": 3650,
+        "optimistic": 5475
+      },
+      "6m": {
+        "conservative": 5110,
+        "baseline": 7300,
+        "optimistic": 10950
+      },
+      "12m": {
+        "conservative": 10220,
+        "baseline": 14600,
+        "optimistic": 21900
+      }
+    },
+    "metadata": {
+      "category": 22,
+      "owner": "team_dev",
+      "stage": 2,
+      "complexity": 2,
+      "price_eur": 29.0,
+      "conversion_rate": 0.09,
+      "traffic_monthly": 1500
+    }
+  },
+  {
+    "response_id": "R_NICHE-TOOL-001",
+    "query_id": "Q006_LOW_SCORE_NICHE",
+    "idea_id": "NICHE-TOOL-001",
+    "title": "Niche Product For Underwater Basket Weavers",
+    "generated_at": "2026-01-28T23:09:17.020797",
+    "decision": {
+      "status": "NO-GO",
+      "score": 19,
+      "reasoning": {
+        "category_score": 5,
+        "detail_score": 6,
+        "ownership_score": 5,
+        "status_score": 5,
+        "market_score": 0
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 665,
+        "baseline": 950,
+        "optimistic": 1425
+      },
+      "6m": {
+        "conservative": 1330,
+        "baseline": 1900,
+        "optimistic": 2850
+      },
+      "12m": {
+        "conservative": 2660,
+        "baseline": 3800,
+        "optimistic": 5700
+      }
+    },
+    "metadata": {
+      "category": 5,
+      "owner": null,
+      "stage": 1,
+      "complexity": 2,
+      "price_eur": 149.0,
+      "conversion_rate": 0.01,
+      "traffic_monthly": 50
+    }
+  },
+  {
+    "response_id": "R_UNFINISHED-001",
+    "query_id": "Q007_LOW_SCORE_UNFINISHED",
+    "idea_id": "UNFINISHED-001",
+    "title": "Something",
+    "generated_at": "2026-01-28T23:09:17.022416",
+    "decision": {
+      "status": "NO-GO",
+      "score": 13,
+      "reasoning": {
+        "category_score": 3,
+        "detail_score": 2,
+        "ownership_score": 5,
+        "status_score": 5,
+        "market_score": 0
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 454,
+        "baseline": 650,
+        "optimistic": 975
+      },
+      "6m": {
+        "conservative": 908,
+        "baseline": 1300,
+        "optimistic": 1950
+      },
+      "12m": {
+        "conservative": 1816,
+        "baseline": 2600,
+        "optimistic": 3900
+      }
+    },
+    "metadata": {
+      "category": 3,
+      "owner": null,
+      "stage": 1,
+      "complexity": 1,
+      "price_eur": 0.0,
+      "conversion_rate": 0.0,
+      "traffic_monthly": 0
+    }
+  },
+  {
+    "response_id": "R_PREMIUM-TOOL-001",
+    "query_id": "Q008_EDGE_CASE_HIGH_PRICE",
+    "idea_id": "PREMIUM-TOOL-001",
+    "title": "Enterprise Analytics Dashboard",
+    "generated_at": "2026-01-28T23:09:17.024606",
+    "decision": {
+      "status": "GO",
+      "score": 71,
+      "reasoning": {
+        "category_score": 27,
+        "detail_score": 11,
+        "ownership_score": 20,
+        "status_score": 10,
+        "market_score": 3
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2485,
+        "baseline": 3550,
+        "optimistic": 5325
+      },
+      "6m": {
+        "conservative": 4970,
+        "baseline": 7100,
+        "optimistic": 10650
+      },
+      "12m": {
+        "conservative": 9940,
+        "baseline": 14200,
+        "optimistic": 21300
+      }
+    },
+    "metadata": {
+      "category": 27,
+      "owner": "team_enterprise",
+      "stage": 3,
+      "complexity": 5,
+      "price_eur": 999.0,
+      "conversion_rate": 0.05,
+      "traffic_monthly": 100
+    }
+  },
+  {
+    "response_id": "R_FREE-TOOL-001",
+    "query_id": "Q009_EDGE_CASE_FREE",
+    "idea_id": "FREE-TOOL-001",
+    "title": "Free Utility Tool with Premium Upsell",
+    "generated_at": "2026-01-28T23:09:17.024606",
+    "decision": {
+      "status": "CONDITIONAL",
+      "score": 64,
+      "reasoning": {
+        "category_score": 15,
+        "detail_score": 7,
+        "ownership_score": 20,
+        "status_score": 7,
+        "market_score": 15
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2240,
+        "baseline": 3200,
+        "optimistic": 4800
+      },
+      "6m": {
+        "conservative": 4480,
+        "baseline": 6400,
+        "optimistic": 9600
+      },
+      "12m": {
+        "conservative": 8960,
+        "baseline": 12800,
+        "optimistic": 19200
+      }
+    },
+    "metadata": {
+      "category": 15,
+      "owner": "team_growth",
+      "stage": 2,
+      "complexity": 3,
+      "price_eur": 0.0,
+      "conversion_rate": 0.02,
+      "traffic_monthly": 5000
+    }
+  },
+  {
+    "response_id": "R_SUBSCRIPTION-001",
+    "query_id": "Q010_EDGE_CASE_HIGH_REFUND",
+    "idea_id": "SUBSCRIPTION-001",
+    "title": "Monthly Subscription Service",
+    "generated_at": "2026-01-28T23:09:17.024606",
+    "decision": {
+      "status": "CONDITIONAL",
+      "score": 68,
+      "reasoning": {
+        "category_score": 20,
+        "detail_score": 9,
+        "ownership_score": 20,
+        "status_score": 7,
+        "market_score": 12
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2380,
+        "baseline": 3400,
+        "optimistic": 5100
+      },
+      "6m": {
+        "conservative": 4760,
+        "baseline": 6800,
+        "optimistic": 10200
+      },
+      "12m": {
+        "conservative": 9520,
+        "baseline": 13600,
+        "optimistic": 20400
+      }
+    },
+    "metadata": {
+      "category": 20,
+      "owner": "team_content",
+      "stage": 2,
+      "complexity": 2,
+      "price_eur": 19.99,
+      "conversion_rate": 0.1,
+      "traffic_monthly": 800
+    }
+  },
+  {
+    "response_id": "R_ML-PLATFORM-001",
+    "query_id": "Q011_EDGE_CASE_HIGH_COMPLEXITY",
+    "idea_id": "ML-PLATFORM-001",
+    "title": "Machine Learning Platform as a Service",
+    "generated_at": "2026-01-28T23:09:17.025614",
+    "decision": {
+      "status": "CONDITIONAL",
+      "score": 62,
+      "reasoning": {
+        "category_score": 26,
+        "detail_score": 9,
+        "ownership_score": 20,
+        "status_score": 7,
+        "market_score": 0
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2170,
+        "baseline": 3100,
+        "optimistic": 4650
+      },
+      "6m": {
+        "conservative": 4340,
+        "baseline": 6200,
+        "optimistic": 9300
+      },
+      "12m": {
+        "conservative": 8680,
+        "baseline": 12400,
+        "optimistic": 18600
+      }
+    },
+    "metadata": {
+      "category": 26,
+      "owner": "team_ai",
+      "stage": 2,
+      "complexity": 5,
+      "price_eur": 299.0,
+      "conversion_rate": 0.03,
+      "traffic_monthly": 200
+    }
+  },
+  {
+    "response_id": "R_PERFECT-PRODUCT-001",
+    "query_id": "Q012_PERFECT_SCORE",
+    "idea_id": "PERFECT-PRODUCT-001",
+    "title": "Perfect Product Idea",
+    "generated_at": "2026-01-28T23:09:17.027636",
+    "decision": {
+      "status": "GO",
+      "score": 86,
+      "reasoning": {
+        "category_score": 30,
+        "detail_score": 11,
+        "ownership_score": 20,
+        "status_score": 10,
+        "market_score": 15
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 3010,
+        "baseline": 4300,
+        "optimistic": 6450
+      },
+      "6m": {
+        "conservative": 6020,
+        "baseline": 8600,
+        "optimistic": 12900
+      },
+      "12m": {
+        "conservative": 12040,
+        "baseline": 17200,
+        "optimistic": 25800
+      }
+    },
+    "metadata": {
+      "category": 30,
+      "owner": "team_product",
+      "stage": 3,
+      "complexity": 3,
+      "price_eur": 49.0,
+      "conversion_rate": 0.1,
+      "traffic_monthly": 2000
+    }
+  },
+  {
+    "response_id": "R_BOUNDARY-MIN-001",
+    "query_id": "Q013_BOUNDARY_CASE_MIN_VALUES",
+    "idea_id": "BOUNDARY-MIN-001",
+    "title": "Minimal Product",
+    "generated_at": "2026-01-28T23:09:17.028552",
+    "decision": {
+      "status": "NO-GO",
+      "score": 8,
+      "reasoning": {
+        "category_score": 0,
+        "detail_score": 0,
+        "ownership_score": 5,
+        "status_score": 5,
+        "market_score": 0
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 280,
+        "baseline": 400,
+        "optimistic": 600
+      },
+      "6m": {
+        "conservative": 560,
+        "baseline": 800,
+        "optimistic": 1200
+      },
+      "12m": {
+        "conservative": 1120,
+        "baseline": 1600,
+        "optimistic": 2400
+      }
+    },
+    "metadata": {
+      "category": 0,
+      "owner": null,
+      "stage": 1,
+      "complexity": 1,
+      "price_eur": 0.0,
+      "conversion_rate": 0.0,
+      "traffic_monthly": 0
+    }
+  },
+  {
+    "response_id": "R_BOUNDARY-MAX-001",
+    "query_id": "Q014_BOUNDARY_CASE_MAX_VALUES",
+    "idea_id": "BOUNDARY-MAX-001",
+    "title": "Maximum Complexity Product with Extreme Parameters",
+    "generated_at": "2026-01-28T23:09:17.029561",
+    "decision": {
+      "status": "GO",
+      "score": 94,
+      "reasoning": {
+        "category_score": 30,
+        "detail_score": 19,
+        "ownership_score": 20,
+        "status_score": 10,
+        "market_score": 15
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 3290,
+        "baseline": 4700,
+        "optimistic": 7050
+      },
+      "6m": {
+        "conservative": 6580,
+        "baseline": 9400,
+        "optimistic": 14100
+      },
+      "12m": {
+        "conservative": 13160,
+        "baseline": 18800,
+        "optimistic": 28200
+      }
+    },
+    "metadata": {
+      "category": 30,
+      "owner": "team_enterprise",
+      "stage": 5,
+      "complexity": 5,
+      "price_eur": 9999.0,
+      "conversion_rate": 1.0,
+      "traffic_monthly": 999999
+    }
+  },
+  {
+    "response_id": "R_STARTUP-MVP-001",
+    "query_id": "Q015_REALISTIC_STARTUP",
+    "idea_id": "STARTUP-MVP-001",
+    "title": "Mobile App for Habit Tracking",
+    "generated_at": "2026-01-28T23:09:17.030066",
+    "decision": {
+      "status": "GO",
+      "score": 73,
+      "reasoning": {
+        "category_score": 19,
+        "detail_score": 12,
+        "ownership_score": 20,
+        "status_score": 7,
+        "market_score": 15
+      }
+    },
+    "forecast": {
+      "currency": "EUR",
+      "3m": {
+        "conservative": 2555,
+        "baseline": 3650,
+        "optimistic": 5475
+      },
+      "6m": {
+        "conservative": 5110,
+        "baseline": 7300,
+        "optimistic": 10950
+      },
+      "12m": {
+        "conservative": 10220,
+        "baseline": 14600,
+        "optimistic": 21900
+      }
+    },
+    "metadata": {
+      "category": 19,
+      "owner": "team_mobile",
+      "stage": 2,
+      "complexity": 3,
+      "price_eur": 2.99,
+      "conversion_rate": 0.08,
+      "traffic_monthly": 3000
+    }
+  }
+]

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\memory\vector_store.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.5, 0.7, 1.0, 1.5, 2.0, 128, '[a-zäöüß0-9]+', 'a', 'aber', 'am', 'an', 'and', 'are', 'at', 'auf', 'aus', 'be', 'been', 'bei', 'being', 'chroma_db', 'das', 'data', 'denn', 'der', 'die', 'distances', 'doch', 'documents', 'dummy', 'ein', 'eine', 'einem', 'einen', 'einer', 'eines', 'for', 'haben', 'had', 'has', 'hat', 'hatte', 'have', 'hinter', 'how', 'hätten', 'ids', 'in', 'is', 'ist', 'metadatas', 'mit', 'nach', 'neben', 'oder', 'of', 'on', 'or', 'seit', 'sind', 'that', 'the', 'these', 'this', 'those', 'timestamp', 'to', 'und', 'unter', 'vo3lkr_memory_v3', 'von', 'vor', 'war', 'waren', 'was', 'were', 'what', 'which', 'with', 'würde', 'zu', 'zwischen', 'über']

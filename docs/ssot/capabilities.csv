@@ -1,0 +1,11 @@
+CapabilityId,Description,Agents/Modules,Inputs,Outputs,Status,Evidence,Tests
+CAP-001,Parallel DAG Execution,AgentOrchestrator,Workflow Spec,State/Traces,Verified,EVID-001,MasterTestSuite
+CAP-002,Budget Pre-Audit,BudgetAuditor,AgentRequest,Approval,Verified,EVID-003,MasterTestSuite
+CAP-003,Safety Interlock,OmegaInterlock,DriftMetrics,KillSignal,Verified,EVID-001,MasterTestSuite
+CAP-004,Quantum-Resilient Sync,QuantumResilienceManager,State,EncState,Verified,EVID-004,MasterTestSuite
+CAP-005,Goal Decomposition,GoalDecompositionAgent,High-level Goal,Executable Plan,Verified,EVID-032,MasterTestSuite
+CAP-006,Financial Oversight,FinanceControllerAgent,Expense Request,Audit Notes,Implemented,EVID-033,MasterTestSuite
+CAP-007,Infrastructure Automation,DevOpsEngineerAgent,Tech Request,Logs/Diagnostics,Implemented,EVID-033,MasterTestSuite
+CAP-008,Content Generation,ContentProducerAgent,Topic,Drafts,Implemented,EVID-033,MasterTestSuite
+CAP-009,Funnel Strategy,FunnelBuilderAgent,Marketing Goal,Strategy Plan,Implemented,EVID-033,MasterTestSuite
+CAP-010,Triage Fallback,GeneralistAgent,General Query,Response,Implemented,EVID-033,MasterTestSuite

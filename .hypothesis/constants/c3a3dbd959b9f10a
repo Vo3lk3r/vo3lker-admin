@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\budget_auditor.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.1, 0.3, 1.0, '1', 'VO3LK3R_TEST_MODE', 'anomalies_count', 'anomalies_json', 'audit', 'budget_audit', 'is_valid', 'spent', 'token_limit', 'token_spent', 'total_allocated', 'total_spent', 'trust_score', 'type']

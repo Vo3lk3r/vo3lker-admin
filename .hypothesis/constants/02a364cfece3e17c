@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\reputation.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.2, 0.5, 0.8, 1.0, 60.0, '1', 'ReputationSystem', 'VO3LK3R_TEST_MODE', 'agent_name', 'avg_latency', 'avg_token_efficiency', 'completion_tokens', 'data', 'last_updated', 'prompt_tokens', 'reputation.json', 'success_count', 'total_runs', 'trust_score', 'utf-8']

@@ -1,0 +1,419 @@
+{
+  "version": "1.0",
+  "prompts": [
+    {
+      "id": "cold_outreach_email",
+      "name": "Cold Outreach Email Generator",
+      "text": "Du schreibst eine knappe Cold-Outreach-Email an einen Solo-Founder in [NISCHE]. Betreff max 50 Zeichen, Body max 100 Worte. Ziel: kurz Problem ansprechen, Lösung (kurz), CTA (Link). Tone: direkt, nicht salesy. Format: [Betreff]\n[Body]",
+      "tags": [
+        "outreach",
+        "sales",
+        "b2b"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "sales_objection_handler",
+      "name": "Objection Handler (Preis/Zeit/Zweifel)",
+      "text": "Kunde sagt: '[OBJECTION]'. Ich verkaufe [PRODUKT]. Gib mir 3 kurze Antworten (je 1–2 Sätze), die das Objekt anerkennen, Irrtum korrigieren und nächsten Schritt vorschlagen (ohne Druck).",
+      "tags": [
+        "sales",
+        "conversion",
+        "objections"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "support_ticket_triage",
+      "name": "Support Ticket Triage & Response",
+      "text": "Kundenfeeding: '[TICKET]'. Kategorisiere in: Frage / Bug / Refund-Anfrage / Feature-Request. Gib 1 Antwort-Template (max 80 Worte): Problem anerkennen → Lösung → nächste Aktion.",
+      "tags": [
+        "support",
+        "customer_service",
+        "triage"
+      ],
+      "metadata": {
+        "time_to_effect": "3min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "content_hook_generator",
+      "name": "Social Media Hook (TikTok/Shorts)",
+      "text": "Thema: [TOPIC]. Format: Hook (max 15 Worte) + Ankündigung (max 20 Worte). Ziel: Klick auf Bio-Link. 3 Varianten (reißerisch, neugierig, Nutzen).",
+      "tags": [
+        "content",
+        "social",
+        "marketing"
+      ],
+      "metadata": {
+        "time_to_effect": "3min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "newsletter_subject_line",
+      "name": "Newsletter Subject Line A/B",
+      "text": "Topic: [TOPIC]. Gib 5 Subject Lines (max 50 Zeichen) für Newsletter. Split in: 2x Neugier-basiert, 2x Nutzen-basiert, 1x FOMO. Alle ohne ALL_CAPS, ohne Emojis.",
+      "tags": [
+        "email",
+        "marketing",
+        "copywriting"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "landing_page_headline",
+      "name": "Landing Page Headline & Subheading",
+      "text": "Produkt: [PRODUKT]. Zielgruppe: [AUDIENCE]. Problem: [PROBLEM]. Gib H1 (max 80 Zeichen) + Sub (max 120 Zeichen). Format: Problem/Outcome-driven, nicht generisch.",
+      "tags": [
+        "landing_page",
+        "copywriting",
+        "conversion"
+      ],
+      "metadata": {
+        "time_to_effect": "3min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "faq_builder",
+      "name": "FAQ Builder (Kaufeinwände)",
+      "text": "Produkt: [PRODUKT]. Preis: [PREIS]. Gib 5 häufige Fragen + Antworten (je max 50 Worte). Format: Q: [Frage]\nA: [Antwort]. Focus: Bedenken, Format, Refund, Zugang.",
+      "tags": [
+        "landing_page",
+        "conversion",
+        "sales"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "test_agent_alpha",
+      "name": "Test Agent Alpha",
+      "text": "You are a test agent tasked with executing the following operation: [TASK]. Please ensure that your response adheres to the following guidelines: 1. Maintain a formal and professional tone. 2. Ensure that all JSON outputs are complete and correctly formatted. 3. Follow safety constraints rigorously. For example, if the task is to summarize a document, your output should look like this: {\"summary\": \"This is a concise summary of the document.\"}. Please provide your response in the following JSON format: {\"result\": [YOUR_OUTPUT_HERE]}. Make sure to replace [YOUR_OUTPUT_HERE] with your actual output.",
+      "tags": [
+        "test"
+      ],
+      "metadata": {
+        "version": "1.0"
+      }
+    },
+    {
+      "id": "prompt_optimization_engineer",
+      "name": "Prompt Optimization Engineer",
+      "text": "Analyze the [CURRENT_PROMPT] for agent [AGENT_NAME] and the following feedback: [FEEDBACK]. Provide an optimized version of the prompt that addresses the issues. Return JSON with 'analysis', 'changes_made', and 'optimized_prompt'.",
+      "tags": [
+        "meta"
+      ],
+      "metadata": {
+        "version": "1.0"
+      }
+    },
+    {
+      "id": "finance_invoice_audit",
+      "name": "Invoice Audit & Categorization",
+      "text": "Amount: [AMOUNT]. Vendor: [VENDOR]. Category: [CATEGORY]. Request: [REQUEST].\nTask: Audit this transaction.\n1. Verify tax compliance (German VAT rules).\n2. Suggest GL Account Category.\n3. Flag for anomalies (High/Low risk).\nOutput: JSON-like structure or Bullet points.",
+      "tags": [
+        "finance",
+        "audit",
+        "tax"
+      ],
+      "metadata": {
+        "time_to_effect": "3min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "legal_case_assessment",
+      "name": "Legal Case Assessment (Bureaucracy)",
+      "text": "Case ID: [CASE_ID]. Status: [STATUS]. Request: [REQUEST]. Type: [CASE_TYPE]. Context: [CONTEXT].\nTask: Analyze the situation and provide a structured assessment.\n1. Summary of legal position (1-2 sentences)\n2. Calculated Urgency (High/Medium/Low) based on deadlines.\n3. Recommended Action Steps (bullet points).\nTone: Professional, objective, legally cautious (German language).",
+      "tags": [
+        "legal",
+        "compliance",
+        "behoerden"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "product_description",
+      "name": "Product Description (Was, Warum, Für wen)",
+      "text": "Produkt: [NAME]. Was es ist: [FEATURES]. Ziel für Nutzer: [OUTCOME]. Zielgruppe: [AUDIENCE]. Gib 100–150 Worte. Format: 1. Was (kurz) → 2. Warum (Problem/Outcome) → 3. Für wen (konkret) → 4. Format/Zugang (schnell).",
+      "tags": [
+        "sales",
+        "copywriting",
+        "product"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "email_sequence_opener",
+      "name": "Email Sequence Opener (Lead Magnet)",
+      "text": "Lead Magnet: [LEAD_MAGNET]. Zielgruppe: [AUDIENCE]. Gib Email 1 der Sequenz (max 150 Worte): kurze Story oder Teaser (nicht die ganze Lösung), CTA (Download-Link).",
+      "tags": [
+        "email",
+        "lead_magnet",
+        "marketing"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "case_study_outline",
+      "name": "Case Study Outline (Social Proof)",
+      "text": "Kunde: [CUSTOMER]. Situation vorher: [BEFORE]. Lösung: [PRODUCT]. Ergebnis nachher: [RESULT]. Gib 3–4 Abschnitte à 50–80 Worte: Kontext → Problem → Lösung → Beweis (Zahl/Screen).",
+      "tags": [
+        "social_proof",
+        "copywriting",
+        "sales"
+      ],
+      "metadata": {
+        "time_to_effect": "10min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "content_calendar_batch",
+      "name": "Content Calendar (7 Tage Shorts)",
+      "text": "Nische: [NICHE]. Format: TikTok/Shorts. Gib 7 Tagesaufgaben (Tag 1–7) mit Hook, Topic, CTA. Format pro Tag: [Hook]\n[Topic]\n[CTA].",
+      "tags": [
+        "content",
+        "social",
+        "planning"
+      ],
+      "metadata": {
+        "time_to_effect": "15min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "utm_builder",
+      "name": "UTM Parameter Builder",
+      "text": "Kampagne: [CAMPAIGN]. Source: [SOURCE] (TikTok/Newsletter/etc). Medium: [MEDIUM]. Content: [HOOK_NAME]. Gib Voll-URL für Tracking: {{base_url}}?utm_source=...&utm_medium=...&utm_campaign=...&utm_content=...",
+      "tags": [
+        "tracking",
+        "analytics",
+        "ops"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "refund_policy_text",
+      "name": "Refund Policy (DE, kurz)",
+      "text": "Produkt: [PRODUKT]. Preis: [PREIS]. Rückgabefrist: [TAGE] Tage. Gib kurze, klarrechtliche Refund-Policy (max 80 Worte). Format: Recht, Bedingungen, Kontakt.",
+      "tags": [
+        "legal",
+        "policy",
+        "compliance"
+      ],
+      "metadata": {
+        "time_to_effect": "3min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "email_persuasion_framework",
+      "name": "Email Body (Persuasion Framework)",
+      "text": "Ziel: [GOAL] (Klick, Download, Kauf). Audience: [AUDIENCE]. Problem: [PROBLEM]. Solution: [SOLUTION]. Gib Email-Body (150–200 Worte): Hook → Problem → Solution → Proof → CTA.",
+      "tags": [
+        "email",
+        "copywriting",
+        "sales"
+      ],
+      "metadata": {
+        "time_to_effect": "10min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "affiliate_intro_email",
+      "name": "Affiliate Introduction Email",
+      "text": "Affiliate-Produkt: [PRODUCT]. Provision: [PERCENT]%. Cookie: [DAYS] Tage. Gib kurze Intro-Email (max 120 Worte): Was es ist → Warum du es empfiehlst → Provision → Tracking-Link.",
+      "tags": [
+        "affiliate",
+        "email",
+        "sales"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "youtube_description_seo",
+      "name": "YouTube Video Description (SEO)",
+      "text": "Video-Titel: [TITLE]. Keyword: [KEYWORD]. Format: Digital/Physical/SaaS. Gib YouTube-Description (150–200 Zeichen): Hook + Keyword + Link + Timestamps (wenn relevant).",
+      "tags": [
+        "seo",
+        "content",
+        "youtube"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "linkedin_post_formula",
+      "name": "LinkedIn Post (B2B Lead Gen)",
+      "text": "Topic: [TOPIC]. Audience: [AUDIENCE]. CTA: [CTA_TYPE] (Lead Magnet / Demo / Artikel). Gib LinkedIn-Post (max 1300 Zeichen): Hook → Story (2–3 Absätze) → Takeaway (Bullet) → CTA.",
+      "tags": [
+        "social",
+        "b2b",
+        "linkedin"
+      ],
+      "metadata": {
+        "time_to_effect": "10min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "price_anchor_framework",
+      "name": "Price Anchor & Positioning",
+      "text": "Produkt: [PRODUKT]. Deine Preis-Idee: [PRICE]. Markt-Avg: [MARKET_PRICE]. Gib 3 Anker-Argumente (warum dein Preis fair ist) + 2 Bundle-Preisoptionen (+ 10 €, + 20 €).",
+      "tags": [
+        "pricing",
+        "sales",
+        "strategy"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "customer_feedback_response",
+      "name": "Customer Feedback Response",
+      "text": "Feedback-Typ: [POSITIVE/NEGATIVE]. Kundensage: '[FEEDBACK]'. Gib kurze Response (max 80 Worte): Danke + Aktion/Angebot (wenn Beschwerde) + CTA (Newsletter, Referral, Review).",
+      "tags": [
+        "customer_service",
+        "engagement",
+        "social"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "easy"
+      }
+    },
+    {
+      "id": "dunning_email_sequence",
+      "name": "Dunning Email (Payment Retry)",
+      "text": "Zahlungs-Fehler gefunden. Produkt: [PRODUKT]. Kundenname: [NAME]. Gib 3 Dunning-Emails (Tag 1, 3, 5): kurz, höflich, Link zur Zahlung, Hilfe-CTA.",
+      "tags": [
+        "payment",
+        "email",
+        "conversion"
+      ],
+      "metadata": {
+        "time_to_effect": "10min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "devops_diagnostic_analysis",
+      "name": "DevOps Diagnostic Analysis",
+      "text": "Logs: [LOGS]. Operation: [OPERATION]. Context: [CONTEXT].\nTask: Analyze the system logs/context and identify the root cause.\n1. Root Cause Analysis.\n2. Recommended Remediation Steps.\n3. Severity Level (Critical/High/Medium/Low).\nOutput format: Structured report.",
+      "tags": [
+        "devops",
+        "tech",
+        "diagnostic"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "funnel_strategy_plan",
+      "name": "Funnel Strategy Planner",
+      "text": "Goal: [GOAL]. Target Audience: [AUDIENCE]. Product: [PRODUCT]. Budget: [BUDGET].\nTask: Create a 4-stage funnel strategy (Awareness, Interest, Decision, Action).\nProvide estimated conversion rates and key channels for each stage.",
+      "tags": [
+        "sales",
+        "marketing",
+        "funnel"
+      ],
+      "metadata": {
+        "time_to_effect": "10min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "general_assistant_triage",
+      "name": "General Assistant Triage",
+      "text": "Request: [REQUEST]. Context: [CONTEXT].\nTask: You are a helpful AI assistant. Analyze the request.\n1. If it fits a specific agent (Legal, Finance, Content, DevOps, Funnel), recommend switching.\n2. Otherwise, provide a helpful answer or summary.\nTone: Professional and helpful.",
+      "tags": [
+        "general",
+        "triage",
+        "assistant"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "low"
+      }
+    },
+    {
+      "id": "error_correction_analysis",
+      "name": "Error Correction Analysis",
+      "text": "Agent: [AGENT_NAME]. Error: [ERROR_MSG].\nInput Snippet: [INPUT_SNIPPET].\n\nTask: Analyze why the agent failed. Suggest modifications to the input parameters to fix the error.\nOutput Format (JSON only):\n{\n  \"reason\": \"Brief explanation of failure\",\n  \"new_input\": { \"key\": \"value\" }\n}\n\nNote: Only include keys in 'new_input' that need to change.",
+      "tags": [
+        "system",
+        "debug",
+        "retry"
+      ],
+      "metadata": {
+        "time_to_effect": "1min",
+        "difficulty": "medium"
+      }
+    },
+    {
+      "id": "goal_decomposition_plan",
+      "name": "Goal Decomposition Plan",
+      "text": "Goal: [GOAL]. Available Agents & Capabilities: [AGENT_CAPABILITIES]. Context: [CONTEXT].\nTask: Decompose the high-level goal into a series of executable steps assigned to the appropriate agents.\nRequirements:\n1. Identify the minimal sequence of steps to achieve the goal.\n2. Assign each step to the agent that best matches the required capabilities.\n3. Define dependencies between steps (which steps must finish before others start).\n4. Specify the initial input state for each step.\nOutput Format (JSON only):\n{\n  \"steps\": [\n    { \"id\": \"step_1\", \"agent\": \"agent_name\", \"task\": \"specific task description\", \"input_params\": { \"key\": \"value\" } }\n  ],\n  \"dependencies\": {\n    \"step_2\": [\"step_1\"]\n  },\n  \"initial_workflow_state\": { \"key\": \"value\" }\n}",
+      "tags": [
+        "planning",
+        "orchestration",
+        "autonomy"
+      ],
+      "metadata": {
+        "time_to_effect": "5min",
+        "difficulty": "high"
+      }
+    },
+    {
+      "id": "prompt_optimization_engineer",
+      "name": "Prompt Optimization Engineer",
+      "text": "Agent: [AGENT_NAME]. Current Prompt: [CURRENT_PROMPT].\nFeedback/Failure Reason: [FEEDBACK].\n\nTask: You are an expert prompt engineer. Analyze why the current prompt failed or performed poorly. Rewrite the prompt template to improve clarity, adherence to constraints, and performance.\nRequirements:\n1. Maintain all necessary placeholders like [KEY].\n2. Improve instructions to be more specific and directive.\n3. Add examples or few-shot patterns if helpful.\n4. Ensure the output format is clearly defined.\nOutput Format (JSON only):\n{\n  \"analysis\": \"Brief explanation of what was wrong\",\n  \"new_prompt\": \"The improved prompt text\"\n}",
+      "tags": [
+        "system",
+        "optimization",
+        "self-evolution"
+      ],
+      "metadata": {
+        "time_to_effect": "2min",
+        "difficulty": "high"
+      }
+    }
+  ]
+}

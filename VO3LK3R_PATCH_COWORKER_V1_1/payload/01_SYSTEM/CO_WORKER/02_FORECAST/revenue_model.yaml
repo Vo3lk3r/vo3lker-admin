@@ -1,0 +1,15 @@
+forecast:
+  inputs:
+    price_eur: float
+    traffic_monthly: int
+    conversion_rate: float
+    refund_rate: float
+    platform_fee_percent: float
+
+  calculation:
+    gross_revenue: price_eur * traffic_monthly * conversion_rate
+    net_revenue: gross_revenue * (1 - refund_rate) * (1 - platform_fee_percent)
+
+  outputs:
+    monthly_net: net_revenue
+    yearly_net: monthly_net * 12

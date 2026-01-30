@@ -1,0 +1,24 @@
+{
+    "name": "Smart QA & Automated Regression",
+    "description": "Identifies code changes, generates test suites, and validates system integrity.",
+    "steps": [
+        {
+            "id": "analyze_changes",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Analyze recent commits and identify impacted modules.",
+            "depends_on": []
+        },
+        {
+            "id": "generate_tests",
+            "agent": "GeneralistAgent",
+            "description": "Generate relevant test cases for the identified changes.",
+            "depends_on": ["analyze_changes"]
+        },
+        {
+            "id": "execute_suite",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Execute the generated test suite and verify system stability.",
+            "depends_on": ["generate_tests"]
+        }
+    ]
+}

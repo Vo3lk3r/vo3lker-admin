@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\memory\vector_mesh.py
+# hypothesis_version: 6.151.4
+
+['./logs/data/chroma', 'PINECONE_API_KEY', 'PINECONE_ENV', 'PINECONE_INDEX', 'error', 'provider_sync_error', 'query_success', 'us-east-1', 'vo3lkr-main', 'vo3lkr_main']

@@ -1,0 +1,24 @@
+{
+    "name": "Onboarding Friction Optimizer",
+    "description": "Analyzes user behavior to reduce churn during initial onboarding.",
+    "steps": [
+        {
+            "id": "analyze_behavior",
+            "agent": "FunnelBuilderAgent",
+            "description": "Map user journeys and identify drop-off points.",
+            "depends_on": []
+        },
+        {
+            "id": "identify_friction",
+            "agent": "GeneralistAgent",
+            "description": "Analyze technical or UX hurdles at drop-off points.",
+            "depends_on": ["analyze_behavior"]
+        },
+        {
+            "id": "generate_help",
+            "agent": "ContentProducerAgent",
+            "description": "Create proactive help content and contextual guides.",
+            "depends_on": ["identify_friction"]
+        }
+    ]
+}

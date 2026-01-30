@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\sla_models.py
+# hypothesis_version: 6.151.4
+
+[1.0, 'active', 'breached', 'completed', 'disputed', 'settled']

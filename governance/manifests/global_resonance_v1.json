@@ -1,0 +1,15 @@
+{
+    "id": "global_resonance_v1",
+    "type": "cognitive_resonance",
+    "version": "1.0.0",
+    "policies": {
+        "tonal_alignment": "technical_analytical",
+        "empathy_level": 0.2,
+        "urgency_threshold": 0.8,
+        "dynamic_adaptation": true
+    },
+    "priority": 10,
+    "metadata": {
+        "description": "Global baseline for agent resonance and tone."
+    }
+}

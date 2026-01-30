@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\resource_allocation.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.05, 0.2, 1.0, 1.5, 128, 256, 5000, 10000, 'cpu', 'cpu_limit_exceeded', 'memory', 'priority', 'tokens', 'violations']

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\market_equilibrium.py
+# hypothesis_version: 6.151.4
+
+[0.05, 0.15, 0.8, 0.9, 1.0, 1.1, 1.2, 500, 'amount', 'balanced', 'buy', 'demand', 'equilibrium_price', 'equilibrium_report', 'global_index', 'market:equilibrium', 'market_order', 'open', 'order_type', 'price', 'ratio', 'resource', 'resources', 'scarcity', 'sell', 'status', 'supply', 'surplus', 'timestamp', 'type', 'volatility']

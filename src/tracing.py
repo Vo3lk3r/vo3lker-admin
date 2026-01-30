@@ -18,13 +18,43 @@ import socket
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
-from opentelemetry import propagate, trace
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.sdk.resources import Resource
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
+try:
+    from opentelemetry import propagate, trace
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter as HTTPSpanExporter
+    try:
+        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter as GRPCSpanExporter
+        _grpc_available = True
+    except ImportError:
+        _grpc_available = False
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
+
+    # PHASE 146: Auto-Instrumentation for Redis and Asyncio
+    try:
+        from opentelemetry.instrumentation.redis import RedisInstrumentor
+
+        _redis_instrumentor = RedisInstrumentor()
+        _redis_available = True
+    except ImportError:
+        _redis_available = False
+
+    try:
+        from opentelemetry.instrumentation.asyncio import AsyncioInstrumentor
+
+        _asyncio_instrumentor = AsyncioInstrumentor()
+        _asyncio_available = True
+    except ImportError:
+        _asyncio_available = False
+
+    _otel_available = True
+except ImportError:
+    _otel_available = False
+    _redis_available = False
+    _asyncio_available = False
 
 _tracer_provider: TracerProvider | None = None
 
@@ -34,21 +64,26 @@ def inject_context(carrier: dict[str, str]) -> None:
     Inject current trace context into a carrier (e.g., HTTP headers).
     Used for distributed tracing.
     """
-    propagate.inject(carrier)
+    if _otel_available:
+        propagate.inject(carrier)
 
 
-def extract_context(carrier: dict[str, str]) -> trace.Context:
+def extract_context(carrier: dict[str, str]) -> Any:
     """
     Extract trace context from a carrier (e.g., HTTP headers).
     Used for distributed tracing.
     """
-    return propagate.extract(carrier)
+    if _otel_available:
+        return propagate.extract(carrier)
+    return None
 
 
 def get_correlation_id() -> str | None:
     """
     Get the current trace ID as a correlation ID string.
     """
+    if not _otel_available:
+        return None
     span = trace.get_current_span()
     if span and span.get_span_context().is_valid:
         return f"{span.get_span_context().trace_id:032x}"
@@ -59,19 +94,15 @@ def get_correlation_id() -> str | None:
 def trace_operation(
     name: str,
     attributes: dict[str, str | int | float | bool] | None = None,
-    context: trace.Context | None = None,
-) -> Iterator[trace.Span]:
+    context: Any | None = None,
+) -> Iterator[Any]:
     """
     Context manager for tracing an operation.
-
-    Args:
-        name: Name of the operation/span
-        attributes: Optional dictionary of attributes to add to the span
-        context: Optional context for distributed tracing
-
-    Yields:
-        The created Span object
     """
+    if not _otel_available:
+        yield None
+        return
+
     tracer = get_tracer("vo3lkr.tracing")
     with tracer.start_as_current_span(name, context=context) as span:
         if attributes:
@@ -80,9 +111,9 @@ def trace_operation(
         yield span
 
 
-def record_span_tokens(span: trace.Span, prompt: int = 0, completion: int = 0, total: int = 0) -> None:
+def record_span_tokens(span: Any, prompt: int = 0, completion: int = 0, total: int = 0) -> None:
     """Record token metrics as attributes on a span."""
-    if not span or not span.is_recording():
+    if not _otel_available or not span or not span.is_recording():
         return
 
     if prompt > 0:
@@ -95,34 +126,47 @@ def record_span_tokens(span: trace.Span, prompt: int = 0, completion: int = 0, t
         span.set_attribute("llm.usage.total_tokens", prompt + completion)
 
 
-class JsonFileSpanExporter(SpanExporter):
-    def __init__(self, file_path: Path):
-        self.file_path = file_path
-        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+if _otel_available:
 
-    def export(self, spans):
-        try:
-            with open(self.file_path, "a", encoding="utf-8") as f:
-                for span in spans:
-                    span_dict = {
-                        "name": span.name,
-                        "trace_id": f"{span.context.trace_id:032x}",
-                        "span_id": f"{span.context.span_id:016x}",
-                        "start_time": span.start_time,
-                        "end_time": span.end_time,
-                        "duration_ms": round((span.end_time - span.start_time) / 1e6, 2)
-                        if span.end_time and span.start_time
-                        else 0,
-                        "status": str(span.status.status_code).replace("StatusCode.", ""),
-                        "attributes": dict(span.attributes) if span.attributes else {},
-                    }
-                    f.write(json.dumps(span_dict) + "\n")
-            return SpanExportResult.SUCCESS
-        except Exception:
-            return SpanExportResult.FAILURE
+    class JsonFileSpanExporter(SpanExporter):
+        def __init__(self, file_path: Path):
+            self.file_path = file_path
+            self.file_path.parent.mkdir(parents=True, exist_ok=True)
 
-    def shutdown(self):
-        pass
+        def export(self, spans):
+            try:
+                with open(self.file_path, "a", encoding="utf-8") as f:
+                    for span in spans:
+                        span_dict = {
+                            "name": span.name,
+                            "trace_id": f"{span.context.trace_id:032x}",
+                            "span_id": f"{span.context.span_id:016x}",
+                            "start_time": span.start_time,
+                            "end_time": span.end_time,
+                            "duration_ms": round((span.end_time - span.start_time) / 1e6, 2)
+                            if span.end_time and span.start_time
+                            else 0,
+                            "status": str(span.status.status_code).replace("StatusCode.", ""),
+                            "attributes": dict(span.attributes) if span.attributes else {},
+                        }
+                        f.write(json.dumps(span_dict) + "\n")
+                return SpanExportResult.SUCCESS
+            except Exception:
+                return SpanExportResult.FAILURE
+
+        def shutdown(self):
+            pass
+else:
+
+    class JsonFileSpanExporter:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def export(self, *args, **kwargs):
+            pass
+
+        def shutdown(self, *args, **kwargs):
+            pass
 
 
 def _parse_endpoint_host_port(endpoint: str) -> tuple[str | None, int | None, str | None]:
@@ -153,24 +197,43 @@ def _should_skip_exporter(endpoint: str) -> bool:
     return False
 
 
+class MockSpan:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def set_attribute(self, *args, **kwargs):
+        pass
+
+    def set_status(self, *args, **kwargs):
+        pass
+
+    def record_exception(self, *args, **kwargs):
+        pass
+
+    def is_recording(self):
+        return False
+
+
+class MockTracer:
+    @contextmanager
+    def start_as_current_span(self, *args, **kwargs):
+        yield MockSpan()
+
+
 def setup_tracing(
     service_name: str = "vo3lkr",
     otlp_endpoint: str | None = None,
-) -> TracerProvider:
+    json_path: Path | None = None,
+) -> TracerProvider | None:
     """
-    Initialize OpenTelemetry tracing with OTLP exporter.
-
-    Args:
-        service_name: Service name for resource identification (default: "vo3lkr")
-        otlp_endpoint: OTLP HTTP endpoint (default: from src.config.get_settings().otlp_endpoint)
-
-    Returns:
-        Configured TracerProvider instance
-
-    Example:
-        >>> setup_tracing(service_name="vo3lkr-verify")
-        >>> tracer = get_tracer("src.automation")
+    Setup tracing with OTLP and/or JSON file exporters.
     """
+    if not _otel_available:
+        return None
+
     global _tracer_provider
 
     # Use provided endpoint or load from config
@@ -191,7 +254,19 @@ def setup_tracing(
     tracer_provider = TracerProvider(resource=resource)
 
     if not _should_skip_exporter(endpoint):
-        otlp_exporter = OTLPSpanExporter(endpoint=endpoint)
+        import os
+        protocol = os.getenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
+
+        if (protocol == "grpc" or ":4317" in endpoint) and _grpc_available:
+            otlp_exporter = GRPCSpanExporter(endpoint=endpoint)
+            print(f"TRACING: Using gRPC Exporter for endpoint {endpoint}")
+        else:
+            # Fallback to HTTP
+            # Note: HTTPSpanExporter expects the full path /v1/traces for some versions,
+            # but we'll stick to the base or environment provided endpoint.
+            otlp_exporter = HTTPSpanExporter(endpoint=endpoint)
+            print(f"TRACING: Using HTTP Exporter for endpoint {endpoint}")
+
         tracer_provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
 
     # Add File Exporter for Dashboard
@@ -208,25 +283,29 @@ def setup_tracing(
     trace.set_tracer_provider(tracer_provider)
     _tracer_provider = tracer_provider
 
+    # PHASE 146: Enable Auto-Instrumentation
+    if _redis_available:
+        try:
+            _redis_instrumentor.instrument(tracer_provider=tracer_provider)
+        except Exception as e:
+            print(f"Redis instrumentation failed: {e}")
+
+    if _asyncio_available:
+        try:
+            _asyncio_instrumentor.instrument(tracer_provider=tracer_provider)
+        except Exception as e:
+            print(f"Asyncio instrumentation failed: {e}")
+
     return tracer_provider
 
 
-def get_tracer(name: str, version: str = "1.0.0") -> trace.Tracer:
+def get_tracer(name: str, version: str = "1.0.0") -> Any:
     """
-    Get a tracer instance for the given module name.
-
-    Args:
-        name: Module name (typically __name__)
-        version: Version of the module (default: "1.0.0")
-
-    Returns:
-        Configured Tracer instance
-
-    Example:
-        >>> tracer = get_tracer(__name__)
-        >>> with tracer.start_as_current_span("process_file") as span:
-        ...     span.set_attribute("file.name", "test.txt")
+    Get an OpenTelemetry tracer.
     """
+    if not _otel_available:
+        return MockTracer()
+
     if _tracer_provider is None:
         # Initialize with defaults if not yet setup
         setup_tracing()

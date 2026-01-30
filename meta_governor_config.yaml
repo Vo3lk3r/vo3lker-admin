@@ -1,36 +1,29 @@
-# Vo3lk3r Meta Governor Configuration
-# This file defines routing rules, thresholds, and governance policies for agents.
+# Vo3lk3r Meta-Governor Configuration
+# Version: 1.0
+# Last Updated: 2026-01-25
 
-governance:
-  auto_approval_limit: 1000.0
-  tax_review_required: true
-  max_request_length: 5000
+# Global Governance Thresholds
+thresholds:
+  legal: 7
+  financial: 7
+  public: 6
+  security: 8
+  operational: 7
 
+# Routing Defaults
 routing:
-  categories:
-    LEGAL:
-      agent: "legal_navigator"
-      keywords: ["frist", "gesetz", "anwalt", "gericht", "behoerde"]
-    FINANCE:
-      agent: "finance_controller"
-      keywords: ["rechnung", "geld", "budget", "steuer", "zahlung"]
-    TECH:
-      agent: "devops_engineer"
-      keywords: ["deploy", "fix", "error", "server", "docker"]
-    CONTENT:
-      agent: "content_producer"
-      keywords: ["post", "blog", "linkedin", "tweet", "content"]
+  default_agent: "generalist"
+  fallback_agent: "generalist"
+  max_hops: 3
 
-agents:
-  legal_navigator:
-    timeout: 600
-    retries: 2
-  finance_controller:
-    timeout: 300
-    retries: 3
-  devops_engineer:
-    timeout: 900
-    retries: 1
-  content_producer:
-    timeout: 300
-    retries: 2
+# Gate Policies
+policies:
+  require_audit: true
+  enforce_strict_naming: true
+  auto_archive: false
+
+# Monitoring & Alarms
+monitoring:
+  p95_latency_ms: 1000
+  max_token_usage: 4000
+  budget_limit_usd: 10.0

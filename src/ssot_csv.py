@@ -1,13 +1,12 @@
-"""
-SSOT CSV utilities for vo3lkr.
-"""
-
 from __future__ import annotations
 
 import csv
 import hashlib
+import json
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass
@@ -28,37 +27,189 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _infer_pk_field(fieldnames: list[str]) -> str:
+    for name in fieldnames:
+        if name.endswith("_id"):
+            return name
+    return "id"
+
+
+def _write_csv_atomic(*, target: Path, fieldnames: list[str], rows: list[dict[str, str]]) -> None:
+    target = target.resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    tmp = target.with_suffix(target.suffix + f".tmp.{uuid.uuid4().hex}")
+    with tmp.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({k: (r.get(k) or "") for k in fieldnames})
+
+    with tmp.open("r", encoding="utf-8", newline="") as f:
+        verify = csv.DictReader(f)
+        if list(verify.fieldnames or []) != fieldnames:
+            raise ValueError(f"Post-write header mismatch for temp file: {tmp}")
+
+    tmp.replace(target)
+
+
+def ensure_register(*, ssot_root: Path, name: str, header_list: list[str]) -> Path:
+    """Ensure a header-only CSV register exists under <ssot_root>/registers.
+
+    Never touches repo-tracked SSOT; caller must pass an explicit ssot_root.
+    """
+
+    ssot_root = Path(ssot_root).resolve()
+    stem = Path(name).stem
+    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+
+    expected = list(header_list)
+    if csv_path.exists():
+        with csv_path.open("r", encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader, [])
+        if header != expected:
+            raise ValueError(f"Registry header mismatch for {csv_path}. Expected {expected} but found {header}.")
+        return csv_path
+
+    with csv_path.open("w", encoding="utf-8", newline="") as f:
+        f.write(",".join(expected) + "\n")
+    return csv_path
+
+
+def read_csv(*, ssot_root: Path, name: str) -> list[dict[str, str]]:
+    ssot_root = Path(ssot_root).resolve()
+    stem = Path(name).stem
+    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
+    if not csv_path.exists():
+        raise FileNotFoundError(f"Registry not found: {csv_path}")
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        return [dict(r) for r in reader]
+
+
 def append_row(
     *,
     ssot_root: Path,
     name: str,
-    row_dict: dict[str, str],
+    row_dict: dict[str, Any],
     upsert: bool = False,
-) -> None:
-    """
-    Append or upsert a row in an SSOT register CSV.
+) -> tuple[Path, str, bool]:
+    """Append a row to a SSOT CSV register.
 
-    Args:
-        ssot_root: SSOT root directory
-        name: Register name (without .csv extension)
-        row_dict: Dictionary of column values
-        upsert: If True, update existing row if key matches; if False, always append
+    Rules:
+    - Dedupes by primary key (first column ending with _id, else 'id').
+    - If duplicate exists: skip unless upsert=True.
+    - Always writes UTF-8, LF newlines.
     """
-    csv_path = (Path(ssot_root) / "registers" / f"{name}.csv").resolve()
 
+    ssot_root = Path(ssot_root).resolve()
+    stem = Path(name).stem
+    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
     if not csv_path.exists():
-        # Create new file with headers
-        headers = list(row_dict.keys())
+        # Auto-create if missing (Phase 111: Self-healing SSOT)
+        fieldnames = list(row_dict.keys())
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
         with csv_path.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=headers)
-            writer.writeheader()
-            writer.writerow(row_dict)
-        return
+            f.write(",".join(fieldnames) + "\n")
 
-    # Append to existing file
-    with csv_path.open("a", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=row_dict.keys())
-        writer.writerow(row_dict)
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or [])
+        rows = [dict(r) for r in reader]
+
+    if not fieldnames:
+        raise ValueError(f"Registry has empty header: {csv_path}")
+
+    pk_field = _infer_pk_field(fieldnames)
+    pk_value = str(row_dict.get(pk_field) or "").strip()
+    if not pk_value:
+        raise ValueError(f"Row missing primary key '{pk_field}'")
+
+    normalized: dict[str, str] = {}
+    for k in fieldnames:
+        v = row_dict.get(k, "")
+        normalized[k] = "" if v is None else str(v)
+
+    if set(normalized.keys()) != set(fieldnames):
+        raise ValueError(f"Row keys mismatch for {csv_path}. Expected {fieldnames}.")
+
+    existing_idx = None
+    for i, r in enumerate(rows):
+        if str(r.get(pk_field) or "").strip() == pk_value:
+            existing_idx = i
+            break
+
+    if existing_idx is not None:
+        if not upsert:
+            return csv_path, pk_value, False
+        rows[existing_idx] = {k: (normalized.get(k) or "") for k in fieldnames}
+        _write_csv_atomic(target=csv_path, fieldnames=fieldnames, rows=rows)
+        return csv_path, pk_value, True
+
+    rows.append({k: (normalized.get(k) or "") for k in fieldnames})
+    _write_csv_atomic(target=csv_path, fieldnames=fieldnames, rows=rows)
+    return csv_path, pk_value, True
+
+
+def update_row_by_pk(
+    *,
+    ssot_root: Path,
+    name: str,
+    pk_value: str,
+    updates: dict[str, Any],
+) -> tuple[Path, bool]:
+    ssot_root = Path(ssot_root).resolve()
+    stem = Path(name).stem
+    csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
+    if not csv_path.exists():
+        raise FileNotFoundError(f"Registry not found: {csv_path}")
+
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or [])
+        rows = [dict(r) for r in reader]
+
+    if not fieldnames:
+        raise ValueError(f"Registry has empty header: {csv_path}")
+
+    pk_field = _infer_pk_field(fieldnames)
+    pk_value = str(pk_value).strip()
+    if not pk_value:
+        raise ValueError("pk_value must be non-empty")
+
+    idx = None
+    for i, r in enumerate(rows):
+        if str(r.get(pk_field) or "").strip() == pk_value:
+            idx = i
+            break
+    if idx is None:
+        return csv_path, False
+
+    new = dict(rows[idx])
+    for k, v in updates.items():
+        if k not in fieldnames:
+            continue
+        if k == pk_field:
+            continue
+        new[k] = "" if v is None else str(v)
+
+    rows[idx] = new
+    _write_csv_atomic(target=csv_path, fieldnames=fieldnames, rows=rows)
+    return csv_path, True
+
+
+def read_schema_required(*, schema_path: Path) -> list[str]:
+    payload = json.loads(schema_path.read_text(encoding="utf-8"))
+    required = payload.get("required")
+    if not isinstance(required, list) or not all(isinstance(x, str) for x in required):
+        raise ValueError(f"Schema 'required' must be a list of strings: {schema_path}")
+    return [str(x) for x in required]
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def update_csv_row_by_id(
@@ -69,20 +220,11 @@ def update_csv_row_by_id(
     updates: dict[str, str],
     operation: str,
     now_iso_seconds: str,
+    pk_field: str = "id",
 ) -> SSOTUpdateResult:
-    """
-    Update a row in an SSOT register CSV by ID.
+    """Atomically update a CSV row by id.
 
-    Args:
-        csv_path: Path to the CSV file
-        required_columns: List of required columns (header)
-        record_id: The ID of the record to update
-        updates: Dictionary of fields to update
-        operation: Operation name (e.g. "update", "close")
-        now_iso_seconds: ISO 8601 timestamp for updated_at
-
-    Returns:
-        SSOTUpdateResult with change details
+    Used by legacy integrations and legal ingest.
     """
     if not csv_path.exists():
         raise FileNotFoundError(f"Register not found: {csv_path}")
@@ -91,63 +233,53 @@ def update_csv_row_by_id(
 
     with csv_path.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
-        rows = list(reader)
-        fieldnames = reader.fieldnames or []
+        fieldnames = list(reader.fieldnames or [])
+        rows = [dict(r) for r in reader]
 
-    # Verify headers match required_columns
-    if list(fieldnames) != required_columns:
-        # If headers don't match exactly, we might need to handle it, but strict SSOT implies strict schema.
-        # For now, we assume fieldnames are correct or compatible.
-        pass
+    expected = list(required_columns)
+    if fieldnames != expected:
+        raise ValueError(f"Registry header mismatch for {csv_path}. Expected {expected} but found {fieldnames}.")
 
-    target_idx = -1
-    for i, row in enumerate(rows):
-        if row.get("id") == record_id:
-            target_idx = i
+    pk_field = str(pk_field or "id").strip() or "id"
+
+    idx = None
+    for i, r in enumerate(rows):
+        if (r.get(pk_field) or "") == record_id:
+            idx = i
             break
 
-    # Also check CASE_ID for LEGAL domain if ID not found?
-    # The caller (ingest.py) handles ID resolution. Here we expect 'id' column to match record_id.
-    # Wait, in LEGAL register, the ID column is 'id'. 'case_id' might be a separate column?
-    # No, 'id' is the primary key.
-
-    if target_idx == -1:
-        # If not found by ID, maybe it's a legacy case where ID column is different?
-        # But standard SSOT registers use 'id'.
-        # If record_id is not found, we cannot update.
-        # However, for robustness, if we can't find it, we might raise or return empty.
-        # But the requirement says "UPDATE requires header ID".
-        # Let's assume we must find it.
+    if idx is None:
         raise ValueError(f"Record ID {record_id} not found in {csv_path}")
 
-    target_row = rows[target_idx]
+    target_row = rows[idx]
     diffs = []
-
-    # Apply updates
     for k, v in updates.items():
         if k in target_row:
             old_v = target_row[k]
-            if old_v != v:
-                target_row[k] = v
+            if str(old_v) != str(v):
+                target_row[k] = str(v)
                 diffs.append(f"{k}: {old_v} -> {v}")
-        else:
-            # Field not in row (schema mismatch?)
-            # We ignore or warn. Let's ignore to be safe, or add if it's a valid column.
-            if k in fieldnames:
-                target_row[k] = v
-                diffs.append(f"{k}: (new) {v}")
 
-    # Always update updated_at if changed
     if diffs and "updated_at" in fieldnames:
         target_row["updated_at"] = now_iso_seconds
         diffs.append(f"updated_at: {now_iso_seconds}")
 
-    # Write back
-    with csv_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    if not diffs:
+        return SSOTUpdateResult(
+            target=csv_path,
+            before_sha256=before_sha,
+            after_sha256=before_sha,
+            diff_summary=[],
+        )
 
+    tmp = csv_path.with_suffix(csv_path.suffix + f".tmp.{uuid.uuid4().hex}")
+    with tmp.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({k: (r.get(k) or "") for k in fieldnames})
+
+    tmp.replace(csv_path)
     after_sha = _sha256_file(csv_path)
 
     return SSOTUpdateResult(
@@ -159,24 +291,17 @@ def update_csv_row_by_id(
 
 
 def read_register(ssot_root: Path, name: str) -> list[dict[str, str]]:
-    """
-    Read an SSOT register CSV into a list of dictionaries.
-
-    Args:
-        ssot_root: SSOT root directory
-        name: Register name (without .csv extension)
-
-    Returns:
-        List of dictionaries representing rows. Returns empty list if file not found.
-    """
-    csv_path = (Path(ssot_root) / "registers" / f"{name}.csv").resolve()
-
-    if not csv_path.exists():
-        return []
-
-    with csv_path.open("r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        return list(reader)
+    """Legacy compatibility helper."""
+    return read_csv(ssot_root=ssot_root, name=name)
 
 
-__all__ = ["append_row", "read_register"]
+__all__ = [
+    "append_row",
+    "read_register",
+    "ensure_register",
+    "read_csv",
+    "update_row_by_pk",
+    "read_schema_required",
+    "sha256_bytes",
+    "update_csv_row_by_id",
+]

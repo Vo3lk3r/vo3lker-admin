@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\interlock.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.3, 1.0, 'HALTED', 'drift_score', 'emergency_stop', 'error_rate', 'global:equilibrium', 'global_pause', 'is_stable', 'timestamp', 'trust_score']

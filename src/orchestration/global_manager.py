@@ -1,19 +1,19 @@
 from __future__ import annotations
 
-import asyncio
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from src.agent_orchestrator import AgentOrchestrator, WorkflowResult
-from src.agents.base import Agent, AgentConfig
+from src.agents.base import AgentConfig
+from src.agents.remote_proxy import RemoteAgentProxy
 from src.config import settings
-from src.logging_config import get_logger
-
-logger = get_logger(__name__)
-
 from src.governance.singularity import get_alignment_monitor
 from src.llm_client import LLMClient
+from src.logging_config import get_logger
+from src.prompts import render
+
+logger = get_logger(__name__)
 
 
 @dataclass
@@ -24,55 +24,6 @@ class EcosystemNode:
     path: Path
     is_local: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
-
-
-class RemoteAgentProxy(Agent):
-    """
-    Proxy for an agent located in another repository.
-    Phase 24: Global Ecosystem Orchestration.
-    """
-
-    def __init__(self, config: AgentConfig, repo_path: Path):
-        super().__init__(config)
-        self.repo_path = repo_path
-        self.logger = get_logger(f"RemoteAgentProxy:{config.name}")
-
-    async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
-        """
-        Executes the agent in the remote repository via CLI.
-        """
-        self.logger.info(f"Executing remote agent '{self.config.name}' in {self.repo_path}")
-
-        # In a real distributed system, this would be an MCP/API call.
-        # For local ecosystem, we use subprocess to trigger the remote repo's orchestration.
-
-        import json
-
-        input_json = json.dumps(input_data)
-
-        # Command to run the agent in the remote repo
-        # We assume the remote repo has a similar structure and a CLI entry point
-        cmd = ["python", "-m", "src.agent_orchestrator", "--run-single-agent", self.config.name, "--input", input_json]
-
-        try:
-            # We use asyncio.create_subprocess_exec for non-blocking execution
-            process = await asyncio.create_subprocess_exec(
-                *cmd, cwd=str(self.repo_path), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-
-            stdout, stderr = await process.communicate()
-
-            if process.returncode == 0:
-                result_data = json.loads(stdout.decode())
-                return result_data
-            else:
-                error_msg = stderr.decode() or "Unknown remote error"
-                self.logger.error(f"Remote agent execution failed: {error_msg}")
-                return {"status": "failure", "error": error_msg}
-
-        except Exception as e:
-            self.logger.exception(f"Failed to trigger remote agent: {e}")
-            return {"status": "failure", "error": str(e)}
 
 
 class GlobalWorkflowManager:
@@ -101,24 +52,8 @@ class GlobalWorkflowManager:
             ]
         )
 
-        prompt = f"""
-        Decompose the following goal into steps and assign each step to the most suitable repository (node) in our ecosystem.
-
-        Goal: {goal}
-
-        Available Nodes:
-        {node_descriptions}
-
-        Rules:
-        1. Prefer 'local' for general orchestration and coordination.
-        2. Assign domain-specific tasks to nodes if their path indicates a specialty (e.g., 'finance', 'legal').
-        3. Ensure steps are logical and have clear agent types.
-
-        Output Format (JSON only):
-        [
-            {{"agent": "agent_type", "node": "node_name", "task": "specific instruction"}}
-        ]
-        """
+        system_prompt = render("global_ecosystem_architect_system")
+        user_prompt = render("global_ecosystem_architect_user", goal=goal, node_descriptions=node_descriptions)
 
         if not self.llm.is_available():
             logger.warning("LLM unavailable for node assignment. Falling back to local-only.")
@@ -126,14 +61,20 @@ class GlobalWorkflowManager:
 
         try:
             response = await self.llm.generate_async(
-                system_prompt="You are the Global Ecosystem Architect. Optimize for efficiency and domain expertise.",
-                user_prompt=prompt,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
                 json_mode=True,
             )
             import json
 
-            steps = json.loads(response["content"])
-            return steps
+            data = json.loads(response["content"])
+            if isinstance(data, dict) and "steps" in data:
+                return data["steps"]
+            elif isinstance(data, list):
+                return data
+            else:
+                logger.error(f"Unexpected LLM response format: {data}")
+                return [{"agent": "generalist", "node": "local", "task": goal}]
         except Exception as e:
             logger.error(f"Autonomous assignment failed: {e}")
             return [{"agent": "generalist", "node": "local", "task": goal}]

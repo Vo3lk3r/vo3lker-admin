@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\tool_synthesizer.py
+# hypothesis_version: 6.151.4
+
+[200, 1000, 1500, '(class\\s+', '.*)', '...', '```', '```python\\n|```', 'code', 'code_preview', 'content', 'error', 'exec', 'file_path', 'llm', 'precise', 'success', 'tool_name', 'utf-8', 'w']

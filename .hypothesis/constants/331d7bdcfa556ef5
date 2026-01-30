@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\auction_engine.py
+# hypothesis_version: 6.151.4
+
+[0.0, 1.0, 'Auction closed', 'Auction not found', 'AuctionEngine', 'action', 'amount', 'auction', 'auction_id', 'bid_id', 'close_auction', 'closed', 'compute', 'create_auction', 'description', 'duration_min', 'error', 'metadata', 'min_bid', 'open', 'place_bid', 'resource_type', 'sla_id', 'success', 'swarm_id', 'unknown', 'winner']

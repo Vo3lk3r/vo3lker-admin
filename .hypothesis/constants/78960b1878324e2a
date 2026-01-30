@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\resource_forecasting.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.5, 0.8, 1.0, 1.2, 'confidence', 'cpu', 'predicted_cpu', 'predicted_tokens', 'timestamp', 'tokens']

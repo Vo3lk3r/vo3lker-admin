@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\invoice_build.py
+# hypothesis_version: 6.151.4
+
+[105, 120, 125, 150, 155, '--from-ssot', '--invoice-id', '--out', '--ssot-root', '.sha256', '0', '0.01', '01_SYSTEM', 'Buyer', 'Description', 'EUR', 'Helvetica', 'Helvetica-Bold', 'INVOICE', 'Qty', 'Seller', 'Total', 'Unit', '__main__', 'artifact_path', 'buyer_address', 'buyer_name', 'currency', 'desc', 'invoice.pdf', 'invoice_id', 'invoices', 'invoices.csv', 'line_items_json', 'output', 'qty', 'r', 'registers', 'schemas', 'seller_address', 'seller_name', 'ssot_root', 'store_true', 'subtotal_eur', 'total_eur', 'unit_price_eur', 'utf-8', 'vat_amount_eur', 'vat_rate']

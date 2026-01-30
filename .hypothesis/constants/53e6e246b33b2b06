@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\errors.py
+# hypothesis_version: 6.151.4
+
+[127, ' and ', 'AuditTrailError', 'ComplianceError', 'ConfigError', 'ConfigInvalidError', 'ConfigNotFoundError', 'DependencyError', 'ErrorCategory', 'ErrorContext', 'ExecutionError', 'ExitCode', 'FileAccessError', 'FileSystemError', 'HashMismatchError', 'IntegrityError', 'LLMError', 'LLMLogicError', 'LLMTransientError', 'ManifestInvalidError', 'MissingArtifactError', 'MissingFileError', 'RangeValidationError', 'StateError', 'TimeoutExceededError', 'TypeValidationError', 'ValidationError', 'Vo3lk3rError', 'affected_data', 'category', 'context', 'details', 'error_type', 'exit_code', 'file_path', 'function_name', 'line_number', 'message', 'valid range', 'wrap_exception']

@@ -62,7 +62,7 @@ class MetaIntelligenceSynthesizer:
         Analyze buffered patterns to generate MetaInsights.
         In a real scenario, this would use an LLM to find non-obvious correlations.
         """
-        logger.info(f"PHASE 70: Synthesizing meta-insights from {len(self.pattern_buffer)} activities...")
+        logger.info(f"PHASE 70/111: Synthesizing meta-insights from {len(self.pattern_buffer)} activities...")
 
         new_insights = []
 
@@ -82,6 +82,30 @@ class MetaIntelligenceSynthesizer:
                 confidence_score=0.95,
             )
             new_insights.append(insight)
+
+        # PHASE 111: Trigger Recursive Evolution if efficiency drops
+        if success_rate < 0.7:
+            logger.warning(f"PHASE 111: Efficiency drop detected ({success_rate:.2f}). Triggering Recursive Evolution.")
+            try:
+                import asyncio
+
+                from src.evolution_engine import get_evolution_engine
+
+                # Trigger background evolution cycle (non-blocking if possible)
+                engine = get_evolution_engine()
+                # We can't easily await here in a synchronous method, so we log it as a recommendation
+                insight = MetaInsight(
+                    id=f"insight_{int(datetime.now().timestamp())}_efficiency_drop",
+                    timestamp=datetime.now().isoformat(),
+                    source_agents=list({a["agent_name"] for a in self.pattern_buffer}),
+                    pattern_description=f"Efficiency drop detected ({success_rate:.2f}).",
+                    recommendation="Run RecursiveEvolutionEngine.run_evolution_cycle() immediately.",
+                    impact_area="evolution",
+                    confidence_score=0.85,
+                )
+                new_insights.append(insight)
+            except ImportError:
+                logger.error("RecursiveEvolutionEngine not available.")
 
         # Clear buffer after synthesis
         self.pattern_buffer = []

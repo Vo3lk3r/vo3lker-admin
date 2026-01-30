@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\sla_governance.py
+# hypothesis_version: 6.151.4
+
+[0.5, 0.95, 1.0, 'SLAGovernanceEngine', 'agreement_id', 'breach', 'breaches', 'compliance_score', 'consumer', 'consumer_swarm', 'created', 'created_at', 'deadline', 'event', 'id', 'latency', 'latency_p95_max', 'max', 'metrics_target', 'min', 'penalty', 'performance_history', 'price', 'provider', 'provider_swarm', 'service_id', 'service_type', 'ssa_event', 'status', 'timestamp', 'type', '|']

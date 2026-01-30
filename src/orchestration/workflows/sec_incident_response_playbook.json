@@ -1,0 +1,28 @@
+{
+  "name": "Security Incident Response Playbook",
+  "description": "Rapid detection and mitigation of security threats with reporting.",
+  "steps": [
+    {
+      "id": "detect_incident",
+      "agent": "DevOpsEngineerAgent",
+      "description": "Detect anomalous traffic or unauthorized access attempts.",
+      "depends_on": []
+    },
+    {
+      "id": "mitigate_threat",
+      "agent": "DevOpsEngineerAgent",
+      "description": "Apply immediate firewall rules or isolate affected systems.",
+      "depends_on": [
+        "detect_incident"
+      ]
+    },
+    {
+      "id": "legal_report",
+      "agent": "LegalNavigatorAgent",
+      "description": "Generate incident report and check compliance obligations (GDPR, etc.).",
+      "depends_on": [
+        "mitigate_threat"
+      ]
+    }
+  ]
+}

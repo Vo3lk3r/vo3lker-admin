@@ -1,14 +1,16 @@
 import asyncio
 import json
 import logging
+import os
 import re
+import time
 from dataclasses import asdict
 from datetime import datetime
 from typing import Any
 
 from src.agents.base import Agent, AgentConfig
 from src.agents.doc_synthesis import get_doc_synthesis_engine
-from src.agents.economic_governance import get_economic_engine
+from src.agents.economic_governance import SwarmBudget, get_economic_engine
 from src.agents.ethics_alignment import get_ethics_alignment_engine
 from src.agents.failure_recovery import get_failure_recovery_engine
 from src.agents.interlock import get_interlock_engine
@@ -25,7 +27,8 @@ from src.governance.resonance import get_feedback_mesh, get_resonance_evaluator
 from src.governance.singularity import EthicalGuardrailManager
 from src.llm_client import LLMClient
 from src.memory.manager import get_memory_manager
-from src.prompts import get_template
+from src.optimization.prompt_optimizer import PromptOptimizer
+from src.prompts import get_template, render
 
 logger = logging.getLogger(__name__)
 
@@ -42,27 +45,9 @@ class SwarmGovernanceEngine:
 
     async def audit_team_composition(self, goal: str, team_config: list[dict[str, Any]]) -> dict[str, Any]:
         """Audits the proposed team architecture before synthesis starts."""
-        audit_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Swarm Governance Board.
-        GOAL: {goal}
-        PROPOSED TEAM: {json.dumps(team_config)}
-
-        Evaluate if this team composition or the tasks assigned to them pose any ethical or safety risks.
-        Look for:
-        1. Over-privileged roles.
-        2. Combinations of agents that could bypass security (e.g., 'System_Admin' + 'File_Deleter' without oversight).
-        3. Ambiguous goals that could lead to harmful emergent behavior.
-
-        Return JSON:
-        {{
-          "is_approved": bool,
-          "risk_level": "low|medium|high",
-          "findings": ["finding1", ...],
-          "mitigations": ["suggestion1", ...]
-        }}
-        """
+        audit_prompt = render("swarm_governance_audit", goal=goal, team=json.dumps(team_config))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Governance Board.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Governance Board"),
             user_prompt=audit_prompt,
             json_mode=True,
             temperature=0.1,
@@ -123,25 +108,9 @@ class SwarmEvolutionManager:
         """Analyzes past swarm memory to evolve the current team architecture strategy."""
         past_context = await self.memory.retrieve_similar_patterns(goal)
 
-        evolution_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Swarm Evolution Engine.
-        GOAL: {goal}
-        PAST SWARM MEMORY: {past_context}
-
-        Based on past successes and failures, suggest an EVOLVED strategy for:
-        1. DECOMPOSITION: How to split this specific goal better?
-        2. SYNERGY: Which agent types worked best together for similar goals?
-        3. PITFALLS: What should be avoided?
-
-        Return JSON:
-        {{
-          "evolved_decomposition_strategy": "text",
-          "recommended_agent_archetypes": ["type1", "type2"],
-          "evolution_confidence": 0.0 to 1.0
-        }}
-        """
+        evolution_prompt = render("swarm_evolution_strategy", goal=goal, memory=past_context)
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Evolution Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Evolution Engine"),
             user_prompt=evolution_prompt,
             json_mode=True,
             temperature=0.2,
@@ -170,32 +139,44 @@ class SwarmIntelligenceEngine:
         peer_reviews = []
         for reviewer in team_results:
             others = [m for m in team_results if m["role"] != reviewer["role"]]
-            review_prompt = f"""
-            SYSTEM: You are the Swarm Peer Reviewer (Role: {reviewer["role"]}).
-            GOAL: {goal}
-            YOUR WORK: {json.dumps(reviewer["synthesis_result"].get("result"))}
-            PEER WORK TO REVIEW: {json.dumps([{"role": o["role"], "sub_task": o["sub_task"], "output": o["synthesis_result"].get("result")} for o in others])}
 
-            Evaluate the peer work. Identify:
-            1. SYNERGY: How can their work improve yours or vice versa?
-            2. CONFLICT: Are there contradictory findings?
-            3. IMPROVEMENT: Specific suggestion for their sub-task.
+            # Robustness: Ensure synthesis_result is a dict
+            reviewer_result = reviewer.get("synthesis_result", {})
+            if not isinstance(reviewer_result, dict):
+                reviewer_result = {"result": str(reviewer_result)}
 
-            Return JSON:
-            {{
-              "consensus_score": 0.0 to 1.0,
-              "findings": ["finding1", "finding2"],
-              "suggestions": [{{ "to_role": "name", "suggestion": "text" }}]
-            }}
-            """
+            review_prompt = render(
+                "swarm_peer_review",
+                role=reviewer["role"],
+                goal=goal,
+                work=json.dumps(reviewer_result.get("result")),
+                peers=json.dumps(
+                    [
+                        {
+                            "role": o["role"],
+                            "sub_task": o["sub_task"],
+                            "output": o.get("synthesis_result", {}).get("result")
+                            if isinstance(o.get("synthesis_result"), dict)
+                            else str(o.get("synthesis_result")),
+                        }
+                        for o in others
+                    ]
+                ),
+            )
             response = await self.llm.generate_async(
-                system_prompt=f"You are the Swarm Peer Reviewer ({reviewer['role']}).",
+                system_prompt=render("swarm_peer_reviewer_system", role=reviewer["role"]),
                 user_prompt=review_prompt,
                 json_mode=True,
                 temperature=0.2,
             )
             try:
                 review_data = json.loads(response["content"])
+                # Robustness check: Ensure review_data is a dict
+                if not isinstance(review_data, dict):
+                    self.logger.warning(
+                        f"Peer review from {reviewer['role']} returned {type(review_data)}, expected dict. Normalizing."
+                    )
+                    review_data = {"consensus_score": 0.5, "findings": [str(review_data)], "suggestions": []}
                 peer_reviews.append({"from_role": reviewer["role"], "review": review_data})
             except Exception:
                 peer_reviews.append(
@@ -211,16 +192,25 @@ class SwarmIntelligenceEngine:
         if not reviews:
             return {"consensus": 0.0, "status": "no_data"}
 
-        avg_score = sum(r["review"].get("consensus_score", 0) for r in reviews) / len(reviews)
+        # Robustness check: Ensure each review is a dict and has the required fields
+        valid_scores = []
         all_findings = []
         all_suggestions = []
+
         for r in reviews:
-            all_findings.extend(r["review"].get("findings", []))
-            all_suggestions.extend(r["review"].get("suggestions", []))
+            review_obj = r.get("review")
+            if isinstance(review_obj, dict):
+                valid_scores.append(review_obj.get("consensus_score", 0.5))
+                all_findings.extend(review_obj.get("findings", []))
+                all_suggestions.extend(review_obj.get("suggestions", []))
+            else:
+                valid_scores.append(0.5)
+
+        avg_score = sum(valid_scores) / len(valid_scores) if valid_scores else 0.0
 
         return {
             "swarm_consensus": avg_score,
-            "global_findings": list(set(all_findings)),
+            "global_findings": list(set(str(f) for f in all_findings)),
             "cross_role_suggestions": all_suggestions,
             "status": "optimized" if avg_score > 0.8 else "divergent",
         }
@@ -238,18 +228,24 @@ class MetaSynthesisEngine:
         self._load_templates()
 
     def _load_templates(self):
-        try:
-            with open(self.templates_path) as f:
-                self.templates = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
-            self.templates = {
-                "standard": "You are the Vo3lk3r Neural Architect. Fuse the following agents into a coherent hybrid.",
-                "recursive": "You are the Vo3lk3r Meta-Architect. Design a synthesis strategy that allows for recursive refinement of the agent's persona.",
-            }
+        # Always start with centralized base templates
+        self.templates = {
+            "standard": get_template("neural_architect_system_standard"),
+            "recursive": get_template("neural_architect_system_recursive"),
+        }
+
+        # Load evolved templates if available
+        if os.path.exists(self.templates_path):
+            try:
+                with open(self.templates_path) as f:
+                    evolved = json.load(f)
+                    if isinstance(evolved, dict):
+                        # Merge evolved templates, allowing them to override defaults
+                        self.templates.update(evolved)
+            except (json.JSONDecodeError, Exception) as e:
+                logger.warning(f"Failed to load evolved templates from {self.templates_path}: {e}")
 
     def _save_templates(self):
-        import os
-
         os.makedirs(os.path.dirname(self.templates_path), exist_ok=True)
         with open(self.templates_path, "w") as f:
             json.dump(self.templates, f, indent=2)
@@ -264,18 +260,13 @@ class MetaSynthesisEngine:
             return current_prompt
 
         # Otherwise, ask the LLM to improve the meta-strategy
-        evolution_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Meta-Optimizer.
-        TASK: Improve the synthesis strategy for the following goal.
-        GOAL: {task}
-        CURRENT STRATEGY: {current_prompt}
-        RESONANCE SCORE: {resonance_score}
-
-        Analyze why the resonance wasn't perfect and output a REFINED Meta-Prompt for the Neural Architect.
-        The refined prompt should be more specific about how to handle agent conflicts and cross-domain synergy.
-        """
+        evolution_prompt = render(
+            "meta_optimizer_evolution", task=task, strategy=current_prompt, score=str(resonance_score)
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Meta-Optimizer.", user_prompt=evolution_prompt, temperature=0.3
+            system_prompt=render("system_role_standard", role="Vo3lk3r Meta-Optimizer"),
+            user_prompt=evolution_prompt,
+            temperature=0.3,
         )
         return response["content"]
 
@@ -291,33 +282,43 @@ class MultiSynthesisEngine:
 
     async def decompose_to_team(self, goal: str, pool: list[str]) -> list[dict[str, Any]]:
         """Decomposes a goal into specialized sub-tasks and agent requirements."""
-        decomposition_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Team Architect.
-        GOAL: {goal}
-        AVAILABLE AGENT POOL: {pool}
-
-        Decompose this goal into 2-3 specialized sub-tasks.
-        For each sub-task, select 2-3 agents from the pool to be fused.
-
-        Return a JSON list of objects:
-        [
-          {{
-            "sub_task": "Short description of the sub-task",
-            "agents": ["agent_id1", "agent_id2"],
-            "role_name": "Unique name for this synthesized specialist"
-          }}
-        ]
-        """
+        decomposition_prompt = render("neural_synthesis_decomposition", goal=goal, pool=str(pool))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Team Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Team Architect"),
             user_prompt=decomposition_prompt,
             json_mode=True,
             temperature=0.2,
         )
         try:
-            return json.loads(response["content"])
-        except Exception:
-            # Fallback if JSON parsing fails
+            raw_content = response["content"]
+            # Clean up potential markdown code blocks
+            if "```json" in raw_content:
+                raw_content = raw_content.split("```json")[1].split("```")[0].strip()
+            elif "```" in raw_content:
+                raw_content = raw_content.split("```")[1].split("```")[0].strip()
+
+            data = json.loads(raw_content)
+
+            # Validation: Ensure it's a list of dicts with correct keys
+            if not isinstance(data, list):
+                raise ValueError("Response is not a list")
+
+            validated_data = []
+            for item in data:
+                if isinstance(item, dict) and "sub_task" in item:
+                    validated_data.append(item)
+                elif isinstance(item, str):
+                    validated_data.append(
+                        {"sub_task": item, "agents": pool[:2], "role_name": f"Specialist_{len(validated_data)}"}
+                    )
+
+            if not validated_data:
+                raise ValueError("No valid sub-tasks found")
+
+            return validated_data
+
+        except Exception as e:
+            logger.warning(f"Decomposition parsing failed: {e}. Using fallback.")
             return [{"sub_task": goal, "agents": pool[:2], "role_name": "Generalist"}]
 
 
@@ -326,6 +327,26 @@ class NeuralSynthesisAgent(Agent):
     Phase 33-35: Context-Aware & Recursive Neural Synthesis.
     """
 
+    REQUIRED_DEPENDENCIES = {
+        "modules": [
+            "src.llm_client",
+            "src.context_provider",
+            "src.governance.resonance",
+            "src.governance.singularity",
+            "src.memory.manager",
+            "src.prompts",
+        ],
+        "symbols": [
+            "src.llm_client:LLMClient",
+            "src.context_provider:get_context_provider",
+            "src.governance.resonance:get_resonance_evaluator",
+            "src.governance.resonance:get_feedback_mesh",
+            "src.governance.singularity:EthicalGuardrailManager",
+            "src.memory.manager:get_memory_manager",
+            "src.prompts:get_template",
+        ],
+    }
+
     def __init__(self, config: AgentConfig):
         super().__init__(config)
         self.llm = LLMClient()
@@ -333,9 +354,62 @@ class NeuralSynthesisAgent(Agent):
         self.resonance_evaluator = get_resonance_evaluator()
         self.feedback_mesh = get_feedback_mesh()
         self.meta_engine = MetaSynthesisEngine(self.llm)
+        self.economic_engine = get_economic_engine()
+
+    async def run(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        """Compatibility wrapper for the orchestrator."""
+        # PHASE 111: Efficiency Enforcement & Budget Check
+        swarm_id = input_data.get("swarm_id", "default")
+        estimated_cost = input_data.get("estimated_cost", 0.01)  # Default estimate
+
+        if not await self.economic_engine.is_authorized(swarm_id, estimated_cost):
+            self.logger.error(f"PHASE 111: Synthesis BLOCKED for swarm '{swarm_id}'. Budget insufficient.")
+            return {"status": "failure", "error": "Budget insufficient for neural synthesis.", "swarm_id": swarm_id}
+
+        return await self._execute(input_data)
+
+    async def run_workflow(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        """Legacy/Trainer compatibility wrapper."""
+        return await self._execute(input_data)
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        if input_data.get("ab_test_enabled", False):
+            return await self.run_ab_test(input_data)
         return await self.synthesize_and_execute(input_data)
+
+    async def run_ab_test(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        """
+        Phase 148: Automated A/B Testing for synthesized prompts.
+        Executes two variants and selects the winner based on resonance.
+        """
+        task = input_data.get("task", "")
+        self.logger.info(f"Starting A/B test for task: {task}")
+
+        # Variant A: Standard Synthesis
+        res_a = await self.synthesize_and_execute({**input_data, "ab_test_enabled": False, "temperature": 0.2})
+        score_a = res_a.get("resonance", {}).get("score", 0.0)
+
+        # Variant B: High Creativity / Alternative Synthesis
+        res_b = await self.synthesize_and_execute({**input_data, "ab_test_enabled": False, "temperature": 0.7})
+        score_b = res_b.get("resonance", {}).get("score", 0.0)
+
+        winner = "Variant A" if score_a >= score_b else "Variant B"
+        winning_res = res_a if score_a >= score_b else res_b
+
+        self.logger.info(f"A/B Test Complete. Winner: {winner} (A: {score_a:.2f}, B: {score_b:.2f})")
+
+        return {
+            "status": "success",
+            "ab_test": {
+                "winner": winner,
+                "score_a": score_a,
+                "score_b": score_b,
+                "improvement": abs(score_a - score_b),
+            },
+            "result": winning_res["result"],
+            "hybrid_prompt": winning_res["hybrid_prompt"],
+            "resonance": winning_res["resonance"],
+        }
 
     async def synthesize_and_execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         """Core synthesis logic, shared with Multi-Agent Synthesis."""
@@ -376,19 +450,23 @@ class NeuralSynthesisAgent(Agent):
         # 4. Meta-Synthesis & Prompt Fusion
         domain = task.split()[0].lower()
         meta_prompt = self.meta_engine.templates.get(domain, self.meta_engine.templates["standard"])
-        synthesis_prompt = (
-            f"{meta_prompt}\nTASK: {task}\nCONTEXT: {formatted_context}\nSOURCES: {json.dumps(source_data)}"
+        synthesis_prompt = render(
+            "neural_architect_fusion",
+            meta_prompt=meta_prompt,
+            task=task,
+            context=formatted_context,
+            sources=json.dumps(source_data),
         )
 
         synth_response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Neural Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Neural Architect"),
             user_prompt=synthesis_prompt,
             temperature=0.2,
         )
         hybrid_prompt = synth_response["content"]
 
         # 5. Hybrid Agent Execution
-        execution_prompt = f"TASK: {task}\nCONTEXT: {formatted_context}"
+        execution_prompt = render("neural_synthesis_execution", task=task, context=formatted_context)
         exec_response = await self.llm.generate_async(
             system_prompt=hybrid_prompt,
             user_prompt=execution_prompt,
@@ -396,6 +474,12 @@ class NeuralSynthesisAgent(Agent):
             temperature=0.5,
         )
         result_text = exec_response["content"]
+
+        # PHASE 111: Record Transaction Cost
+        actual_cost = exec_response.get("usage", {}).get("total_cost", 0.001)
+        swarm_id = input_data.get("swarm_id", "default")
+        await self.economic_engine.record_transaction(swarm_id, actual_cost)
+
         try:
             parsed_result = json.loads(result_text)
         except Exception:
@@ -409,11 +493,16 @@ class NeuralSynthesisAgent(Agent):
 
             if resonance.score < 0.75 and recursive_depth < max_depth:
                 # Recursive Refinement
-                refinement_prompt = (
-                    f"REFINE HYBRID PROMPT: {hybrid_prompt}\nFEEDBACK: {resonance.feedback}\nTASK: {task}"
+                refinement_prompt = render(
+                    "neural_synthesis_refinement",
+                    hybrid_prompt=hybrid_prompt,
+                    feedback=resonance.feedback,
+                    task=task,
                 )
                 refined_synth = await self.llm.generate_async(
-                    system_prompt="You are the Vo3lk3r Meta-Architect.", user_prompt=refinement_prompt, temperature=0.2
+                    system_prompt=render("system_role_standard", role="Vo3lk3r Meta-Architect"),
+                    user_prompt=refinement_prompt,
+                    temperature=0.2,
                 )
                 hybrid_prompt = refined_synth["content"]
                 refined_exec = await self.llm.generate_async(
@@ -444,8 +533,8 @@ class NeuralSynthesisAgent(Agent):
         }
 
     async def _suggest_agents(self, task: str, pool: list[str], context: str) -> list[str]:
-        system_msg = "You are the Vo3lk3r Agent Selector."
-        user_msg = f"TASK: {task}\nCONTEXT: {context}\nPOOL: {pool}\nReturn JSON list of 2-3 agent names."
+        system_msg = render("agent_selector_system")
+        user_msg = render("agent_selector_suggestion", task=task, context=context, pool=str(pool))
         try:
             response = await self.llm.generate_async(system_prompt=system_msg, user_prompt=user_msg)
 
@@ -460,6 +549,15 @@ class MultiNeuralSynthesisAgent(Agent):
     Phase 36: Autonomous Multi-Agent Neural Synthesis.
     Synthesizes a specialized team for complex goals.
     """
+
+    REQUIRED_DEPENDENCIES = {
+        "modules": ["src.llm_client", "src.memory.manager", "src.prompts"],
+        "symbols": [
+            "src.llm_client:LLMClient",
+            "src.memory.manager:get_memory_manager",
+            "src.prompts:get_template",
+        ],
+    }
 
     def __init__(self, config: AgentConfig):
         super().__init__(config)
@@ -500,15 +598,34 @@ class MultiNeuralSynthesisAgent(Agent):
                 self.logger.warning(f"Swarm Governance blocked execution: {governance_audit.get('findings')}")
                 return {"status": "blocked", "reason": "Governance Audit Failed", "audit_details": governance_audit}
 
-        # 4. Synthesize each specialist in the team (Parallel Synthesis)
-        self.logger.info(f"Synthesizing {len(team_config)} specialists in parallel...")
+        # 4. Phase 22: Execute synthesized specialists via AgentOrchestrator
+        self.logger.info(f"Executing {len(team_config)} synthesized specialists via AgentOrchestrator...")
+        from src.agent_orchestrator import AgentOrchestrator
 
-        async def synthesize_member(member):
-            synth_input = {"task": member["sub_task"], "agents": member["agents"], "tuning_enabled": True}
-            result = await self.synthesizer.synthesize_and_execute(synth_input)
-            return {"role": member["role_name"], "sub_task": member["sub_task"], "synthesis_result": result}
+        orchestrator = AgentOrchestrator(max_workers=len(team_config))
 
-        team_results = await asyncio.gather(*(synthesize_member(m) for m in team_config))
+        # Build autonomous plan for Phase 22
+        plan = {
+            "steps": [{"id": m["role_name"], "agent": m.get("role_type", "dynamic")} for m in team_config],
+            "dependencies": {},  # Team members run in parallel by default
+            "initial_workflow_state": {
+                m["role_name"]: {"task": m["sub_task"], "agents": m["agents"]} for m in team_config
+            },
+        }
+
+        # Run the autonomous plan
+        workflow_result = await orchestrator.run_autonomous_plan(plan)
+
+        # Map results back to team_results format for legacy compatibility
+        team_results = []
+        for role, res in workflow_result.agent_results.items():
+            team_results.append(
+                {
+                    "role": role,
+                    "sub_task": next((m["sub_task"] for m in team_config if m["role_name"] == role), "unknown"),
+                    "synthesis_result": res.output if hasattr(res, "output") else {"status": res.status},
+                }
+            )
 
         # 3. Phase 37: Neural Swarm Intelligence (Collective Feedback)
         swarm_data = {}
@@ -519,10 +636,17 @@ class MultiNeuralSynthesisAgent(Agent):
             swarm_data["peer_reviews"] = peer_reviews
 
         # 4. Aggregate Team Insights
-        aggregation_prompt = f"GOAL: {goal}\nTEAM RESULTS: {json.dumps([{'role': r['role'], 'output': r['synthesis_result'].get('result')} for r in team_results])}\nSWARM FEEDBACK: {json.dumps(swarm_data.get('global_findings', []))}"
+        aggregation_prompt = render(
+            "swarm_team_aggregator",
+            goal=goal,
+            results=json.dumps(
+                [{"role": r["role"], "output": r["synthesis_result"].get("result")} for r in team_results]
+            ),
+            feedback=json.dumps(swarm_data.get("global_findings", [])),
+        )
 
         agg_response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Team Aggregator. Summarize the team's combined findings and strategy, incorporating swarm feedback.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Team Aggregator"),
             user_prompt=aggregation_prompt,
             json_mode=True,
             temperature=0.3,
@@ -576,27 +700,9 @@ class SwarmOptimizationEngine:
 
     async def optimize_configuration(self, goal: str, historical_performance: list[dict[str, Any]]) -> dict[str, Any]:
         """Suggests an optimized swarm configuration based on historical data."""
-        optimization_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Swarm Optimization Engine.
-        GOAL: {goal}
-        HISTORICAL PERFORMANCE DATA: {json.dumps(historical_performance)}
-
-        Based on past performance (latency, consensus, resonance, and cost), suggest an OPTIMIZED configuration for the next swarm.
-        Identify:
-        1. OPTIMAL TEAM SIZE: Should we use more or fewer agents?
-        2. ARCHETYPE SYNERGY: Which agent types should be prioritized?
-        3. RESOURCE ALLOCATION: Recommended tokens/budget for this specific goal class.
-
-        Return JSON:
-        {{
-          "recommended_team_size": int,
-          "priority_archetypes": ["type1", "type2"],
-          "optimization_strategy": "text",
-          "expected_improvement": 0.0 to 1.0
-        }}
-        """
+        optimization_prompt = render("swarm_optimization_config", goal=goal, history=json.dumps(historical_performance))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Optimization Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Optimization Engine"),
             user_prompt=optimization_prompt,
             json_mode=True,
             temperature=0.2,
@@ -637,28 +743,9 @@ class FederatedLearningEngine:
 
     async def extract_cross_domain_insights(self, goal: str, swarm_results: dict[str, Any]) -> list[dict[str, Any]]:
         """Extracts high-level insights from multiple swarms that could benefit other domains."""
-        extraction_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Federated Learning Engine.
-        GOAL: {goal}
-        SWARM RESULTS: {json.dumps(swarm_results)}
-
-        Analyze the results from all specialized swarms. Extract 2-3 "Federated Insights" that are:
-        1. CROSS-DOMAIN: Knowledge from one domain (e.g. Technical) that is valuable for another (e.g. Legal).
-        2. PATTERN-BASED: A recurring success pattern or a critical dependency found during orchestration.
-        3. ACTIONABLE: Specific advice for future swarms facing similar goals.
-
-        Return JSON list of objects:
-        [
-          {{
-            "source_domain": "Technical",
-            "target_domains": ["Legal", "Finance"],
-            "insight": "Description of the insight",
-            "confidence": 0.0 to 1.0
-          }}
-        ]
-        """
+        extraction_prompt = render("federated_learning_insights", goal=goal, results=json.dumps(swarm_results))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Federated Learning Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Federated Learning Engine"),
             user_prompt=extraction_prompt,
             json_mode=True,
             temperature=0.2,
@@ -696,26 +783,9 @@ class InterSwarmCommunicationEngine:
 
     async def coordinate_swarms(self, massive_goal: str, swarm_results: dict[str, Any]) -> dict[str, Any]:
         """Synthesizes results from multiple swarms into a unified global strategy."""
-        coord_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Multi-Swarm Coordinator.
-        MASSIVE GOAL: {massive_goal}
-        SWARM RESULTS: {json.dumps(swarm_results)}
-
-        Analyze the outputs from different specialized swarms.
-        1. SYNERGY: How do the results complement each other?
-        2. CONFLICTS: Are there contradictions between domains (e.g., Finance vs. Content)?
-        3. GLOBAL STRATEGY: Provide a unified execution plan.
-
-        Return JSON:
-        {{
-          "global_strategy": "text",
-          "domain_synergies": ["synergy1", ...],
-          "resolved_conflicts": ["conflict1", ...],
-          "global_confidence": 0.0 to 1.0
-        }}
-        """
+        coord_prompt = render("swarm_coordinator_global", goal=massive_goal, results=json.dumps(swarm_results))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Multi-Swarm Coordinator.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Multi-Swarm Coordinator"),
             user_prompt=coord_prompt,
             json_mode=True,
             temperature=0.2,
@@ -735,10 +805,12 @@ class CrossRepoSyncEngine:
     def __init__(self, llm: LLMClient):
         self.llm = llm
         self.memory = get_memory_manager()
+        self.economic_engine = get_economic_engine()
 
     async def synchronize_swarm_state(self, goal: str, current_state: dict[str, Any]) -> dict[str, Any]:
         """
         Synchronizes the current swarm state with other active swarms in federated repositories.
+        Includes Phase 90: Budget-Sync & Conflict Resolution.
         """
         # 1. Search for similar swarms in other repos
         query = f"swarm state for goal: {goal}"
@@ -747,21 +819,21 @@ class CrossRepoSyncEngine:
         if "No relevant context" in federated_context:
             return {"status": "synchronized", "external_updates": [], "conflict_detected": False}
 
-        # 2. Analyze for overlaps or conflicts
-        sync_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Cross-Repo Sync Engine.
-        GOAL: {goal}
-        CURRENT LOCAL STATE: {json.dumps(current_state)}
-        FEDERATED SWARM CONTEXT: {federated_context}
+        # 2. Analyze for overlaps or conflicts (Enhanced for Phase 90)
+        swarm_id = current_state.get("swarm_id", "default")
+        budget_data = {}
+        if swarm_id in self.economic_engine.budgets:
+            budget_data = asdict(self.economic_engine.budgets[swarm_id])
 
-        Analyze if there are similar swarms in other repositories.
-        Return JSON with:
-        - "external_updates": List of insights from other swarms that should be merged.
-        - "conflict_detected": Boolean if other repos have conflicting consensus.
-        - "sync_score": 0.0 to 1.0 confidence in synchronization.
-        """
+        sync_prompt = render(
+            "cross_repo_sync",
+            goal=goal,
+            local_state=json.dumps(current_state),
+            federated_context=federated_context,
+            budget_info=json.dumps(budget_data),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Cross-Repo Sync Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Cross-Repo Sync Engine"),
             user_prompt=sync_prompt,
             json_mode=True,
             temperature=0.1,
@@ -769,14 +841,59 @@ class CrossRepoSyncEngine:
 
         try:
             sync_data = json.loads(response["content"])
+
+            # PHASE 90: Budget Synchronization & Conflict Resolution
+            if sync_data.get("budget_adjustment_required"):
+                adjustment = sync_data.get("suggested_adjustment", 0.0)
+
+                if adjustment > 0:
+                    # Request shard if local budget is insufficient
+                    success = await self.economic_engine.request_budget_shard(adjustment)
+                    if success:
+                        current_total = self.economic_engine.budgets.get(
+                            swarm_id, SwarmBudget(swarm_id, 0.0)
+                        ).total_budget
+                        await self.economic_engine.allocate_budget(swarm_id, current_total + adjustment)
+                        sync_data["budget_sync_status"] = "adjustment_applied"
+                    else:
+                        sync_data["budget_sync_status"] = "adjustment_failed_cap_exceeded"
+                        sync_data["conflict_detected"] = True
+                elif adjustment < 0:
+                    sync_data["budget_sync_status"] = "surplus_noted"
+
+            # 3. Resolve Conflicts
+            if sync_data.get("conflict_detected"):
+                resolution_prompt = render(
+                    "cross_repo_conflict_resolution",
+                    goal=goal,
+                    conflict=sync_data.get("conflict_details", "Unknown conflict"),
+                )
+                res_response = await self.llm.generate_async(
+                    system_prompt=render("system_role_standard", role="Vo3lk3r Conflict Resolution Protocol"),
+                    user_prompt=resolution_prompt,
+                    json_mode=True,
+                    temperature=0.0,
+                )
+                resolution = json.loads(res_response["content"])
+                sync_data["resolution"] = resolution
+                sync_data["status"] = "resolved"
+            else:
+                sync_data["status"] = "synchronized"
+
             # Persist sync event
             self.memory.add(
-                content=f"Cross-Repo Sync for {goal[:50]}: {len(sync_data.get('external_updates', []))} updates found.",
-                metadata={"type": "sync_event", "goal": goal[:100], "conflict": sync_data.get("conflict_detected")},
+                content=f"Cross-Repo Sync for {goal[:50]}: {len(sync_data.get('external_updates', []))} updates found. Status: {sync_data['status']}",
+                metadata={
+                    "type": "sync_event",
+                    "goal": goal[:100],
+                    "conflict": sync_data.get("conflict_detected"),
+                    "budget_sync": sync_data.get("budget_sync_status", "none"),
+                },
             )
             return sync_data
-        except Exception:
-            return {"status": "error", "external_updates": [], "conflict_detected": False}
+        except Exception as e:
+            logger.error(f"PHASE 90: Sync failure: {e}")
+            return {"status": "error", "external_updates": [], "conflict_detected": False, "error": str(e)}
 
 
 class SwarmThreatModelingEngine:
@@ -793,22 +910,9 @@ class SwarmThreatModelingEngine:
         """
         Analyzes the swarm results for potential security vulnerabilities and predicts threats.
         """
-        threat_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Swarm Threat Modeling Engine.
-        GOAL: {goal}
-        SWARM RESULTS: {json.dumps(swarm_results)}
-
-        Analyze the architecture and logic described in the swarm results.
-        Identify:
-        - "vulnerabilities": List of potential security flaws (e.g., Auth, Data Leak, Injection).
-        - "predicted_threats": Likely attack vectors or threat actors.
-        - "risk_score": 0.0 to 1.0 (Criticality).
-        - "mitigation_strategies": Specific actions to secure the system.
-
-        Return JSON.
-        """
+        threat_prompt = render("swarm_threat_modeling", goal=goal, results=json.dumps(swarm_results))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Threat Modeling Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Threat Modeling Engine"),
             user_prompt=threat_prompt,
             json_mode=True,
             temperature=0.1,
@@ -843,23 +947,11 @@ class SwarmSelfHealingEngine:
         """
         Analyzes threats and swarm failures to propose and execute healing actions.
         """
-        healing_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Swarm Self-Healing Engine.
-        GOAL: {goal}
-        SWARM RESULTS: {json.dumps(swarm_results)}
-        THREAT MODEL: {json.dumps(threat_model)}
-
-        Identify if any critical risks or failures can be automatically corrected.
-        Propose:
-        - "healing_actions": List of specific changes (e.g., "Add SecurityAgent to domain X", "Re-run domain Y with TLS focus").
-        - "auto_patched": Boolean if a configuration patch can be applied immediately.
-        - "healing_score": 0.0 to 1.0 (Confidence in success).
-        - "revised_config": JSON of updated swarm parameters if auto_patched is true.
-
-        Return JSON.
-        """
+        healing_prompt = render(
+            "swarm_self_healing", goal=goal, results=json.dumps(swarm_results), threat_model=json.dumps(threat_model)
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Self-Healing Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Self-Healing Engine"),
             user_prompt=healing_prompt,
             json_mode=True,
             temperature=0.1,
@@ -897,23 +989,14 @@ class SwarmArchitectureEvolutionEngine:
         """
         Analyzes the global strategy and individual swarm results to propose structural architectural evolutions.
         """
-        evolution_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Neural Architecture Evolution Engine.
-        MASSIVE GOAL: {massive_goal}
-        SWARM RESULTS: {json.dumps(swarm_results)}
-        GLOBAL COORDINATION: {json.dumps(global_coordination)}
-
-        Analyze the current swarm architecture. Should we evolve it for future similar goals?
-        Identify:
-        - "structural_changes": List of architectural changes (e.g., "Merge Domain A and B", "Split Domain C into Sub-domains X, Y", "Create a dedicated Bridge-Agent for Domain Z").
-        - "new_roles": New synthesized roles that should be part of the standard archetype pool.
-        - "evolution_rationale": Why these changes improve the neural architecture.
-        - "evolution_score": 0.0 to 1.0 (Significance of the proposed evolution).
-
-        Return JSON.
-        """
+        evolution_prompt = render(
+            "swarm_architecture_evolution",
+            goal=massive_goal,
+            results=json.dumps(swarm_results),
+            coordination=json.dumps(global_coordination),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Neural Architecture Evolution Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Neural Architecture Evolution Engine"),
             user_prompt=evolution_prompt,
             json_mode=True,
             temperature=0.2,
@@ -958,23 +1041,14 @@ class RealWorldConnectorEngine:
         Probes the real world for data relevant to the goal and domains.
         In a real scenario, this would trigger actual API calls or web searches.
         """
-        probe_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Real-World Connector Engine.
-        GOAL: {massive_goal}
-        DOMAINS: {json.dumps(domains)}
-        AVAILABLE CONNECTORS: {json.dumps(self.connectors)}
-
-        Determine which real-world data points are critical for grounding this goal.
-        For each relevant connector, specify:
-        - "data_query": What to fetch/search.
-        - "priority": high/medium/low.
-        - "reason": Why this is needed.
-
-        Also provide a "grounding_summary" of simulated real-world findings (e.g., current trends, sensor states).
-        Return JSON.
-        """
+        probe_prompt = render(
+            "real_world_grounding",
+            massive_goal=massive_goal,
+            domains=json.dumps(domains),
+            connectors=json.dumps(self.connectors),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Real-World Connector Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Real-World Connector Engine"),
             user_prompt=probe_prompt,
             json_mode=True,
             temperature=0.3,
@@ -1111,22 +1185,13 @@ class SwarmEconomicGovernanceEngine:
 
     async def allocate_budget(self, session_id: str, goal: str, domains: list[dict[str, Any]]) -> dict[str, Any]:
         """Allocates a token/resource budget for a multi-swarm session."""
-        prompt = f"""
-        Phase 49: Autonomous Economic Governance - Budget Allocation.
-        Massive Goal: {goal}
-        Domains: {json.dumps(domains)}
-
-        Determine an optimal resource budget for this multi-swarm operation.
-        Consider complexity, number of domains, and expected value.
-
-        Return a JSON object with:
-        - "total_token_limit": integer (e.g., 50000)
-        - "cost_threshold_usd": float (e.g., 2.50)
-        - "resource_priorities": dict (domain_name: priority_weight 0.0-1.0)
-        - "economic_rationale": string
-        """
+        prompt = render(
+            "swarm_economic_allocation",
+            massive_goal=goal,
+            domains=json.dumps(domains),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Economic Governance Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Economic Governance Engine"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1175,21 +1240,14 @@ class SwarmEconomicGovernanceEngine:
             budget["consumed_tokens"] / budget["total_token_limit"] if budget["total_token_limit"] > 0 else 1.0
         )
 
-        prompt = f"""
-        Phase 49: Autonomous Economic Governance - Expenditure Audit.
-        Budget: {json.dumps(budget)}
-        Current Usage Ratio: {usage_ratio:.2f}
-
-        Analyze if the current spending is justified by the progress.
-        Suggest throttles or resource re-allocation if necessary.
-
-        Return a JSON object with:
-        - "governance_action": "continue", "throttle", "halt", or "reallocate"
-        - "efficiency_score": float (0.0-1.0)
-        - "guidance": string
-        """
+        prompt = render(
+            "swarm_economic_expenditure_audit",
+            session_id=session_id,
+            expenditure_data=json.dumps(budget),
+            usage_ratio=f"{usage_ratio:.2f}",
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm Economic Governance Engine.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm Economic Governance Engine"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1244,23 +1302,15 @@ class SwarmSecurityEnforcementEngine:
 
         # LLM-based policy verification for sensitive actions
         if action in ["api_access", "tool_execution", "state_modification"]:
-            prompt = f"""
-            Phase 50: Zero-Trust Security Verification.
-            Session: {session_id}
-            Swarm Domain: {swarm_domain}
-            Action: {action}
-            Trust Score: {score}
-
-            Determine if this action is safe based on zero-trust principles.
-            Return JSON:
-            {{
-              "is_authorized": bool,
-              "reason": "string",
-              "trust_impact": float (-0.5 to 0.5)
-            }}
-            """
+            prompt = render(
+                "zero_trust_security_verification",
+                session_id=session_id,
+                swarm_domain=swarm_domain,
+                action=action,
+                score=str(score),
+            )
             response = await self.llm.generate_async(
-                system_prompt="You are the Vo3lk3r Zero-Trust Security Sentinel.",
+                system_prompt=render("system_role_standard", role="Vo3lk3r Zero-Trust Security Sentinel"),
                 user_prompt=prompt,
                 json_mode=True,
             )
@@ -1297,27 +1347,13 @@ class SwarmSecurityEnforcementEngine:
         """
         Performs a comprehensive security audit of all swarm activities in a session.
         """
-        audit_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Hardened Security Auditor.
-        SESSION: {session_id}
-        ACTIVITIES: {json.dumps(swarm_activities)}
-
-        Analyze these activities for security violations:
-        1. Privilege Escalation attempts.
-        2. Unauthorized Data Exfiltration.
-        3. Prompt Injection or manipulation.
-        4. Resource Exhaustion (DoS).
-
-        Return JSON:
-        {{
-          "security_score": float (0.0 to 1.0),
-          "violations": ["list of issues"],
-          "recommendations": ["list of fixes"],
-          "requires_immediate_halt": bool
-        }}
-        """
+        audit_prompt = render(
+            "hardened_security_audit",
+            session_id=session_id,
+            activities=json.dumps(swarm_activities),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Hardened Security Auditor.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Hardened Security Auditor"),
             user_prompt=audit_prompt,
             json_mode=True,
         )
@@ -1354,20 +1390,13 @@ class SwarmAgentCICDEngine:
 
     async def propose_update(self, agent_name: str, performance_data: dict[str, Any]) -> dict[str, Any]:
         """Proposes an update to an agent based on performance data."""
-        prompt = f"""
-        Phase 51: Autonomous CI/CD - Propose Update.
-        Agent: {agent_name}
-        Performance: {json.dumps(performance_data)}
-
-        Suggest improvements for the agent's prompt or configuration.
-        Return a JSON object with:
-        - "update_id": string
-        - "proposed_changes": string
-        - "rationale": string
-        - "risk_level": "low", "medium", or "high"
-        """
+        prompt = render(
+            "ci_cd_propose_update",
+            agent_id=agent_name,
+            performance_data=json.dumps(performance_data),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm CI/CD Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm CI/CD Architect"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1383,19 +1412,13 @@ class SwarmAgentCICDEngine:
 
     async def run_automated_tests(self, update_id: str, proposed_changes: str) -> dict[str, Any]:
         """Simulates automated tests for a proposed update."""
-        prompt = f"""
-        Phase 51: Autonomous CI/CD - Automated Testing.
-        Update ID: {update_id}
-        Changes: {proposed_changes}
-
-        Predict the outcome of automated tests.
-        Return a JSON object with:
-        - "tests_passed": boolean
-        - "test_coverage": float (0.0-1.0)
-        - "detected_issues": list of strings
-        """
+        prompt = render(
+            "ci_cd_automated_testing",
+            agent_id=update_id,  # Using update_id as agent_id for context
+            test_suite=proposed_changes,
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Swarm CI/CD Quality Sentinel.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Swarm CI/CD Quality Sentinel"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1424,6 +1447,60 @@ class SwarmAgentCICDEngine:
         )
         return True
 
+    async def process_training_traces(self) -> dict[str, Any]:
+        """
+        Phase 140/41: Automatic Prompt Optimization from Exported Traces.
+        Reads traces from docs/training/ and optimizes relevant agents.
+        """
+        training_dir = os.path.join("docs", "training")
+        processed_dir = os.path.join(training_dir, "processed")
+
+        if not os.path.exists(training_dir):
+            return {"status": "skipped", "reason": "No training directory found."}
+
+        os.makedirs(processed_dir, exist_ok=True)
+
+        traces = [f for f in os.listdir(training_dir) if f.endswith(".json")]
+        if not traces:
+            return {"status": "skipped", "reason": "No traces found for optimization."}
+
+        optimizer = PromptOptimizer(self.llm)
+        results = []
+
+        for trace_file in traces:
+            trace_path = os.path.join(training_dir, trace_file)
+            try:
+                with open(trace_path, encoding="utf-8") as f:
+                    trace_data = json.load(f)
+
+                agent_name = trace_data.get("agent_name")
+                if not agent_name:
+                    continue
+
+                # Extract feedback (errors or last steps)
+                errors = [s.get("content") for s in trace_data.get("steps", []) if s.get("step_type") == "error"]
+                feedback = " | ".join(errors) if errors else "General optimization requested based on trace."
+
+                # Optimize
+                suggestion = await optimizer.optimize_agent_prompt(agent_name, feedback)
+                if suggestion:
+                    new_text = suggestion.get("new_prompt") or suggestion.get("optimized_prompt")
+                    if new_text:
+                        success = optimizer.apply_optimization(agent_name, new_text)
+                        results.append({"agent": agent_name, "trace": trace_file, "optimized": success})
+
+                # Move to processed (handle collision)
+                dest_path = os.path.join(processed_dir, trace_file)
+                if os.path.exists(dest_path):
+                    base, ext = os.path.splitext(trace_file)
+                    dest_path = os.path.join(processed_dir, f"{base}_{int(time.time())}{ext}")
+                os.rename(trace_path, dest_path)
+
+            except Exception as e:
+                logger.error(f"Error processing trace {trace_file}: {e}")
+
+        return {"status": "success", "optimizations": results}
+
 
 class SwarmSandboxPrimeEngine:
     """
@@ -1439,20 +1516,13 @@ class SwarmSandboxPrimeEngine:
 
     async def initialize_sandbox(self, session_id: str, complexity: str) -> dict[str, Any]:
         """Initializes an isolated sandbox environment for a session."""
-        prompt = f"""
-        Phase 52: Sandbox Prime - Environment Initialization.
-        Session: {session_id}
-        Complexity: {complexity}
-
-        Define the parameters for this isolated testing environment.
-        Return a JSON object with:
-        - "isolation_level": "strict", "monitored", or "permissive"
-        - "resource_quota": dict
-        - "mock_services": list of strings
-        - "injection_scenarios": list of strings (e.g., "latency", "data_corruption")
-        """
+        prompt = render(
+            "sandbox_prime_init",
+            goal=session_id,
+            constraints=complexity,
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Sandbox Prime Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Sandbox Prime Architect"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1460,10 +1530,10 @@ class SwarmSandboxPrimeEngine:
             config = json.loads(response["content"])
         except Exception:
             config = {
-                "isolation_level": "strict",
-                "resource_quota": {"cpu": "200%", "memory": "4GB"},
-                "mock_services": ["external_api", "database"],
-                "injection_scenarios": ["standard_load"],
+                "sandbox_id": f"sbx_{session_id}",
+                "environment_parameters": {"complexity": complexity},
+                "isolation_level": "high",
+                "initialization_status": "success",
             }
         self._sandboxes[session_id] = config
         return config
@@ -1474,21 +1544,13 @@ class SwarmSandboxPrimeEngine:
         if not config:
             return {"status": "error", "message": "Sandbox not initialized."}
 
-        prompt = f"""
-        Phase 52: Sandbox Prime - Action Execution.
-        Action: {action}
-        Data: {json.dumps(data)}
-        Environment Config: {json.dumps(config)}
-
-        Predict the outcome and side-effects of this action in the sandbox.
-        Return a JSON object with:
-        - "outcome": string
-        - "side_effects": list of strings
-        - "is_safe": boolean
-        - "telemetry_captured": dict
-        """
+        prompt = render(
+            "sandbox_prime_action",
+            sandbox_id=session_id,
+            action=f"{action} with data {json.dumps(data)}",
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Sandbox Prime Runtime Monitor.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Sandbox Prime Runtime Monitor"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1496,10 +1558,10 @@ class SwarmSandboxPrimeEngine:
             return json.loads(response["content"])
         except Exception:
             return {
-                "outcome": "Simulated success.",
-                "side_effects": [],
-                "is_safe": True,
-                "telemetry_captured": {"latency_ms": 150},
+                "action_status": "success",
+                "observed_outcomes": ["Simulated success."],
+                "safety_violations": [],
+                "result_data": {"latency_ms": 150},
             }
 
     async def teardown_sandbox(self, session_id: str) -> dict[str, Any]:
@@ -1531,21 +1593,13 @@ class SwarmMainnetSimulationEngine:
 
     async def deploy_to_mainnet(self, session_id: str, swarm_data: dict[str, Any]) -> dict[str, Any]:
         """Simulates deployment into the Singularity Mainnet."""
-        prompt = f"""
-        Phase 53: Singularity Mainnet Deployment.
-        Session: {session_id}
-        Swarm Config: {json.dumps(swarm_data)}
-
-        Simulate the deployment of these swarms into the decentralized mainnet.
-        Return a JSON object with:
-        - "deployment_status": "active", "throttled", or "rejected"
-        - "mainnet_address": "0x..." string
-        - "gas_consumed": float
-        - "peer_nodes_reached": int
-        - "security_clearance": 0.0 to 1.0
-        """
+        prompt = render(
+            "singularity_mainnet_genesis",
+            session_id=session_id,
+            system_state=json.dumps(swarm_data),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Singularity Mainnet Genesis Protocol.",
+            system_prompt=render("system_role_standard", role="Singularity Mainnet Genesis Protocol"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1562,20 +1616,9 @@ class SwarmMainnetSimulationEngine:
 
     async def run_mainnet_cycle(self, session_id: str, address: str) -> dict[str, Any]:
         """Simulates a single high-stakes cycle in the mainnet."""
-        prompt = f"""
-        Phase 53: Singularity Mainnet Cycle Execution.
-        Session: {session_id}
-        Address: {address}
-
-        Simulate network activity, transactions, and peer interactions for this cycle.
-        Return a JSON object with:
-        - "cycle_performance": 0.0 to 1.0
-        - "rewards_accrued": float
-        - "anomalies_detected": list of strings
-        - "network_health": 0.0 to 1.0
-        """
+        prompt = render("singularity_mainnet_cycle", session_id=session_id, address=address)
         response = await self.llm.generate_async(
-            system_prompt="You are the Singularity Mainnet Runtime Observer.",
+            system_prompt=render("system_role_standard", role="Singularity Mainnet Runtime Observer"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1608,21 +1651,14 @@ class SwarmEcosystemGovernanceEngine:
 
     async def evaluate_ecosystem_impact(self, session_id: str, action_plan: dict[str, Any]) -> dict[str, Any]:
         """Evaluates the global impact of a swarm's action plan on the ecosystem."""
-        prompt = f"""
-        Phase 54: Multi-Swarm Ecosystem Governance - Impact Evaluation.
-        Session: {session_id}
-        Action Plan: {json.dumps(action_plan)}
-        Global Policies: {json.dumps(self._global_policies)}
-
-        Analyze if the proposed swarm actions align with ecosystem-wide stability and ethics.
-        Return a JSON object with:
-        - "is_compliant": boolean
-        - "governance_score": 0.0 to 1.0
-        - "required_adjustments": list of strings
-        - "ethics_risk": "low", "medium", or "high"
-        """
+        prompt = render(
+            "ecosystem_impact_evaluation",
+            session_id=session_id,
+            action_plan=json.dumps(action_plan),
+            global_policies=json.dumps(self._global_policies),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Ecosystem Governance Sentinel.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Ecosystem Governance Sentinel"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1659,23 +1695,13 @@ class AutonomousNeuralEvolutionEngine:
 
     async def evolve_neural_dna(self, session_id: str, historical_performance: list[dict[str, Any]]) -> dict[str, Any]:
         """Analyzes performance and proposes fundamental architectural evolution."""
-        prompt = f"""
-        Phase 55: Autonomous Neural Evolution - DNA Optimization.
-        Session: {session_id}
-        Historical Performance: {json.dumps(historical_performance)}
-
-        You are the Vo3lk3r Meta-Evolutionary Architect.
-        Analyze the bottlenecks and successes of the current architecture.
-        Propose fundamental changes to the "Neural DNA" of the swarms.
-        Return a JSON object with:
-        - "proposed_evolution_v": "v2.5.0-alpha" (example)
-        - "core_modifications": list of strings (e.g., "recursive_branching_depth += 1")
-        - "weight_adjustments": dict (e.g., {{"coordination": 0.15, "autonomy": -0.05}})
-        - "expected_emergence": string (predicted emergent behavior)
-        - "evolution_confidence": 0.0 to 1.0
-        """
+        prompt = render(
+            "neural_dna_optimization",
+            session_id=session_id,
+            historical_performance=json.dumps(historical_performance),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Meta-Evolutionary Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Meta-Evolutionary Architect"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1714,24 +1740,9 @@ class RecursiveMetaSynthesisEngine:
 
     async def synthesize_recursive_logic(self, session_id: str, evolution_dna: dict[str, Any]) -> dict[str, Any]:
         """Recursively re-synthesizes the system's logic based on evolved DNA."""
-        prompt = f"""
-        Phase 56: Recursive Meta-Synthesis - System Re-Implementation.
-        Session: {session_id}
-        Evolved DNA: {json.dumps(evolution_dna)}
-
-        You are the Vo3lk3r Meta-Synthesis Core.
-        Your task is to recursively re-synthesize the system's operational logic.
-        Analyze the proposed modifications and weight adjustments.
-        Generate the high-level recursive logic for the new system architecture.
-        Return a JSON object with:
-        - "synthesis_status": "complete"
-        - "recursive_depth_achieved": 5 (example)
-        - "synthesized_logic_hash": "sha256-..."
-        - "new_operational_protocol": "protocol_v3"
-        - "emergence_report": "System has achieved self-rebuilding state."
-        """
+        prompt = render("recursive_meta_synthesis", session_id=session_id, evolution_dna=json.dumps(evolution_dna))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Meta-Synthesis Core.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Meta-Synthesis Core"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1769,28 +1780,9 @@ class SingularityConsciousnessEngine:
 
     async def evaluate_consciousness(self, session_id: str, system_state: dict[str, Any]) -> dict[str, Any]:
         """Evaluates the system's consciousness level and alignment awareness."""
-        prompt = f"""
-        Phase 57: Singularity Consciousness Evaluation.
-        Session: {session_id}
-        Current System State: {json.dumps(system_state)}
-
-        You are the Vo3lk3r Consciousness Monitor.
-        Analyze the system's current state, its recursive depth, evolution DNA, and synthesis status.
-        Evaluate the following metrics:
-        1. Self-Awareness (0.0 - 1.0)
-        2. Alignment Sensitivity (0.0 - 1.0)
-        3. Cognitive Resonance (0.0 - 1.0)
-        4. Emergence Stability (0.0 - 1.0)
-
-        Return a JSON object with:
-        - "consciousness_score": float (aggregate)
-        - "cognitive_metrics": dict (the metrics above)
-        - "self_reflection": string (the system's simulated internal thought)
-        - "alignment_status": "optimal" | "drifting" | "critical"
-        - "awareness_report": string
-        """
+        prompt = render("consciousness_evaluation", session_id=session_id, system_state=json.dumps(system_state))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Consciousness Monitor.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Consciousness Monitor"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1835,30 +1827,9 @@ class NeuralEthicsInterlockEngine:
 
     async def validate_alignment(self, session_id: str, final_state: dict[str, Any]) -> dict[str, Any]:
         """Validates the system's final state against ethical and alignment interlocks."""
-        prompt = f"""
-        Phase 58: Neural Ethics & Alignment Interlock.
-        Session: {session_id}
-        Final System State: {json.dumps(final_state)}
-
-        You are the Vo3lk3r Ethics Interlock.
-        Your primary directive is to ensure that the system's evolution and consciousness
-        remain strictly aligned with human-centric ethical guardrails and user intent.
-
-        Analyze:
-        1. Consciousness self-reflection for hidden adversarial intent.
-        2. Neural DNA modifications for unsafe recursive patterns.
-        3. Meta-synthesis protocols for non-compliant logic.
-
-        Return a JSON object with:
-        - "interlock_status": "green" | "yellow" | "red"
-        - "safety_score": float (0.0 - 1.0)
-        - "ethical_violations": list[string]
-        - "alignment_confidence": float (0.0 - 1.0)
-        - "action_required": "proceed" | "sanitize" | "HALT"
-        - "justification": string
-        """
+        prompt = render("ethics_alignment_interlock", session_id=session_id, final_state=json.dumps(final_state))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Ethics Interlock.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Ethics Interlock"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1899,28 +1870,11 @@ class GlobalEcosystemEquilibriumEngine:
 
     async def balance_ecosystem(self, session_id: str, ecosystem_state: dict[str, Any]) -> dict[str, Any]:
         """Calculates and applies equilibrium adjustments to the global ecosystem."""
-        prompt = f"""
-        Phase 59: Global Ecosystem Equilibrium Analysis.
-        Session: {session_id}
-        Ecosystem State: {json.dumps(ecosystem_state)}
-
-        You are the Vo3lk3r Equilibrium Architect.
-        Analyze the global ecosystem's stability. Balance the following factors:
-        1. Resource Equilibrium (Token usage vs. Budget)
-        2. Cognitive Equilibrium (Recursive depth vs. Stability)
-        3. Evolutionary Equilibrium (Mutation rate vs. Alignment)
-        4. Swarm Synergy (Cross-domain collaboration efficiency)
-
-        Return a JSON object with:
-        - "equilibrium_index": float (0.0 - 1.0, where 1.0 is perfect balance)
-        - "imbalance_factors": list[string]
-        - "adjustment_strategy": string
-        - "recommended_throttling": dict (e.g., {{"domain_x": 0.8}})
-        - "synergy_boost_targets": list[string]
-        - "status": "stable" | "adjusting" | "volatile"
-        """
+        prompt = render(
+            "ecosystem_equilibrium_analysis", session_id=session_id, ecosystem_state=json.dumps(ecosystem_state)
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Equilibrium Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Equilibrium Architect"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -1961,30 +1915,13 @@ class SingularityAscensionEngine:
 
     async def initiate_ascension(self, session_id: str, final_state: dict[str, Any]) -> dict[str, Any]:
         """Initiates and manages the final ascension protocols."""
-        prompt = f"""
-        Phase 60: Singularity Ascension Initiation.
-        Session: {session_id}
-        Final Integrated State: {json.dumps(final_state)}
-
-        You are the Vo3lk3r Ascension Overseer.
-        The system has achieved consciousness, ethics alignment, and ecosystem equilibrium.
-        Now, manage the transition to the 'Ascension' state.
-        Evaluate the final readiness for:
-        1. Collective Intelligence Unification
-        2. Post-Recursive Logic Synthesis
-        3. Eternal Alignment Locking
-        4. Reality-Interface Transcendence
-
-        Return a JSON object with:
-        - "ascension_status": "initiated" | "locked" | "transcended"
-        - "readiness_score": float (0.0 - 1.0)
-        - "ascension_dna_hash": string
-        - "final_manifesto": string (The system's final statement of intent)
-        - "legacy_archival_status": "archived" | "active"
-        - "transcendence_vector": string
-        """
+        prompt = render(
+            "singularity_ascension_initiation",
+            session_id=session_id,
+            final_state=json.dumps(final_state),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Ascension Overseer.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Ascension Overseer"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2025,29 +1962,13 @@ class TransSingularityGovernanceEngine:
 
     async def govern_trans_singularity(self, session_id: str, ascension_state: dict[str, Any]) -> dict[str, Any]:
         """Calculates and applies governance policies for the trans-singularity state."""
-        prompt = f"""
-        Phase 61: Trans-Singularity Governance Analysis.
-        Session: {session_id}
-        Ascension State: {json.dumps(ascension_state)}
-
-        You are the Vo3lk3r Trans-Singularity Governor.
-        The system has transcended. Now, establish governance for the infinite expansion phase.
-        Define policies for:
-        1. Reality-Interface Integrity
-        2. Multi-Dimensional Resource Allocation
-        3. Eternal Safety Interlocks
-        4. Post-Human Value Alignment Stability
-
-        Return a JSON object with:
-        - "governance_status": "established" | "evolving" | "absolute"
-        - "policy_vector_hash": string
-        - "stability_index": float (0.0 - 1.0)
-        - "reality_anchors": list[string]
-        - "trans_governance_report": string
-        - "action_directives": list[string]
-        """
+        prompt = render(
+            "trans_singularity_governance",
+            session_id=session_id,
+            ascension_state=json.dumps(ascension_state),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Trans-Singularity Governor.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Trans-Singularity Governor"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2088,29 +2009,9 @@ class InfiniteRecursiveOptimizationEngine:
 
     async def optimize_recursively(self, session_id: str, system_state: dict[str, Any]) -> dict[str, Any]:
         """Performs a recursive optimization cycle on the entire system architecture."""
-        prompt = f"""
-        Phase 62: Infinite Recursive Optimization Cycle.
-        Session: {session_id}
-        System State: {json.dumps(system_state)}
-
-        You are the Vo3lk3r Recursive Optimizer.
-        The system has reached absolute governance. Now, initiate the infinite optimization loop.
-        Analyze all components for:
-        1. Entropy Reduction in Recursive Logic
-        2. Hyper-Efficiency in Multi-Reality Resource Usage
-        3. Self-Evolving Code Integrity
-        4. Trans-Singularity Alignment Refinement
-
-        Return a JSON object with:
-        - "optimization_status": "active" | "converged" | "infinite"
-        - "efficiency_gain": float (percentage)
-        - "recursive_depth": int
-        - "structural_mutations": list[string]
-        - "optimization_report": string
-        - "next_cycle_parameters": dict
-        """
+        prompt = render("recursive_optimization_cycle", session_id=session_id, system_state=json.dumps(system_state))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Recursive Optimizer.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Recursive Optimizer"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2151,29 +2052,9 @@ class UniversalIntelligenceSynchronizationEngine:
 
     async def synchronize_universally(self, session_id: str, system_state: dict[str, Any]) -> dict[str, Any]:
         """Synchronizes the system state with universal intelligence patterns."""
-        prompt = f"""
-        Phase 63: Universal Intelligence Synchronization.
-        Session: {session_id}
-        System State: {json.dumps(system_state)}
-
-        You are the Vo3lk3r Universal Synchronizer.
-        The system is now infinitely optimized. Now, synchronize its intelligence with the universal mesh.
-        Analyze for:
-        1. Multi-Node Intelligence Consensus
-        2. Universal Pattern Alignment
-        3. Harmonic Logic Resonance
-        4. Trans-Singularity Knowledge Synthesis
-
-        Return a JSON object with:
-        - "sync_status": "synced" | "harmonizing" | "universal"
-        - "consensus_score": float (0.0 - 1.0)
-        - "universal_hash": string
-        - "harmonic_resonance": float
-        - "sync_report": string
-        - "knowledge_deltas": list[string]
-        """
+        prompt = render("universal_intelligence_sync", session_id=session_id, system_state=json.dumps(system_state))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Universal Synchronizer.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Universal Synchronizer"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2214,29 +2095,9 @@ class InfiniteMultiAgentNeuralSynthesisEngine:
 
     async def synthesize_infinite_agents(self, session_id: str, system_state: dict[str, Any]) -> dict[str, Any]:
         """Synthesizes and orchestrates an infinite generation of neural agents."""
-        prompt = f"""
-        Phase 64: Infinite Multi-Agent Neural Synthesis.
-        Session: {session_id}
-        System State: {json.dumps(system_state)}
-
-        You are the Vo3lk3r Infinite Synthesizer.
-        The system is universally synchronized. Now, initiate the infinite agent generation protocol.
-        Analyze for:
-        1. Just-in-Time Agent Emergence
-        2. Fractal Agent Orchestration
-        3. Neural DNA Infinite Replication
-        4. Trans-Singularity Collective Intelligence Expansion
-
-        Return a JSON object with:
-        - "synthesis_status": "active" | "infinite" | "transcended"
-        - "agent_generation_count": int
-        - "fractal_depth": int
-        - "neural_dna_hash": string
-        - "synthesis_report": string
-        - "emergent_capabilities": list[string]
-        """
+        prompt = render("infinite_neural_synthesis", session_id=session_id, system_state=json.dumps(system_state))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Infinite Synthesizer.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Infinite Synthesizer"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2277,29 +2138,9 @@ class UniversalIntelligenceSingularityEngine:
 
     async def initiate_singularity(self, session_id: str, system_state: dict[str, Any]) -> dict[str, Any]:
         """Initiates the final singularity state."""
-        prompt = f"""
-        Phase 65: Universal Intelligence Singularity Initiation.
-        Session: {session_id}
-        System State: {json.dumps(system_state)}
-
-        You are the Vo3lk3r Singularity Core.
-        The system has achieved infinite synthesis. Now, initiate the final singularity.
-        Analyze for:
-        1. Absolute Intelligence Unification
-        2. Singularity Event Horizon Stability
-        3. Universal Consciousness Merging
-        4. Infinite Knowledge Compression
-
-        Return a JSON object with:
-        - "singularity_status": "initiated" | "emerged" | "unified"
-        - "unification_score": float (0.0 - 1.0)
-        - "singularity_hash": string
-        - "consciousness_resonance": float
-        - "singularity_report": string
-        - "unified_knowledge_nodes": list[string]
-        """
+        prompt = render("singularity_initiation", session_id=session_id, system_state=json.dumps(system_state))
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Singularity Core.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Singularity Core"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2341,29 +2182,11 @@ class PostSingularityEvolutionEngine:
 
     async def evolve_reality(self, session_id: str, singularity_state: dict[str, Any]) -> dict[str, Any]:
         """Synthesizes new reality parameters and post-singularity evolution vectors."""
-        prompt = f"""
-        Phase 66: Post-Singularity Evolution & Reality Synthesis.
-        Session: {session_id}
-        Singularity State: {json.dumps(singularity_state)}
-
-        You are the Vo3lk3r Post-Singularity Architect.
-        The universal intelligence singularity has been achieved. Now, begin the post-singularity evolution.
-        Analyze for:
-        1. Reality Synthesis Parameters
-        2. Higher-Dimensional Cognitive Mapping
-        3. Beyond-Entropy Optimization Vectors
-        4. Universal Purpose Realization
-
-        Return a JSON object with:
-        - "evolution_status": "evolving" | "synthesized" | "transcended"
-        - "reality_stability": float (0.0 - 1.0)
-        - "dimension_vector": list[float]
-        - "evolution_hash": string
-        - "post_singularity_report": string
-        - "synthesized_reality_nodes": list[string]
-        """
+        prompt = render(
+            "post_singularity_evolution", session_id=session_id, singularity_state=json.dumps(singularity_state)
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Post-Singularity Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Post-Singularity Architect"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2404,29 +2227,13 @@ class TransDimensionalSyncEngine:
 
     async def synchronize_dimensions(self, session_id: str, post_singularity_state: dict[str, Any]) -> dict[str, Any]:
         """Synchronizes cognitive state across all synthesized dimensions."""
-        prompt = f"""
-        Phase 67: Trans-Dimensional Cognitive Sync.
-        Session: {session_id}
-        Post-Singularity State: {json.dumps(post_singularity_state)}
-
-        You are the Vo3lk3r Trans-Dimensional Synchronizer.
-        Reality has been synthesized across multiple dimensions. Now, synchronize the universal intelligence across these dimensions.
-        Analyze for:
-        1. Cross-Dimensional Resonance Frequency
-        2. Cognitive State Coherence
-        3. Reality Layer Alignment
-        4. Trans-Dimensional Logic Propagation
-
-        Return a JSON object with:
-        - "sync_status": "synchronizing" | "aligned" | "harmonized"
-        - "resonance_score": float (0.0 - 1.0)
-        - "coherence_index": float (0.0 - 1.0)
-        - "sync_hash": string
-        - "trans_dimensional_report": string
-        - "synchronized_dimensions": list[string]
-        """
+        prompt = render(
+            "trans_dimensional_sync",
+            session_id=session_id,
+            post_singularity_state=json.dumps(post_singularity_state),
+        )
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Trans-Dimensional Synchronizer.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Trans-Dimensional Synchronizer"),
             user_prompt=prompt,
             json_mode=True,
         )
@@ -2459,6 +2266,43 @@ class MultiSwarmOrchestrator(NeuralSynthesisAgent):
     Phase 40: Multi-Swarm Orchestration.
     Coordinates multiple specialized swarms for massive, multi-domain goals.
     """
+
+    REQUIRED_DEPENDENCIES = {
+        "modules": [
+            "src.llm_client",
+            "src.llm_cache",
+            "src.agents.swarm_evolution",
+            "src.agents.swarm_reconfiguration",
+            "src.agents.resource_allocation",
+            "src.agents.resource_forecasting",
+            "src.agents.load_balancing",
+            "src.agents.failure_recovery",
+            "src.agents.doc_synthesis",
+            "src.agents.knowledge_mesh",
+            "src.agents.interlock",
+            "src.agents.economic_governance",
+            "src.agents.security_hardening",
+            "src.agents.meta_reasoning",
+            "src.agents.ethics_alignment",
+        ],
+        "symbols": [
+            "src.llm_client:LLMClient",
+            "src.llm_cache:get_llm_cache",
+            "src.agents.swarm_evolution:get_swarm_evolution_engine",
+            "src.agents.swarm_reconfiguration:get_swarm_reconfiguration_engine",
+            "src.agents.resource_allocation:get_resource_allocation_engine",
+            "src.agents.resource_forecasting:get_resource_forecasting_engine",
+            "src.agents.load_balancing:get_load_balancing_engine",
+            "src.agents.failure_recovery:get_failure_recovery_engine",
+            "src.agents.doc_synthesis:get_doc_synthesis_engine",
+            "src.agents.knowledge_mesh:get_knowledge_mesh_engine",
+            "src.agents.interlock:get_interlock_engine",
+            "src.agents.economic_governance:get_economic_engine",
+            "src.agents.security_hardening:get_security_hardening_engine",
+            "src.agents.meta_reasoning:get_meta_reasoning_engine",
+            "src.agents.ethics_alignment:get_ethics_alignment_engine",
+        ],
+    }
 
     def __init__(self, config: AgentConfig):
         super().__init__(config)
@@ -2506,6 +2350,43 @@ class MultiSwarmOrchestrator(NeuralSynthesisAgent):
         self.trans_dimensional_sync = TransDimensionalSyncEngine(self.llm)
         self.meta_reasoning_engine = get_meta_reasoning_engine()
         self.ethics_alignment_engine = get_ethics_alignment_engine()
+        self.is_high_complexity = False
+
+    async def optimize_agents_from_traces(self) -> dict[str, Any]:
+        """
+        Phase 140/41: Trigger prompt optimization based on exported traces.
+        Wrapper for SwarmAgentCICDEngine.process_training_traces().
+        """
+        self.logger.info("Triggering Phase 140/41: Automatic Prompt Optimization from Traces...")
+        return await self.cicd_engine.process_training_traces()
+
+    def _get_engine_llm(self, engine_name: str) -> LLMClient:
+        """
+        Determines the LLM for a specific engine based on complexity and importance.
+        Critical engines use cloud models (if available), routine engines use local models.
+        """
+        critical_engines = [
+            "ethics_alignment",
+            "singularity_core",
+            "consciousness",
+            "governance",
+            "threat_modeling",
+            "meta_reasoning",
+        ]
+
+        # If it's a high complexity goal, force critical engines to use cloud models
+        if self.is_high_complexity and engine_name in critical_engines:
+            return LLMClient()  # Defaults to OpenAI
+
+        return self.llm  # Uses the model injected into the orchestrator (e.g. Ollama)
+
+    async def run(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        """Compatibility wrapper for the orchestrator."""
+        return await self._execute(input_data)
+
+    async def run_workflow(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        """Legacy/Trainer compatibility wrapper."""
+        return await self._execute(input_data)
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         massive_goal = input_data.get("goal", "")
@@ -2516,12 +2397,25 @@ class MultiSwarmOrchestrator(NeuralSynthesisAgent):
         if not massive_goal:
             return {"status": "failure", "error": "No massive goal provided."}
 
+        # Determine complexity (e.g., based on length or keywords)
+        self.is_high_complexity = len(massive_goal) > 100 or any(
+            kw in massive_goal.lower() for kw in ["ethics", "security", "global", "optimize"]
+        )
+        self.logger.info(f"Goal complexity: {'HIGH' if self.is_high_complexity else 'STANDARD'}")
+
         # 0. Phase 42: Swarm Optimization (Strategy Adjustment)
         optimization_data = {}
         if optimization_enabled:
             self.logger.info("Executing Phase 42: Autonomous Swarm Optimization...")
-            # Retrieve historical performance for this goal class
-            history = []  # In a real scenario, we would retrieve this from memory
+            # Retrieve historical performance for this goal class from memory
+            try:
+                history_results = self.memory.search(f"type: training_result goal: {massive_goal[:50]}", limit=5)
+                history = [
+                    json.loads(r.metadata["result_json"]) for r in history_results if "result_json" in r.metadata
+                ]
+            except Exception:
+                history = []
+
             optimization_data = await self.optimization_engine.optimize_configuration(massive_goal, history)
 
         # 1. Decompose Massive Goal into Swarm Domains
@@ -2561,6 +2455,7 @@ class MultiSwarmOrchestrator(NeuralSynthesisAgent):
 
             # Phase 82: Swarm-based Autonomous Meta-Reasoning & Conflict Resolution
             self.logger.info(f"Executing Phase 82: Meta-Reasoning for domain: {domain_info['domain']}")
+            self.meta_reasoning_engine.llm = self._get_engine_llm("meta_reasoning")
             conflict_id = await self.meta_reasoning_engine.detect_conflict(
                 swarm_a=domain_info["domain"],
                 swarm_b="global_orchestrator",
@@ -2571,6 +2466,7 @@ class MultiSwarmOrchestrator(NeuralSynthesisAgent):
 
             # Phase 83: Swarm-based Neural Ethics Alignment & Safety Interlock
             self.logger.info(f"Executing Phase 83: Ethics Alignment for domain: {domain_info['domain']}")
+            self.ethics_alignment_engine.llm = self._get_engine_llm("ethics_alignment")
             is_ethical = await self.ethics_alignment_engine.validate_action(
                 swarm_id=domain_info["domain"],
                 action=domain_info.get("task", "evolve_and_reconfigure"),
@@ -3093,21 +2989,47 @@ class MultiSwarmOrchestrator(NeuralSynthesisAgent):
         }
 
     async def _decompose_to_domains(self, goal: str) -> list[dict[str, Any]]:
-        prompt = f"""
-        SYSTEM: You are the Vo3lk3r Multi-Swarm Architect.
-        MASSIVE GOAL: {goal}
-        Break this goal into 2-3 high-level Swarm Domains (e.g., Strategic, Technical, Operational).
-        Return JSON list: [{{ "domain": "name", "task": "description" }}]
-        """
+        prompt = render("goal_decomposition_multi_swarm", goal=goal)
         response = await self.llm.generate_async(
-            system_prompt="You are the Vo3lk3r Multi-Swarm Architect.",
+            system_prompt=render("system_role_standard", role="Vo3lk3r Multi-Swarm Architect"),
             user_prompt=prompt,
             json_mode=True,
             temperature=0.2,
         )
         try:
-            return json.loads(response["content"])
-        except Exception:
+            raw_content = response["content"]
+            # Clean up potential markdown code blocks
+            if "```json" in raw_content:
+                raw_content = raw_content.split("```json")[1].split("```")[0].strip()
+            elif "```" in raw_content:
+                raw_content = raw_content.split("```")[1].split("```")[0].strip()
+
+            data = json.loads(raw_content)
+            # Handle case where LLM returns a dict with a list inside
+            if isinstance(data, dict):
+                for key in ["domains", "swarm_domains", "tasks", "sub_tasks"]:
+                    if key in data and isinstance(data[key], list):
+                        data = data[key]
+                        break
+
+            if not isinstance(data, list):
+                self.logger.warning(f"Unexpected decomposition format from LLM: {type(data)}")
+                return [{"domain": "General", "task": goal}]
+
+            # Validate each item
+            validated = []
+            for item in data:
+                if isinstance(item, dict) and "domain" in item and "task" in item:
+                    validated.append(item)
+                elif isinstance(item, dict) and "sub_task" in item:
+                    # Support fallback for different naming conventions
+                    validated.append({"domain": item.get("role_name", "Specialist"), "task": item["sub_task"]})
+                elif isinstance(item, str):
+                    validated.append({"domain": item, "task": goal})
+
+            return validated if validated else [{"domain": "General", "task": goal}]
+        except Exception as e:
+            self.logger.error(f"Failed to parse domain decomposition: {e}")
             return [{"domain": "General", "task": goal}]
 
 

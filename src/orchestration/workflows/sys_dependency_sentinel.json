@@ -1,0 +1,24 @@
+{
+    "name": "System Dependency Sentinel",
+    "description": "Monitors dependencies for security updates and license compliance.",
+    "steps": [
+        {
+            "id": "scan_dependencies",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Scan requirements and packages for outdated or vulnerable versions.",
+            "depends_on": []
+        },
+        {
+            "id": "check_licenses",
+            "agent": "LegalNavigatorAgent",
+            "description": "Verify that all dependency licenses are compliant with policy.",
+            "depends_on": ["scan_dependencies"]
+        },
+        {
+            "id": "verify_updates",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Simulate updates in a sandbox and verify compatibility.",
+            "depends_on": ["check_licenses"]
+        }
+    ]
+}

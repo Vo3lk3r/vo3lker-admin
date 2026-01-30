@@ -126,6 +126,9 @@ def run_automation(
             exit_code = e.exit_code
             return exit_code
         except Exception as e:
+            import traceback
+
+            traceback.print_exc()
             # Wrap unexpected errors
             ctx = ErrorContext(
                 function_name="run_automation",

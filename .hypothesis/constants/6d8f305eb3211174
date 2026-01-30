@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\omega_interlock.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.1, 0.5, 0.7, 0.8, 0.95, '1', 'HALTED', 'LOCKED', 'RUNNING', 'SAFE', 'VO3LK3R_TEST_MODE', 'WARNING', 'adversarial_score', 'budget_usage', 'drift', 'true', 'yes']

@@ -8,15 +8,23 @@ Why:
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
+
+# PHASE 101/120: Enable Test Mode for Governance Bypass
+os.environ["VO3LK3R_TEST_MODE"] = "1"
+
+# PHASE 301: Initialize Dependency Injection Container
+from src.container import initialize_vo3lkr
+_container = initialize_vo3lkr()
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PROMPTOPS = ROOT / "promptops"
 
 
-import pytest
+import pytest  # noqa: E402
 
 # Ensure repo-root is first so `import src.*` works reliably.
 if str(ROOT) not in sys.path:
@@ -36,7 +44,7 @@ def mock_alignment_monitor(monkeypatch):
     """Mock AlignmentMonitor from both singularity and purpose_engine to always return True for tests."""
     # 1. Mock singularity AlignmentMonitor
     try:
-        from src.governance.singularity import AlignmentMonitor as SingularityMonitor
+        from src.governance.singularity import AlignmentMonitor
 
         async def mock_check_action_alignment(*args, **kwargs):
             return True
@@ -47,9 +55,39 @@ def mock_alignment_monitor(monkeypatch):
     except (ImportError, AttributeError):
         pass
 
+
+# Fallback: run coroutine-based test functions without requiring pytest-asyncio plugin.
+# Some CI/dev setups may not have pytest-asyncio installed; run async tests using asyncio loop.
+import asyncio
+import inspect
+
+
+def pytest_pyfunc_call(pyfuncitem):
+    """Execute coroutine test functions by running them in a fresh event loop."""
+    testobj = pyfuncitem.obj
+    if inspect.iscoroutinefunction(testobj):
+        # Inspect function signature to avoid passing unexpected fixtures
+        sig = inspect.signature(testobj)
+        has_varkw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+
+        if has_varkw:
+            call_kwargs = dict(pyfuncitem.funcargs)
+        else:
+            call_kwargs = {k: v for k, v in pyfuncitem.funcargs.items() if k in sig.parameters}
+
+        loop = asyncio.new_event_loop()
+        try:
+            asyncio.set_event_loop(loop)
+            loop.run_until_complete(testobj(**call_kwargs))
+            return True
+        finally:
+            loop.close()
+    # Defer to default pytest behaviour for non-coroutine functions
+    return None
+
     # 2. Mock purpose_engine AlignmentMonitor
     try:
-        from src.purpose_engine import AlignmentMonitor as PurposeMonitor
+        from src.purpose_engine import AlignmentMonitor  # noqa: F401
 
         def mock_check_alignment(*args, **kwargs):
             return {"alignment_score": 1.0, "violations": []}
@@ -57,3 +95,12 @@ def mock_alignment_monitor(monkeypatch):
         monkeypatch.setattr("src.purpose_engine.AlignmentMonitor.check_alignment", mock_check_alignment)
     except (ImportError, AttributeError):
         pass
+
+
+@pytest.fixture(autouse=True)
+def container():
+    """Provides the DI container and resets it between tests."""
+    _container.reset_singletons()
+    # Apply test-specific overrides if needed here
+    yield _container
+    _container.reset_singletons()

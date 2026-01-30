@@ -122,7 +122,15 @@ class LegalNavigatorAgent(Agent):
         self.llm = LLMClient()
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
-        self.logger.info("LegalNavigator executing task")
+        # PHASE 86: Integration into LegalNavigatorAgent
+        if input_data.get("__retry_count", 0) > 0:
+            self.logger.info(
+                f"PHASE 86: LegalNavigatorAgent executing with retry context. Attempt: {input_data['__retry_count']}"
+            )
+            # Here we could modify the prompt or context based on the previous error
+            # For now, we just log it as evidence of the loop.
+
+        self.logger.info("LegalNavigatorAgent analyzing case")
 
         request_text = input_data.get("request", "").lower()
         flags = input_data.get("flags", {})
@@ -195,7 +203,7 @@ class LegalNavigatorAgent(Agent):
             if self.llm.is_available():
                 self.logger.info("Generating legal assessment with LLM")
                 response = await self.llm.generate_async(
-                    system_prompt="You are a German legal assistant (paralegal). Be precise, formal, and structured.",
+                    system_prompt=render("legal_assistant_system"),
                     user_prompt=hydrated_prompt,
                     max_tokens=400,
                 )
@@ -325,7 +333,7 @@ class FinanceControllerAgent(Agent):
             if self.llm.is_available():
                 self.logger.info("Auditing transaction with LLM")
                 response = await self.llm.generate_async(
-                    system_prompt="You are a strict financial auditor. Verify compliance.",
+                    system_prompt=render("finance_auditor_system"),
                     user_prompt=hydrated_prompt,
                     max_tokens=200,
                 )
@@ -363,6 +371,36 @@ class DevOpsEngineerAgent(Agent):
         self.logger.info("DevOpsEngineer executing task")
 
         request_text = input_data.get("request", "").lower()
+
+        # PHASE 18: Auto-update AGENTS.md if requested
+        if "update agents.md" in request_text or "sync documentation" in request_text:
+            try:
+                from pathlib import Path
+
+                root = Path(settings.repo_root)
+                agents_md = root / "AGENTS.md"
+                if agents_md.exists():
+                    content = agents_md.read_text(encoding="utf-8")
+                    # Update timestamp in content
+                    import re
+                    from datetime import datetime
+
+                    new_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    # If there's a specific "Last Sync" marker, update it
+                    if "Last Sync:" in content:
+                        content = re.sub(r"Last Sync: .*", f"Last Sync: {new_timestamp}", content)
+                    else:
+                        content += f"\n\n---\n*Last Sync: {new_timestamp} (via DevOpsEngineerAgent)*\n"
+
+                    agents_md.write_text(content, encoding="utf-8")
+                    return {
+                        "action": "documentation_update",
+                        "status": "success",
+                        "file": "AGENTS.md",
+                        "timestamp": new_timestamp,
+                    }
+            except Exception as e:
+                self.logger.error(f"Failed to update AGENTS.md: {e}")
 
         operation_type = "diagnostics"
         logs = []
@@ -420,7 +458,7 @@ class DevOpsEngineerAgent(Agent):
                 if self.llm.is_available():
                     self.logger.info("Running AI Diagnostics")
                     response = await self.llm.generate_async(
-                        system_prompt="You are a Senior DevOps Engineer. Analyze logs and suggest fixes.",
+                        system_prompt=render("devops_engineer_system"),
                         user_prompt=hydrated_prompt,
                         max_tokens=300,
                     )
@@ -453,6 +491,9 @@ class DevOpsEngineerAgent(Agent):
         }
 
 
+from src.utils.platform_connectors import get_shopify_connector, get_tiktok_connector, get_youtube_connector
+
+
 class ContentProducerAgent(Agent):
     """Agent responsible for content creation and 'CONTENT' category tasks."""
 
@@ -461,6 +502,8 @@ class ContentProducerAgent(Agent):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.llm = LLMClient()
+        self.yt = get_youtube_connector()
+        self.tt = get_tiktok_connector()
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("ContentProducer executing task")
@@ -470,12 +513,20 @@ class ContentProducerAgent(Agent):
         # 1. Platform Detection
         platform = "generic"
         with trace_operation("detect_platform"):
-            if "linkedin" in request_text or "post" in request_text:
+            if "youtube" in request_text or "video" in request_text:
+                platform = "youtube"
+            elif "tiktok" in request_text or "short" in request_text:
+                platform = "tiktok"
+            elif "linkedin" in request_text or "post" in request_text:
                 platform = "linkedin"
             elif "blog" in request_text or "article" in request_text:
                 platform = "blog"
             elif "tweet" in request_text or "twitter" in request_text:
                 platform = "twitter"
+            elif "instagram" in request_text or "insta" in request_text:
+                platform = "instagram"
+            elif "pinterest" in request_text:
+                platform = "pinterest"
 
         # 2. Generate Content (PromptOps)
         draft = ""
@@ -484,11 +535,16 @@ class ContentProducerAgent(Agent):
         # Prepare context prompt ID
         prompt_id = "content_hook_generator"
         if platform == "blog":
-            prompt_id = "content_blog_outline"  # Hypothetical prompt
+            prompt_id = "content_blog_outline"
+        elif platform in ["youtube", "tiktok"]:
+            prompt_id = "video_script_generator"
+        elif platform in ["instagram", "pinterest"] or "shoppable" in request_text:
+            prompt_id = "shoppable_content_hook"
 
         try:
-            # Fallback for demo: use hook generator for everything
-            prompt_id = "content_hook_generator"
+            # Fallback for demo: use hook generator for everything except shoppable
+            if not prompt_id == "shoppable_content_hook":
+                prompt_id = "content_hook_generator"
 
             hydrated_prompt = render(
                 prompt_id,
@@ -501,7 +557,7 @@ class ContentProducerAgent(Agent):
             if self.llm.is_available():
                 self.logger.info(f"Generating content for {platform}")
                 response = await self.llm.generate_async(
-                    system_prompt="You are an expert content creator. Be viral but professional.",
+                    system_prompt=render("content_creator_system"),
                     user_prompt=hydrated_prompt,
                     max_tokens=500,
                 )
@@ -512,9 +568,21 @@ class ContentProducerAgent(Agent):
         except Exception as e:
             self.logger.error(f"Content generation failed: {e}")
             draft = f"[Error] Could not generate content: {e}"
-            # Don't raise, return error state in draft
 
-        # 3. SEO Check (Mock)
+        # 3. Platform Integration (Auto-Publishing/Staging)
+        integration_result = {}
+        if input_data.get("auto_publish", False):
+            with trace_operation(f"publish_{platform}"):
+                if platform == "youtube":
+                    integration_result = await self.yt.upload_video(
+                        video_path="temp_video.mp4", title=f"Video about {request_text[:30]}", description=draft
+                    )
+                elif platform == "tiktok":
+                    integration_result = await self.tt.post_video(
+                        video_url="https://storage.vo3lkr.ai/temp_video.mp4", caption=draft[:150]
+                    )
+
+        # 4. SEO Check (Mock)
         seo_score = 0
         with trace_operation("seo_check"):
             if len(draft) > 100:
@@ -544,28 +612,33 @@ class FunnelBuilderAgent(Agent):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.llm = LLMClient()
+        self.shopify = get_shopify_connector()
 
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("FunnelBuilder executing task")
 
         request_text = input_data.get("request", "").lower()
 
-        # Strategy Generation
+        # 1. Strategy Generation
         strategy_text = ""
         try:
             prompt_id = "funnel_strategy_plan"
+            if "social commerce" in request_text or "shoppable" in request_text:
+                prompt_id = "social_commerce_funnel_strategy"
+
             hydrated_prompt = render(
                 prompt_id,
                 goal="Conversion Optimization" if "optimize" in request_text else "Lead Gen",
-                audience="SMBs",  # Placeholder
-                product="Vo3lk3r Automation",  # Placeholder
+                audience="SMBs",
+                product="Vo3lk3r Social Commerce Plugin",
                 budget="Medium",
+                platform="Instagram/TikTok" if prompt_id == "social_commerce_funnel_strategy" else "General",
             )
 
             if self.llm.is_available():
                 self.logger.info("Generating Funnel Strategy")
                 response = await self.llm.generate_async(
-                    system_prompt="You are a Marketing Strategist.", user_prompt=hydrated_prompt, max_tokens=300
+                    system_prompt=render("marketing_strategist_system"), user_prompt=hydrated_prompt, max_tokens=300
                 )
                 strategy_text = response["content"]
             else:
@@ -574,7 +647,18 @@ class FunnelBuilderAgent(Agent):
             self.logger.error(f"Funnel generation failed: {e}")
             strategy_text = f"Error: {e}"
 
-        # Simple dynamic calculation
+        # 2. Shopify Integration (Product Creation/Setup)
+        shopify_result = {}
+        if "shopify" in request_text or input_data.get("use_shopify", False):
+            with trace_operation("shopify_setup"):
+                shopify_result = await self.shopify.create_product(
+                    title=f"Automation Package: {request_text[:30]}",
+                    body_html=f"<p>{strategy_text}</p>",
+                    vendor="Vo3lk3r",
+                    product_type="Digital Service",
+                )
+
+        # 3. Simple dynamic calculation
         base_conversion = 0.02
         if "optimize" in request_text:
             base_conversion = 0.045
@@ -584,6 +668,7 @@ class FunnelBuilderAgent(Agent):
             "status": "completed",
             "stages": ["Awareness", "Interest", "Decision", "Action"],
             "strategy_details": strategy_text,
+            "shopify_integration": shopify_result,
             "conversion_rate_projection": base_conversion,
             "projected_leads": 150,
             "original_request": input_data.get("request"),
@@ -614,7 +699,7 @@ class GeneralistAgent(Agent):
             if self.llm.is_available():
                 self.logger.info("Generating General Response")
                 response = await self.llm.generate_async(
-                    system_prompt="You are Vo3lk3r, a helpful AI automation assistant.",
+                    system_prompt=render("general_assistant_system"),
                     user_prompt=hydrated_prompt,
                     max_tokens=200,
                 )

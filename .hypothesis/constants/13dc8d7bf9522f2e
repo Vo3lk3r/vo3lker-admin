@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\context_provider.py
+# hypothesis_version: 6.151.4
+
+[0.6, 1.0, 'active_tasks', 'concept', 'confidence', 'content', 'current_repo', 'data', 'environment', 'federated_repos', 'id', 'in_progress', 'knowledge_mesh', 'legal_cases', 'local', 'matched_case', 'memory', 'metadata', 'prefetch', 'registers', 'repo', 'score', 'source', 'status', 'tasks', 'timestamp', 'title']

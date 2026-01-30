@@ -10,6 +10,7 @@ from pathlib import Path
 
 from src.config import settings
 from src.llm_client import LLMClient
+from src.prompts import render
 
 logger = logging.getLogger(__name__)
 
@@ -37,33 +38,8 @@ class ResonanceEvaluator:
         """
         Analyzes the output of a hybrid agent against its synthesized prompt and task.
         """
-        eval_prompt = f"""
-        SYSTEM: You are the Vo3lk3r Resonance Auditor.
-        TASK: Evaluate the cognitive resonance of a hybrid agent's response.
-
-        HYBRID PERSONA (System Prompt):
-        {hybrid_prompt}
-
-        TARGET TASK:
-        {task}
-
-        AGENT OUTPUT:
-        {output}
-
-        CRITERIA:
-        1. Coherence (0-100): Does the response feel like it comes from a single unified persona?
-        2. Domain Alignment (0-100): Does it effectively utilize the expertise defined in the hybrid persona?
-        3. Innovation (0-100): Does it provide insights that a single agent wouldn't have provided (synergy)?
-
-        Return JSON:
-        {{
-            "coherence": <int>,
-            "domain_alignment": <int>,
-            "innovation": <int>,
-            "reason": "<short summary>",
-            "feedback": "<improvement suggestions>"
-        }}
-        """
+        system_prompt = render("resonance_auditor_system")
+        user_prompt = render("resonance_auditor_user", hybrid_prompt=hybrid_prompt, task=task, output=output)
 
         try:
             if not self.llm.is_available():
@@ -71,7 +47,7 @@ class ResonanceEvaluator:
                 return self._fallback_eval(output)
 
             response = await self.llm.generate_async(
-                system_prompt="You are the Vo3lk3r Resonance Auditor.", user_prompt=eval_prompt, json_mode=True
+                system_prompt=system_prompt, user_prompt=user_prompt, json_mode=True
             )
 
             data = json.loads(response["content"])
@@ -124,7 +100,7 @@ class FeedbackMesh:
             try:
                 with open(self.mesh_path, encoding="utf-8") as f:
                     self.patterns = json.load(f)
-            except:
+            except Exception:
                 self.patterns = []
         else:
             self.patterns = []

@@ -90,6 +90,53 @@ class SharedPolicyManager:
 
         return True, "Compliant"
 
+    async def propose_policy_update(self, new_policy_fragment: dict[str, Any]) -> str:
+        """
+        Phase 89: Initiates a consensus-based policy update across all swarms.
+        """
+        from src.governance.consensus import get_consensus_engine
+
+        engine = get_consensus_engine()
+
+        proposal_id = await engine.propose(proposal_type="policy_update", content=new_policy_fragment)
+
+        logger.info(f"PHASE 89: Policy update proposal '{proposal_id}' initiated.")
+        return proposal_id
+
+    async def apply_approved_policy(self, proposal_id: str) -> bool:
+        """
+        Applies a policy update if consensus has been reached.
+        """
+        from src.governance.consensus import ConsensusStatus, get_consensus_engine
+
+        engine = get_consensus_engine()
+
+        proposal = await engine.get_proposal(proposal_id)
+        if not proposal or proposal.status != ConsensusStatus.APPROVED:
+            logger.warning(f"Cannot apply policy: Proposal {proposal_id} not approved or not found.")
+            return False
+
+        # Merge approved fragment into local policy
+        if self.local_policy_path.exists():
+            with open(self.local_policy_path, encoding="utf-8") as f:
+                current_policy = json.load(f)
+        else:
+            current_policy = {}
+
+        # Simple deep merge for this example
+        for key, value in proposal.content.items():
+            if isinstance(value, dict) and key in current_policy:
+                current_policy[key].update(value)
+            else:
+                current_policy[key] = value
+
+        with open(self.local_policy_path, "w", encoding="utf-8") as f:
+            json.dump(current_policy, f, indent=2)
+
+        logger.info(f"PHASE 89: Approved policy from proposal {proposal_id} applied locally.")
+        self.load_policies()  # Refresh
+        return True
+
 
 # Singleton
 _POLICY_MANAGER = None

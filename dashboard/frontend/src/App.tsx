@@ -6,6 +6,7 @@ import Incident from './pages/Incident';
 import Review from './pages/Review';
 import Agents from './pages/Agents';
 import Tasks from './pages/Tasks';
+import Marketplace from './pages/Marketplace';
 import Traces from './pages/Traces';
 import MemoryExplorer from './pages/MemoryExplorer';
 
@@ -20,6 +21,7 @@ function App() {
           <Route path="review" element={<Review />} />
           <Route path="agents" element={<Agents />} />
           <Route path="tasks" element={<Tasks />} />
+          <Route path="marketplace" element={<Marketplace />} />
           <Route path="traces" element={<Traces />} />
           <Route path="memory" element={<MemoryExplorer />} />
         </Route>

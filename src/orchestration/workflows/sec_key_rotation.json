@@ -1,0 +1,29 @@
+{
+    "name": "Quantum-Key Rotation",
+    "id": "sec_key_rotation",
+    "description": "Automates the rotation of quantum-resilient secrets.",
+    "steps": [
+        {
+            "id": "trigger_rotation",
+            "agent": "GeneralistAgent",
+            "description": "Detect secret expiration or trigger manual rotation event.",
+            "depends_on": []
+        },
+        {
+            "id": "log_security_event",
+            "agent": "FinanceControllerAgent",
+            "description": "Record the security event in the audit ledger for compliance.",
+            "depends_on": [
+                "trigger_rotation"
+            ]
+        },
+        {
+            "id": "notify_admin",
+            "agent": "GeneralistAgent",
+            "description": "Send rotation confirmation and new metadata via Telegram.",
+            "depends_on": [
+                "log_security_event"
+            ]
+        }
+    ]
+}

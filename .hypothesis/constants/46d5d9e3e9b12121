@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\predictive_debugger.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.8, -500, -100, 100, 300, 'CRITICAL', 'HEALTHY', 'WARNING', '\\{.*\\}', 'confidence', 'connection lost', 'content', 'count', 'critical', 'deadlock', 'details', 'error', 'event_type', 'exception', 'failed', 'findings', 'health_score', 'high', 'key', 'log_error', 'logs/training.log', 'medium', 'memory leak', 'message', 'pattern', 'precise', 'predicted_failure', 'recommended_hotfix', 'replace', 'severity', 'state_instability', 'state_mutation', 'status', 'timeout', 'timestamp', 'type', 'utf-8']

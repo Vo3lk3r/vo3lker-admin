@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\synthesizer.py
+# hypothesis_version: 6.151.4
+
+['agent_synthesized', 'capabilities.csv', 'capability_name', 'description', 'docs', 'general_reasoning', 'records', 'ssot', 'status', 'success', 'synthesized', 'synthesized_output']

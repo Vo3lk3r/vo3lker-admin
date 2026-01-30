@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\optimization\engine.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.8, 5.0, 10.0, 100, 5000, ':', 'duration_seconds', 'evaluation', 'evaluator:', 'global', 'hashing_ratio_limit', 'high', 'low', 'max_token_usage', 'medium', 'min_pass_rate', 'optimize_cache', 'optimize_logic', 'optimize_prompts', 'pass_rate', 'review_prompts', 'summary', 'system:evaluation', 'system:hashing', 'system:llm', 'total_tokens']

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\goal_decomposition.py
+# hypothesis_version: 6.151.4
+
+[800, 'No goal provided', 'action', 'available_agents', 'content', 'context', 'error', 'failure', 'get_capabilities', 'goal', 'goal_decomposition', 'plan', 'status', 'success', 'task_planning', 'workflow_generation']

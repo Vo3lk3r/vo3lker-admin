@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\economic_governance.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.19, 10.0, 100.0, 100, '%Y-%m-%d', ',', ':', 'CRITICAL_BUDGET', 'EUR', 'Swarm Compute Usage', 'USD', 'allocated', 'artifact_path', 'billing', 'budget_shard', 'buyer_address', 'buyer_name', 'created_at', 'currency', 'desc', 'draft', 'due_date', 'invoice_date', 'invoice_id', 'invoices', 'line_items_json', 'output', 'qty', 'repo', 'seller_address', 'seller_name', 'spend', 'spent', 'status', 'subtotal_eur', 'swarm_budget', 'swarm_id', 'timestamp', 'total', 'total_eur', 'type', 'unit_price_eur', 'vat_amount_eur', 'vat_rate']

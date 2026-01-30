@@ -1,0 +1,24 @@
+{
+    "name": "Social Commerce Omnichannel Launch",
+    "description": "Orchestrates content creation for YouTube/TikTok and sets up a Shopify sales funnel.",
+    "steps": [
+        {
+            "id": "content_strategy",
+            "agent": "ContentProducerAgent",
+            "description": "Generate video scripts and captions for YouTube and TikTok.",
+            "depends_on": []
+        },
+        {
+            "id": "funnel_setup",
+            "agent": "FunnelBuilderAgent",
+            "description": "Create a Shopify product and conversion strategy based on the content.",
+            "depends_on": ["content_strategy"]
+        },
+        {
+            "id": "content_publishing",
+            "agent": "ContentProducerAgent",
+            "description": "Stage or publish video content to social platforms (Mock).",
+            "depends_on": ["funnel_setup"]
+        }
+    ]
+}

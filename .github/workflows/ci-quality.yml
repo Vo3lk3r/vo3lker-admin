@@ -94,10 +94,25 @@ jobs:
             **/.pytest_cache/
           retention-days: 7
 
+      - name: Evidence & Link Integrity check
+        run: |
+          python scripts/validate_evidence.py
+          python src/setup_check.py --ci
+
       - name: Quality summary
         if: always()
         run: |
           echo "✅ Quality gate completed"
+
+      - name: VO3LK3R SSOT & Link Integrity Check
+        run: |
+          python src/setup_check.py
+          # Grep check for absolute file links in docs (fail if found)
+          if grep -r "file:///" docs/ registers/ policies/ compliance/ revenue/ content/ --exclude="*.json"; then
+            echo "❌ ERROR: Absolute file:/// links found in documentation!"
+            exit 1
+          fi
+          echo "✅ SSOT & Link Integrity verified"
           echo "📊 Coverage report uploaded"
           echo "🔒 Security scans executed (baseline)"
           echo "🔍 Type checks executed (strict-ish)"

@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.15, pytest-8.4.2, pluggy-1.6.0
+rootdir: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check
+configfile: pytest.ini
+plugins: anyio-4.12.1, asyncio-0.26.0, cov-4.1.0
+asyncio: mode=strict, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 553 items
+
+tests\agents\test_automation.py .......                                  [  1%]
+tests\agents\test_automation_denylist.py ...                             [  1%]
+tests\agents\test_automation_skip_handling.py ..                         [  2%]
+tests\agents\test_compliance_snapshot.py ............                    [  4%]
+tests\agents\test_compliance_snapshot_integration.py ................... [  7%]
+                                                                         [  7%]
+tests\agents\test_content_build.py .............                         [ 10%]

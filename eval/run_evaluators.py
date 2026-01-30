@@ -88,6 +88,7 @@ def run_evaluators(
     query_id: str,
     output_dir: Path,
     full: bool = False,
+    dataset_type: str = "standard",
     **kwargs,
 ) -> dict[str, Any]:
     """
@@ -97,6 +98,7 @@ def run_evaluators(
         query_id: Test query identifier (e.g., "verify_001")
         output_dir: Directory containing automation outputs
         full: If True, run all evaluators; if False, run core subset
+        dataset_type: Type of dataset (standard, artifactless, etc.)
         **kwargs: Additional arguments passed to evaluators
 
     Returns:
@@ -107,6 +109,7 @@ def run_evaluators(
         "timestamp": datetime.now().isoformat(),
         "evaluators": {},
         "overall_status": "pass",
+        "dataset_type": dataset_type,
     }
 
     # Core evaluators (always run)
@@ -166,6 +169,7 @@ def run_evaluators(
             eval_kwargs = {
                 "output_path": output_dir,
                 "query_id": query_id,
+                "dataset_type": dataset_type,
             }
 
             # Add expected values if available
@@ -242,6 +246,7 @@ def main() -> int:
     parser.add_argument(
         "--full", action="store_true", help="Run all evaluators (including step_accuracy + semantic_quality)"
     )
+    parser.add_argument("--dataset-type", default="standard", help="Dataset type (standard, artifactless)")
     parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
 
     args = parser.parse_args()
@@ -259,6 +264,7 @@ def main() -> int:
             query_id=args.query,
             output_dir=output_dir,
             full=args.full,
+            dataset_type=args.dataset_type,
         )
 
         # Write results

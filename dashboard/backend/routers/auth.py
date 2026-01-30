@@ -9,8 +9,8 @@ security = HTTPBasic(auto_error=False)
 
 
 def get_current_username(request: Request, credentials: HTTPBasicCredentials = Depends(security)):
-    # Allow health check without auth
-    if request.url.path == "/health":
+    # Allow health check and billing without basic auth (billing has its own API key auth)
+    if request.url.path == "/health" or request.url.path.startswith("/billing"):
         return "anonymous"
 
     if not settings.dashboard_auth_enabled:

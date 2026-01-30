@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\failure_recovery.py
+# hypothesis_version: 6.151.4
+
+['RuntimeError', 'crash', 'error_count', 'exception_type', 'failure_type', 'high_error_rate', 'recovery_action', 'timeout', 'timeout_triggered', 'timestamp', 'unknown']

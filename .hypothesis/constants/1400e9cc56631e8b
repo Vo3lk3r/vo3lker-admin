@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\agents\service_discovery.py
+# hypothesis_version: 6.151.4
+
+['1.0.0', 'capability', 'capability_name', 'last_seen', 'metadata', 'payload', 'repo_name', 'routed', 'status', 'swarm_id', 'target_repo', 'target_swarm', 'type', 'version']

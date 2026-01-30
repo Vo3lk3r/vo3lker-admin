@@ -78,6 +78,7 @@ class InterlockEngine:
 
         logger.error(f"PHASE 79: EMERGENCY STOP TRIGGERED. Reason: {reason}")
         await self.state_manager.set("global:interlock:status", "HALTED")
+        await self.state_manager.set("global:interlock:reason", reason)
 
 
 def get_interlock_engine() -> InterlockEngine:

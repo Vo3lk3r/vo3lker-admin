@@ -1,0 +1,25 @@
+{
+    "name": "Real-Time Compliance Guard",
+    "id": "sec_compliance_guard",
+    "description": "Monitors regulatory changes and updates internal documentation.",
+    "steps": [
+        {
+            "id": "regulation_scan",
+            "agent": "LegalNavigatorAgent",
+            "description": "Check for updates in AI and data protection laws (EU AI Act, GDPR).",
+            "depends_on": []
+        },
+        {
+            "id": "policy_gap_analysis",
+            "agent": "LegalNavigatorAgent",
+            "description": "Compare new regulations with existing internal policies.",
+            "depends_on": ["regulation_scan"]
+        },
+        {
+            "id": "update_docs",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Apply documentation updates to compliance runbooks and VVT/TOMs.",
+            "depends_on": ["policy_gap_analysis"]
+        }
+    ]
+}

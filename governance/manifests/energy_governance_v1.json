@@ -1,0 +1,16 @@
+{
+    "id": "energy_governance_v1",
+    "type": "energy_cost",
+    "version": "1.0.0",
+    "policies": {
+        "max_joules_per_session": 5000,
+        "token_weight": 0.001,
+        "latency_weight": 0.5,
+        "throttle_threshold": 0.9,
+        "hard_stop_at": 1.2
+    },
+    "priority": 10,
+    "metadata": {
+        "description": "Controls compute and token energy consumption."
+    }
+}

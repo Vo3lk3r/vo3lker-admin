@@ -20,6 +20,13 @@ from src.mcp_server import (
 
 
 @pytest.fixture(autouse=True)
+def disable_speculation():
+    """Disable speculation for MCP server tests to avoid double execution counts."""
+    with patch.dict("os.environ", {"VO3LK3R_DISABLE_SPECULATION": "1"}):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def clear_orchestrator():
     """Clear orchestrator agents before each test."""
     orchestrator._agents.clear()
@@ -90,7 +97,12 @@ async def test_run_agent_context_merging():
     await _run_agent(mock_agent_class, "test", "TEST", "req", context=context)
 
     # Verify _execute was called with merged data
-    mock_agent_instance._execute.assert_called_once_with({"request": "req", "extra": "data"})
+    # Use assert_called_once() and check arguments manually because SharedStateManager
+    # might inject more keys into the state.
+    mock_agent_instance._execute.assert_called_once()
+    call_args = mock_agent_instance._execute.call_args[0][0]
+    assert call_args["request"] == "req"
+    assert call_args["extra"] == "data"
 
 
 # --- Original Tests ---

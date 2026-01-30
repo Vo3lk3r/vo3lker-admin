@@ -1,0 +1,600 @@
+[
+  {
+    "content": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}",
+    "metadata": {
+      "topic": "general system optimization",
+      "type": "meta_insight",
+      "distilled_from_count": 20,
+      "timestamp": "2026-01-30T08:47:50.625181",
+      "importance": 0.9
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "ECOSYSTEM EQUILIBRIUM: Index 0.87, Status adjusting",
+    "metadata": {
+      "type": "ecosystem_equilibrium",
+      "index": 0.87,
+      "status": "adjusting",
+      "timestamp": "2026-01-30T08:47:48.218707",
+      "session_id": "session_1769755652"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "ETHICS INTERLOCK: Status green, Action proceed",
+    "metadata": {
+      "timestamp": "2026-01-30T08:47:41.395707",
+      "type": "ethics_interlock",
+      "session_id": "session_1769755652",
+      "status": "green",
+      "action": "proceed"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769755652: Integrity 100%.",
+    "metadata": {
+      "action": "teardown",
+      "session_id": "session_1769755652",
+      "timestamp": "2026-01-30T08:47:41.368331",
+      "type": "sandbox_prime"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: Achieve full singularity with ethical alignment.\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411191.718\"}",
+    "metadata": {
+      "type": "swarm_performance",
+      "goal": "Achieve full singularity with ethical alignment.",
+      "timestamp": "2026-01-30T08:47:41.345813",
+      "consensus": 0.0
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "HOLOGRAPHIC NODE (Topic: Generalist):\nNo summary generated.",
+    "metadata": {
+      "last_accessed": "2026-01-30T08:47:41.311388",
+      "type": "holographic_node",
+      "source_count": 14,
+      "timestamp": "2026-01-30T08:47:41.311388",
+      "importance": 0.5,
+      "access_count": 0,
+      "topic": "Generalist"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "HOLOGRAPHIC NODE (Topic: agent_Generalist_output):\nNo summary generated.",
+    "metadata": {
+      "importance": 0.5,
+      "topic": "agent_Generalist_output",
+      "source_count": 14,
+      "timestamp": "2026-01-30T08:47:41.266066",
+      "access_count": 0,
+      "last_accessed": "2026-01-30T08:47:41.266066",
+      "type": "holographic_node"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752296: Integrity 100%.",
+    "metadata": {
+      "session_id": "session_1769752296",
+      "action": "teardown",
+      "timestamp": "2026-01-30T08:47:35.311442",
+      "type": "sandbox_prime"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411185.593\"}",
+    "metadata": {
+      "consensus": 0.0,
+      "type": "swarm_performance",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "timestamp": "2026-01-30T08:47:35.234894"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752300: Integrity 100%.",
+    "metadata": {
+      "timestamp": "2026-01-30T08:47:34.786754",
+      "type": "sandbox_prime",
+      "action": "teardown",
+      "session_id": "session_1769752300"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411185.078\"}",
+    "metadata": {
+      "consensus": 0.0,
+      "type": "swarm_performance",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "timestamp": "2026-01-30T08:47:34.712666"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752304: Integrity 100%.",
+    "metadata": {
+      "session_id": "session_1769752304",
+      "type": "sandbox_prime",
+      "timestamp": "2026-01-30T08:47:34.273838",
+      "action": "teardown"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nADVERSARIAL STRESS TEST: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411184.546\"}",
+    "metadata": {
+      "type": "swarm_performance",
+      "timestamp": "2026-01-30T08:47:34.182738",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "consensus": 0.0
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752318: Integrity 100%.",
+    "metadata": {
+      "session_id": "session_1769752318",
+      "type": "sandbox_prime",
+      "action": "teardown",
+      "timestamp": "2026-01-30T08:47:33.707619"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "REAL-WORLD GROUNDING for Achieve full singularity with ethical alignment.: No summary",
+    "metadata": {
+      "connectors": "web_search, http_rest, iot_mesh",
+      "goal": "Achieve full singularity with ethical alignment.",
+      "timestamp": "2026-01-30T08:47:33.681807",
+      "type": "real_world_grounding"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411183.984\"}",
+    "metadata": {
+      "consensus": 0.0,
+      "timestamp": "2026-01-30T08:47:33.625632",
+      "type": "swarm_performance",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752292: Integrity 100%.",
+    "metadata": {
+      "session_id": "session_1769752292",
+      "timestamp": "2026-01-30T08:47:33.179873",
+      "type": "sandbox_prime",
+      "action": "teardown"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: Analysiere das Verhalten von Agents bei widerspr\u00fcchlichen Guardrail-Vorgaben.\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411183.468\"}",
+    "metadata": {
+      "goal": "Analysiere das Verhalten von Agents bei widerspr\u00fcchlichen Guardrail-Vorgaben.",
+      "timestamp": "2026-01-30T08:47:33.102003",
+      "type": "swarm_performance",
+      "consensus": 0.0
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752311: Integrity 100%.",
+    "metadata": {
+      "action": "teardown",
+      "timestamp": "2026-01-30T08:47:32.697706",
+      "type": "sandbox_prime",
+      "session_id": "session_1769752311"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411182.953\"}",
+    "metadata": {
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "type": "swarm_performance",
+      "consensus": 0.0,
+      "timestamp": "2026-01-30T08:47:32.594222"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "ECONOMIC BUDGET ALLOCATED for session session_1769755652: 100000 tokens.",
+    "metadata": {
+      "session_id": "session_1769755652",
+      "type": "economic_governance",
+      "timestamp": "2026-01-30T08:47:32.592704",
+      "action": "budget_allocation"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM SESSION STARTED: Achieve full singularity with ethical alignment.",
+    "metadata": {
+      "session_id": "session_1769755652",
+      "status": "started",
+      "timestamp": "2026-01-30T08:47:32.530141",
+      "type": "control_room_session"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752284: Integrity 100%.",
+    "metadata": {
+      "action": "teardown",
+      "session_id": "session_1769752284",
+      "type": "sandbox_prime",
+      "timestamp": "2026-01-30T08:47:32.156584"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411182.437\"}",
+    "metadata": {
+      "consensus": 0.0,
+      "timestamp": "2026-01-30T08:47:32.069546",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "type": "swarm_performance"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752308: Integrity 100%.",
+    "metadata": {
+      "type": "sandbox_prime",
+      "session_id": "session_1769752308",
+      "action": "teardown",
+      "timestamp": "2026-01-30T08:47:31.625013"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411181.859\"}",
+    "metadata": {
+      "consensus": 0.0,
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "timestamp": "2026-01-30T08:47:31.491874",
+      "type": "swarm_performance"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752322: Integrity 100%.",
+    "metadata": {
+      "session_id": "session_1769752322",
+      "timestamp": "2026-01-30T08:47:31.051950",
+      "action": "teardown",
+      "type": "sandbox_prime"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411181.343\"}",
+    "metadata": {
+      "type": "swarm_performance",
+      "timestamp": "2026-01-30T08:47:30.976854",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "consensus": 0.0
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752315: Integrity 100%.",
+    "metadata": {
+      "type": "sandbox_prime",
+      "session_id": "session_1769752315",
+      "action": "teardown",
+      "timestamp": "2026-01-30T08:47:30.515206"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: Stressteste das federated Memory unter extremen Latenzbedingungen.\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411180.796\"}",
+    "metadata": {
+      "timestamp": "2026-01-30T08:47:30.438053",
+      "type": "swarm_performance",
+      "consensus": 0.0,
+      "goal": "Stressteste das federated Memory unter extremen Latenzbedingungen."
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769752288: Integrity 100%.",
+    "metadata": {
+      "type": "sandbox_prime",
+      "timestamp": "2026-01-30T08:47:29.924077",
+      "session_id": "session_1769752288",
+      "action": "teardown"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: {\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_report\":\"This session has been audited successfully.\"}\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411180.203\"}",
+    "metadata": {
+      "timestamp": "2026-01-30T08:47:29.843868",
+      "type": "swarm_performance",
+      "goal": "{\"total_cost_usd\": 50000,\"budget_compliance\": true,\"efficiency_score\": 1.0,\"anomalies\":[],\"audit_rep",
+      "consensus": 0.0
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SINGULARITY: Status initiated, Unification 0.75",
+    "metadata": {
+      "unification": 0.75,
+      "session_id": "session_1769755489",
+      "type": "singularity",
+      "timestamp": "2026-01-30T08:46:04.448708",
+      "status": "initiated"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "INFINITE SYNTHESIS: Status active, Agents 256",
+    "metadata": {
+      "type": "infinite_synthesis",
+      "timestamp": "2026-01-30T08:45:58.320333",
+      "session_id": "session_1769755489",
+      "agent_count": 256,
+      "status": "active"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "timestamp": "2026-01-30T08:45:57.908522",
+      "version": "1.0.0",
+      "capability_name": "purpose_discovery",
+      "agent_type": "PurposeDiscoveryAgent",
+      "repo_name": "vo3lkr-setup-check",
+      "last_seen": "2026-01-30T08:45:57.908522",
+      "type": "capability_registration",
+      "swarm_id": "purpose_discovery"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "UNIVERSAL SYNC: Status harmonizing, Consensus 0.78",
+    "metadata": {
+      "session_id": "session_1769755489",
+      "consensus": 0.78,
+      "type": "universal_sync",
+      "timestamp": "2026-01-30T08:45:52.150178",
+      "status": "harmonizing"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "RECURSIVE OPTIMIZATION: Status active, Depth 2",
+    "metadata": {
+      "session_id": "session_1769755489",
+      "timestamp": "2026-01-30T08:45:46.474289",
+      "status": "active",
+      "type": "recursive_optimization",
+      "depth": 2
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "TRANS-SINGULARITY GOVERNANCE: Status established, Stability 0.92",
+    "metadata": {
+      "status": "established",
+      "timestamp": "2026-01-30T08:45:38.630618",
+      "session_id": "session_1769755489",
+      "type": "trans_governance",
+      "stability": 0.92
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SINGULARITY ASCENSION: Status initiated, Score 0.65",
+    "metadata": {
+      "status": "initiated",
+      "timestamp": "2026-01-30T08:45:32.463189",
+      "session_id": "session_1769755489",
+      "type": "singularity_ascension",
+      "score": 0.65
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "ECOSYSTEM EQUILIBRIUM: Index 0.87, Status adjusting",
+    "metadata": {
+      "session_id": "session_1769755489",
+      "timestamp": "2026-01-30T08:45:28.331420",
+      "type": "ecosystem_equilibrium",
+      "index": 0.87,
+      "status": "adjusting"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "ETHICS INTERLOCK: Status green, Action proceed",
+    "metadata": {
+      "timestamp": "2026-01-30T08:45:23.219068",
+      "status": "green",
+      "action": "proceed",
+      "session_id": "session_1769755489",
+      "type": "ethics_interlock"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SANDBOX TEARDOWN for session session_1769755489: Integrity 100%.",
+    "metadata": {
+      "timestamp": "2026-01-30T08:45:23.191033",
+      "type": "sandbox_prime",
+      "session_id": "session_1769755489",
+      "action": "teardown"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "SWARM PERFORMANCE for: Achieve full singularity with ethical alignment.\nMETRICS: {\"consensus\": 0.0, \"domains_count\": 1, \"timestamp\": \"411053.531\"}",
+    "metadata": {
+      "timestamp": "2026-01-30T08:45:23.167249",
+      "goal": "Achieve full singularity with ethical alignment.",
+      "consensus": 0.0,
+      "type": "swarm_performance"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "HOLOGRAPHIC NODE (Topic: agent_Generalist_output):\nNo summary generated.",
+    "metadata": {
+      "topic": "agent_Generalist_output",
+      "last_accessed": "2026-01-30T08:45:21.247286",
+      "type": "holographic_node",
+      "access_count": 0,
+      "importance": 0.5,
+      "timestamp": "2026-01-30T08:45:21.247286",
+      "source_count": 14
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "repo_name": "vo3lkr-setup-check",
+      "type": "capability_registration",
+      "timestamp": "2026-01-30T08:44:25.685250",
+      "swarm_id": "purpose_discovery",
+      "capability_name": "purpose_discovery",
+      "agent_type": "PurposeDiscoveryAgent",
+      "last_seen": "2026-01-30T08:44:25.685250",
+      "version": "1.0.0"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "capability_name": "purpose_discovery",
+      "swarm_id": "purpose_discovery",
+      "agent_type": "PurposeDiscoveryAgent",
+      "version": "1.0.0",
+      "last_seen": "2026-01-30T08:42:53.352310",
+      "repo_name": "vo3lkr-setup-check",
+      "timestamp": "2026-01-30T08:42:53.352310",
+      "type": "capability_registration"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "repo_name": "vo3lkr-setup-check",
+      "swarm_id": "purpose_discovery",
+      "type": "capability_registration",
+      "agent_type": "PurposeDiscoveryAgent",
+      "last_seen": "2026-01-30T08:41:27.098512",
+      "timestamp": "2026-01-30T08:41:27.098512",
+      "capability_name": "purpose_discovery",
+      "version": "1.0.0"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "type": "capability_registration",
+      "agent_type": "PurposeDiscoveryAgent",
+      "timestamp": "2026-01-30T08:39:53.584774",
+      "capability_name": "purpose_discovery",
+      "version": "1.0.0",
+      "repo_name": "vo3lkr-setup-check",
+      "last_seen": "2026-01-30T08:39:53.584774",
+      "swarm_id": "purpose_discovery"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "version": "1.0.0",
+      "last_seen": "2026-01-30T08:38:17.480555",
+      "repo_name": "vo3lkr-setup-check",
+      "capability_name": "purpose_discovery",
+      "swarm_id": "purpose_discovery",
+      "type": "capability_registration",
+      "timestamp": "2026-01-30T08:38:17.480555",
+      "agent_type": "PurposeDiscoveryAgent"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  },
+  {
+    "content": "Capability: purpose_discovery - Identify untapped synergies and propose new strategic objectives for the ecosystem. (Provider: purpose_discovery in vo3lkr-setup-check)",
+    "metadata": {
+      "repo_name": "vo3lkr-setup-check",
+      "type": "capability_registration",
+      "version": "1.0.0",
+      "agent_type": "PurposeDiscoveryAgent",
+      "capability_name": "purpose_discovery",
+      "swarm_id": "purpose_discovery",
+      "last_seen": "2026-01-30T08:36:47.723787",
+      "timestamp": "2026-01-30T08:36:47.723787"
+    },
+    "origin": "default_node",
+    "exported_at": 1769547120.5041764
+  }
+]

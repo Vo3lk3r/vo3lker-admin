@@ -1,31 +1,98 @@
+version: '3.8'
+
 services:
-  vo3lkr-agent:
+  orchestrator:
     build: .
-    image: vo3lkr-agent:latest
-    container_name: vo3lkr-agent
-    environment:
-      - VO3LK3R_ENV=prod
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
-      - OTEL_SERVICE_NAME=vo3lkr-agent
-      - VO3LKR_COST_MAX_INPUT_TOKENS=5000
-    volumes:
-      - ./data:/app/data
-      - ./logs:/app/logs
-      - ./output:/app/output
+    container_name: vo3lkr-orchestrator
     ports:
-      - "8000:8000" # If a dashboard or API is exposed
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - STATE_BACKEND=redis
+      - VO3LK3R_ENV=production
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+    volumes:
+      - ./logs:/app/logs
+      - ./docs/ssot:/app/docs/ssot
+      - ./sandbox:/app/sandbox
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./promptops:/app/promptops
     depends_on:
+      - redis
       - jaeger
+    networks:
+      - vo3lkr-mesh
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8501/_stcore/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    container_name: vo3lkr-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - vo3lkr-mesh
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: vo3lkr-prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - vo3lkr-mesh
+
+  vault:
+    image: hashicorp/vault:latest
+    container_name: vo3lkr-vault
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: "vo3lkr-root-token"
+      VAULT_ADDR: "http://0.0.0.0:8200"
+    cap_add:
+      - IPC_LOCK
+    networks:
+      - vo3lkr-mesh
 
   jaeger:
     image: jaegertracing/all-in-one:latest
-    container_name: jaeger
+    container_name: vo3lkr-jaeger
     ports:
-      - "16686:16686" # UI
-      - "4318:4318"   # OTLP HTTP
+      - "16686:16686" # Jaeger UI
+      - "4317:4317" # OTLP gRPC Receiver
+      - "4318:4318" # OTLP HTTP Receiver
     environment:
-      - COLLECTOR_OTLP_ENABLED=true
+      COLLECTOR_OTLP_ENABLED: "true"
+    networks:
+      - vo3lkr-mesh
+
+networks:
+  vo3lkr-mesh:
+    driver: bridge
 
 volumes:
-  data:
-  logs:
+  redis_data:

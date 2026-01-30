@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { Agent } from '../types';
 import api from '../api';
 import { StatusIndicator, SF_COLORS, GlassPanel } from '../components/SciFiComponents';
+import TopologyGraph from '../components/TopologyGraph';
 
 const Agents: React.FC = () => {
     const [agents, setAgents] = useState<Agent[]>([]);
@@ -36,6 +37,10 @@ const Agents: React.FC = () => {
                     <Typography variant="caption" color={SF_COLORS.cyan}>CONNECTED: {agents.length}</Typography>
                     <Typography variant="caption" color={SF_COLORS.success}>ONLINE: {agents.filter(a => a.status === 'active').length}</Typography>
                 </Box>
+            </Box>
+
+            <Box sx={{ mb: 4 }}>
+                <TopologyGraph />
             </Box>
 
             <Box component="div" sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' } }}>

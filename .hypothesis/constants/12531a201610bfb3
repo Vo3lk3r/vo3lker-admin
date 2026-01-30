@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\shared_policies.py
+# hypothesis_version: 6.151.4
+
+[10000, 'Compliant', 'access_repo', 'cost_limits', 'local', 'max_tokens_per_run', 'policy_update', 'repo', 'security_scopes', 'token_usage', 'tokens', 'utf-8', 'w']

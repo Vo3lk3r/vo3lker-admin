@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\security\alerting.py
+# hypothesis_version: 6.151.4
+
+['INFO', 'alerting', 'chat_id', 'slack_alert_failed', 'slack_alert_sent', 'slack_webhook', 'telegram_alert_sent', 'telegram_chat_id', 'telegram_token', 'text']

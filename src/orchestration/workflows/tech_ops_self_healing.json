@@ -1,0 +1,25 @@
+{
+    "name": "Self-Healing Diagnostics Flow",
+    "id": "tech_ops_self_healing",
+    "description": "Scans logs for errors and proposes/applies fixes using DevOps and Generalist agents.",
+    "steps": [
+        {
+            "id": "scan_logs",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Analyze recent logs for critical errors and patterns.",
+            "depends_on": []
+        },
+        {
+            "id": "diagnose_issue",
+            "agent": "GeneralistAgent",
+            "description": "Search documentation and knowledge base for the identified errors.",
+            "depends_on": ["scan_logs"]
+        },
+        {
+            "id": "propose_fix",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Generate a concrete fix or mitigation strategy.",
+            "depends_on": ["diagnose_issue"]
+        }
+    ]
+}

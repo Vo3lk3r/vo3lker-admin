@@ -63,7 +63,7 @@ jobs:
       - name: '[DASHBOARD] Generate Dashboards'
         if: always()
         run: |
-          python eval/dashboard.py --results "${{ env.OUTPUT_DIR }}"
+          python eval/dashboard.py --results "$OUTPUT_DIR"
           python tools/performance_dashboard.py --history output/performance_history.json
 
       - name: '[ALERT] Performance Governance Alerts'
@@ -94,11 +94,14 @@ jobs:
         if: always()
         run: |
           echo "## Nightly Evaluation Results (Rich Semantic Mode)" >> $GITHUB_STEP_SUMMARY
-          if [ -f "${{ env.OUTPUT_DIR }}/evaluation_summary.json" ]; then
+          if [ -f "$OUTPUT_DIR/evaluation_summary.json" ]; then
             echo "" >> $GITHUB_STEP_SUMMARY
             python3 << 'EOF'
           import json
-          with open("${{ env.OUTPUT_DIR }}/evaluation_summary.json") as f:
+          import os
+          output_dir = os.environ.get('OUTPUT_DIR', '.')
+          summary_path = os.path.join(output_dir, 'evaluation_summary.json')
+          with open(summary_path) as f:
               summary = json.load(f)
 
           print(f"- **Semantic Mode**: {summary.get('semantic_mode', 'unknown')}")

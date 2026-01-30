@@ -1,0 +1,20 @@
+pipeline:
+  stages:
+    - IDEA
+    - RESEARCHED
+    - CALCULATED
+    - PREPARED
+    - READY_FOR_APPROVAL
+    - ARCHIVED
+
+rules:
+  move_forward_only_if:
+    research_complete: true
+    calculation_ampel_in: ["green"]
+    charta_compliant: true
+    risk_level_not_in: ["HIGH"]
+
+forbidden:
+  - skip_stage
+  - auto_publish
+  - auto_commit_to_public

@@ -3,10 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from src.llm_client import LLMClient
 from src.logging_config import get_logger
 from src.optimization.engine import OptimizationEngine, OptimizationSuggestion
 from src.optimization.feedback import FeedbackCollector
 from src.optimization.prompt_optimizer import PromptOptimizer
+from src.optimization.recursive_evolution import RecursiveEvolutionEngine
 
 logger = get_logger(__name__)
 
@@ -22,10 +24,12 @@ class MetaOptimizer:
         history_path: Path | None = None,
         eval_results_path: Path | None = None,
         thresholds: dict[str, Any] | None = None,
+        llm: LLMClient | None = None,
     ):
         self.collector = FeedbackCollector(history_path, eval_results_path)
         self.engine = OptimizationEngine(thresholds)
-        self.prompt_opt = PromptOptimizer()
+        self.prompt_opt = PromptOptimizer(llm=llm)
+        self.recursive_evolution = RecursiveEvolutionEngine(llm=llm)
         self.suggestions: list[OptimizationSuggestion] = []
 
     def run_optimization_cycle(self) -> list[OptimizationSuggestion]:
@@ -73,43 +77,12 @@ class MetaOptimizer:
         logger.info(f"Applied {applied_count} optimizations to orchestrator.")
         return applied_count
 
-    async def run_prompt_evolution(self) -> Dict[str, Any]:
+    async def run_prompt_evolution(self, agent_ids: list[str] | None = None) -> dict[str, Any]:
         """
         Phase 23: Recursive Self-Evolution.
-        Analyzes performance and evolves agent prompts.
+        Delegates to RecursiveEvolutionEngine for full meta-feedback loop optimization.
         """
-        logger.info("Starting recursive prompt evolution cycle...")
-        feedback = self.collector.collect_all()
-
-        # Filter for agents with low pass rates or high failures
-        # (Logic to identify low performers from feedback)
-        # For now, we'll look at the last evaluation summary
-        eval_entries = [e for e in feedback.entries if e.source == "evaluation" and e.identifier == "summary"]
-
-        results = {}
-        if eval_entries:
-            summary_metrics = eval_entries[0].metrics
-            for agent_id, metrics in summary_metrics.items():
-                pass_rate = metrics.get("pass", 0) / max(
-                    1, (metrics.get("pass", 0) + metrics.get("partial", 0) + metrics.get("fail", 0))
-                )
-                if pass_rate < 0.7:  # Threshold for evolution
-                    logger.info(f"Agent '{agent_id}' identified for prompt evolution (Pass Rate: {pass_rate:.1%})")
-
-                    suggestion = await self.prompt_opt.optimize_agent_prompt(
-                        agent_id, feedback=f"Pass rate is too low ({pass_rate:.1%}). Improve accuracy and completeness."
-                    )
-
-                    if suggestion:
-                        results[agent_id] = suggestion
-                        # Auto-apply if settings allow, otherwise just report
-                        if settings.auto_optimize_prompts:
-                            self.prompt_opt.apply_optimization(agent_id, suggestion["new_prompt"])
-                            results[agent_id]["status"] = "applied"
-                        else:
-                            results[agent_id]["status"] = "proposed"
-
-        return results
+        return await self.recursive_evolution.run_evolution_cycle(agent_ids=agent_ids)
 
     def _apply_agent_optimization(self, orchestrator: Any, agent_name: str, suggestion: OptimizationSuggestion) -> bool:
         """Apply a specific optimization to an agent node."""

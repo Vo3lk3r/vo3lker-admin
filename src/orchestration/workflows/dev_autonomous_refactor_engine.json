@@ -1,0 +1,24 @@
+{
+    "name": "Autonomous Code Refactor Engine",
+    "description": "Identifies technical debt and proposes modernized, more efficient code implementations.",
+    "steps": [
+        {
+            "id": "identify_debt",
+            "agent": "GeneralistAgent",
+            "description": "Scan codebase for anti-patterns, complexity hotspots, and outdated logic.",
+            "depends_on": []
+        },
+        {
+            "id": "propose_refactoring",
+            "agent": "GeneralistAgent",
+            "description": "Generate modernized code versions with improved performance and readability.",
+            "depends_on": ["identify_debt"]
+        },
+        {
+            "id": "verify_impact",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Evaluate the performance and stability impact of proposed changes.",
+            "depends_on": ["propose_refactoring"]
+        }
+    ]
+}

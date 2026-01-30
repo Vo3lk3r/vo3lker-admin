@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\utils\json_utils.py
+# hypothesis_version: 6.151.4
+
+['"\\1":', ',\\s*\\]', ',\\s*\\}', '//.*$', '/\\*.*?\\*/', ': "\\1"', 'JsonUtils', '[', "\\'(\\w+)\\'\\s*:", '\\[.*\\]', '\\s*```', '\\{.*\\}', ']', '```', '{', '}']

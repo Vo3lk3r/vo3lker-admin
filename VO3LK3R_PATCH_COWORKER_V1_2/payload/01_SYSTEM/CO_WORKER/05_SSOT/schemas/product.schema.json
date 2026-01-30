@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Product",
+  "type": "object",
+  "required": [
+    "product_id",
+    "title",
+    "stage"
+  ],
+  "properties": {
+    "product_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "IDEA",
+        "RESEARCHED",
+        "CALCULATED",
+        "PREPARED",
+        "READY_FOR_APPROVAL",
+        "ARCHIVED"
+      ]
+    },
+    "score": {
+      "type": "number"
+    },
+    "ampel": {
+      "type": "string",
+      "enum": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "monthly_net": {
+      "type": "number"
+    },
+    "yearly_net": {
+      "type": "number"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH"
+      ]
+    }
+  }
+}

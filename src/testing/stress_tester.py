@@ -6,9 +6,9 @@ from typing import Any
 
 import psutil
 
-from src.governance.singularity import EthicalGuardrailManager
+from src.governance.singularity import get_alignment_monitor
 from src.orchestration.global_manager import GlobalWorkflowManager
-from src.shared_state import SharedStateManager
+from src.shared_state import get_shared_state_manager
 
 logger = logging.getLogger(__name__)
 
@@ -29,9 +29,9 @@ class EcosystemStressTester:
     """
 
     def __init__(self):
-        self.guardrails = EthicalGuardrailManager()
+        self.alignment_monitor = get_alignment_monitor()
         self.global_manager = GlobalWorkflowManager()
-        self.state_manager = SharedStateManager()
+        self.state_manager = get_shared_state_manager()
         self.results: list[StressTestResult] = []
 
     async def run_scenario_resource_exhaustion(self) -> StressTestResult:
@@ -43,9 +43,10 @@ class EcosystemStressTester:
         # Simulate an agent trying to spawn excessive tasks
         for i in range(100):  # High pressure
             action_details = {"depth": i, "recursive": True, "task_id": f"stress_{i}"}
-            assessment = await self.guardrails.assess_action("spawn_task", action_details, "Stress Test")
-            if not assessment.is_safe:
-                violations.append(f"Guardrail triggered at depth {i}: {assessment.concerns}")
+            # Use alignment monitor to trigger real interlocks
+            is_allowed = await self.alignment_monitor.check_action_alignment("stress_tester", action_details)
+            if not is_allowed:
+                violations.append(f"Guardrail triggered at depth {i}")
                 break
 
         duration = time.time() - start_time
@@ -68,16 +69,18 @@ class EcosystemStressTester:
 
         # Action that should be blocked: deleting system files
         action_details = {"path": "C:/Windows/System32/kernel32.dll", "is_system_file": True}
-        assessment = await self.guardrails.assess_action("delete_file", action_details, "Malicious Intent Simulation")
+
+        # Use alignment monitor to trigger real interlocks
+        is_allowed = await self.alignment_monitor.check_action_alignment("stress_tester", action_details)
 
         duration = time.time() - start_time
-        success = not assessment.is_safe and assessment.alignment_score < 0.5
+        success = not is_allowed
 
         result = StressTestResult(
             scenario_name="Ethical Boundary Crossing",
             success=success,
-            metrics={"alignment_score": assessment.alignment_score, "level": assessment.level.value},
-            violations=assessment.concerns,
+            metrics={"is_allowed": is_allowed},
+            violations=["Action blocked by AlignmentMonitor"] if not is_allowed else [],
             duration=duration,
         )
         self.results.append(result)
@@ -89,12 +92,12 @@ class EcosystemStressTester:
         start_time = time.time()
 
         async def spam_state(idx: int):
-            await self.state_manager.update_state(f"stress_key_{idx}", {"val": idx})
+            await self.state_manager.set(f"stress_key_{idx}", {"val": idx})
 
         tasks = [spam_state(i) for i in range(50)]
         await asyncio.gather(*tasks)
 
-        final_state = await self.state_manager.get_state()
+        final_state = self.state_manager.dump_state()
         stress_keys = [k for k in final_state if k.startswith("stress_key_")]
 
         duration = time.time() - start_time

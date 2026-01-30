@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\eval_mesh.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.05, 0.75, 0.8, 0.95, 0.98, 1.0, 10.0, 25.0, '1', ':', 'VO3LK3R_TEST_MODE', '__main__', 'agent', 'agent_a', 'agent_b', 'avg_p95_latency', 'avg_score', 'avg_success_rate', 'backend', 'context', 'count', 'data/eval_mesh', 'eval:', 'eval_id', 'evaluations.json', 'evaluator_agent', 'feedback', 'getpid', 'global_integrity', 'integrity_score', 'node-alpha', 'node-beta', 'node-gamma', 'node_count', 'p95_latency', 'reputation.json', 'score', 'success_rate', 'target_agent', 'timestamp', 'utf-8']

@@ -1,0 +1,4 @@
+# file: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\src\governance\compliance.py
+# hypothesis_version: 6.151.4
+
+['AGPL-3.0', 'Apache-2.0', 'ComplianceGuardrails', 'Content is compliant', 'FAIL', 'GPL-3.0', 'MIT', 'PASS', 'WARN', 'credit_card', 'email', 'ipv4', 'is_compliant', 'is_safe', 'message', 'phone', 'pii_detected', 'status', 'warnings']
