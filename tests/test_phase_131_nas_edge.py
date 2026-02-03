@@ -1,8 +1,10 @@
-import pytest
-import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
 from src.agent_orchestrator import AgentOrchestrator
-from src.agents.nas_manager import get_nas_manager, NASArchitecture
+from src.agents.nas_manager import get_nas_manager
+
 
 @pytest.mark.asyncio
 async def test_nas_end_to_end_optimization():
@@ -15,17 +17,11 @@ async def test_nas_end_to_end_optimization():
 
     # 1. Mock Metrics with a bottleneck
     # Agent 'HeavyResearcher' has p95_latency > 30s
-    mock_metrics = {
-        "agents": {
-            "HeavyResearcher": {
-                "p95_latency": 45.0,
-                "success_rate": 0.75,
-                "run_count": 10
-            }
-        }
-    }
+    mock_metrics = {"agents": {"HeavyResearcher": {"p95_latency": 45.0, "success_rate": 0.75, "run_count": 10}}}
 
-    with patch("src.performance_metrics.MetricsEngine.get_aggregated_metrics", new_callable=AsyncMock) as mock_get_metrics:
+    with patch(
+        "src.performance_metrics.MetricsEngine.get_aggregated_metrics", new_callable=AsyncMock
+    ) as mock_get_metrics:
         mock_get_metrics.return_value = mock_metrics
 
         # 2. Run NAS Analysis
@@ -38,11 +34,12 @@ async def test_nas_end_to_end_optimization():
     mock_proposal = {
         "sub_agent_a": {"name": "DataGatherer", "role": "researcher", "goal": "Scrub raw sources"},
         "sub_agent_b": {"name": "InsightExtractor", "role": "analyst", "goal": "Extract key points from scrubbed data"},
-        "rationale": "Separating IO-heavy scrubbing from compute-heavy extraction."
+        "rationale": "Separating IO-heavy scrubbing from compute-heavy extraction.",
     }
 
     with patch("src.llm_client.LLMClient.generate_async", new_callable=AsyncMock) as mock_llm:
         import json
+
         mock_llm.return_value = {"content": json.dumps(mock_proposal)}
 
         # We need LLM to be 'available'
@@ -58,7 +55,9 @@ async def test_nas_end_to_end_optimization():
             mock_agent_b = MagicMock()
             mock_agent_b.config.name = "InsightExtractor"
 
-            with patch.object(orchestrator, "synthesize_optimized_specialist", side_effect=[mock_agent_a, mock_agent_b]):
+            with patch.object(
+                orchestrator, "synthesize_optimized_specialist", side_effect=[mock_agent_a, mock_agent_b]
+            ):
                 success = await orchestrator.apply_nas_split_proposal("HeavyResearcher")
                 assert success is True
 

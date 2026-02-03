@@ -85,7 +85,7 @@ async def run_p37_simulation():
     logger.info(f"Status: {result['status']}")
 
     swarm = result.get("swarm_intelligence", {})
-    logger.info(f"Swarm Consensus: {swarm.get('swarm_consensus', 0)*100:.1f}%")
+    logger.info(f"Swarm Consensus: {swarm.get('swarm_consensus', 0) * 100:.1f}%")
     logger.info(f"Swarm Status: {swarm.get('status')}")
     logger.info(f"Global Findings: {swarm.get('global_findings')}")
 

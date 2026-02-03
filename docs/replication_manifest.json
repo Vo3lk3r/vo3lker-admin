@@ -9,6 +9,7 @@
     "cwd": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check",
     "cpu_count": 24,
     "environment_variables": {
+      "VO3LK3R_AUTO_ALLOCATE_BUDGET": "1",
       "VO3LK3R_REPO_ROOT": "",
       "VO3LK3R_ENV": "dev",
       "VO3LK3R_DASHBOARD_USER": "admin",

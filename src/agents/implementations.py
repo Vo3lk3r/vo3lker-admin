@@ -136,16 +136,26 @@ class LegalNavigatorAgent(Agent):
         flags = input_data.get("flags", {})
 
         # Check for Case ID in request (e.g., TEST-001)
+        self.logger.info(f"PHASE 86: Searching for Case ID in request: {input_data.get('request')}")
         case_id_match = re.search(r"\b([A-Z]{3,}-\d{3})\b", input_data.get("request", ""))
         matched_case = None
 
         if case_id_match:
             case_id = case_id_match.group(1)
-            cases = read_register(settings.ssot_root, "legal_cases")
-            for case in cases:
-                if case["id"] == case_id:
-                    matched_case = case
-                    break
+            self.logger.info(f"PHASE 86: Matched Case ID: {case_id}")
+            try:
+                cases = read_register(settings.ssot_root, "legal_cases")
+                for case in cases:
+                    if case["id"] == case_id:
+                        matched_case = case
+                        self.logger.info(f"PHASE 86: Successfully matched case in register: {matched_case}")
+                        break
+                if not matched_case:
+                    self.logger.warning(f"PHASE 86: Case ID {case_id} not found in register.")
+            except Exception as e:
+                self.logger.error(f"Failed to read legal_cases register: {e}")
+        else:
+            self.logger.info("PHASE 86: No Case ID match found in request.")
 
         # 1. Determine Case Type
         if matched_case:
@@ -191,6 +201,10 @@ class LegalNavigatorAgent(Agent):
         # Hydrate Prompt
         try:
             prompt_id = "legal_case_assessment"
+            self.logger.info(f"PHASE 86: Hydrating prompt {prompt_id} with matched_case={matched_case}")
+
+            # Ensure we pass the correct variables for the template
+            # Template: Case ID: [case_id]\nStatus: [status]\nRequest: [request]\nCase Type: [case_type]\nContext: [context]
             hydrated_prompt = render(
                 prompt_id,
                 case_id=matched_case["id"] if matched_case else "NEW",
@@ -199,6 +213,8 @@ class LegalNavigatorAgent(Agent):
                 case_type=case_type,
                 context=context_str,
             )
+
+            self.logger.info(f"PHASE 126: Hydrated Prompt Preview: {hydrated_prompt[:200]}...")
 
             if self.llm.is_available():
                 self.logger.info("Generating legal assessment with LLM")
@@ -382,9 +398,6 @@ class DevOpsEngineerAgent(Agent):
                 if agents_md.exists():
                     content = agents_md.read_text(encoding="utf-8")
                     # Update timestamp in content
-                    import re
-                    from datetime import datetime
-
                     new_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     # If there's a specific "Last Sync" marker, update it
                     if "Last Sync:" in content:
@@ -491,7 +504,7 @@ class DevOpsEngineerAgent(Agent):
         }
 
 
-from src.utils.platform_connectors import get_shopify_connector, get_tiktok_connector, get_youtube_connector
+from src.connectors.api_services import get_shopify_connector, get_tiktok_connector, get_youtube_connector
 
 
 class ContentProducerAgent(Agent):
@@ -543,7 +556,7 @@ class ContentProducerAgent(Agent):
 
         try:
             # Fallback for demo: use hook generator for everything except shoppable
-            if not prompt_id == "shoppable_content_hook":
+            if prompt_id != "shoppable_content_hook":
                 prompt_id = "content_hook_generator"
 
             hydrated_prompt = render(

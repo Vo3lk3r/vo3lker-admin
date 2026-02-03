@@ -209,7 +209,7 @@ def write_md_risk_matrix(case_id: str, category: str, risk: dict[str, int], reas
         "|---|---:|",
     ]
     for k in ["legal", "financial", "public", "security", "operational"]:
-        lines.append(f"| {k} | {risk.get(k,0)} |")
+        lines.append(f"| {k} | {risk.get(k, 0)} |")
     lines += ["", "## Reasons", ""]
     for r in reasons:
         lines.append(f"- {r}")

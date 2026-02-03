@@ -11,7 +11,7 @@ class FailTwiceAgent(Agent):
     """Fails on first two attempts, succeeds on third."""
 
     def __init__(self):
-        super().__init__(AgentConfig(name="fail_twice", agent_type="test", retries=1))
+        super().__init__(AgentConfig(name="fail_twice", agent_type="test", retries=2))
         self.attempts = 0
 
     async def _execute(self, input_data: dict) -> dict:
@@ -22,8 +22,11 @@ class FailTwiceAgent(Agent):
 
 
 @pytest.mark.asyncio
-async def test_orchestrator_with_smart_retry():
+async def test_orchestrator_with_smart_retry(monkeypatch):
     """Verify Orchestrator works with SmartRetryAgent wrappers."""
+    # Disable speculation to make attempt counting deterministic
+    monkeypatch.setenv("VO3LK3R_DISABLE_SPECULATION", "1")
+
     orchestrator = AgentOrchestrator()
 
     # Create an agent that fails twice initially
@@ -49,9 +52,8 @@ async def test_orchestrator_with_smart_retry():
 
     assert result.success
     assert result.agent_results["smart_test"].status == "success"
-    # The wrapped agent handles the retry internally, so the orchestrator sees one success
-    # But the inner agent should have been called three times:
-    # 1. Speculative execution (fails)
-    # 2. Real execution attempt 1 (fails)
-    # 3. Real execution attempt 2 (succeeds)
+    # With speculation disabled and retries=2:
+    # 1. Real execution attempt 1 (fails, attempts=1)
+    # 2. Real execution attempt 2 (fails, attempts=2)
+    # 3. Real execution attempt 3 (succeeds, attempts=3)
     assert inner_agent.attempts == 3

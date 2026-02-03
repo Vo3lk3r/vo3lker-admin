@@ -89,10 +89,6 @@ class MarketEngine:
 
         return order_id
 
-
-def get_market_engine() -> MarketEngine:
-    return MarketEngine()
-
     async def match_orders(self):
         """Attempts to match open buy and sell orders across the ecosystem."""
         # Retrieve all orders and filter manually
@@ -186,6 +182,7 @@ def get_market_engine() -> MarketEngine:
             metrics={"delivery_time_max": 5.0, "quality_min": 0.8},  # Default resource targets
         )
         # (Simplified: Mark both as filled if amounts match exactly)
+        logger.info(f"DEBUG: Storing TRADE EXECUTED in memory manager ID {id(self.memory)}")
         self.memory.add(
             content=f"TRADE EXECUTED: {buyer_swarm} bought {amount} {resource} from {seller_swarm}",
             metadata={
@@ -226,3 +223,8 @@ def get_market_engine() -> MarketEngine:
 
 def get_market_engine() -> MarketEngine:
     return MarketEngine()
+
+
+def reset_market_engine_singleton():
+    """Resets the MarketEngine singleton instance."""
+    MarketEngine._instance = None

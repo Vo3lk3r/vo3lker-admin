@@ -2,7 +2,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from src.agents.knowledge_mesh import get_knowledge_mesh_engine
 from src.config import settings
 from src.logging_config import get_logger
 from src.memory.federated_manager import get_federated_memory_manager
@@ -12,6 +11,17 @@ from src.ssot_csv import read_register
 logger = get_logger(__name__)
 
 
+_context_provider = None
+
+
+def get_context_provider() -> "GlobalContextProvider":
+    """Get the singleton instance of GlobalContextProvider."""
+    global _context_provider
+    if _context_provider is None:
+        _context_provider = GlobalContextProvider()
+    return _context_provider
+
+
 class GlobalContextProvider:
     """
     Provides aggregated context from across the entire project and federated repositories.
@@ -19,14 +29,13 @@ class GlobalContextProvider:
 
     def __init__(self, cache_ttl: int = 60):
         self.memory = get_federated_memory_manager()
-        self.knowledge_mesh = get_knowledge_mesh_engine()
         self.prefetcher = get_context_prefetcher()
         self._cache: dict[tuple[str, int], tuple[float, dict[str, Any]]] = {}
         self._cache_ttl = cache_ttl
 
     async def get_context(self, query: str, limit: int = 5) -> dict[str, Any]:
         """
-        Gather context from memory, SSOT registers, and knowledge mesh.
+        Gather context from memory, SSOT registers, knowledge mesh, and local knowledge base.
         Includes a short-lived cache to reduce latency for redundant requests.
         """
         cache_key = (query, limit)
@@ -39,6 +48,7 @@ class GlobalContextProvider:
         context = {
             "memory": [],
             "knowledge_mesh": [],
+            "knowledge_base": [],
             "registers": {},
             "environment": {
                 "current_repo": str(settings.repo_root),
@@ -46,6 +56,60 @@ class GlobalContextProvider:
                 "timestamp": Path().resolve().name,  # Placeholder for more info
             },
         }
+
+        # 0. Knowledge Base (docs/knowledge_base) - Direct file search for relevant terms
+        try:
+            kb_root = settings.repo_root / "docs" / "knowledge_base"
+            if kb_root.exists():
+                relevant_files = []
+                query_terms = set(query.lower().split())
+
+                # Walk through kb_root to find relevant text files
+                for p in kb_root.rglob("*"):
+                    if p.is_file():
+                        content = ""
+                        if p.suffix in (".md", ".txt"):
+                            content = p.read_text(encoding="utf-8", errors="ignore").lower()
+                        elif p.suffix == ".docx":
+                            try:
+                                import docx
+
+                                doc = docx.Document(p)
+                                content = "\n".join([para.text for para in doc.paragraphs]).lower()
+                            except Exception as e:
+                                logger.debug(f"Failed to read docx {p}: {e}")
+                        elif p.suffix == ".pdf":
+                            try:
+                                import pypdf
+
+                                reader = pypdf.PdfReader(p)
+                                content = "\n".join([page.extract_text() for page in reader.pages]).lower()
+                            except Exception as e:
+                                logger.debug(f"Failed to read pdf {p}: {e}")
+
+                        if content:
+                            # Simple relevance check: count keyword overlaps
+                            overlap = sum(1 for term in query_terms if term in content)
+                            if overlap > 0:
+                                relevant_files.append((overlap, p, content))
+
+                # Sort by overlap and take top 3
+                relevant_files.sort(key=lambda x: x[0], reverse=True)
+                for overlap, p, full_content in relevant_files[:3]:
+                    # If file is too large, take first 2000 chars
+                    content_to_send = full_content
+                    if len(content_to_send) > 2000:
+                        content_to_send = content_to_send[:2000] + "... [TRUNCATED]"
+
+                    context["knowledge_base"].append(
+                        {
+                            "path": str(p.relative_to(settings.repo_root)),
+                            "content": content_to_send,
+                            "relevance": overlap,
+                        }
+                    )
+        except Exception as e:
+            logger.warning(f"Failed to fetch knowledge base context: {e}")
 
         # 1. Memory Context (Federated + Prefetched)
         try:
@@ -66,7 +130,10 @@ class GlobalContextProvider:
 
         # 2. Knowledge Mesh Context (Federated Intelligence)
         try:
-            mesh_nodes = await self.knowledge_mesh.query_mesh(query, min_confidence=0.6)
+            from src.agents.knowledge_mesh import get_knowledge_mesh_engine
+
+            mesh_engine = get_knowledge_mesh_engine()
+            mesh_nodes = await mesh_engine.query_mesh(query, min_confidence=0.6)
             context["knowledge_mesh"] = [
                 {
                     "concept": node.concept,

@@ -295,7 +295,7 @@ class TestComplianceSnapshotIntegrationFlow:
 
         digest_md = daily_dir / "DAILY_DIGEST.md"
         digest_md.write_text(
-            f"# Daily Digest {daily_date}\n" "### Message 1\n" "- No artifacts\n",
+            f"# Daily Digest {daily_date}\n### Message 1\n- No artifacts\n",
             encoding="utf-8",
         )
 

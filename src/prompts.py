@@ -143,17 +143,14 @@ def render(prompt_id: str, **kwargs: str) -> str:
         # 2. Inject Manifest Policies (Explicit)
         result = _inject_manifest_policies(template)
 
-        # 3. Simple replacement strategy for kwargs
+        # 3. Flexible replacement strategy for kwargs
         for key, value in kwargs.items():
-            # Try UPPERCASE key first (convention)
-            placeholder = f"[{key.upper()}]"
-            if placeholder in result:
-                result = result.replace(placeholder, str(value))
-                continue
+            # Try multiple placeholder formats
+            placeholders = [f"[{key.upper()}]", f"[{key}]", f"{{{{{key.upper()}}}}}", f"{{{{{key}}}}}"]
 
-            # Try exact case
-            placeholder = f"[{key}]"
-            if placeholder in result:
-                result = result.replace(placeholder, str(value))
+            for placeholder in placeholders:
+                if placeholder in result:
+                    # logger.debug(f"Replacing {placeholder} with {str(value)[:50]}...")
+                    result = result.replace(placeholder, str(value))
 
         return result

@@ -1,7 +1,7 @@
-import asyncio
 import threading
 from dataclasses import dataclass
 
+from src.logging_config import get_logger
 from src.shared_state import get_shared_state_manager
 
 
@@ -22,8 +22,9 @@ class TokenBudgetManager:
     def __init__(self, limit: int = 10_000_000):
         self._limit = limit
         self._used = 0
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._state_manager = None  # Lazy load to avoid circular imports if any
+        self.logger = get_logger(__name__)
 
     def _get_sm(self):
         if self._state_manager is None:
@@ -34,35 +35,38 @@ class TokenBudgetManager:
         """
         Check if we have enough budget.
         """
+        self.logger.debug(f"DEBUG [CostControl]: check_and_reserve entering lock (est={estimated_tokens})")
         with self._lock:
+            self.logger.debug("DEBUG [CostControl]: check_and_reserve acquired lock")
             # Sync from state if possible
             if self._state_manager:
+                self.logger.debug("DEBUG [CostControl]: check_and_reserve calling sm.get")
                 val = self._state_manager.get("system:token_budget:used", 0)
+                self.logger.debug(f"DEBUG [CostControl]: check_and_reserve sm.get returned {val}")
                 self._used = max(self._used, val)
 
-            return not (self._used + estimated_tokens > self._limit)
+            res = not (self._used + estimated_tokens > self._limit)
+            self.logger.debug(f"DEBUG [CostControl]: check_and_reserve returning {res}")
+            return res
 
     def consume(self, amount: int) -> None:
         """
         Record actual consumption and sync to shared state.
         """
+        self.logger.debug(f"DEBUG [CostControl]: consume entering lock (amount={amount})")
         with self._lock:
+            self.logger.debug("DEBUG [CostControl]: consume acquired lock")
             self._used += amount
             sm = self._get_sm()
-            # We use a synchronous set if in a sync context, but SharedStateManager.set is async.
-            # However, for the dashboard/audit we just need the value.
-            # We can use a background task or just update the internal dict if it's the same process.
-            # To be safe for the dashboard (which is a different process), we need to ensure it's saved.
+            # PHASE 111: Use truly synchronous set_sync to avoid event loop hangs
             try:
-                loop = asyncio.get_event_loop()
-                if loop.is_running():
-                    loop.create_task(sm.set("system:token_budget:used", self._used))
-                    loop.create_task(sm.set("system:token_budget:limit", self._limit))
-                else:
-                    asyncio.run(sm.set("system:token_budget:used", self._used))
-                    asyncio.run(sm.set("system:token_budget:limit", self._limit))
-            except Exception:
-                # Fallback for non-async environments
+                self.logger.debug("DEBUG [CostControl]: consume calling sm.set_sync")
+                sm.set_sync("system:token_budget:used", self._used)
+                sm.set_sync("system:token_budget:limit", self._limit)
+                self.logger.debug("DEBUG [CostControl]: consume sm.set_sync returned")
+            except Exception as e:
+                # Fallback for non-async environments or nested loop issues
+                self.logger.debug(f"State sync skipped or failed in sync context: {e}")
                 pass
 
     def get_status(self) -> BudgetStatus:
@@ -95,3 +99,9 @@ _GLOBAL_BUDGET = TokenBudgetManager()
 
 def get_token_budget() -> TokenBudgetManager:
     return _GLOBAL_BUDGET
+
+
+def reset_token_budget_singleton() -> None:
+    """Reset the global token budget singleton (Phase 111)."""
+    global _GLOBAL_BUDGET
+    _GLOBAL_BUDGET = TokenBudgetManager()

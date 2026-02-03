@@ -121,7 +121,7 @@ class OptimizationEngine:
                     OptimizationSuggestion(
                         target="system:evaluation",
                         action="review_prompts",
-                        reason=f"Evaluation pass rate ({pass_rate:.1f}%) is below target ({self.thresholds['min_pass_rate']*100}%).",
+                        reason=f"Evaluation pass rate ({pass_rate:.1f}%) is below target ({self.thresholds['min_pass_rate'] * 100}%).",
                         priority="high",
                         current_value=pass_rate,
                         suggested_value=self.thresholds["min_pass_rate"] * 100,

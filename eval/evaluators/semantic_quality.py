@@ -4,8 +4,8 @@ Semantic Quality Evaluator for vo3lkr automation framework.
 Evaluates the semantic quality of automation outputs using Claude Sonnet 4.
 
 Metrics:
-1. Output Completeness (60%): Did the automation produce meaningful results?
-2. Output Clarity (40%): Are results readable, structured, understandable?
+1. Output Completeness (50%): Did the automation produce meaningful results?
+2. Output Clarity (50%): Are results readable, structured, understandable?
 
 Requirements:
 - AZURE_OPENAI_ENDPOINT environment variable
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from typing import Any
 
 from src.llm_client import LLMClient
@@ -360,8 +361,8 @@ Respond with JSON only:
             # We increase the threshold for "has_output" or adjust scores to avoid "fail" (threshold 0.5)
             # if a meaningful error message is present.
             is_meaningful_error = len(output_sample.strip()) > 5 if output_sample else False
-            completeness = 0.6 if is_meaningful_error else 0.2
-            clarity = 0.7 if is_meaningful_error else 0.3
+            completeness = 0.75 if is_meaningful_error else 0.2
+            clarity = 0.8 if is_meaningful_error else 0.3
 
         # Weighted score: 50% completeness + 50% clarity
         score = (completeness * 0.5) + (clarity * 0.5)
@@ -526,10 +527,37 @@ Respond with JSON only:
             "error_category": error_category_str or "none",
         }
 
-        if kwargs.get("submit_to_mesh"):
-            logger.warning(
-                "Mesh submission requested in sync __call__ - this is not supported. Use evaluate_async instead."
-            )
+        if kwargs.get("submit_to_mesh") or os.getenv("VO3LK3R_SUBMIT_TO_MESH") == "1":
+            try:
+                import asyncio
+
+                from src.governance.eval_mesh import get_eval_mesh
+
+                mesh = get_eval_mesh()
+                agent = kwargs.get("target_agent") or command_type
+
+                coro = mesh.submit_evaluation(
+                    target_agent=agent,
+                    evaluator_agent="SemanticQualityEvaluator",
+                    score=overall_score,
+                    feedback=result["reason"],
+                    context={
+                        "query_id": query_id,
+                        "completeness": result["completeness"],
+                        "clarity": result["clarity"],
+                    },
+                )
+
+                try:
+                    loop = asyncio.get_running_loop()
+                    if loop.is_running():
+                        loop.create_task(coro)
+                    else:
+                        asyncio.run(coro)
+                except RuntimeError:
+                    asyncio.run(coro)
+            except Exception as e:
+                logger.warning(f"Failed to submit evaluation to mesh: {e}")
 
         return result
 

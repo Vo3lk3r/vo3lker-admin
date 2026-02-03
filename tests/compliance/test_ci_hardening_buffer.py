@@ -162,9 +162,9 @@ def test_automation_malformed_input_error(tmp_path: Path) -> None:
         assert e.context is not None, "ErrorContext missing"
         assert "denylist" in (e.context.affected_data or {}), "Denylist not in context"
         # Exit code should be COMPLIANCE_ERROR (10)
-        assert (
-            e.exit_code == ExitCode.COMPLIANCE_ERROR
-        ), f"Expected exit code {ExitCode.COMPLIANCE_ERROR}, got {e.exit_code}"
+        assert e.exit_code == ExitCode.COMPLIANCE_ERROR, (
+            f"Expected exit code {ExitCode.COMPLIANCE_ERROR}, got {e.exit_code}"
+        )
 
 
 # ============================================================================

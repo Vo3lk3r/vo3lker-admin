@@ -153,9 +153,9 @@ class TestGateBehavior:
 
         # Verify reasons contain hard category mention
         reasons_str = " ".join(gate["reasons"])
-        assert (
-            "Hard category" in reasons_str or "BEHOERDEN" in reasons_str
-        ), f"Expected hard category reason, got: {reasons_str}"
+        assert "Hard category" in reasons_str or "BEHOERDEN" in reasons_str, (
+            f"Expected hard category reason, got: {reasons_str}"
+        )
 
         # Verify classification is BEHOERDEN
         cls = json.loads((out_dir / "classification.json").read_text(encoding="utf-8"))
@@ -185,9 +185,9 @@ class TestGateBehavior:
 
         if cls["confidence"] < 0.70:
             assert gate["gate"] is True, "Gate should be TRUE when confidence < 0.70"
-            assert any(
-                "confidence" in r.lower() for r in gate["reasons"]
-            ), f"Expected confidence reason, got: {gate['reasons']}"
+            assert any("confidence" in r.lower() for r in gate["reasons"]), (
+                f"Expected confidence reason, got: {gate['reasons']}"
+            )
 
 
 class TestRoutingSelection:
@@ -231,9 +231,9 @@ class TestRoutingSelection:
         routing = json.loads((out_dir / "routing.json").read_text(encoding="utf-8"))
 
         assert cls["category"] == expected_category, f"Expected category {expected_category}, got {cls['category']}"
-        assert (
-            routing["primary_agents"] == expected_agents
-        ), f"Expected agents {expected_agents}, got {routing['primary_agents']}"
+        assert routing["primary_agents"] == expected_agents, (
+            f"Expected agents {expected_agents}, got {routing['primary_agents']}"
+        )
 
 
 class TestAuditEvents:
@@ -262,9 +262,9 @@ class TestAuditEvents:
         event_types = {e.get("event_type") for e in audit_events}
 
         required_types = {"classification", "gate_decision", "routing"}
-        assert required_types.issubset(
-            event_types
-        ), f"Missing event types. Expected {required_types}, got {event_types}"
+        assert required_types.issubset(event_types), (
+            f"Missing event types. Expected {required_types}, got {event_types}"
+        )
 
         # Verify each event has required fields
         for event in audit_events:
@@ -341,9 +341,9 @@ class TestMissingAssets:
         gate = json.loads((out_dir / "gate.json").read_text(encoding="utf-8"))
         assert gate["gate"] is True, "Gate should be TRUE when no assets present"
         assert len(gate["open_questions"]) > 0, "Should have open_questions when no assets"
-        assert any(
-            "assets" in q.lower() for q in gate["open_questions"]
-        ), f"Expected asset question, got: {gate['open_questions']}"
+        assert any("assets" in q.lower() for q in gate["open_questions"]), (
+            f"Expected asset question, got: {gate['open_questions']}"
+        )
 
 
 class TestOutputDirCreation:

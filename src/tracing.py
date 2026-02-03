@@ -24,8 +24,10 @@ from urllib.parse import urlparse
 try:
     from opentelemetry import propagate, trace
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter as HTTPSpanExporter
+
     try:
         from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter as GRPCSpanExporter
+
         _grpc_available = True
     except ImportError:
         _grpc_available = False
@@ -255,6 +257,7 @@ def setup_tracing(
 
     if not _should_skip_exporter(endpoint):
         import os
+
         protocol = os.getenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
 
         if (protocol == "grpc" or ":4317" in endpoint) and _grpc_available:

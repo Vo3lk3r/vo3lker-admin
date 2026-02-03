@@ -243,7 +243,7 @@ const Wallboard: React.FC = () => {
                                                 </Grid>
                                             </Box>
                                         )}
-                                        <LogTerminal logs={trainingStatus.log_tail} height={100} />
+                                        <LogTerminal logs={trainingStatus.log_tail || []} height={100} />
                                     </Box>
                                 ) : (
                                     <Typography variant="caption" sx={{ color: SF_COLORS.text, opacity: 0.5, fontFamily: '"Share Tech Mono"' }}>LOADING_EVOLUTION_DATA...</Typography>

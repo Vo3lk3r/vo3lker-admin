@@ -326,7 +326,7 @@ class MetricsEngine:
                 aggregated["agents"][agent_name] = {
                     "p95_latency": round(p95, 3),
                     "success_rate": round(avg_rate, 2),
-                    "run_count": data["total"]
+                    "run_count": data["total"],
                 }
 
         return aggregated

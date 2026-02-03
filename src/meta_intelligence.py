@@ -124,3 +124,8 @@ class MetaIntelligenceSynthesizer:
 def get_meta_synthesizer() -> MetaIntelligenceSynthesizer:
     """Singleton accessor."""
     return MetaIntelligenceSynthesizer()
+
+
+def reset_meta_synthesizer_singleton():
+    """Resets the MetaIntelligenceSynthesizer singleton instance."""
+    MetaIntelligenceSynthesizer._instance = None

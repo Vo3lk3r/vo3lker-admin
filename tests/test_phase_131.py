@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 import pytest
 
@@ -37,6 +38,7 @@ async def test_phase_131_auto_replication():
 
     # 1. Setup Orchestrator with small worker capacity to trigger load
     orchestrator = AgentOrchestrator(max_workers=1)
+
     replicator = get_infra_replicator()
 
     # Reset replicator state
@@ -46,6 +48,11 @@ async def test_phase_131_auto_replication():
     agent = SimpleAgent(AgentConfig(name="worker_1", goal="test", timeout=10, agent_type="worker"))
     orchestrator.register_agent("worker_1", agent)
 
+    # PHASE 110 in register_agent might have increased max_workers.
+    # Force it back to 1 for this test to trigger load-based replication.
+    orchestrator.max_workers = 1
+    orchestrator._semaphore = asyncio.Semaphore(1)
+
     # 2. Simulate high load by running a workflow while agents are active
     # We manually add an active agent to simulate high load
     orchestrator._active_agents.add("dummy_heavy_agent")
@@ -53,7 +60,12 @@ async def test_phase_131_auto_replication():
     # Now current_load = 1 / 1 = 1.0 (exceeds 0.85 threshold)
 
     # 3. Run a workflow which should trigger auto_scale_check
-    result = await orchestrator.run_workflow(workflow=["worker_1"], initial_state={"task": "scale"})
+    # We must allow replication in test mode for this specific test
+    os.environ["VO3LK3R_FORCE_GOVERNANCE"] = "1"
+    try:
+        result = await orchestrator.run_workflow(workflow=["worker_1"], initial_state={"task": "scale"})
+    finally:
+        os.environ.pop("VO3LK3R_FORCE_GOVERNANCE", None)
 
     assert result.success
 

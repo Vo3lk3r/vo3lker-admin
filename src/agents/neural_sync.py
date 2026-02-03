@@ -116,3 +116,8 @@ class NeuralSyncEngine:
 
 def get_neural_sync_engine() -> NeuralSyncEngine:
     return NeuralSyncEngine()
+
+
+def reset_neural_sync_engine_singleton():
+    """Reset the global neural sync engine instance (for testing)."""
+    NeuralSyncEngine._instance = None

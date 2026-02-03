@@ -21,9 +21,9 @@ def _format_prompt_md(prompt: dict[str, Any]) -> str:
     tags = ", ".join(prompt.get("tags", []) or [])
     metadata = json.dumps(prompt.get("metadata") or {}, ensure_ascii=False)
     lines = [
-        f"## {prompt.get('name','').strip() or prompt.get('id','(no id)')}",
+        f"## {prompt.get('name', '').strip() or prompt.get('id', '(no id)')}",
         "",
-        f"**ID:** {prompt.get('id','')}  ",
+        f"**ID:** {prompt.get('id', '')}  ",
         f"**Tags:** {tags if tags else 'n/a'}  ",
         f"**Metadata:** {metadata}",
         "",
@@ -48,7 +48,7 @@ def build_markdown(payload: dict[str, Any]) -> str:
     ]
     for item in prompts:
         tags = ", ".join(item.get("tags", []) or [])
-        header.append(f"| {item.get('id','')} | {item.get('name','')} | {tags} |")
+        header.append(f"| {item.get('id', '')} | {item.get('name', '')} | {tags} |")
     header.append("")
 
     body_parts = [header]

@@ -1,7 +1,7 @@
 import asyncio
 import json
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -12,8 +12,17 @@ from src.governance.emotional_resonance import get_resonance_engine
 from src.shared_state import InMemoryBackend, SharedStateManager
 
 
+@pytest.fixture
+def mock_settings():
+    with patch("src.shared_state.get_settings") as mock:
+        settings_mock = MagicMock()
+        settings_mock.state_encryption_enabled = False
+        mock.return_value = settings_mock
+        yield settings_mock
+
+
 @pytest.mark.asyncio
-async def test_legal_navigator_integration():
+async def test_legal_navigator_integration(mock_settings):
     """Verify LegalNavigatorAgent integration in AgentOrchestrator."""
     orchestrator = AgentOrchestrator()
 
@@ -48,7 +57,7 @@ async def test_legal_navigator_integration():
 
 
 @pytest.mark.asyncio
-async def test_atomic_persistence():
+async def test_atomic_persistence(mock_settings):
     """Verify atomic persistence (write-then-move) in SharedStateManager."""
     state_file = Path("test_state_atomic.json")
     if state_file.exists():

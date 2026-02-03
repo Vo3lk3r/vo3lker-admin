@@ -45,7 +45,7 @@ async def validate_resource_scaler():
 
         plan = scaler.predict_scaling_needs(resource_id)
         if plan and "Predictive scaling: Usage rising" in plan["reason"]:
-            print(f"✅ SUCCESS: Detected rising trend at step {i+1}. Reason: {plan['reason']}")
+            print(f"✅ SUCCESS: Detected rising trend at step {i + 1}. Reason: {plan['reason']}")
             await scaler.apply_scaling(plan)
             break
     else:

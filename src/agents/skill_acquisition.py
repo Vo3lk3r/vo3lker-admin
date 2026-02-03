@@ -34,9 +34,7 @@ class SkillAcquisitionAgent(Agent):
             user_prompt = render("tool_synthesizer_user", tool_name=target_skill, requirement=context)
 
             response = await self.llm.generate_async(
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                json_mode=False
+                system_prompt=system_prompt, user_prompt=user_prompt, json_mode=False
             )
             generated_code = response.get("content", "")
 
@@ -52,6 +50,7 @@ class SkillAcquisitionAgent(Agent):
 
         # 2. Store the new skill via HotSwapEngine
         from src.agents.hot_swap_engine import get_hot_swap_engine
+
         hot_swap = get_hot_swap_engine()
         success = hot_swap.hot_swap_tool(target_skill, generated_code)
 
@@ -66,7 +65,9 @@ class SkillAcquisitionAgent(Agent):
         """Attempt to learn a library by name. Returns skill metadata dict."""
         self.logger.info(f"SkillAcquisitionAgent.learn_library: learning {lib_name} for {agent_name}")
         # Reuse acquisition logic for library learning
-        result = await self._execute({"skill_name": lib_name, "context": f"Wrapper for library {lib_name} requested by {agent_name}"})
+        result = await self._execute(
+            {"skill_name": lib_name, "context": f"Wrapper for library {lib_name} requested by {agent_name}"}
+        )
 
         # Record learned skill
         skill_entry = {
@@ -74,7 +75,7 @@ class SkillAcquisitionAgent(Agent):
             "library": lib_name,
             "acquired_by": agent_name,
             "metadata": result,
-            "status": "active" if result["status"] == "success" else "pending"
+            "status": "active" if result["status"] == "success" else "pending",
         }
         self.learned_skills.append(skill_entry)
 
@@ -82,6 +83,7 @@ class SkillAcquisitionAgent(Agent):
         try:
             import json
             from pathlib import Path
+
             reg_dir = Path("data") / "skills"
             reg_dir.mkdir(parents=True, exist_ok=True)
             reg_file = reg_dir / "registry.json"

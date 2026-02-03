@@ -90,11 +90,11 @@ async def run_p38_simulation():
     logger.info(f"Status: {result['status']}")
 
     evolution = result.get("swarm_evolution", {})
-    logger.info(f"Evolution Confidence: {evolution.get('evolution_confidence')*100:.1f}%")
+    logger.info(f"Evolution Confidence: {evolution.get('evolution_confidence') * 100:.1f}%")
     logger.info(f"Evolved Strategy: {evolution.get('evolved_decomposition_strategy')}")
 
     swarm = result.get("swarm_intelligence", {})
-    logger.info(f"Final Swarm Consensus: {swarm.get('swarm_consensus', 0)*100:.1f}%")
+    logger.info(f"Final Swarm Consensus: {swarm.get('swarm_consensus', 0) * 100:.1f}%")
 
     logger.info("✅ Phase 38 Simulation completed successfully.")
 

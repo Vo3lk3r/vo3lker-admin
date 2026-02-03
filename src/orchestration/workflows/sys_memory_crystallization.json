@@ -1,0 +1,25 @@
+{
+    "name": "Memory Crystallization",
+    "id": "sys_memory_crystallization",
+    "description": "Transforms execution traces and results into permanent knowledge base entries.",
+    "steps": [
+        {
+            "id": "trace_analysis",
+            "agent": "VerificationAgent",
+            "description": "Analyze successful and failed execution traces to identify patterns and lessons.",
+            "depends_on": []
+        },
+        {
+            "id": "insight_extraction",
+            "agent": "NeuralSynthesisAgent",
+            "description": "Extract high-level insights and best practices from analyzed traces.",
+            "depends_on": ["trace_analysis"]
+        },
+        {
+            "id": "knowledge_base_update",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Update the Shared State and MemoryMesh with new insights and validated patterns.",
+            "depends_on": ["insight_extraction"]
+        }
+    ]
+}

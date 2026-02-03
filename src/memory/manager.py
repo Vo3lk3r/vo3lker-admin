@@ -6,11 +6,13 @@ from src.memory.vector_store import VectorStore
 
 class MemoryManager(MemoryInterface):
     """
-    High-level interface for agent memory (RAG).
+    Standard implementation of the MemoryInterface.
+    Uses VectorStore for semantic persistence.
     """
 
-    def __init__(self, persist_dir: str | None = None):
-        self.vector_store = VectorStore(persist_dir=persist_dir)
+    def __init__(self, vector_store: VectorStore | None = None):
+        self.vector_store = vector_store or VectorStore()
+        print(f"DEBUG: MemoryManager initialized. Instance ID: {id(self)}, VectorStore ID: {id(self.vector_store)}")
 
     def add(self, content: str, metadata: dict[str, Any] | None = None) -> str:
         """
@@ -76,6 +78,15 @@ def get_memory_manager() -> MemoryInterface:
             _GLOBAL_MEMORY = get_federated_memory_manager()
         else:
             _GLOBAL_MEMORY = MemoryManager()
+
+    # Debug logging for instance tracking
+    vs_id = "N/A"
+    if hasattr(_GLOBAL_MEMORY, "vector_store"):
+        vs_id = id(_GLOBAL_MEMORY.vector_store)
+    elif hasattr(_GLOBAL_MEMORY, "local_manager") and hasattr(_GLOBAL_MEMORY.local_manager, "vector_store"):
+        vs_id = id(_GLOBAL_MEMORY.local_manager.vector_store)
+
+    print(f"DEBUG: get_memory_manager returning instance ID: {id(_GLOBAL_MEMORY)}, VectorStore ID: {vs_id}")
     return _GLOBAL_MEMORY
 
 

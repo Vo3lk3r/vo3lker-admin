@@ -22,6 +22,7 @@ async def test_run_agent_with_diagnosis():
     mock_agent_instance._execute = MagicMock()
     mock_agent_instance.config = MagicMock()
     mock_agent_instance.config.retries = 0
+    mock_agent_instance.config.timeout = 60
     mock_agent_instance.config.name = "failing_agent"
     mock_agent_instance.memory = None
 

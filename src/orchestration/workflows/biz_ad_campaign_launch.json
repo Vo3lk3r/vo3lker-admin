@@ -13,7 +13,7 @@
             "agent": "RevenueIntelligenceAgent",
             "description": "Analyze projected ROI and revenue impact.",
             "depends_on": [
-                "AdsManagerAgent"
+                "ad_creative"
             ]
         }
     ]

@@ -195,3 +195,8 @@ class ConflictResolver:
 
 def get_conflict_resolver(llm: LLMClient | None = None) -> ConflictResolver:
     return ConflictResolver(llm)
+
+
+def reset_conflict_resolver_singleton():
+    """Reset the singleton instance (for testing)."""
+    ConflictResolver._instance = None

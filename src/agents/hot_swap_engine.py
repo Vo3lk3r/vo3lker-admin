@@ -42,6 +42,7 @@ class HotSwapEngine:
         file_path = self.tools_dir / f"{module_name}.py"
 
         from src.tracing import get_tracer
+
         tracer = get_tracer("hot_swap_engine")
 
         with tracer.start_as_current_span(f"hot_swap.{module_name}") as span:
@@ -80,12 +81,37 @@ class HotSwapEngine:
                 span.record_exception(e)
                 return False
 
+    def cleanup_tool(self, tool_name: str) -> bool:
+        """
+        Removes a tool file and its module from memory.
+        """
+        module_name = tool_name.lower()
+        file_path = self.tools_dir / f"{module_name}.py"
+        ns_module_name = f"_vo3lkr_tool_{module_name}"
+
+        try:
+            # 1. Remove from sys.modules
+            for name in [module_name, ns_module_name]:
+                if name in sys.modules:
+                    del sys.modules[name]
+
+            # 2. Delete the file if it exists
+            if file_path.exists():
+                file_path.unlink()
+                logger.info(f"PHASE 114: Tool '{module_name}' cleaned up from disk and memory.")
+
+            return True
+        except Exception as e:
+            logger.error(f"HotSwapEngine: Failed to cleanup tool '{tool_name}': {e}")
+            return False
+
     def get_tool_instance(self, tool_name: str, class_name: str) -> Any | None:
         """
         Retrieves an instance of a class from a hot-swapped module.
         Prioritizes synthesized tools over real libraries to avoid conflicts.
         """
         from src.tracing import get_tracer
+
         tracer = get_tracer("hot_swap_engine")
 
         with tracer.start_as_current_span(f"get_tool_instance.{tool_name}") as span:
@@ -93,6 +119,20 @@ class HotSwapEngine:
             span.set_attribute("class.name", class_name)
             try:
                 module_name = tool_name.lower()
+
+                # PHASE 114: Check for collision between synthesized and real libraries
+                has_synthesized = (self.tools_dir / f"{module_name}.py").exists()
+                try:
+                    import importlib.util
+
+                    has_real = importlib.util.find_spec(module_name) is not None
+                except (ImportError, ValueError):
+                    has_real = False
+
+                if has_synthesized and has_real:
+                    logger.warning(
+                        f"PHASE 114: Collision detected for tool '{module_name}'. Prioritizing synthesized file."
+                    )
 
                 # PHASE 114: Try to load synthesized tool from file first
                 file_path = self.tools_dir / f"{module_name}.py"
@@ -141,6 +181,7 @@ class HotSwapEngine:
 
                 # PHASE 114: Fall back to real libraries via importlib
                 import importlib
+
                 try:
                     module = importlib.import_module(module_name)
                     if hasattr(module, class_name):
@@ -176,8 +217,6 @@ def get_hot_swap_engine():
 
 
 # PHASE 114: Resource Cleanup (Fix #7)
-import asyncio
-import atexit
 
 
 # Registering atexit for cleanup is no longer needed with TaskGroups

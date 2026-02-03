@@ -244,7 +244,7 @@ def generate_responses():
     ):
         responses.append(
             {
-                "query_id": f"bootstrap_{i-21:03d}"
+                "query_id": f"bootstrap_{i - 21:03d}"
                 if i > 22
                 else "bootstrap_001"
                 if boot["exit"] == 0

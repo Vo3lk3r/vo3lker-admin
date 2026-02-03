@@ -152,9 +152,13 @@ class SpeculativeExecutionEngine:
         self.logger.info(f"Speculating execution for agent: {agent_name}")
         try:
             t_run_start = time.time()
+            # PHASE 103: Add _speculative flag to input data for tracking
+            speculative_input = input_data.copy()
+            speculative_input["_speculative"] = True
+
             # Ensure we pass the actual result object, not just the output dict
             # If agent.run returns a dict, wrap it.
-            raw_result = await agent.run(input_data)
+            raw_result = await agent.run(speculative_input)
 
             if isinstance(raw_result, AgentResult):
                 result = raw_result
@@ -195,6 +199,7 @@ class SpeculativeExecutionEngine:
     async def record_transition(self, from_agent: str, to_agent: str):
         """Records a transition between agents to improve future predictions."""
         async with self._lock:
+            self.logger.info(f"PHASE 103: Recording transition {from_agent} -> {to_agent}")
             if from_agent not in self._transition_history:
                 self._transition_history[from_agent] = {}
             self._transition_history[from_agent][to_agent] = self._transition_history[from_agent].get(to_agent, 0) + 1
@@ -211,10 +216,8 @@ class SpeculativeExecutionEngine:
         if not remaining:
             return []
 
-        # 1. Base Prediction (Sequential Workflow)
-        predictions = remaining[:3]
-
-        # 2. History-based Enhancement (Branch Prediction)
+        # 1. Start with historical predictions
+        predictions = []
         if completed_agents:
             last_agent = completed_agents[-1]
             if last_agent in self._transition_history:
@@ -226,10 +229,20 @@ class SpeculativeExecutionEngine:
                     if next_agent in current_workflow and next_agent not in completed_agents:
                         if next_agent not in predictions:
                             predictions.append(next_agent)
-                            if len(predictions) >= 5:  # Cap speculation breadth
+                            if len(predictions) >= 3:
                                 break
 
-        return predictions[:3]  # Return top 3 candidates
+        # 2. Fill remaining slots with sequential workflow candidates
+        for agent in remaining:
+            if len(predictions) >= 3:
+                break
+            if agent not in predictions:
+                predictions.append(agent)
+
+        self.logger.info(
+            f"PHASE 103: Predicted next agents for workflow {current_workflow} (completed: {completed_agents}): {predictions}"
+        )
+        return predictions
 
     async def clear(self):
         """Clears the speculative cache."""

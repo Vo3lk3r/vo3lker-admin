@@ -37,7 +37,7 @@ def test_caching():
         "content": '{"completeness": 80, "clarity": 90, "reason": "Mocked response"}',
         "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
     }
-    evaluator.llm.generate.return_value = mock_response
+    evaluator.llm.generate_sync.return_value = mock_response
 
     # Inject custom cache path
     evaluator.cache = SemanticCache(cache_path=cache_path)
@@ -51,7 +51,9 @@ def test_caching():
 
     print(f"Result 1: {result1}")
     # Verify generate was called once
-    assert evaluator.llm.generate.call_count == 1, f"Expected 1 API call, got {evaluator.llm.generate.call_count}"
+    assert evaluator.llm.generate_sync.call_count == 1, (
+        f"Expected 1 API call, got {evaluator.llm.generate_sync.call_count}"
+    )
     assert result1["overall_score"] > 0
 
     # 2. Second Call (Should be a Hit -> No API)
@@ -62,9 +64,9 @@ def test_caching():
 
     print(f"Result 2: {result2}")
     # Verify generate count is still 1
-    assert (
-        evaluator.llm.generate.call_count == 1
-    ), f"Expected 1 API call (cached), got {evaluator.llm.generate.call_count}"
+    assert evaluator.llm.generate_sync.call_count == 1, (
+        f"Expected 1 API call (cached), got {evaluator.llm.generate_sync.call_count}"
+    )
 
     # Remove metadata for comparison
     r1_clean = {k: v for k, v in result1.items() if k != "_cached_at"}
@@ -80,7 +82,7 @@ def test_caching():
         query_id="test_trunc", command_type="verify", exit_code=0, status="success", output_sample=long_output
     )
 
-    assert evaluator.llm.generate.call_count == 2, "Should trigger new API call for new content"
+    assert evaluator.llm.generate_sync.call_count == 2, "Should trigger new API call for new content"
 
     # Verify key generation uses truncation
     truncated_sample = long_output[:2000] + "... (truncated)"

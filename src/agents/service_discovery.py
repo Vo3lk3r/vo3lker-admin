@@ -126,3 +126,8 @@ class ServiceDiscoveryEngine:
 
 def get_discovery_engine() -> ServiceDiscoveryEngine:
     return ServiceDiscoveryEngine()
+
+
+def reset_service_discovery_engine_singleton():
+    """Resets the ServiceDiscoveryEngine singleton instance."""
+    ServiceDiscoveryEngine._instance = None

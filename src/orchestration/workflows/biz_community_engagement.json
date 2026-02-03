@@ -12,13 +12,25 @@
             "id": "generate_replies",
             "agent": "CommunityManagerAgent",
             "description": "Draft and send AI-powered replies to community queries.",
-            "depends_on": ["scan_comments"]
+            "depends_on": [
+                "scan_comments"
+            ]
         },
         {
             "id": "sentiment_report",
             "agent": "RevenueIntelligenceAgent",
             "description": "Analyze community sentiment and its impact on brand growth.",
-            "depends_on": ["generate_replies"]
+            "depends_on": [
+                "generate_replies"
+            ]
+        },
+        {
+            "id": "escalation_audit",
+            "agent": "LegalNavigatorAgent",
+            "description": "Review high-risk comments or legal queries identified during sentiment analysis.",
+            "depends_on": [
+                "sentiment_report"
+            ]
         }
     ]
 }

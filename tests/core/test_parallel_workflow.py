@@ -88,4 +88,10 @@ async def test_failure_propagation():
 
     assert not result.success
     assert result.agent_results["A"].status == "failure"
-    assert "B" not in result.agent_results  # B should not have run
+    # PHASE 110 Fix: B might be in agent_results if it was skipped (status="skipped")
+    # Instead of checking for absence, we check that it didn't run and has skip status
+    if "B" in result.agent_results:
+        assert result.agent_results["B"].status == "skipped"
+        assert result.agent_results["B"].duration_seconds == 0.0
+
+    assert agent_b.run_count == 0  # Crucially, the agent's run() was never called

@@ -1,0 +1,31 @@
+{
+    "name": "Autonomous DNA Evolution",
+    "id": "sys_autonomous_dna_evolution",
+    "description": "Self-optimizing system loop that refines agent prompts and configurations based on performance data.",
+    "steps": [
+        {
+            "id": "performance_harvesting",
+            "agent": "NeuralSynthesisAgent",
+            "description": "Collect and analyze execution logs, ROI metrics, and agent success rates from the last 24h.",
+            "depends_on": []
+        },
+        {
+            "id": "dna_synthesis",
+            "agent": "NASManager",
+            "description": "Propose optimized model configurations and refined prompt templates based on performance gaps.",
+            "depends_on": ["performance_harvesting"]
+        },
+        {
+            "id": "regression_validation",
+            "agent": "DevOpsEngineerAgent",
+            "description": "Run automated test suites to ensure the proposed 'DNA' updates don't break existing functionality.",
+            "depends_on": ["dna_synthesis"]
+        },
+        {
+            "id": "evolutionary_commit",
+            "agent": "DynamicReconfigAgent",
+            "description": "Apply the verified configuration updates to the live system state.",
+            "depends_on": ["regression_validation"]
+        }
+    ]
+}

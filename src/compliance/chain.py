@@ -1,47 +1,68 @@
-"""
-Chain of custody tracking for compliance evidence.
-"""
-
-from __future__ import annotations
-
-from typing import Any
+import hashlib
+import json
+from datetime import datetime
 
 
-def build_chain(inventory_obj: dict[str, Any], case_id: str | None = None) -> dict[str, Any]:
+def _compute_hash(data: dict) -> str:
+    """Compute deterministic SHA256 for a dict."""
+    s = json.dumps(data, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def build_chain(inventory_obj: dict, case_id: str = None) -> dict:
     """
-    Build chain of custody from inventory data.
-
-    Args:
-        inventory_obj: Inventory object from build_inventory
-        case_id: Optional Case ID to link this chain to
-
-    Returns:
-        Chain of custody JSON object
+    Build a chain-of-custody structure for the given inventory.
+    Follows the Sovereign Mesh blockchain-style schema.
     """
-    chain_payload = {
-        "schema_version": "1.0",
-        "type": "chain_of_custody",
-        "inventory_hash": inventory_obj.get("hash", ""),
-        "artifacts": [],
+    blocks = []
+
+    # 1. Genesis Block
+    genesis_tx = {
+        "action": "GENESIS",
+        "details": "Compliance Chain Initialized",
+    }
+    genesis_block = {
+        "index": 0,
+        "timestamp": datetime.now().isoformat(),
+        "transactions": [genesis_tx],
+        "previous_hash": "0",
+    }
+    genesis_block["hash"] = _compute_hash(genesis_block)
+    blocks.append(genesis_block)
+
+    # 2. State Anchor Block for Inventory
+    # Compute a summary hash of the inventory
+    inventory_summary = {
+        "entries_count": len(inventory_obj.get("entries", [])),
+        "created_at": inventory_obj.get("created_at"),
+        "version": inventory_obj.get("version"),
+    }
+    inventory_hash = _compute_hash(inventory_obj)
+
+    anchor_tx = {
+        "type": "STATE_ANCHOR",
+        "details": {
+            "case_id": case_id,
+            "inventory_summary": inventory_summary,
+            "inventory_hash": inventory_hash,
+        },
+        "tx_id": hashlib.sha256(f"{case_id}-{inventory_hash}".encode()).hexdigest()[:16],
     }
 
-    if case_id:
-        chain_payload["case_id"] = case_id
+    anchor_block = {
+        "index": 1,
+        "timestamp": datetime.now().isoformat(),
+        "transactions": [anchor_tx],
+        "previous_hash": blocks[-1]["hash"],
+    }
+    anchor_block["hash"] = _compute_hash(anchor_block)
+    blocks.append(anchor_block)
 
-    # Build artifact list from inventory
-    for artifact_group in inventory_obj.get("artifacts", {}).values():
-        if isinstance(artifact_group, list):
-            for artifact in artifact_group:
-                if isinstance(artifact, dict):
-                    chain_payload["artifacts"].append(
-                        {
-                            "path": artifact.get("path", ""),
-                            "sha256": artifact.get("sha256", ""),
-                            "bytes": artifact.get("bytes", 0),
-                        }
-                    )
-
-    return chain_payload
-
-
-__all__ = ["build_chain"]
+    return {
+        "chain": blocks,
+        "metadata": {
+            "case_id": case_id,
+            "total_blocks": len(blocks),
+            "last_updated": datetime.now().isoformat(),
+        },
+    }

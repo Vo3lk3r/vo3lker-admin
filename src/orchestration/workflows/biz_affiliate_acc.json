@@ -13,13 +13,33 @@
             "id": "generate_content",
             "agent": "ContentProducerAgent",
             "description": "Create SEO-optimized reviews and bridge page content.",
-            "depends_on": ["trend_discovery"]
+            "depends_on": [
+                "trend_discovery"
+            ]
+        },
+        {
+            "id": "verify_content",
+            "agent": "VerificationAgent",
+            "description": "Fact-check product claims and verify compliance with affiliate disclosure rules.",
+            "depends_on": [
+                "generate_content"
+            ]
         },
         {
             "id": "design_funnel",
             "agent": "FunnelBuilderAgent",
             "description": "Construct the affiliate bridge funnel and email sequence.",
-            "depends_on": ["generate_content"]
+            "depends_on": [
+                "verify_content"
+            ]
+        },
+        {
+            "id": "error_recovery",
+            "agent": "SmartRetryAgent",
+            "description": "Handle potential API failures or connection issues during funnel deployment.",
+            "depends_on": [
+                "design_funnel"
+            ]
         }
     ]
 }

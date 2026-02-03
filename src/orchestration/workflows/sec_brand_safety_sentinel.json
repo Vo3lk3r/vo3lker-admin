@@ -1,0 +1,25 @@
+{
+    "name": "Brand Safety Sentinel",
+    "id": "sec_brand_safety_sentinel",
+    "description": "Proactive security and compliance monitoring to protect brand reputation and prevent platform strikes.",
+    "steps": [
+        {
+            "id": "adversarial_stress_test",
+            "agent": "AdversarialRedTeamAgent",
+            "description": "Attempt to trigger policy violations or jailbreak current content prompts to find weaknesses.",
+            "depends_on": []
+        },
+        {
+            "id": "regulatory_compliance_audit",
+            "agent": "LegalNavigatorAgent",
+            "description": "Check generated content patterns against jurisdiction-specific regulations (e.g., FTC, GDPR).",
+            "depends_on": ["adversarial_stress_test"]
+        },
+        {
+            "id": "policy_guardrail_update",
+            "agent": "ComplianceAgent",
+            "description": "Update system-wide guardrails and interlock thresholds based on identified risks.",
+            "depends_on": ["regulatory_compliance_audit"]
+        }
+    ]
+}

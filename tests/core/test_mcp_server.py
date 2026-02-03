@@ -80,29 +80,54 @@ async def test_run_agent_too_long():
 @pytest.mark.asyncio
 async def test_run_agent_context_merging():
     mock_agent_instance = MagicMock()
-    # SmartRetryAgent calls _execute, not run
+    # Mocking necessary attributes for SmartRetryAgent and Orchestrator
     mock_agent_instance._execute = MagicMock()
     mock_agent_instance.config = MagicMock()
     mock_agent_instance.config.retries = 0
     mock_agent_instance.config.name = "test"
     mock_agent_instance.memory = None
 
+    # PHASE 130: Ensure budget-related attributes are NOT MagicMocks
+    # to avoid TypeError: <= not supported between MagicMock and int
+    mock_agent_instance.budget = 100.0
+    mock_agent_instance.spent = 0.0
+
     async def async_return(*args, **kwargs):
         return {"response": "ok"}
 
+    # Use AsyncMock behavior for _execute
     mock_agent_instance._execute.side_effect = async_return
     mock_agent_class = MagicMock(return_value=mock_agent_instance)
 
     context = {"extra": "data"}
-    await _run_agent(mock_agent_class, "test", "TEST", "req", context=context)
 
-    # Verify _execute was called with merged data
-    # Use assert_called_once() and check arguments manually because SharedStateManager
-    # might inject more keys into the state.
-    mock_agent_instance._execute.assert_called_once()
-    call_args = mock_agent_instance._execute.call_args[0][0]
-    assert call_args["request"] == "req"
-    assert call_args["extra"] == "data"
+    # Mock orchestrator.run_workflow to avoid real agent execution
+    from src.agents.base import AgentResult
+
+    mock_result = AgentResult(agent_name="test", status="success", output={"response": "ok"}, duration_seconds=0.1)
+
+    from src.agent_orchestrator import WorkflowResult
+
+    wf_result = WorkflowResult(
+        success=True, agent_results={"test": mock_result}, execution_order=["test"], total_duration_seconds=0.1
+    )
+
+    with patch.object(orchestrator, "run_workflow") as mock_run_wf:
+
+        async def async_wf_return(*args, **kwargs):
+            return wf_result
+
+        mock_run_wf.side_effect = async_wf_return
+
+        result_str = await _run_agent(mock_agent_class, "test", "TEST", "req", context=context)
+        result = json.loads(result_str)
+
+        assert result["response"] == "ok"
+        # Verify orchestrator was called with correct data
+        mock_run_wf.assert_called_once()
+        call_args = mock_run_wf.call_args[1]
+        assert call_args["initial_state"]["request"] == "req"
+        assert call_args["initial_state"]["extra"] == "data"
 
 
 # --- Original Tests ---
@@ -176,8 +201,13 @@ async def test_run_agent_failure_result():
     mock_agent_instance._execute = MagicMock()
     mock_agent_instance.config = MagicMock()
     mock_agent_instance.config.retries = 0
+    mock_agent_instance.config.timeout = 60
     mock_agent_instance.config.name = "test_agent"
     mock_agent_instance.memory = None
+
+    # PHASE 130: Ensure budget-related attributes are NOT MagicMocks
+    mock_agent_instance.budget = 100.0
+    mock_agent_instance.spent = 0.0
 
     async def async_fail(*args, **kwargs):
         raise RuntimeError("Some error")

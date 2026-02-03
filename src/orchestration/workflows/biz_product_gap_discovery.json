@@ -1,0 +1,31 @@
+{
+    "name": "Product Gap Discovery",
+    "id": "biz_product_gap_discovery",
+    "description": "Identifies market needs and product opportunities from community feedback.",
+    "steps": [
+        {
+            "id": "pain_point_analysis",
+            "agent": "CommunityManagerAgent",
+            "description": "Analyze comments and social sentiment to identify recurring pain points and unmet needs.",
+            "depends_on": []
+        },
+        {
+            "id": "solution_ideation",
+            "agent": "FunnelBuilderAgent",
+            "description": "Generate product or service concepts that address the identified pain points.",
+            "depends_on": ["pain_point_analysis"]
+        },
+        {
+            "id": "feasibility_audit",
+            "agent": "FinanceControllerAgent",
+            "description": "Evaluate the financial viability and ROI potential of the proposed solution.",
+            "depends_on": ["solution_ideation"]
+        },
+        {
+            "id": "roadmap_generation",
+            "agent": "GoalDecompositionAgent",
+            "description": "Create a high-level development roadmap and task DAG for the new product.",
+            "depends_on": ["feasibility_audit"]
+        }
+    ]
+}

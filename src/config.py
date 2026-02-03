@@ -169,6 +169,13 @@ class Settings:
     admin_override_token: str
     state_encryption_enabled: bool
 
+    # Connectors (Extended)
+    youtube_api_key: str | None
+    tiktok_access_token: str | None
+    shopify_shop_url: str | None
+    shopify_access_token: str | None
+    digistore24_api_key: str | None
+
     # Quantum Resilience
     quantum_secret: str
     quantum_salt: str
@@ -420,6 +427,12 @@ def load_settings() -> Settings:
         # Security
         admin_override_token=admin_override_token,
         state_encryption_enabled=state_encryption_enabled,
+        # Connectors (Extended)
+        youtube_api_key=_env("YOUTUBE_API_KEY", _env("YT_API_KEY", "")),
+        tiktok_access_token=_env("TIKTOK_ACCESS_TOKEN", ""),
+        shopify_shop_url=_env("SHOPIFY_STORE_DOMAIN", ""),
+        shopify_access_token=_env("SHOPIFY_ADMIN_ACCESS_TOKEN", ""),
+        digistore24_api_key=_env("DIGISTORE24_API_KEY", ""),
         # Quantum Resilience
         quantum_secret=_env("VO3LK3R_QUANTUM_SECRET", "default_quantum_resonance_seed_2026_lattice_v1"),
         quantum_salt=_env("VO3LK3R_QUANTUM_SALT", "lattice_salt_phase_145_vo3lk3r_v1"),

@@ -42,9 +42,40 @@ class VectorStore:
             or bool(os.environ.get("PYTEST_CURRENT_TEST"))
             or os.environ.get("VO3LK3R_TEST_MODE", "").lower() in ("1", "true", "yes")
         )
-        self.fallback_data: list[dict[str, Any]] = []
+        if self.use_fallback:
+            import sys
 
-        if not self.use_fallback:
+            sys.stderr.write(f"DEBUG: VectorStore initialized. use_fallback={self.use_fallback}\n")
+            sys.stderr.flush()
+            self.fallback_data: list[dict[str, Any]] = []
+
+            # Mock client for fallback mode to avoid attribute errors in tests
+            class MockClient:
+                def heartbeat(self):
+                    return 123456789
+
+                def list_collections(self):
+                    return []
+
+                def get_or_create_collection(self, *args, **kwargs):
+                    class MockCollection:
+                        def count(self):
+                            return 0
+
+                        def add(self, *args, **kwargs):
+                            pass
+
+                        def query(self, *args, **kwargs):
+                            return {"ids": [], "documents": [], "metadatas": [], "distances": []}
+
+                        def delete(self, *args, **kwargs):
+                            pass
+
+                    return MockCollection()
+
+            self.client = MockClient()
+            self.collection = self.client.get_or_create_collection(collection_name)
+        else:
             try:
                 if persist_dir:
                     self.persist_dir = persist_dir
@@ -92,7 +123,14 @@ class VectorStore:
 
         if self.use_fallback:
             for i, doc in enumerate(documents):
-                self.fallback_data.append({"id": ids[i], "document": doc, "metadata": metadatas[i]})
+                item = {"id": ids[i], "document": doc, "metadata": metadatas[i]}
+                self.fallback_data.append(item)
+                import sys
+
+                sys.stderr.write(
+                    f"DEBUG: VectorStore.add_documents (Fallback). Total items: {len(self.fallback_data)}. Added: {doc[:50]}\n"
+                )
+                sys.stderr.flush()
             return ids
 
         try:
@@ -172,7 +210,9 @@ class VectorStore:
 
     def _fallback_query(self, query_text: str, n_results: int) -> list[VectorSearchResult]:
         if not query_text:
-            results = self.fallback_data[-n_results:]
+            # If query is empty, return latest n_results
+            effective_limit = n_results if n_results > 0 else 100
+            results = self.fallback_data[-effective_limit:]
             return [
                 VectorSearchResult(id=r["id"], document=r["document"], metadata=r["metadata"], distance=0.0)
                 for r in reversed(results)

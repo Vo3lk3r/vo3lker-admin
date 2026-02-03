@@ -71,10 +71,10 @@ def ssot_lifecycle_setup(tmp_path):
     )
 
     tasks_csv = ssot_root / "registers" / "tasks.csv"
-    tasks_csv.write_text("task_id,title,status,assigned_to\n" "TASK-001,Verify case 1,open,user1\n")
+    tasks_csv.write_text("task_id,title,status,assigned_to\nTASK-001,Verify case 1,open,user1\n")
 
     deadlines_csv = ssot_root / "registers" / "deadlines.csv"
-    deadlines_csv.write_text("deadline_id,due_date,priority,status\n" "DL-001,2025-12-31,P0,open\n")
+    deadlines_csv.write_text("deadline_id,due_date,priority,status\nDL-001,2025-12-31,P0,open\n")
 
     return ssot_root
 
@@ -91,9 +91,9 @@ def test_ssot_register_headers_match_schema(ssot_lifecycle_setup):
         headers = reader.fieldnames or []
 
     # All required fields should be in CSV headers
-    assert all(
-        field in headers for field in required_fields
-    ), f"Missing required fields in CSV: {set(required_fields) - set(headers)}"
+    assert all(field in headers for field in required_fields), (
+        f"Missing required fields in CSV: {set(required_fields) - set(headers)}"
+    )
 
 
 def test_ssot_register_header_order_matches_schema(ssot_lifecycle_setup):

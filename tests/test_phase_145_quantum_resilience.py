@@ -26,7 +26,7 @@ async def test_quantum_resilience_manager_encryption_decryption():
 async def test_redis_backend_quantum_resilient_ops():
     """Test that RedisBackend uses quantum encryption for set/load."""
     # Mock Redis
-    mock_redis = MagicMock() # Use MagicMock as Redis client often has sync methods like pipeline()
+    mock_redis = MagicMock()  # Use MagicMock as Redis client often has sync methods like pipeline()
     backend = RedisBackend()
     backend._redis = mock_redis
     backend._ensure_redis = AsyncMock(return_value=True)  # Ensure it reports as connected
@@ -71,7 +71,7 @@ async def test_redis_backend_load_with_decryption():
 
     backend = RedisBackend()
     backend._redis = mock_redis
-    backend._ensure_redis = AsyncMock(return_value=True) # Added to ensure it doesn't return early
+    backend._ensure_redis = AsyncMock(return_value=True)  # Added to ensure it doesn't return early
     backend._key_prefix = "test_vo3lkr"
 
     manager = get_quantum_manager()

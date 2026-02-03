@@ -244,7 +244,7 @@ def run_governor(intake: dict[str, Any], write_outputs: bool) -> dict[str, Any]:
             "|---|---:|",
         ]
         for dim in ["legal", "financial", "public", "security", "operational"]:
-            rm.append(f"| {dim} | {risk.get(dim,0)} |")
+            rm.append(f"| {dim} | {risk.get(dim, 0)} |")
         rm += ["", "## Reasons"] + [f"- {r}" for r in reasons] + [""]
         (out_base / "risk_matrix.md").write_text("\n".join(rm), encoding="utf-8")
 

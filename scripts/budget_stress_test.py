@@ -46,7 +46,7 @@ async def run_stress_test():
         # We have $0.90 left. Let's try to drain it.
         for i in range(10):
             await engine.record_transaction(swarm_id, 0.1)
-            logger.info(f"Drain iteration {i+1} successful")
+            logger.info(f"Drain iteration {i + 1} successful")
         logger.error("Test 3 FAILED: Swarm was able to exceed its budget through rapid small transactions!")
     except RuntimeError as e:
         logger.info(f"Test 3 PASSED: Draining blocked at limit. Error: {e}")

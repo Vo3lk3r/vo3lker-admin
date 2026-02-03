@@ -99,3 +99,8 @@ class SubSwarmManager:
 
 def get_sub_swarm_manager() -> SubSwarmManager:
     return SubSwarmManager()
+
+
+def reset_sub_swarm_manager_singleton():
+    """Reset the global sub swarm manager instance (for testing)."""
+    SubSwarmManager._instance = None

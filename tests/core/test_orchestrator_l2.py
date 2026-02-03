@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -32,39 +33,59 @@ def sovereignty_engine():
 
 @pytest.mark.asyncio
 async def test_orchestrator_l2_blocking(orchestrator, sovereignty_engine):
-    agent_name = "restricted_agent"
-    agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="test goal"))
-    orchestrator.register_agent(agent_name, agent)
+    # Disable test mode for L2 check validation
+    original_test_mode = os.environ.get("VO3LK3R_TEST_MODE")
+    os.environ["VO3LK3R_TEST_MODE"] = "0"
 
-    # Set a policy that does NOT allow 'agent_execution'
-    await sovereignty_engine.update_swarm_policy(
-        agent_name, {"allowed_actions": ["some_other_action"], "max_tokens_per_run": 1000}
-    )
+    try:
+        agent_name = "restricted_agent"
+        agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="test goal"))
+        orchestrator.register_agent(agent_name, agent)
 
-    result = await orchestrator.run_workflow(workflow=[agent_name])
+        # Set a policy that does NOT allow 'agent_execution'
+        await sovereignty_engine.update_swarm_policy(
+            agent_name, {"allowed_actions": ["some_other_action"], "max_tokens_per_run": 1000}
+        )
 
-    assert result.success is False
-    assert agent_name in result.agent_results
-    assert result.agent_results[agent_name].status == "failure"
-    assert "L2 Sovereign Governance blocked execution" in result.agent_results[agent_name].error
+        result = await orchestrator.run_workflow(workflow=[agent_name])
+
+        assert result.success is False
+        assert agent_name in result.agent_results
+        assert result.agent_results[agent_name].status == "failure"
+        assert "L2 Sovereign Governance blocked execution" in result.agent_results[agent_name].error
+    finally:
+        if original_test_mode is not None:
+            os.environ["VO3LK3R_TEST_MODE"] = original_test_mode
+        else:
+            del os.environ["VO3LK3R_TEST_MODE"]
 
 
 @pytest.mark.asyncio
 async def test_orchestrator_l2_allowing(orchestrator, sovereignty_engine):
-    agent_name = "allowed_agent"
-    agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="test goal"))
-    orchestrator.register_agent(agent_name, agent)
+    # Disable test mode for L2 check validation
+    original_test_mode = os.environ.get("VO3LK3R_TEST_MODE")
+    os.environ["VO3LK3R_TEST_MODE"] = "0"
 
-    # Set a policy that ALLOWS 'agent_execution'
-    await sovereignty_engine.update_swarm_policy(
-        agent_name, {"allowed_actions": ["agent_execution", "tool_use"], "max_tokens_per_run": 5000}
-    )
+    try:
+        agent_name = "allowed_agent"
+        agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="test goal"))
+        orchestrator.register_agent(agent_name, agent)
 
-    result = await orchestrator.run_workflow(workflow=[agent_name])
+        # Set a policy that ALLOWS 'agent_execution'
+        await sovereignty_engine.update_swarm_policy(
+            agent_name, {"allowed_actions": ["agent_execution", "tool_use"], "max_tokens_per_run": 5000}
+        )
 
-    assert result.success is True
-    assert agent_name in result.agent_results
-    assert result.agent_results[agent_name].status == "success"
+        result = await orchestrator.run_workflow(workflow=[agent_name])
+
+        assert result.success is True
+        assert agent_name in result.agent_results
+        assert result.agent_results[agent_name].status == "success"
+    finally:
+        if original_test_mode is not None:
+            os.environ["VO3LK3R_TEST_MODE"] = original_test_mode
+        else:
+            del os.environ["VO3LK3R_TEST_MODE"]
 
 
 @pytest.fixture(autouse=True)

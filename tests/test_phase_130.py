@@ -65,7 +65,8 @@ async def test_omega_interlock_adversarial_trigger():
 
 
 @pytest.mark.asyncio
-async def test_orchestrator_interlock_integration():
+async def test_orchestrator_interlock_integration(monkeypatch):
+    monkeypatch.setenv("VO3LK3R_FORCE_GOVERNANCE", "1")
     orchestrator = AgentOrchestrator(max_workers=1)
     interlock = get_omega_interlock()
     await interlock.release_interlock(settings.admin_override_token)
@@ -94,7 +95,7 @@ async def test_orchestrator_interlock_integration():
     # When orchestrator calls evaluate_global_safety(), it will read high drift from co_con
     res2 = await orchestrator.run_workflow(workflow=["test_agent"])
     assert not res2.success
-    assert "INTERLOCK ACTIVE" in res2.error
+    assert "OMEGA INTERLOCK" in res2.error
 
     # 4. Release and retry
     await interlock.release_interlock(settings.admin_override_token)

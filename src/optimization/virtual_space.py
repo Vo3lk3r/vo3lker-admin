@@ -116,7 +116,7 @@ class VirtualSpace:
                 elapsed = time.time() - start_time
                 rate = completed / elapsed if elapsed > 0 else 0
                 logger.info(
-                    f"Progress: {completed}/{total_scenarios} ({completed/total_scenarios*100:.1f}%) - Rate: {rate:.2f} sims/sec"
+                    f"Progress: {completed}/{total_scenarios} ({completed / total_scenarios * 100:.1f}%) - Rate: {rate:.2f} sims/sec"
                 )
 
         total_duration = time.time() - start_time

@@ -1,8 +1,10 @@
+from unittest.mock import AsyncMock
+
 import pytest
-import asyncio
-from unittest.mock import AsyncMock, patch
+
 from src.memory.compressor import get_memory_compressor
 from src.memory.manager import get_memory_manager
+
 
 @pytest.mark.asyncio
 async def test_phase_170_memory_compression():
@@ -21,7 +23,7 @@ async def test_phase_170_memory_compression():
         "Vo3lk3r is a multi-agent framework for automation.",
         "The core focus of Vo3lk3r is parallel execution and safety.",
         "Vo3lk3r uses Docker and Kubernetes for containerization.",
-        "The framework supports real-time monitoring via Prometheus."
+        "The framework supports real-time monitoring via Prometheus.",
     ]
 
     for content in memories:
@@ -30,6 +32,7 @@ async def test_phase_170_memory_compression():
     # Check count via the public interface if possible, or directly from store if needed
     # MemoryManager doesn't have count(), but it has vector_store.count()
     from src.memory.manager import MemoryManager
+
     if isinstance(memory, MemoryManager):
         assert memory.vector_store.count() == 5
 

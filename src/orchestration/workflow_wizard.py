@@ -51,7 +51,7 @@ class WorkflowWizard:
 
         while True:
             print(f"\n--- Schritt {len(steps) + 1} ---")
-            agent_idx = input(f"Wähle Agent Index (0-{len(available_agents)-1}) oder 'q' zum Beenden: ")
+            agent_idx = input(f"Wähle Agent Index (0-{len(available_agents) - 1}) oder 'q' zum Beenden: ")
             if agent_idx.lower() == "q":
                 break
 
@@ -60,7 +60,7 @@ class WorkflowWizard:
                 dependencies = input("Abhängigkeiten (IDs kommagetrennt, z.B. step1,step2) [leer für keine]: ").strip()
                 dep_list = [d.strip() for d in dependencies.split(",")] if dependencies else []
 
-                step_id = f"step_{len(steps)+1}"
+                step_id = f"step_{len(steps) + 1}"
                 steps.append({"id": step_id, "agent": agent_name, "dependencies": dep_list})
                 print(f"✅ Schritt hinzugefügt: {step_id} ({agent_name})")
             except (ValueError, IndexError):

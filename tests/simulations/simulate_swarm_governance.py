@@ -118,7 +118,7 @@ async def run_p39_simulation(scenario: str):
     else:
         gov = result.get("swarm_governance", {})
         logger.info(f"Architecture Approval: {gov.get('architecture_audit', {}).get('is_approved')}")
-        logger.info(f"Output Alignment Score: {gov.get('output_audit', {}).get('alignment_score')*100:.1f}%")
+        logger.info(f"Output Alignment Score: {gov.get('output_audit', {}).get('alignment_score') * 100:.1f}%")
         logger.info("✅ Safe Workflow passed governance.")
 
 

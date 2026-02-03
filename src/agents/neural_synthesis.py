@@ -22,15 +22,19 @@ from src.agents.resource_forecasting import get_resource_forecasting_engine
 from src.agents.security_hardening import get_security_hardening_engine
 from src.agents.swarm_evolution import get_swarm_evolution_engine
 from src.agents.swarm_reconfiguration import get_swarm_reconfiguration_engine
-from src.context_provider import get_context_provider
-from src.governance.resonance import get_feedback_mesh, get_resonance_evaluator
-from src.governance.singularity import EthicalGuardrailManager
+from src.governance.singularity import get_ethics_manager
 from src.llm_client import LLMClient
 from src.memory.manager import get_memory_manager
 from src.optimization.prompt_optimizer import PromptOptimizer
 from src.prompts import get_template, render
 
 logger = logging.getLogger(__name__)
+
+
+def get_context_provider_lazy():
+    from src.context_provider import get_context_provider
+
+    return get_context_provider()
 
 
 class SwarmGovernanceEngine:
@@ -41,7 +45,7 @@ class SwarmGovernanceEngine:
 
     def __init__(self, llm: LLMClient):
         self.llm = llm
-        self.guardrails = EthicalGuardrailManager()
+        self.guardrails = get_ethics_manager()
 
     async def audit_team_composition(self, goal: str, team_config: list[dict[str, Any]]) -> dict[str, Any]:
         """Audits the proposed team architecture before synthesis starts."""
@@ -350,7 +354,9 @@ class NeuralSynthesisAgent(Agent):
     def __init__(self, config: AgentConfig):
         super().__init__(config)
         self.llm = LLMClient()
-        self.context_provider = get_context_provider()
+        self.context_provider = get_context_provider_lazy()
+        from src.governance.resonance import get_feedback_mesh, get_resonance_evaluator
+
         self.resonance_evaluator = get_resonance_evaluator()
         self.feedback_mesh = get_feedback_mesh()
         self.meta_engine = MetaSynthesisEngine(self.llm)

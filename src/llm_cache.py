@@ -10,7 +10,7 @@ from __future__ import annotations
 import atexit
 import hashlib
 import json
-import logging
+import time
 from pathlib import Path
 from typing import Any
 
@@ -50,11 +50,17 @@ class LLMCache:
         self.hits = 0
         self.semantic_hits = 0
         self.misses = 0
+        self._is_terminating = False
 
         self._load()
 
         if auto_save:
-            atexit.register(self.save)
+            atexit.register(self._on_exit)
+
+    def _on_exit(self):
+        """Handle process exit."""
+        self._is_terminating = True
+        self.save()
 
     def _get_vector_store(self):
         """Lazy load vector store for semantic search."""
@@ -111,9 +117,52 @@ class LLMCache:
             }
             self.cache_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
             self._modified = False
-            logger.info(f"Saved {len(self._cache)} LLM cache entries")
+
+            # During process termination, logging might be partially closed or unreliable.
+            if self._is_terminating:
+                try:
+                    import sys
+
+                    # Check if stderr is actually available and not closed
+                    if hasattr(sys, "stderr") and hasattr(sys.stderr, "closed") and not sys.stderr.closed:
+                        sys.stderr.write(f"LLMCache: Saved {len(self._cache)} entries to {self.cache_path}\n")
+                        sys.stderr.flush()
+                except Exception:
+                    pass
+            else:
+                try:
+                    # Defensive check for logger
+                    import logging
+
+                    if not logging.root.handlers:
+                        # No handlers, logging might be shutting down
+                        raise ValueError("Logging system shutting down")
+                    logger.info(f"Saved {len(self._cache)} LLM cache entries")
+                except (Exception, ValueError):
+                    try:
+                        import sys
+
+                        if hasattr(sys, "stdout") and hasattr(sys.stdout, "closed") and not sys.stdout.closed:
+                            print(f"LLMCache: Saved {len(self._cache)} entries to {self.cache_path}")
+                    except Exception:
+                        pass
         except Exception as e:
-            logger.error(f"Failed to save LLM cache: {e}")
+            try:
+                # Defensive check for logger error
+                import logging
+
+                if logging.root.handlers:
+                    logger.error(f"Failed to save LLM cache: {e}")
+                else:
+                    raise ValueError("Logging system shutting down")
+            except (Exception, ValueError):
+                try:
+                    import sys
+
+                    if hasattr(sys, "stderr") and hasattr(sys.stderr, "closed") and not sys.stderr.closed:
+                        print(f"LLMCache Error: Failed to save to {self.cache_path}: {e}", file=sys.stderr)
+                except Exception:
+                    pass
 
     def generate_key(self, system_prompt: str, user_prompt: str, model: str, **kwargs: Any) -> str:
         """Generate a unique key for a prompt combination."""
@@ -165,7 +214,7 @@ class LLMCache:
         """Store a response in the cache and index it semantically."""
         self._cache[key] = {
             "response": response,
-            "timestamp": logging.time.time(),
+            "timestamp": time.time(),
             "system": system_prompt[:100],  # Keep a snippet for debugging
             "user": user_prompt[:100],
         }

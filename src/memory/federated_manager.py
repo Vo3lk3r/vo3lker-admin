@@ -3,6 +3,7 @@ from typing import Any
 from src.config import settings
 from src.memory.base import MemoryInterface, MemoryItem
 from src.memory.manager import MemoryManager
+from src.memory.vector_store import VectorStore
 
 
 class FederatedMemoryManager(MemoryInterface):
@@ -20,7 +21,9 @@ class FederatedMemoryManager(MemoryInterface):
             external_db_path = repo_path / "data" / "chroma_db"
             if external_db_path.exists():
                 print(f"Initializing federated memory for repo: {repo_path}")
-                self.external_managers.append(MemoryManager(persist_dir=str(external_db_path)))
+                self.external_managers.append(
+                    MemoryManager(vector_store=VectorStore(persist_dir=str(external_db_path)))
+                )
             else:
                 print(f"Warning: Federated repo {repo_path} does not have a chroma_db at {external_db_path}")
 

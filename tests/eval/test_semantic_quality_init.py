@@ -30,10 +30,12 @@ class TestSemanticQualityInit(unittest.TestCase):
         ):
             mock_llm = mock_llm_cls.return_value
             mock_llm.is_available.return_value = True
-            mock_llm.generate.return_value = {
+            mock_response = {
                 "content": '{"completeness": 80, "clarity": 90}',
                 "usage": {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
             }
+            mock_llm.generate.return_value = mock_response
+            mock_llm.generate_sync.return_value = mock_response
 
             evaluator = SemanticQualityEvaluator()
             # Force cache to None to skip cache check
@@ -43,7 +45,7 @@ class TestSemanticQualityInit(unittest.TestCase):
 
             self.assertEqual(result["completeness"], 0.8)
             self.assertEqual(result["clarity"], 0.9)
-            mock_llm.generate.assert_called_once()
+            mock_llm.generate_sync.assert_called_once()
 
     def test_score_fallback_when_llm_unavailable(self):
         """Test fallback when LLM is reported unavailable."""
@@ -67,7 +69,7 @@ class TestSemanticQualityInit(unittest.TestCase):
         with patch("eval.evaluators.semantic_quality.LLMClient") as mock_llm_cls:
             mock_llm = mock_llm_cls.return_value
             mock_llm.is_available.return_value = True
-            mock_llm.generate.side_effect = Exception("API Error")
+            mock_llm.generate_sync.side_effect = Exception("API Error")
 
             evaluator = SemanticQualityEvaluator()
             evaluator.cache = None

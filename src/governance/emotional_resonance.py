@@ -52,6 +52,7 @@ class ResonanceEngine:
             )
 
         from src.tracing import get_tracer
+
         tracer = get_tracer("resonance_engine")
 
         with tracer.start_as_current_span(f"resonance_analysis.{agent_name}") as span:
@@ -133,3 +134,15 @@ class ResonanceEngine:
 
 def get_resonance_engine() -> ResonanceEngine:
     return ResonanceEngine()
+
+
+async def reset_resonance_engine_singleton_async():
+    """Resets the ResonanceEngine singleton instance asynchronously."""
+    if ResonanceEngine._instance is not None:
+        await ResonanceEngine._instance.close()
+        ResonanceEngine._instance = None
+
+
+def reset_resonance_engine_singleton():
+    """Resets the ResonanceEngine singleton instance."""
+    ResonanceEngine._instance = None

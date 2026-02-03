@@ -18,6 +18,7 @@ async def test_phase_133_neural_synchronization():
     Verifies that swarm states are broadcasted and retrieved as context.
     """
     os.environ["VO3LK3R_TEST_MODE"] = "1"
+    os.environ["VO3LK3R_FORCE_GOVERNANCE"] = "1"
 
     # 1. Setup Orchestrator
     orchestrator = AgentOrchestrator(max_workers=5)
@@ -60,6 +61,7 @@ async def test_phase_133_neural_insight_synthesis():
     Verifies that collective insights can be generated from synced states.
     """
     os.environ["VO3LK3R_TEST_MODE"] = "1"
+    os.environ["VO3LK3R_FORCE_GOVERNANCE"] = "1"
     sync_engine = get_neural_sync_engine()
 
     # Manually add a state for testing

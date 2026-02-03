@@ -28,12 +28,16 @@ async def test_memory_compression():
     memory.add(
         "Final decision: Proceed with AWS deployment on region us-east-1.", {"agent": "orchestrator", "topic": topic}
     )
+    memory.add(
+        "Note: us-east-1 is selected for maximum availability of services.",
+        {"agent": "devops", "topic": topic},
+    )
 
-    logger.info("Added 4 redundant memory items.")
+    logger.info("Added 5 redundant memory items.")
 
     # 2. Verify initial count
     initial_results = memory.search(topic, limit=10)
-    assert len(initial_results) >= 4
+    assert len(initial_results) >= 5
 
     # 3. Run compression
     logger.info("Running memory compression...")

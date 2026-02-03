@@ -20,7 +20,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
-
 from src.errors import ConfigError, ErrorContext, RangeValidationError
 
 # Load .env file if it exists

@@ -82,11 +82,15 @@ def read_csv(*, ssot_root: Path, name: str) -> list[dict[str, str]]:
     ssot_root = Path(ssot_root).resolve()
     stem = Path(name).stem
     csv_path = (ssot_root / "registers" / f"{stem}.csv").resolve()
+    print(f"DEBUG [ssot_csv]: Attempting to read registry from {csv_path}")
     if not csv_path.exists():
+        print(f"DEBUG [ssot_csv]: Registry not found at {csv_path}")
         raise FileNotFoundError(f"Registry not found: {csv_path}")
     with csv_path.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
-        return [dict(r) for r in reader]
+        data = [dict(r) for r in reader]
+        print(f"DEBUG [ssot_csv]: Read {len(data)} rows from {csv_path}")
+        return data
 
 
 def append_row(

@@ -9,6 +9,7 @@ from src.config import get_settings
 from src.governance.black_box import get_black_box
 from src.governance.resource_scaler import get_resource_scaler
 
+
 class AppContainer(containers.DeclarativeContainer):
     """
     Main dependency container for the application.
@@ -63,9 +64,7 @@ class AppContainer(containers.DeclarativeContainer):
     cross_repo_analyzer = providers.Singleton("src.utils.cross_repo_analyzer.get_cross_repo_analyzer")
 
     # State Management
-    shared_state = providers.Singleton(
-        "src.shared_state.get_shared_state_manager"
-    )
+    shared_state = providers.Singleton("src.shared_state.get_shared_state_manager")
 
     # Orchestrator
     orchestrator = providers.Singleton(
@@ -73,7 +72,7 @@ class AppContainer(containers.DeclarativeContainer):
         discovery_engine=discovery_engine,
         sovereignty_engine=sovereignty_engine,
         speculative_engine=speculative_engine,
-        purpose_engine=purpose_engine
+        purpose_engine=purpose_engine,
     )
 
 

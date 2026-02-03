@@ -47,7 +47,7 @@ class MassiveScenarioGenerator:
 
             scenarios.append(
                 Scenario(
-                    id=f"mass_gen_{i}_{int(random.random()*100000)}",
+                    id=f"mass_gen_{i}_{int(random.random() * 100000)}",
                     goal=goal,
                     complexity=complexity,
                     constraints=["resource_limit", "strict_governance"] if complexity > 0.7 else [],

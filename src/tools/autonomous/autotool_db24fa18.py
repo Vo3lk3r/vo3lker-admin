@@ -1,7 +1,7 @@
 from typing import Any
 
 
-class AutoTool_db24fa18:
+class AutotoolDb24fa18:
     """Mock tool generated for testing."""
 
     async def execute(self, **kwargs) -> Any:

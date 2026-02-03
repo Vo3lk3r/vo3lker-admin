@@ -27,8 +27,7 @@ def repo_root(tmp_path):
     # Create vo3lkr.ps1
     vo3lkr_script = repo / "vo3lkr.ps1"
     vo3lkr_script.write_text(
-        "param([ValidateSet('doctor', 'verify', 'audit', 'help')] [string]$Command)\n"
-        'Write-Host "Command: $Command"\n'
+        "param([ValidateSet('doctor', 'verify', 'audit', 'help')] [string]$Command)\nWrite-Host \"Command: $Command\"\n"
     )
 
     return repo

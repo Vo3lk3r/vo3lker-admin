@@ -25,6 +25,16 @@ def sample_dataset(tmp_path):
             "status": "success",
             "counts": {},
             "description": "Test description",
+            # Phase 4/5 required fields
+            "output_sample": "Pipeline execution status: success (Exit code: 0)",
+            "dataset_type": "artifactless",
+            "ignore_artifacts": False,
+            "artifact_paths": [],
+            "case_dir": str(tmp_path),
+            "output_dir": str(tmp_path),
+            "expected_outputs": [],
+            "threshold": 0.7,
+            "token_usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
         },
         {
             "query_id": "test_2",
@@ -43,6 +53,16 @@ def sample_dataset(tmp_path):
             "status": "fail",
             "counts": {},
             "description": "Test description",
+            # Phase 4/5 required fields
+            "output_sample": "Pipeline execution status: fail (Exit code: 1)",
+            "dataset_type": "artifactless",
+            "ignore_artifacts": False,
+            "artifact_paths": [],
+            "case_dir": str(tmp_path),
+            "output_dir": str(tmp_path),
+            "expected_outputs": [],
+            "threshold": 0.7,
+            "token_usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
         },
     ]
 

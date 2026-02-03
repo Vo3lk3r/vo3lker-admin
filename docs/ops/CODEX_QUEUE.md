@@ -1,8 +1,8 @@
 # CODEX_QUEUE
 
-- P0-000 Commit blocked by pre-commit hooks and Windows policy
-  - Evidence: git commit => ruff failed and modified files; check-json failed with WinError 4551
-  - Plan: decide whether to keep ruff fixes, revert them, or skip hooks via --no-verify
+- P0-000 Unexpected modified files after commit
+  - Evidence: git status -sb -uno shows M src/agents/__init__.py, M src/mcp_server.py, M src/agents/neural_sync.py, M src/agents/sub_swarm_manager.py, M tests/conftest.py
+  - Plan: confirm whether to keep/commit these files before proceeding
 - P0-001 Duplicate agent registration does not raise ValueError
   - Evidence: pytest tests\agents\test_multi_agent_orchestration.py -q => FAILED: DID NOT RAISE ValueError
   - Plan: inspect src/agent_orchestrator.py register_agent; align behavior with test or update test expectations
@@ -18,6 +18,3 @@
 - P2-005 Testing guide counts outdated
   - Evidence: docs/TESTING.md says 89 tests; pytest collected 562
   - Plan: refresh counts after test baseline stabilizes
-- P2-006 Cache/access warnings during repo map
-  - Evidence: Get-ChildItem denied .pytest_cache/.pytest_tmp
-  - Plan: confirm if permissions need adjustment; avoid deletion

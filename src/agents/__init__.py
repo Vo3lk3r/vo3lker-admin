@@ -6,7 +6,11 @@ This module provides the foundation for multi-agent workflows in vo3lkr.
 
 from src.agents.base import Agent, AgentConfig, AgentResult
 from src.agents.dynamic_reconfig import DynamicReconfigAgent
+from src.agents.goal_decomposition import GoalDecompositionAgent
+from src.agents.growth_agents import AdsManagerAgent, CommunityManagerAgent, RevenueIntelligenceAgent
 from src.agents.implementations import (
+    AutopilotAgent,
+    ComplianceAgent,
     ContentProducerAgent,
     DevOpsEngineerAgent,
     FinanceControllerAgent,
@@ -34,6 +38,12 @@ __all__ = [
     "ContentProducerAgent",
     "FunnelBuilderAgent",
     "GeneralistAgent",
+    "AutopilotAgent",
+    "ComplianceAgent",
+    "GoalDecompositionAgent",
+    "AdsManagerAgent",
+    "CommunityManagerAgent",
+    "RevenueIntelligenceAgent",
     "AutonomousToolDiagnosisAgent",
     "DynamicReconfigAgent",
     "PredictiveMaintenanceAgent",

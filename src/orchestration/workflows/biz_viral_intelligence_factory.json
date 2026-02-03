@@ -1,0 +1,31 @@
+{
+    "name": "Viral Intelligence Factory",
+    "id": "biz_viral_intelligence_factory",
+    "description": "Identifies viral patterns and generates high-impact hooks for social media.",
+    "steps": [
+        {
+            "id": "viral_pattern_discovery",
+            "agent": "GeneralistAgent",
+            "description": "Scan TikTok, YouTube Shorts, and Instagram Reels for high-velocity engagement patterns.",
+            "depends_on": []
+        },
+        {
+            "id": "hook_matrix_generation",
+            "agent": "ContentProducerAgent",
+            "description": "Generate multiple high-impact hook variations based on discovered viral patterns.",
+            "depends_on": ["viral_pattern_discovery"]
+        },
+        {
+            "id": "virality_audit",
+            "agent": "VerificationAgent",
+            "description": "Evaluate hooks against psychological triggers, brand safety, and engagement potential.",
+            "depends_on": ["hook_matrix_generation"]
+        },
+        {
+            "id": "final_asset_packaging",
+            "agent": "ContentProducerAgent",
+            "description": "Package the best-performing hooks into ready-to-use content templates.",
+            "depends_on": ["virality_audit"]
+        }
+    ]
+}

@@ -85,7 +85,8 @@ class MemoryCompressor:
         # Simplified for demonstration: Group items by shared metadata tags
         groups: dict[str, list[MemoryItem]] = {}
         for m in memories:
-            tag = m.metadata.get("agent") or m.metadata.get("topic", "general")
+            # Phase 170+: Prefer topic for cross-agent compression clusters
+            tag = m.metadata.get("topic") or m.metadata.get("agent") or "general"
             if tag not in groups:
                 groups[tag] = []
             groups[tag].append(m)

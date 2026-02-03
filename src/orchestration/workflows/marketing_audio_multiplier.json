@@ -1,0 +1,31 @@
+{
+    "name": "Audio Content Multiplier",
+    "id": "marketing_audio_multiplier",
+    "description": "Converts text-based content into high-quality audio assets (Podcasts, Voiceovers).",
+    "steps": [
+        {
+            "id": "text_extraction",
+            "agent": "ContentProducerAgent",
+            "description": "Extract core messaging and script-ready text from existing blog posts or video transcripts.",
+            "depends_on": []
+        },
+        {
+            "id": "voice_profile_selection",
+            "agent": "NeuralSynthesisAgent",
+            "description": "Select the optimal voice profile and tone for the target audience.",
+            "depends_on": ["text_extraction"]
+        },
+        {
+            "id": "audio_synthesis",
+            "agent": "ContentProducerAgent",
+            "description": "Synthesize high-quality audio using TTS engines with the selected voice profile.",
+            "depends_on": ["voice_profile_selection"]
+        },
+        {
+            "id": "distribution_staging",
+            "agent": "AutopilotAgent",
+            "description": "Stage the audio assets for podcast distribution and social media integration.",
+            "depends_on": ["audio_synthesis"]
+        }
+    ]
+}

@@ -12,6 +12,7 @@ Purpose:
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -176,7 +177,7 @@ class CompletionRateEvaluator:
                 missing_str += f" and {len(missing) - 3} more"
             reason = f"Missing {len(missing)} artifacts: {missing_str} ({completion_rate:.1%})"
 
-        return {
+        result = {
             "query_id": query_id,
             "completion_rate": completion_rate,
             "missing_outputs": missing,
@@ -184,6 +185,43 @@ class CompletionRateEvaluator:
             "status": status,
             "reason": reason,
         }
+
+        # PHASE 120: Optional mesh submission via environment variable or kwarg
+        if kwargs.get("submit_to_mesh") or os.getenv("VO3LK3R_SUBMIT_TO_MESH") == "1":
+            try:
+                # We use a background task if an event loop is running, otherwise we run it sync
+                import asyncio
+
+                from src.governance.eval_mesh import get_eval_mesh
+
+                mesh = get_eval_mesh()
+                agent = kwargs.get("target_agent") or str(query_id).split("_")[0]
+
+                coro = mesh.submit_evaluation(
+                    target_agent=agent,
+                    evaluator_agent="CompletionRateEvaluator",
+                    score=completion_rate,
+                    feedback=reason,
+                    context={
+                        "query_id": query_id,
+                        "missing": missing,
+                        "present": present,
+                    },
+                )
+
+                try:
+                    loop = asyncio.get_running_loop()
+                    if loop.is_running():
+                        loop.create_task(coro)
+                    else:
+                        asyncio.run(coro)
+                except RuntimeError:
+                    asyncio.run(coro)
+
+            except Exception as e:
+                logger.warning(f"Failed to submit evaluation to mesh: {e}")
+
+        return result
 
     async def evaluate_async(
         self,

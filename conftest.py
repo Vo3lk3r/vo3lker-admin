@@ -8,23 +8,26 @@ Why:
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import os
 import sys
 from pathlib import Path
+
+import pytest
 
 # PHASE 101/120: Enable Test Mode for Governance Bypass
 os.environ["VO3LK3R_TEST_MODE"] = "1"
 
 # PHASE 301: Initialize Dependency Injection Container
 from src.container import initialize_vo3lkr
+
 _container = initialize_vo3lkr()
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PROMPTOPS = ROOT / "promptops"
 
-
-import pytest  # noqa: E402
 
 # Ensure repo-root is first so `import src.*` works reliably.
 if str(ROOT) not in sys.path:
@@ -55,11 +58,20 @@ def mock_alignment_monitor(monkeypatch):
     except (ImportError, AttributeError):
         pass
 
+    # 2. Mock purpose_engine AlignmentMonitor
+    try:
+        from src.purpose_engine import AlignmentMonitor  # noqa: F401
+
+        def mock_check_alignment(*args, **kwargs):
+            return {"alignment_score": 1.0, "violations": []}
+
+        monkeypatch.setattr("src.purpose_engine.AlignmentMonitor.check_alignment", mock_check_alignment)
+    except (ImportError, AttributeError):
+        pass
+
 
 # Fallback: run coroutine-based test functions without requiring pytest-asyncio plugin.
 # Some CI/dev setups may not have pytest-asyncio installed; run async tests using asyncio loop.
-import asyncio
-import inspect
 
 
 def pytest_pyfunc_call(pyfuncitem):
@@ -85,22 +97,38 @@ def pytest_pyfunc_call(pyfuncitem):
     # Defer to default pytest behaviour for non-coroutine functions
     return None
 
-    # 2. Mock purpose_engine AlignmentMonitor
-    try:
-        from src.purpose_engine import AlignmentMonitor  # noqa: F401
-
-        def mock_check_alignment(*args, **kwargs):
-            return {"alignment_score": 1.0, "violations": []}
-
-        monkeypatch.setattr("src.purpose_engine.AlignmentMonitor.check_alignment", mock_check_alignment)
-    except (ImportError, AttributeError):
-        pass
-
 
 @pytest.fixture(autouse=True)
 def container():
     """Provides the DI container and resets it between tests."""
+
+    # PHASE 120: Reset manual singletons that don't use dependency-injector
+    for module_name, module in list(sys.modules.items()):
+        if module_name.startswith("src"):
+            try:
+                for _, obj in inspect.getmembers(module):
+                    if inspect.isclass(obj) and hasattr(obj, "_instance"):
+                        # print(f"DEBUG: Resetting singleton {module_name}.{name}")
+                        obj._instance = None
+                        if hasattr(obj, "_initialized"):
+                            obj._initialized = False
+            except Exception:
+                continue
+
     _container.reset_singletons()
     # Apply test-specific overrides if needed here
+
+    # PHASE 129/130: Clear governance data directories
+    import shutil
+
+    data_paths = ["data/intuition", "data/checkpoints", "data/eval"]
+    for p in data_paths:
+        if os.path.exists(p):
+            import contextlib
+
+            with contextlib.suppress(Exception):
+                shutil.rmtree(p)
+        os.makedirs(p, exist_ok=True)
+
     yield _container
     _container.reset_singletons()

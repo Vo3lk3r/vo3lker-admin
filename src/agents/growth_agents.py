@@ -3,15 +3,15 @@ from datetime import datetime
 from typing import Any
 
 from src.agents.base import Agent
-from src.llm_client import LLMClient
-from src.prompts import render
-from src.utils.platform_connectors import (
+from src.connectors.api_services import (
     get_google_ads_connector,
     get_meta_ads_connector,
     get_shopify_connector,
     get_tiktok_connector,
     get_youtube_connector,
 )
+from src.llm_client import LLMClient
+from src.prompts import render
 
 
 class AdsManagerAgent(Agent):

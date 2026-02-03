@@ -122,3 +122,17 @@ def get_autonomous_tool_manager():
     if _manager is None:
         _manager = AutonomousToolManager()
     return _manager
+
+
+async def reset_autonomous_tool_manager_singleton_async():
+    """Resets the AutonomousToolManager singleton instance asynchronously."""
+    global _manager
+    if _manager is not None:
+        await _manager.close()
+        _manager = None
+
+
+def reset_autonomous_tool_manager_singleton():
+    """Resets the AutonomousToolManager singleton instance."""
+    global _manager
+    _manager = None

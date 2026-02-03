@@ -118,4 +118,4 @@ def test_evidence_bundle_creation_and_manifest(integration_setup, tmp_path):
     chain_path = case_root / "00_INDEX" / "chain.json"
     if chain_path.exists():
         chain = json.loads(chain_path.read_text(encoding="utf-8"))
-        assert chain["case_id"] == "INTEG-001"
+        assert chain["metadata"]["case_id"] == "INTEG-001"

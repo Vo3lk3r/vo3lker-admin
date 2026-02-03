@@ -1,5 +1,4 @@
 import asyncio
-import os
 import shutil
 from pathlib import Path
 
@@ -67,12 +66,13 @@ async def test_phase_127_evaluation_recording():
 
 
 @pytest.mark.asyncio
-async def test_phase_127_orchestrator_integration():
+async def test_phase_127_orchestrator_integration(monkeypatch):
     print("\n--- Testing Phase 127: Orchestrator Integration ---")
 
     # Ensure test mode to avoid real LLM calls if possible
-    os.environ["VO3LK3R_TEST_MODE"] = "1"
-    os.environ["VO3LK3R_DISABLE_SPECULATION"] = "1"
+    monkeypatch.setenv("VO3LK3R_TEST_MODE", "1")
+    monkeypatch.setenv("VO3LK3R_DISABLE_SPECULATION", "1")
+    monkeypatch.setenv("VO3LK3R_FORCE_GOVERNANCE", "1")
 
     orchestrator = AgentOrchestrator(max_workers=1)
 

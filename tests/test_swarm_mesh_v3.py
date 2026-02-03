@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import sys
 from pathlib import Path
 
@@ -9,7 +10,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from src.agent_orchestrator import AgentOrchestrator
 from src.agents.base import AgentConfig
-from src.agents.economic_governance import get_economic_engine
+from src.agents.economic_governance import SwarmBudget, get_economic_engine
 from src.agents.implementations import GeneralistAgent
 from src.agents.resource_trading import OrderType, ResourceType, get_market_engine
 from src.agents.service_discovery import get_discovery_engine
@@ -32,18 +33,30 @@ async def test_integrated_swarm_mesh_functionality():
     market = get_market_engine()
     discovery = get_discovery_engine()
     consensus = get_consensus_engine()
+
+    logging.info(f"DEBUG TEST: discovery.memory ID: {id(discovery.memory)}")
+    logging.info(f"DEBUG TEST: market.memory ID: {id(market.memory)}")
+
+    if hasattr(discovery.memory, "vector_store"):
+        logging.info(f"DEBUG TEST: discovery.memory.vector_store ID: {id(discovery.memory.vector_store)}")
+    if hasattr(market.memory, "vector_store"):
+        logging.info(f"DEBUG TEST: market.memory.vector_store ID: {id(market.memory.vector_store)}")
     orchestrator = AgentOrchestrator()
+
+    print(f"DEBUG_ID: discovery.memory ID: {id(discovery.memory)}")
+    print(f"DEBUG_ID: market.memory ID: {id(market.memory)}")
+
+    if hasattr(discovery.memory, "local_manager"):
+        print(f"DEBUG_ID: discovery.memory is Federated. local_manager ID: {id(discovery.memory.local_manager)}")
+    if hasattr(market.memory, "local_manager"):
+        print(f"DEBUG_ID: market.memory is Federated. local_manager ID: {id(market.memory.local_manager)}")
 
     swarm_a = "swarm_alpha"
     swarm_b = "swarm_beta"
 
     # --- PHASE 90: Budget Setup ---
-    economic.budgets[swarm_a] = type(
-        "obj", (object,), {"swarm_id": swarm_a, "total_budget": 1000.0, "spent": 100.0, "last_transaction": None}
-    )
-    economic.budgets[swarm_b] = type(
-        "obj", (object,), {"swarm_id": swarm_b, "total_budget": 500.0, "spent": 50.0, "last_transaction": None}
-    )
+    economic.budgets[swarm_a] = SwarmBudget(swarm_id=swarm_a, total_budget=1000.0, spent=100.0, last_transaction=None)
+    economic.budgets[swarm_b] = SwarmBudget(swarm_id=swarm_b, total_budget=500.0, spent=50.0, last_transaction=None)
 
     # --- PHASE 92: Service Discovery ---
     # Swarm B registers a capability
@@ -69,8 +82,39 @@ async def test_integrated_swarm_mesh_functionality():
     await market.match_orders()
 
     # Verify trade in mesh
-    items = discovery.memory.search("TRADE EXECUTED", limit=10)
-    assert any(i.metadata.get("type") == "trade_execution" for i in items)
+    # Manual check of the memory items to verify storage
+    # In test mode, VectorStore.query() with empty string returns LATEST items.
+    items = discovery.memory.search("", limit=100)
+    logging.info(f"DEBUG: Found {len(items)} items in discovery.memory search('')")
+    for i, item in enumerate(items):
+        logging.info(f"DEBUG: Item {i}: content='{item.content[:50]}', metadata={item.metadata}")
+
+    trade_executed = False
+    logging.info(f"Debug: Scanning {len(items)} memory items for trade_execution...")
+    for item in items:
+        if item.metadata.get("type") == "trade_execution":
+            trade_executed = True
+            print(f"✅ Found trade execution in mesh: {item.content}")
+            break
+
+    # Fallback: if search("") didn't find it, check if we can find it by keyword "TRADE"
+    if not trade_executed:
+        print("Debug: search('') failed, trying search('TRADE')...")
+        items = discovery.memory.search("TRADE", limit=100)
+        for item in items:
+            if item.metadata.get("type") == "trade_execution":
+                trade_executed = True
+                print(f"✅ Found trade execution in mesh via keyword: {item.content}")
+                break
+
+    if not trade_executed:
+        print("❌ Trade execution NOT found in mesh search results!")
+        # Force list all items for debugging
+        all_items = discovery.memory.search("", limit=20)
+        for i, item in enumerate(all_items):
+            print(f"Item {i}: type={item.metadata.get('type')} content={item.content[:50]}")
+
+    assert trade_executed, "Trade execution record missing from Federated Mesh"
 
     # --- PHASE 89: Consensus ---
     # Propose a global policy update

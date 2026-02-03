@@ -47,7 +47,9 @@ class RoutingEngine:
             return 0.0
         return sum(history) / len(history)
 
-    async def route_optimized(self, prompt: str, task_category: str = "general", tier: ModelTier = ModelTier.AUTO) -> str:
+    async def route_optimized(
+        self, prompt: str, task_category: str = "general", tier: ModelTier = ModelTier.AUTO
+    ) -> str:
         """
         PHASE 131: Intelligent Routing via NAS.
         Uses NASManager to determine the optimal configuration for a task.
@@ -57,6 +59,7 @@ class RoutingEngine:
 
         # 1. Check if we should use NAS for this routing decision
         from src.agents.nas_manager import get_nas_manager
+
         nas = get_nas_manager()
 
         # We use NAS for complex or previously identified bottleneck categories
@@ -77,6 +80,9 @@ class RoutingEngine:
             return self._get_model_for_tier(ModelTier.FAST)
 
     def route(self, prompt: str, tier: ModelTier = ModelTier.AUTO) -> str:
+        # Respect explicit tier if provided
+        if tier != ModelTier.AUTO:
+            return self._get_model_for_tier(tier)
 
         # 1. Analyze complexity
         is_complex = any(

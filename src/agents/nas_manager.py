@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class NASArchitecture:
     """PHASE 146/131: Data structure for agent architecture suggestions."""
+
     model_tier: str = "fast"
     prompt_strategy: str = "direct"
     temperature: float = 0.5
@@ -36,6 +37,7 @@ class NASManager(Agent):
         self.state_manager = get_shared_state_manager()
         self.metrics_engine = get_metrics_engine()
         from src.llm_client import get_llm_client
+
         self.llm = get_llm_client()
 
     async def search_optimal_architecture(self, task: str, category: str) -> NASArchitecture:
@@ -47,11 +49,15 @@ class NASManager(Agent):
 
         # 1. Gather recent traces for context
         from src.analytics.trace_manager import trace_manager
+
         recent_traces = trace_manager.get_recent_traces(limit=3)
         trace_context = ""
         import json
+
         if recent_traces:
-            trace_context = "Recent system traces (CoT):\n" + json.dumps([{"agent": t.get("agent_name"), "status": t.get("status")} for t in recent_traces], indent=2)
+            trace_context = "Recent system traces (CoT):\n" + json.dumps(
+                [{"agent": t.get("agent_name"), "status": t.get("status")} for t in recent_traces], indent=2
+            )
 
         if self.llm.is_available():
             try:
@@ -60,9 +66,7 @@ class NASManager(Agent):
                 user_prompt = f"Optimize architecture for:\nTask: {task}\nCategory: {category}\n\n{trace_context}\n\nReturn JSON with keys: model_tier (precise/fast/local), prompt_strategy, temperature, max_tokens, reasoning."
 
                 response = await self.llm.generate_async(
-                    system_prompt=system_prompt,
-                    user_prompt=user_prompt,
-                    json_mode=True
+                    system_prompt=system_prompt, user_prompt=user_prompt, json_mode=True
                 )
 
                 data = json.loads(response["content"])
@@ -72,14 +76,19 @@ class NASManager(Agent):
                     prompt_strategy=data.get("prompt_strategy", "direct"),
                     temperature=float(data.get("temperature", 0.5)),
                     max_tokens=int(data.get("max_tokens", 2048)),
-                    reasoning=data.get("reasoning", "LLM-optimized architecture.")
+                    reasoning=data.get("reasoning", "LLM-optimized architecture."),
                 )
             except Exception as e:
                 self.logger.error(f"NAS Search failed: {e}. Falling back to defaults.")
 
         # Heuristic fallback if LLM is unavailable or fails
         if any(kw in category.lower() for kw in ["legal", "security", "finance", "audit"]):
-            return NASArchitecture(model_tier="precise", prompt_strategy="COT", temperature=0.2, reasoning="Heuristic: Critical domain detected.")
+            return NASArchitecture(
+                model_tier="precise",
+                prompt_strategy="COT",
+                temperature=0.2,
+                reasoning="Heuristic: Critical domain detected.",
+            )
 
         return NASArchitecture(model_tier="fast", reasoning="Heuristic: Standard task fallback.")
 
@@ -97,8 +106,7 @@ class NASManager(Agent):
 
         # 4. Update shared state
         await self.state_manager.set(
-            "global:nas:last_analysis",
-            {"metrics": metrics, "bottlenecks": bottlenecks, "suggestions": suggestions}
+            "global:nas:last_analysis", {"metrics": metrics, "bottlenecks": bottlenecks, "suggestions": suggestions}
         )
 
         return {"status": "success", "bottlenecks_found": len(bottlenecks), "suggestions": suggestions}
@@ -119,12 +127,11 @@ class NASManager(Agent):
                 user_prompt = f"Agent to split: {agent_id}\nTarget: Reduce latency and increase specialization.\n\nReturn JSON with keys: sub_agent_a (name, role, goal), sub_agent_b (name, role, goal), rationale."
 
                 response = await self.llm.generate_async(
-                    system_prompt=system_prompt,
-                    user_prompt=user_prompt,
-                    json_mode=True
+                    system_prompt=system_prompt, user_prompt=user_prompt, json_mode=True
                 )
 
                 import json
+
                 proposal = json.loads(response["content"])
 
                 # 2. Persist proposal to state

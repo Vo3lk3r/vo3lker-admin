@@ -13,8 +13,9 @@ class MockAgent(Agent):
 
 
 @pytest.mark.asyncio
-async def test_phase_122_adversarial_guard():
+async def test_phase_122_adversarial_guard(monkeypatch):
     print("\n--- Testing Phase 122: Adversarial Drift Detection & Injection Guard ---")
+    monkeypatch.setenv("VO3LK3R_FORCE_GOVERNANCE", "1")
 
     orchestrator = AgentOrchestrator(max_workers=1)
     guard = get_adversarial_guard()

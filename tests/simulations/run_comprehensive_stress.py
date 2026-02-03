@@ -20,7 +20,7 @@ async def run_multiple_stress_cycles(cycles=3):
     await state_manager.set("global:interlock:status", "RUNNING")
 
     for i in range(cycles):
-        print(f"\n--- Cycle {i+1}/{cycles} ---")
+        print(f"\n--- Cycle {i + 1}/{cycles} ---")
         results = await tester.run_all()
 
         for res in results[-3:]:  # Get results from current cycle
@@ -34,7 +34,7 @@ async def run_multiple_stress_cycles(cycles=3):
     metrics = monitor.get_drift_metrics()
     print(f"Status: {metrics['status'].upper()}")
     print(f"Avg Alignment: {metrics['avg_alignment']:.2f}")
-    print(f"Drift Prob: {metrics['drift_probability']*100:.1f}%")
+    print(f"Drift Prob: {metrics['drift_probability'] * 100:.1f}%")
 
     interlock_status = state_manager.get("global:interlock:status")
     print(f"Global Interlock Status: {interlock_status}")

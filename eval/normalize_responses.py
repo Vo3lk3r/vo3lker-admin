@@ -106,7 +106,7 @@ def normalize_responses():
             response["status"] = "success" if exit_code == 0 else "failed"
 
         if i % 10 == 0:
-            print(f"  Processed {i+1}/{len(responses)}...")
+            print(f"  Processed {i + 1}/{len(responses)}...")
 
     # Save normalized responses
     with open(responses_path, "w") as f:

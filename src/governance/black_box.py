@@ -97,3 +97,9 @@ def get_black_box():
     if _black_box is None:
         _black_box = BlackBoxRecorder()
     return _black_box
+
+
+def reset_black_box_singleton():
+    """Resets the BlackBoxRecorder singleton instance."""
+    global _black_box
+    _black_box = None

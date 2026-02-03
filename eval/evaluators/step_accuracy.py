@@ -152,8 +152,9 @@ class StepAccuracyEvaluator:
                                 # Ensure actual_name is a string before regex search
                                 name_to_check = str(actual_name) if actual_name is not None else ""
                                 # Handle case where expected_step might contain regex chars
-                                # If it looks like a regex (contains * or .), use search
-                                if "*" in str(expected_step) or "." in str(expected_step):
+                                # If it looks like a regex (contains common regex markers), use search
+                                regex_markers = r"[*.\\[\]()+?|^$]"
+                                if re.search(regex_markers, str(expected_step)):
                                     if re.search(str(expected_step), name_to_check, re.IGNORECASE):
                                         matched_step = actual_step_data
                                         break
