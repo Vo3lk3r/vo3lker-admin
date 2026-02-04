@@ -1,5 +1,5 @@
--e git+https://github.com/Vo3lk3r/vo3lker-admin.git@2bf64a8478b5071bbd44ebe42c025d04a0d31bd6#egg=vo3lkr_automation
--e git+https://github.com/Vo3lk3r/vo3lker-admin.git@2bf64a8478b5071bbd44ebe42c025d04a0d31bd6#egg=vo3lkr_setup_check
+-e git+https://github.com/Vo3lk3r/vo3lker-admin.git@v3.0.0#egg=vo3lkr_automation
+-e git+https://github.com/Vo3lk3r/vo3lker-admin.git@v3.0.0#egg=vo3lkr_setup_check
 accelerate==1.12.0
 aiohappyeyeballs==2.6.1
 aiohttp==3.13.3
