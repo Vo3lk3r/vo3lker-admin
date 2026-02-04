@@ -111,6 +111,7 @@ class Settings:
     log_format: str
     timezone: str
     app_env: str
+    log_retention_days: int
 
     # MCP
     mcp_server_name: str
@@ -340,8 +341,49 @@ def load_settings() -> Settings:
     stripe_api_key = _env("STRIPE_API_KEY", "")
 
     # Security
-    admin_override_token = _env("VO3LK3R_ADMIN_OVERRIDE_TOKEN", "VO3LK3R_ADMIN_OVERRIDE")
+    admin_override_token = _env("VO3LK3R_ADMIN_OVERRIDE_TOKEN", "")
+    if not admin_override_token:
+        admin_override_token = "VO3LK3R_ADMIN_OVERRIDE"
+
+    if app_env == "prod" and admin_override_token == "VO3LK3R_ADMIN_OVERRIDE":
+        raise ConfigError(
+            "Default admin override token is not allowed in production. Set VO3LK3R_ADMIN_OVERRIDE_TOKEN.",
+            context=ErrorContext(
+                file_path="config.py",
+                function_name="load_settings",
+                affected_data={"env_var": "VO3LK3R_ADMIN_OVERRIDE_TOKEN"},
+            ),
+        )
     state_encryption_enabled = _env_bool("VO3LK3R_STATE_ENCRYPTION_ENABLED", True)
+
+    default_quantum_secret = "default_quantum_resonance_seed_2026_lattice_v1"
+    default_quantum_salt = "lattice_salt_phase_145_vo3lk3r_v1"
+    quantum_secret = _env("VO3LK3R_QUANTUM_SECRET", default_quantum_secret)
+    quantum_salt = _env("VO3LK3R_QUANTUM_SALT", default_quantum_salt)
+    if app_env == "prod" and (quantum_secret == default_quantum_secret or quantum_salt == default_quantum_salt):
+        raise ConfigError(
+            "Default quantum secrets are not allowed in production. Set VO3LK3R_QUANTUM_SECRET and VO3LK3R_QUANTUM_SALT.",
+            context=ErrorContext(
+                file_path="config.py",
+                function_name="load_settings",
+                affected_data={
+                    "env_vars": ["VO3LK3R_QUANTUM_SECRET", "VO3LK3R_QUANTUM_SALT"],
+                },
+            ),
+        )
+
+    log_retention_days = _env_int("VO3LK3R_LOG_RETENTION_DAYS", 90)
+    if log_retention_days <= 0:
+        raise RangeValidationError(
+            "log_retention_days",
+            min_val=1,
+            actual=log_retention_days,
+            context=ErrorContext(
+                file_path="config.py",
+                function_name="load_settings",
+                affected_data={"env_var": "VO3LK3R_LOG_RETENTION_DAYS"},
+            ),
+        )
 
     return Settings(
         # Project Paths
@@ -382,6 +424,7 @@ def load_settings() -> Settings:
         log_format=log_format,
         timezone=_env("VO3LK3R_TZ", "Europe/Berlin"),
         app_env=app_env,
+        log_retention_days=log_retention_days,
         # MCP
         mcp_server_name=mcp_server_name,
         mcp_server_version=mcp_server_version,
@@ -434,8 +477,8 @@ def load_settings() -> Settings:
         shopify_access_token=_env("SHOPIFY_ADMIN_ACCESS_TOKEN", ""),
         digistore24_api_key=_env("DIGISTORE24_API_KEY", ""),
         # Quantum Resilience
-        quantum_secret=_env("VO3LK3R_QUANTUM_SECRET", "default_quantum_resonance_seed_2026_lattice_v1"),
-        quantum_salt=_env("VO3LK3R_QUANTUM_SALT", "lattice_salt_phase_145_vo3lk3r_v1"),
+        quantum_secret=quantum_secret,
+        quantum_salt=quantum_salt,
     )
 
 

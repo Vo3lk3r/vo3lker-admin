@@ -16,6 +16,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Security scan - gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          args: "--redact --verbose"
+
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -25,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          if [ -f requirements.lock ]; then pip install -r requirements.lock; else pip install -r requirements.txt; fi
           pip install -r requirements-dev.txt
 
       - name: Install quality tools
@@ -43,7 +48,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=60
+          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=70
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -57,19 +62,17 @@ jobs:
         if: always()
         run: |
           mkdir -p security_reports
-          pip-audit -f json -o security_reports/pip_audit.json || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
-          pip-audit -f markdown -o security_reports/pip_audit.md || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
+          pip-audit -f json -o security_reports/pip_audit.json
+          pip-audit -f markdown -o security_reports/pip_audit.md
           echo "## pip-audit summary" >> $GITHUB_STEP_SUMMARY
           if [ -f security_reports/pip_audit.md ]; then cat security_reports/pip_audit.md >> $GITHUB_STEP_SUMMARY; fi
-        continue-on-error: true
 
       - name: Security scan - bandit (baseline)
         if: always()
         run: |
-          bandit -r src/ -q -f txt -o security_reports/bandit.txt || echo "⚠️  bandit found issues (non-blocking)"
+          bandit -r src/ -q -f txt -o security_reports/bandit.txt
           echo "## bandit summary" >> $GITHUB_STEP_SUMMARY
           if [ -f security_reports/bandit.txt ]; then echo "\n\n" >> $GITHUB_STEP_SUMMARY; tail -n +1 security_reports/bandit.txt >> $GITHUB_STEP_SUMMARY; fi
-        continue-on-error: true
 
       - name: Upload security reports
         uses: actions/upload-artifact@v4

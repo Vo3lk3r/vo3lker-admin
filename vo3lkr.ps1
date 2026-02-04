@@ -1185,12 +1185,23 @@ function Invoke-Audit {
   }
 
   $auditScript = Join-Path $PSScriptRoot 'check.ps1'
-  if (-not (Test-Path -LiteralPath $auditScript)) {
-    throw "Audit script not found: $auditScript"
+  if (Test-Path -LiteralPath $auditScript) {
+    Write-Host "=== VO3LK3R AUDIT (Legacy) ===" -ForegroundColor Cyan
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $auditScript
   }
-
-  Write-Host "=== VO3LK3R AUDIT ===" -ForegroundColor Cyan
-  & pwsh -NoProfile -ExecutionPolicy Bypass -File $auditScript
+  else {
+    Write-Host "=== VO3LK3R AUDIT (Python) ===" -ForegroundColor Cyan
+    $setupCheck = Join-Path $RepoRoot 'src/setup_check.py'
+    if (-not (Test-Path -LiteralPath $setupCheck)) {
+      throw "Audit script not found: $setupCheck"
+    }
+    $venvPython = Get-VenvPythonPath -RepoRoot $RepoRoot
+    if (-not (Test-Path -LiteralPath $venvPython)) {
+      throw "Venv python not found for audit: $venvPython"
+    }
+    & $venvPython $setupCheck
+    if ($LASTEXITCODE -ne 0) { throw "Audit failed with exit code $LASTEXITCODE" }
+  }
 
   # System foundation checks (created by bootstrap)
   Write-Host "`n--- System Foundation Check ---" -ForegroundColor Cyan
@@ -1510,7 +1521,7 @@ function Invoke-Verify {
     @{ Name = 'Quality gate (tools/quality_gate.py)'; Skip = $false },
     @{ Name = 'Patches size guard (patches/ <= limit)'; Skip = $false },
     @{ Name = 'Governance audit (vo3lkr.ps1 audit)'; Skip = [bool]$SkipAudit },
-    @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack },
+    @{ Name = 'Build statepack (repo snapshot)'; Skip = [bool]$SkipStatepack },
     @{ Name = 'Evaluation metrics (eval/evaluation.py)'; Skip = $false }
   )
 
@@ -1521,19 +1532,19 @@ function Invoke-Verify {
   $qualityGateExit = $null
   $qualityGateStatus = $null
 
-  $inputAbs = $(if ([System.IO.Path]::IsPathRooted($InputPath)) {
-      [System.IO.Path]::GetFullPath($InputPath)
-    }
-    else {
-      [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $InputPath))
-    })
+  if ([System.IO.Path]::IsPathRooted($InputPath)) {
+    $inputAbs = [System.IO.Path]::GetFullPath($InputPath)
+  }
+  else {
+    $inputAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $InputPath))
+  }
 
-  $outDirAbs = $(if ([System.IO.Path]::IsPathRooted($Out)) {
-      [System.IO.Path]::GetFullPath($Out)
-    }
-    else {
-      [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $Out))
-    })
+  if ([System.IO.Path]::IsPathRooted($Out)) {
+    $outDirAbs = [System.IO.Path]::GetFullPath($Out)
+  }
+  else {
+    $outDirAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $Out))
+  }
 
   $statepackOutRel = $StatepackOut
   $statepackOutAbs = $null
@@ -1601,7 +1612,7 @@ function Invoke-Verify {
       & $Action
       $sw.Stop()
 
-      $exitCode = $(if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 })
+      if ($LASTEXITCODE) { $exitCode = [int]$LASTEXITCODE } else { $exitCode = 0 }
       if ($exitCode -ne 0) {
         throw "Non-zero exit code: $exitCode"
       }
@@ -1611,7 +1622,7 @@ function Invoke-Verify {
     }
     catch {
       $sw.Stop()
-      $exitCode = $(if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 1 })
+      if ($LASTEXITCODE) { $exitCode = [int]$LASTEXITCODE } else { $exitCode = 1 }
       $msg = $_.Exception.Message
 
       Write-Host "[FAIL] $Name" -ForegroundColor Red
@@ -1638,13 +1649,26 @@ function Invoke-Verify {
     }
 
     # Step 2: deps
-    $reqPath = Join-Path $RepoRoot 'requirements.txt'
+    $reqTxt = Join-Path $RepoRoot 'requirements.txt'
+    $reqLock = Join-Path $RepoRoot 'requirements.lock'
+    if (Test-Path -LiteralPath $reqLock) { $reqPath = $reqLock } else { $reqPath = $reqTxt }
     $step2Cmd = "`"$venvPythonResolved`" -m pip install -r `"$reqPath`""
     Run-Step -Index 2 -Total $total -Name $steps[1].Name -Skip $steps[1].Skip -CommandDisplay $step2Cmd -Action {
       if (-not (Test-Path -LiteralPath $reqPath)) {
-        throw "requirements.txt not found: $reqPath"
+        throw "requirements file not found: $reqPath"
       }
-      & $venvPythonResolved -m pip install -r $reqPath
+      $hashesPresent = $false
+      try {
+        $hashesPresent = Select-String -Path $reqPath -Pattern "--hash=" -Quiet
+      }
+      catch { $hashesPresent = $false }
+      if ($env:VO3LK3R_REQUIRE_HASHED_DEPS -eq "1" -and -not $hashesPresent) {
+        throw "Hash-pinned dependencies required (set --hash= entries in requirements.lock)."
+      }
+      $pipArgs = @("install")
+      if ($hashesPresent) { $pipArgs += "--require-hashes" }
+      $pipArgs += @("-r", $reqPath)
+      & $venvPythonResolved -m pip @pipArgs
     }
 
     # Step 3: compile
@@ -1656,9 +1680,10 @@ function Invoke-Verify {
 
     # Step 4: tests
     $testsRunner = Join-Path $RepoRoot 'tests\run.py'
-    $step4Cmd = "`"$venvPythonResolved`" -u `"$testsRunner`" --mode all --input `"$inputAbs`" --out `"$outDirAbs`""
+    if ($Smoke) { $mode = 'smoke' } else { $mode = 'all' }
+    $step4Cmd = "`"$venvPythonResolved`" -u `"$testsRunner`" --mode $mode --input `"$inputAbs`" --out `"$outDirAbs`""
     Run-Step -Index 4 -Total $total -Name $steps[3].Name -Skip $steps[3].Skip -CommandDisplay $step4Cmd -Action {
-      & $venvPythonResolved -u $testsRunner --mode all --input $inputAbs --out $outDirAbs
+      & $venvPythonResolved -u $testsRunner --mode $mode --input $inputAbs --out $outDirAbs
 
       if ($Smoke) {
         $smokeScript = Join-Path $RepoRoot 'tools\smoke_tagging.ps1'
@@ -1684,7 +1709,8 @@ function Invoke-Verify {
     $gateScript = Join-Path $RepoRoot 'tools\quality_gate.py'
     $gateArgs = @($gateScript, '--out', $outDirAbs)
     if ($qualityGateStrict) { $gateArgs += '--strict' }
-    $step5Cmd = "`"$venvPythonResolved`" -u `"$gateScript`" --out `"$outDirAbs`"" + $(if ($qualityGateStrict) { " --strict" } else { "" })
+    if ($qualityGateStrict) { $gateSuffix = " --strict" } else { $gateSuffix = "" }
+    $step5Cmd = "`"$venvPythonResolved`" -u `"$gateScript`" --out `"$outDirAbs`"" + $gateSuffix
     Run-Step -Index 5 -Total $total -Name $steps[4].Name -Skip $steps[4].Skip -CommandDisplay $step5Cmd -Action {
       if (-not (Test-Path -LiteralPath $gateScript)) {
         throw "Quality gate script not found: $gateScript"
@@ -1693,7 +1719,7 @@ function Invoke-Verify {
       [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
       $OutputEncoding = [System.Text.Encoding]::UTF8
       & $venvPythonResolved -u @gateArgs
-      $qualityGateExit = $(if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 })
+      if ($LASTEXITCODE) { $qualityGateExit = [int]$LASTEXITCODE } else { $qualityGateExit = 0 }
     }
 
     # Step 6: patches size guard
@@ -1737,11 +1763,20 @@ function Invoke-Verify {
 
       & $venvPythonResolved -u $evalScript --output $outDirAbs 2>&1 | Tee-Object -Variable evalOutput | Out-Null
 
-      $evalExit = $(if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 })
+      if ($LASTEXITCODE) { $evalExit = [int]$LASTEXITCODE } else { $evalExit = 0 }
+      $evalStrict = $false
+      if ($strictGateBool -eq $true -or $CI -or $env:VO3LK3R_STRICT_EVAL -eq "1") {
+        $evalStrict = $true
+      }
       if ($evalExit -ne 0) {
-        Write-Host "[WARN] Evaluation failed with exit code $evalExit (non-critical)" -ForegroundColor Yellow
-        # Don't throw; evaluation failure doesn't block verify
-        $global:LASTEXITCODE = 0
+        if ($evalStrict) {
+          throw "Evaluation failed with exit code $evalExit"
+        }
+        else {
+          Write-Host "[WARN] Evaluation failed with exit code $evalExit (non-critical)" -ForegroundColor Yellow
+          # Don't throw; evaluation failure doesn't block verify
+          $global:LASTEXITCODE = 0
+        }
       }
 
       # Extract pass-rate from summary if available
@@ -1778,7 +1813,7 @@ function Invoke-Verify {
     }
 
     $finishedAt = Get-Date
-    $overall = $(if ($failure) { 'fail' } else { 'ok' })
+    if ($failure) { $overall = 'fail' } else { $overall = 'ok' }
 
     $failureMessage = $null
     if ($failure) {
@@ -2347,28 +2382,83 @@ switch ($Command) {
         }
 
         # Parse flags and merge with config
-        $verifyFlag = $(if ($SkipVerify.IsPresent) { $false } elseif ($Verify.IsPresent) { $Verify } else { $(if ($null -ne $fileConfig.verify) { $fileConfig.verify } else { $true }) })
-        $ingestFlag = $(if ($SkipDaily.IsPresent) { $false } elseif ($Ingest.IsPresent) { $Ingest } else { $(if ($null -ne $fileConfig.ingest) { $fileConfig.ingest } else { $true }) })
-        $contentFlag = $(if ($SkipDaily.IsPresent) { $false } elseif ($Content.IsPresent) { $Content } else { $(if ($null -ne $fileConfig.content) { $fileConfig.content } else { $true }) })
-        $casePackFlag = $(if ($SkipDaily.IsPresent) { $false } elseif ($PSBoundParameters.ContainsKey('CasePack')) { ($CasePack -match '^(true|1)$') } else { $(if ($null -ne $fileConfig.case_pack) { $fileConfig.case_pack } else { $true }) })
-        $complianceFlag = $(if ($SkipDaily.IsPresent) { $false } elseif ($ComplianceSnapshot.IsPresent) { $ComplianceSnapshot } else { $(if ($null -ne $fileConfig.compliance_snapshot) { $fileConfig.compliance_snapshot } else { $false }) })
+        # Resolve flags with priority: CLI Skip -> CLI Explicit -> Config -> Default
+        $verifyFlag = $true
+        if ($null -ne $fileConfig.verify) { $verifyFlag = $fileConfig.verify }
+        if ($Verify.IsPresent) { $verifyFlag = $true }
+        if ($SkipVerify.IsPresent) { $verifyFlag = $false }
+
+        $ingestFlag = $true
+        if ($null -ne $fileConfig.ingest) { $ingestFlag = $fileConfig.ingest }
+        if ($Ingest.IsPresent) { $ingestFlag = $true }
+        if ($SkipDaily.IsPresent) { $ingestFlag = $false }
+
+        $contentFlag = $true
+        if ($null -ne $fileConfig.content) { $contentFlag = $fileConfig.content }
+        if ($Content.IsPresent) { $contentFlag = $true }
+        if ($SkipDaily.IsPresent) { $contentFlag = $false }
+
+        $casePackFlag = $true
+        if ($null -ne $fileConfig.case_pack) { $casePackFlag = $fileConfig.case_pack }
+        if ($PSBoundParameters.ContainsKey('CasePack')) { $casePackFlag = ($CasePack -match '^(true|1)$') }
+        if ($SkipDaily.IsPresent) { $casePackFlag = $false }
+
+        $complianceFlag = $false
+        if ($null -ne $fileConfig.compliance_snapshot) { $complianceFlag = $fileConfig.compliance_snapshot }
+        if ($ComplianceSnapshot.IsPresent) { $complianceFlag = $true }
+        if ($SkipDaily.IsPresent) { $complianceFlag = $false }
 
         $flags = @{
           verify              = $verifyFlag
           ingest              = $ingestFlag
-          connectors          = $(if ($Connectors) { $Connectors } else { $(if ($null -ne $fileConfig.connectors) { $fileConfig.connectors } else { @('telegram') }) })
+          connectors          = $(
+            $val = @('telegram')
+            if ($null -ne $fileConfig.connectors) { $val = $fileConfig.connectors }
+            if ($Connectors) { $val = $Connectors }
+            $val
+          )
           content             = $contentFlag
-          content_limit       = $(if ($ContentLimit) { $ContentLimit } else { $(if ($null -ne $fileConfig.content_limit) { $fileConfig.content_limit } else { 1 }) })
-          content_next        = $(if ($ContentNext.IsPresent) { $ContentNext } else { $(if ($null -ne $fileConfig.content_next) { $fileConfig.content_next } else { $true }) })
+          content_limit       = $(
+            $val = 1
+            if ($null -ne $fileConfig.content_limit) { $val = $fileConfig.content_limit }
+            if ($ContentLimit) { $val = $ContentLimit }
+            $val
+          )
+          content_next        = $(
+            $val = $true
+            if ($null -ne $fileConfig.content_next) { $val = $fileConfig.content_next }
+            if ($ContentNext.IsPresent) { $val = $ContentNext }
+            $val
+          )
           case_pack           = $casePackFlag
           case_id             = $(if ($CaseId) { $CaseId } else { $($fileConfig.case_id) })
           compliance_snapshot = $complianceFlag
-          snapshot_mode       = $(if ($SnapshotMode) { $SnapshotMode } else { $(if ($null -ne $fileConfig.snapshot_mode) { $fileConfig.snapshot_mode } else { 'daily' }) })
+          snapshot_mode       = $(
+            $val = 'daily'
+            if ($null -ne $fileConfig.snapshot_mode) { $val = $fileConfig.snapshot_mode }
+            if ($SnapshotMode) { $val = $SnapshotMode }
+            $val
+          )
           date_from           = $(if ($DateFrom) { $DateFrom } else { $($fileConfig.date_from) })
           date_to             = $(if ($DateTo) { $DateTo } else { $($fileConfig.date_to) })
-          snapshot_out        = $(if ($SnapshotOut) { $SnapshotOut } else { $(if ($null -ne $fileConfig.snapshot_out) { $fileConfig.snapshot_out } else { 'exports' }) })
-          build_statepack     = $(if ($BuildStatepack.IsPresent) { $BuildStatepack } else { $(if ($null -ne $fileConfig.build_statepack) { $fileConfig.build_statepack } else { $true }) })
-          build_supportpack   = $(if ($BuildSupportpack.IsPresent) { $BuildSupportpack } else { $(if ($null -ne $fileConfig.build_supportpack) { $fileConfig.build_supportpack } else { $false }) })
+          snapshot_out        = $(
+            $val = 'exports'
+            if ($null -ne $fileConfig.snapshot_out) { $val = $fileConfig.snapshot_out }
+            if ($SnapshotOut) { $val = $SnapshotOut }
+            $val
+          )
+          build_statepack     = $(
+            $val = $true
+            if ($null -ne $fileConfig.build_statepack) { $val = $fileConfig.build_statepack }
+            if ($BuildStatepack.IsPresent) { $val = $BuildStatepack }
+            $val
+          )
+          build_supportpack   = $(
+            $val = $false
+            if ($null -ne $fileConfig.build_supportpack) { $val = $fileConfig.build_supportpack }
+            if ($BuildSupportpack.IsPresent) { $val = $BuildSupportpack }
+            $val
+          )
           daily_report        = $Daily.IsPresent
           dry_run             = $DryRun.IsPresent
         }
@@ -2579,7 +2669,10 @@ switch ($Command) {
 
         if (-not $failureStep -and $errorsList.Count -gt 0) { $failureStep = $errorsList[0].step }
         if (-not $failureMessage -and $errorsList.Count -gt 0) { $failureMessage = $errorsList[0].error }
-        if (-not $failureCommand -and $errorsList.Count -gt 0) { $failureCommand = $(if ($null -ne $errorsList[0].command) { $errorsList[0].command } else { '' }) }
+        if (-not $failureCommand -and $errorsList.Count -gt 0) {
+          $cmd = $errorsList[0].command
+          if ($null -ne $cmd) { $failureCommand = $cmd } else { $failureCommand = '' }
+        }
 
         $verifyStep = $stepsList | Where-Object { $_.name -eq 'verify' } | Select-Object -First 1
         $verifyRan = $null -ne $verifyStep
@@ -2594,13 +2687,19 @@ switch ($Command) {
         $statepackOk = $statepackStep -and @('ok', 'dryrun') -contains $statepackStep.status
 
         $verifyExit = $null
-        if ($verifyRan) { $verifyExit = $(if ($verifyOk) { 0 } else { 1 }) }
+        if ($verifyRan) {
+          if ($verifyOk) { $verifyExit = 0 } else { $verifyExit = 1 }
+        }
 
         $dailyExit = $null
-        if ($dailyRan) { $dailyExit = $(if ($dailyOk) { 0 } else { 1 }) }
+        if ($dailyRan) {
+          if ($dailyOk) { $dailyExit = 0 } else { $dailyExit = 1 }
+        }
 
         $statepackExit = $null
-        if ($statepackRan) { $statepackExit = $(if ($statepackOk) { 0 } else { 1 }) }
+        if ($statepackRan) {
+          if ($statepackOk) { $statepackExit = 0 } else { $statepackExit = 1 }
+        }
 
         if ($statepackPath) {
           try {
@@ -2649,21 +2748,32 @@ switch ($Command) {
         }
 
         # Print summary and exit
-        $status = $(if ($exitCode -eq 0) { 'ok' } else { 'fail' })
-        $outAbs = $(if ($null -ne $paths -and $null -ne $paths.out_abs) { $paths.out_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'out')) })
-        $outputAbs = $(if ($null -ne $paths -and $null -ne $paths.output_abs) { $paths.output_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output')) })
-        $exportsAbs = $(if ($null -ne $paths -and $null -ne $paths.exports_abs) { $paths.exports_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'exports')) })
-        $templatesAbs = $(if ($null -ne $paths -and $null -ne $paths.templates_abs) { $paths.templates_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'templates')) })
-        $ssotAbs = $(if ($null -ne $paths -and $null -ne $paths.ssot_root_abs) { $paths.ssot_root_abs } else { [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM')) })
-        $configAbs = $(if ($null -ne $paths -and $null -ne $paths.config_abs) { $paths.config_abs } else { [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM\config\autopilot.json')) })
-        $templateAbs = $(if ($null -ne $paths -and $null -ne $paths.template_abs) { $paths.template_abs } else { [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM\base\CONNECTOR_CONFIG.template.json')) })
-        $statepackOutAbs = $(if ($null -ne $paths -and $null -ne $paths.statepack_out_abs) { $paths.statepack_out_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'exports')) })
-        $casepackOutAbs = $(if ($null -ne $paths -and $null -ne $paths.casepack_out_abs) { $paths.casepack_out_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\casepacks')) })
-        $supportpackOutAbs = $(if ($null -ne $paths -and $null -ne $paths.supportpack_out_abs) { $paths.supportpack_out_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\supportpacks')) })
-        $dailyFolder = $(if ($null -ne $paths -and $null -ne $paths.daily_dir_abs) { $paths.daily_dir_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\daily')) })
-        $preflightAbs = $(if ($null -ne $paths -and $null -ne $paths.preflight_abs) { $paths.preflight_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\preflight')) })
-        $opsAbs = $(if ($null -ne $paths -and $null -ne $paths.ops_abs) { $paths.ops_abs } else { [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\ops')) })
-        $dailyDigestPath = $(if ($null -ne $paths -and $null -ne $paths.digest_abs) { $paths.digest_abs } else { $(if ($null -ne $dailyDigestPath) { $dailyDigestPath } else { '' }) })
+        $status = 'fail'
+        if ($exitCode -eq 0) { $status = 'ok' }
+
+        if ($null -ne $paths -and $null -ne $paths.out_abs) { $outAbs = $paths.out_abs } else { $outAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'out')) }
+        if ($null -ne $paths -and $null -ne $paths.output_abs) { $outputAbs = $paths.output_abs } else { $outputAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output')) }
+        if ($null -ne $paths -and $null -ne $paths.exports_abs) { $exportsAbs = $paths.exports_abs } else { $exportsAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'exports')) }
+        if ($null -ne $paths -and $null -ne $paths.templates_abs) { $templatesAbs = $paths.templates_abs } else { $templatesAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'templates')) }
+        if ($null -ne $paths -and $null -ne $paths.ssot_root_abs) { $ssotAbs = $paths.ssot_root_abs } else { $ssotAbs = [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM')) }
+        if ($null -ne $paths -and $null -ne $paths.config_abs) { $configAbs = $paths.config_abs } else { $configAbs = [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM\config\autopilot.json')) }
+        if ($null -ne $paths -and $null -ne $paths.template_abs) { $templateAbs = $paths.template_abs } else { $templateAbs = [System.IO.Path]::GetFullPath((Join-Path $autoHome '01_SYSTEM\base\CONNECTOR_CONFIG.template.json')) }
+        if ($null -ne $paths -and $null -ne $paths.statepack_out_abs) { $statepackOutAbs = $paths.statepack_out_abs } else { $statepackOutAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'exports')) }
+        if ($null -ne $paths -and $null -ne $paths.casepack_out_abs) { $casepackOutAbs = $paths.casepack_out_abs } else { $casepackOutAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\casepacks')) }
+        if ($null -ne $paths -and $null -ne $paths.supportpack_out_abs) { $supportpackOutAbs = $paths.supportpack_out_abs } else { $supportpackOutAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\supportpacks')) }
+        if ($null -ne $paths -and $null -ne $paths.daily_dir_abs) { $dailyFolder = $paths.daily_dir_abs } else { $dailyFolder = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\daily')) }
+        if ($null -ne $paths -and $null -ne $paths.preflight_abs) { $preflightAbs = $paths.preflight_abs } else { $preflightAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\preflight')) }
+        if ($null -ne $paths -and $null -ne $paths.ops_abs) { $opsAbs = $paths.ops_abs } else { $opsAbs = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot 'output\ops')) }
+
+        $dailyDigestPathResolved = ''
+        if ($null -ne $paths -and $null -ne $paths.digest_abs) { $dailyDigestPathResolved = $paths.digest_abs }
+        elseif ($null -ne $dailyDigestPath) { $dailyDigestPathResolved = $dailyDigestPath }
+
+        $statepackPathResolved = ''
+        if ($null -ne $statepackPath) { $statepackPathResolved = $statepackPath }
+
+        $vo3lkrHomeResolved = ''
+        if ($null -ne $autoHome) { $vo3lkrHomeResolved = $autoHome }
 
         $pathsExists = @{}
         $pathsEnsured = @{}
@@ -2708,7 +2818,7 @@ switch ($Command) {
         $mask = { param($p) Mask-PathForSummary -RepoRoot $RepoRoot -Path $p -DebugPaths:$debugPaths }
         $pathsObj = [pscustomobject]@{
           repo_root       = $RepoRoot
-          vo3lkr_home     = $(if ($null -ne $autoHome) { $autoHome } else { '' })
+          vo3lkr_home     = $vo3lkrHomeResolved
           out             = $outAbs
           output          = $outputAbs
           exports         = $exportsAbs
@@ -2719,8 +2829,8 @@ switch ($Command) {
           daily_dir       = $dailyFolder
           preflight_out   = $preflightAbs
           ops_out         = $opsAbs
-          digest          = $(if ($null -ne $dailyDigestPath) { $dailyDigestPath } else { '' })
-          statepack       = $(if ($null -ne $statepackPath) { $statepackPath } else { '' })
+          digest          = $dailyDigestPathResolved
+          statepack       = $statepackPathResolved
           statepack_out   = $statepackOutAbs
           casepack_out    = $casepackOutAbs
           supportpack_out = $supportpackOutAbs
@@ -2751,6 +2861,10 @@ switch ($Command) {
           }
         }
 
+        $failStep = ''; if ($null -ne $failureStep) { $failStep = $failureStep }
+        $failMsg = ''; if ($null -ne $failureMessage) { $failMsg = $failureMessage }
+        $failCmd = ''; if ($null -ne $failureCommand) { $failCmd = $failureCommand }
+
         $summary = [pscustomobject]@{
           autopilot_version = 1
           status            = $status
@@ -2759,9 +2873,9 @@ switch ($Command) {
           run_id            = $runId
           started_at        = $stamp
           finished_at       = $finishedAt.ToString('o')
-          failure_step      = $(if ($null -ne $failureStep) { $failureStep } else { '' })
-          failure_message   = $(if ($null -ne $failureMessage) { $failureMessage } else { '' })
-          failure_command   = $(if ($null -ne $failureCommand) { $failureCommand } else { '' })
+          failure_step      = $failStep
+          failure_message   = $failMsg
+          failure_command   = $failCmd
           counts            = $countsObj
           verify_ran        = [bool]$verifyRan
           verify_ok         = [bool]$verifyOk
@@ -2782,7 +2896,7 @@ switch ($Command) {
             })
           paths             = [pscustomobject]@{
             repo_root       = (& $mask $RepoRoot)
-            vo3lkr_home     = (& $mask $(if ($null -ne $autoHome) { $autoHome } else { '' }))
+            vo3lkr_home     = (& $mask $vo3lkrHomeResolved)
             out             = (& $mask $outAbs)
             output          = (& $mask $outputAbs)
             exports         = (& $mask $exportsAbs)
@@ -2793,8 +2907,8 @@ switch ($Command) {
             daily_dir       = (& $mask $dailyFolder)
             preflight_out   = (& $mask $preflightAbs)
             ops_out         = (& $mask $opsAbs)
-            digest          = (& $mask $(if ($null -ne $dailyDigestPath) { $dailyDigestPath } else { '' }))
-            statepack       = (& $mask $(if ($null -ne $statepackPath) { $statepackPath } else { '' }))
+            digest          = (& $mask $dailyDigestPathResolved)
+            statepack       = (& $mask $statepackPathResolved)
             statepack_out   = (& $mask $statepackOutAbs)
             casepack_out    = (& $mask $casepackOutAbs)
             supportpack_out = (& $mask $supportpackOutAbs)
@@ -2809,8 +2923,8 @@ switch ($Command) {
             errors    = $errorsList.Count
           }
           config            = [pscustomobject]@{
-            ensured = $(if ($null -ne $cfgEnsure -and $null -ne $cfgEnsure.ensured) { $cfgEnsure.ensured } else { $false })
-            action  = $(if ($null -ne $cfgEnsure -and $null -ne $cfgEnsure.action) { $cfgEnsure.action } else { '' })
+            ensured = if ($null -ne $cfgEnsure -and $null -ne $cfgEnsure.ensured) { $cfgEnsure.ensured } else { $false }
+            action  = if ($null -ne $cfgEnsure -and $null -ne $cfgEnsure.action) { $cfgEnsure.action } else { '' }
           }
           duration_seconds  = [Math]::Round(($finishedAt - $startedAt).TotalSeconds, 3)
         }
@@ -3120,47 +3234,49 @@ counts:
 
       $statepackPretty = '(not requested)'
       if ($flags.build_statepack) {
-        $statepackPretty = $(if ($statepackPath) { $statepackPath } else { '(failed)' })
+        if ($statepackPath) { $statepackPretty = $statepackPath } else { $statepackPretty = '(failed)' }
       }
 
-      $dailyPretty = $(if ($SkipDaily) {
-          'skipped'
-        }
-        elseif (-not $dailyRan) {
-          'not run'
-        }
-        elseif ($dailyOk) {
-          'ok'
-        }
-        else {
-          'fail'
-        })
+      if ($SkipDaily) {
+        $dailyPretty = 'skipped'
+      }
+      elseif (-not $dailyRan) {
+        $dailyPretty = 'not run'
+      }
+      elseif ($dailyOk) {
+        $dailyPretty = 'ok'
+      }
+      else {
+        $dailyPretty = 'fail'
+      }
 
-      $verifyPretty = $(if ($Verify) {
-          if ($SkipVerify) {
-            'skipped'
-          }
-          elseif (-not $verifyRan) {
-            'not run'
-          }
-          elseif ($verifyOk) {
-            'ok'
-          }
-          else {
-            'fail'
-          }
+      if ($Verify) {
+        if ($SkipVerify) {
+          $verifyPretty = 'skipped'
+        }
+        elseif (-not $verifyRan) {
+          $verifyPretty = 'not run'
+        }
+        elseif ($verifyOk) {
+          $verifyPretty = 'ok'
         }
         else {
-          'not requested'
-        })
+          $verifyPretty = 'fail'
+        }
+      }
+      else {
+        $verifyPretty = 'not requested'
+      }
 
       Write-Host ""
       Write-Host "=== AUTOPILOT RESULT ===" -ForegroundColor Cyan
       Write-Host ("Autopilot: {0}" -f ($status.ToUpperInvariant())) -ForegroundColor Cyan
       Write-Host ("Verify:    {0}" -f $verifyPretty) -ForegroundColor Cyan
       Write-Host ("Daily:     {0}" -f $dailyPretty) -ForegroundColor Cyan
-      Write-Host ("Digest:    {0}" -f (if ($null -ne $dailyDigestPath) { $dailyDigestPath } else { '' })) -ForegroundColor Cyan
-      Write-Host ("Summary:   {0}" -f (if ($null -ne $summaryPath) { $summaryPath } else { '' })) -ForegroundColor Cyan
+      if ($null -ne $dailyDigestPath) { $digestVal = $dailyDigestPath } else { $digestVal = '' }
+      Write-Host ("Digest:    {0}" -f $digestVal) -ForegroundColor Cyan
+      if ($null -ne $summaryPath) { $summVal = $summaryPath } else { $summVal = '' }
+      Write-Host ("Summary:   {0}" -f $summVal) -ForegroundColor Cyan
 
       # Append run history (SSOT)
       $ssotRoot = Join-Path $RepoRoot "01_SYSTEM"
@@ -3196,14 +3312,16 @@ counts:
       Add-Content -Encoding UTF8 -Path $runCsv -Value $line
       Write-Host ("Statepack: {0}" -f $statepackPretty) -ForegroundColor Cyan
 
-      $statepackLine = (if ($null -ne $statepackPath) { $statepackPath } else { '' })
-      $casepackLine = (if ($null -ne $casepackPath) { $casepackPath } else { '' })
-      $dailyLine = (if ($null -ne $dailyDigestPath) { $dailyDigestPath } else { '' })
+      if ($null -ne $statepackPath) { $spVal = $statepackPath } else { $spVal = '' }
+      $statepackLine = $spVal
+      if ($null -ne $casepackPath) { $cpVal = $casepackPath } else { $cpVal = '' }
+      $casepackLine = $cpVal
+      if ($null -ne $dailyDigestPath) { $dailyLine = $dailyDigestPath } else { $dailyLine = '' }
       if (-not $summaryPath) { $summaryPath = '' }
       # --- Export map (internal): env var name -> resolved path ---
       $envMap = @{
-        'STATEPACK_PATH' = (if ($null -ne $statepackPath) { $statepackPath } else { '' })
-        'CASEPACK_PATH'  = (if ($null -ne $casepackPath) { $casepackPath } else { '' })
+        'STATEPACK_PATH' = $spVal
+        'CASEPACK_PATH'  = $cpVal
       }
       $autoOk = ($exitCode -eq 0)
       Write-Host ("AUTOPILOT_OK={0}" -f $autoOk)
@@ -3213,7 +3331,9 @@ counts:
       Write-Host ("DAILY_REPORT_PATH={0}" -f $dailyLine)
 
       if ($exitCode -ne 0) {
-        Write-Host ("Failure:   {0}: {1}" -f (if ($null -ne $failureStep) { $failureStep } else { '' }), (if ($null -ne $failureMessage) { $failureMessage } else { '' })) -ForegroundColor Yellow
+        if ($null -ne $failureStep) { $fStep = $failureStep } else { $fStep = '' }
+        if ($null -ne $failureMessage) { $fMsg = $failureMessage } else { $fMsg = '' }
+        Write-Host ("Failure:   {0}: {1}" -f $fStep, $fMsg) -ForegroundColor Yellow
       }
 
       if ($Json) {
@@ -3234,9 +3354,9 @@ counts:
   'paths' {
     Write-Host "=== VO3LK3R PATHS ===" -ForegroundColor Cyan
     Write-Host "RepoRoot:   $RepoRoot" -ForegroundColor Cyan
-    Write-Host ("Detected:   {0}" -f (if ($null -ne $DetectedVo3lkrRoot) { $DetectedVo3lkrRoot } else { '<none>' })) -ForegroundColor Cyan
+    if ($null -ne $DetectedVo3lkrRoot) { $detectedVal = $DetectedVo3lkrRoot } else { $detectedVal = '<none>' }
+    Write-Host ("Detected:   {0}" -f $detectedVal) -ForegroundColor Cyan
     Write-Host "Vo3lkrRoot: $Vo3lkrRoot" -ForegroundColor Cyan
-
     if ($DetectedVo3lkrRoot) {
       Write-Host "Mode:       detected <Vo3lk3r> root (repo under 02_PROJECTS)" -ForegroundColor Green
     }
@@ -3314,7 +3434,8 @@ counts:
     Write-Host ""
 
     $defaultRoot = "C:\\Users\\$env:USERNAME\\Vo3lk3r\\_meta_governor"
-    $metaRoot = $(if ($env:VO3LK3R_META_GOVERNOR) { $env:VO3LK3R_META_GOVERNOR } else { $defaultRoot })
+    $metaRoot = $defaultRoot
+    if ($env:VO3LK3R_META_GOVERNOR) { $metaRoot = $env:VO3LK3R_META_GOVERNOR }
 
     if (-not (Test-Path -LiteralPath $metaRoot)) {
       Write-Host "[ERROR] Meta Governor repo not found: $metaRoot" -ForegroundColor Red

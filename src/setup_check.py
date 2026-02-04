@@ -328,6 +328,15 @@ def check_production_security() -> bool:
         logger.error("Production Security Violation: Vault address must use https in production.")
         return False
 
+    # Check Quantum secrets
+    default_quantum_secret = "default_quantum_resonance_seed_2026_lattice_v1"
+    default_quantum_salt = "lattice_salt_phase_145_vo3lk3r_v1"
+    quantum_secret = os.environ.get("VO3LK3R_QUANTUM_SECRET", default_quantum_secret)
+    quantum_salt = os.environ.get("VO3LK3R_QUANTUM_SALT", default_quantum_salt)
+    if quantum_secret == default_quantum_secret or quantum_salt == default_quantum_salt:
+        logger.error("Production Security Violation: Default quantum secrets are not allowed in production.")
+        return False
+
     logger.info("Production security checks passed")
     return True
 

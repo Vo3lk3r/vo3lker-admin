@@ -205,6 +205,88 @@ SENSITIVE_STATE_KEYS = {
     "credentials",
 }
 
+SENSITIVE_KEY_SUBSTRINGS = {
+    "secret",
+    "password",
+    "token",
+    "api_key",
+    "apikey",
+    "auth",
+    "credential",
+    "private_key",
+    "ssh",
+    "stripe",
+    "openai",
+    "azure",
+    "vault",
+}
+
+STATE_ALLOWLIST_ROOTS = {
+    item.strip()
+    for item in os.getenv(
+        "VO3LK3R_MCP_STATE_ALLOWLIST",
+        "global,health,metrics,status,performance,compliance,audit,version",
+    ).split(",")
+    if item.strip()
+}
+
+
+@dataclass(frozen=True)
+class AuthStatus:
+    allowed: bool
+    authenticated: bool
+    message: str | None = None
+
+
+def _auth_status(auth_token: str | None, action: str) -> AuthStatus:
+    configured = os.getenv("VO3LK3R_MCP_AUTH_TOKEN", "")
+    allow_noauth = os.getenv("VO3LK3R_MCP_ALLOW_NOAUTH", "").lower() in ("1", "true", "yes")
+
+    if configured:
+        if auth_token == configured:
+            return AuthStatus(True, True)
+        return AuthStatus(False, False, f"Unauthorized for {action}")
+
+    if settings.app_env == "prod" and not allow_noauth:
+        return AuthStatus(False, False, f"Auth required for {action}")
+
+    return AuthStatus(True, False)
+
+
+def _auth_error(action: str, message: str) -> str:
+    logger.warning("mcp_auth_failed", action=action)
+    return json.dumps(
+        {
+            "status": "error",
+            "error": message,
+            "category": ErrorCategory.COMPLIANCE.name,
+            "exit_code": ExitCode.COMPLIANCE_ERROR,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def _is_sensitive_key(key: str) -> bool:
+    key_lower = key.lower()
+    if key_lower in SENSITIVE_STATE_KEYS:
+        return True
+    return any(part in key_lower for part in SENSITIVE_KEY_SUBSTRINGS)
+
+
+def _redact_sensitive(data):
+    if isinstance(data, dict):
+        redacted = {}
+        for k, v in data.items():
+            if _is_sensitive_key(str(k)):
+                redacted[k] = "REDACTED"
+            else:
+                redacted[k] = _redact_sensitive(v)
+        return redacted
+    if isinstance(data, list):
+        return [_redact_sensitive(v) for v in data]
+    return data
+
 
 # ---- Config Loading --------------------------------------------------------
 
@@ -396,7 +478,11 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
 
 
 @mcp.tool()
-async def execute_workflow(agents: list[str], initial_state_json: str | None = None) -> str:
+async def execute_workflow(
+    agents: list[str],
+    initial_state_json: str | None = None,
+    auth_token: str | None = None,
+) -> str:
     """
     Execute a complex multi-agent workflow with dependency resolution.
 
@@ -404,6 +490,10 @@ async def execute_workflow(agents: list[str], initial_state_json: str | None = N
         agents: List of agent names to include in the workflow.
         initial_state_json: Optional JSON string for initial state.
     """
+    auth = _auth_status(auth_token, "execute_workflow")
+    if not auth.allowed:
+        return _auth_error("execute_workflow", auth.message or "Unauthorized")
+
     # Security check: Validate agents
     forbidden = [a for a in agents if a not in ALLOWED_AGENTS]
     if forbidden:
@@ -469,21 +559,26 @@ async def execute_workflow(agents: list[str], initial_state_json: str | None = N
 
 
 @mcp.tool()
-async def inspect_state(key: str | None = None) -> str:
+async def inspect_state(key: str | None = None, auth_token: str | None = None) -> str:
     """
     Inspect the current shared state of the system.
     If key is provided, returns only that nested state (dot notation).
     """
     with trace_operation("inspect_state", {"key": key or "root"}):
-        # Security check: Prevent access to sensitive root keys
-        if key:
-            root_key = key.split(".")[0]
-            if root_key in SENSITIVE_STATE_KEYS:
-                logger.warning("Attempted access to sensitive state key", key=key)
-                return json.dumps({"error": "Access to sensitive state denied"}, indent=2)
+        auth = _auth_status(auth_token, "inspect_state")
+        if not auth.allowed:
+            return _auth_error("inspect_state", auth.message or "Unauthorized")
 
         state_data = orchestrator.get_state()
         if key:
+            root_key = key.split(".")[0]
+            if not auth.authenticated and root_key not in STATE_ALLOWLIST_ROOTS:
+                logger.warning("Attempted access to non-allowlisted state key", key=key)
+                return json.dumps({"error": "Access to state key denied"}, indent=2)
+            if not auth.authenticated and _is_sensitive_key(root_key):
+                logger.warning("Attempted access to sensitive state key", key=key)
+                return json.dumps({"error": "Access to sensitive state denied"}, indent=2)
+
             # Simple dot-notation walk
             parts = key.split(".")
             for part in parts:
@@ -491,19 +586,21 @@ async def inspect_state(key: str | None = None) -> str:
                     state_data = state_data[part]
                 else:
                     return json.dumps({"error": f"Key '{key}' not found"}, indent=2)
+        else:
+            if not auth.authenticated and isinstance(state_data, dict):
+                state_data = {k: v for k, v in state_data.items() if k in STATE_ALLOWLIST_ROOTS}
 
-        # Redact sensitive info if returning full state
-        if not key and isinstance(state_data, dict):
-            redacted_state = {k: ("REDACTED" if k in SENSITIVE_STATE_KEYS else v) for k, v in state_data.items()}
-            return json.dumps(redacted_state, ensure_ascii=False, indent=2, default=str)
-
-        return json.dumps(state_data, ensure_ascii=False, indent=2, default=str)
+        return json.dumps(_redact_sensitive(state_data), ensure_ascii=False, indent=2, default=str)
 
 
 @mcp.tool()
-async def get_state_history(limit: int = 10) -> str:
+async def get_state_history(limit: int = 10, auth_token: str | None = None) -> str:
     """Get the history of state changes (audit trail)."""
     with trace_operation("get_state_history", {"limit": limit}):
+        auth = _auth_status(auth_token, "get_state_history")
+        if not auth.allowed:
+            return _auth_error("get_state_history", auth.message or "Unauthorized")
+
         history = orchestrator._state.get_history(limit=limit)
         return json.dumps(
             [
@@ -515,9 +612,13 @@ async def get_state_history(limit: int = 10) -> str:
 
 
 @mcp.tool()
-async def rollback_system_state(version: int) -> str:
+async def rollback_system_state(version: int, auth_token: str | None = None) -> str:
     """Rollback the shared state to a specific version."""
     with trace_operation("rollback_system_state", {"version": version}):
+        auth = _auth_status(auth_token, "rollback_system_state")
+        if not auth.allowed:
+            return _auth_error("rollback_system_state", auth.message or "Unauthorized")
+
         success = await orchestrator._state.rollback(version)
         return json.dumps({"success": success, "version": version})
 
@@ -540,12 +641,16 @@ async def vo3lkr_ping() -> str:
 
 
 @mcp.tool()
-async def vo3lkr_doctor(install: bool = False) -> str:
+async def vo3lkr_doctor(install: bool = False, auth_token: str | None = None) -> str:
     """
     Run the Vo3lk3r doctor diagnostic tool.
     Checks system health, dependencies, and configuration.
     Set install=True to attempt fixing missing components.
     """
+    auth = _auth_status(auth_token, "vo3lkr_doctor")
+    if not auth.allowed:
+        return _auth_error("vo3lkr_doctor", auth.message or "Unauthorized")
+
     cmd_key = "doctor_install" if install else "doctor"
     args = ALLOWED_COMMANDS[cmd_key]
 
@@ -567,11 +672,15 @@ async def vo3lkr_doctor(install: bool = False) -> str:
 
 
 @mcp.tool()
-async def vo3lkr_meta_governor(request: str) -> str:
+async def vo3lkr_meta_governor(request: str, auth_token: str | None = None) -> str:
     """
     Run the Vo3lk3r meta:governor to route or evaluate a complex request.
     Uses the logic defined in vo3lkr.ps1 meta:governor.
     """
+    auth = _auth_status(auth_token, "vo3lkr_meta_governor")
+    if not auth.allowed:
+        return _auth_error("vo3lkr_meta_governor", auth.message or "Unauthorized")
+
     args = ALLOWED_COMMANDS["meta_governor"] + [request]
 
     with trace_operation("vo3lkr_meta_governor", {"request_len": len(request)}):
@@ -595,107 +704,152 @@ async def vo3lkr_meta_governor(request: str) -> str:
 
 
 @mcp.tool()
-async def consult_legal(request: str, context_json: str | None = None) -> str:
+async def consult_legal(request: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Consult the Legal Navigator agent for 'BEHOERDEN' or legal tasks.
     Validates deadlines and provides actionable steps.
     """
     with trace_operation("consult_legal", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "consult_legal")
+        if not auth.allowed:
+            return _auth_error("consult_legal", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(LegalNavigatorAgent, "legal_nav", "LEGAL_NAVIGATOR", request, context=ctx)
 
 
 @mcp.tool()
-async def consult_finance(request: str, context_json: str | None = None) -> str:
+async def consult_finance(request: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Consult the Finance Controller agent for 'FINANZEN' or budget tasks.
     Checks amounts and categories for approval.
     """
     with trace_operation("consult_finance", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "consult_finance")
+        if not auth.allowed:
+            return _auth_error("consult_finance", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(FinanceControllerAgent, "finance_ctrl", "FINANCE_CONTROLLER", request, context=ctx)
 
 
 @mcp.tool()
-async def run_devops_task(request: str, context_json: str | None = None) -> str:
+async def run_devops_task(request: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Execute technical tasks via the DevOps Engineer agent.
     Handles deployments, fixes, and diagnostics.
     """
     with trace_operation("run_devops_task", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "run_devops_task")
+        if not auth.allowed:
+            return _auth_error("run_devops_task", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(DevOpsEngineerAgent, "devops", "DEVOPS_ENGINEER", request, context=ctx)
 
 
 @mcp.tool()
-async def run_multi_swarm_goal(goal: str, context_json: str | None = None) -> str:
+async def run_multi_swarm_goal(goal: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Execute a massive, multi-domain goal using the Multi-Swarm Orchestrator.
     This handles decomposition, parallel swarm execution, and singularity phases.
     """
     with trace_operation("run_multi_swarm_goal", {"goal_len": len(goal)}):
+        auth = _auth_status(auth_token, "run_multi_swarm_goal")
+        if not auth.allowed:
+            return _auth_error("run_multi_swarm_goal", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["goal"] = goal  # MultiSwarmOrchestrator expects 'goal'
         return await _run_agent(MultiSwarmOrchestrator, "multi_swarm", "MULTI_SWARM_ORCHESTRATOR", goal, context=ctx)
 
 
 @mcp.tool()
-async def generate_content(request: str, context_json: str | None = None) -> str:
+async def generate_content(request: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Generate content via the Content Producer agent.
     Supports TikTok, LinkedIn, and Blog formats.
     """
     with trace_operation("generate_content", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "generate_content")
+        if not auth.allowed:
+            return _auth_error("generate_content", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(ContentProducerAgent, "content", "CONTENT_PRODUCER", request, context=ctx)
 
 
 @mcp.tool()
-async def optimize_funnel(request: str, context_json: str | None = None) -> str:
+async def optimize_funnel(request: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Optimize sales funnels via the Funnel Builder agent.
     Projects conversion rates and leads.
     """
     with trace_operation("optimize_funnel", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "optimize_funnel")
+        if not auth.allowed:
+            return _auth_error("optimize_funnel", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(FunnelBuilderAgent, "funnel", "FUNNEL_BUILDER", request, context=ctx)
 
 
 @mcp.tool()
-async def consult_legal_navigator(request: str, context_json: str | None = None) -> str:
+async def consult_legal_navigator(
+    request: str,
+    context_json: str | None = None,
+    auth_token: str | None = None,
+) -> str:
     """
     Consult the Legal Navigator agent for legal inquiries and 'BEHOERDEN' category tasks.
     Handles social law, tenancy law, and existing legal cases.
     """
     with trace_operation("consult_legal_navigator", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "consult_legal_navigator")
+        if not auth.allowed:
+            return _auth_error("consult_legal_navigator", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         return await _run_agent(LegalNavigatorAgent, "legal_nav", "LEGAL_NAV", request, context=ctx)
 
 
 @mcp.tool()
-async def consult_generalist(request: str, context_json: str | None = None) -> str:
+async def consult_generalist(request: str, context_json: str | None = None, auth_token: str | None = None) -> str:
     """
     Consult the Generalist agent for unclassified queries.
     Provides analysis and general responses.
     """
     with trace_operation("consult_generalist", {"request_len": len(request)}):
+        auth = _auth_status(auth_token, "consult_generalist")
+        if not auth.allowed:
+            return _auth_error("consult_generalist", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         ctx["meta_config"] = META_CONFIG
         return await _run_agent(GeneralistAgent, "generalist", "GENERALIST", request, context=ctx)
 
 
 @mcp.tool()
-async def diagnose_mcp_failure(tool_name: str, error_message: str, context_json: str | None = None) -> str:
+async def diagnose_mcp_failure(
+    tool_name: str,
+    error_message: str,
+    context_json: str | None = None,
+    auth_token: str | None = None,
+) -> str:
     """
     Diagnose a failure in an MCP tool using the Autonomous Tool Diagnosis agent.
     Provides root cause analysis and suggested self-healing actions.
     """
     with trace_operation("diagnose_mcp_failure", {"tool": tool_name}):
+        auth = _auth_status(auth_token, "diagnose_mcp_failure")
+        if not auth.allowed:
+            return _auth_error("diagnose_mcp_failure", auth.message or "Unauthorized")
+
         ctx = await _parse_context(context_json)
         return await _run_agent(
             AutonomousToolDiagnosisAgent,
@@ -707,52 +861,81 @@ async def diagnose_mcp_failure(tool_name: str, error_message: str, context_json:
 
 
 @mcp.tool()
-async def run_autopilot(input_path: str, output_dir: str = "output", dry_run: bool = False) -> str:
+async def run_autopilot(
+    input_path: str,
+    output_dir: str = "output",
+    dry_run: bool = False,
+    auth_token: str | None = None,
+) -> str:
     """
     Run the automation pipeline via the Autopilot agent.
     """
     with trace_operation("run_autopilot", {"input": input_path}):
+        auth = _auth_status(auth_token, "run_autopilot")
+        if not auth.allowed:
+            return _auth_error("run_autopilot", auth.message or "Unauthorized")
+
         ctx = {"input_path": input_path, "output_dir": output_dir, "dry_run": dry_run}
         return await _run_agent(AutopilotAgent, "autopilot", "AUTOPILOT", "Run automation", context=ctx)
 
 
 @mcp.tool()
-async def run_compliance_check(from_date: str | None = None, to_date: str | None = None) -> str:
+async def run_compliance_check(
+    from_date: str | None = None,
+    to_date: str | None = None,
+    auth_token: str | None = None,
+) -> str:
     """
     Generate a compliance snapshot via the Compliance agent.
     """
     with trace_operation("run_compliance_check"):
+        auth = _auth_status(auth_token, "run_compliance_check")
+        if not auth.allowed:
+            return _auth_error("run_compliance_check", auth.message or "Unauthorized")
+
         ctx = {"from_date": from_date, "to_date": to_date}
         return await _run_agent(ComplianceAgent, "compliance", "COMPLIANCE", "Run compliance check", context=ctx)
 
 
 @mcp.tool()
-async def run_goal_decomposition(goal: str) -> str:
+async def run_goal_decomposition(goal: str, auth_token: str | None = None) -> str:
     """
     Decompose a high-level goal into an executable DAG plan using the GoalDecompositionAgent.
     """
     with trace_operation("run_goal_decomposition", {"goal": goal}):
+        auth = _auth_status(auth_token, "run_goal_decomposition")
+        if not auth.allowed:
+            return _auth_error("run_goal_decomposition", auth.message or "Unauthorized")
+
         return await _run_agent(
             GoalDecompositionAgent, "goal_decomposition", "GOAL_ARCHITECT", "Decompose goal", context={"goal": goal}
         )
 
 
 @mcp.tool()
-async def run_ads_manager(request: str, auto_launch: bool = False) -> str:
+async def run_ads_manager(request: str, auto_launch: bool = False, auth_token: str | None = None) -> str:
     """
     Manage paid advertising campaigns (Meta/Google Ads) via the AdsManager agent.
     """
     with trace_operation("run_ads_manager", {"request": request}):
+        auth = _auth_status(auth_token, "run_ads_manager")
+        if not auth.allowed:
+            return _auth_error("run_ads_manager", auth.message or "Unauthorized")
+
         ctx = {"request": request, "auto_launch": auto_launch}
         return await _run_agent(AdsManagerAgent, "ads_manager", "ADS_MGR", "Manage ads", context=ctx)
 
 
 @mcp.tool()
-async def run_community_manager(request: str) -> str:
+async def run_community_manager(request: str, auth_token: str | None = None) -> str:
     """
     Handle community engagement and social monitoring via the CommunityManager agent.
     """
     with trace_operation("run_community_manager", {"request": request}):
+        auth = _auth_status(auth_token, "run_community_manager")
+        if not auth.allowed:
+            return _auth_error("run_community_manager", auth.message or "Unauthorized")
+
         ctx = {"request": request}
         return await _run_agent(
             CommunityManagerAgent, "community_manager", "COMMUNITY_MGR", "Manage community", context=ctx
@@ -760,48 +943,68 @@ async def run_community_manager(request: str) -> str:
 
 
 @mcp.tool()
-async def run_revenue_intel(request: str) -> str:
+async def run_revenue_intel(request: str, auth_token: str | None = None) -> str:
     """
     Perform ROI analysis and revenue forecasting via the RevenueIntelligence agent.
     """
     with trace_operation("run_revenue_intel", {"request": request}):
+        auth = _auth_status(auth_token, "run_revenue_intel")
+        if not auth.allowed:
+            return _auth_error("run_revenue_intel", auth.message or "Unauthorized")
+
         ctx = {"request": request}
         return await _run_agent(RevenueIntelligenceAgent, "revenue_intel", "REV_INTEL", "Analyze revenue", context=ctx)
 
 
 @mcp.tool()
-async def predict_maintenance(request: str) -> str:
+async def predict_maintenance(request: str, auth_token: str | None = None) -> str:
     """
     Predict system maintenance needs via the Predictive Maintenance agent.
     """
     with trace_operation("predict_maintenance"):
+        auth = _auth_status(auth_token, "predict_maintenance")
+        if not auth.allowed:
+            return _auth_error("predict_maintenance", auth.message or "Unauthorized")
+
         return await _run_agent(PredictiveMaintenanceAgent, "predictive_maintenance", "PREDICTIVE_MAINTENANCE", request)
 
 
 @mcp.tool()
-async def discover_purpose(request: str) -> str:
+async def discover_purpose(request: str, auth_token: str | None = None) -> str:
     """
     Discover system purpose and alignment via the Purpose Discovery agent.
     """
     with trace_operation("discover_purpose"):
+        auth = _auth_status(auth_token, "discover_purpose")
+        if not auth.allowed:
+            return _auth_error("discover_purpose", auth.message or "Unauthorized")
+
         return await _run_agent(PurposeDiscoveryAgent, "purpose_discovery", "PURPOSE_DISCOVERY", request)
 
 
 @mcp.tool()
-async def verify_sovereignty(request: str) -> str:
+async def verify_sovereignty(request: str, auth_token: str | None = None) -> str:
     """
     Verify system sovereignty and autonomy via the Sovereignty agent.
     """
     with trace_operation("verify_sovereignty"):
+        auth = _auth_status(auth_token, "verify_sovereignty")
+        if not auth.allowed:
+            return _auth_error("verify_sovereignty", auth.message or "Unauthorized")
+
         return await _run_agent(SovereigntyAgent, "sovereignty", "SOVEREIGNTY", request)
 
 
 @mcp.tool()
-async def manage_stress_automation(action: str) -> str:
+async def manage_stress_automation(action: str, auth_token: str | None = None) -> str:
     """
     Manage background stress testing automation.
     Actions: 'start', 'stop', 'status'.
     """
+    auth = _auth_status(auth_token, "manage_stress_automation")
+    if not auth.allowed:
+        return _auth_error("manage_stress_automation", auth.message or "Unauthorized")
+
     automation = get_stress_automation()
     if action == "start":
         await automation.start()
@@ -825,4 +1028,27 @@ if __name__ == "__main__":
     # or use a custom startup.
 
     print(f"Starting {settings.mcp_server_name}...")
-    mcp.run()
+
+    if (
+        settings.app_env == "prod"
+        and not os.getenv("VO3LK3R_MCP_AUTH_TOKEN")
+        and not os.getenv("VO3LK3R_MCP_ALLOW_NOAUTH")
+    ):
+        logger.error("mcp_auth_required", message="Set VO3LK3R_MCP_AUTH_TOKEN or VO3LK3R_MCP_ALLOW_NOAUTH=1")
+
+    host = os.getenv("VO3LK3R_MCP_HOST", "127.0.0.1")
+    port_raw = os.getenv("VO3LK3R_MCP_PORT", "")
+    kwargs: dict[str, object] = {}
+    if host:
+        kwargs["host"] = host
+    if port_raw:
+        try:
+            kwargs["port"] = int(port_raw)
+        except ValueError:
+            logger.warning("mcp_port_invalid", value=port_raw)
+
+    try:
+        mcp.run(**kwargs)
+    except TypeError:
+        # Fallback for older FastMCP versions without host/port args.
+        mcp.run()
