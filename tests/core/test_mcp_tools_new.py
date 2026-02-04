@@ -1,4 +1,5 @@
 import json
+import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -51,10 +52,12 @@ async def test_execute_workflow_failure():
 
 @pytest.mark.asyncio
 async def test_inspect_state():
-    with patch("src.mcp_server.orchestrator") as mock_orchestrator:
+    with patch.dict(os.environ, {"VO3LK3R_MCP_AUTH_TOKEN": "test-token"}), patch(
+        "src.mcp_server.orchestrator"
+    ) as mock_orchestrator:
         mock_orchestrator.get_state = MagicMock(return_value={"root": {"sub": "value"}})
 
-        result_json = await inspect_state("root.sub")
+        result_json = await inspect_state("root.sub", auth_token="test-token")
         result = json.loads(result_json)
 
         assert result == "value"
@@ -93,8 +96,9 @@ async def test_execute_workflow_unauthorized_agent():
 
 @pytest.mark.asyncio
 async def test_inspect_state_sensitive_key():
-    result_json = await inspect_state("secrets.password")
-    result = json.loads(result_json)
+    with patch("src.mcp_server.STATE_ALLOWLIST_ROOTS", {"secrets"}):
+        result_json = await inspect_state("secrets.password")
+        result = json.loads(result_json)
 
     assert "error" in result
     assert "Access to sensitive state denied" in result["error"]
@@ -102,7 +106,9 @@ async def test_inspect_state_sensitive_key():
 
 @pytest.mark.asyncio
 async def test_inspect_state_redaction():
-    with patch("src.mcp_server.orchestrator") as mock_orchestrator:
+    with patch("src.mcp_server.STATE_ALLOWLIST_ROOTS", {"public", "api_keys"}), patch(
+        "src.mcp_server.orchestrator"
+    ) as mock_orchestrator:
         mock_orchestrator.get_state = MagicMock(return_value={"public": "info", "api_keys": "secret_key"})
 
         result_json = await inspect_state()
