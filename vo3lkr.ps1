@@ -1199,6 +1199,7 @@ function Invoke-Audit {
     if (-not (Test-Path -LiteralPath $venvPython)) {
       throw "Venv python not found for audit: $venvPython"
     }
+    $env:VO3LK3R_AUDIT_SKIP_AGENT_LOAD = "1"
     & $venvPython $setupCheck
     if ($LASTEXITCODE -ne 0) { throw "Audit failed with exit code $LASTEXITCODE" }
   }

@@ -19,6 +19,11 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+# Ensure repo root is on sys.path so eval/runner and src imports resolve.
+repo_root = Path(__file__).resolve().parents[1]
+if str(repo_root) not in sys.path:
+    sys.path.insert(0, str(repo_root))
+
 
 def setup_logging(verbose: bool = False) -> None:
     """Configure logging."""

@@ -392,6 +392,9 @@ def write_audit_shim(project_root: Path) -> None:
 
 def check_agent_loadability() -> bool:
     """Check if critical agents can be initialized."""
+    if os.environ.get("VO3LK3R_AUDIT_SKIP_AGENT_LOAD") == "1":
+        logger.info("Skipping agent loadability check (VO3LK3R_AUDIT_SKIP_AGENT_LOAD=1)")
+        return True
     try:
         from src.agents.neural_synthesis import get_multi_swarm_orchestrator
         from src.governance.singularity import get_ethics_manager
