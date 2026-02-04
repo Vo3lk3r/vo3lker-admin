@@ -50,6 +50,9 @@ def test_env_override():
             "VO3LK3R_LOG_LEVEL": "DEBUG",
             "MCP_SERVER_NAME": "Test Server",
             "VO3LK3R_DASHBOARD_PASSWORD": "secure-password-123",
+            "VO3LK3R_ADMIN_OVERRIDE_TOKEN": "test-admin-override",
+            "VO3LK3R_QUANTUM_SECRET": "test-quantum-secret",
+            "VO3LK3R_QUANTUM_SALT": "test-quantum-salt",
         },
     ):
         settings = load_settings()
