@@ -8,6 +8,7 @@ with built-in error handling, retry logic, and cost governance integration.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import random
@@ -331,6 +332,14 @@ class LLMClient:
             elif "VO3LK3R_MEMORY_COMPRESSOR" in system_prompt:
                 # Phase 170: Memory Compression Mock
                 mock_data = "This is a condensed summary of the memories regarding AWS infrastructure setup. The team decided to use AWS us-east-1 for scalability and availability, ensuring it stays within budget."
+            elif "VO3LK3R_INFRA_REPLICATOR" in system_prompt or "infra_replication_plan" in user_prompt:
+                # Phase 150: Infra Replicator Mock
+                mock_data = (
+                    "To replicate the environment on linux, follow these steps:\n"
+                    "1. Install Python 3.10+\n"
+                    "2. Run: pip install -r requirements.txt\n"
+                    "3. Set VO3LK3R_ROOT_OVERRIDE environment variable."
+                )
             elif "VO3LK3R Tool Architect" in system_prompt:
                 import re
 
@@ -479,7 +488,8 @@ class {pascal_name}:
                     if "ollama" in str(self.ollama_base_url) and num_ctx:
                         kwargs["extra_body"] = {"options": {"num_ctx": num_ctx}}
 
-                    response = await self.async_client.chat.completions.create(**kwargs)
+                    # Enforce hard timeout to prevent indefinite hangs
+                    response = await asyncio.wait_for(self.async_client.chat.completions.create(**kwargs), timeout=90.0)
 
                     # PHASE 22: Record LLM call in CoT Trace
                     from src.analytics.trace_manager import trace_manager
@@ -749,3 +759,19 @@ def get_llm_client(model: str | None = None) -> LLMClient:
     if _llm_client is None:
         _llm_client = LLMClient(model=model)
     return _llm_client
+
+
+def reset_llm_client_singleton() -> None:
+    """Reset the global LLM client singleton (primarily for tests)."""
+    global _llm_client
+    _llm_client = None
+
+
+async def reset_llm_client_singleton_async() -> None:
+    """Async reset that attempts to close the client before clearing it."""
+    global _llm_client
+    if _llm_client is None:
+        return
+    with contextlib.suppress(Exception):
+        await _llm_client.close()
+    _llm_client = None

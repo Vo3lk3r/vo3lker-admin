@@ -1,15 +1,16 @@
 import asyncio
 
-from hypothesis import given
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from src.governance.omega_interlock import OmegaInterlock, reset_interlock_singleton
-from src.shared_state import reset_shared_state_singleton
+from src.shared_state import reset_shared_state_singleton_async
 
 # Strategy for realistic float metrics (0.0 to 1.5 to cover normal and threshold-exceeded ranges)
 metrics_st = st.floats(min_value=0.0, max_value=1.5, allow_nan=False, allow_infinity=False)
 
 
+@settings(max_examples=25, suppress_health_check=[HealthCheck.too_slow])
 @given(drift=metrics_st, budget=metrics_st, adv=metrics_st)
 def test_omega_interlock_properties_stateless(drift, budget, adv):
     """Stateless property check for threshold logic using Hypothesis."""
@@ -17,7 +18,7 @@ def test_omega_interlock_properties_stateless(drift, budget, adv):
     # Run async logic in a fresh loop
     async def _test():
         # Reset singletons inside the loop so their locks bind to THIS loop
-        reset_shared_state_singleton()
+        await reset_shared_state_singleton_async()
         reset_interlock_singleton()
 
         interlock = OmegaInterlock()

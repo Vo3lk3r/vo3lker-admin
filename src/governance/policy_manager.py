@@ -42,7 +42,7 @@ class FederatedPolicyManager:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(FederatedPolicyManager, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -156,3 +156,8 @@ class FederatedPolicyManager:
 
 def get_policy_manager() -> FederatedPolicyManager:
     return FederatedPolicyManager()
+
+
+def reset_policy_manager_singleton() -> None:
+    """Reset the global policy manager singleton (for testing)."""
+    FederatedPolicyManager._instance = None

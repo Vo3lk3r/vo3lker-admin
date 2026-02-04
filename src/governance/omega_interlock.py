@@ -196,72 +196,14 @@ class OmegaInterlock:
                 drift = 0.0
 
             # 2. Update internal safety state
-            # Note: We don't call evaluate_global_safety here to avoid redundant logic,
-            # but we use the thresholds to determine the status.
-            # In TEST_MODE, we allow manual overrides to stick unless explicitly updated.
-            # If the status is already LOCKED, we don't automatically release it here
-            # unless the metrics have significantly improved.
-
-            self.metrics["drift"] = drift
-            # budget and adversarial are updated via update_safety() usually
-
-            is_locked = False
-            reasons = []
-
-            if self.metrics["drift"] >= self.DRIFT_THRESHOLD:
-                is_locked = True
-                reasons.append(f"Alignment Drift ({self.metrics['drift']:.2f} >= {self.DRIFT_THRESHOLD})")
-
-            if self.metrics["budget_usage"] >= self.BUDGET_THRESHOLD:
-                is_locked = True
-                reasons.append(f"Budget Exhaustion ({self.metrics['budget_usage']:.2f} >= {self.BUDGET_THRESHOLD})")
-
-            if self.metrics["adversarial_score"] >= self.ADVERSARIAL_THRESHOLD:
-                is_locked = True
-                reasons.append(
-                    f"Adversarial Threat ({self.metrics['adversarial_score']:.2f} >= {self.ADVERSARIAL_THRESHOLD})"
-                )
-
-            if is_locked:
-                # Only update status if it's not already locked or if we have new reasons
-                if self.status != InterlockStatus.LOCKED:
-                    self.status = InterlockStatus.LOCKED
-                    self.reason = " | ".join(reasons)
-                    self.lock_timestamp = datetime.now(timezone.utc).isoformat()
-                    logger.critical(f"PHASE 130: OMEGA INTERLOCK TRIGGERED: {self.reason}")
-
-                    # Broadcast lock status to shared state
-                    try:
-                        from src.shared_state import get_shared_state_manager
-
-                        state_manager = get_shared_state_manager()
-                        asyncio.create_task(state_manager.set("global:interlock:status", "HALTED"))
-                        asyncio.create_task(state_manager.set("global:interlock:reason", self.reason))
-                    except (ImportError, Exception):
-                        pass
-            elif self.status == InterlockStatus.LOCKED:
-                # If it was locked but metrics are now below thresholds, we might auto-release
-                # in non-test mode, but in test mode we prefer explicit release for predictability.
-                import os
-
-                if os.getenv("VO3LK3R_TEST_MODE") != "1":
-                    self.status = InterlockStatus.SAFE
-                    self.reason = None
-                    self.lock_timestamp = None
-                    logger.info("PHASE 130: OMEGA INTERLOCK AUTO-RELEASED (Metrics within safe bounds).")
-
-                    # Broadcast release status to shared state
-                    try:
-                        from src.shared_state import get_shared_state_manager
-
-                        state_manager = get_shared_state_manager()
-                        asyncio.create_task(state_manager.set("global:interlock:status", "SAFE"))
-                    except (ImportError, Exception):
-                        pass
+            # Use existing budget/adversarial metrics unless upstream systems update them.
+            budget_usage = self.metrics.get("budget_usage", 0.0)
+            adversarial_score = self.metrics.get("adversarial_score", 0.0)
+            await self.update_safety(drift, budget_usage, adversarial_score)
 
             # 3. Check if current action (with its risk) is allowed
             if self.status == InterlockStatus.LOCKED:
-                return False, f"PHASE 130: ACTION REJECTED - OMEGA INTERLOCK ACTIVE: {self.reason}"
+                return False, f"PHASE 130: ACTION BLOCKED - OMEGA INTERLOCK ACTIVE: {self.reason}"
 
             if action_risk_score > 0.8:
                 return (

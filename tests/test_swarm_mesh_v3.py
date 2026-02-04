@@ -94,7 +94,7 @@ async def test_integrated_swarm_mesh_functionality():
     for item in items:
         if item.metadata.get("type") == "trade_execution":
             trade_executed = True
-            print(f"✅ Found trade execution in mesh: {item.content}")
+            print(f"[OK] Found trade execution in mesh: {item.content}")
             break
 
     # Fallback: if search("") didn't find it, check if we can find it by keyword "TRADE"
@@ -104,11 +104,11 @@ async def test_integrated_swarm_mesh_functionality():
         for item in items:
             if item.metadata.get("type") == "trade_execution":
                 trade_executed = True
-                print(f"✅ Found trade execution in mesh via keyword: {item.content}")
+                print(f"[OK] Found trade execution in mesh via keyword: {item.content}")
                 break
 
     if not trade_executed:
-        print("❌ Trade execution NOT found in mesh search results!")
+        print("[FAIL] Trade execution NOT found in mesh search results!")
         # Force list all items for debugging
         all_items = discovery.memory.search("", limit=20)
         for i, item in enumerate(all_items):
@@ -132,13 +132,21 @@ async def test_integrated_swarm_mesh_functionality():
     )
     orchestrator.register_agent("MeshValidator", test_agent)
 
-    await asyncio.sleep(2.0)  # Wait for async registration and memory indexing
+    async def wait_for_provider(name: str, timeout_s: float = 5.0, interval_s: float = 0.2):
+        deadline = asyncio.get_running_loop().time() + timeout_s
+        providers = []
+        while asyncio.get_running_loop().time() < deadline:
+            providers = await discovery.find_providers(name)
+            if providers:
+                return providers
+            await asyncio.sleep(interval_s)
+        return providers
 
-    # Verify auto-registration
-    mesh_providers = await discovery.find_providers("MeshValidator")
+    # Verify auto-registration with retry to avoid flakiness under load
+    mesh_providers = await wait_for_provider("MeshValidator")
     assert len(mesh_providers) >= 1
 
-    print("\n✅ PHASE 89-92 INTEGRATION VALIDATED")
+    print("\n[OK] PHASE 89-92 INTEGRATION VALIDATED")
 
 
 if __name__ == "__main__":

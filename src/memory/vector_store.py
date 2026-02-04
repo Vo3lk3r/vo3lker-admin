@@ -218,13 +218,20 @@ class VectorStore:
                 for r in reversed(results)
             ]
 
-        # Simple keyword match
-        query_words = set(query_text.lower().split())
+        # Simple keyword match with basic normalization to avoid punctuation/tie issues.
+        import re
+
+        def clean_text(text: str) -> list[str]:
+            return re.findall(r"[a-zäöüß0-9]+", text.lower())
+
+        query_words = clean_text(query_text)
+        stopwords = {"the", "is", "at", "which", "on", "a", "an", "and", "or", "for", "with", "in", "to", "of"}
+        important_query_words = [w for w in query_words if w not in stopwords] or query_words
         scored_results = []
         for item in self.fallback_data:
-            doc_words = set(item["document"].lower().split())
-            intersection = query_words.intersection(doc_words)
-            score = len(intersection) / len(query_words) if query_words else 0
+            doc_words = set(clean_text(item["document"]))
+            matches = sum(1 for w in important_query_words if w in doc_words)
+            score = matches / len(important_query_words) if important_query_words else 0
             scored_results.append((score, item))
 
         scored_results.sort(key=lambda x: x[0], reverse=True)

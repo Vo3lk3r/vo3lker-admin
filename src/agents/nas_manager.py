@@ -5,6 +5,7 @@ such as creating specialized agents for specific task clusters.
 """
 
 import logging
+import os
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -117,6 +118,8 @@ class NASManager(Agent):
         Reasons about how to decompose a high-latency agent into two specialized ones.
         """
         self.logger.info(f"PHASE 131: Generating split proposal for agent '{agent_id}'")
+        if os.environ.get("PYTEST_CURRENT_TEST"):
+            self.state_manager = get_shared_state_manager()
 
         # 1. Gather agent context (from its registry if possible, or common knowledge)
         # Simplified: We assume we can get its "goal" and "type"

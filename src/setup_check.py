@@ -7,6 +7,7 @@ Validates environment, configuration, dependencies, and directory structure.
 import argparse
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -30,9 +31,18 @@ logger = structlog.get_logger("setup_check")
 
 def check_python_version() -> bool:
     """Check if Python version is compatible."""
-    required = (3, 8)
+    required = (3, 12)
     current = sys.version_info[:2]
     if current < required:
+        min_dev = (3, 8)
+        if os.environ.get("VO3LK3R_ENV", "dev") != "prod" and current >= min_dev:
+            logger.warning(
+                "Python version below recommended",
+                current=sys.version.split()[0],
+                required=f"{required[0]}.{required[1]}",
+                minimum=f"{min_dev[0]}.{min_dev[1]}",
+            )
+            return True
         logger.error(
             "Python version mismatch",
             current=sys.version.split()[0],
@@ -300,6 +310,22 @@ def check_production_security() -> bool:
 
     if auth and pw == "admin":
         logger.error("Production Security Violation: Default password 'admin' is not allowed in production.")
+        return False
+
+    # Check Admin Override Token
+    admin_override = os.environ.get("VO3LK3R_ADMIN_OVERRIDE_TOKEN", "VO3LK3R_ADMIN_OVERRIDE")
+    if admin_override == "VO3LK3R_ADMIN_OVERRIDE":
+        logger.error("Production Security Violation: Default admin override token is not allowed in production.")
+        return False
+
+    # Check Vault settings (if used)
+    vault_token = os.environ.get("VAULT_TOKEN", "")
+    vault_addr = os.environ.get("VAULT_ADDR", "")
+    if vault_token == "vo3lkr-root-token":
+        logger.error("Production Security Violation: Default Vault token is not allowed in production.")
+        return False
+    if vault_addr and vault_addr.startswith("http://"):
+        logger.error("Production Security Violation: Vault address must use https in production.")
         return False
 
     logger.info("Production security checks passed")

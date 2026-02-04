@@ -9,24 +9,136 @@ Why:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import inspect
 import os
 import sys
+import tempfile
+import uuid
 from pathlib import Path
 
 import pytest
 
 # PHASE 101/120: Enable Test Mode for Governance Bypass
 os.environ["VO3LK3R_TEST_MODE"] = "1"
+os.environ["VO3LK3R_ENV"] = "dev"
+os.environ["OPENAI_API_KEY"] = ""
+os.environ["AZURE_OPENAI_API_KEY"] = ""
+os.environ["AZURE_OPENAI_ENDPOINT"] = ""
+os.environ["AZURE_OPENAI_DEPLOYMENT"] = ""
 
-# PHASE 301: Initialize Dependency Injection Container
-from src.container import initialize_vo3lkr
-
-_container = initialize_vo3lkr()
+# Ensure stdout/stderr can handle Unicode in Windows consoles during tests.
+try:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PROMPTOPS = ROOT / "promptops"
+
+# Force tempfile usage into a repo-local dir to avoid Windows ACL issues in %TEMP%.
+SAFE_TEMP_ROOT = (ROOT / ".tmp_tests").resolve()
+SAFE_TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+for _key in ("TMPDIR", "TEMP", "TMP"):
+    os.environ[_key] = str(SAFE_TEMP_ROOT)
+tempfile.tempdir = str(SAFE_TEMP_ROOT)
+
+# Baseline env isolation for tests to avoid cross-test leakage.
+_ENV_BASE_KEYS = [
+    "VO3LK3R_TEST_MODE",
+    "VO3LK3R_FORCE_GOVERNANCE",
+    "VO3LK3R_FORCE_POLICY_CHECK",
+    "VO3LK3R_DISABLE_SPECULATION",
+    "VO3LK3R_ENABLE_SPECULATION_IN_TESTS",
+    "VO3LK3R_ALLOW_SUB_SWARM",
+    "VO3LK3R_AUTO_SIMULATE",
+    "VO3LK3R_STRICT_MODE",
+    "VO3LK3R_ENV",
+    "OPENAI_API_KEY",
+    "AZURE_OPENAI_API_KEY",
+    "AZURE_OPENAI_ENDPOINT",
+    "AZURE_OPENAI_DEPLOYMENT",
+]
+_ENV_BASELINE = {key: os.environ.get(key) for key in _ENV_BASE_KEYS}
+_ENV_BASELINE["VO3LK3R_TEST_MODE"] = "1"
+os.environ["VO3LK3R_TEST_MODE"] = "1"
+
+
+def _safe_temp_base(dir_path: str | None) -> Path:
+    base = Path(dir_path) if dir_path else SAFE_TEMP_ROOT
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def _safe_mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: str | None = None) -> str:
+    base = _safe_temp_base(dir)
+    prefix = prefix or "tmp"
+    suffix = suffix or ""
+    while True:
+        name = f"{prefix}{uuid.uuid4().hex}{suffix}"
+        candidate = base / name
+        try:
+            candidate.mkdir(parents=True, exist_ok=False)
+            return str(candidate)
+        except FileExistsError:
+            continue
+
+
+def _safe_mkstemp(
+    suffix: str | None = None,
+    prefix: str | None = None,
+    dir: str | None = None,
+    text: bool = False,
+):
+    base = _safe_temp_base(dir)
+    prefix = prefix or "tmp"
+    suffix = suffix or ""
+    flags = os.O_RDWR | os.O_CREAT | os.O_EXCL
+    if not text and hasattr(os, "O_BINARY"):
+        flags |= os.O_BINARY
+    while True:
+        name = f"{prefix}{uuid.uuid4().hex}{suffix}"
+        candidate = base / name
+        try:
+            fd = os.open(candidate, flags, 0o600)
+            return fd, str(candidate)
+        except FileExistsError:
+            continue
+
+
+class _SafeTemporaryDirectory:
+    def __init__(self, suffix=None, prefix=None, dir=None, ignore_cleanup_errors=False):
+        self.name = _safe_mkdtemp(suffix=suffix, prefix=prefix, dir=dir)
+        self._ignore_cleanup_errors = ignore_cleanup_errors
+
+    def __enter__(self):
+        return self.name
+
+    def cleanup(self):
+        import shutil
+
+        try:
+            shutil.rmtree(self.name)
+        except Exception:
+            if not self._ignore_cleanup_errors:
+                raise
+
+    def __exit__(self, exc_type, exc, tb):
+        self.cleanup()
+
+
+tempfile.mkdtemp = _safe_mkdtemp
+tempfile.mkstemp = _safe_mkstemp
+tempfile.TemporaryDirectory = _SafeTemporaryDirectory
+
+# PHASE 301: Initialize Dependency Injection Container
+from src.container import initialize_vo3lkr  # noqa: E402
+
+_container = initialize_vo3lkr()
 
 
 # Ensure repo-root is first so `import src.*` works reliably.
@@ -40,6 +152,55 @@ if SRC.is_dir() and str(SRC) not in sys.path:
 # Allow importing the promptops package (nested under promptops/).
 if PROMPTOPS.is_dir() and str(PROMPTOPS) not in sys.path:
     sys.path.insert(2, str(PROMPTOPS))
+
+
+def pytest_configure(config):
+    """Guard pytest temp cleanup against Windows permission issues."""
+    try:
+        from datetime import datetime
+
+        import _pytest.pathlib as pytest_pathlib
+        import _pytest.tmpdir as tmpdir
+
+        basetemp_root = Path(getattr(config.option, "basetemp", "") or ".pytest_tmp_root")
+        if not basetemp_root.is_absolute():
+            basetemp_root = (ROOT / basetemp_root).resolve()
+        # Use a unique per-run temp root to avoid cleanup issues with locked dirs.
+        unique_root = basetemp_root / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        unique_root.parent.mkdir(parents=True, exist_ok=True)
+        config.option.basetemp = str(unique_root)
+
+        original_cleanup = tmpdir.cleanup_dead_symlinks
+
+        original_make_numbered_dir = pytest_pathlib.make_numbered_dir
+
+        def safe_cleanup_dead_symlinks(root):
+            # Best-effort cleanup; avoid failing the suite on temp dir access issues.
+            with contextlib.suppress(PermissionError):
+                original_cleanup(root)
+
+        def safe_make_numbered_dir(root, prefix, mode=0o777):
+            # Avoid restrictive permissions on Windows that can make the dir unreadable.
+            return original_make_numbered_dir(root, prefix, 0o777)
+
+        tmpdir.cleanup_dead_symlinks = safe_cleanup_dead_symlinks
+        pytest_pathlib.make_numbered_dir = safe_make_numbered_dir
+    except Exception:
+        # If pytest internals change, don't fail test collection.
+        pass
+
+
+@pytest.fixture(autouse=True)
+def restore_vo3lkr_env():
+    """Reset critical VO3LK3R env vars between tests to avoid leakage."""
+    try:
+        yield
+    finally:
+        for key, value in _ENV_BASELINE.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 @pytest.fixture(autouse=True)
@@ -96,6 +257,46 @@ def pytest_pyfunc_call(pyfuncitem):
             loop.close()
     # Defer to default pytest behaviour for non-coroutine functions
     return None
+
+
+@pytest.fixture
+def tmp_path():
+    """Custom tmp_path fixture to avoid Windows permission issues with pytest's tmpdir plugin."""
+    base = ROOT / ".tmp_tests"
+    base.mkdir(parents=True, exist_ok=True)
+    path = _make_tmp_dir(base, "pytest-")
+    try:
+        yield path
+    finally:
+        import shutil
+
+        shutil.rmtree(path, ignore_errors=True)
+
+
+@pytest.fixture
+def tmp_path_factory():
+    """Minimal tmp_path_factory replacement for tests that might request it."""
+
+    class _Factory:
+        def __init__(self, base_dir: Path):
+            self.base_dir = base_dir
+            self.base_dir.mkdir(parents=True, exist_ok=True)
+
+        def mktemp(self, name: str, numbered: bool = True) -> Path:
+            prefix = f"{name}-" if numbered else f"{name}"
+            return _make_tmp_dir(self.base_dir, prefix)
+
+    return _Factory(ROOT / ".tmp_tests")
+
+
+def _make_tmp_dir(base_dir: Path, prefix: str) -> Path:
+    while True:
+        candidate = base_dir / f"{prefix}{uuid.uuid4().hex[:8]}"
+        try:
+            candidate.mkdir(parents=True, exist_ok=False)
+            return candidate
+        except FileExistsError:
+            continue
 
 
 @pytest.fixture(autouse=True)

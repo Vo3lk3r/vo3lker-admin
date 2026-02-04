@@ -18,9 +18,12 @@ from src.governance.emotional_resonance import (
 )
 from src.governance.eval_mesh import reset_eval_mesh_singleton
 from src.governance.omega_interlock import reset_interlock_singleton
+from src.governance.policy_manager import reset_policy_manager_singleton
+from src.llm_client import reset_llm_client_singleton_async
 from src.memory.manager import reset_memory_manager_singleton
 from src.meta_intelligence import reset_meta_synthesizer_singleton
 from src.shared_state import reset_shared_state_singleton_async
+from src.sovereignty_engine import reset_sovereignty_engine
 
 
 @pytest.fixture(autouse=True)
@@ -31,12 +34,15 @@ async def reset_singletons():
     """
 
     async def _do_reset():
+        await reset_llm_client_singleton_async()
         reset_interlock_singleton()
+        reset_policy_manager_singleton()
         reset_budget_auditor_singleton()
         reset_token_budget_singleton()
         reset_eval_mesh_singleton()
         await reset_shared_state_singleton_async()
         reset_memory_manager_singleton()
+        reset_sovereignty_engine()
         reset_neural_sync_engine_singleton()
         reset_sub_swarm_manager_singleton()
         reset_conflict_resolver_singleton()

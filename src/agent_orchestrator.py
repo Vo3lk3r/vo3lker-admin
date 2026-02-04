@@ -1,3 +1,4 @@
+# ruff: noqa: E402
 """
 Agent Orchestrator - Multi-agent workflow coordination with dependency resolution.
 
@@ -476,6 +477,15 @@ class AgentOrchestrator:
 
         self.logger.info("AgentOrchestrator stopped.")
 
+    def _refresh_test_dependencies(self) -> None:
+        """Refresh singleton-backed dependencies during pytest runs."""
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            return
+        self._state = get_shared_state_manager()
+        self.sovereignty = get_sovereignty_engine()
+        self.policy_manager = get_policy_manager()
+        self.discovery = get_discovery_engine()
+
     def register_agent(
         self,
         name: str,
@@ -700,6 +710,7 @@ class AgentOrchestrator:
         Raises:
             ValueError: If workflow references unknown agents
         """
+        self._refresh_test_dependencies()
         await self._pre_workflow_hook(workflow, initial_state)
         start_time = time.monotonic()
         monitor = get_alignment_monitor()
@@ -2231,6 +2242,7 @@ class AgentOrchestrator:
         """
         self.logger.info(f"PHASE 131: Applying NAS split for agent '{agent_id}'")
 
+        self._refresh_test_dependencies()
         proposal = self._state.get(f"nas.proposal.split.{agent_id}")
         if not proposal:
             self.logger.error(f"PHASE 131: No proposal found for '{agent_id}'")

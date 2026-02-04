@@ -5,6 +5,7 @@ by synthesizing wrapper code based on documentation or examples.
 """
 
 import logging
+import re
 from typing import Any
 
 from src.agents.base import Agent, AgentConfig
@@ -28,6 +29,23 @@ class SkillAcquisitionAgent(Agent):
 
         self.logger.info(f"SkillAcquisitionAgent learning skill: {target_skill}")
 
+        def _safe_class_name(name: str) -> str:
+            parts = [p for p in re.split(r"[^a-zA-Z0-9]+", name or "") if p]
+            if not parts:
+                return "AutoTool"
+            return "".join(p[:1].upper() + p[1:] for p in parts)
+
+        def _fallback_code(name: str) -> str:
+            class_name = _safe_class_name(name)
+            code = (
+                f"class {class_name}:\n"
+                "    async def execute(self, **kwargs):\n"
+                f"        return {{'status': 'simulated', 'skill': '{name}'}}\n"
+            )
+            if name and name.lower() != class_name.lower():
+                code += f'\n# Alias for non-identifier tool names\nglobals()["{name}"] = {class_name}\n'
+            return code
+
         # 1. Synthesize wrapper code using LLM
         if self.llm.is_available():
             system_prompt = render("tool_synthesizer_system", ROLE="SkillAcquisitionEngine")
@@ -45,8 +63,13 @@ class SkillAcquisitionAgent(Agent):
                 generated_code = generated_code.split("```")[1].split("```")[0].strip()
         else:
             self.logger.warning("LLM not available, falling back to basic wrapper.")
-            pascal = "".join(word.capitalize() for word in target_skill.split("_"))
-            generated_code = f"class {pascal}:\n    async def execute(self, **kwargs):\n        return {{'status': 'simulated', 'skill': '{target_skill}'}}"
+            generated_code = _fallback_code(target_skill)
+
+        try:
+            compile(generated_code, f"{target_skill}.py", "exec")
+        except SyntaxError:
+            self.logger.warning("Generated skill code failed to compile. Using safe fallback.")
+            generated_code = _fallback_code(target_skill)
 
         # 2. Store the new skill via HotSwapEngine
         from src.agents.hot_swap_engine import get_hot_swap_engine

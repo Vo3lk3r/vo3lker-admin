@@ -356,13 +356,52 @@ Respond with JSON only:
             completeness = 0.6
             clarity = 0.65
         else:
-            # For failures, we often have very short error messages (e.g. "venv python not found")
-            # These are complete for their purpose (identifying the error) and clear.
-            # We increase the threshold for "has_output" or adjust scores to avoid "fail" (threshold 0.5)
-            # if a meaningful error message is present.
-            is_meaningful_error = len(output_sample.strip()) > 5 if output_sample else False
-            completeness = 0.75 if is_meaningful_error else 0.2
-            clarity = 0.8 if is_meaningful_error else 0.3
+            # For failures, distinguish between meaningful error details and generic messages.
+            normalized = (output_sample or "").strip().lower()
+            if not normalized:
+                completeness = 0.2
+                clarity = 0.3
+            else:
+                generic_phrases = (
+                    "error occurred",
+                    "an error occurred",
+                    "unknown error",
+                    "something went wrong",
+                    "failed",
+                    "failure",
+                )
+                detail_markers = (
+                    ":",
+                    "exception",
+                    "traceback",
+                    "timeout",
+                    "connection",
+                    "refused",
+                    "denied",
+                    "not found",
+                    "missing",
+                    "invalid",
+                    "permission",
+                    "no such",
+                    "errno",
+                    "http",
+                    "status code",
+                    "could not",
+                    "cannot",
+                    "unable",
+                )
+                has_detail = any(marker in normalized for marker in detail_markers) or len(normalized) >= 40
+                is_generic = any(phrase in normalized for phrase in generic_phrases)
+
+                if has_detail:
+                    completeness = 0.75
+                    clarity = 0.8
+                elif is_generic:
+                    completeness = 0.6
+                    clarity = 0.7
+                else:
+                    completeness = 0.6
+                    clarity = 0.7
 
         # Weighted score: 50% completeness + 50% clarity
         score = (completeness * 0.5) + (clarity * 0.5)

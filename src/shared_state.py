@@ -385,15 +385,17 @@ def _async_file_lock(lock_path: Path, timeout_s: float = 40.0, poll_s: float = 0
 _shared_state_instance = None
 
 
-def get_shared_state_manager(max_history: int = 100) -> SharedStateManager:
-    """Factory function to retrieve the SharedStateManager singleton instance."""
+def get_shared_state_manager(max_history: int = 100, initial_state: dict[str, Any] | None = None) -> SharedStateManager:
+    """Factory function to retrieve the SharedStateManager singleton instance (Phase 111)."""
     global _shared_state_instance
     if _shared_state_instance is None:
         settings = get_settings()
         backend = None
         if settings.state_backend == "redis":
             backend = RedisBackend(redis_url=settings.redis_url)
-        _shared_state_instance = SharedStateManager(max_history=max_history, backend=backend)
+        _shared_state_instance = SharedStateManager(
+            max_history=max_history, backend=backend, initial_state=initial_state
+        )
     return _shared_state_instance
 
 
@@ -820,8 +822,10 @@ class SharedStateManager:
             # Auto-switch to Redis if env var is set
             self.backend = RedisBackend()
         else:
-            # Default to InMemoryBackend with file persistence
-            self.backend = InMemoryBackend(initial_state=initial_state, state_file=self.settings.state_file)
+            # Default to InMemoryBackend with optional file persistence.
+            is_test_mode = os.getenv("VO3LK3R_TEST_MODE", "").lower() in ("1", "true", "yes")
+            state_file = None if is_test_mode else self.settings.state_file
+            self.backend = InMemoryBackend(initial_state=initial_state, state_file=state_file)
 
         self._version = 0
         self._max_history = max_history
@@ -885,7 +889,7 @@ class SharedStateManager:
         self.logger.debug(f"State updated: {key} (v{self._version}) by {agent_name}")
 
         # PHASE 160: Conflict Detection (Self-Healing)
-        if hasattr(self, "_conflict_resolver") and agent_name != "orchestrator":
+        if getattr(self, "_conflict_resolver", None) and agent_name != "orchestrator":
             # Get previous version for this key
             prev_version = self._history[-2] if len(self._history) >= 2 else None
             if prev_version:
@@ -901,10 +905,9 @@ class SharedStateManager:
                         f"PHASE 160: Potential conflict detected on '{key}' between {prev_agent} and {agent_name}"
                     )
                     # Trigger conflict resolution in background
-                    asyncio.create_task(
-                        self._conflict_resolver.detect_conflict(
-                            key=key, agent_a=prev_agent, value_a=prev_val, agent_b=agent_name, value_b=value
-                        )
+                    # DEBUG: try sync call
+                    await self._conflict_resolver.detect_conflict(
+                        key=key, agent_a=prev_agent, value_a=prev_val, agent_b=agent_name, value_b=value
                     )
 
         await self._notify_subscribers(key, value, agent_name)
@@ -1351,21 +1354,7 @@ async def reset_shared_state_singleton_async() -> None:
         _shared_state_instance = None
 
 
-def get_shared_state_manager(initial_state: dict[str, Any] | None = None) -> SharedStateManager:
-    """Get the global shared state manager singleton (Phase 111)."""
-    global _GLOBAL_STATE
-    if _GLOBAL_STATE is None:
-        _GLOBAL_STATE = SharedStateManager(initial_state=initial_state)
-    return _GLOBAL_STATE
-
-
-def reset_shared_state_singleton() -> None:
-    """Reset the global shared state manager singleton (Phase 111)."""
-    global _GLOBAL_STATE
-    _GLOBAL_STATE = None
-
-    global _shared_state_instance
-    _shared_state_instance = None
+# Deleted duplicate get_shared_state_manager
 
 
 __all__ = [
