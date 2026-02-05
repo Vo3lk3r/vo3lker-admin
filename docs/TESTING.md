@@ -1,6 +1,6 @@
 # Testing Guide for vo3lkr
 
-Comprehensive testing for the vo3lkr automation orchestrator using pytest with 89+ tests covering all major modules.
+Comprehensive testing for the vo3lkr automation orchestrator using pytest with broad coverage of major modules.
 
 ## Quick Start
 
@@ -15,24 +15,33 @@ pytest tests/test_case_pack.py -v
 pytest --cov=src --cov-report=html
 ```
 
+### Playwright E2E (Dashboards)
+
+```bash
+# Install Node deps + browsers
+npm install
+npx playwright install
+
+# Run E2E tests
+npm run test:e2e
+```
+
 Note: During pytest runs, the in-memory VectorStore fallback is enabled to avoid native Chroma crashes on Windows. This is test-only behavior and does not affect production runs.
 
 ## Test Suite Overview
 
-**Total: 89 Tests** across 10 modules
-**Baseline: 17 Tests** (existing)
-**New: 72 Tests** (5 comprehensive modules)
+Test counts change as coverage grows; rely on `pytest -q` output for current totals.
 
 ### Test Distribution
 
-| Module | Tests | Coverage Area |
-|--------|-------|---------------|
-| `test_case_pack.py` | 9 | ZIP packaging, manifests, evidence handling, hashing |
-| `test_compliance_snapshot.py` | 12 | Date ranges, SSOT changes, digest parsing, aggregation |
-| `test_content_build.py` | 13 | Queue processing, artifact generation, status updates |
-| `test_tracing_integration.py` | 19 | OpenTelemetry setup, spans, graceful degradation |
-| `test_vo3lkr_commands.py` | 25 | Orchestrator commands, bootstrap, autopilot, cleanup |
-| Existing Tests | 11 | Automation, daily runs, doctor, basic tracing |
+| Module | Coverage Area |
+|--------|---------------|
+| `test_case_pack.py` | ZIP packaging, manifests, evidence handling, hashing |
+| `test_compliance_snapshot.py` | Date ranges, SSOT changes, digest parsing, aggregation |
+| `test_content_build.py` | Queue processing, artifact generation, status updates |
+| `test_tracing_integration.py` | OpenTelemetry setup, spans, graceful degradation |
+| `test_vo3lkr_commands.py` | Orchestrator commands, bootstrap, autopilot, cleanup |
+| Existing Tests | Automation, daily runs, doctor, basic tracing |
 
 ## Module Details
 
