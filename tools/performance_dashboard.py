@@ -805,7 +805,7 @@ def main() -> int:
     # Generate dashboard
     try:
         generate_performance_dashboard(history, args.output)
-        print(f"✅ Performance dashboard generated: {args.output}")
+        print(f"Performance dashboard generated: {args.output}")
         if args.verbose:
             print(f"[INFO] Open in browser: file://{args.output.resolve()}")
         return 0

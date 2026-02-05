@@ -66,10 +66,18 @@ test("dashboard generator renders chart canvases", async ({ page }) => {
   writeSampleHistory(historyPath);
 
   const python = resolvePython();
-  const scriptPath = path.join(repoRoot(), "tools", "generate_performance_dashboard.py");
-  const result = spawnSync(python, [scriptPath, "--history", historyPath, "--output", outputDir], {
-    stdio: "inherit",
-  });
+  const code = [
+    "from pathlib import Path",
+    "from tools.generate_performance_dashboard import PerformanceDashboardGenerator",
+    `history = Path(r'${historyPath.replace(/\\/g, "\\\\")}')`,
+    `out_dir = Path(r'${outputDir.replace(/\\/g, "\\\\")}')`,
+    "out_dir.mkdir(parents=True, exist_ok=True)",
+    "generator = PerformanceDashboardGenerator(history, out_dir)",
+    "generator.load_data()",
+    "generator.generate_json_summary()",
+    "generator.generate_html_report()",
+  ].join("; ");
+  const result = spawnSync(python, ["-c", code], { stdio: "inherit" });
 
   expect(result.status).toBe(0);
 

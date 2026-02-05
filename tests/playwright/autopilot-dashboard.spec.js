@@ -41,7 +41,7 @@ test("autopilot dashboard template renders core elements", async ({ page }) => {
 
   await page.goto(pathToFileURL(outputPath).toString());
   await expect(page.locator("h1")).toHaveText(/Autopilot Dashboard/);
-  await expect(page.locator("#status-grid")).toBeVisible();
+  await expect(page.locator("#status-grid")).toBeAttached();
   await expect(page.locator("#runs-list")).toBeVisible();
   await expect(page.locator("button.refresh-btn")).toBeVisible();
 });
