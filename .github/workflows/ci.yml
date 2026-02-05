@@ -49,6 +49,22 @@ jobs:
         run: |
           pytest tests/ --cov=src --cov-report=xml
 
+      - name: Validate Workflow Schemas
+        run: |
+          python tools/validate_workflows.py
+
+      - name: Quality Gate (strict)
+        run: |
+          python tools/quality_gate.py --strict
+
+      - name: SLO Evaluation (non-blocking)
+        run: |
+          python tools/slo_eval.py
+
+      - name: Dependency Audit
+        run: |
+          uv run pip-audit -r requirements.txt -r requirements-dev.txt
+
       - name: Upload coverage
         uses: codecov/codecov-action@v4
         with:
@@ -124,3 +140,15 @@ jobs:
           name: playwright-test-results
           path: test-results
           if-no-files-found: ignore
+
+  secrets-scan:
+    name: Secrets Scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2

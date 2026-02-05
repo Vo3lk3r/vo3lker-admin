@@ -1855,7 +1855,7 @@ class AgentOrchestrator:
                 context_provider = get_context_provider()
                 query = f"{node.agent.config.goal} {input_data.get('request', '')}".strip()
                 if query:
-                    context = await context_provider.get_context(query)
+                    context = await context_provider.get_context(query, agent_name=node.agent.config.name)
                     if context:
                         input_data["memory_context"] = context
             except Exception as e:

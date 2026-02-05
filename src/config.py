@@ -98,6 +98,7 @@ class Settings:
     # Cost Governance
     cost_max_input_tokens: int
     cost_max_output_tokens: int
+    llm_requests_per_minute: int
 
     # Persistence
     state_file: Path
@@ -132,6 +133,10 @@ class Settings:
     # Stress Test Automation
     stress_test_automation_enabled: bool
     stress_test_interval_minutes: int
+    automation_max_files: int
+
+    # Workflow limits
+    workflow_max_steps: int
 
     # Memory
     memory_path: Path
@@ -157,6 +162,25 @@ class Settings:
     # Denylist
     denylist: set[str]
     denylist_ext: set[str]
+
+    # Knowledge Base
+    kb_blocked_paths: list[str]
+    kb_allowlist_agents: list[str]
+    kb_redact_pii: bool
+    kb_max_chars: int
+    kb_index_enabled: bool
+    kb_index_collection: str
+    kb_index_dir: Path
+    kb_index_chunk_size: int
+    kb_index_chunk_overlap: int
+    kb_index_max_files: int
+    kb_index_rebuild: bool
+    kb_store_redacted: bool
+    kb_max_file_bytes: int
+    kb_max_pdf_pages: int
+    kb_max_docx_paragraphs: int
+    kb_disabled_agents: list[str]
+    kb_classification_map: dict[str, str]
 
     # Phase 99-100: Maintenance & Sovereignty
     mainnet_anchoring_enabled: bool
@@ -267,6 +291,10 @@ def load_settings() -> Settings:
     # Stress Test Automation
     stress_test_automation_enabled = _env_bool("VO3LK3R_STRESS_TEST_ENABLED", False)
     stress_test_interval_minutes = _env_int("VO3LK3R_STRESS_TEST_INTERVAL", 60)
+    automation_max_files = _env_int("VO3LK3R_AUTOMATION_MAX_FILES", 1000)
+
+    # Workflow limits
+    workflow_max_steps = _env_int("VO3LK3R_WORKFLOW_MAX_STEPS", 50)
 
     # Memory
     memory_path = (repo_root / _env("VO3LK3R_MEMORY_PATH", ".chroma_db")).resolve()
@@ -326,11 +354,48 @@ def load_settings() -> Settings:
     cost_max_output_tokens = int(os.getenv("VO3LK3R_COST_MAX_OUTPUT_TOKENS", "1000"))
     cost_max_retries = int(os.getenv("VO3LK3R_COST_MAX_RETRIES", "3"))
     cost_retry_delay = float(os.getenv("VO3LK3R_COST_RETRY_DELAY", "1.0"))
+    llm_requests_per_minute = _env_int("VO3LK3R_LLM_RPM", 60)
 
     # Denylist
     # Default denylist expanded to include common generated/output dirs
     denylist = set(_env("VO3LK3R_DENYLIST", ".git,node_modules,.venv,output,out,backup,__pycache__").split(","))
     denylist_ext = set(_env("VO3LK3R_DENYLIST_EXT", ".pyc,.exe,.dll").split(","))
+
+    # Knowledge Base
+    kb_blocked_paths = _env("VO3LK3R_KB_BLOCKED_PATHS", "jobcenter").split(",")
+    kb_blocked_paths = [p.strip().lower() for p in kb_blocked_paths if p.strip()]
+    kb_allowlist_agents = _env("VO3LK3R_KB_ALLOWLIST_AGENTS", "legal_navigator,LegalNavigatorAgent").split(",")
+    kb_allowlist_agents = [a.strip().lower() for a in kb_allowlist_agents if a.strip()]
+    kb_redact_pii = _env_bool("VO3LK3R_KB_REDACT_PII", True)
+    kb_max_chars = _env_int("VO3LK3R_KB_MAX_CHARS", 2000)
+    kb_index_enabled = _env_bool("VO3LK3R_KB_INDEX_ENABLED", True)
+    kb_index_collection = _env("VO3LK3R_KB_INDEX_COLLECTION", "vo3lkr_kb")
+    kb_index_dir = (repo_root / _env("VO3LK3R_KB_INDEX_DIR", "data/kb_index")).resolve()
+    kb_index_chunk_size = _env_int("VO3LK3R_KB_INDEX_CHUNK_SIZE", 1200)
+    kb_index_chunk_overlap = _env_int("VO3LK3R_KB_INDEX_CHUNK_OVERLAP", 200)
+    kb_index_max_files = _env_int("VO3LK3R_KB_INDEX_MAX_FILES", 500)
+    kb_index_rebuild = _env_bool("VO3LK3R_KB_INDEX_REBUILD", False)
+    kb_store_redacted = _env_bool("VO3LK3R_KB_STORE_REDACTED", True)
+    kb_max_file_bytes = _env_int("VO3LK3R_KB_MAX_FILE_BYTES", 5_000_000)
+    kb_max_pdf_pages = _env_int("VO3LK3R_KB_MAX_PDF_PAGES", 50)
+    kb_max_docx_paragraphs = _env_int("VO3LK3R_KB_MAX_DOCX_PARAGRAPHS", 1000)
+    kb_disabled_agents = _env("VO3LK3R_KB_DISABLED_AGENTS", "").split(",")
+    kb_disabled_agents = [a.strip().lower() for a in kb_disabled_agents if a.strip()]
+    kb_classification_raw = _env(
+        "VO3LK3R_KB_CLASSIFICATION",
+        "jobcenter:restricted,book:internal,default:public",
+    )
+    kb_classification_map: dict[str, str] = {}
+    for item in kb_classification_raw.split(","):
+        if ":" not in item:
+            continue
+        key, value = item.split(":", 1)
+        key = key.strip().lower()
+        value = value.strip().lower()
+        if key and value:
+            kb_classification_map[key] = value
+    if "default" not in kb_classification_map:
+        kb_classification_map["default"] = "public"
 
     # Phase 99-100: Maintenance & Sovereignty
     mainnet_anchoring_enabled = _env_bool("VO3LK3R_MAINNET_ANCHORING", True)
@@ -407,6 +472,7 @@ def load_settings() -> Settings:
         # Cost Governance
         cost_max_input_tokens=cost_max_input_tokens,
         cost_max_output_tokens=cost_max_output_tokens,
+        llm_requests_per_minute=llm_requests_per_minute,
         cost_max_retries=cost_max_retries,
         cost_retry_delay=cost_retry_delay,
         state_file=state_file,
@@ -440,6 +506,7 @@ def load_settings() -> Settings:
         # Stress Test Automation
         stress_test_automation_enabled=stress_test_automation_enabled,
         stress_test_interval_minutes=stress_test_interval_minutes,
+        automation_max_files=automation_max_files,
         # Memory
         memory_path=memory_path,
         memory_collection_name=memory_collection_name,
@@ -461,6 +528,24 @@ def load_settings() -> Settings:
         # Denylist
         denylist=denylist,
         denylist_ext=denylist_ext,
+        # Knowledge Base
+        kb_blocked_paths=kb_blocked_paths,
+        kb_allowlist_agents=kb_allowlist_agents,
+        kb_redact_pii=kb_redact_pii,
+        kb_max_chars=kb_max_chars,
+        kb_index_enabled=kb_index_enabled,
+        kb_index_collection=kb_index_collection,
+        kb_index_dir=kb_index_dir,
+        kb_index_chunk_size=kb_index_chunk_size,
+        kb_index_chunk_overlap=kb_index_chunk_overlap,
+        kb_index_max_files=kb_index_max_files,
+        kb_index_rebuild=kb_index_rebuild,
+        kb_store_redacted=kb_store_redacted,
+        kb_max_file_bytes=kb_max_file_bytes,
+        kb_max_pdf_pages=kb_max_pdf_pages,
+        kb_max_docx_paragraphs=kb_max_docx_paragraphs,
+        kb_disabled_agents=kb_disabled_agents,
+        kb_classification_map=kb_classification_map,
         # Phase 99-100: Maintenance & Sovereignty
         mainnet_anchoring_enabled=mainnet_anchoring_enabled,
         maintenance_interval_hours=maintenance_interval_hours,
@@ -479,6 +564,8 @@ def load_settings() -> Settings:
         # Quantum Resilience
         quantum_secret=quantum_secret,
         quantum_salt=quantum_salt,
+        # Workflow limits
+        workflow_max_steps=workflow_max_steps,
     )
 
 

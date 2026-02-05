@@ -187,7 +187,7 @@ class Agent:
             )
 
         # PHASE 22: Start CoT Trace
-        trace_id = trace_manager.start_trace(self.config.name, input_data)
+        _trace_id = trace_manager.start_trace(self.config.name, input_data)
 
         try:
             # Validate input
@@ -212,7 +212,7 @@ class Agent:
 
                     self.logger.info(f"DEBUG [{self.config.name}]: Starting global context retrieval...")
                     provider = get_context_provider()
-                    context = await provider.get_context(input_data["request"], limit=3)
+                    context = await provider.get_context(input_data["request"], limit=3, agent_name=self.config.name)
                     self.logger.info(f"DEBUG [{self.config.name}]: Global context retrieval finished.")
 
                     if context:
