@@ -476,10 +476,10 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         </div>
     </div>
     <script>
-        if (!window.Plotly) {
+        if (!window.Plotly) {{
             const warning = document.getElementById("plotly-warning");
             if (warning) warning.style.display = "block";
-        }
+        }}
         // Verify runtime chart
         const verifyData = [
             {{
