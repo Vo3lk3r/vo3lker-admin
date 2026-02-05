@@ -203,14 +203,62 @@ class OmegaInterlock:
 
             # 3. Check if current action (with its risk) is allowed
             if self.status == InterlockStatus.LOCKED:
-                return False, f"PHASE 130: ACTION BLOCKED - OMEGA INTERLOCK ACTIVE: {self.reason}"
+                msg = f"PHASE 130: ACTION BLOCKED - OMEGA INTERLOCK ACTIVE: {self.reason}"
+                logger.warning(msg)
+                try:
+                    from src.shared_state import get_shared_state_manager
+
+                    sm = get_shared_state_manager()
+                    await sm.set(
+                        "global:interlock:last_decision",
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "decision": "blocked",
+                            "reason": self.reason,
+                            "risk_score": action_risk_score,
+                        },
+                    )
+                except Exception:
+                    pass
+                return False, msg
 
             if action_risk_score > 0.8:
-                return (
-                    False,
-                    f"PHASE 130: ACTION REJECTED - Risk score {action_risk_score} too high for current safety level.",
+                msg = (
+                    f"PHASE 130: ACTION REJECTED - Risk score {action_risk_score} too high for current safety level."
                 )
+                logger.warning(msg)
+                try:
+                    from src.shared_state import get_shared_state_manager
 
+                    sm = get_shared_state_manager()
+                    await sm.set(
+                        "global:interlock:last_decision",
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "decision": "rejected",
+                            "reason": "risk_score",
+                            "risk_score": action_risk_score,
+                        },
+                    )
+                except Exception:
+                    pass
+                return False, msg
+
+            try:
+                from src.shared_state import get_shared_state_manager
+
+                sm = get_shared_state_manager()
+                await sm.set(
+                    "global:interlock:last_decision",
+                    {
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "decision": "allowed",
+                        "reason": None,
+                        "risk_score": action_risk_score,
+                    },
+                )
+            except Exception:
+                pass
             return True, "SAFE"
 
     async def release_interlock(self, authorization_token: str):

@@ -15,6 +15,32 @@ from src.prompts import render
 
 logger = get_logger(__name__)
 
+ALLOWED_AGENT_TYPES = {
+    "legal_nav",
+    "LegalNavigatorAgent",
+    "finance_ctrl",
+    "FinanceControllerAgent",
+    "devops",
+    "DevOpsEngineerAgent",
+    "content",
+    "ContentProducerAgent",
+    "funnel",
+    "FunnelBuilderAgent",
+    "generalist",
+    "GeneralistAgent",
+    "AdsManagerAgent",
+    "CommunityManagerAgent",
+    "RevenueIntelligenceAgent",
+}
+
+AGENT_TYPE_ALIASES = {
+    "ads_manager": "AdsManagerAgent",
+    "community_manager": "CommunityManagerAgent",
+    "revenue_intel": "RevenueIntelligenceAgent",
+}
+
+MAX_LLM_STEPS = 25
+
 
 @dataclass
 class EcosystemNode:
@@ -68,16 +94,47 @@ class GlobalWorkflowManager:
             import json
 
             data = json.loads(response["content"])
-            if isinstance(data, dict) and "steps" in data:
-                return data["steps"]
-            elif isinstance(data, list):
-                return data
-            else:
+            steps = data["steps"] if isinstance(data, dict) and "steps" in data else data
+            if not isinstance(steps, list):
                 logger.error(f"Unexpected LLM response format: {data}")
                 return [{"agent": "generalist", "node": "local", "task": goal}]
+
+            sanitized = self._sanitize_llm_steps(steps, goal)
+            if not sanitized:
+                logger.warning("LLM returned no valid steps after validation. Falling back to local-only.")
+                return [{"agent": "generalist", "node": "local", "task": goal}]
+            return sanitized
         except Exception as e:
             logger.error(f"Autonomous assignment failed: {e}")
             return [{"agent": "generalist", "node": "local", "task": goal}]
+
+    def _sanitize_llm_steps(self, steps: list[dict[str, Any]], goal: str) -> list[dict[str, Any]]:
+        """Validate and sanitize LLM-proposed steps with strict allowlists."""
+        sanitized: list[dict[str, Any]] = []
+        allowed_nodes = set(self.nodes.keys())
+
+        for raw in steps[:MAX_LLM_STEPS]:
+            if not isinstance(raw, dict):
+                continue
+            agent = raw.get("agent")
+            node = raw.get("node", "local")
+            task = raw.get("task", goal)
+
+            if not isinstance(agent, str) or not agent.strip():
+                continue
+            agent = AGENT_TYPE_ALIASES.get(agent, agent)
+            if agent not in ALLOWED_AGENT_TYPES:
+                logger.warning("LLM proposed unauthorized agent", agent=agent)
+                continue
+            if not isinstance(node, str) or node not in allowed_nodes:
+                logger.warning("LLM proposed unknown node", node=node)
+                continue
+            if not isinstance(task, str) or not task.strip():
+                task = goal
+
+            sanitized.append({"agent": agent, "node": node, "task": task})
+
+        return sanitized
 
     def _initialize_nodes(self):
         """Register local and federated repos as nodes."""

@@ -125,7 +125,7 @@ class InMemoryBackend:
             except (RuntimeError, AttributeError):
                 # No running loop or loop doesn't support create_task (e.g. during shutdown)
                 # It will be saved next time an async operation occurs or when closed.
-                pass
+                self.logger.debug("Background save not scheduled: no running event loop.")
 
     async def _background_save_loop(self) -> None:
         """Loop that handles pending saves with debouncing."""
@@ -240,7 +240,7 @@ class InMemoryBackend:
             try:
                 await asyncio.wait_for(self._save_task, timeout=1.0)
             except (asyncio.CancelledError, asyncio.TimeoutError):
-                pass
+                self.logger.debug("Background save task cancelled during close.")
             except RuntimeError as e:
                 # PHASE 111: Handle cases where the event loop is already closed during teardown
                 if "Event loop is closed" in str(e):
@@ -335,7 +335,7 @@ class AsyncFileLock:
                         self.lock_path.unlink(missing_ok=True)
                         continue
                 except (ValueError, OSError, ProcessLookupError):
-                    pass
+                    logger.debug(f"Stale lock detection skipped for {self.lock_path}")
 
                 if time.monotonic() - start >= self.timeout_s:
                     raise TimeoutError(f"Timed out acquiring lock {self.lock_path} after {self.timeout_s}s") from None
@@ -411,7 +411,7 @@ def reset_shared_state_singleton():
                 # but we can schedule the close task.
                 loop.create_task(_shared_state_instance.close())
         except (RuntimeError, AttributeError):
-            pass
+            logger.debug("Shared state close not scheduled: no running event loop.")
     _shared_state_instance = None
 
 
@@ -437,7 +437,7 @@ def _file_lock(lock_path: Path, timeout_s: float = 20.0, poll_s: float = 0.1):
                         lock_path.unlink(missing_ok=True)
                         continue
             except (ValueError, OSError, ProcessLookupError):
-                pass
+                logger.debug(f"Stale sync lock detection skipped for {lock_path}")
 
             if time.monotonic() - start >= timeout_s:
                 raise TimeoutError(f"Timed out acquiring lock {lock_path} after {timeout_s}s") from None
@@ -567,7 +567,7 @@ class RedisBackend:
                 # Give it a tiny bit of time to cancel
                 await asyncio.wait_for(self._pubsub_task, timeout=0.5)
             except (asyncio.CancelledError, asyncio.TimeoutError):
-                pass
+                self.logger.debug("Redis pubsub task cancelled during close.")
             except Exception as e:
                 self.logger.error(f"Error cancelling pubsub task: {e}")
 
@@ -787,7 +787,7 @@ class RedisBackend:
 
     async def save(self) -> None:
         # With Redis, set() already persists.
-        pass
+        self.logger.debug("Redis backend save() is a no-op.")
 
 
 class SharedStateManager:

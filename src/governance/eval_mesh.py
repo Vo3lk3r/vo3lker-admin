@@ -59,10 +59,17 @@ class EvaluationMesh:
         evals_file = self.eval_dir / "evaluations.json"
         evaluations = []
         if evals_file.exists():
-            evaluations = json.loads(evals_file.read_text(encoding="utf-8")) or []
+            try:
+                evaluations = json.loads(evals_file.read_text(encoding="utf-8")) or []
+            except Exception as e:
+                logger.warning(f"Failed to read evaluations.json; starting fresh: {e}")
+                evaluations = []
 
         evaluations.append(eval_data)
-        evals_file.write_text(json.dumps(evaluations, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            evals_file.write_text(json.dumps(evaluations, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception as e:
+            logger.error(f"Failed to write evaluations.json: {e}")
 
         # Update reputation.json
         self._write_reputation_file()
@@ -94,7 +101,10 @@ class EvaluationMesh:
 
         # Write to file
         rep_file = self.eval_dir / "reputation.json"
-        rep_file.write_text(json.dumps(reputation, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            rep_file.write_text(json.dumps(reputation, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception as e:
+            logger.error(f"Failed to write reputation.json: {e}")
 
     def get_agent_reputation(self, agent_name: str) -> dict[str, Any]:
         """Calculates reputation based on evaluations. (Mock implementation)"""

@@ -138,6 +138,57 @@ from src.agents.sub_swarm_manager import get_sub_swarm_manager
 
 logger = get_logger(__name__)
 
+_shutdown_hook_registered = False
+
+
+async def _cleanup_pending_tasks(timeout_s: float = 1.0) -> None:
+    """Best-effort cleanup of pending asyncio tasks."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return
+
+    pending = [t for t in asyncio.all_tasks(loop) if not t.done()]
+    if not pending:
+        return
+
+    for task in pending:
+        task.cancel()
+
+    try:
+        await asyncio.wait_for(asyncio.gather(*pending, return_exceptions=True), timeout=timeout_s)
+    except asyncio.CancelledError:
+        pass
+    except Exception:
+        # Best-effort cleanup; avoid raising during shutdown
+        pass
+
+
+def _register_shutdown_hook() -> None:
+    global _shutdown_hook_registered
+    if _shutdown_hook_registered:
+        return
+    _shutdown_hook_registered = True
+
+    import atexit
+
+    def _on_exit():
+        try:
+            loop = asyncio.get_running_loop()
+            if loop.is_running():
+                loop.create_task(_cleanup_pending_tasks())
+                return
+        except RuntimeError:
+            pass
+
+        try:
+            asyncio.run(_cleanup_pending_tasks())
+        except BaseException:
+            # Avoid failing interpreter shutdown
+            pass
+
+    atexit.register(_on_exit)
+
 
 class _NullEngine:
     """Fallback engine that provides no-op implementations for all operations."""
@@ -400,6 +451,7 @@ class AgentOrchestrator:
         self.arbitrage_engine = (
             arbitrage_engine if not isinstance(arbitrage_engine, Provide) else get_arbitrage_engine()
         )
+        _register_shutdown_hook()
 
         # PHASE 131: Simulation Runner
         from src.testing.simulation_runner import get_simulation_runner
@@ -437,6 +489,103 @@ class AgentOrchestrator:
         # In test mode we skip auto-registration to keep orchestrator empty for unit tests.
         if os.getenv("VO3LK3R_TEST_MODE", "").lower() not in ("1", "true", "yes"):
             self.register_agent("purpose_discovery", get_purpose_discovery_agent())
+
+            # PHASE 145: Core Agent Registration
+            # We register the core agents so they are available for workflows.
+            # Using imported classes from src.agents.implementations
+            from src.agents.implementations import (
+                ContentProducerAgent,
+                DevOpsEngineerAgent,
+                FinanceControllerAgent,
+                FunnelBuilderAgent,
+                GeneralistAgent,
+                LegalNavigatorAgent,
+            )
+
+            # Register with default configs
+            try:
+                self.register_agent(
+                    "DevOpsEngineerAgent",
+                    DevOpsEngineerAgent(
+                        AgentConfig(
+                            name="DevOpsEngineerAgent",
+                            agent_type="tech_ops",
+                            goal="Manage infrastructure and deployments",
+                        )
+                    ),
+                )
+            except ValueError:
+                pass  # Already registered
+
+            try:
+                self.register_agent(
+                    "FinanceControllerAgent",
+                    FinanceControllerAgent(
+                        AgentConfig(
+                            name="FinanceControllerAgent",
+                            agent_type="finance",
+                            goal="Oversee budget and approve expenses",
+                        )
+                    ),
+                )
+            except ValueError:
+                pass
+
+            try:
+                self.register_agent(
+                    "ContentProducerAgent",
+                    ContentProducerAgent(
+                        AgentConfig(
+                            name="ContentProducerAgent",
+                            agent_type="content",
+                            goal="Create and optimize content",
+                        )
+                    ),
+                )
+            except ValueError:
+                pass
+
+            try:
+                self.register_agent(
+                    "FunnelBuilderAgent",
+                    FunnelBuilderAgent(
+                        AgentConfig(
+                            name="FunnelBuilderAgent",
+                            agent_type="marketing",
+                            goal="Design and build sales funnels",
+                        )
+                    ),
+                )
+            except ValueError:
+                pass
+
+            try:
+                self.register_agent(
+                    "GeneralistAgent",
+                    GeneralistAgent(
+                        AgentConfig(
+                            name="GeneralistAgent",
+                            agent_type="general",
+                            goal="Handle general tasks and triage",
+                        )
+                    ),
+                )
+            except ValueError:
+                pass
+
+            try:
+                self.register_agent(
+                    "LegalNavigatorAgent",
+                    LegalNavigatorAgent(
+                        AgentConfig(
+                            name="LegalNavigatorAgent",
+                            agent_type="legal",
+                            goal="Provide legal and compliance guidance",
+                        )
+                    ),
+                )
+            except ValueError:
+                pass
 
         # Track active agents to prevent race conditions in speculation
         self._active_agents: set[str] = set()
@@ -2433,6 +2582,16 @@ if __name__ == "__main__":
             try:
                 with open(wf_path, encoding="utf-8") as f:
                     wf_data = json.load(f)
+
+                from src.orchestration.workflow_validation import load_available_agents, validate_workflow
+
+                agents_md = Path("AGENTS.md")
+                available_agents = load_available_agents(agents_md)
+                validation = validate_workflow(wf_data, available_agents=available_agents or None)
+                if not validation.ok or not validation.normalized:
+                    print(json.dumps({"status": "failure", "error": "Invalid workflow", "details": validation.errors}))
+                    sys.exit(1)
+                wf_data = validation.normalized
 
                 orchestrator = AgentOrchestrator()
                 initial_state = {}
