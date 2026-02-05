@@ -1,0 +1,10 @@
+{
+  "name": "vo3lkr-setup-check",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  },
+  "scripts": {
+    "test:e2e": "playwright test"
+  }
+}
