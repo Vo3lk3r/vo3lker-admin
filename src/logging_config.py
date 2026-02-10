@@ -5,6 +5,8 @@ Structured logging configuration for Vo3lk3r.
 import logging
 import os
 import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 try:
@@ -18,6 +20,8 @@ except ImportError:
 
 from src.config import settings
 from src.run_context import get_run_id
+
+_LOGGING_CONFIGURED = False
 
 
 def add_open_telemetry_spans(logger: Any, method_name: str, event_dict: dict[str, Any]) -> dict[str, Any]:
@@ -43,7 +47,8 @@ def add_run_id(logger: Any, method_name: str, event_dict: dict[str, Any]) -> dic
     """
     run_id = get_run_id()
     event_dict["run_id"] = run_id
-    event_dict["log_schema_version"] = "1.1.0"
+    event_dict.setdefault("correlation_id", run_id)
+    event_dict["log_schema_version"] = "1.1.1"
     return event_dict
 
 
@@ -98,12 +103,34 @@ def restructure_log_event(logger: Any, method_name: str, event_dict: dict[str, A
     return event_dict
 
 
-def configure_logging() -> None:
+def _dedupe_handlers(root_logger: logging.Logger) -> None:
+    seen: set[tuple[str, str]] = set()
+    for handler in list(root_logger.handlers):
+        key: tuple[str, str]
+        if isinstance(handler, logging.StreamHandler):
+            key = ("stream", str(getattr(handler, "stream", "")))
+        elif isinstance(handler, logging.handlers.RotatingFileHandler):
+            key = ("file", str(getattr(handler, "baseFilename", "")))
+        else:
+            key = ("type", handler.__class__.__name__)
+
+        if key in seen:
+            root_logger.removeHandler(handler)
+        else:
+            seen.add(key)
+
+
+def configure_logging(force: bool = False) -> None:
     """
     Configure structlog and standard logging.
     """
+    global _LOGGING_CONFIGURED
+    if _LOGGING_CONFIGURED and not force and logging.getLogger().handlers:
+        return
+
     if not structlog:
         logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+        _LOGGING_CONFIGURED = True
         return
 
     shared_processors = [
@@ -186,10 +213,30 @@ def configure_logging() -> None:
     file_handler.setFormatter(file_formatter)
     root_logger.addHandler(file_handler)
 
+    _dedupe_handlers(root_logger)
     root_logger.setLevel(settings.log_level.upper())
+
+    # Enforce log retention (best-effort cleanup)
+    _cleanup_old_logs(log_dir, settings.log_retention_days)
 
     # Silence some noisy libraries if needed
     logging.getLogger("urllib3").setLevel(logging.WARNING)
+    _LOGGING_CONFIGURED = True
+
+
+def _cleanup_old_logs(log_dir: Path, retention_days: int) -> None:
+    if retention_days <= 0:
+        return
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+    for path in log_dir.glob("vo3lkr*.log*"):
+        try:
+            mtime = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+            if mtime < cutoff:
+                path.unlink()
+        except OSError:
+            # Best-effort cleanup; logging should not fail because of retention.
+            continue
 
 
 def get_logger(name: str, level: int = logging.INFO) -> Any:
