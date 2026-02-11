@@ -1,10 +1,39 @@
 import json
+import sys
+import types
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from src.agents import FinanceControllerAgent, LegalNavigatorAgent
-from src.mcp_server import (
+from src.tracing import shutdown_tracing
+
+# Use a lightweight FastMCP stub during tests to avoid side effects from
+# real MCP server initialization (threads/event-loop resources).
+_fake_mcp = types.ModuleType("mcp")
+_fake_server = types.ModuleType("mcp.server")
+_fake_fastmcp = types.ModuleType("mcp.server.fastmcp")
+
+
+class _DummyFastMCP:
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def tool(self, *args, **kwargs):
+        return lambda f: f
+
+    def run(self, *args, **kwargs):
+        return None
+
+
+_fake_fastmcp.FastMCP = _DummyFastMCP
+_fake_mcp.server = _fake_server
+_fake_server.fastmcp = _fake_fastmcp
+sys.modules.setdefault("mcp", _fake_mcp)
+sys.modules.setdefault("mcp.server", _fake_server)
+sys.modules.setdefault("mcp.server.fastmcp", _fake_fastmcp)
+
+from src.mcp_server import (  # noqa: E402
     MAX_REQUEST_LENGTH,
     _parse_context,
     _run_agent,
@@ -27,6 +56,15 @@ def disable_speculation():
 
 
 @pytest.fixture(autouse=True)
+def reset_singletons():
+    """
+    Override global heavy singleton reset for this module to avoid long
+    teardown chains and hanging pytest shutdown in MCP integration tests.
+    """
+    yield
+
+
+@pytest.fixture(autouse=True)
 def clear_orchestrator():
     """Clear cached orchestrator agents without forcing lazy initialization."""
     if hasattr(orchestrator, "_instance"):
@@ -34,6 +72,8 @@ def clear_orchestrator():
         if instance is not None and hasattr(instance, "_agents"):
             instance._agents.clear()
     yield
+    # Ensure telemetry background workers are stopped so pytest can exit cleanly.
+    shutdown_tracing()
 
 
 # --- load_meta_config Tests ---
