@@ -10,6 +10,7 @@ meta:
     - output/audit/supply_chain_security_report_2026.md
     - security_reports/sbom.cyclonedx.json
     - security_reports/grype.sarif
+    - policies/ci/workflow.rego
 
 controls:
   artifact_signing_required: true
@@ -28,6 +29,8 @@ verification:
   tools:
     sbom: syft
     vulnerability_scan: grype
+    workflow_lint: actionlint
+    policy_as_code: conftest
 
 review_cadence:
   quarterly_review: true
