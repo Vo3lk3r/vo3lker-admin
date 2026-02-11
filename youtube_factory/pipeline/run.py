@@ -15,7 +15,7 @@ from youtube_factory.editing.engine import render_vertical_from_horizontal, rend
 from youtube_factory.packaging.engine import build_metadata, write_metadata
 from youtube_factory.qa.engine import run_qa, write_qa_report
 from youtube_factory.script.engine import generate_script, write_script_and_chapters
-from youtube_factory.tts.engine import synthesize_voice
+from youtube_factory.tts.engine import SUPPORTED_TTS_PROVIDERS, synthesize_voice
 from youtube_factory.utils.assets import ensure_asset_tree
 from youtube_factory.utils.manifest import write_run_manifest
 from youtube_factory.visuals.engine import build_thumbnail
@@ -65,6 +65,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run faceless-first YouTube factory pipeline")
     parser.add_argument("--topic", type=str, default="input/topic.md", help="Path to topic markdown")
     parser.add_argument("--preset", type=str, default="storyteller", help="TTS preset")
+    parser.add_argument(
+        "--tts-provider",
+        type=str,
+        default="auto",
+        choices=sorted(SUPPORTED_TTS_PROVIDERS),
+        help="TTS provider: auto|offline_synth|pyttsx3",
+    )
     args = parser.parse_args()
 
     started = time.time()
@@ -89,8 +96,15 @@ def main() -> int:
 
     step_t = time.time()
     voice_path = dist_dir / "voice.wav"
-    tts_result = synthesize_voice(script, voice_path, preset=args.preset)
-    _log_step(log_dir, run_id, "02_tts", "ok", step_t, {"duration_sec": round(tts_result.duration_sec, 3)})
+    tts_result = synthesize_voice(script, voice_path, preset=args.preset, provider=args.tts_provider)
+    _log_step(
+        log_dir,
+        run_id,
+        "02_tts",
+        "ok",
+        step_t,
+        {"duration_sec": round(tts_result.duration_sec, 3), "provider": tts_result.provider},
+    )
 
     step_t = time.time()
     caption_segments = build_caption_segments(script, tts_result.duration_sec)
@@ -147,6 +161,7 @@ def main() -> int:
             "topic_path": str(topic_path.relative_to(root)) if topic_path.exists() else args.topic,
             "topic_text": topic,
             "preset": args.preset,
+            "tts_provider_requested": args.tts_provider,
         },
         "versions": {
             "python": sys.version.split()[0],

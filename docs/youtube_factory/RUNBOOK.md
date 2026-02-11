@@ -5,6 +5,15 @@
 .\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md
 ```
 
+## TTS Provider Selection
+```powershell
+# Auto (tries pyttsx3, otherwise offline synth fallback)
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --tts-provider auto
+
+# Force deterministic synth fallback
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --tts-provider offline_synth
+```
+
 ## Expected Result
 - Console prints `run_id=...` and `qa=PASS`.
 - Artifacts in `dist/<run_id>/`:

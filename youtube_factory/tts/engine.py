@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import math
 import wave
 from dataclasses import dataclass
@@ -23,6 +24,7 @@ PRESET_RATE = {
     "storyteller": 135,
     "energetic": 165,
 }
+SUPPORTED_TTS_PROVIDERS = {"auto", "offline_synth", "pyttsx3"}
 
 
 def _estimate_dbfs(samples: np.ndarray) -> float:
@@ -44,6 +46,14 @@ def _write_wav(path: Path, samples: np.ndarray, sample_rate: int) -> None:
         handle.writeframes(pcm16.tobytes())
 
 
+def _read_wav(path: Path) -> tuple[np.ndarray, int]:
+    with wave.open(str(path), "rb") as handle:
+        sample_rate = handle.getframerate()
+        raw = handle.readframes(handle.getnframes())
+    samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    return samples, sample_rate
+
+
 def _synth_sentence(text: str, sample_rate: int, dur_sec: float) -> np.ndarray:
     n = max(1, int(sample_rate * dur_sec))
     t = np.linspace(0.0, dur_sec, n, endpoint=False)
@@ -58,8 +68,18 @@ def _synth_sentence(text: str, sample_rate: int, dur_sec: float) -> np.ndarray:
     return tone * env
 
 
-def synthesize_voice(script: str, out_path: Path, preset: str = "storyteller") -> TTSResult:
-    sample_rate = 24000
+def _post_process(samples: np.ndarray) -> np.ndarray:
+    current_dbfs = _estimate_dbfs(samples)
+    target_dbfs = -14.0
+    samples = samples * _db_to_gain(target_dbfs - current_dbfs)
+    peak_limit = _db_to_gain(-1.0)
+    peak = float(np.max(np.abs(samples)) + 1e-12)
+    if peak > peak_limit:
+        samples = samples * (peak_limit / peak)
+    return samples.astype(np.float32)
+
+
+def _build_synth_samples(script: str, preset: str, sample_rate: int = 24000) -> tuple[np.ndarray, int]:
     wpm = PRESET_RATE.get(preset, PRESET_RATE["storyteller"])
     sentences = [line.strip() for line in script.splitlines() if line.strip()]
     chunks: list[np.ndarray] = []
@@ -76,18 +96,54 @@ def synthesize_voice(script: str, out_path: Path, preset: str = "storyteller") -
         chunks = [np.zeros(sample_rate, dtype=np.float32)]
 
     samples = np.concatenate(chunks)
+    return samples, sample_rate
 
-    # Post-process: normalize towards -14 LUFS proxy and apply true-peak limiter.
-    current_dbfs = _estimate_dbfs(samples)
-    target_dbfs = -14.0
-    samples = samples * _db_to_gain(target_dbfs - current_dbfs)
-    peak_limit = _db_to_gain(-1.0)
-    peak = float(np.max(np.abs(samples)) + 1e-12)
-    if peak > peak_limit:
-        samples = samples * (peak_limit / peak)
 
+def _is_pyttsx3_available() -> bool:
+    return importlib.util.find_spec("pyttsx3") is not None
+
+
+def resolve_tts_provider(requested: str) -> str:
+    if requested not in SUPPORTED_TTS_PROVIDERS:
+        raise ValueError(f"Unsupported TTS provider: {requested}")
+    if requested == "auto":
+        return "pyttsx3" if _is_pyttsx3_available() else "offline_synth"
+    return requested
+
+
+def _try_pyttsx3(script: str, out_path: Path, preset: str) -> bool:
+    if not _is_pyttsx3_available():
+        return False
+    try:
+        import pyttsx3  # type: ignore
+
+        engine = pyttsx3.init()
+        rate_map = {"neutral": 165, "storyteller": 150, "energetic": 180}
+        engine.setProperty("rate", rate_map.get(preset, 150))
+        engine.save_to_file(script, str(out_path))
+        engine.runAndWait()
+        return out_path.exists() and out_path.stat().st_size > 128
+    except Exception:
+        return False
+
+
+def synthesize_voice(script: str, out_path: Path, preset: str = "storyteller", provider: str = "auto") -> TTSResult:
+    resolved_provider = resolve_tts_provider(provider)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    _write_wav(out_path, samples, sample_rate)
+    used_provider = resolved_provider
+
+    if resolved_provider == "pyttsx3":
+        ok = _try_pyttsx3(script, out_path, preset)
+        if not ok:
+            used_provider = "offline_synth"
+    if used_provider == "offline_synth":
+        samples, sample_rate = _build_synth_samples(script, preset)
+        samples = _post_process(samples)
+        _write_wav(out_path, samples, sample_rate)
+    else:
+        samples, sample_rate = _read_wav(out_path)
+        samples = _post_process(samples)
+        _write_wav(out_path, samples, sample_rate)
 
     estimated_lufs = _estimate_dbfs(samples)
     true_peak = 20.0 * math.log10(float(np.max(np.abs(samples)) + 1e-12))
@@ -98,5 +154,5 @@ def synthesize_voice(script: str, out_path: Path, preset: str = "storyteller") -
         estimated_lufs=estimated_lufs,
         true_peak_db=true_peak,
         preset=preset,
-        provider="offline_synth_fallback",
+        provider=used_provider,
     )
