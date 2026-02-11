@@ -34,6 +34,8 @@ REQUIRED_FILES = [
     "docs/policies/disaster_recovery_playbook.md",
     "docs/policies/incident_response_playbook.md",
     "docs/policies/incident_postmortem_template.md",
+    "docs/policies/change_management_policy.md",
+    "docs/policies/release_go_no_go_checklist.md",
 ]
 
 

@@ -240,6 +240,7 @@ pytest tests/test_determinism.py -v
 - [docs/policies/performance_review_playbook.md](docs/policies/performance_review_playbook.md) - monthly performance review and regression handling baseline
 - [docs/policies/disaster_recovery_playbook.md](docs/policies/disaster_recovery_playbook.md) - recovery sequence, targets, and evidence baseline
 - [docs/policies/incident_response_playbook.md](docs/policies/incident_response_playbook.md) - incident command and containment baseline
+- [docs/policies/change_management_policy.md](docs/policies/change_management_policy.md) - risk scoring, rollback, approvals, and release guards baseline
 
 ---
 

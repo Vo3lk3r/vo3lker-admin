@@ -4,6 +4,10 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/change_management_policy.md
+    - docs/policies/release_go_no_go_checklist.md
+    - output/audit/change_management_report_2026.md
 
 change_policy:
   risk_scoring_required: true
@@ -20,3 +24,8 @@ release_guards:
   - tests_green
   - setup_check_pass
   - evidence_validated
+
+review_cadence:
+  monthly_change_review: true
+  owner: Engineering
+  evidence_output: output/audit/change_management_report_2026.md
