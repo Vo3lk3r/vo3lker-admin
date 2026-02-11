@@ -8,6 +8,8 @@ meta:
     - docs/policies/supply_chain_security_policy.md
     - docs/policies/release_supply_chain_checklist.md
     - output/audit/supply_chain_security_report_2026.md
+    - security_reports/sbom.cyclonedx.json
+    - security_reports/grype.sarif
 
 controls:
   artifact_signing_required: true
@@ -23,6 +25,9 @@ framework:
 verification:
   on_release: true
   block_if_unverified: true
+  tools:
+    sbom: syft
+    vulnerability_scan: grype
 
 review_cadence:
   quarterly_review: true

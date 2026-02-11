@@ -135,6 +135,24 @@ jobs:
           config: .semgrep.yml
         continue-on-error: true
 
+      - name: Generate SBOM (Syft)
+        if: env.RUN_QUALITY == 'true'
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: security_reports/sbom.cyclonedx.json
+
+      - name: Vulnerability scan SBOM (Grype)
+        if: env.RUN_QUALITY == 'true'
+        uses: anchore/scan-action@v6
+        with:
+          sbom: security_reports/sbom.cyclonedx.json
+          output-format: sarif
+          output-file: security_reports/grype.sarif
+          severity-cutoff: high
+        continue-on-error: true
+
       - name: Upload security reports
         uses: actions/upload-artifact@v4
         if: always()
@@ -143,6 +161,12 @@ jobs:
           path: security_reports/
           retention-days: 30
           if-no-files-found: ignore
+
+      - name: Upload Grype SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: security_reports/grype.sarif
 
       - name: Type check - mypy (strict-ish on core modules)
         if: env.RUN_QUALITY == 'true'

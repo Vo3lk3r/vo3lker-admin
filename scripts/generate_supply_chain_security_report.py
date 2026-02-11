@@ -19,6 +19,7 @@ def main() -> int:
     controls = data.get("controls", {})
     framework = data.get("framework", {})
     verification = data.get("verification", {})
+    tools = verification.get("tools", {})
 
     lines = [
         "# Supply Chain Security Report 2026",
@@ -37,6 +38,8 @@ def main() -> int:
         "## Verification",
         f"- on_release: {verification.get('on_release')}",
         f"- block_if_unverified: {verification.get('block_if_unverified')}",
+        f"- sbom_tool: {tools.get('sbom')}",
+        f"- vulnerability_scan_tool: {tools.get('vulnerability_scan')}",
     ]
 
     dst.write_text("\n".join(lines) + "\n", encoding="utf-8")
