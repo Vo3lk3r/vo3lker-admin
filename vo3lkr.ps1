@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version', 'start-dashboard')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version', 'start-dashboard', 'config:dump')]
   [string]$Command = 'help',
 
   [switch]$Overwrite,
@@ -1107,6 +1107,46 @@ function Invoke-Doctor {
   }
   else {
     Add-DoctorCheck 'eval_config' 'fail' "Invalid duration format: $evalDuration"
+  }
+
+  # h) control API health check (optional)
+  $controlHealth = $env:VO3LK3R_CONTROL_API_HEALTH_URL
+  if ([string]::IsNullOrWhiteSpace($controlHealth)) {
+    Add-DoctorCheck 'control_api_health' 'warn' 'VO3LK3R_CONTROL_API_HEALTH_URL not set'
+  }
+  else {
+    try {
+      Invoke-RestMethod -Uri $controlHealth -TimeoutSec 3 | Out-Null
+      Add-DoctorCheck 'control_api_health' 'ok' $controlHealth
+    }
+    catch {
+      Add-DoctorCheck 'control_api_health' 'warn' ("Health check failed: {0}" -f $_.Exception.Message)
+    }
+  }
+
+  # i) MCP ping check (optional)
+  $mcpPing = $env:VO3LK3R_MCP_PING_CHECK
+  if ($mcpPing -and $mcpPing.ToLower() -in @('1', 'true', 'yes', 'on')) {
+    if (-not (Test-Path -LiteralPath $venvPy)) {
+      Add-DoctorCheck 'mcp_ping' 'warn' "Venv python missing: $venvPy"
+    }
+    else {
+      try {
+        $pingOut = & $venvPy -c "import asyncio, json; import src.mcp_server as m; print(asyncio.run(m.vo3lkr_ping()))"
+        if ($LASTEXITCODE -eq 0) {
+          Add-DoctorCheck 'mcp_ping' 'ok' 'vo3lkr_ping ok'
+        }
+        else {
+          Add-DoctorCheck 'mcp_ping' 'warn' ("vo3lkr_ping failed (exit {0})" -f $LASTEXITCODE)
+        }
+      }
+      catch {
+        Add-DoctorCheck 'mcp_ping' 'warn' ("vo3lkr_ping failed: {0}" -f $_.Exception.Message)
+      }
+    }
+  }
+  else {
+    Add-DoctorCheck 'mcp_ping' 'warn' 'VO3LK3R_MCP_PING_CHECK not enabled'
   }
 
   foreach ($dirName in @('data/inbox/telegram_export', 'data/inbox/eml')) {
@@ -3385,11 +3425,20 @@ counts:
     Write-Host "  pwsh ./vo3lkr.ps1 cleanup [-Plan] [-IUnderstand] [-IncludeOutput] [-IncludeReports] [-IncludeVenv] [-IncludeNodeModules]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 doctor" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 doctor:install  # Setup Doctor to run at logon" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 config:dump  # Print redacted configuration snapshot" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 meta:governor  # Run Meta Governor demo (venv auto-setup)" -ForegroundColor Cyan
   }
   'doctor' {
     Invoke-Doctor -RepoRoot $RepoRoot -FolderSpec $FolderSpec
 
+  }
+  'config:dump' {
+    $venvPython = Get-VenvPythonPath -RepoRoot $RepoRoot
+    if (-not (Test-Path -LiteralPath $venvPython)) {
+      throw "Venv python not found: $venvPython"
+    }
+    & $venvPython (Join-Path $RepoRoot 'scripts/config_dump.py')
+    exit $LASTEXITCODE
   }
   'doctor:install' {
     Write-Host ""

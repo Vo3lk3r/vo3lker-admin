@@ -103,6 +103,7 @@ Orchestrates: verify → ingest → content_build → case_pack → compliance_s
 pwsh ./vo3lkr.ps1 bootstrap -Overwrite  # Initialize 01_SYSTEM baseline
 pwsh ./vo3lkr.ps1 audit                 # Validate SSOT registers
 pwsh ./vo3lkr.ps1 doctor                # Diagnostics + health check
+pwsh ./vo3lkr.ps1 config:dump           # Redacted config snapshot
 pwsh ./vo3lkr.ps1 cleanup               # Archive artifacts
 ```
 
@@ -246,8 +247,14 @@ The DI container wiring is intentionally scoped to avoid importing the entire `s
 # All tests
 pytest -q
 
+# Smoke tests (fast, with timeout)
+pwsh ./scripts/run_smoke.ps1
+
 # Specific test file
 pytest tests/test_determinism.py -v
+
+# Parallel tests (requires pytest-xdist)
+pytest -n auto -q
 
 # With coverage
 pytest --cov=src --cov=eval --cov-report=term-missing
@@ -282,6 +289,13 @@ export OTLP_ENDPOINT="http://localhost:4318"
 
 # Debug paths (optional)
 export VO3LK3R_DEBUG_PATHS=1
+
+# Test/diagnostics
+export VO3LK3R_SECRET_BACKEND="vault"   # or "env" / "stub"
+export VO3LK3R_SMOKE_TEST="1"
+export VO3LK3R_CONTROL_API_HEALTH_URL="http://127.0.0.1:8000/health"
+export VO3LK3R_MCP_PING_CHECK="1"
+export VO3LK3R_ALLOW_EXTERNAL="1"
 ```
 
 ### SSOT Configuration
@@ -310,7 +324,17 @@ pytest -q --cov=src --cov-report=term-missing --cov-report=xml --basetemp .pytes
 # Run all local checks (mirrors GitHub Actions)
 pre-commit run --all-files
 
-# Expected: ruff, formatting, YAML/JSON validation, merge-conflict checks all pass
+# Expected: ruff, formatting, YAML/JSON validation, merge-conflict checks, gitleaks
+```
+
+### Control API (Health Checks)
+```powershell
+# Start control API
+uvicorn src.ui.api:app --reload --port 8000
+
+# Health endpoints
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/ready
 ```
 
 ### Security Audit
