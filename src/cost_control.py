@@ -1,4 +1,6 @@
+import asyncio
 import threading
+from contextlib import suppress
 from dataclasses import dataclass
 
 from src.logging_config import get_logger
@@ -75,7 +77,10 @@ class TokenBudgetManager:
             sm = self._get_sm()
             val = sm.get("system:token_budget:used", self._used)
             self._used = max(self._used, val)
-            self._limit = sm.get("system:token_budget:limit", self._limit)
+            shared_limit = sm.get("system:token_budget:limit", self._limit)
+            # Prefer stricter limits to avoid stale high values weakening controls.
+            with suppress(Exception):
+                self._limit = min(int(self._limit), int(shared_limit))
 
             return BudgetStatus(
                 used=self._used,
@@ -87,10 +92,51 @@ class TokenBudgetManager:
     def set_limit(self, new_limit: int) -> None:
         with self._lock:
             self._limit = new_limit
+            # Avoid blocking sync calls against a running event loop.
+            try:
+                sm = self._get_sm()
+                loop = asyncio.get_running_loop()
+                if loop.is_running():
+                    if hasattr(sm.backend, "set_sync"):
+                        sm.backend.set_sync("system:token_budget:limit", self._limit)
+                    else:
+                        loop.create_task(sm.set("system:token_budget:limit", self._limit, agent_name="cost_control"))
+                else:
+                    sm.set_sync("system:token_budget:limit", self._limit)
+            except RuntimeError:
+                try:
+                    sm = self._get_sm()
+                    sm.set_sync("system:token_budget:limit", self._limit)
+                except Exception as e:
+                    self.logger.debug(f"State sync skipped or failed in set_limit: {e}")
+            except Exception as e:
+                self.logger.debug(f"State sync skipped or failed in set_limit: {e}")
 
     def reset(self) -> None:
         with self._lock:
             self._used = 0
+            try:
+                sm = self._get_sm()
+                loop = asyncio.get_running_loop()
+                if loop.is_running():
+                    if hasattr(sm.backend, "set_sync"):
+                        sm.backend.set_sync("system:token_budget:used", 0)
+                        sm.backend.set_sync("system:token_budget:limit", self._limit)
+                    else:
+                        loop.create_task(sm.set("system:token_budget:used", 0, agent_name="cost_control"))
+                        loop.create_task(sm.set("system:token_budget:limit", self._limit, agent_name="cost_control"))
+                else:
+                    sm.set_sync("system:token_budget:used", 0)
+                    sm.set_sync("system:token_budget:limit", self._limit)
+            except RuntimeError:
+                try:
+                    sm = self._get_sm()
+                    sm.set_sync("system:token_budget:used", 0)
+                    sm.set_sync("system:token_budget:limit", self._limit)
+                except Exception as e:
+                    self.logger.debug(f"State sync skipped or failed in reset: {e}")
+            except Exception as e:
+                self.logger.debug(f"State sync skipped or failed in reset: {e}")
 
 
 # Global singleton

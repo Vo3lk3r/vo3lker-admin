@@ -1,5 +1,6 @@
 import os
 import sys
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -107,6 +108,8 @@ async def test_phase_114_hot_reload_persistence():
     """
     engine = get_hot_swap_engine()
     tool_name = "ReloadTestTool"
+    tool_path = Path("src/tools/autonomous/ReloadTestTool.py")
+    original_tool_code = tool_path.read_text(encoding="utf-8") if tool_path.exists() else None
 
     code_v1 = f"""
 class {tool_name}:
@@ -123,24 +126,29 @@ class {tool_name}_v2:
         self.version = 2
         # print("DEBUG: ReloadTestTool V2 initialized")
     async def execute(self, **kwargs):
+        if kwargs.get("as_dict"):
+            return {{"version": self.version, "request_id": str(kwargs.get("request_id", ""))}}
         return self.version
 """
+    try:
+        # 1. Load V1
+        success = engine.hot_swap_tool(tool_name, code_v1)
+        assert success is True
 
-    # 1. Load V1
-    success = engine.hot_swap_tool(tool_name, code_v1)
-    assert success is True
+        instance1 = engine.get_tool_instance(tool_name, tool_name)
+        assert instance1 is not None
+        result1 = await instance1.execute()
+        assert result1 == 1
 
-    instance1 = engine.get_tool_instance(tool_name, tool_name)
-    assert instance1 is not None
-    result1 = await instance1.execute()
-    assert result1 == 1
+        # 2. Load V2 (Hot Swap)
+        success = engine.hot_swap_tool(tool_name, code_v2)
+        assert success is True
 
-    # 2. Load V2 (Hot Swap)
-    success = engine.hot_swap_tool(tool_name, code_v2)
-    assert success is True
-
-    # We expect get_tool_instance to find the class case-insensitively or via suffix
-    instance2 = engine.get_tool_instance(tool_name, f"{tool_name}_v2")
-    assert instance2 is not None
-    result2 = await instance2.execute()
-    assert result2 == 2
+        # We expect get_tool_instance to find the class case-insensitively or via suffix
+        instance2 = engine.get_tool_instance(tool_name, f"{tool_name}_v2")
+        assert instance2 is not None
+        result2 = await instance2.execute()
+        assert result2 == 2
+    finally:
+        if original_tool_code is not None:
+            tool_path.write_text(original_tool_code, encoding="utf-8")

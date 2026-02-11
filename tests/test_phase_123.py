@@ -5,6 +5,7 @@ import pytest
 
 from src.agent_orchestrator import AgentOrchestrator
 from src.agents.base import Agent, AgentConfig, AgentResult
+from src.agents.economic_governance import get_economic_engine
 from src.governance.co_consciousness import get_co_consciousness
 from src.governance.omega_interlock import get_omega_interlock
 from src.governance.policy_manager import Policy, PolicyEffect, get_policy_manager
@@ -29,10 +30,12 @@ async def test_phase_123_policy_enforcement():
 
         orchestrator = AgentOrchestrator(max_workers=1)
         policy_manager = get_policy_manager()
+        economic_engine = get_economic_engine()
 
         agent_name = "policy_test_agent"
         agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="Test policies"))
         orchestrator.register_agent(agent_name, agent)
+        await economic_engine.allocate_budget(agent_name, 10.0)
 
         # 1. Setup a compliant input
         print("\n1. Testing compliant input...")

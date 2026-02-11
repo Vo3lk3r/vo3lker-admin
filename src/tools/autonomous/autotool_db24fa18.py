@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -6,10 +7,7 @@ class AutotoolDb24fa18:
     """Mock tool generated for testing."""
 
     async def execute(self, **kwargs) -> Any:
-        import hashlib
-
-        input_data_raw = kwargs.get("data") or kwargs.get("input_str") or "default"
-        input_data = str(input_data_raw)
+        input_data = kwargs.get("data") or kwargs.get("input_str") or "default"
         q_hash = hashlib.sha256(f"quantum_{input_data}".encode()).hexdigest()
 
         output_file = Path(str(kwargs.get("output_file") or "phase114_test_v2.txt"))
