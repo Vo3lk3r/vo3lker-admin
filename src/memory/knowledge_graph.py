@@ -39,7 +39,7 @@ class KnowledgeGraph:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(KnowledgeGraph, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -83,35 +83,56 @@ class KnowledgeGraph:
                 logger.error(f"PHASE 119: Knowledge extraction failed to parse JSON from content: {content[:100]}...")
                 return
 
-            for ent_data in data.get("entities", []):
+            if not isinstance(data, dict):
+                logger.error("PHASE 119: Knowledge extraction payload must be a JSON object.")
+                return
+
+            entities = data.get("entities", [])
+            relations = data.get("relations", [])
+            if not isinstance(entities, list):
+                entities = []
+            if not isinstance(relations, list):
+                relations = []
+
+            for ent_data in entities:
+                if not isinstance(ent_data, dict):
+                    continue
                 ent_id = ent_data.get("id")
                 if ent_id:
+                    properties = ent_data.get("properties", {})
+                    if not isinstance(properties, dict):
+                        properties = {}
                     self.entities[ent_id] = Entity(
                         id=ent_id,
                         label=ent_data.get("label", "Unknown"),
-                        properties=ent_data.get("properties", {}),
+                        properties=properties,
                         source_agent=agent_name,
                     )
                     # Add name to properties if available
                     if "name" in ent_data:
                         self.entities[ent_id].properties["name"] = ent_data["name"]
 
-            for rel_data in data.get("relations", []):
+            for rel_data in relations:
+                if not isinstance(rel_data, dict):
+                    continue
                 source = rel_data.get("source")
                 target = rel_data.get("target")
                 rel_type = rel_data.get("type")
                 if source and target and rel_type:
+                    rel_properties = rel_data.get("properties", {})
+                    if not isinstance(rel_properties, dict):
+                        rel_properties = {}
                     self.relations.append(
                         Relation(
                             source_id=source,
                             target_id=target,
                             relation_type=rel_type,
-                            properties=rel_data.get("properties", {}),
+                            properties=rel_properties,
                         )
                     )
 
             logger.info(
-                f"PHASE 119: Extracted {len(data.get('entities', []))} entities and {len(data.get('relations', []))} relations for {agent_name}"
+                f"PHASE 119: Extracted {len(entities)} entities and {len(relations)} relations for {agent_name}"
             )
 
         except Exception as e:
