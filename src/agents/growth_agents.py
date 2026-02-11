@@ -42,8 +42,14 @@ class AdsManagerAgent(Agent):
                 system_prompt="You are a high-conversion Ad Copywriter.",
                 user_prompt=f"Create an ad for: {request_text}",
             )
-            self.logger.info(f"DEBUG [AdsManagerAgent]: LLM response received: {creative_draft_response.get('model')}")
-            creative_draft = creative_draft_response["content"]
+            if isinstance(creative_draft_response, dict):
+                self.logger.info(
+                    f"DEBUG [AdsManagerAgent]: LLM response received: {creative_draft_response.get('model')}"
+                )
+                creative_draft = str(creative_draft_response.get("content", ""))
+            else:
+                self.logger.info("DEBUG [AdsManagerAgent]: LLM response received (non-dict).")
+                creative_draft = str(creative_draft_response)
 
         # 2. Campaign Setup
         integration_result = {}
@@ -118,8 +124,9 @@ class RevenueIntelligenceAgent(Agent):
                 json_mode=True,
             )
             try:
-                analysis_result = json.loads(response["content"])
-            except:
+                content = response.get("content", "") if isinstance(response, dict) else str(response)
+                analysis_result = json.loads(content)
+            except (TypeError, ValueError, json.JSONDecodeError):
                 analysis_result = {"status": "error", "message": "Failed to parse ROI analysis"}
 
         # 2. Shopify Integration (Mock)
