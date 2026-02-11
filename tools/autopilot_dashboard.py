@@ -23,7 +23,7 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
 
     repo_root = Path.cwd()
 
-    def do_GET(self):
+    def do_GET(self):  # noqa: N802
         """Handle GET requests"""
         path = urllib.parse.urlparse(self.path).path
 
@@ -32,6 +32,8 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
             self.send_json(self.get_latest_status())
         elif path == "/api/runs":
             self.send_json(self.get_recent_runs())
+        elif path == "/api/kpi":
+            self.send_json(self.get_kpi())
         elif path.startswith("/api/run/"):
             run_id = path.split("/")[-1]
             self.send_json(self.get_run_details(run_id))
@@ -65,7 +67,7 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
             try:
                 with open(summary_files[0]) as f:
                     return json.load(f)
-            except:
+            except Exception:
                 return {"error": "Failed to load summary"}
 
         return {"status": "no_runs", "message": "No autopilot runs found"}
@@ -90,7 +92,7 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
                             "counts": data.get("counts", {}),
                         }
                     )
-            except:
+            except Exception:
                 continue
 
         return runs
@@ -107,7 +109,7 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
             try:
                 with open(summary_file[0]) as f:
                     details["summary"] = json.load(f)
-            except:
+            except Exception:
                 pass
 
         # Logs
@@ -117,10 +119,35 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
                 try:
                     with open(log_file) as f:
                         details["log"] = f.read()
-                except:
+                except Exception:
                     pass
 
         return details
+
+    @classmethod
+    def get_kpi(cls) -> dict[str, Any]:
+        data: dict[str, Any] = {}
+        qpath = cls.repo_root / "output" / "autopilot" / "quality_regression.json"
+        if qpath.exists():
+            try:
+                data["youtube_quality"] = json.loads(qpath.read_text(encoding="utf-8"))
+            except Exception:
+                data["youtube_quality"] = {}
+        reg = cls.repo_root / "output" / "autopilot" / "master_runs.jsonl"
+        if reg.exists():
+            try:
+                lines = [line for line in reg.read_text(encoding="utf-8").splitlines() if line.strip()]
+                runs = [json.loads(line) for line in lines[-20:]]
+                ok = sum(1 for r in runs if r.get("status") == "ok")
+                data["master"] = {
+                    "total_runs": len(runs),
+                    "pass_rate": (ok / max(1, len(runs))),
+                    "fail_count": len(runs) - ok,
+                    "latest_mode": runs[-1].get("mode") if runs else "",
+                }
+            except Exception:
+                data["master"] = {}
+        return data
 
     @staticmethod
     def get_dashboard_html() -> str:
@@ -225,8 +252,9 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
             try {
                 const status = await fetch('/api/status').then(r => r.json());
                 const runs = await fetch('/api/runs').then(r => r.json());
+                const kpi = await fetch('/api/kpi').then(r => r.json());
 
-                updateStatusCards(status);
+                updateStatusCards(status, kpi);
                 updateRunsList(runs);
                 document.getElementById('updated').textContent =
                     'Last updated: ' + new Date().toLocaleString();
@@ -235,7 +263,7 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
             }
         }
 
-        function updateStatusCards(status) {
+        function updateStatusCards(status, kpi) {
             const grid = document.getElementById('status-grid');
             grid.innerHTML = '';
 
@@ -254,6 +282,13 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
                 {label: 'Errors', value: status.counts?.errors_count || 0,
                  cls: (status.counts?.errors_count || 0) > 0 ? 'error' : 'success'}
             ];
+            if (kpi?.youtube_quality) {
+                cards.push({label: 'YT Pass Rate', value: ((kpi.youtube_quality.pass_rate || 0) * 100).toFixed(1) + '%', cls: 'success'});
+                cards.push({label: 'YT Avg Score', value: (kpi.youtube_quality.avg_quality_score || 0).toFixed(1), cls: 'warning'});
+            }
+            if (kpi?.master) {
+                cards.push({label: 'Master Pass(20)', value: ((kpi.master.pass_rate || 0) * 100).toFixed(1) + '%', cls: 'success'});
+            }
 
             cards.forEach(card => {
                 const el = document.createElement('div');

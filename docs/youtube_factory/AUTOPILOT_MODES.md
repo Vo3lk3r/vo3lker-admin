@@ -1,0 +1,44 @@
+# YouTube Factory Autopilot Modes
+
+## Master Entrypoint
+```powershell
+pwsh ./tools/autopilot_master.ps1 -Mode daily
+```
+
+## Modes
+- `daily`
+  - `vo3lkr.ps1 verify -Smoke`
+  - `youtube_factory.pipeline.batch_run`
+  - `tools/youtube_quality_regression.py`
+- `batch`
+  - only batch content generation from topics queue
+- `qa-only`
+  - `pytest tests/youtube_factory -q`
+  - quality regression summary generation
+- `recovery`
+  - primary run
+  - automatic fallback run with `--tts-provider offline_synth --no-music --style tech_authority` if primary fails
+
+## Supporting Autopilots
+- `tools/thumbnail_experiment_autopilot.py`
+  - multi-topic thumbnail A/B experiment leaderboard
+- `tools/content_calendar_autopilot.py`
+  - creates `output/autopilot/content_calendar.csv`
+- `tools/youtube_quality_regression.py`
+  - computes pass-rate, avg score, top fail reasons from recent runs
+
+## Combined Operations
+```powershell
+# launcher wrapper (master modes)
+pwsh ./tools/autopilot_launcher.ps1 -Mode MasterDaily
+pwsh ./tools/autopilot_launcher.ps1 -Mode MasterBatch
+pwsh ./tools/autopilot_launcher.ps1 -Mode MasterRecovery
+pwsh ./tools/autopilot_launcher.ps1 -Mode MasterQaOnly
+```
+
+## State Files
+- `output/autopilot/master_runs.jsonl`
+- `output/autopilot/master/<run_id>/summary.json`
+- `output/autopilot/quality_regression.json`
+- `output/autopilot/content_calendar.csv`
+- `output/autopilot/thumbnail_experiment.json`
