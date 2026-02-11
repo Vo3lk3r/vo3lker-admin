@@ -4,6 +4,7 @@ Analyzes dependencies and impact across multiple repositories in the ecosystem.
 """
 
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -28,13 +29,36 @@ class CrossRepoAnalyzer:
         Discovers sibling repositories in the same parent directory.
         """
         parent_dir = self.repo_root.parent
-        for item in parent_dir.iterdir():
-            if item.is_dir() and item != self.repo_root:
+        try:
+            for item in parent_dir.iterdir():
                 # Check if it looks like a repo (has .git or specific marker)
-                if (item / ".git").exists() or (item / "pyproject.toml").exists():
+                if (
+                    item.is_dir()
+                    and item != self.repo_root
+                    and ((item / ".git").exists() or (item / "pyproject.toml").exists())
+                ):
                     self.neighbor_repos.append(item)
+        except Exception as e:
+            logger.warning(f"Failed to discover neighbor repositories in {parent_dir}: {e}")
 
         logger.info(f"Discovered {len(self.neighbor_repos)} neighbor repositories.")
+
+    @staticmethod
+    def _normalize_dependency_name(raw: str) -> str:
+        """
+        Normalize dependency strings to a comparable package/repo token.
+        Examples:
+        - "vo3lkr-core>=1.2.0" -> "vo3lkr-core"
+        - "name = 'vo3lkr-core'" -> "vo3lkr-core"
+        - "git+https://...#egg=vo3lkr-core" -> "vo3lkr-core"
+        """
+        token = (raw or "").strip().strip('"').strip("'")
+        if not token:
+            return ""
+        if "#egg=" in token:
+            token = token.split("#egg=", 1)[1]
+        token = re.split(r"[<>=!~\[\]\s;]+", token, maxsplit=1)[0]
+        return token.strip().lower()
 
     def analyze_dependency_graph(self) -> dict[str, Any]:
         """
@@ -60,7 +84,7 @@ class CrossRepoAnalyzer:
         """
         Extracts dependencies from pyproject.toml or requirements.txt.
         """
-        deps = []
+        deps: list[str] = []
 
         # Check pyproject.toml
         pyproject = repo_path / "pyproject.toml"
@@ -73,7 +97,9 @@ class CrossRepoAnalyzer:
                     if "path =" in line or "name =" in line:
                         parts = line.split("=")
                         if len(parts) > 1:
-                            deps.append(parts[1].strip().strip('"').strip("'"))
+                            dep = self._normalize_dependency_name(parts[1])
+                            if dep:
+                                deps.append(dep)
             except Exception:
                 pass
 
@@ -85,11 +111,14 @@ class CrossRepoAnalyzer:
                 for line in content.split("\n"):
                     line = line.strip()
                     if line and not line.startswith("#"):
-                        deps.append(line)
+                        dep = self._normalize_dependency_name(line)
+                        if dep:
+                            deps.append(dep)
             except Exception:
                 pass
 
-        return deps
+        # Keep deterministic order while deduplicating.
+        return list(dict.fromkeys(deps))
 
     def predict_impact(self, modified_files: list[str]) -> dict[str, Any]:
         """
@@ -109,7 +138,7 @@ class CrossRepoAnalyzer:
 
 
 # Singleton
-_analyzer = None
+_analyzer: CrossRepoAnalyzer | None = None
 
 
 def get_cross_repo_analyzer():
