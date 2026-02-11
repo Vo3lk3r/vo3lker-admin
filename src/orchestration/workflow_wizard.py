@@ -23,13 +23,43 @@ class WorkflowWizard:
         agents = load_available_agents(self.agents_md)
         return sorted(agents) if agents else ["GeneralistAgent"]
 
+    @staticmethod
+    def _slugify_workflow_id(name: str) -> str:
+        raw = (name or "").strip().lower().replace(" ", "_")
+        safe = "".join(ch for ch in raw if ch.isalnum() or ch in {"_", "-"})
+        return safe or "workflow"
+
+    def build_and_save_workflow(
+        self,
+        name: str,
+        description: str,
+        steps: list[dict[str, object]],
+        available_agents: set[str] | None = None,
+    ) -> tuple[bool, Path | list[str]]:
+        wf_id = self._slugify_workflow_id(name)
+        workflow_data = {"id": wf_id, "name": str(name or ""), "description": str(description or ""), "steps": steps}
+        validation = validate_workflow(
+            workflow_data,
+            available_agents=available_agents if available_agents is not None else set(self._get_available_agents()),
+        )
+        if not validation.ok:
+            return False, list(validation.errors)
+
+        file_path = self.workflow_dir / f"{wf_id}.json"
+        try:
+            with open(file_path, "w", encoding="utf-8") as f:
+                json.dump(validation.normalized, f, indent=4)
+        except Exception as exc:
+            return False, [str(exc)]
+        return True, file_path
+
     def run(self):
         print("\n" + "=" * 40)
         print("🧙 VO3LK3R WORKFLOW WIZARD")
         print("=" * 40)
 
         name = input("Workflow Name: ").strip()
-        wf_id = name.lower().replace(" ", "_")
+        wf_id = self._slugify_workflow_id(name)
         description = input("Beschreibung: ").strip()
 
         available_agents = self._get_available_agents()
@@ -60,17 +90,19 @@ class WorkflowWizard:
             print("Abbruch: Keine Schritte definiert.")
             return
 
-        workflow_data = {"id": wf_id, "name": name, "description": description, "steps": steps}
-        validation = validate_workflow(workflow_data, available_agents=set(available_agents))
-        if not validation.ok:
+        ok, result = self.build_and_save_workflow(
+            name=name,
+            description=description,
+            steps=steps,
+            available_agents=set(available_agents),
+        )
+        if not ok:
             print("❌ Workflow validation failed:")
-            for err in validation.errors:
+            for err in result:
                 print(f" - {err}")
             return
 
-        file_path = self.workflow_dir / f"{wf_id}.json"
-        with open(file_path, "w", encoding="utf-8") as f:
-            json.dump(validation.normalized, f, indent=4)
+        file_path = result
 
         print(f"\n🎉 Workflow erfolgreich erstellt: {file_path}")
         print(f"Starten mit: python src/agent_orchestrator.py --workflow {wf_id}")
