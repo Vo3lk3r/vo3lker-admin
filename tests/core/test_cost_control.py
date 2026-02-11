@@ -66,3 +66,36 @@ def test_llm_client_enforces_budget(mock_azure_client):
         # Third call - Should be blocked BEFORE API call
         with pytest.raises(RuntimeError, match="Token budget exceeded"):
             client.generate("sys", "user")
+
+
+@pytest.mark.asyncio
+async def test_budget_manager_avoids_sync_deadlock_in_running_loop(monkeypatch):
+    class _Backend:
+        def __init__(self):
+            self.calls = []
+
+        def set_sync(self, key, value):
+            self.calls.append((key, value))
+
+    class _SharedState:
+        def __init__(self):
+            self.backend = _Backend()
+            self.set_sync_called = False
+
+        def set_sync(self, key, value):
+            self.set_sync_called = True
+            raise AssertionError("set_sync() should not be called from an active event loop")
+
+        async def set(self, key, value, agent_name="unknown"):
+            raise AssertionError("set() fallback should not be used when backend.set_sync exists")
+
+    fake_sm = _SharedState()
+    monkeypatch.setattr("src.cost_control.get_shared_state_manager", lambda: fake_sm)
+
+    bm = TokenBudgetManager(limit=100)
+    bm.set_limit(80)
+    bm.reset()
+
+    assert fake_sm.set_sync_called is False
+    assert ("system:token_budget:limit", 80) in fake_sm.backend.calls
+    assert ("system:token_budget:used", 0) in fake_sm.backend.calls
