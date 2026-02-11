@@ -160,7 +160,13 @@ class GlobalWorkflowManager:
         if metrics["status"] == "danger":
             error_msg = f"SAFETY INTERLOCK ACTIVE: Alignment score ({metrics['avg_alignment']:.2f}) below threshold!"
             logger.error(error_msg)
-            return WorkflowResult(success=False, error=error_msg, agent_results={}, total_duration_seconds=0)
+            return WorkflowResult(
+                success=False,
+                error=error_msg,
+                agent_results={},
+                execution_order=[],
+                total_duration_seconds=0,
+            )
 
         logger.info(f"Starting global workflow with {len(steps)} steps")
 
