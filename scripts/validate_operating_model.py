@@ -25,6 +25,7 @@ REQUIRED_FILES = [
     "docs/runbooks/observability_service_degradation.md",
     "docs/runbooks/observability_latency_spike.md",
     "docs/runbooks/observability_error_rate_spike.md",
+    "docs/policies/data_governance_request_flow.md",
 ]
 
 

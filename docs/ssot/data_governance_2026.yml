@@ -4,6 +4,9 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/data_governance_request_flow.md
+    - output/audit/data_governance_report_2026.md
 
 classification:
   - class: public
@@ -29,3 +32,13 @@ retention:
 deletion_sla:
   request_types: ["privacy_delete", "data_correction"]
   completion_days: 30
+
+quality_gates:
+  schema_validation_required: true
+  pii_redaction_required: true
+  audit_trail_required: true
+
+review_cadence:
+  quarterly_review: true
+  owner: Compliance
+  evidence_output: output/audit/data_governance_report_2026.md
