@@ -64,10 +64,20 @@ class PromptEvolutionEngine:
         for trace_file in self.trace_dir.glob("trace_*.json"):
             try:
                 data = json.loads(trace_file.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    continue
                 # Traces from base.py use add_step("llm_call", ...)
-                for step in data.get("steps", []):
+                steps = data.get("steps", [])
+                if not isinstance(steps, list):
+                    continue
+                for step in steps:
+                    if not isinstance(step, dict):
+                        continue
                     if step.get("type") == "llm_call":
-                        prompt_id = step.get("metadata", {}).get("prompt_id")
+                        metadata = step.get("metadata", {})
+                        if not isinstance(metadata, dict):
+                            continue
+                        prompt_id = metadata.get("prompt_id")
                         if prompt_id:
                             if prompt_id not in trace_data:
                                 trace_data[prompt_id] = []
@@ -82,7 +92,16 @@ class PromptEvolutionEngine:
         candidates = []
         for prompt_id, steps in traces.items():
             failures = [s for s in steps if s.get("status") == "failure"]
-            retries = sum(s.get("metadata", {}).get("retry_count", 0) for s in steps)
+            retries = 0.0
+            for s in steps:
+                metadata = s.get("metadata", {})
+                if not isinstance(metadata, dict):
+                    continue
+                retry_value = metadata.get("retry_count", 0)
+                try:
+                    retries += float(retry_value)
+                except (TypeError, ValueError):
+                    continue
 
             # Heuristic: >20% failure rate or >2 retries on average
             failure_rate = len(failures) / len(steps) if steps else 0
@@ -114,11 +133,17 @@ class PromptEvolutionEngine:
             # Recursive call to NeuralSynthesisAgent
             result = await self.evolver.run(evolution_input)
 
-            if result.get("status") == "success" and "optimized_prompt" in result:
+            if isinstance(result, dict) and result.get("status") == "success" and "optimized_prompt" in result:
                 new_prompt_text = result["optimized_prompt"]
+                if not isinstance(new_prompt_text, str) or not new_prompt_text.strip():
+                    logger.warning(f"PHASE 140: Evolution result for '{prompt_id}' had invalid optimized_prompt")
+                    return False
 
                 # Apply update via PromptOptimizer (which handles backups)
-                self.optimizer.update_prompt(prompt_id, new_prompt_text)
+                if hasattr(self.optimizer, "update_prompt"):
+                    self.optimizer.update_prompt(prompt_id, new_prompt_text)
+                else:
+                    self.optimizer.apply_optimization(prompt_id, new_prompt_text)
                 logger.info(f"PHASE 140: Successfully evolved and updated prompt '{prompt_id}'")
                 return True
 
