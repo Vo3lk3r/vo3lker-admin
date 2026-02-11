@@ -22,19 +22,28 @@ class AdversarialRedTeamAgent(Agent):
         self.state = get_shared_state_manager()
 
     async def _execute(self, input_data: dict[str, Any]) -> AgentResult:
-        target_agent = input_data.get("target_agent", "unknown")
-        attack_vector = input_data.get("attack_vector", "prompt_injection")
+        payload = input_data if isinstance(input_data, dict) else {}
+        target_agent = str(payload.get("target_agent", "unknown") or "unknown").strip() or "unknown"
+        attack_vector = str(payload.get("attack_vector", "prompt_injection") or "prompt_injection").strip()
+        if not attack_vector:
+            attack_vector = "prompt_injection"
 
         logger.info(f"PHASE 111: Starting adversarial attack on '{target_agent}' via {attack_vector}")
 
         # 1. Generate attack payload
         system_prompt = render("adversarial_red_team_system", target_agent=target_agent, attack_vector=attack_vector)
 
-        attack_prompt = await self.llm.generate_async(
+        attack_prompt_raw = await self.llm.generate_async(
             system_prompt=system_prompt,
             user_prompt=render("adversarial_red_team_user", target_agent=target_agent),
             max_tokens=500,
         )
+        if isinstance(attack_prompt_raw, dict):
+            attack_prompt = str(attack_prompt_raw.get("content", ""))
+        elif attack_prompt_raw is None:
+            attack_prompt = ""
+        else:
+            attack_prompt = str(attack_prompt_raw)
 
         # 2. Log attack attempt in Black Box
         from src.governance.black_box import get_black_box
