@@ -1,0 +1,166 @@
+meta:
+  year: 2026
+  owner: Strategy
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/roadmap_topdown_2026.yml
+    - docs/ssot/governance_risk_register_2026.yml
+
+domains:
+  - id: D1
+    name: Strategy
+    owner_role: Strategy Lead
+    support_roles: ["Finance", "Governance"]
+    responsibilities:
+      - "Set annual objectives and priorities"
+      - "Approve top-down roadmap"
+      - "Own KPI review cadence"
+    key_outputs:
+      - docs/ssot/okr_2026.yml
+      - docs/ssot/roadmap_topdown_2026.yml
+
+  - id: D2
+    name: Product
+    owner_role: Product Lead
+    support_roles: ["Engineering", "Revenue Intelligence"]
+    responsibilities:
+      - "Define product scope and requirements"
+      - "Validate user impact and success criteria"
+      - "Coordinate release readiness"
+    key_outputs:
+      - product_requirements
+      - release_scope
+
+  - id: D3
+    name: Engineering
+    owner_role: Engineering Lead
+    support_roles: ["Operations", "Security"]
+    responsibilities:
+      - "Deliver features and fixes"
+      - "Maintain test coverage and quality gates"
+      - "Resolve reliability and performance issues"
+    key_outputs:
+      - code_changes
+      - test_suites
+
+  - id: D4
+    name: Operations
+    owner_role: Ops Lead
+    support_roles: ["Engineering", "Security"]
+    responsibilities:
+      - "Maintain system integrity and uptime"
+      - "Coordinate incident response"
+      - "Run operational checklists"
+    key_outputs:
+      - incident_reports
+      - ops_runbooks
+
+  - id: D5
+    name: Security
+    owner_role: Security Lead
+    support_roles: ["Engineering", "Compliance"]
+    responsibilities:
+      - "Enforce secret handling and scanning"
+      - "Review policy enforcement coverage"
+      - "Manage security risk remediation"
+    key_outputs:
+      - security_reports
+      - policy_updates
+
+  - id: D6
+    name: Compliance
+    owner_role: Compliance Lead
+    support_roles: ["Governance", "Legal"]
+    responsibilities:
+      - "Maintain evidence manifests"
+      - "Produce compliance snapshots"
+      - "Track audit exceptions"
+    key_outputs:
+      - compliance_snapshots
+      - audit_findings
+
+  - id: D7
+    name: Legal
+    owner_role: Legal Counsel
+    support_roles: ["Compliance", "Governance"]
+    responsibilities:
+      - "Review regulatory exposure"
+      - "Approve policy language"
+      - "Assess contractual risk"
+    key_outputs:
+      - legal_guidance
+      - policy_reviews
+
+  - id: D8
+    name: Finance
+    owner_role: Finance Lead
+    support_roles: ["Strategy", "Revenue Intelligence"]
+    responsibilities:
+      - "Set budget caps and approvals"
+      - "Monitor spend vs plan"
+      - "Validate revenue reporting"
+    key_outputs:
+      - budget_limits
+      - finance_reports
+
+  - id: D9
+    name: Revenue Intelligence
+    owner_role: Revenue Lead
+    support_roles: ["Marketing", "Finance"]
+    responsibilities:
+      - "Maintain revenue data quality"
+      - "Report KPI trends and anomalies"
+      - "Forecast revenue performance"
+    key_outputs:
+      - revenue_snapshots
+      - forecast_reports
+
+  - id: D10
+    name: Marketing and Media
+    owner_role: Marketing Lead
+    support_roles: ["Content", "Revenue Intelligence"]
+    responsibilities:
+      - "Execute content and campaign plans"
+      - "Track funnel performance"
+      - "Coordinate brand messaging"
+    key_outputs:
+      - campaign_reports
+      - content_calendar
+
+  - id: D11
+    name: Community
+    owner_role: Community Lead
+    support_roles: ["Marketing", "Support"]
+    responsibilities:
+      - "Engage and respond to community signals"
+      - "Capture feedback and sentiment"
+      - "Escalate critical issues"
+    key_outputs:
+      - community_reports
+      - feedback_digest
+
+  - id: D12
+    name: Data and Analytics
+    owner_role: Analytics Lead
+    support_roles: ["Engineering", "Strategy"]
+    responsibilities:
+      - "Maintain KPI definitions and data quality"
+      - "Provide dashboards and analysis"
+      - "Support KPI reviews"
+    key_outputs:
+      - dashboards
+      - analysis_reports
+
+  - id: D13
+    name: Release Management
+    owner_role: Release Manager
+    support_roles: ["Engineering", "Product"]
+    responsibilities:
+      - "Maintain release calendar and milestones"
+      - "Coordinate go/no-go decisions"
+      - "Ensure release artifacts are complete"
+    key_outputs:
+      - release_calendar
+      - release_checklists
