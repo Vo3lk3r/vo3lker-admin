@@ -67,7 +67,7 @@ jobs:
       - name: Install quality tools
         if: env.RUN_QUALITY == 'true'
         run: |
-          pip install pytest pytest-cov pip-audit bandit[toml] mypy deptry semgrep diff-cover nox
+          pip install pytest pytest-cov pip-audit bandit[toml] mypy deptry diff-cover nox
 
       - name: Compile check (all Python files)
         if: env.RUN_QUALITY == 'true'
@@ -130,10 +130,9 @@ jobs:
 
       - name: Security scan - semgrep (baseline)
         if: env.RUN_QUALITY == 'true'
-        run: |
-          semgrep --config .semgrep.yml --json --output security_reports/semgrep.json src || true
-          echo "## semgrep summary" >> $GITHUB_STEP_SUMMARY
-          if [ -f security_reports/semgrep.json ]; then echo "semgrep report saved to security_reports/semgrep.json" >> $GITHUB_STEP_SUMMARY; fi
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: .semgrep.yml
         continue-on-error: true
 
       - name: Upload security reports

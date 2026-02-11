@@ -47,7 +47,6 @@ dev = [
     "pytest-xdist>=3.5.0",
     "nox>=2024.4.15",
     "deptry>=0.20.0",
-    "semgrep>=1.90.0",
     "diff-cover>=9.0.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
