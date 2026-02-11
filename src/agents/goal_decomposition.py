@@ -32,8 +32,11 @@ class GoalDecompositionAgent(Agent):
     async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         self.logger.info("GoalDecompositionAgent decomposing goal")
 
-        goal = input_data.get("goal", "")
-        available_agents = input_data.get("available_agents", {})
+        payload = input_data if isinstance(input_data, dict) else {}
+        goal = str(payload.get("goal", "") or "").strip()
+        available_agents = payload.get("available_agents", {})
+        if not isinstance(available_agents, dict):
+            available_agents = {}
 
         if not goal:
             return {"status": "failure", "error": "No goal provided"}
@@ -51,7 +54,7 @@ class GoalDecompositionAgent(Agent):
                 "goal_decomposition_plan",
                 goal=goal,
                 agent_capabilities=json.dumps(agent_capabilities, indent=2),
-                context=input_data.get("context", ""),
+                context=str(payload.get("context", "")),
             )
 
             if self.llm.is_available():
@@ -62,8 +65,11 @@ class GoalDecompositionAgent(Agent):
                     max_tokens=800,
                     json_mode=True,
                 )
-
-                plan = json.loads(response["content"])
+                content = response.get("content", "") if isinstance(response, dict) else response
+                if isinstance(content, dict):
+                    plan = content
+                else:
+                    plan = json.loads(str(content))
                 return {"action": "goal_decomposition", "status": "success", "plan": plan, "goal": goal}
             else:
                 return {"status": "failure", "error": "LLM unavailable for goal decomposition"}
