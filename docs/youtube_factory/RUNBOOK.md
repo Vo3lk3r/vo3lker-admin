@@ -14,6 +14,21 @@
 .\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --tts-provider offline_synth
 ```
 
+## Style Profiles
+```powershell
+# Mystery / provocative format
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --style mystery_shock
+
+# Spiritual / long-form calm pacing
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --style spiritual_deep
+
+# Urban / high-impact direct tone
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --style urban_impact
+
+# Tech authority (AI explainers / skill-focused)
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --style tech_authority
+```
+
 ## Expected Result
 - Console prints `run_id=...` and `qa=PASS`.
 - Artifacts in `dist/<run_id>/`:

@@ -21,6 +21,7 @@ def render_video_from_timeline(
     width: int,
     height: int,
     fps: int = 30,
+    style: str = "mystery_shock",
 ) -> float:
     tmp = output_path.parent / "_frames"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -32,7 +33,7 @@ def render_video_from_timeline(
         duration = max(0.5, end - start)
         frame = tmp / f"slide_{idx:03d}_{width}x{height}.png"
         progress = (idx + 1) / max(1, len(timeline))
-        render_slide_image(frame, text=text, width=width, height=height, progress=progress)
+        render_slide_image(frame, text=text, width=width, height=height, progress=progress, style=style)
         clips.append(ImageClip(str(frame)).set_duration(duration))
 
     video = concatenate_videoclips(clips, method="compose")

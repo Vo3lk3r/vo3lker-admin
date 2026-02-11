@@ -15,6 +15,7 @@ from youtube_factory.editing.engine import render_vertical_from_horizontal, rend
 from youtube_factory.packaging.engine import build_metadata, write_metadata
 from youtube_factory.qa.engine import run_qa, write_qa_report
 from youtube_factory.script.engine import generate_script, write_script_and_chapters
+from youtube_factory.styles import STYLE_PROFILES
 from youtube_factory.tts.engine import SUPPORTED_TTS_PROVIDERS, synthesize_voice
 from youtube_factory.utils.assets import ensure_asset_tree
 from youtube_factory.utils.manifest import write_run_manifest
@@ -72,6 +73,13 @@ def main() -> int:
         choices=sorted(SUPPORTED_TTS_PROVIDERS),
         help="TTS provider: auto|offline_synth|pyttsx3",
     )
+    parser.add_argument(
+        "--style",
+        type=str,
+        default="mystery_shock",
+        choices=sorted(STYLE_PROFILES.keys()),
+        help="Content style profile",
+    )
     args = parser.parse_args()
 
     started = time.time()
@@ -88,7 +96,7 @@ def main() -> int:
         p.mkdir(parents=True, exist_ok=True)
 
     step_t = time.time()
-    script, chapters = generate_script(topic)
+    script, chapters = generate_script(topic, style=args.style)
     script_path = dist_dir / "script.txt"
     chapters_path = run_dir / "chapters.json"
     write_script_and_chapters(script_path, chapters_path, script, chapters)
@@ -117,7 +125,7 @@ def main() -> int:
     timeline = build_timeline(lines, tts_result.duration_sec)
     video_16 = dist_dir / "video_16x9.mp4"
     video_9 = dist_dir / "video_9x16.mp4"
-    duration_16 = render_video_from_timeline(timeline, voice_path, video_16, 1920, 1080, fps=30)
+    duration_16 = render_video_from_timeline(timeline, voice_path, video_16, 1920, 1080, fps=30, style=args.style)
     duration_9 = render_vertical_from_horizontal(video_16, video_9, 1080, 1920, fps=30)
     _log_step(
         log_dir,
@@ -130,7 +138,7 @@ def main() -> int:
 
     step_t = time.time()
     thumbnail_path = dist_dir / "thumbnail.png"
-    build_thumbnail(thumbnail_path, title=topic)
+    build_thumbnail(thumbnail_path, title=topic, style=args.style)
     _log_step(log_dir, run_id, "05_thumbnail", "ok", step_t, {"path": str(thumbnail_path)})
 
     step_t = time.time()
@@ -162,6 +170,7 @@ def main() -> int:
             "topic_text": topic,
             "preset": args.preset,
             "tts_provider_requested": args.tts_provider,
+            "style": args.style,
         },
         "versions": {
             "python": sys.version.split()[0],

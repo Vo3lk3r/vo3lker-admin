@@ -3,13 +3,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from youtube_factory.styles import get_style_profile
 
-def generate_script(topic_text: str) -> tuple[str, list[dict[str, str]]]:
+
+def generate_script(topic_text: str, style: str = "mystery_shock") -> tuple[str, list[dict[str, str]]]:
     topic_clean = " ".join(topic_text.split())
-    hook = f"Stopp kurz: {topic_clean} entscheidet, ob du täglich Zeit verlierst."
-    setup = "Viele optimieren Tools, aber ignorieren den Ablauf. Genau dort verbrennt der Tag."
-    payoff = "Wenn dein Prozess klar ist, werden Entscheidungen schneller, Fehler seltener und Ergebnisse messbar."
-    loop_cta = "Teste heute einen festen Ablauf für 24 Stunden und vergleiche deine echte Arbeitszeit."
+    s = get_style_profile(style)["script"]
+    hook = f"{s['hook_prefix']} {topic_clean}"
+    setup = str(s["setup"])
+    payoff = str(s["payoff"])
+    loop_cta = str(s["cta"])
     lines = [hook, setup, payoff, loop_cta]
     script = "\n".join(lines)
     chapters = [
