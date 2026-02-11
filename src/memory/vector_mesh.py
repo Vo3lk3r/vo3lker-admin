@@ -81,6 +81,16 @@ class HybridVectorManager:
                 logger.error("failed_to_init_pinecone", error=str(e))
 
     async def add_to_all(self, documents: list[str], metadatas: list[dict[str, Any]], ids: list[str]):
+        if not documents:
+            return
+        if not (len(documents) == len(metadatas) == len(ids)):
+            logger.error(
+                "vector_input_mismatch",
+                documents=len(documents),
+                metadatas=len(metadatas),
+                ids=len(ids),
+            )
+            return
         for provider in self.providers:
             try:
                 await provider.add_documents(documents, metadatas, ids)
@@ -91,9 +101,16 @@ class HybridVectorManager:
         """
         Queries the first available provider (Fallback logic).
         """
+        if not isinstance(query_text, str) or not query_text.strip():
+            return {"error": "Empty query text"}
+
         for provider in self.providers:
             try:
                 result = await provider.query(query_text, n_results)
+                if result is None:
+                    raise ValueError("empty_query_result")
+                if not isinstance(result, dict):
+                    result = {"result": result}
                 logger.info("query_success", provider=type(provider).__name__)
                 return result
             except Exception as e:
