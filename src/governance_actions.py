@@ -71,6 +71,8 @@ class GovernanceActionHandler:
         """Heal cache issues by resizing or clearing."""
         # Get current stats from hasher directly
         stats = self.hasher.stats()
+        if not isinstance(stats, dict):
+            stats = {}
 
         # Case 1: Hit rate critically low (< 10%) but many entries
         # Indicates cache keys might be stale or invalid for the current environment
@@ -104,7 +106,7 @@ class GovernanceActionHandler:
         # If we are using > 80% of total budget, we should throttle
         if status.used > (status.limit * 0.8):
             # Dynamic Throttling: Lower the limit by 20% to force cost-saving behavior
-            new_limit = int(status.limit * 0.8)
+            new_limit = max(1, int(status.limit * 0.8))
             budget.set_limit(new_limit)
             logger.warning(f"Throttling token budget for self-healing: {status.limit} -> {new_limit}")
             return f"TOKEN_THROTTLING_ACTIVE (Limit reduced to {new_limit})"
