@@ -47,11 +47,16 @@ class ResourceMonitor:
                 timeout=2,
             )
             if result.returncode == 0:
-                parts = result.stdout.strip().split(",")
+                lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+                if not lines:
+                    return {}
+                parts = lines[0].split(",")
                 if len(parts) >= 5:
                     name = parts[0].strip()
                     total = float(parts[1].strip())
                     used = float(parts[2].strip())
+                    if total <= 0:
+                        return {}
                     vram_percent = (used / total) * 100
                     return {"name": name, "vram_percent": vram_percent, "vram_used_mb": used, "vram_total_mb": total}
         except Exception:
@@ -81,6 +86,9 @@ class ResourceMonitor:
         - Wenn Ressourcen < Threshold - Puffer: Erhöhe Worker
         """
         resources = self.get_current_load()
+        min_workers = max(1, int(min_workers))
+        max_workers = max(min_workers, int(max_workers))
+        current_workers = max(min_workers, min(max_workers, int(current_workers)))
         new_workers = current_workers
 
         # Check thresholds
