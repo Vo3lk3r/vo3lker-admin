@@ -27,7 +27,13 @@ class EvolutionAnalyzer:
 
         # Simulierter Abruf (ChromaDB Query)
         # In einer echten Umgebung würden wir hier nach metadata={"type": "training_result"} filtern
+        try:
+            limit = max(1, int(limit))
+        except (TypeError, ValueError):
+            limit = 10
         results = self.memory.search("training_result", limit=limit)
+        if not isinstance(results, list):
+            results = []
 
         if not results:
             logger.warning("Keine Trainings-Ergebnisse im Memory gefunden.")
@@ -35,8 +41,11 @@ class EvolutionAnalyzer:
 
         context_items = []
         for r in results:
-            goal = r.metadata.get("goal", "No goal specified") if r.metadata else "No metadata"
-            content_preview = r.content[:500] if r.content else "No content"
+            metadata = getattr(r, "metadata", {})
+            metadata = metadata if isinstance(metadata, dict) else {}
+            goal = metadata.get("goal", "No goal specified")
+            content = str(getattr(r, "content", "") or "")
+            content_preview = content[:500] if content else "No content"
             context_items.append(f"- Goal: {goal}\n  Result: {content_preview}...")
 
         context = "\n".join(context_items)
@@ -50,7 +59,8 @@ class EvolutionAnalyzer:
             temperature=0.3,
         )
 
-        report = response.get("content", "Analysis failed.")
+        report = response.get("content", "Analysis failed.") if isinstance(response, dict) else response
+        report = str(report or "Analysis failed.")
         self._update_learnings_md(report)
         return report
 
@@ -61,13 +71,17 @@ class EvolutionAnalyzer:
 
         mode = "a" if self.learnings_file.exists() else "w"
 
-        with open(self.learnings_file, mode, encoding="utf-8") as f:
-            if mode == "w":
-                f.write("# Vo3lk3r Swarm Evolution & Learnings\n")
-                f.write("Autonom generierte Berichte aus dem Background Training (Phase 84).\n\n")
-            f.write(header)
-            f.write(new_report)
-            f.write("\n\n---\n")
+        try:
+            with open(self.learnings_file, mode, encoding="utf-8") as f:
+                if mode == "w":
+                    f.write("# Vo3lk3r Swarm Evolution & Learnings\n")
+                    f.write("Autonom generierte Berichte aus dem Background Training (Phase 84).\n\n")
+                f.write(header)
+                f.write(str(new_report or ""))
+                f.write("\n\n---\n")
+        except Exception as e:
+            logger.error(f"LEARNINGS.md update failed: {e}")
+            return
 
         logger.info("LEARNINGS.md wurde aktualisiert.")
 
