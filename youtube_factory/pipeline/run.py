@@ -1,0 +1,192 @@
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import moviepy
+
+from youtube_factory.captions.engine import build_caption_segments, write_srt
+from youtube_factory.editing.engine import render_vertical_from_horizontal, render_video_from_timeline
+from youtube_factory.packaging.engine import build_metadata, write_metadata
+from youtube_factory.qa.engine import run_qa, write_qa_report
+from youtube_factory.script.engine import generate_script, write_script_and_chapters
+from youtube_factory.tts.engine import synthesize_voice
+from youtube_factory.utils.assets import ensure_asset_tree
+from youtube_factory.utils.manifest import write_run_manifest
+from youtube_factory.visuals.engine import build_thumbnail
+from youtube_factory.visuals.timeline import build_timeline
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _read_topic(path: Path) -> str:
+    if path.exists():
+        raw = path.read_text(encoding="utf-8")
+        lines = [line.strip() for line in raw.splitlines() if line.strip()]
+        content = []
+        for line in lines:
+            normalized = line.lstrip("#").strip()
+            if normalized.lower() in {"thema", "topic"}:
+                continue
+            if normalized.lower().startswith("thema:") or normalized.lower().startswith("topic:"):
+                normalized = normalized.split(":", 1)[1].strip()
+            if normalized:
+                content.append(normalized)
+        topic = " ".join(content).strip()
+        return topic if topic else "Einfacher Produktivitaetsprozess fuer Selbststaendige"
+    return "Einfacher Produktivitaetsprozess fuer Selbststaendige"
+
+
+def _log_step(
+    log_dir: Path, run_id: str, step: str, status: str, started_at: float, extra: dict[str, object] | None = None
+) -> None:
+    payload = {
+        "run_id": run_id,
+        "step": step,
+        "status": status,
+        "duration_sec": round(time.time() - started_at, 3),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    if extra:
+        payload["extra"] = extra
+    log_dir.mkdir(parents=True, exist_ok=True)
+    path = log_dir / f"{run_id}_{step}.json"
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run faceless-first YouTube factory pipeline")
+    parser.add_argument("--topic", type=str, default="input/topic.md", help="Path to topic markdown")
+    parser.add_argument("--preset", type=str, default="storyteller", help="TTS preset")
+    args = parser.parse_args()
+
+    started = time.time()
+    root = _repo_root()
+    ensure_asset_tree(root)
+
+    topic_path = root / args.topic
+    topic = _read_topic(topic_path)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    dist_dir = root / "dist" / run_id
+    run_dir = root / "youtube_factory" / "runs" / run_id
+    log_dir = root / "youtube_factory" / "logs"
+    for p in (dist_dir, run_dir, log_dir):
+        p.mkdir(parents=True, exist_ok=True)
+
+    step_t = time.time()
+    script, chapters = generate_script(topic)
+    script_path = dist_dir / "script.txt"
+    chapters_path = run_dir / "chapters.json"
+    write_script_and_chapters(script_path, chapters_path, script, chapters)
+    _log_step(log_dir, run_id, "01_script", "ok", step_t, {"path": str(script_path)})
+
+    step_t = time.time()
+    voice_path = dist_dir / "voice.wav"
+    tts_result = synthesize_voice(script, voice_path, preset=args.preset)
+    _log_step(log_dir, run_id, "02_tts", "ok", step_t, {"duration_sec": round(tts_result.duration_sec, 3)})
+
+    step_t = time.time()
+    caption_segments = build_caption_segments(script, tts_result.duration_sec)
+    captions_path = dist_dir / "captions.srt"
+    write_srt(captions_path, caption_segments)
+    _log_step(log_dir, run_id, "03_captions", "ok", step_t, {"segments": len(caption_segments)})
+
+    step_t = time.time()
+    lines = [line.strip() for line in script.splitlines() if line.strip()]
+    timeline = build_timeline(lines, tts_result.duration_sec)
+    video_16 = dist_dir / "video_16x9.mp4"
+    video_9 = dist_dir / "video_9x16.mp4"
+    duration_16 = render_video_from_timeline(timeline, voice_path, video_16, 1920, 1080, fps=30)
+    duration_9 = render_vertical_from_horizontal(video_16, video_9, 1080, 1920, fps=30)
+    _log_step(
+        log_dir,
+        run_id,
+        "04_render",
+        "ok",
+        step_t,
+        {"duration_16": round(duration_16, 3), "duration_9": round(duration_9, 3)},
+    )
+
+    step_t = time.time()
+    thumbnail_path = dist_dir / "thumbnail.png"
+    build_thumbnail(thumbnail_path, title=topic)
+    _log_step(log_dir, run_id, "05_thumbnail", "ok", step_t, {"path": str(thumbnail_path)})
+
+    step_t = time.time()
+    metadata = build_metadata(topic, caption_segments)
+    metadata_path = dist_dir / "metadata.json"
+    write_metadata(metadata_path, metadata)
+    _log_step(log_dir, run_id, "06_packaging", "ok", step_t, {"titles": len(metadata["title_suggestions"])})
+
+    expected_files = [
+        "video_16x9.mp4",
+        "video_9x16.mp4",
+        "voice.wav",
+        "script.txt",
+        "captions.srt",
+        "thumbnail.png",
+        "metadata.json",
+    ]
+    step_t = time.time()
+    qa_passed, qa_metrics = run_qa(dist_dir, expected_files)
+    qa_path = dist_dir / "QA_REPORT.md"
+    write_qa_report(qa_path, qa_passed, qa_metrics)
+    _log_step(log_dir, run_id, "07_qa", "ok" if qa_passed else "fail", step_t, {"qa_passed": qa_passed})
+
+    manifest = {
+        "run_id": run_id,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "inputs": {
+            "topic_path": str(topic_path.relative_to(root)) if topic_path.exists() else args.topic,
+            "topic_text": topic,
+            "preset": args.preset,
+        },
+        "versions": {
+            "python": sys.version.split()[0],
+            "platform": platform.platform(),
+            "moviepy": getattr(moviepy, "__version__", "unknown"),
+        },
+        "outputs": {
+            "dist_dir": str(dist_dir.relative_to(root)),
+            "video_16x9": "video_16x9.mp4",
+            "video_9x16": "video_9x16.mp4",
+            "voice": "voice.wav",
+            "script": "script.txt",
+            "captions": "captions.srt",
+            "thumbnail": "thumbnail.png",
+            "metadata": "metadata.json",
+            "qa_report": "QA_REPORT.md",
+        },
+        "timings_sec": {
+            "total": round(time.time() - started, 3),
+            "audio_duration": round(tts_result.duration_sec, 3),
+            "video_16_duration": round(duration_16, 3),
+            "video_9_duration": round(duration_9, 3),
+        },
+        "checks": {
+            "qa_passed": qa_passed,
+            "qa_metrics": qa_metrics,
+        },
+        "fallbacks_used": {
+            "tts_provider": tts_result.provider,
+            "captions_mode": "time_weighted_chunking",
+            "visual_mode": "motion_text_only",
+        },
+    }
+    write_run_manifest(dist_dir / "run_manifest.json", manifest)
+
+    print(f"run_id={run_id}")
+    print(f"dist={dist_dir}")
+    print(f"qa={'PASS' if qa_passed else 'FAIL'}")
+    return 0 if qa_passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

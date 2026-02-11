@@ -81,3 +81,7 @@ pytestdebug.log
 
 # generated workflow traces (keep existing tracked files, ignore new ones)
 docs/workflows/wf_*.mermaid
+# youtube_factory generated runtime artifacts
+youtube_factory/runs/*
+!youtube_factory/runs/.gitkeep
+youtube_factory/logs/*.json
