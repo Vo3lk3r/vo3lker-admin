@@ -83,3 +83,58 @@ async def test_skill_fallback_does_not_overwrite_existing_tool(monkeypatch, tmp_
     assert learned["status"] == "active"
     assert learned["library"] == "Pillow"
     assert target_tool.read_text(encoding="utf-8") == original_code
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("library_name", "module_name", "original_code"),
+    [
+        (
+            "requests",
+            "requests",
+            "class Requests:\n"
+            "    async def execute(self, **kwargs):\n"
+            "        return {'status': 'specialized_requests'}\n",
+        ),
+        (
+            "scikit-learn",
+            "scikit-learn",
+            "class ScikitLearn:\n"
+            "    async def execute(self, **kwargs):\n"
+            "        return {'status': 'specialized_scikit'}\n"
+            "\n"
+            'globals()["scikit-learn"] = ScikitLearn\n',
+        ),
+    ],
+)
+async def test_skill_fallback_preserves_existing_tool_variants(
+    monkeypatch, tmp_path: Path, library_name: str, module_name: str, original_code: str
+):
+    class _UnavailableLLM:
+        def is_available(self) -> bool:
+            return False
+
+    class _FakeHotSwap:
+        def __init__(self, tools_dir: Path):
+            self.tools_dir = tools_dir
+
+        def hot_swap_tool(self, tool_name: str, code: str) -> bool:
+            target = self.tools_dir / f"{tool_name.lower()}.py"
+            target.write_text(code, encoding="utf-8")
+            return True
+
+    tools_dir = tmp_path / "tools"
+    tools_dir.mkdir(parents=True, exist_ok=True)
+    target_tool = tools_dir / f"{module_name}.py"
+    target_tool.write_text(original_code, encoding="utf-8")
+
+    engine = get_skill_acquisition_engine()
+    engine.llm = _UnavailableLLM()
+
+    fake_hot_swap = _FakeHotSwap(tools_dir)
+    monkeypatch.setattr("src.agents.hot_swap_engine.get_hot_swap_engine", lambda: fake_hot_swap)
+
+    learned = await engine.learn_library(library_name, "test_agent")
+    assert learned["status"] == "active"
+    assert learned["library"] == library_name
+    assert target_tool.read_text(encoding="utf-8") == original_code
