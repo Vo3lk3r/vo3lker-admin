@@ -10,6 +10,7 @@ Enables:
 from __future__ import annotations
 
 import time
+from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 
 from src.logging_config import get_logger
@@ -35,7 +36,16 @@ class SimulationRunner:
         Creates a forked SharedStateManager initialized with the current state.
         The forked manager uses an InMemoryBackend WITHOUT file persistence.
         """
-        main_state = self.main_orchestrator.shared_state.backend.dump()
+        main_state = {}
+        try:
+            shared_state = getattr(self.main_orchestrator, "shared_state", None)
+            backend = getattr(shared_state, "backend", None)
+            if backend is not None and hasattr(backend, "dump"):
+                dumped = backend.dump()
+                if isinstance(dumped, dict):
+                    main_state = dumped
+        except Exception:
+            main_state = {}
 
         # Create a temporary backend with no state file
         forked_backend = InMemoryBackend(initial_state=main_state, state_file=None)
@@ -58,6 +68,9 @@ class SimulationRunner:
         start_time = time.time()
         forked_state = await self.fork_state()
 
+        workflow = workflow if isinstance(workflow, list) else []
+        initial_state = initial_state if isinstance(initial_state, dict) else None
+        context_carrier = context_carrier if isinstance(context_carrier, dict) else None
         self.logger.info(f"PHASE 131: Starting speculative workflow for: {workflow}")
 
         try:
@@ -69,11 +82,13 @@ class SimulationRunner:
             )
 
             duration = time.time() - start_time
-            self.logger.info(f"PHASE 131: Speculative workflow completed in {duration:.2f}s. Success: {result.success}")
+            success = bool(getattr(result, "success", False))
+            self.logger.info(f"PHASE 131: Speculative workflow completed in {duration:.2f}s. Success: {success}")
             return result
         finally:
             # Clean up forked state
-            await forked_state.close()
+            with suppress(Exception):
+                await forked_state.close()
 
 
 def get_simulation_runner(orchestrator: AgentOrchestrator) -> SimulationRunner:
