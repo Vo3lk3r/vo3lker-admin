@@ -48,6 +48,7 @@ dev = [
     "nox>=2024.4.15",
     "deptry>=0.20.0",
     "diff-cover>=9.0.0",
+    "schemathesis>=4.10.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
 ]
@@ -134,4 +135,4 @@ exclude = [
 
 [tool.deptry.per_rule_ignores]
 DEP002 = ["azure-ai-evaluation", "telethon"]
-DEP004 = ["pytest-cov", "pytest-asyncio", "pytest-timeout", "pytest-xdist", "nox", "deptry", "semgrep", "diff-cover"]
+DEP004 = ["pytest-cov", "pytest-asyncio", "pytest-timeout", "pytest-xdist", "nox", "deptry", "semgrep", "diff-cover", "schemathesis"]

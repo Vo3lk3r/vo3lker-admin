@@ -75,7 +75,7 @@ jobs:
       - name: Install quality tools
         if: env.RUN_QUALITY == 'true'
         run: |
-          pip install pytest pytest-cov pip-audit bandit[toml] mypy deptry diff-cover nox
+          pip install pytest pytest-cov pip-audit bandit[toml] mypy deptry diff-cover nox schemathesis
 
       - name: Compile check (all Python files)
         if: env.RUN_QUALITY == 'true'
@@ -146,6 +146,17 @@ jobs:
         uses: returntocorp/semgrep-action@v1
         with:
           config: .semgrep.yml
+        continue-on-error: true
+
+      - name: Export Control API OpenAPI schema
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python scripts/export_openapi.py --output docs/api/control_api_openapi.json
+
+      - name: API contract fuzzing (Schemathesis)
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python scripts/run_schemathesis_ci.py --output-dir security_reports --max-examples 20
         continue-on-error: true
 
       - name: Generate SBOM (Syft)

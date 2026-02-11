@@ -285,6 +285,7 @@ nox --list
 nox -s lint
 nox -s deptry
 nox -s semgrep
+nox -s schemathesis
 nox -s tests
 
 # Changed-lines coverage gate

@@ -42,9 +42,11 @@ venv/
 **/__pycache__/
 .pytest_cache/
 .pytest_tmp/
+.hypothesis/
 .mypy_cache/
 .ruff_cache/
 .cache/
+security_reports/
 node_modules/
 dist/
 build/

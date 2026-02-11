@@ -38,6 +38,7 @@ REQUIRED_FILES = [
     "docs/policies/release_go_no_go_checklist.md",
     "docs/policies/api_contract_governance_policy.md",
     "docs/policies/api_deprecation_checklist.md",
+    "docs/api/control_api_openapi.json",
     "docs/policies/access_governance_policy.md",
     "docs/policies/access_review_checklist.md",
     "docs/policies/finops_policy.md",
@@ -56,7 +57,7 @@ def validate_file(path: Path) -> list[str]:
     errors: list[str] = []
     if not path.exists():
         return [f"missing file: {path}"]
-    if path.suffix.lower() in {".md", ".txt"}:
+    if path.suffix.lower() in {".md", ".txt", ".json"}:
         return []
     try:
         data = load_yaml(path)

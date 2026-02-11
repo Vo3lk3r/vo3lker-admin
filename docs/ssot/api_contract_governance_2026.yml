@@ -7,6 +7,7 @@ meta:
   references:
     - docs/policies/api_contract_governance_policy.md
     - docs/policies/api_deprecation_checklist.md
+    - docs/api/control_api_openapi.json
     - output/audit/api_contract_governance_report_2026.md
 
 contracts:
@@ -17,6 +18,7 @@ contracts:
 checks:
   schema_validation_on_ci: true
   contract_tests_required: true
+  schemathesis_fuzzing_on_ci: true
   deprecation_policy_days: 90
 
 review_cadence:

@@ -3,7 +3,7 @@ from __future__ import annotations
 import nox
 
 nox.options.error_on_external_run = True
-nox.options.sessions = ["lint", "tests", "deptry", "semgrep"]
+nox.options.sessions = ["lint", "tests", "deptry", "semgrep", "schemathesis"]
 
 
 @nox.session
@@ -29,6 +29,13 @@ def deptry(session: nox.Session) -> None:
 def semgrep(session: nox.Session) -> None:
     session.install("semgrep")
     session.run("semgrep", "--config", ".semgrep.yml", "--error", "src")
+
+
+@nox.session
+def schemathesis(session: nox.Session) -> None:
+    session.install("-r", "requirements-dev.txt")
+    session.run("python", "scripts/export_openapi.py", "--output", "docs/api/control_api_openapi.json")
+    session.run("python", "scripts/run_schemathesis_ci.py", "--output-dir", "security_reports", "--max-examples", "10")
 
 
 @nox.session
