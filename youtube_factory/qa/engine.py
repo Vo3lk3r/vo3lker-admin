@@ -40,6 +40,7 @@ def write_qa_report(path: Path, passed: bool, metrics: dict[str, object]) -> Non
         "# QA Report",
         "",
         f"- Status: **{status}**",
+        f"- Loudness Method: {metrics['audio'].get('method', 'unknown')}",
         f"- Estimated LUFS: {metrics['audio']['estimated_lufs']:.2f}",
         f"- True Peak dB: {metrics['audio']['true_peak_db']:.2f}",
         f"- Duration delta (audio vs 16:9): {metrics['duration_delta_sec']:.2f}s",

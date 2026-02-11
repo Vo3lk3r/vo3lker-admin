@@ -30,6 +30,7 @@
 ## Logs
 - Step logs: `youtube_factory/logs/<run_id>_*.json`
 - Chapter data: `youtube_factory/runs/<run_id>/chapters.json`
+- Loudness method in report: `ffmpeg_loudnorm` (preferred) or `rms_proxy` fallback.
 
 ## Local Test Command
 ```powershell
