@@ -27,6 +27,7 @@ REQUIRED_FILES = [
     "docs/runbooks/observability_error_rate_spike.md",
     "docs/policies/data_governance_request_flow.md",
     "docs/policies/secrets_rotation_playbook.md",
+    "docs/policies/dependency_governance_policy.md",
 ]
 
 

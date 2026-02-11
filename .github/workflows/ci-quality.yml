@@ -172,6 +172,7 @@ jobs:
           python scripts/generate_slo_report.py
           python scripts/generate_data_governance_report.py
           python scripts/generate_secrets_hygiene_report.py
+          python scripts/generate_dependency_governance_report.py
           python scripts/validate_evidence.py
           python scripts/validate_revenue_log.py
           python scripts/validate_operating_model.py

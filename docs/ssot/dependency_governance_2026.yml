@@ -4,6 +4,9 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/dependency_governance_policy.md
+    - output/audit/dependency_governance_report_2026.md
 
 policy:
   lockfile_required: true
@@ -21,3 +24,8 @@ license_policy:
 sbom:
   format: cyclonedx-json
   generation_cadence: "per release"
+
+review_cadence:
+  monthly_review: true
+  owner: Engineering
+  evidence_output: output/audit/dependency_governance_report_2026.md

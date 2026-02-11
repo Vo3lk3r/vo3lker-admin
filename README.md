@@ -235,6 +235,7 @@ pytest tests/test_determinism.py -v
 - [docs/ssot/integration_tasks_2026.yml](docs/ssot/integration_tasks_2026.yml) - execution tracker with 10 completed tasks per domain
 - [docs/policies/data_governance_request_flow.md](docs/policies/data_governance_request_flow.md) - request workflow for deletion/correction/legal-hold
 - [docs/policies/secrets_rotation_playbook.md](docs/policies/secrets_rotation_playbook.md) - rotation and emergency secret handling baseline
+- [docs/policies/dependency_governance_policy.md](docs/policies/dependency_governance_policy.md) - dependency review, CVE SLA, and license policy
 
 ---
 
