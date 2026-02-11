@@ -4,6 +4,7 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  execution_tracker: docs/ssot/integration_tasks_2026.yml
 
 domains:
   - id: D01

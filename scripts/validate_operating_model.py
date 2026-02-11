@@ -21,6 +21,7 @@ REQUIRED_FILES = [
     "docs/ssot/api_contract_governance_2026.yml",
     "docs/ssot/access_governance_2026.yml",
     "docs/ssot/finops_2026.yml",
+    "docs/ssot/integration_tasks_2026.yml",
 ]
 
 
@@ -56,6 +57,32 @@ def main() -> int:
     errors: list[str] = []
     for rel in REQUIRED_FILES:
         errors.extend(validate_file(root / rel))
+
+    tasks_path = root / "docs/ssot/integration_tasks_2026.yml"
+    if tasks_path.exists():
+        try:
+            data = load_yaml(tasks_path)
+            domains = data.get("domains")
+            if not isinstance(domains, list):
+                errors.append("docs/ssot/integration_tasks_2026.yml: domains must be a list")
+            else:
+                for domain in domains:
+                    if not isinstance(domain, dict):
+                        errors.append("docs/ssot/integration_tasks_2026.yml: domain entry must be an object")
+                        continue
+                    name = domain.get("name", "unknown")
+                    tasks = domain.get("tasks")
+                    if not isinstance(tasks, list):
+                        errors.append(f"docs/ssot/integration_tasks_2026.yml: {name} tasks must be a list")
+                        continue
+                    if len(tasks) != 10:
+                        errors.append(f"docs/ssot/integration_tasks_2026.yml: {name} must contain exactly 10 tasks")
+                    for task in tasks:
+                        if not isinstance(task, dict) or task.get("status") != "done":
+                            errors.append(f"docs/ssot/integration_tasks_2026.yml: {name} has non-done task")
+                            break
+        except Exception as exc:
+            errors.append(f"docs/ssot/integration_tasks_2026.yml: validation failed ({exc})")
 
     if errors:
         for err in errors:

@@ -444,6 +444,7 @@ def check_operating_model_baseline(project_root: Path) -> bool:
     """Validate required enterprise operating model SSOT files."""
     required = [
         "docs/ssot/enterprise_operating_model_2026.yml",
+        "docs/ssot/integration_tasks_2026.yml",
         "docs/ssot/observability_slo_2026.yml",
         "docs/ssot/data_governance_2026.yml",
         "docs/ssot/secrets_lifecycle_2026.yml",
