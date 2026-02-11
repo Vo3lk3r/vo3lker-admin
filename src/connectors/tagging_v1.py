@@ -13,10 +13,11 @@ class ParsedMessage:
 
 
 def parse_tagging_spec_v1(*, text: str, source_path: Path) -> ParsedMessage:
-    lines = text.splitlines()
+    _ = source_path  # Reserved for future source-aware parsing logic.
+    lines = str(text or "").splitlines()
     header = {}
     body_lines = []
-    tags = []
+    tags: list[str] = []
 
     # Simple header parser: Key: Value at start
     in_header = True
@@ -29,8 +30,17 @@ def parse_tagging_spec_v1(*, text: str, source_path: Path) -> ParsedMessage:
                 key, val = line.split(":", 1)
                 key = key.strip().upper()
                 val = val.strip()
+                if not key:
+                    continue
                 if key == "TAGS":
-                    tags = [t.strip() for t in val.split(",")]
+                    seen = set()
+                    normalized_tags = []
+                    for t in val.split(","):
+                        tag = t.strip()
+                        if tag and tag not in seen:
+                            seen.add(tag)
+                            normalized_tags.append(tag)
+                    tags = normalized_tags
                 else:
                     header[key] = val
             else:
