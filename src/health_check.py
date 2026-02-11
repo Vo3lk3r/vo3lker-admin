@@ -20,7 +20,17 @@ def check_ollama():
 
             # 2. Check for models
             data = response.json()
-            models = [m["name"] for m in data.get("models", [])]
+            if not isinstance(data, dict):
+                print("Ollama Check: Warning (Unexpected response payload)")
+                return True
+            model_entries = data.get("models", [])
+            models: list[str] = []
+            if isinstance(model_entries, list):
+                for item in model_entries:
+                    if isinstance(item, dict):
+                        name = str(item.get("name", "")).strip()
+                        if name:
+                            models.append(name)
             required = ["llama3:latest", "mistral:latest"]  # Examples
             available_required = [
                 m for m in required if m in models or m.split(":")[0] in [sm.split(":")[0] for sm in models]
@@ -30,7 +40,8 @@ def check_ollama():
                 print(f"Ollama Check: OK (Models: {', '.join(available_required)})")
                 return True
             else:
-                print(f"Ollama Check: Warning (No recommended models found. Available: {', '.join(models[:3])}...)")
+                preview = ", ".join(models[:3]) if models else "none"
+                print(f"Ollama Check: Warning (No recommended models found. Available: {preview}...)")
                 return True  # Still reachable
         except Exception as e:
             print(f"Ollama Check: Error (Not reachable at {base_url}): {e}")
@@ -61,7 +72,11 @@ def check_health():
             from src.memory.manager import get_memory_manager
 
             memory = get_memory_manager()
-            count = memory.vector_store.count()
+            vector_store = getattr(memory, "vector_store", None)
+            if vector_store is None or not hasattr(vector_store, "count"):
+                print("Health check failed (Memory): vector store unavailable")
+                return False
+            count = vector_store.count()
             print(f"Memory Check: OK ({count} items)")
         except Exception as e:
             print(f"Health check failed (Memory): {e}")
