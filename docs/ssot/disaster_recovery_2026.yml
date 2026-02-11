@@ -4,6 +4,9 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/disaster_recovery_playbook.md
+    - output/audit/disaster_recovery_report_2026.md
 
 targets:
   rto_minutes: 120
@@ -19,3 +22,8 @@ drills:
   cadence: quarterly
   evidence_required: true
   report_location: output/audit/dr_drills/
+
+review_cadence:
+  quarterly_dr_review: true
+  owner: Operations
+  evidence_output: output/audit/disaster_recovery_report_2026.md

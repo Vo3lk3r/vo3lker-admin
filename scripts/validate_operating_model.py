@@ -31,6 +31,7 @@ REQUIRED_FILES = [
     "docs/policies/supply_chain_security_policy.md",
     "docs/policies/release_supply_chain_checklist.md",
     "docs/policies/performance_review_playbook.md",
+    "docs/policies/disaster_recovery_playbook.md",
 ]
 
 

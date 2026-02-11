@@ -238,6 +238,7 @@ pytest tests/test_determinism.py -v
 - [docs/policies/dependency_governance_policy.md](docs/policies/dependency_governance_policy.md) - dependency review, CVE SLA, and license policy
 - [docs/policies/supply_chain_security_policy.md](docs/policies/supply_chain_security_policy.md) - signing, provenance, and verification baseline
 - [docs/policies/performance_review_playbook.md](docs/policies/performance_review_playbook.md) - monthly performance review and regression handling baseline
+- [docs/policies/disaster_recovery_playbook.md](docs/policies/disaster_recovery_playbook.md) - recovery sequence, targets, and evidence baseline
 
 ---
 
