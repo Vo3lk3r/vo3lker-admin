@@ -19,9 +19,12 @@ from pathlib import Path
 
 import pytest
 
+from src.testing.test_mode import is_test_mode
+
 # PHASE 101/120: Enable Test Mode for Governance Bypass
 os.environ["VO3LK3R_TEST_MODE"] = "1"
 os.environ["VO3LK3R_ENV"] = "dev"
+os.environ["VO3LK3R_SECRET_BACKEND"] = "stub"
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["AZURE_OPENAI_API_KEY"] = ""
 os.environ["AZURE_OPENAI_ENDPOINT"] = ""
@@ -328,6 +331,25 @@ def _make_tmp_dir(base_dir: Path, prefix: str) -> Path:
             return candidate
         except FileExistsError:
             continue
+
+
+def _truthy(value: str | None) -> bool:
+    if not value:
+        return False
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip external tests unless explicitly enabled."""
+    allow_external = _truthy(os.getenv("VO3LK3R_ALLOW_EXTERNAL"))
+    skip_external = _truthy(os.getenv("VO3LK3R_SKIP_EXTERNAL")) or (is_test_mode() and not allow_external)
+    if not skip_external:
+        return
+
+    marker = pytest.mark.skip(reason="External tests disabled (set VO3LK3R_ALLOW_EXTERNAL=1 to enable).")
+    for item in items:
+        if "external" in item.keywords:
+            item.add_marker(marker)
 
 
 @pytest.fixture(autouse=True)

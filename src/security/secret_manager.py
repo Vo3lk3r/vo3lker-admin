@@ -14,10 +14,14 @@ class SecretManager:
     """
 
     def __init__(self):
+        self.backend = os.getenv("VO3LK3R_SECRET_BACKEND", "vault").strip().lower()
         self.vault_url = os.getenv("VAULT_ADDR", "http://localhost:8200")
         self.token = os.getenv("VAULT_TOKEN", "vo3lkr-root-token")
         self.client: hvac.Client | None = None
-        self._initialize_client()
+        if self.backend == "vault":
+            self._initialize_client()
+        else:
+            logger.info("secret_backend_selected", backend=self.backend)
 
     def _initialize_client(self):
         try:
@@ -35,8 +39,8 @@ class SecretManager:
         """
         Retrieves a secret from Vault or falls back to ENV.
         """
-        # 1. Try Vault
-        if self.client:
+        # 1. Optional Vault
+        if self.backend == "vault" and self.client:
             try:
                 read_response = self.client.secrets.kv.v2.read_secret_version(path=path, mount_point=mount_point)
                 secret_value = read_response["data"]["data"].get(key)
@@ -45,6 +49,9 @@ class SecretManager:
             except Exception as e:
                 logger.debug("vault_read_error", path=path, error=str(e))
 
+        if self.backend == "stub":
+            return None
+
         # 2. Fallback to Environment Variables
         env_key = f"{path.upper()}_{key.upper()}".replace("/", "_")
         env_value = os.getenv(env_key)
@@ -52,7 +59,10 @@ class SecretManager:
             logger.info("secret_loaded_from_env", key=env_key)
             return env_value
 
-        logger.error("secret_not_found", path=path, key=key)
+        if self.backend == "env":
+            logger.warning("secret_not_found", path=path, key=key)
+        else:
+            logger.error("secret_not_found", path=path, key=key)
         return None
 
     def set_secret(self, path: str, secrets: dict[str, Any], mount_point: str = "secret"):

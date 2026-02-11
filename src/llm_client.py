@@ -11,11 +11,12 @@ import asyncio
 import contextlib
 import json
 import logging
-import os
 import random
 import time
 from contextvars import ContextVar
 from typing import Any
+
+from src.testing.test_mode import is_smoke_mode
 
 try:
     from opentelemetry import trace
@@ -189,7 +190,7 @@ class LLMClient:
 
     def is_available(self) -> bool:
         """Check if LLM is ready to use."""
-        if os.getenv("VO3LK3R_SMOKE_TEST") == "1":
+        if is_smoke_mode():
             return False
         return self.client is not None or self.async_client is not None
 

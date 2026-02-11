@@ -15,6 +15,7 @@ import structlog
 import yaml
 
 from src.logging_config import configure_logging
+from src.testing.test_mode import is_smoke_mode
 from src.tracing import trace_operation
 
 try:
@@ -392,7 +393,7 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
     logger.info("Starting agent execution", name=name, agent_type=agent_type)
 
     try:
-        if os.getenv("VO3LK3R_SMOKE_TEST") == "1":
+        if is_smoke_mode():
             logger.info("Smoke test mode: returning stubbed agent response", name=name, agent_type=agent_type)
             stub_output = {"status": "completed", "calculated_deadline": None, "note": "smoke_test_stub"}
             return json.dumps(stub_output, ensure_ascii=False, indent=2)
@@ -593,6 +594,17 @@ async def execute_workflow(
                     "exit_code": wrapped.exit_code,
                 }
             )
+
+
+@mcp.tool()
+async def dry_run_workflow(agents: list[str], auth_token: str | None = None) -> str:
+    """Validate a workflow without executing it."""
+    auth = _auth_status(auth_token, "dry_run_workflow")
+    if not auth.allowed:
+        return _auth_error("dry_run_workflow", auth.message or "Unauthorized")
+
+    result = orchestrator.dry_run_workflow(agents)
+    return json.dumps(result, ensure_ascii=False, indent=2)
 
 
 @mcp.tool()

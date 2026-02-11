@@ -13,6 +13,7 @@ Provides:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import sys
 import time
@@ -93,6 +94,7 @@ from typing import TYPE_CHECKING, Any
 
 from dependency_injector.wiring import Provide, inject
 
+from src.agent_orchestrator_utils import safe_import
 from src.context_provider import get_context_provider
 from src.logging_config import get_logger
 from src.memory.compressor import get_memory_compressor
@@ -181,91 +183,32 @@ def _register_shutdown_hook() -> None:
         except RuntimeError:
             pass
 
-        try:
-            asyncio.run(_cleanup_pending_tasks())
-        except BaseException:
+        with contextlib.suppress(BaseException):
             # Avoid failing interpreter shutdown
-            pass
+            asyncio.run(_cleanup_pending_tasks())
 
     atexit.register(_on_exit)
 
 
-class _NullEngine:
-    """Fallback engine that provides no-op implementations for all operations."""
-
-    def __getattr__(self, name):
-        async def no_op(*args, **kwargs):
-            return None
-
-        return no_op
-
-    def __call__(self, *args, **kwargs):
-        return None
-
-    async def evaluate_global_safety(self):
-        pass
-
-    def is_action_allowed(self, **kwargs):
-        return True
-
-    async def evaluate_and_check_action(self, **kwargs):
-        return (True, None)
-
-    async def run_audit(self):
-        from dataclasses import dataclass
-
-        @dataclass
-        class AuditResult:
-            is_valid: bool = True
-            anomalies: list = field(default_factory=list)
-
-        return AuditResult()
-
-    def get_budget_usage(self):
-        return 0.0
-
-    def get_latest_threat_level(self):
-        return 0.0
-
-    def get_drift_metrics(self):
-        return {"status": "stable", "avg_alignment": 1.0}
-
-    def predict_scaling_needs(self, *args):
-        return None
-
-    def attempt_safe_restart(self, *args):
-        pass
-
-
-def _safe_import(module_path: str, name: str):
-    """Import with fallback to mock implementation."""
-    try:
-        module = __import__(module_path, fromlist=[name])
-        return getattr(module, name)
-    except (ImportError, AttributeError, SyntaxError) as e:
-        logger.warning(f"Failed to import {name} from {module_path}: {e}. Using mock.")
-        return lambda: _NullEngine()
-
-
 # Safe imports for optional governance modules
-get_adversarial_guard = _safe_import("src.governance.adversarial_guard", "get_adversarial_guard")
-get_black_box = _safe_import("src.governance.black_box", "get_black_box")
-get_budget_auditor = _safe_import("src.governance.budget_auditor", "get_budget_auditor")
-get_co_consciousness_engine = _safe_import("src.governance.co_consciousness", "get_co_consciousness_engine")
-get_compliance_guardrails = _safe_import("src.governance.compliance", "get_compliance_guardrails")
-get_conflict_resolver = _safe_import("src.governance.conflict_resolver", "get_conflict_resolver")
-get_efficiency_monitor = _safe_import("src.governance.efficiency", "get_efficiency_monitor")
-get_resonance_engine = _safe_import("src.governance.emotional_resonance", "get_resonance_engine")
-get_eval_mesh = _safe_import("src.governance.eval_mesh", "get_eval_mesh")
-get_omega_interlock = _safe_import("src.governance.omega_interlock", "get_omega_interlock")
-get_persona_optimizer = _safe_import("src.governance.persona_optimizer", "get_persona_optimizer")
-get_policy_manager = _safe_import("src.governance.policy_manager", "get_policy_manager")
-get_predictive_debugger = _safe_import("src.governance.predictive_debugger", "get_predictive_debugger")
-get_reputation_system = _safe_import("src.governance.reputation", "get_reputation_system")
-get_arbitrage_engine = _safe_import("src.governance.resource_arbitrage", "get_arbitrage_engine")
-get_resource_scaler = _safe_import("src.governance.resource_scaler", "get_resource_scaler")
-get_alignment_monitor = _safe_import("src.governance.singularity", "get_alignment_monitor")
-get_verification_agent = _safe_import("src.governance.verification_agent", "get_verification_agent")
+get_adversarial_guard = safe_import("src.governance.adversarial_guard", "get_adversarial_guard")
+get_black_box = safe_import("src.governance.black_box", "get_black_box")
+get_budget_auditor = safe_import("src.governance.budget_auditor", "get_budget_auditor")
+get_co_consciousness_engine = safe_import("src.governance.co_consciousness", "get_co_consciousness_engine")
+get_compliance_guardrails = safe_import("src.governance.compliance", "get_compliance_guardrails")
+get_conflict_resolver = safe_import("src.governance.conflict_resolver", "get_conflict_resolver")
+get_efficiency_monitor = safe_import("src.governance.efficiency", "get_efficiency_monitor")
+get_resonance_engine = safe_import("src.governance.emotional_resonance", "get_resonance_engine")
+get_eval_mesh = safe_import("src.governance.eval_mesh", "get_eval_mesh")
+get_omega_interlock = safe_import("src.governance.omega_interlock", "get_omega_interlock")
+get_persona_optimizer = safe_import("src.governance.persona_optimizer", "get_persona_optimizer")
+get_policy_manager = safe_import("src.governance.policy_manager", "get_policy_manager")
+get_predictive_debugger = safe_import("src.governance.predictive_debugger", "get_predictive_debugger")
+get_reputation_system = safe_import("src.governance.reputation", "get_reputation_system")
+get_arbitrage_engine = safe_import("src.governance.resource_arbitrage", "get_arbitrage_engine")
+get_resource_scaler = safe_import("src.governance.resource_scaler", "get_resource_scaler")
+get_alignment_monitor = safe_import("src.governance.singularity", "get_alignment_monitor")
+get_verification_agent = safe_import("src.governance.verification_agent", "get_verification_agent")
 
 try:
     from src.tracing import get_tracer
@@ -503,7 +446,7 @@ class AgentOrchestrator:
             )
 
             # Register with default configs
-            try:
+            with contextlib.suppress(ValueError):
                 self.register_agent(
                     "DevOpsEngineerAgent",
                     DevOpsEngineerAgent(
@@ -514,10 +457,8 @@ class AgentOrchestrator:
                         )
                     ),
                 )
-            except ValueError:
-                pass  # Already registered
 
-            try:
+            with contextlib.suppress(ValueError):
                 self.register_agent(
                     "FinanceControllerAgent",
                     FinanceControllerAgent(
@@ -528,10 +469,8 @@ class AgentOrchestrator:
                         )
                     ),
                 )
-            except ValueError:
-                pass
 
-            try:
+            with contextlib.suppress(ValueError):
                 self.register_agent(
                     "ContentProducerAgent",
                     ContentProducerAgent(
@@ -542,10 +481,8 @@ class AgentOrchestrator:
                         )
                     ),
                 )
-            except ValueError:
-                pass
 
-            try:
+            with contextlib.suppress(ValueError):
                 self.register_agent(
                     "FunnelBuilderAgent",
                     FunnelBuilderAgent(
@@ -556,10 +493,8 @@ class AgentOrchestrator:
                         )
                     ),
                 )
-            except ValueError:
-                pass
 
-            try:
+            with contextlib.suppress(ValueError):
                 self.register_agent(
                     "GeneralistAgent",
                     GeneralistAgent(
@@ -570,10 +505,8 @@ class AgentOrchestrator:
                         )
                     ),
                 )
-            except ValueError:
-                pass
 
-            try:
+            with contextlib.suppress(ValueError):
                 self.register_agent(
                     "LegalNavigatorAgent",
                     LegalNavigatorAgent(
@@ -584,8 +517,6 @@ class AgentOrchestrator:
                         )
                     ),
                 )
-            except ValueError:
-                pass
 
         # Track active agents to prevent race conditions in speculation
         self._active_agents: set[str] = set()
@@ -2331,6 +2262,42 @@ class AgentOrchestrator:
 
         # 2. Run the workflow
         return await self.run_workflow(workflow=workflow_agent_names, initial_state=initial_state)
+
+    def dry_run_workflow(self, workflow: list[str]) -> dict[str, Any]:
+        """
+        Validate a workflow without executing it.
+
+        Returns a summary including missing agents/dependencies and execution order.
+        """
+        missing_agents = [name for name in workflow if name not in self._agents]
+        missing_dependencies: dict[str, list[str]] = {}
+
+        for name in workflow:
+            node = self._agents.get(name)
+            if not node:
+                continue
+            missing = [dep for dep in node.depends_on if dep not in self._agents]
+            if missing:
+                missing_dependencies[name] = missing
+
+        ok = not missing_agents and not missing_dependencies
+        execution_order: list[str] = []
+        error = None
+        if ok:
+            try:
+                execution_order = self._resolve_execution_order(workflow)
+            except Exception as exc:
+                ok = False
+                error = str(exc)
+
+        return {
+            "ok": ok,
+            "workflow": workflow,
+            "execution_order": execution_order,
+            "missing_agents": missing_agents,
+            "missing_dependencies": missing_dependencies,
+            "error": error,
+        }
 
     def _synthesize_agent(self, name: str, agent_type: str) -> Agent:
         """

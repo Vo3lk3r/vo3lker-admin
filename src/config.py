@@ -191,6 +191,7 @@ class Settings:
     stripe_api_key: str | None
 
     # Security
+    secret_backend: str
     admin_override_token: str
     state_encryption_enabled: bool
 
@@ -553,6 +554,7 @@ def load_settings() -> Settings:
         # Monetization
         stripe_api_key=stripe_api_key,
         # Security
+        secret_backend=_env("VO3LK3R_SECRET_BACKEND", "vault"),
         admin_override_token=admin_override_token,
         state_encryption_enabled=state_encryption_enabled,
         # Connectors (Extended)
