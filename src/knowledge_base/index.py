@@ -97,8 +97,9 @@ class KnowledgeBaseIndex:
             total = len(chunks_acc)
             ids: list[str] = []
             classification = self._classify(rel_path)
-            for start_idx in range(0, total, self._batch_size):
-                end_idx = min(total, start_idx + self._batch_size)
+            batch_size = self._positive_int(self._batch_size, default=1)
+            for start_idx in range(0, total, batch_size):
+                end_idx = min(total, start_idx + batch_size)
                 batch = chunks_acc[start_idx:end_idx]
                 to_store = [redact_text(c) if settings.kb_store_redacted else c for c in batch]
                 metadatas = [
@@ -126,26 +127,31 @@ class KnowledgeBaseIndex:
     def query(self, query: str, limit: int, agent_name: str | None) -> list[KBMatch]:
         if not settings.kb_index_enabled or not self.kb_root.exists():
             return []
+        if limit <= 0:
+            return []
         if agent_name and agent_name.lower() in settings.kb_disabled_agents:
             return []
 
         results = self.store.query(query, n_results=max(limit * 3, 3))
         matches: list[KBMatch] = []
         for res in results:
-            metadata = res.metadata or {}
+            metadata_raw = getattr(res, "metadata", {}) or {}
+            metadata = metadata_raw if isinstance(metadata_raw, dict) else {}
             classification = str(metadata.get("classification", "public"))
             if not self._agent_allowed(agent_name, classification):
                 continue
-            content = res.document or ""
+            content_raw = getattr(res, "document", "")
+            content = content_raw if isinstance(content_raw, str) else str(content_raw or "")
             if settings.kb_redact_pii:
                 content = redact_text(content)
             if len(content) > settings.kb_max_chars:
                 content = content[: settings.kb_max_chars] + "... [TRUNCATED]"
+            distance = self._float_or_default(getattr(res, "distance", 0.0), default=0.0)
             matches.append(
                 KBMatch(
                     path=str(metadata.get("path", "")),
                     content=content,
-                    relevance=max(0.0, 1.0 - float(res.distance or 0.0)),
+                    relevance=max(0.0, 1.0 - distance),
                     classification=classification,
                 )
             )
@@ -241,7 +247,8 @@ class KnowledgeBaseIndex:
 
     def _classify(self, rel_path: str) -> str:
         rel = rel_path.replace("\\", "/").lower()
-        for key, value in settings.kb_classification_map.items():
+        cls_map = settings.kb_classification_map if isinstance(settings.kb_classification_map, dict) else {}
+        for key, value in cls_map.items():
             if key == "default":
                 continue
             key_norm = key.strip().lower().strip("/")
@@ -249,7 +256,7 @@ class KnowledgeBaseIndex:
                 continue
             if f"/{key_norm}/" in f"/{rel}/":
                 return value
-        return settings.kb_classification_map.get("default", "public")
+        return cls_map.get("default", "public")
 
     def _agent_allowed(self, agent_name: str | None, classification: str) -> bool:
         agent_key = (agent_name or "").lower()
@@ -263,7 +270,8 @@ class KnowledgeBaseIndex:
         if not self.manifest_path.exists():
             return {}
         try:
-            return json.loads(self.manifest_path.read_text(encoding="utf-8"))
+            data = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
         except Exception:
             return {}
 
@@ -272,3 +280,18 @@ class KnowledgeBaseIndex:
             self.manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         except Exception as e:
             logger.warning(f"KB index manifest write failed: {e}")
+
+    @staticmethod
+    def _float_or_default(value: object, default: float = 0.0) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
+
+    @staticmethod
+    def _positive_int(value: object, default: int = 1) -> int:
+        try:
+            parsed = int(value)
+            return parsed if parsed > 0 else default
+        except (TypeError, ValueError):
+            return default
