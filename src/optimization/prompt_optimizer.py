@@ -41,7 +41,7 @@ class PromptOptimizer:
             logger.warning(f"No prompt entry found for {agent_name}")
             return None
 
-        current_text = prompt_entry["text"]
+        current_text = str(prompt_entry.get("text", ""))
 
         # 2. Render the meta-prompt for optimization
         try:
@@ -60,7 +60,11 @@ class PromptOptimizer:
                 json_mode=True,
             )
 
-            suggestion = json.loads(response["content"])
+            content = response.get("content", "") if isinstance(response, dict) else str(response)
+            suggestion = json.loads(content)
+            if not isinstance(suggestion, dict):
+                logger.error(f"Optimization response is not an object for {agent_name}")
+                return None
             logger.info(f"Optimization suggestion received for {agent_name}")
             return suggestion
 
@@ -80,11 +84,22 @@ class PromptOptimizer:
 
             # 2. Update memory cache and file
             data = json.loads(self.prompts_file.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                logger.error("Invalid prompts format: root must be an object")
+                return False
+            prompts = data.get("prompts", [])
+            if not isinstance(prompts, list):
+                logger.error("Invalid prompts format: 'prompts' must be a list")
+                return False
             updated = False
-            for p in data.get("prompts", []):
+            for p in prompts:
+                if not isinstance(p, dict):
+                    continue
                 if p.get("id") == prompt_id:
                     # Versioning & History
                     metadata = p.get("metadata", {})
+                    if not isinstance(metadata, dict):
+                        metadata = {}
                     old_version = metadata.get("version", "1.0")
                     old_text = p.get("text", "")
 
@@ -97,6 +112,8 @@ class PromptOptimizer:
 
                     # Add to history
                     history = metadata.get("history", [])
+                    if not isinstance(history, list):
+                        history = []
                     history.append(
                         {
                             "version": old_version,
