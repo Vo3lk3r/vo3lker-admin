@@ -231,6 +231,7 @@ pytest tests/test_determinism.py -v
 - [ERROR_HANDLING.md](docs/ERROR_HANDLING.md) - Exit codes + error categories
 - [TRACING.md](docs/TRACING.md) - OpenTelemetry observability
 - [PHASE_4_5_IMPLEMENTATION.md](docs/archive/PHASE_4_5_IMPLEMENTATION.md) - Semantic evaluator details
+- [docs/ssot/enterprise_operating_model_2026.yml](docs/ssot/enterprise_operating_model_2026.yml) - 12-domain operating baseline (SLO, DR, FinOps, Access, etc.)
 
 ---
 

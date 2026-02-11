@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Validate enterprise operating model SSOT baseline artifacts."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+REQUIRED_FILES = [
+    "docs/ssot/enterprise_operating_model_2026.yml",
+    "docs/ssot/observability_slo_2026.yml",
+    "docs/ssot/data_governance_2026.yml",
+    "docs/ssot/secrets_lifecycle_2026.yml",
+    "docs/ssot/dependency_governance_2026.yml",
+    "docs/ssot/supply_chain_security_2026.yml",
+    "docs/ssot/performance_engineering_2026.yml",
+    "docs/ssot/disaster_recovery_2026.yml",
+    "docs/ssot/incident_management_2026.yml",
+    "docs/ssot/change_management_2026.yml",
+    "docs/ssot/api_contract_governance_2026.yml",
+    "docs/ssot/access_governance_2026.yml",
+    "docs/ssot/finops_2026.yml",
+]
+
+
+def load_yaml(path: Path) -> dict:
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} is not a YAML object")
+    return data
+
+
+def validate_file(path: Path) -> list[str]:
+    errors: list[str] = []
+    if not path.exists():
+        return [f"missing file: {path}"]
+    try:
+        data = load_yaml(path)
+    except Exception as exc:
+        return [f"invalid yaml: {path} ({exc})"]
+
+    meta = data.get("meta")
+    if not isinstance(meta, dict):
+        errors.append(f"{path}: missing 'meta' object")
+        return errors
+
+    for key in ("year", "owner", "status", "last_updated", "source"):
+        if key not in meta:
+            errors.append(f"{path}: meta.{key} missing")
+    return errors
+
+
+def main() -> int:
+    root = Path(__file__).resolve().parent.parent
+    errors: list[str] = []
+    for rel in REQUIRED_FILES:
+        errors.extend(validate_file(root / rel))
+
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}")
+        print(f"FAILED: {len(errors)} validation error(s)")
+        return 1
+
+    print(f"OK: validated {len(REQUIRED_FILES)} operating model files")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

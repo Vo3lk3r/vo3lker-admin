@@ -1,0 +1,16 @@
+meta:
+  year: 2026
+  owner: Platform
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+contracts:
+  spec_format: openapi
+  versioning: semver
+  backward_compatibility_required: true
+
+checks:
+  schema_validation_on_ci: true
+  contract_tests_required: true
+  deprecation_policy_days: 90

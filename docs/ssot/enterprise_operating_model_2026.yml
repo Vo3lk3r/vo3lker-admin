@@ -1,0 +1,44 @@
+meta:
+  year: 2026
+  owner: Strategy
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+domains:
+  - id: D01
+    name: observability_slo
+    file: docs/ssot/observability_slo_2026.yml
+  - id: D02
+    name: data_governance
+    file: docs/ssot/data_governance_2026.yml
+  - id: D03
+    name: secrets_lifecycle
+    file: docs/ssot/secrets_lifecycle_2026.yml
+  - id: D04
+    name: dependency_governance
+    file: docs/ssot/dependency_governance_2026.yml
+  - id: D05
+    name: supply_chain_security
+    file: docs/ssot/supply_chain_security_2026.yml
+  - id: D06
+    name: performance_engineering
+    file: docs/ssot/performance_engineering_2026.yml
+  - id: D07
+    name: disaster_recovery
+    file: docs/ssot/disaster_recovery_2026.yml
+  - id: D08
+    name: incident_management
+    file: docs/ssot/incident_management_2026.yml
+  - id: D09
+    name: change_management
+    file: docs/ssot/change_management_2026.yml
+  - id: D10
+    name: api_contract_governance
+    file: docs/ssot/api_contract_governance_2026.yml
+  - id: D11
+    name: access_governance
+    file: docs/ssot/access_governance_2026.yml
+  - id: D12
+    name: finops
+    file: docs/ssot/finops_2026.yml

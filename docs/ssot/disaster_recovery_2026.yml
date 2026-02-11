@@ -1,0 +1,21 @@
+meta:
+  year: 2026
+  owner: Operations
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+targets:
+  rto_minutes: 120
+  rpo_minutes: 30
+
+scope:
+  - shared_state
+  - audit_logs
+  - revenue_logs
+  - workflow_artifacts
+
+drills:
+  cadence: quarterly
+  evidence_required: true
+  report_location: output/audit/dr_drills/

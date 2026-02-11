@@ -1,0 +1,17 @@
+meta:
+  year: 2026
+  owner: Security
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+access_model:
+  principle: least_privilege
+  role_based_access_control: true
+  separation_of_duties: true
+
+controls:
+  access_review_cadence_days: 90
+  privileged_access_mfa_required: true
+  break_glass_timebound_minutes: 60
+  break_glass_audit_required: true

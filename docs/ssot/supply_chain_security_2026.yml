@@ -1,0 +1,21 @@
+meta:
+  year: 2026
+  owner: Security
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+controls:
+  artifact_signing_required: true
+  provenance_attestation_required: true
+  trusted_publishers_only: true
+
+framework:
+  slsa_target_level: 2
+  attestations:
+    - build_provenance
+    - dependency_snapshot
+
+verification:
+  on_release: true
+  block_if_unverified: true

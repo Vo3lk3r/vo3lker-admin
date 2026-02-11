@@ -171,6 +171,7 @@ jobs:
         run: |
           python scripts/validate_evidence.py
           python scripts/validate_revenue_log.py
+          python scripts/validate_operating_model.py
           python src/setup_check.py --ci
 
       - name: Quality summary

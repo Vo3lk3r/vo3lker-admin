@@ -1,0 +1,22 @@
+meta:
+  year: 2026
+  owner: Operations
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+severity_matrix:
+  - sev: 1
+    definition: "critical outage or data exposure"
+    response_minutes: 15
+  - sev: 2
+    definition: "major degradation"
+    response_minutes: 30
+  - sev: 3
+    definition: "partial degradation"
+    response_minutes: 120
+
+process:
+  on_call_rotation: required
+  postmortem_required_for: ["sev1", "sev2"]
+  postmortem_sla_days: 5

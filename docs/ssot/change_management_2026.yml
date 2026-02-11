@@ -1,0 +1,22 @@
+meta:
+  year: 2026
+  owner: Engineering
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+change_policy:
+  risk_scoring_required: true
+  rollback_plan_required: true
+  canary_or_staged_rollout_required: true
+
+approval:
+  low_risk: 1
+  medium_risk: 1
+  high_risk: 2
+  emergency_path_enabled: true
+
+release_guards:
+  - tests_green
+  - setup_check_pass
+  - evidence_validated

@@ -1,0 +1,22 @@
+meta:
+  year: 2026
+  owner: Platform
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+budgets:
+  workflow_p95_seconds: 50
+  setup_check_seconds: 15
+  api_p95_ms: 1200
+
+test_program:
+  smoke: "every push"
+  load: "weekly"
+  soak: "monthly"
+  regression_gate_enabled: true
+
+signals:
+  - latency_p95
+  - error_rate
+  - queue_depth

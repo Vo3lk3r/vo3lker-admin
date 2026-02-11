@@ -1,0 +1,35 @@
+meta:
+  year: 2026
+  owner: Operations
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+slos:
+  - service: orchestrator_api
+    sli: availability
+    target: "99.5%"
+    window: 30d
+  - service: orchestrator_api
+    sli: p95_latency_ms
+    target: "<=1200"
+    window: 30d
+  - service: setup_check
+    sli: pass_rate
+    target: ">=99%"
+    window: 30d
+
+error_budget:
+  policy: burn_rate_alerts
+  thresholds:
+    - severity: page
+      burn_rate: ">=14x"
+      lookback: 1h
+    - severity: ticket
+      burn_rate: ">=2x"
+      lookback: 6h
+
+runbooks:
+  - id: OBS-RB-01
+    name: service_degradation
+    location: docs/runbooks/observability_service_degradation.md

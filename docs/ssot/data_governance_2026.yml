@@ -1,0 +1,31 @@
+meta:
+  year: 2026
+  owner: Compliance
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+classification:
+  - class: public
+    examples: ["docs content", "public metrics"]
+  - class: internal
+    examples: ["workflow traces", "debug logs"]
+  - class: confidential
+    examples: ["customer exports", "commercial terms"]
+  - class: secret
+    examples: ["tokens", "keys", "passwords"]
+
+retention:
+  - dataset: audit_logs
+    period_days: 365
+    legal_hold_supported: true
+  - dataset: traces
+    period_days: 90
+    legal_hold_supported: false
+  - dataset: artifacts
+    period_days: 180
+    legal_hold_supported: true
+
+deletion_sla:
+  request_types: ["privacy_delete", "data_correction"]
+  completion_days: 30

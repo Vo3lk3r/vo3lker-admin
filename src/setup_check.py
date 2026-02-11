@@ -440,6 +440,45 @@ def check_agent_loadability() -> bool:
         return False
 
 
+def check_operating_model_baseline(project_root: Path) -> bool:
+    """Validate required enterprise operating model SSOT files."""
+    required = [
+        "docs/ssot/enterprise_operating_model_2026.yml",
+        "docs/ssot/observability_slo_2026.yml",
+        "docs/ssot/data_governance_2026.yml",
+        "docs/ssot/secrets_lifecycle_2026.yml",
+        "docs/ssot/dependency_governance_2026.yml",
+        "docs/ssot/supply_chain_security_2026.yml",
+        "docs/ssot/performance_engineering_2026.yml",
+        "docs/ssot/disaster_recovery_2026.yml",
+        "docs/ssot/incident_management_2026.yml",
+        "docs/ssot/change_management_2026.yml",
+        "docs/ssot/api_contract_governance_2026.yml",
+        "docs/ssot/access_governance_2026.yml",
+        "docs/ssot/finops_2026.yml",
+    ]
+    missing = [p for p in required if not (project_root / p).exists()]
+    if missing:
+        logger.error("Operating model baseline missing files", missing=missing)
+        return False
+
+    parse_errors = []
+    for rel in required:
+        path = project_root / rel
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict) or not isinstance(data.get("meta"), dict):
+                parse_errors.append(rel)
+        except Exception:
+            parse_errors.append(rel)
+    if parse_errors:
+        logger.error("Operating model baseline has invalid YAML/meta", files=parse_errors)
+        return False
+
+    logger.info("Operating model baseline validated", files=len(required))
+    return True
+
+
 def generate_system_dashboard() -> bool:
     """Generate the system dashboard using the analytics module."""
     try:
@@ -498,6 +537,7 @@ def main():
         "requirements": lambda: check_requirements_consistency(project_root),
         "eval_config": lambda: check_evaluator_config(project_root),
         "agent_loadability": check_agent_loadability,
+        "operating_model_baseline": lambda: check_operating_model_baseline(project_root),
         "dashboard_gen": generate_system_dashboard,
     }
 

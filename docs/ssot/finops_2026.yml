@@ -1,0 +1,21 @@
+meta:
+  year: 2026
+  owner: Finance
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+
+budget_controls:
+  workflow_budget_enforced: true
+  alert_on_80_percent: true
+  hard_stop_on_100_percent: false
+  approval_required_above_percent: 100
+
+cost_views:
+  dimensions: ["workflow", "agent", "environment"]
+  review_cadence: monthly
+  anomaly_detection_enabled: true
+
+optimization:
+  idle_resource_cleanup: weekly
+  model_tiering_policy_enabled: true
