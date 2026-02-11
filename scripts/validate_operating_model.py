@@ -38,6 +38,10 @@ REQUIRED_FILES = [
     "docs/policies/release_go_no_go_checklist.md",
     "docs/policies/api_contract_governance_policy.md",
     "docs/policies/api_deprecation_checklist.md",
+    "docs/policies/access_governance_policy.md",
+    "docs/policies/access_review_checklist.md",
+    "docs/policies/finops_policy.md",
+    "docs/policies/finops_review_checklist.md",
 ]
 
 

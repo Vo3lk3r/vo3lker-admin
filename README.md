@@ -242,6 +242,8 @@ pytest tests/test_determinism.py -v
 - [docs/policies/incident_response_playbook.md](docs/policies/incident_response_playbook.md) - incident command and containment baseline
 - [docs/policies/change_management_policy.md](docs/policies/change_management_policy.md) - risk scoring, rollback, approvals, and release guards baseline
 - [docs/policies/api_contract_governance_policy.md](docs/policies/api_contract_governance_policy.md) - API schema, contract test, and deprecation baseline
+- [docs/policies/access_governance_policy.md](docs/policies/access_governance_policy.md) - RBAC, MFA, recertification, and break-glass baseline
+- [docs/policies/finops_policy.md](docs/policies/finops_policy.md) - budget control, anomaly review, and optimization baseline
 
 ---
 
