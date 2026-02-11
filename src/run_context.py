@@ -127,6 +127,7 @@ def run_context(run_id: str | None = None) -> Generator[str, None, None]:
         The active run_id.
     """
     env = os.environ.get("VO3LK3R_ENV", "dev").lower()
+    prev_env = {key: os.environ.get(key) for key in _RUN_ID_ENV_KEYS}
     if run_id is None:
         # 1. Check current context
         current = _run_id_ctx.get()
@@ -153,3 +154,8 @@ def run_context(run_id: str | None = None) -> Generator[str, None, None]:
         yield run_id
     finally:
         _run_id_ctx.reset(token)
+        for key, value in prev_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value

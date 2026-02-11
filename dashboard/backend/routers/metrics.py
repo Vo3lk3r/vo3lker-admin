@@ -1,4 +1,5 @@
 import ast
+import contextlib
 import json
 import random
 import time
@@ -55,7 +56,17 @@ def get_system_logs():
     if startup_log_path.exists():
         try:
             lines = startup_log_path.read_text(encoding="utf-8").splitlines()
-            logs.extend(lines[-50:])
+            for line in lines[-50:]:
+                text = line.strip()
+                if not text:
+                    continue
+                if text.startswith("[") and "] " in text:
+                    end = text.find("]")
+                    level = text[1:end].upper() if end > 1 else "INFO"
+                    message = text[end + 1 :].strip()
+                    logs.append(f"[startup] [{level}] {message}")
+                else:
+                    logs.append(f"[startup] [INFO] {text}")
         except Exception as e:
             logs.append(f"[ERROR] Failed to read STARTUP_LOG: {e}")
 
@@ -106,10 +117,8 @@ def get_training_status():
                     if "Iteration" in line and last_iteration == 0:
                         parts = line.split("Iteration")
                         if len(parts) > 1:
-                            try:
+                            with contextlib.suppress(Exception):
                                 last_iteration = int(parts[1].split()[0])
-                            except:
-                                pass
                     if "Ziel:" in line and last_goal == "None":
                         last_goal = line.split("Ziel:")[1].strip()
         except Exception:
