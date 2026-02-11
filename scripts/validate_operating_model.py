@@ -28,6 +28,8 @@ REQUIRED_FILES = [
     "docs/policies/data_governance_request_flow.md",
     "docs/policies/secrets_rotation_playbook.md",
     "docs/policies/dependency_governance_policy.md",
+    "docs/policies/supply_chain_security_policy.md",
+    "docs/policies/release_supply_chain_checklist.md",
 ]
 
 
