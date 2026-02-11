@@ -235,6 +235,12 @@ pytest tests/test_determinism.py -v
 
 ## 🧑‍💻 Development
 
+### Dependency Injection Wiring
+The DI container wiring is intentionally scoped to avoid importing the entire `src` package during test startup.
+- Only modules that use `Provide`/`@inject` should be wired.
+- Avoid `container.wire(packages=["src"])` because it can import heavy modules (e.g. `src.mcp_server`).
+- If you add new `Provide`/`@inject` usage, update `initialize_vo3lkr()` in `src/container.py`.
+
 ### Running Tests
 ```powershell
 # All tests
