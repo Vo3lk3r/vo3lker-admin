@@ -32,6 +32,7 @@
 - Chapter data: `youtube_factory/runs/<run_id>/chapters.json`
 - Loudness method in report: `ffmpeg_loudnorm` (preferred) or `rms_proxy` fallback.
 - Caption mode in manifest: `phrase_weighted_chunking`.
+- Caption pacing gate: average CPS <= 17 and max CPS <= 24.
 
 ## Local Test Command
 ```powershell
