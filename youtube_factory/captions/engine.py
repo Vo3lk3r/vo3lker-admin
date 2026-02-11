@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 
@@ -14,19 +15,55 @@ def _fmt_srt(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def build_caption_segments(script: str, total_duration_sec: float) -> list[dict[str, float | str]]:
-    lines = [line.strip() for line in script.splitlines() if line.strip()]
-    if not lines:
-        lines = ["Kein Inhalt."]
-    total_words = sum(max(1, len(line.split())) for line in lines)
+def split_caption_phrases(script: str, max_words: int = 9, max_chars: int = 48) -> list[str]:
+    text = " ".join(line.strip() for line in script.splitlines() if line.strip())
+    if not text:
+        return ["Kein Inhalt."]
+    text = re.sub(r"\s+", " ", text).strip()
+    sentence_parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text) if p.strip()]
+    chunks: list[str] = []
+    for sentence in sentence_parts:
+        words = sentence.split()
+        current: list[str] = []
+        for word in words:
+            trial = " ".join(current + [word])
+            if (len(current) + 1) <= max_words and len(trial) <= max_chars:
+                current.append(word)
+                continue
+            if current:
+                chunks.append(" ".join(current))
+            current = [word]
+        if current:
+            chunks.append(" ".join(current))
+    return chunks or ["Kein Inhalt."]
+
+
+def build_caption_segments(
+    script: str, total_duration_sec: float, min_segment_sec: float = 0.8
+) -> list[dict[str, float | str]]:
+    lines = split_caption_phrases(script)
+    weights = [max(1, len(line.split())) for line in lines]
+    total_words = sum(weights)
+    n = len(lines)
+    if n == 0:
+        return [{"start": 0.0, "end": max(0.0, total_duration_sec), "text": "Kein Inhalt."}]
+    if (n * min_segment_sec) > total_duration_sec:
+        effective_min = max(0.05, total_duration_sec / n)
+    else:
+        effective_min = min_segment_sec
     cursor = 0.0
     out: list[dict[str, float | str]] = []
+    raw_durations = [total_duration_sec * (w / total_words) for w in weights]
+    floored = [max(effective_min, d) for d in raw_durations]
+    scale = total_duration_sec / sum(floored) if sum(floored) > 0 else 1.0
+    durations = [d * scale for d in floored]
     for idx, line in enumerate(lines):
-        words = max(1, len(line.split()))
-        dur = total_duration_sec * (words / total_words)
+        dur = durations[idx]
         end = total_duration_sec if idx == len(lines) - 1 else cursor + dur
         out.append({"start": cursor, "end": end, "text": line})
         cursor = end
+    if out and float(out[-1]["end"]) != total_duration_sec:
+        out[-1]["end"] = total_duration_sec
     return out
 
 

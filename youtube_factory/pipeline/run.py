@@ -191,7 +191,7 @@ def main() -> int:
         },
         "fallbacks_used": {
             "tts_provider": tts_result.provider,
-            "captions_mode": "time_weighted_chunking",
+            "captions_mode": "phrase_weighted_chunking",
             "visual_mode": "motion_text_only",
         },
     }

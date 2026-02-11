@@ -31,6 +31,7 @@
 - Step logs: `youtube_factory/logs/<run_id>_*.json`
 - Chapter data: `youtube_factory/runs/<run_id>/chapters.json`
 - Loudness method in report: `ffmpeg_loudnorm` (preferred) or `rms_proxy` fallback.
+- Caption mode in manifest: `phrase_weighted_chunking`.
 
 ## Local Test Command
 ```powershell
