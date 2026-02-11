@@ -16,6 +16,8 @@ import yaml
 def _parse_duration_to_seconds(value: Any) -> float | None:
     if value is None:
         return None
+    if isinstance(value, bool):
+        return None
     if isinstance(value, int | float):
         return float(value)
     if isinstance(value, str):
@@ -41,7 +43,10 @@ def load_benchmarks(repo_root: Path | None = None) -> list[dict[str, Any]]:
     except Exception:
         return []
     if isinstance(data, dict):
-        return data.get("benchmarks", []) or []
+        rows = data.get("benchmarks", []) or []
+        if not isinstance(rows, list):
+            return []
+        return [row for row in rows if isinstance(row, dict)]
     return []
 
 
