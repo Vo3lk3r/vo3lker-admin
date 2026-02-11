@@ -4,8 +4,9 @@ class ReloadTestTool_v2:  # noqa: N801
         # print("DEBUG: ReloadTestTool V2 initialized")
 
     async def execute(self, **kwargs):
-        as_dict = bool(kwargs.get("as_dict", False))
-        request_id = kwargs.get("request_id")
-        if as_dict:
-            return {"version": self.version, "request_id": None if request_id is None else str(request_id)}
+        if kwargs.get("as_dict"):
+            return {
+                "version": self.version,
+                "request_id": str(kwargs.get("request_id", "")),
+            }
         return self.version
