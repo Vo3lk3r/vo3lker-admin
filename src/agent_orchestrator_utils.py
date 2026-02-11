@@ -58,9 +58,15 @@ def safe_import(module_path: str, name: str):
     """Import with fallback to NullEngine."""
     try:
         module = __import__(module_path, fromlist=[name])
-        return getattr(module, name)
+        target = getattr(module, name)
+        if not callable(target):
+            raise TypeError(f"{module_path}.{name} is not callable")
+        return target
     except (ImportError, AttributeError, SyntaxError) as exc:
         logger.warning(f"Failed to import {name} from {module_path}: {exc}. Using mock.")
+        return lambda: NullEngine()
+    except TypeError as exc:
+        logger.warning(f"Invalid import target for {name} from {module_path}: {exc}. Using mock.")
         return lambda: NullEngine()
 
 
