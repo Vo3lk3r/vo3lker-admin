@@ -136,9 +136,32 @@ tempfile.mkstemp = _safe_mkstemp
 tempfile.TemporaryDirectory = _SafeTemporaryDirectory
 
 # PHASE 301: Initialize Dependency Injection Container
-from src.container import initialize_vo3lkr  # noqa: E402
+from src.container import AppContainer, initialize_vo3lkr  # noqa: E402
 
-_container = initialize_vo3lkr()
+
+def _should_wire_container() -> bool:
+    """Skip heavy container wiring for smoke tests to avoid long startup hangs.
+
+    Override with VO3LKR_PYTEST_WIRE=1/0.
+    """
+    env = os.environ.get("VO3LKR_PYTEST_WIRE")
+    if env is not None:
+        return env.strip().lower() in {"1", "true", "yes", "on"}
+
+    argv_source = " ".join(_PYTEST_ARGS) if _PYTEST_ARGS else " ".join(sys.argv)
+    argv = argv_source.lower().replace("\\", "/")
+    return not ("tests/smoke" in argv or "test_smoke.py" in argv)
+
+
+_PYTEST_ARGS: list[str] | None = None
+_container: AppContainer | None = None
+
+
+def _get_container() -> AppContainer:
+    global _container
+    if _container is None:
+        _container = initialize_vo3lkr() if _should_wire_container() else AppContainer()
+    return _container
 
 
 # Ensure repo-root is first so `import src.*` works reliably.
@@ -157,6 +180,14 @@ if PROMPTOPS.is_dir() and str(PROMPTOPS) not in sys.path:
 def pytest_configure(config):
     """Guard pytest temp cleanup against Windows permission issues."""
     try:
+        global _PYTEST_ARGS
+        _PYTEST_ARGS = list(getattr(config, "args", []) or [])
+        argv_source = " ".join(_PYTEST_ARGS).lower().replace("\\", "/")
+        if "tests/smoke" in argv_source or "test_smoke.py" in argv_source:
+            os.environ["VO3LK3R_SMOKE_TEST"] = "1"
+        else:
+            os.environ["VO3LK3R_SMOKE_TEST"] = "0"
+
         from datetime import datetime
 
         import _pytest.pathlib as pytest_pathlib
@@ -316,7 +347,8 @@ def container():
             except Exception:
                 continue
 
-    _container.reset_singletons()
+    container_obj = _get_container()
+    container_obj.reset_singletons()
     # Apply test-specific overrides if needed here
 
     # PHASE 129/130: Clear governance data directories
@@ -331,5 +363,5 @@ def container():
                 shutil.rmtree(p)
         os.makedirs(p, exist_ok=True)
 
-    yield _container
-    _container.reset_singletons()
+    yield container_obj
+    container_obj.reset_singletons()

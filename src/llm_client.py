@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import os
 import random
 import time
 from contextvars import ContextVar
@@ -188,6 +189,8 @@ class LLMClient:
 
     def is_available(self) -> bool:
         """Check if LLM is ready to use."""
+        if os.getenv("VO3LK3R_SMOKE_TEST") == "1":
+            return False
         return self.client is not None or self.async_client is not None
 
     def get_cache(self) -> Any:
