@@ -14,6 +14,8 @@ def build_chain(inventory_obj: dict, case_id: str = None) -> dict:
     Build a chain-of-custody structure for the given inventory.
     Follows the Sovereign Mesh blockchain-style schema.
     """
+    payload = inventory_obj if isinstance(inventory_obj, dict) else {}
+    normalized_case_id = None if case_id is None else str(case_id)
     blocks = []
 
     # 1. Genesis Block
@@ -32,21 +34,24 @@ def build_chain(inventory_obj: dict, case_id: str = None) -> dict:
 
     # 2. State Anchor Block for Inventory
     # Compute a summary hash of the inventory
+    entries = payload.get("entries", [])
+    if not isinstance(entries, list):
+        entries = []
     inventory_summary = {
-        "entries_count": len(inventory_obj.get("entries", [])),
-        "created_at": inventory_obj.get("created_at"),
-        "version": inventory_obj.get("version"),
+        "entries_count": len(entries),
+        "created_at": payload.get("created_at"),
+        "version": payload.get("version"),
     }
-    inventory_hash = _compute_hash(inventory_obj)
+    inventory_hash = _compute_hash(payload)
 
     anchor_tx = {
         "type": "STATE_ANCHOR",
         "details": {
-            "case_id": case_id,
+            "case_id": normalized_case_id,
             "inventory_summary": inventory_summary,
             "inventory_hash": inventory_hash,
         },
-        "tx_id": hashlib.sha256(f"{case_id}-{inventory_hash}".encode()).hexdigest()[:16],
+        "tx_id": hashlib.sha256(f"{normalized_case_id}-{inventory_hash}".encode()).hexdigest()[:16],
     }
 
     anchor_block = {
@@ -61,7 +66,7 @@ def build_chain(inventory_obj: dict, case_id: str = None) -> dict:
     return {
         "chain": blocks,
         "metadata": {
-            "case_id": case_id,
+            "case_id": normalized_case_id,
             "total_blocks": len(blocks),
             "last_updated": datetime.now().isoformat(),
         },
