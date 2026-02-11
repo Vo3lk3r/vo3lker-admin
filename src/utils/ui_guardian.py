@@ -26,7 +26,19 @@ class UIGuardian:
         """
         Checks if all critical dashboard components are active.
         """
-        missing = [comp for comp in self.critical_components if not component_status.get(comp, False)]
+        if not isinstance(component_status, dict):
+            component_status = {}
+
+        normalized_status = {self._normalize_name(k): bool(v) for k, v in component_status.items()}
+        normalized_critical = []
+        seen = set()
+        for comp in self.critical_components:
+            comp_norm = self._normalize_name(comp)
+            if comp_norm not in seen:
+                normalized_critical.append(comp_norm)
+                seen.add(comp_norm)
+
+        missing = [comp for comp in normalized_critical if not normalized_status.get(comp, False)]
 
         is_healthy = len(missing) == 0
 
@@ -48,6 +60,10 @@ class UIGuardian:
         # and ask if the UI looks broken or has overlapping elements.
 
         return {"visual_integrity": 1.0, "anomalies_detected": [], "status": "SUCCESS"}
+
+    @staticmethod
+    def _normalize_name(name: Any) -> str:
+        return " ".join(str(name or "").strip().lower().split())
 
 
 # Singleton
