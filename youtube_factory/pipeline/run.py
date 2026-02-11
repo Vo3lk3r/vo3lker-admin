@@ -19,7 +19,7 @@ from youtube_factory.styles import STYLE_PROFILES
 from youtube_factory.tts.engine import SUPPORTED_TTS_PROVIDERS, synthesize_voice
 from youtube_factory.utils.assets import ensure_asset_tree
 from youtube_factory.utils.manifest import write_run_manifest
-from youtube_factory.visuals.engine import build_thumbnail
+from youtube_factory.visuals.engine import build_thumbnail_variants
 from youtube_factory.visuals.timeline import build_timeline
 
 
@@ -148,11 +148,21 @@ def main() -> int:
 
     step_t = time.time()
     thumbnail_path = dist_dir / "thumbnail.png"
-    build_thumbnail(thumbnail_path, title=topic, style=args.style)
-    _log_step(log_dir, run_id, "05_thumbnail", "ok", step_t, {"path": str(thumbnail_path)})
+    thumb_result = build_thumbnail_variants(dist_dir, title=topic, style=args.style, keep_candidates=True)
+    Path(str(thumb_result["selected_path"])).replace(thumbnail_path)
+    thumb_result["selected_path"] = str(thumbnail_path)
+    _log_step(
+        log_dir,
+        run_id,
+        "05_thumbnail",
+        "ok",
+        step_t,
+        {"path": str(thumbnail_path), "selected_variant": thumb_result["selected_variant"]},
+    )
 
     step_t = time.time()
     metadata = build_metadata(topic, caption_segments, style=args.style)
+    metadata["thumbnail_selection"] = thumb_result
     metadata_path = dist_dir / "metadata.json"
     write_metadata(metadata_path, metadata)
     _log_step(log_dir, run_id, "06_packaging", "ok", step_t, {"titles": len(metadata["title_suggestions"])})
@@ -201,6 +211,7 @@ def main() -> int:
             "script": "script.txt",
             "captions": "captions.srt",
             "thumbnail": "thumbnail.png",
+            "thumbnail_variants": ["thumbnail_v1.png", "thumbnail_v2.png", "thumbnail_v3.png"],
             "metadata": "metadata.json",
             "qa_report": "QA_REPORT.md",
         },
@@ -213,6 +224,7 @@ def main() -> int:
         "checks": {
             "qa_passed": qa_passed,
             "qa_metrics": qa_metrics,
+            "thumbnail_selection": thumb_result,
         },
         "fallbacks_used": {
             "tts_provider": tts_result.provider,

@@ -55,6 +55,7 @@
 - Caption pacing gate: average CPS <= 17 and max CPS <= 24.
 - Thumbnail score and chapter quality are part of QA.
 - Quality score (0-100) is reported and must pass >= 80.
+- Thumbnail A/B: `thumbnail_v1.png` bis `thumbnail_v3.png` werden erzeugt, bestes Ergebnis wird als `thumbnail.png` gesetzt.
 
 ## Local Test Command
 ```powershell
