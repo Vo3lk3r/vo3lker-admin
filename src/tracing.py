@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import socket
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -59,6 +60,11 @@ except ImportError:
     _asyncio_available = False
 
 _tracer_provider: TracerProvider | None = None
+
+
+def _truthy_env(name: str, default: str = "0") -> bool:
+    value = os.getenv(name, default)
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def inject_context(carrier: dict[str, str]) -> None:
@@ -289,7 +295,7 @@ def setup_tracing(
         except Exception as e:
             print(f"Redis instrumentation failed: {e}")
 
-    if _asyncio_available:
+    if _asyncio_available and not _truthy_env("VO3LK3R_TEST_MODE", "0"):
         try:
             _asyncio_instrumentor.instrument(tracer_provider=tracer_provider)
         except Exception as e:
@@ -326,8 +332,18 @@ def shutdown_tracing() -> None:
     """
     global _tracer_provider
     if _tracer_provider is not None:
-        _tracer_provider.force_flush()
-        _tracer_provider.shutdown()
+        try:
+            _tracer_provider.force_flush(timeout_millis=1000)
+        except TypeError:
+            _tracer_provider.force_flush()
+        except Exception:
+            pass
+        try:
+            _tracer_provider.shutdown(timeout_millis=1000)
+        except TypeError:
+            _tracer_provider.shutdown()
+        except Exception:
+            pass
         _tracer_provider = None
 
 

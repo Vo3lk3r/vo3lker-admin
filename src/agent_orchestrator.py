@@ -150,7 +150,8 @@ async def _cleanup_pending_tasks(timeout_s: float = 1.0) -> None:
     except RuntimeError:
         return
 
-    pending = [t for t in asyncio.all_tasks(loop) if not t.done()]
+    current = asyncio.current_task(loop=loop)
+    pending = [t for t in asyncio.all_tasks(loop) if t is not current and not t.done()]
     if not pending:
         return
 

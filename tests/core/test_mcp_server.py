@@ -65,6 +65,12 @@ def reset_singletons():
 
 
 @pytest.fixture(autouse=True)
+def container():
+    """Override heavy global container fixture for this module."""
+    yield
+
+
+@pytest.fixture(autouse=True)
 def clear_orchestrator():
     """Clear cached orchestrator agents without forcing lazy initialization."""
     if hasattr(orchestrator, "_instance"):
