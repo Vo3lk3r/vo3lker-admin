@@ -43,7 +43,6 @@ class PredictiveDebugger:
             with open(self.log_path, encoding="utf-8", errors="replace") as f:
                 lines = f.readlines()
 
-            now = datetime.now()
             for line in lines[-500:]:  # Check last 500 lines
                 for pattern in self.error_patterns:
                     if re.search(pattern, line, re.IGNORECASE):
@@ -77,8 +76,10 @@ class PredictiveDebugger:
                 max_tokens=300,
             )
             content = response.get("content", "") if isinstance(response, dict) else response
+            if not isinstance(content, str):
+                content = str(content)
             # Robust JSON extraction
-            match = re.search(r"\{.*\}", content, re.DOTALL)
+            match = re.search(r"\{.*?\}", content, re.DOTALL)
             if match:
                 prediction = json.loads(match.group(0))
             else:
@@ -106,8 +107,15 @@ class PredictiveDebugger:
         # Look for rapid mutations on the same key
         key_counts = {}
         for event in events:
-            if event["event_type"] == "state_mutation":
-                key = event["details"].get("key")
+            if not isinstance(event, dict):
+                continue
+            if event.get("event_type") == "state_mutation":
+                details = event.get("details", {})
+                if not isinstance(details, dict):
+                    details = {}
+                key = details.get("key")
+                if not isinstance(key, str) or not key:
+                    continue
                 key_counts[key] = key_counts.get(key, 0) + 1
 
         for key, count in key_counts.items():
