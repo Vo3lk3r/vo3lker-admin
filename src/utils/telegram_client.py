@@ -19,7 +19,7 @@ class TelegramClient:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(TelegramClient, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -27,8 +27,8 @@ class TelegramClient:
         if self._initialized:
             return
 
-        self.token = settings.telegram_bot_token
-        self.chat_id = settings.telegram_chat_id
+        self.token = str(settings.telegram_bot_token or "").strip()
+        self.chat_id = str(settings.telegram_chat_id or "").strip()
         self.base_url = f"https://api.telegram.org/bot{self.token}"
 
         if not self.token:
@@ -48,10 +48,18 @@ class TelegramClient:
             try:
                 response = await client.request(method, url, json=data)
                 response.raise_for_status()
-                return response.json()
+                try:
+                    payload = response.json()
+                except Exception:
+                    payload = {"ok": False, "error": "Invalid JSON response", "text": response.text}
+                return payload if isinstance(payload, dict) else {"ok": False, "payload": payload}
             except httpx.HTTPStatusError as e:
                 logger.error(f"Telegram API error: {e.response.text}", status_code=e.response.status_code)
-                return e.response.json()
+                try:
+                    payload = e.response.json()
+                except Exception:
+                    payload = {"ok": False, "error_code": e.response.status_code, "description": e.response.text}
+                return payload if isinstance(payload, dict) else {"ok": False, "payload": payload}
             except Exception as e:
                 raise wrap_exception(
                     e,
@@ -60,16 +68,16 @@ class TelegramClient:
                         function_name="_request",
                         affected_data={"url": url, "method": method},
                     ),
-                )
+                ) from e
 
     async def send_message(self, text: str, chat_id: str | None = None) -> dict[str, Any]:
         """Sends a text message to a specific chat or the default admin chat."""
-        target_chat = chat_id or self.chat_id
+        target_chat = str(chat_id or self.chat_id or "").strip()
         if not target_chat:
             logger.error("No chat_id provided and no default TELEGRAM_CHAT_ID configured.")
             return {"error": "No chat_id available"}
 
-        data = {"chat_id": target_chat, "text": text, "parse_mode": "Markdown"}
+        data = {"chat_id": target_chat, "text": str(text or ""), "parse_mode": "Markdown"}
         return await self._request("POST", "sendMessage", data)
 
     async def send_alert(self, alert_type: str, message: str) -> dict[str, Any]:
