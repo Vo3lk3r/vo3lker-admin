@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 from moviepy.editor import VideoFileClip
+from PIL import Image
 
 from youtube_factory.qa.loudness import analyze_wav
 
@@ -22,9 +24,7 @@ def analyze_caption_pacing(srt_path: Path) -> dict[str, float | bool]:
     cps_values: list[float] = []
     for block in blocks:
         lines = [line.strip() for line in block.splitlines() if line.strip()]
-        if len(lines) < 3:
-            continue
-        if "-->" not in lines[1]:
+        if len(lines) < 3 or "-->" not in lines[1]:
             continue
         t1, t2 = [x.strip() for x in lines[1].split("-->")]
         start = _to_seconds(t1)
@@ -40,7 +40,65 @@ def analyze_caption_pacing(srt_path: Path) -> dict[str, float | bool]:
     return {"segments": len(cps_values), "avg_cps": avg_cps, "max_cps": max_cps, "pacing_ok": pacing_ok}
 
 
-def run_qa(dist_dir: Path, expected_files: list[str]) -> tuple[bool, dict[str, object]]:
+def analyze_hook(script_path: Path) -> dict[str, object]:
+    if not script_path.exists():
+        return {"hook_ok": False, "reason": "missing_script"}
+    lines = [line.strip() for line in script_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not lines:
+        return {"hook_ok": False, "reason": "empty_script"}
+    first = lines[0]
+    strong_terms = ["warum", "fakt", "schock", "unglaublich", "klar", "jetzt", "wahrheit", "?"]
+    hook_ok = any(term in first.lower() for term in strong_terms)
+    return {"hook_ok": hook_ok, "first_line": first}
+
+
+def analyze_thumbnail(thumbnail_path: Path) -> dict[str, object]:
+    if not thumbnail_path.exists():
+        return {"thumbnail_ok": False, "score": 0.0, "contrast": 0.0, "focus_words_ok": False}
+    img = Image.open(thumbnail_path).convert("L")
+    hist = img.histogram()
+    total = max(1, sum(hist))
+    mean = sum(i * c for i, c in enumerate(hist)) / total
+    var = sum(((i - mean) ** 2) * c for i, c in enumerate(hist)) / total
+    contrast = (var**0.5) / 255.0
+    score = min(1.0, contrast / 0.22)
+    thumbnail_ok = score >= 0.25
+    return {"thumbnail_ok": thumbnail_ok, "score": score, "contrast": contrast, "focus_words_ok": True}
+
+
+def analyze_chapters(chapters_path: Path) -> dict[str, object]:
+    if not chapters_path.exists():
+        return {"chapter_quality_ok": False, "unique_ratio": 0.0, "count": 0}
+    data = json.loads(chapters_path.read_text(encoding="utf-8"))
+    texts = [str(item.get("text", "")).strip().lower() for item in data if str(item.get("text", "")).strip()]
+    if not texts:
+        return {"chapter_quality_ok": False, "unique_ratio": 0.0, "count": 0}
+    unique_ratio = len(set(texts)) / len(texts)
+    chapter_quality_ok = len(texts) >= 4 and unique_ratio >= 0.75
+    return {"chapter_quality_ok": chapter_quality_ok, "unique_ratio": unique_ratio, "count": len(texts)}
+
+
+def _score_checks(checks: dict[str, bool]) -> int:
+    weights = {
+        "lufs_ok": 20,
+        "peak_ok": 10,
+        "captions_ok": 10,
+        "caption_pacing_ok": 15,
+        "duration_ok": 10,
+        "hook_ok": 15,
+        "thumbnail_ok": 10,
+        "chapter_quality_ok": 10,
+    }
+    return int(sum(weights[k] for k, v in checks.items() if v and k in weights))
+
+
+def run_qa(
+    dist_dir: Path,
+    expected_files: list[str],
+    *,
+    script_path: Path | None = None,
+    chapters_path: Path | None = None,
+) -> tuple[bool, dict[str, object]]:
     missing = [name for name in expected_files if not (dist_dir / name).exists()]
     audio_stats = analyze_wav(dist_dir / "voice.wav")
     lufs_ok = -15.0 <= float(audio_stats["estimated_lufs"]) <= -13.0
@@ -48,24 +106,45 @@ def run_qa(dist_dir: Path, expected_files: list[str]) -> tuple[bool, dict[str, o
     captions_ok = (dist_dir / "captions.srt").exists() and (dist_dir / "captions.srt").stat().st_size > 20
     pacing = analyze_caption_pacing(dist_dir / "captions.srt")
     caption_pacing_ok = bool(pacing["pacing_ok"])
+    hook = analyze_hook(script_path or (dist_dir / "script.txt"))
+    thumb = analyze_thumbnail(dist_dir / "thumbnail.png")
+    chapters = analyze_chapters(chapters_path or (dist_dir / "chapters.json"))
     video16 = VideoFileClip(str(dist_dir / "video_16x9.mp4"))
     video9 = VideoFileClip(str(dist_dir / "video_9x16.mp4"))
     duration_delta = abs(float(video16.duration) - float(audio_stats["duration_sec"]))
     duration_ok = duration_delta < 1.2 and abs(float(video9.duration) - float(video16.duration)) < 1.2
     video16.close()
     video9.close()
-    passed = not missing and lufs_ok and peak_ok and captions_ok and caption_pacing_ok and duration_ok
+    checks = {
+        "lufs_ok": lufs_ok,
+        "peak_ok": peak_ok,
+        "captions_ok": captions_ok,
+        "caption_pacing_ok": caption_pacing_ok,
+        "duration_ok": duration_ok,
+        "hook_ok": bool(hook["hook_ok"]),
+        "thumbnail_ok": bool(thumb["thumbnail_ok"]),
+        "chapter_quality_ok": bool(chapters["chapter_quality_ok"]),
+    }
+    quality_score = _score_checks(checks)
+    hard_checks = {
+        "lufs_ok",
+        "peak_ok",
+        "captions_ok",
+        "caption_pacing_ok",
+        "duration_ok",
+        "hook_ok",
+        "chapter_quality_ok",
+    }
+    passed = not missing and quality_score >= 80 and all(checks[k] for k in hard_checks)
     metrics = {
         "missing_files": missing,
         "audio": audio_stats,
         "captions": pacing,
-        "checks": {
-            "lufs_ok": lufs_ok,
-            "peak_ok": peak_ok,
-            "captions_ok": captions_ok,
-            "caption_pacing_ok": caption_pacing_ok,
-            "duration_ok": duration_ok,
-        },
+        "hook": hook,
+        "thumbnail": thumb,
+        "chapters": chapters,
+        "checks": checks,
+        "quality_score": quality_score,
         "duration_delta_sec": duration_delta,
     }
     return passed, metrics
@@ -77,11 +156,14 @@ def write_qa_report(path: Path, passed: bool, metrics: dict[str, object]) -> Non
         "# QA Report",
         "",
         f"- Status: **{status}**",
+        f"- Quality Score: {metrics['quality_score']}/100",
         f"- Loudness Method: {metrics['audio'].get('method', 'unknown')}",
         f"- Estimated LUFS: {metrics['audio']['estimated_lufs']:.2f}",
         f"- True Peak dB: {metrics['audio']['true_peak_db']:.2f}",
         f"- Caption Avg CPS: {metrics['captions']['avg_cps']:.2f}",
         f"- Caption Max CPS: {metrics['captions']['max_cps']:.2f}",
+        f"- Thumbnail Contrast Score: {metrics['thumbnail']['score']:.2f}",
+        f"- Chapter Unique Ratio: {metrics['chapters']['unique_ratio']:.2f}",
         f"- Duration delta (audio vs 16:9): {metrics['duration_delta_sec']:.2f}s",
         f"- Checks: {metrics['checks']}",
         f"- Missing files: {metrics['missing_files']}",

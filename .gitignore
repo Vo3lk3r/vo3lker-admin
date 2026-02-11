@@ -85,3 +85,4 @@ docs/workflows/wf_*.mermaid
 youtube_factory/runs/*
 !youtube_factory/runs/.gitkeep
 youtube_factory/logs/*.json
+input/topic_batch_*.md

@@ -29,6 +29,11 @@
 .\.venv\Scripts\python.exe -m youtube_factory.pipeline.run --topic input/topic.md --style tech_authority
 ```
 
+## Batch Processing
+```powershell
+.\.venv\Scripts\python.exe -m youtube_factory.pipeline.batch_run --topics input/topics.txt --style tech_authority --limit 3
+```
+
 ## Expected Result
 - Console prints `run_id=...` and `qa=PASS`.
 - Artifacts in `dist/<run_id>/`:
@@ -48,6 +53,8 @@
 - Loudness method in report: `ffmpeg_loudnorm` (preferred) or `rms_proxy` fallback.
 - Caption mode in manifest: `phrase_weighted_chunking`.
 - Caption pacing gate: average CPS <= 17 and max CPS <= 24.
+- Thumbnail score and chapter quality are part of QA.
+- Quality score (0-100) is reported and must pass >= 80.
 
 ## Local Test Command
 ```powershell

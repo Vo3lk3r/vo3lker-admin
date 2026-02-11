@@ -80,6 +80,7 @@ def main() -> int:
         choices=sorted(STYLE_PROFILES.keys()),
         help="Content style profile",
     )
+    parser.add_argument("--no-music", action="store_true", help="Disable generated background music layer")
     args = parser.parse_args()
 
     started = time.time()
@@ -125,7 +126,16 @@ def main() -> int:
     timeline = build_timeline(lines, tts_result.duration_sec)
     video_16 = dist_dir / "video_16x9.mp4"
     video_9 = dist_dir / "video_9x16.mp4"
-    duration_16 = render_video_from_timeline(timeline, voice_path, video_16, 1920, 1080, fps=30, style=args.style)
+    duration_16 = render_video_from_timeline(
+        timeline,
+        voice_path,
+        video_16,
+        1920,
+        1080,
+        fps=30,
+        style=args.style,
+        with_music=not args.no_music,
+    )
     duration_9 = render_vertical_from_horizontal(video_16, video_9, 1080, 1920, fps=30)
     _log_step(
         log_dir,
@@ -142,7 +152,7 @@ def main() -> int:
     _log_step(log_dir, run_id, "05_thumbnail", "ok", step_t, {"path": str(thumbnail_path)})
 
     step_t = time.time()
-    metadata = build_metadata(topic, caption_segments)
+    metadata = build_metadata(topic, caption_segments, style=args.style)
     metadata_path = dist_dir / "metadata.json"
     write_metadata(metadata_path, metadata)
     _log_step(log_dir, run_id, "06_packaging", "ok", step_t, {"titles": len(metadata["title_suggestions"])})
@@ -157,7 +167,12 @@ def main() -> int:
         "metadata.json",
     ]
     step_t = time.time()
-    qa_passed, qa_metrics = run_qa(dist_dir, expected_files)
+    qa_passed, qa_metrics = run_qa(
+        dist_dir,
+        expected_files,
+        script_path=script_path,
+        chapters_path=chapters_path,
+    )
     qa_path = dist_dir / "QA_REPORT.md"
     write_qa_report(qa_path, qa_passed, qa_metrics)
     _log_step(log_dir, run_id, "07_qa", "ok" if qa_passed else "fail", step_t, {"qa_passed": qa_passed})
@@ -171,6 +186,7 @@ def main() -> int:
             "preset": args.preset,
             "tts_provider_requested": args.tts_provider,
             "style": args.style,
+            "music_enabled": not args.no_music,
         },
         "versions": {
             "python": sys.version.split()[0],
@@ -201,7 +217,7 @@ def main() -> int:
         "fallbacks_used": {
             "tts_provider": tts_result.provider,
             "captions_mode": "phrase_weighted_chunking",
-            "visual_mode": "motion_text_only",
+            "visual_mode": "motion_text_templates",
         },
     }
     write_run_manifest(dist_dir / "run_manifest.json", manifest)
