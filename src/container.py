@@ -81,5 +81,13 @@ def initialize_vo3lkr() -> AppContainer:
     Initializes the container and wires all core modules.
     """
     container = AppContainer()
-    container.wire(packages=["src"])
+    # Limit wiring to modules that actually use Provide/@inject to avoid
+    # importing the entire src package (which can be expensive).
+    import importlib
+
+    modules = [
+        importlib.import_module("src.agent_orchestrator"),
+        importlib.import_module("src.shared_state"),
+    ]
+    container.wire(modules=modules)
     return container
