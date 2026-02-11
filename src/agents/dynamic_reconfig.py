@@ -22,12 +22,12 @@ class DynamicReconfigAgent(Agent):
             config
             or AgentConfig(
                 name="DynamicReconfigAgent",
-                role="Hot-Fix Specialist",
+                agent_type="reconfiguration",
                 goal="Generate actionable and safe hot-fix plans for tool failures.",
             )
         )
 
-    async def process(self, input_data: dict[str, Any]) -> AgentResult:
+    async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
         """
         Processes a diagnosis and generates a fix plan.
 
@@ -38,9 +38,14 @@ class DynamicReconfigAgent(Agent):
             "context": { ... }
         }
         """
-        diagnosis = input_data.get("diagnosis", {})
-        tool_name = input_data.get("tool_name", "unknown")
-        context = input_data.get("context", {})
+        payload = input_data if isinstance(input_data, dict) else {}
+        diagnosis = payload.get("diagnosis", {})
+        if not isinstance(diagnosis, dict):
+            diagnosis = {"summary": str(diagnosis)}
+        tool_name = str(payload.get("tool_name", "unknown") or "unknown")
+        context = payload.get("context", {})
+        if not isinstance(context, dict):
+            context = {"raw_context": str(context)}
 
         prompt_id = "dynamic_reconfig_plan"
         try:
@@ -73,4 +78,12 @@ class DynamicReconfigAgent(Agent):
             "estimated_success_rate": 0.85,
         }
 
-        return AgentResult(success=True, output=plan, data={"raw_prompt": hydrated_prompt})
+        return {"plan": plan, "raw_prompt": hydrated_prompt}
+
+    async def process(self, input_data: dict[str, Any]) -> AgentResult:
+        output = await self._execute(input_data)
+        return AgentResult(
+            agent_name=self.config.name,
+            status="success",
+            output=output,
+        )
