@@ -70,3 +70,14 @@ _artifacts_*/      # local artifacts, never commit
 logs/
 STARTUP_LOG.txt
 backups/backup_log.txt
+
+# local test/runtime artifacts
+.tmp_tests/
+.pytest_tmp_root/
+state.json
+pytest_core.log
+pytest_full.log
+pytestdebug.log
+
+# generated workflow traces (keep existing tracked files, ignore new ones)
+docs/workflows/wf_*.mermaid
