@@ -39,26 +39,40 @@ class EfficiencyMonitor:
         self, workflow_id: str, tokens_in: int, tokens_out: int, cost: float, duration: float, success: bool
     ):
         """Records metrics for a completed workflow."""
+        workflow_id_norm = self._safe_workflow_id(workflow_id)
+        tokens_in_norm = self._to_non_negative_int(tokens_in)
+        tokens_out_norm = self._to_non_negative_int(tokens_out)
+        cost_norm = self._to_non_negative_float(cost)
+        duration_norm = self._to_non_negative_float(duration)
+        success_norm = self._to_bool(success)
+
         metric = EfficiencyMetric(
-            workflow_id=workflow_id,
-            tokens_input=tokens_in,
-            tokens_output=tokens_out,
-            cost_usd=cost,
-            duration_sec=duration,
-            success=success,
+            workflow_id=workflow_id_norm,
+            tokens_input=tokens_in_norm,
+            tokens_output=tokens_out_norm,
+            cost_usd=cost_norm,
+            duration_sec=duration_norm,
+            success=success_norm,
         )
         self.history.append(metric)
 
         # Calculate Efficiency Score (Lower is better: Cost per success)
-        efficiency_score = (cost / 1.0) if success else 999.0
+        efficiency_score = cost_norm if success_norm else 999.0
+        try:
+            await self.state.set(
+                f"efficiency:workflow:{workflow_id_norm}",
+                {
+                    "score": efficiency_score,
+                    "cost": cost_norm,
+                    "tokens": tokens_in_norm + tokens_out_norm,
+                    "success": success_norm,
+                },
+                agent_name="efficiency_monitor",
+            )
+        except Exception as e:
+            logger.warning("efficiency_state_set_failed", error=str(e), workflow_id=workflow_id_norm)
 
-        await self.state.set(
-            f"efficiency:workflow:{workflow_id}",
-            {"score": efficiency_score, "cost": cost, "tokens": tokens_in + tokens_out, "success": success},
-            agent_name="efficiency_monitor",
-        )
-
-        logger.info(f"PHASE 111: Efficiency for {workflow_id}: ${cost:.4f}, Score: {efficiency_score:.4f}")
+        logger.info(f"PHASE 111: Efficiency for {workflow_id_norm}: ${cost_norm:.4f}, Score: {efficiency_score:.4f}")
 
     async def get_optimization_advice(self) -> dict[str, Any]:
         """Uses LLM to analyze efficiency history and suggest cost-saving measures."""
@@ -76,6 +90,10 @@ class EfficiencyMonitor:
                 max_tokens=400,
             )
             content = response.get("content", "") if isinstance(response, dict) else response
+            if isinstance(content, dict | list):
+                content = json.dumps(content)
+            if not isinstance(content, str):
+                content = str(content)
             # Robust JSON extraction
             match = re.search(r"\{.*\}", content, re.DOTALL)
             if match:
@@ -104,6 +122,35 @@ class EfficiencyMonitor:
             "avg_cost_per_success": avg_cost_per_success,
             "efficiency_rating": "OPTIMAL" if avg_cost_per_success < 0.05 else "AVERAGE",
         }
+
+    @staticmethod
+    def _to_bool(value: Any) -> bool:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            return value.strip().lower() in {"1", "true", "yes", "on"}
+        return bool(value)
+
+    @staticmethod
+    def _to_non_negative_int(value: Any, default: int = 0) -> int:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            return default
+        return max(0, parsed)
+
+    @staticmethod
+    def _to_non_negative_float(value: Any, default: float = 0.0) -> float:
+        try:
+            parsed = float(value)
+        except (TypeError, ValueError):
+            return default
+        return max(0.0, parsed)
+
+    @staticmethod
+    def _safe_workflow_id(value: Any) -> str:
+        text = str(value).strip() if value is not None else ""
+        return text or "unknown_workflow"
 
 
 _monitor = None
