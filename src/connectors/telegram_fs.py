@@ -20,7 +20,10 @@ class TelegramFsConnector:
 
     def list_messages(self, project_root: Path, inbox_dir: Path | None = None) -> Sequence[Message]:
         with trace_operation("connector.telegram.list_messages"):
-            inbox = inbox_dir.resolve() if inbox_dir is not None else self.inbox_dir(project_root)
+            try:
+                inbox = inbox_dir.resolve() if inbox_dir is not None else self.inbox_dir(project_root)
+            except Exception:
+                return []
             if not inbox.exists():
                 return []
 
@@ -38,20 +41,27 @@ class TelegramFsConnector:
                 except Exception:
                     raw = ""
 
-                parsed = parse_tagging_spec_v1(text=raw, source_path=path)
+                try:
+                    parsed = parse_tagging_spec_v1(text=raw, source_path=path)
+                except Exception:
+                    continue
+                header = parsed.header if isinstance(parsed.header, dict) else {}
+                tags_raw = parsed.tags_raw if isinstance(parsed.tags_raw, tuple) else tuple(parsed.tags_raw or [])
+                attachments = parsed.attachments if isinstance(parsed.attachments, list) else []
+                body = str(parsed.body or "")
 
                 messages.append(
                     Message(
                         connector="telegram",
                         message_id=safe_message_id_from_path(path),
                         received_at_iso=now_iso(),
-                        sender=parsed.header.get("FROM", "telegram"),
-                        subject=parsed.header.get("SUBJECT") or parsed.header.get("TITLE") or "(no subject)",
-                        body=parsed.body,
-                        tags=parsed.tags_raw,
-                        header=parsed.header,
+                        sender=header.get("FROM", "telegram"),
+                        subject=header.get("SUBJECT") or header.get("TITLE") or "(no subject)",
+                        body=body,
+                        tags=tuple(str(t) for t in tags_raw),
+                        header=header,
                         source_path=path,
-                        attachments=tuple(parsed.attachments),
+                        attachments=tuple(attachments),
                     )
                 )
             return messages
@@ -63,8 +73,12 @@ class TelegramFsConnector:
             processed.mkdir(parents=True, exist_ok=True)
 
             src = message.source_path
+            if not isinstance(src, Path):
+                return
             if src.exists():
                 dest = processed / src.name
-                if dest.exists():
-                    dest = processed / f"{src.stem}__processed{src.suffix}"
+                counter = 1
+                while dest.exists():
+                    dest = processed / f"{src.stem}__processed{counter}{src.suffix}"
+                    counter += 1
                 src.replace(dest)
