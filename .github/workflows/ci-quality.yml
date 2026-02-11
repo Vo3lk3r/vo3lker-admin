@@ -67,7 +67,7 @@ jobs:
       - name: Install quality tools
         if: env.RUN_QUALITY == 'true'
         run: |
-          pip install pytest pytest-cov pip-audit bandit[toml] mypy
+          pip install pytest pytest-cov pip-audit bandit[toml] mypy deptry semgrep diff-cover nox
 
       - name: Compile check (all Python files)
         if: env.RUN_QUALITY == 'true'
@@ -86,10 +86,22 @@ jobs:
           ruff check src eval tests
           ruff format --check src eval tests
 
+      - name: Dependency hygiene (deptry)
+        if: env.RUN_QUALITY == 'true'
+        run: deptry .
+        continue-on-error: true
+
       - name: Run tests with coverage
         if: env.RUN_QUALITY == 'true'
         run: |
-          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=70
+          pytest -q --timeout=120 --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=70
+
+      - name: Coverage diff (changed lines)
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          git fetch origin main --depth=1
+          diff-cover coverage.xml --compare-branch origin/main --fail-under=70
+        continue-on-error: true
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -115,6 +127,14 @@ jobs:
           bandit -r src/ -q -f txt -o security_reports/bandit.txt
           echo "## bandit summary" >> $GITHUB_STEP_SUMMARY
           if [ -f security_reports/bandit.txt ]; then echo "\n\n" >> $GITHUB_STEP_SUMMARY; tail -n +1 security_reports/bandit.txt >> $GITHUB_STEP_SUMMARY; fi
+
+      - name: Security scan - semgrep (baseline)
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          semgrep --config .semgrep.yml --json --output security_reports/semgrep.json src || true
+          echo "## semgrep summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f security_reports/semgrep.json ]; then echo "semgrep report saved to security_reports/semgrep.json" >> $GITHUB_STEP_SUMMARY; fi
+        continue-on-error: true
 
       - name: Upload security reports
         uses: actions/upload-artifact@v4

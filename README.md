@@ -260,6 +260,24 @@ pytest -n auto -q
 pytest --cov=src --cov=eval --cov-report=term-missing
 ```
 
+### Quality Tooling (Free)
+```powershell
+# Install dev tooling
+pip install -r requirements-dev.txt
+
+# List nox sessions
+nox --list
+
+# Run quality sessions
+nox -s lint
+nox -s deptry
+nox -s semgrep
+nox -s tests
+
+# Changed-lines coverage gate
+diff-cover coverage.xml --compare-branch origin/main --fail-under=70
+```
+
 ### Adding New Evaluators
 See [docs/EVALUATORS.md](docs/EVALUATORS.md#adding-new-evaluators)
 

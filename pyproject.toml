@@ -45,6 +45,10 @@ dev = [
     "pytest>=7.0.0",
     "pytest-timeout>=2.2.0",
     "pytest-xdist>=3.5.0",
+    "nox>=2024.4.15",
+    "deptry>=0.20.0",
+    "semgrep>=1.90.0",
+    "diff-cover>=9.0.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
 ]
@@ -119,3 +123,16 @@ omit = [
 precision = 2
 show_missing = true
 skip_covered = false
+
+[tool.deptry]
+exclude = [
+    ".venv",
+    ".venv_old",
+    ".tmp_tests",
+    "output",
+    "docs",
+]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["azure-ai-evaluation", "telethon"]
+DEP004 = ["pytest-cov", "pytest-asyncio", "pytest-timeout", "pytest-xdist", "nox", "deptry", "semgrep", "diff-cover"]

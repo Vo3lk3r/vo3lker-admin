@@ -1,0 +1,28 @@
+rules:
+  - id: avoid-eval-exec
+    message: "Avoid eval/exec in production code paths."
+    severity: ERROR
+    languages: [python]
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+    paths:
+      include:
+        - src/**/*.py
+      exclude:
+        - tests/**/*.py
+
+  - id: avoid-subprocess-shell-true
+    message: "Use subprocess without shell=True where possible."
+    severity: WARNING
+    languages: [python]
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    metavariable-regex:
+      metavariable: $FUNC
+      regex: "run|Popen|call|check_call|check_output"
+    paths:
+      include:
+        - src/**/*.py
+      exclude:
+        - tests/**/*.py
