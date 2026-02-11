@@ -1,0 +1,49 @@
+meta:
+  year: 2026
+  owner: Strategy
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/roadmap_topdown_2026.yml
+
+dependencies:
+  - item: R1
+    depends_on: []
+    rationale: "Foundational reliability required before scaling or optimizing."
+
+  - item: R2
+    depends_on: ["R1"]
+    rationale: "Observability needs stable baseline to measure accurately."
+
+  - item: R3
+    depends_on: ["R1"]
+    rationale: "Compliance controls rely on stable, deterministic pipelines."
+
+  - item: R4
+    depends_on: ["R1", "R3"]
+    rationale: "Revenue instrumentation must be reliable and compliant."
+
+  - item: R5
+    depends_on: ["R1", "R2"]
+    rationale: "Scaling automation requires stable workflows and monitoring."
+
+  - item: R6
+    depends_on: ["R1", "R2"]
+    rationale: "Security hardening is more effective once observability is in place."
+
+  - item: R7
+    depends_on: ["R1", "R2", "R3"]
+    rationale: "Productization needs reliability, visibility, and compliance."
+
+  - item: R8
+    depends_on: ["R4"]
+    rationale: "Growth initiatives require clean revenue signals."
+
+  - item: R9
+    depends_on: ["R2"]
+    rationale: "Performance work depends on trace/metric coverage."
+
+  - item: R10
+    depends_on: ["R5", "R7"]
+    rationale: "Strategic expansion depends on automation scale and product readiness."
