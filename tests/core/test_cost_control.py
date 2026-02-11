@@ -1,3 +1,4 @@
+import asyncio
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -99,3 +100,36 @@ async def test_budget_manager_avoids_sync_deadlock_in_running_loop(monkeypatch):
     assert fake_sm.set_sync_called is False
     assert ("system:token_budget:limit", 80) in fake_sm.backend.calls
     assert ("system:token_budget:used", 0) in fake_sm.backend.calls
+
+
+@pytest.mark.asyncio
+async def test_budget_manager_uses_async_set_when_backend_has_no_set_sync(monkeypatch):
+    class _Backend:
+        pass
+
+    class _SharedState:
+        def __init__(self):
+            self.backend = _Backend()
+            self.set_sync_called = False
+            self.async_calls = []
+
+        def set_sync(self, key, value):
+            self.set_sync_called = True
+            raise AssertionError("set_sync() should not be used in running loop fallback path")
+
+        async def set(self, key, value, agent_name="unknown"):
+            self.async_calls.append((key, value, agent_name))
+
+    fake_sm = _SharedState()
+    monkeypatch.setattr("src.cost_control.get_shared_state_manager", lambda: fake_sm)
+
+    bm = TokenBudgetManager(limit=100)
+    bm.set_limit(70)
+    bm.reset()
+
+    # Allow scheduled tasks to run.
+    await asyncio.sleep(0)
+
+    assert fake_sm.set_sync_called is False
+    assert ("system:token_budget:limit", 70, "cost_control") in fake_sm.async_calls
+    assert ("system:token_budget:used", 0, "cost_control") in fake_sm.async_calls
