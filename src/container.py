@@ -3,11 +3,16 @@ AppContainer - Dependency Injection Container for vo3lkr.
 Uses dependency-injector for structured singleton management.
 """
 
+import importlib
+import logging
+
 from dependency_injector import containers, providers
 
 from src.config import get_settings
 from src.governance.black_box import get_black_box
 from src.governance.resource_scaler import get_resource_scaler
+
+logger = logging.getLogger(__name__)
 
 
 class AppContainer(containers.DeclarativeContainer):
@@ -83,11 +88,15 @@ def initialize_vo3lkr() -> AppContainer:
     container = AppContainer()
     # Limit wiring to modules that actually use Provide/@inject to avoid
     # importing the entire src package (which can be expensive).
-    import importlib
-
-    modules = [
-        importlib.import_module("src.agent_orchestrator"),
-        importlib.import_module("src.shared_state"),
-    ]
-    container.wire(modules=modules)
+    module_names = ["src.agent_orchestrator", "src.shared_state"]
+    modules = []
+    for module_name in module_names:
+        try:
+            modules.append(importlib.import_module(module_name))
+        except Exception as exc:
+            logger.warning("container_wire_module_import_failed module=%s error=%s", module_name, exc)
+    if modules:
+        container.wire(modules=modules)
+    else:
+        logger.warning("container_wire_skipped_no_modules")
     return container
