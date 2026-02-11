@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -18,14 +19,21 @@ class TelegramExportConnector:
 
     def send_dashboard(self, project_root: Path, dashboard_path: Path) -> bool:
         """Simulates sending the dashboard to Telegram by copying it to the outbox."""
+        if not isinstance(dashboard_path, Path):
+            return False
+        if not dashboard_path.name:
+            return False
+        if dashboard_path.name in {".", ".."}:
+            return False
+        if not dashboard_path.exists() or not dashboard_path.is_file():
+            return False
+
         outbox = self.outbox_dir(project_root)
-        outbox.mkdir(parents=True, exist_ok=True)
-
-        target = outbox / f"DASHBOARD_EXPORT_{dashboard_path.name}"
-        if dashboard_path.exists():
-            import shutil
-
+        try:
+            outbox.mkdir(parents=True, exist_ok=True)
+            target = outbox / f"DASHBOARD_EXPORT_{dashboard_path.name}"
             shutil.copy2(dashboard_path, target)
             print(f"Telegram Simulation: Dashboard exported to {target}")
             return True
-        return False
+        except Exception:
+            return False
