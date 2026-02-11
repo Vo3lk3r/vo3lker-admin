@@ -183,6 +183,8 @@ pyproject_hooks==1.2.0
 pyreadline3==3.5.4
 pytest-asyncio==0.26.0
 pytest-cov==4.1.0
+pytest-timeout==2.2.0
+pytest-xdist==3.5.0
 pytest==8.4.2
 python-dateutil==2.9.0.post0
 python-docx==1.1.2
