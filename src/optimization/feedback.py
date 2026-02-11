@@ -38,18 +38,34 @@ class FeedbackCollector:
 
     def collect_from_performance_history(self, days: int = 7) -> list[FeedbackEntry]:
         """Collect feedback from performance history runs."""
+        if days <= 0:
+            return []
         if not self.history_path.exists():
             return []
 
         entries = []
         try:
             data = json.loads(self.history_path.read_text(encoding="utf-8"))
-            runs = data.get("runs", [])[-days:]
+            if not isinstance(data, dict):
+                return []
+            runs = data.get("runs", [])
+            if not isinstance(runs, list):
+                return []
+            runs = runs[-days:]
 
             for run in runs:
+                if not isinstance(run, dict):
+                    continue
                 metrics = run.get("metrics", {})
+                if not isinstance(metrics, dict):
+                    metrics = {}
                 timestamp = run.get("timestamp")
+                if not isinstance(timestamp, str) or not timestamp:
+                    timestamp = datetime.now().isoformat()
                 violations = run.get("governance_violations", [])
+                if not isinstance(violations, list):
+                    violations = []
+                observations = [str(v) for v in violations]
 
                 # Global metrics entry
                 entries.append(
@@ -57,21 +73,27 @@ class FeedbackCollector:
                         source="performance_history",
                         identifier="global",
                         timestamp=timestamp,
-                        status="warning" if violations else "success",
+                        status="warning" if observations else "success",
                         metrics=metrics,
-                        observations=violations,
+                        observations=observations,
                     )
                 )
 
                 # Evaluator specific metrics if available
                 eval_durations = metrics.get("evaluator_durations", {})
+                if not isinstance(eval_durations, dict):
+                    eval_durations = {}
                 for eval_name, duration in eval_durations.items():
+                    try:
+                        duration_value = float(duration)
+                    except (TypeError, ValueError):
+                        duration_value = 0.0
                     entries.append(
                         FeedbackEntry(
                             source="performance_history",
                             identifier=f"evaluator:{eval_name}",
                             timestamp=timestamp,
-                            metrics={"duration_seconds": duration},
+                            metrics={"duration_seconds": duration_value},
                         )
                     )
         except Exception:
@@ -91,13 +113,19 @@ class FeedbackCollector:
             summary_file = self.eval_results_path / "evaluation_summary.json"
             if summary_file.exists():
                 data = json.loads(summary_file.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    return []
                 # Extract metrics from summary
                 metrics = data.get("metrics", {})
+                if not isinstance(metrics, dict):
+                    metrics = {}
+                status_value = data.get("status")
+                is_success = isinstance(status_value, str) and status_value.lower() in {"pass", "success"}
                 entries.append(
                     FeedbackEntry(
                         source="evaluation",
                         identifier="summary",
-                        status="success" if data.get("status") == "pass" else "failure",
+                        status="success" if is_success else "failure",
                         metrics=metrics,
                     )
                 )
@@ -114,4 +142,16 @@ class FeedbackCollector:
         all_entries = perf_entries + eval_entries
         self.entries = all_entries
 
-        return AggregatedFeedback(entries=all_entries)
+        summary = {
+            "total_entries": len(all_entries),
+            "by_source": {
+                "performance_history": len([e for e in all_entries if e.source == "performance_history"]),
+                "evaluation": len([e for e in all_entries if e.source == "evaluation"]),
+            },
+            "by_status": {
+                "success": len([e for e in all_entries if e.status == "success"]),
+                "warning": len([e for e in all_entries if e.status == "warning"]),
+                "failure": len([e for e in all_entries if e.status == "failure"]),
+            },
+        }
+        return AggregatedFeedback(entries=all_entries, summary=summary)
