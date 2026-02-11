@@ -1,16 +1,10 @@
 import json
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.mcp_server import _run_agent, orchestrator
-
-
-@pytest.fixture(autouse=True)
-def clear_orchestrator():
-    """Clear orchestrator agents before each test."""
-    orchestrator._agents.clear()
-    yield
+from src.mcp_server import _run_agent
 
 
 @pytest.mark.asyncio
@@ -51,8 +45,6 @@ async def test_run_agent_with_hotfix():
     # 4. Mock HotFixEngine Result
     fix_result = {"status": "success", "action": "Updated config key 'hotfix_test_key' to 'True'"}
 
-    original_run_workflow = orchestrator.run_workflow
-
     async def mock_run_workflow(workflow, initial_state=None, **kwargs):
         if "tool_diagnosis" in workflow:
             res = MagicMock()
@@ -69,11 +61,27 @@ async def test_run_agent_with_hotfix():
             res.agent_results = {"dynamic_reconfig": agent_res}
             return res
         else:
-            return await original_run_workflow(workflow, initial_state, **kwargs)
+            # Return deterministic failure for the primary workflow to avoid
+            # invoking full orchestrator internals in this unit test.
+            res = MagicMock()
+            res.success = False
+            failing_res = MagicMock()
+            failing_res.error = "Config key missing"
+            res.agent_results = {"failing_agent": failing_res}
+            res.error = "Config key missing"
+            return res
 
     # 5. Patch everything and run
+    fake_orchestrator = SimpleNamespace(_agents={})
+
+    def _register_agent(name, agent_instance, **_kwargs):
+        fake_orchestrator._agents[name] = agent_instance
+
+    fake_orchestrator.register_agent = _register_agent
+    fake_orchestrator.run_workflow = AsyncMock(side_effect=mock_run_workflow)
+
     with (
-        patch.object(orchestrator, "run_workflow", side_effect=mock_run_workflow),
+        patch("src.mcp_server.orchestrator", fake_orchestrator),
         patch("src.mcp_server.get_hotfix_engine") as mock_get_engine,
         patch("src.governance.budget_auditor.BudgetAuditor.verify_transaction", new_callable=AsyncMock) as mock_verify,
     ):

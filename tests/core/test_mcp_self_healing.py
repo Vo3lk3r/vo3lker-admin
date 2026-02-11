@@ -1,17 +1,11 @@
 import json
-from unittest.mock import MagicMock, patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from src.agents import AutonomousToolDiagnosisAgent
-from src.mcp_server import _run_agent, diagnose_mcp_failure, orchestrator
-
-
-@pytest.fixture(autouse=True)
-def clear_orchestrator():
-    """Clear orchestrator agents before each test."""
-    orchestrator._agents.clear()
-    yield
+from src.mcp_server import _run_agent, diagnose_mcp_failure
 
 
 @pytest.mark.asyncio
@@ -45,8 +39,6 @@ async def test_run_agent_with_diagnosis():
     # instead of mocking the agent class directly because _run_agent calls
     # orchestrator.run_workflow(["tool_diagnosis"], ...)
 
-    original_run_workflow = orchestrator.run_workflow
-
     async def mock_run_workflow(workflow, initial_state=None, **kwargs):
         if "tool_diagnosis" in workflow:
             # Return a successful workflow result for diagnosis
@@ -57,10 +49,25 @@ async def test_run_agent_with_diagnosis():
             res.agent_results = {"tool_diagnosis": agent_res}
             return res
         else:
-            # For the main agent, run the actual (mocked) logic
-            return await original_run_workflow(workflow, initial_state, **kwargs)
+            # Return deterministic failure for primary workflow; keep this
+            # test focused on diagnosis integration path.
+            res = MagicMock()
+            res.success = False
+            failing_res = MagicMock()
+            failing_res.error = "Tool failed unexpectedly"
+            res.agent_results = {"failing_agent": failing_res}
+            res.error = "Tool failed unexpectedly"
+            return res
 
-    with patch.object(orchestrator, "run_workflow", side_effect=mock_run_workflow):
+    fake_orchestrator = SimpleNamespace(_agents={})
+
+    def _register_agent(name, agent_instance, **_kwargs):
+        fake_orchestrator._agents[name] = agent_instance
+
+    fake_orchestrator.register_agent = _register_agent
+    fake_orchestrator.run_workflow = AsyncMock(side_effect=mock_run_workflow)
+
+    with patch("src.mcp_server.orchestrator", fake_orchestrator):
         # Create a mock settings object that mimics the real one
         mock_settings = MagicMock()
         mock_settings.self_healing_enabled = True

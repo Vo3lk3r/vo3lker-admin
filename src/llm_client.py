@@ -44,6 +44,10 @@ try:
     OPENAI_AVAILABLE = True
     AZURE_AVAILABLE = True  # Keep for backward compatibility with tests
 except ImportError:
+    AsyncAzureOpenAI = None  # type: ignore[assignment]
+    AsyncOpenAI = None  # type: ignore[assignment]
+    AzureOpenAI = None  # type: ignore[assignment]
+    OpenAI = None  # type: ignore[assignment]
     OPENAI_AVAILABLE = False
     AZURE_AVAILABLE = False
 
@@ -147,11 +151,14 @@ class LLMClient:
                     api_key=azure_key,
                     api_version=self.api_version,
                 )
-                self.async_client = AsyncAzureOpenAI(
-                    azure_endpoint=endpoint,
-                    api_key=azure_key,
-                    api_version=self.api_version,
-                )
+                if AsyncAzureOpenAI is not None:
+                    self.async_client = AsyncAzureOpenAI(
+                        azure_endpoint=endpoint,
+                        api_key=azure_key,
+                        api_version=self.api_version,
+                    )
+                else:
+                    self.async_client = None
                 logger.info(f"Azure OpenAI clients initialized (deployment: {self.deployment_name})")
                 return
             except Exception as e:
@@ -166,7 +173,7 @@ class LLMClient:
         if openai_key:
             try:
                 self.client = OpenAI(api_key=openai_key)
-                self.async_client = AsyncOpenAI(api_key=openai_key)
+                self.async_client = AsyncOpenAI(api_key=openai_key) if AsyncOpenAI is not None else None
                 self.deployment_name = "gpt-4o-mini"  # Default for standard OpenAI
                 logger.info(f"Standard OpenAI clients initialized (model: {self.deployment_name})")
                 return

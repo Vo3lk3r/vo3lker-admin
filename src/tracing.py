@@ -101,10 +101,6 @@ def trace_operation(
     """
     Context manager for tracing an operation.
     """
-    if not _otel_available:
-        yield None
-        return
-
     tracer = get_tracer("vo3lkr.tracing")
     with tracer.start_as_current_span(name, context=context) as span:
         if attributes:
