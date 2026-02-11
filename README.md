@@ -234,6 +234,7 @@ pytest tests/test_determinism.py -v
 - [docs/ssot/enterprise_operating_model_2026.yml](docs/ssot/enterprise_operating_model_2026.yml) - 12-domain operating baseline (SLO, DR, FinOps, Access, etc.)
 - [docs/ssot/integration_tasks_2026.yml](docs/ssot/integration_tasks_2026.yml) - execution tracker with 10 completed tasks per domain
 - [docs/policies/data_governance_request_flow.md](docs/policies/data_governance_request_flow.md) - request workflow for deletion/correction/legal-hold
+- [docs/policies/secrets_rotation_playbook.md](docs/policies/secrets_rotation_playbook.md) - rotation and emergency secret handling baseline
 
 ---
 
