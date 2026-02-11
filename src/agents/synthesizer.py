@@ -39,7 +39,10 @@ class AgentSynthesizer:
             return []
         try:
             df = pd.read_csv(self.capabilities_file)
-            return df.to_dict("records")
+            records = df.to_dict("records")
+            if not isinstance(records, list):
+                return []
+            return [r for r in records if isinstance(r, dict)]
         except Exception as e:
             logger.error("failed_to_load_capabilities", error=str(e))
             return []
@@ -48,7 +51,10 @@ class AgentSynthesizer:
         """
         Analyzes a goal and creates a new agent by matching it with capabilities.
         """
-        logger.info("synthesizing_agent_for_goal", goal=goal)
+        goal_text = self._normalize_goal(goal)
+        if not goal_text:
+            return None
+        logger.info("synthesizing_agent_for_goal", goal=goal_text)
 
         all_caps = self._load_capabilities()
         if not all_caps:
@@ -56,20 +62,39 @@ class AgentSynthesizer:
 
         # Logic to match goal keywords with capability descriptions
         matched_caps = []
+        words = [w.lower() for w in goal_text.split()]
         for cap in all_caps:
-            if any(word.lower() in str(cap.get("description", "")).lower() for word in goal.split()):
-                matched_caps.append(cap.get("capability_name"))
+            description = str(cap.get("description", "")).lower()
+            if any(word in description for word in words):
+                cap_name = cap.get("capability_name")
+                if cap_name:
+                    matched_caps.append(str(cap_name))
 
         if not matched_caps:
             matched_caps = ["general_reasoning"]  # Fallback
+        else:
+            # Preserve order but remove duplicates
+            matched_caps = list(dict.fromkeys(matched_caps))
 
-        agent_name = f"Synth_{goal.split()[0]}_{len(matched_caps)}"
-        role = f"Specialist for {goal}"
+        seed = self._goal_seed(goal_text)
+        agent_name = f"Synth_{seed}_{len(matched_caps)}"
+        role = f"Specialist for {goal_text}"
 
-        new_agent = SynthesizedAgent(name=agent_name, role=role, goal=goal, capabilities=matched_caps)
+        new_agent = SynthesizedAgent(name=agent_name, role=role, goal=goal_text, capabilities=matched_caps)
 
         logger.info("agent_synthesized", name=agent_name, role=role, capabilities=matched_caps)
         return new_agent
+
+    @staticmethod
+    def _normalize_goal(goal: Any) -> str:
+        text = str(goal).strip() if goal is not None else ""
+        return " ".join(text.split())
+
+    @staticmethod
+    def _goal_seed(goal_text: str) -> str:
+        first = goal_text.split()[0] if goal_text else "goal"
+        safe = "".join(ch for ch in first if ch.isalnum() or ch in {"_", "-"})
+        return safe or "goal"
 
 
 # Global instance
