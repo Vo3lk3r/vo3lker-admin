@@ -40,21 +40,27 @@ class ModelTieringEngine:
             logger.info("System overloaded: Routing to SMALL model for efficiency.")
             return self.small_llm
 
+        normalized_task = str(task_description or "")
+
         # Check for complexity keywords
-        task_lower = task_description.lower()
+        task_lower = normalized_task.lower()
         is_complex = any(kw in task_lower for kw in self.complex_keywords)
 
         # Long prompts or specific instructions also trigger large model
-        if is_complex or len(task_description) > 500:
-            logger.debug(f"Task complexity detected. Routing to LARGE model: {self.large_llm.model}")
+        if is_complex or len(normalized_task) > 500:
+            large_model_name = getattr(self.large_llm, "model", "<unknown>")
+            logger.debug(f"Task complexity detected. Routing to LARGE model: {large_model_name}")
             return self.large_llm
 
-        logger.debug(f"Simple task detected. Routing to SMALL model: {self.small_llm.model}")
+        small_model_name = getattr(self.small_llm, "model", "<unknown>")
+        logger.debug(f"Simple task detected. Routing to SMALL model: {small_model_name}")
         return self.small_llm
 
     async def generate_smart(self, system_prompt: str, user_prompt: str, **kwargs):
         """
         Wrapper that automatically selects the model and generates response.
         """
-        llm = self.select_llm(system_prompt + " " + user_prompt)
-        return await llm.generate_async(system_prompt=system_prompt, user_prompt=user_prompt, **kwargs)
+        normalized_system = str(system_prompt or "")
+        normalized_user = str(user_prompt or "")
+        llm = self.select_llm(normalized_system + " " + normalized_user)
+        return await llm.generate_async(system_prompt=normalized_system, user_prompt=normalized_user, **kwargs)
