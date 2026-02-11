@@ -22,6 +22,9 @@ REQUIRED_FILES = [
     "docs/ssot/access_governance_2026.yml",
     "docs/ssot/finops_2026.yml",
     "docs/ssot/integration_tasks_2026.yml",
+    "docs/runbooks/observability_service_degradation.md",
+    "docs/runbooks/observability_latency_spike.md",
+    "docs/runbooks/observability_error_rate_spike.md",
 ]
 
 
@@ -36,6 +39,8 @@ def validate_file(path: Path) -> list[str]:
     errors: list[str] = []
     if not path.exists():
         return [f"missing file: {path}"]
+    if path.suffix.lower() in {".md", ".txt"}:
+        return []
     try:
         data = load_yaml(path)
     except Exception as exc:

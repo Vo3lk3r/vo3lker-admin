@@ -169,6 +169,7 @@ jobs:
       - name: Evidence & Link Integrity check
         if: env.RUN_QUALITY == 'true'
         run: |
+          python scripts/generate_slo_report.py
           python scripts/validate_evidence.py
           python scripts/validate_revenue_log.py
           python scripts/validate_operating_model.py
