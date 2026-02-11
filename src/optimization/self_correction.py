@@ -38,10 +38,13 @@ class SelfCorrectionEngine:
         """
         Suggests specific corrections based on a diagnosis.
         """
+        if not isinstance(diagnosis, dict):
+            return []
         suggestions = []
-        reason = (diagnosis.get("primary_reason") or "").lower()
+        reason = str(diagnosis.get("primary_reason") or "").lower()
         metrics = diagnosis.get("drift_metrics", {})
-        drift_prob = metrics.get("drift_probability", 0.0)
+        metrics = metrics if isinstance(metrics, dict) else {}
+        drift_prob = self._to_float(metrics.get("drift_probability", 0.0), default=0.0)
 
         # 1. High Drift Correction
         if "drift" in reason or drift_prob > 0.7:
@@ -84,23 +87,34 @@ class SelfCorrectionEngine:
         """
         Applies a specific correction to the system.
         """
-        logger.info(f"PHASE 86: Applying correction: {correction['action']} on {correction['target']}")
+        if not isinstance(correction, dict):
+            return False
+        action = str(correction.get("action", "unknown"))
+        target = str(correction.get("target", "unknown"))
+        correction_type = str(correction.get("type", ""))
+        logger.info(f"PHASE 86: Applying correction: {action} on {target}")
 
         try:
-            if correction["type"] == "state_reset" and correction["target"] == "alignment_history":
+            if correction_type == "state_reset" and target == "alignment_history":
                 # Clear recent history (keep only the last 2 items if any)
-                if len(self.alignment_monitor.history) > 2:
-                    self.alignment_monitor.history = self.alignment_monitor.history[:2]
-                    self.alignment_monitor._save_history()
+                history = getattr(self.alignment_monitor, "history", [])
+                if not isinstance(history, list):
+                    return True
+                if len(history) > 2:
+                    self.alignment_monitor.history = history[:2]
+                    save_fn = getattr(self.alignment_monitor, "_save_history", None)
+                    if callable(save_fn):
+                        save_fn()
                     logger.info("PHASE 86: Cleared recent alignment history.")
                 return True
 
-            if correction["type"] == "parameter_adjustment":
+            if correction_type == "parameter_adjustment":
                 # For now, we log parameter adjustments. In a full implementation,
                 # this would update environment variables or a dynamic config store.
-                target = correction["target"]
-                param = correction["parameter"]
-                val = correction["suggested_value"]
+                param = str(correction.get("parameter", ""))
+                if not target or not param:
+                    return False
+                val = correction.get("suggested_value")
 
                 await self.state_manager.set(f"config:overrides:{target}:{param}", val)
                 logger.info(f"PHASE 86: Set config override for {target}:{param} = {val}")
@@ -111,6 +125,13 @@ class SelfCorrectionEngine:
             return False
 
         return False
+
+    @staticmethod
+    def _to_float(value: Any, default: float = 0.0) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
 
 
 def get_self_correction_engine() -> SelfCorrectionEngine:
