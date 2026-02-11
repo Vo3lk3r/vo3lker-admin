@@ -4,6 +4,10 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/api_contract_governance_policy.md
+    - docs/policies/api_deprecation_checklist.md
+    - output/audit/api_contract_governance_report_2026.md
 
 contracts:
   spec_format: openapi
@@ -14,3 +18,8 @@ checks:
   schema_validation_on_ci: true
   contract_tests_required: true
   deprecation_policy_days: 90
+
+review_cadence:
+  monthly_api_contract_review: true
+  owner: Platform
+  evidence_output: output/audit/api_contract_governance_report_2026.md

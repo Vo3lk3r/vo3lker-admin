@@ -178,6 +178,7 @@ jobs:
           python scripts/generate_disaster_recovery_report.py
           python scripts/generate_incident_management_report.py
           python scripts/generate_change_management_report.py
+          python scripts/generate_api_contract_governance_report.py
           python scripts/validate_evidence.py
           python scripts/validate_revenue_log.py
           python scripts/validate_operating_model.py

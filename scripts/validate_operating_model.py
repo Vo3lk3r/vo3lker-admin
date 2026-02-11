@@ -36,6 +36,8 @@ REQUIRED_FILES = [
     "docs/policies/incident_postmortem_template.md",
     "docs/policies/change_management_policy.md",
     "docs/policies/release_go_no_go_checklist.md",
+    "docs/policies/api_contract_governance_policy.md",
+    "docs/policies/api_deprecation_checklist.md",
 ]
 
 
