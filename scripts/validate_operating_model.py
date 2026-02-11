@@ -32,6 +32,8 @@ REQUIRED_FILES = [
     "docs/policies/release_supply_chain_checklist.md",
     "docs/policies/performance_review_playbook.md",
     "docs/policies/disaster_recovery_playbook.md",
+    "docs/policies/incident_response_playbook.md",
+    "docs/policies/incident_postmortem_template.md",
 ]
 
 

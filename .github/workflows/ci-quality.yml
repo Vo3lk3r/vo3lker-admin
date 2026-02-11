@@ -176,6 +176,7 @@ jobs:
           python scripts/generate_supply_chain_security_report.py
           python scripts/generate_performance_engineering_report.py
           python scripts/generate_disaster_recovery_report.py
+          python scripts/generate_incident_management_report.py
           python scripts/validate_evidence.py
           python scripts/validate_revenue_log.py
           python scripts/validate_operating_model.py

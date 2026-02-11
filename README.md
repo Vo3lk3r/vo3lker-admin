@@ -239,6 +239,7 @@ pytest tests/test_determinism.py -v
 - [docs/policies/supply_chain_security_policy.md](docs/policies/supply_chain_security_policy.md) - signing, provenance, and verification baseline
 - [docs/policies/performance_review_playbook.md](docs/policies/performance_review_playbook.md) - monthly performance review and regression handling baseline
 - [docs/policies/disaster_recovery_playbook.md](docs/policies/disaster_recovery_playbook.md) - recovery sequence, targets, and evidence baseline
+- [docs/policies/incident_response_playbook.md](docs/policies/incident_response_playbook.md) - incident command and containment baseline
 
 ---
 

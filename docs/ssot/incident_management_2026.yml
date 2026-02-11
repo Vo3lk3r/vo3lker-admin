@@ -4,6 +4,10 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/incident_response_playbook.md
+    - docs/policies/incident_postmortem_template.md
+    - output/audit/incident_management_report_2026.md
 
 severity_matrix:
   - sev: 1
@@ -20,3 +24,8 @@ process:
   on_call_rotation: required
   postmortem_required_for: ["sev1", "sev2"]
   postmortem_sla_days: 5
+
+review_cadence:
+  monthly_incident_review: true
+  owner: Operations
+  evidence_output: output/audit/incident_management_report_2026.md
