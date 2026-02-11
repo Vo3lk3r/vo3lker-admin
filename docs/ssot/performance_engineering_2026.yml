@@ -4,6 +4,9 @@ meta:
   status: active
   last_updated: 2026-02-11
   source: ssot
+  references:
+    - docs/policies/performance_review_playbook.md
+    - output/audit/performance_engineering_report_2026.md
 
 budgets:
   workflow_p95_seconds: 50
@@ -20,3 +23,8 @@ signals:
   - latency_p95
   - error_rate
   - queue_depth
+
+review_cadence:
+  monthly_performance_review: true
+  owner: Platform
+  evidence_output: output/audit/performance_engineering_report_2026.md

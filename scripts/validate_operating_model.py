@@ -30,6 +30,7 @@ REQUIRED_FILES = [
     "docs/policies/dependency_governance_policy.md",
     "docs/policies/supply_chain_security_policy.md",
     "docs/policies/release_supply_chain_checklist.md",
+    "docs/policies/performance_review_playbook.md",
 ]
 
 

@@ -237,6 +237,7 @@ pytest tests/test_determinism.py -v
 - [docs/policies/secrets_rotation_playbook.md](docs/policies/secrets_rotation_playbook.md) - rotation and emergency secret handling baseline
 - [docs/policies/dependency_governance_policy.md](docs/policies/dependency_governance_policy.md) - dependency review, CVE SLA, and license policy
 - [docs/policies/supply_chain_security_policy.md](docs/policies/supply_chain_security_policy.md) - signing, provenance, and verification baseline
+- [docs/policies/performance_review_playbook.md](docs/policies/performance_review_playbook.md) - monthly performance review and regression handling baseline
 
 ---
 
