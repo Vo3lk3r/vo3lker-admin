@@ -12,7 +12,7 @@ import moviepy
 
 from youtube_factory.captions.engine import build_caption_segments, write_srt
 from youtube_factory.editing.engine import render_vertical_from_horizontal, render_video_from_timeline
-from youtube_factory.packaging.engine import build_metadata, write_metadata
+from youtube_factory.packaging.engine import build_metadata, write_metadata, write_upload_kit
 from youtube_factory.qa.engine import run_qa, write_qa_report
 from youtube_factory.script.engine import generate_script, write_script_and_chapters
 from youtube_factory.styles import STYLE_PROFILES
@@ -163,6 +163,8 @@ def main() -> int:
     step_t = time.time()
     metadata = build_metadata(topic, caption_segments, style=args.style)
     metadata["thumbnail_selection"] = thumb_result
+    upload_kit = write_upload_kit(dist_dir, metadata)
+    metadata["upload_kit"] = upload_kit
     metadata_path = dist_dir / "metadata.json"
     write_metadata(metadata_path, metadata)
     _log_step(log_dir, run_id, "06_packaging", "ok", step_t, {"titles": len(metadata["title_suggestions"])})
@@ -213,6 +215,13 @@ def main() -> int:
             "thumbnail": "thumbnail.png",
             "thumbnail_variants": ["thumbnail_v1.png", "thumbnail_v2.png", "thumbnail_v3.png"],
             "metadata": "metadata.json",
+            "upload_kit": {
+                "dir": "upload_kit",
+                "title_candidates": "upload_kit/title_candidates.txt",
+                "description": "upload_kit/description.txt",
+                "hashtags": "upload_kit/hashtags.txt",
+                "chapters": "upload_kit/chapters.txt",
+            },
             "qa_report": "QA_REPORT.md",
         },
         "timings_sec": {

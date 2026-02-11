@@ -18,6 +18,14 @@ def _uniq_keep_order(items: list[str]) -> list[str]:
     return out
 
 
+def _normalize_title(title: str) -> str:
+    t = " ".join(title.split())
+    # Collapse repeated leading "Warum".
+    t = t.replace("Warum Warum ", "Warum ")
+    t = t.replace("??", "?")
+    return t.strip()
+
+
 def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str]:
     base = topic.strip().rstrip(".")
     profile = get_style_profile(style)
@@ -54,7 +62,8 @@ def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str
                 f"{p}: So nutzt du {base} richtig",
             ]
         )
-    return _uniq_keep_order(items)[: max(10, count)]
+    normalized = [_normalize_title(item) for item in items]
+    return _uniq_keep_order(normalized)[: max(10, count)]
 
 
 def build_metadata(
@@ -111,3 +120,31 @@ def build_metadata(
 def write_metadata(path: Path, metadata: dict[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def write_upload_kit(dist_dir: Path, metadata: dict[str, object]) -> dict[str, str]:
+    kit_dir = dist_dir / "upload_kit"
+    kit_dir.mkdir(parents=True, exist_ok=True)
+
+    titles = metadata.get("title_suggestions", [])
+    descriptions = metadata.get("description_variants", [metadata.get("description", "")])
+    hashtags = metadata.get("hashtags", [])
+    chapters = metadata.get("chapters", [])
+
+    title_file = kit_dir / "title_candidates.txt"
+    desc_file = kit_dir / "description.txt"
+    hashtags_file = kit_dir / "hashtags.txt"
+    chapters_file = kit_dir / "chapters.txt"
+
+    title_file.write_text("\n".join(f"- {t}" for t in titles), encoding="utf-8")
+    desc_file.write_text("\n\n---\n\n".join(str(d) for d in descriptions), encoding="utf-8")
+    hashtags_file.write_text(" ".join(str(h) for h in hashtags), encoding="utf-8")
+    chapters_file.write_text("\n".join(str(c) for c in chapters), encoding="utf-8")
+
+    return {
+        "dir": str(kit_dir),
+        "title_candidates": str(title_file),
+        "description": str(desc_file),
+        "hashtags": str(hashtags_file),
+        "chapters": str(chapters_file),
+    }
