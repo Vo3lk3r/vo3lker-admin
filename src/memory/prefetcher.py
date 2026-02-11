@@ -33,7 +33,11 @@ class ContextPrefetcher:
         Predicts the next agents and pre-fetches their likely required contexts.
         """
         # 1. Predict next agents using SpeculativeEngine
+        workflow = workflow if isinstance(workflow, list) else []
+        completed_agents = completed_agents if isinstance(completed_agents, list) else []
         next_agents = self.spec_engine.predict_next_agents(workflow, completed_agents)
+        if not isinstance(next_agents, list):
+            next_agents = []
         if not next_agents:
             return
 
@@ -41,9 +45,11 @@ class ContextPrefetcher:
 
         tasks = []
         for agent_name in next_agents:
+            if not agent_name:
+                continue
             # 2. Search memory for relevant context for these agents
             # We use the agent name as a primary search term
-            tasks.append(self._prefetch_agent_context(agent_name))
+            tasks.append(self._prefetch_agent_context(str(agent_name)))
 
         await asyncio.gather(*tasks)
 
@@ -57,14 +63,19 @@ class ContextPrefetcher:
         """
         Searches and caches context for a specific agent.
         """
+        agent_name = str(agent_name or "").strip()
+        if not agent_name:
+            return
         try:
             # Search memory for the agent's typical tasks or domain
             results = self.memory.search(query=f"context for {agent_name} agent tasks", limit=5)
+            if not isinstance(results, list):
+                results = []
 
             async with self._lock:
                 self._prefetch_cache[agent_name] = {
                     "timestamp": datetime.now().isoformat(),
-                    "results": [r.content for r in results],
+                    "results": [str(getattr(r, "content", "")) for r in results if getattr(r, "content", "")],
                 }
 
             logger.debug(f"Prefetched {len(results)} items for agent {agent_name}")
@@ -75,10 +86,12 @@ class ContextPrefetcher:
         """
         Returns prefetched context for an agent if available.
         """
-        data = self._prefetch_cache.get(agent_name)
-        if data:
+        data = self._prefetch_cache.get(str(agent_name))
+        if isinstance(data, dict):
             # Optional: Check TTL here
-            return data["results"]
+            results = data.get("results")
+            if isinstance(results, list):
+                return results
         return None
 
 
