@@ -84,11 +84,19 @@ class LLMCache:
             content = self.cache_path.read_text(encoding="utf-8")
             data = json.loads(content)
             if isinstance(data, dict):
-                self._cache = data.get("entries", {})
+                raw_entries = data.get("entries", {})
+                if isinstance(raw_entries, dict):
+                    self._cache = {str(k): v for k, v in raw_entries.items() if isinstance(v, dict) and "response" in v}
+                else:
+                    logger.warning("Invalid LLM cache entries format, starting with empty entries")
+                    self._cache = {}
+
                 stats = data.get("stats", {})
-                self.hits = stats.get("hits", 0)
-                self.semantic_hits = stats.get("semantic_hits", 0)
-                self.misses = stats.get("misses", 0)
+                if not isinstance(stats, dict):
+                    stats = {}
+                self.hits = int(stats.get("hits", 0) or 0)
+                self.semantic_hits = int(stats.get("semantic_hits", 0) or 0)
+                self.misses = int(stats.get("misses", 0) or 0)
                 logger.info(f"Loaded {len(self._cache)} LLM cache entries")
             else:
                 logger.warning("Invalid LLM cache format, starting fresh")
@@ -182,8 +190,11 @@ class LLMCache:
         """
         # 1. Exact match
         if key in self._cache:
-            self.hits += 1
-            return self._cache[key]["response"]
+            entry = self._cache[key]
+            if isinstance(entry, dict) and "response" in entry:
+                self.hits += 1
+                return str(entry["response"])
+            logger.warning(f"Invalid LLM cache entry for key: {key}")
 
         # 2. Semantic match (optional)
         if self.enable_semantic and user_prompt:
