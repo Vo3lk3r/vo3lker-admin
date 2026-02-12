@@ -29,6 +29,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 - step-specific timeout profiles (`step_timeouts` in `tools/autopilot_profiles.json`)
 - circuit breaker on repeated failing steps
 - optimization mode guard: if `blindspot_audit.decision=block_scale`, batch limit is auto-capped to `1`
+- staged gate hardening: publish/live thresholds ramp over time via `tools/autopilot_profiles.json` `gates.*` config
 - canary-before-batch in daily/batch profile
 - DoD artifact integrity gate (hard fail if missing required files)
 - schema validation gate for `batch_last.json` + `run_manifest.json`
@@ -139,6 +140,12 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/blindspot_audit.json`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
+
+## Staged Gate Hardening
+- Config path: `tools/autopilot_profiles.json` under `daily|batch|qa-only -> gates`
+- `publish_ready` gate ramps weekly from warmup base toward stricter target.
+- `live_ready` gate ramps bi-weekly and stays soft in optimization mode (`warmup_when_block_scale`).
+- Effective thresholds are written in each master `summary.json` under `gate_thresholds`.
 
 ## Conversion Event Logging
 ```powershell

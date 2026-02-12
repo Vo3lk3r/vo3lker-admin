@@ -330,6 +330,39 @@ function Load-ModeProfile {
   return $json.$Mode
 }
 
+function Resolve-RampedThreshold {
+  param(
+    [object]$GateCfg,
+    [double]$DefaultValue
+  )
+  if (-not $GateCfg) { return [double]$DefaultValue }
+  $base = [double]$DefaultValue
+  if ($GateCfg.PSObject.Properties['base']) { $base = [double]$GateCfg.base }
+  $maxValue = $base
+  if ($GateCfg.PSObject.Properties['max']) { $maxValue = [double]$GateCfg.max }
+  $stepSize = 0.0
+  if ($GateCfg.PSObject.Properties['step']) { $stepSize = [double]$GateCfg.step }
+  $stepDays = 7
+  if ($GateCfg.PSObject.Properties['step_days']) { $stepDays = [int]$GateCfg.step_days }
+  $startDate = "2026-02-12"
+  if ($GateCfg.PSObject.Properties['start_date']) { $startDate = [string]$GateCfg.start_date }
+
+  try {
+    $start = [datetime]::Parse($startDate)
+    $now = Get-Date
+    $days = [Math]::Floor(($now - $start).TotalDays)
+    $steps = 0
+    if ($stepDays -gt 0 -and $days -gt 0) { $steps = [Math]::Floor($days / $stepDays) }
+    $value = $base + ($steps * $stepSize)
+    if ($value -gt $maxValue) { $value = $maxValue }
+    if ($value -lt 0) { $value = 0 }
+    return [Math]::Round([double]$value, 3)
+  }
+  catch {
+    return [double]$base
+  }
+}
+
 function Get-OptimizationMode {
   param([string]$RepoRoot)
   $path = Join-Path $RepoRoot "output\autopilot\blindspot_audit.json"
@@ -444,6 +477,28 @@ try {
   $pwsh = "pwsh"
   $effectiveLimit = $Limit
   $optimization = Get-OptimizationMode -RepoRoot $RepoRoot
+  $publishGateMetric = "publish_ready_rate"
+  $publishGateThreshold = 0.6
+  $publishGateLiveEnabled = $false
+  $publishGateLiveThreshold = 0.2
+  if ($profile -and $profile.gates) {
+    if ($profile.gates.publish_ready) {
+      $publishCfg = $profile.gates.publish_ready
+      if ($publishCfg.PSObject.Properties['metric']) { $publishGateMetric = [string]$publishCfg.metric }
+      $publishGateThreshold = Resolve-RampedThreshold -GateCfg $publishCfg -DefaultValue $publishGateThreshold
+      if ($optimization.enabled -and $publishCfg.PSObject.Properties['warmup_when_block_scale']) {
+        $publishGateThreshold = [double]$publishCfg.warmup_when_block_scale
+      }
+    }
+    if ($profile.gates.live_ready) {
+      $publishGateLiveEnabled = $true
+      $liveCfg = $profile.gates.live_ready
+      $publishGateLiveThreshold = Resolve-RampedThreshold -GateCfg $liveCfg -DefaultValue $publishGateLiveThreshold
+      if ($optimization.enabled -and $liveCfg.PSObject.Properties['warmup_when_block_scale']) {
+        $publishGateLiveThreshold = [double]$liveCfg.warmup_when_block_scale
+      }
+    }
+  }
 
   if ($Mode -eq "daily" -or $Mode -eq "batch") {
     if ($optimization.enabled) {
@@ -531,7 +586,11 @@ try {
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate" -DefaultTimeout 60
-    $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--min-ready-rate","0.6") -TimeoutSeconds $t -Retries 0
+    $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric",$publishGateMetric,"--min-ready-rate","$publishGateThreshold") -TimeoutSeconds $t -Retries 0
+    if ($publishGateLiveEnabled) {
+      $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate_live" -DefaultTimeout 60
+      $steps += Invoke-ExternalStep -Name "publish_gate_live" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric","live_ready_rate","--min-ready-rate","$publishGateLiveThreshold") -TimeoutSeconds $t -Retries 0
+    }
     $t = Resolve-StepTimeout -Profile $profile -StepName "live_signal_gate" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "live_signal_gate" -FilePath $py -Arguments @("tools/youtube_live_signal_gate.py","--report","output/autopilot/conversion_report_live.json","--min-live-events","10","--min-live-sales","1","--json-out","output/autopilot/live_signal_gate.json") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "revenue_winner_pick" -DefaultTimeout 120
@@ -557,7 +616,11 @@ try {
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate" -DefaultTimeout 60
-    $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--min-ready-rate","0.6") -TimeoutSeconds $t -Retries 0
+    $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric",$publishGateMetric,"--min-ready-rate","$publishGateThreshold") -TimeoutSeconds $t -Retries 0
+    if ($publishGateLiveEnabled) {
+      $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate_live" -DefaultTimeout 60
+      $steps += Invoke-ExternalStep -Name "publish_gate_live" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric","live_ready_rate","--min-ready-rate","$publishGateLiveThreshold") -TimeoutSeconds $t -Retries 0
+    }
     $t = Resolve-StepTimeout -Profile $profile -StepName "live_signal_gate" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "live_signal_gate" -FilePath $py -Arguments @("tools/youtube_live_signal_gate.py","--report","output/autopilot/conversion_report_live.json","--min-live-events","10","--min-live-sales","1","--json-out","output/autopilot/live_signal_gate.json") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "revenue_winner_pick" -DefaultTimeout 120
@@ -657,6 +720,12 @@ try {
       reason = $optimization.reason
       risk_score = $optimization.risk_score
       effective_limit = $effectiveLimit
+    }
+    gate_thresholds = @{
+      publish_metric = $publishGateMetric
+      publish_min_ready_rate = $publishGateThreshold
+      live_gate_enabled = $publishGateLiveEnabled
+      live_min_ready_rate = $publishGateLiveThreshold
     }
   }
 
