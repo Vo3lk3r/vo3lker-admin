@@ -39,11 +39,11 @@ def split_caption_phrases(script: str, max_words: int = 9, max_chars: int = 48) 
 
 
 def build_caption_segments(
-    script: str, total_duration_sec: float, min_segment_sec: float = 0.8
+    script: str, total_duration_sec: float, min_segment_sec: float = 0.8, target_max_cps: float = 24.0
 ) -> list[dict[str, float | str]]:
     lines = split_caption_phrases(script)
-    weights = [max(1, len(line.split())) for line in lines]
-    total_words = sum(weights)
+    char_weights = [max(1, len(line)) for line in lines]
+    total_weight = sum(char_weights)
     n = len(lines)
     if n == 0:
         return [{"start": 0.0, "end": max(0.0, total_duration_sec), "text": "Kein Inhalt."}]
@@ -51,12 +51,23 @@ def build_caption_segments(
         effective_min = max(0.05, total_duration_sec / n)
     else:
         effective_min = min_segment_sec
+
+    cps_bounds = [max(effective_min, (len(line) / max(1.0, target_max_cps))) for line in lines]
+    total_bounds = sum(cps_bounds)
+    durations: list[float]
+    if total_bounds <= total_duration_sec:
+        # Respect CPS bounds, then distribute remaining duration by character density.
+        slack = total_duration_sec - total_bounds
+        durations = [bound + (slack * (w / total_weight)) for bound, w in zip(cps_bounds, char_weights, strict=False)]
+    else:
+        # Not enough total duration to satisfy all CPS bounds -> best-effort char-based allocation.
+        raw = [total_duration_sec * (w / total_weight) for w in char_weights]
+        floored = [max(0.05, d) for d in raw]
+        scale = total_duration_sec / sum(floored) if sum(floored) > 0 else 1.0
+        durations = [d * scale for d in floored]
+
     cursor = 0.0
     out: list[dict[str, float | str]] = []
-    raw_durations = [total_duration_sec * (w / total_words) for w in weights]
-    floored = [max(effective_min, d) for d in raw_durations]
-    scale = total_duration_sec / sum(floored) if sum(floored) > 0 else 1.0
-    durations = [d * scale for d in floored]
     for idx, line in enumerate(lines):
         dur = durations[idx]
         end = total_duration_sec if idx == len(lines) - 1 else cursor + dur
