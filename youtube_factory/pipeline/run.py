@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -189,6 +190,21 @@ def main() -> int:
     write_qa_report(qa_path, qa_passed, qa_metrics)
     _log_step(log_dir, run_id, "07_qa", "ok" if qa_passed else "fail", step_t, {"qa_passed": qa_passed})
 
+    quarantine_info: dict[str, object] | None = None
+    if not qa_passed:
+        quarantine_root = root / "dist" / "_quarantine"
+        quarantine_root.mkdir(parents=True, exist_ok=True)
+        quarantined_dir = quarantine_root / run_id
+        if quarantined_dir.exists():
+            shutil.rmtree(quarantined_dir)
+        shutil.move(str(dist_dir), str(quarantined_dir))
+        dist_dir = quarantined_dir
+        quarantine_info = {
+            "enabled": True,
+            "reason": "qa_failed",
+            "path": str(dist_dir.relative_to(root)),
+        }
+
     manifest = {
         "run_id": run_id,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -240,6 +256,7 @@ def main() -> int:
             "captions_mode": "phrase_weighted_chunking",
             "visual_mode": "motion_text_templates",
         },
+        "quarantine": quarantine_info or {"enabled": False},
     }
     write_run_manifest(dist_dir / "run_manifest.json", manifest)
 

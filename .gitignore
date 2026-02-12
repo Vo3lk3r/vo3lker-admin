@@ -86,3 +86,5 @@ youtube_factory/runs/*
 !youtube_factory/runs/.gitkeep
 youtube_factory/logs/*.json
 input/topic_batch_*.md
+docs/agents/policy_test_agent.md
+output/autopilot/morning_digest.md

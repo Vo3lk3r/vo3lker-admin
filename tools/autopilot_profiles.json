@@ -5,7 +5,18 @@
     "canary_first": true,
     "run_quality_regression": true,
     "timeout_seconds": 900,
-    "retries": 1
+    "retries": 1,
+    "dod_required": true,
+    "schema_validation": true,
+    "circuit_breaker_fail_streak": 3,
+    "step_timeouts": {
+      "verify_smoke": 300,
+      "canary_one_topic": 600,
+      "youtube_batch": 900,
+      "quality_regression": 180,
+      "schema_validate": 120,
+      "recovery_auto": 900
+    }
   },
   "batch": {
     "verify_smoke": false,
@@ -13,7 +24,15 @@
     "canary_first": true,
     "run_quality_regression": false,
     "timeout_seconds": 900,
-    "retries": 1
+    "retries": 1,
+    "dod_required": true,
+    "schema_validation": true,
+    "circuit_breaker_fail_streak": 4,
+    "step_timeouts": {
+      "canary_one_topic": 600,
+      "youtube_batch": 900,
+      "schema_validate": 120
+    }
   },
   "qa-only": {
     "verify_smoke": false,
@@ -21,7 +40,14 @@
     "canary_first": false,
     "run_quality_regression": true,
     "timeout_seconds": 600,
-    "retries": 0
+    "retries": 0,
+    "dod_required": false,
+    "schema_validation": false,
+    "circuit_breaker_fail_streak": 6,
+    "step_timeouts": {
+      "youtube_tests": 600,
+      "quality_regression": 180
+    }
   },
   "recovery": {
     "verify_smoke": false,
@@ -29,6 +55,15 @@
     "canary_first": false,
     "run_quality_regression": false,
     "timeout_seconds": 900,
-    "retries": 0
+    "retries": 0,
+    "dod_required": true,
+    "schema_validation": true,
+    "circuit_breaker_fail_streak": 6,
+    "step_timeouts": {
+      "recovery_primary": 900,
+      "recovery_nomusic": 900,
+      "recovery_offline": 900,
+      "schema_validate": 120
+    }
   }
 }

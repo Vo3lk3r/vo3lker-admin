@@ -22,12 +22,19 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 ## Safety/Hardening (implemented)
 - stale lock cleanup (`master.lock`) with max-age guard
 - preflight checks (venv/topics/disk)
+- asset readiness + writable-path preflight
 - step timeout + retry for transient failures
+- step-specific timeout profiles (`step_timeouts` in `tools/autopilot_profiles.json`)
+- circuit breaker on repeated failing steps
 - canary-before-batch in daily/batch profile
+- DoD artifact integrity gate (hard fail if missing required files)
+- schema validation gate for `batch_last.json` + `run_manifest.json`
 - retention cleanup for old `dist/` and master run folders
 - atomic summary/latest JSON write
 - overnight report (`output/autopilot/overnight_report.{json,md}`)
 - latest pointer (`output/autopilot/master/latest.json`)
+- classified exit codes (`ENV/QA_FAIL/TIMEOUT/SCHEMA_FAIL/...`)
+- optional automatic recovery step when daily hard fails
 
 ## Supporting Autopilots
 - `tools/thumbnail_experiment_autopilot.py`
@@ -56,6 +63,11 @@ pwsh ./tools/autopilot_scheduler.ps1 -DryRun -Frequency MasterDaily -Time 02:00
 ## Morning Digest
 ```powershell
 pwsh ./tools/morning_digest.ps1
+```
+
+## Sleep-Safe One-Command
+```powershell
+pwsh ./tools/autopilot_sleep_safe.ps1 -Limit 1
 ```
 
 ## State Files

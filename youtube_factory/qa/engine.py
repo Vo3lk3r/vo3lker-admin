@@ -48,8 +48,16 @@ def analyze_hook(script_path: Path) -> dict[str, object]:
         return {"hook_ok": False, "reason": "empty_script"}
     first = lines[0]
     strong_terms = ["warum", "fakt", "schock", "unglaublich", "klar", "jetzt", "wahrheit", "?"]
-    hook_ok = any(term in first.lower() for term in strong_terms)
-    return {"hook_ok": hook_ok, "first_line": first}
+    lower = first.lower()
+    has_strong_term = any(term in lower for term in strong_terms)
+    length_ok = 20 <= len(first) <= 120
+    hook_score = 0
+    if has_strong_term:
+        hook_score += 70
+    if length_ok:
+        hook_score += 30
+    hook_ok = hook_score >= 70
+    return {"hook_ok": hook_ok, "hook_score": hook_score, "first_line": first}
 
 
 def analyze_thumbnail(thumbnail_path: Path) -> dict[str, object]:
@@ -82,6 +90,8 @@ def _score_checks(checks: dict[str, bool]) -> int:
     weights = {
         "lufs_ok": 20,
         "peak_ok": 10,
+        "silence_ok": 5,
+        "clipping_ok": 5,
         "captions_ok": 10,
         "caption_pacing_ok": 15,
         "duration_ok": 10,
@@ -103,6 +113,8 @@ def run_qa(
     audio_stats = analyze_wav(dist_dir / "voice.wav")
     lufs_ok = -15.0 <= float(audio_stats["estimated_lufs"]) <= -13.0
     peak_ok = float(audio_stats["true_peak_db"]) <= -1.0
+    silence_ok = float(audio_stats.get("silence_ratio", 1.0)) <= 0.22
+    clipping_ok = int(audio_stats.get("clipping_samples", 0)) == 0
     captions_ok = (dist_dir / "captions.srt").exists() and (dist_dir / "captions.srt").stat().st_size > 20
     pacing = analyze_caption_pacing(dist_dir / "captions.srt")
     caption_pacing_ok = bool(pacing["pacing_ok"])
@@ -118,6 +130,8 @@ def run_qa(
     checks = {
         "lufs_ok": lufs_ok,
         "peak_ok": peak_ok,
+        "silence_ok": silence_ok,
+        "clipping_ok": clipping_ok,
         "captions_ok": captions_ok,
         "caption_pacing_ok": caption_pacing_ok,
         "duration_ok": duration_ok,
@@ -133,9 +147,12 @@ def run_qa(
         "caption_pacing_ok",
         "duration_ok",
         "hook_ok",
+        "thumbnail_ok",
         "chapter_quality_ok",
+        "silence_ok",
+        "clipping_ok",
     }
-    passed = not missing and quality_score >= 80 and all(checks[k] for k in hard_checks)
+    passed = not missing and quality_score >= 85 and all(checks[k] for k in hard_checks)
     metrics = {
         "missing_files": missing,
         "audio": audio_stats,
@@ -160,8 +177,11 @@ def write_qa_report(path: Path, passed: bool, metrics: dict[str, object]) -> Non
         f"- Loudness Method: {metrics['audio'].get('method', 'unknown')}",
         f"- Estimated LUFS: {metrics['audio']['estimated_lufs']:.2f}",
         f"- True Peak dB: {metrics['audio']['true_peak_db']:.2f}",
+        f"- Silence Ratio: {metrics['audio'].get('silence_ratio', 0.0):.3f}",
+        f"- Clipping Samples: {metrics['audio'].get('clipping_samples', 0)}",
         f"- Caption Avg CPS: {metrics['captions']['avg_cps']:.2f}",
         f"- Caption Max CPS: {metrics['captions']['max_cps']:.2f}",
+        f"- Hook Score: {metrics['hook'].get('hook_score', 0)}",
         f"- Thumbnail Contrast Score: {metrics['thumbnail']['score']:.2f}",
         f"- Chapter Unique Ratio: {metrics['chapters']['unique_ratio']:.2f}",
         f"- Duration delta (audio vs 16:9): {metrics['duration_delta_sec']:.2f}s",

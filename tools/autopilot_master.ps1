@@ -24,7 +24,8 @@ param(
   [int]$Retries = 1,
   [int]$LockMaxAgeMinutes = 240,
   [int]$RetentionDays = 14,
-  [string]$ProfilesPath = 'tools/autopilot_profiles.json'
+  [string]$ProfilesPath = 'tools/autopilot_profiles.json',
+  [bool]$AutoRecover = $true
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,7 +50,7 @@ function Write-AtomicJson {
 }
 
 function Test-Preflight {
-  param([string]$RepoRoot, [string]$Topics)
+  param([string]$RepoRoot, [string]$Topics, [string]$Mode)
   $issues = @()
   $py = Join-Path $RepoRoot ".venv\Scripts\python.exe"
   if (-not (Test-Path -LiteralPath $py)) { $issues += "missing_venv_python" }
@@ -60,6 +61,37 @@ function Test-Preflight {
     if ($freeGb -lt 2) { $issues += "low_disk_${freeGb}GB" }
   }
   catch { $issues += "disk_check_failed" }
+  $issues += Test-AssetReadiness -RepoRoot $RepoRoot -Mode $Mode
+  return $issues
+}
+
+function Test-AssetReadiness {
+  param([string]$RepoRoot, [string]$Mode)
+  $issues = @()
+  $requiredDirs = @(
+    (Join-Path $RepoRoot "assets"),
+    (Join-Path $RepoRoot "assets\templates"),
+    (Join-Path $RepoRoot "assets\fonts"),
+    (Join-Path $RepoRoot "dist"),
+    (Join-Path $RepoRoot "output")
+  )
+  foreach ($dir in $requiredDirs) {
+    if (-not (Test-Path -LiteralPath $dir)) { $issues += "missing_dir:$dir" }
+  }
+  if ($Mode -in @("daily", "batch", "recovery")) {
+    $topicDefault = Join-Path $RepoRoot "input\topic.md"
+    if (-not (Test-Path -LiteralPath $topicDefault)) { $issues += "missing_topic_default" }
+  }
+  foreach ($probe in @((Join-Path $RepoRoot "dist"), (Join-Path $RepoRoot "output"))) {
+    try {
+      $probeFile = Join-Path $probe ".write_probe.tmp"
+      Set-Content -LiteralPath $probeFile -Value "ok" -Encoding utf8
+      Remove-Item -LiteralPath $probeFile -Force -ErrorAction SilentlyContinue
+    }
+    catch {
+      $issues += "not_writable:$probe"
+    }
+  }
   return $issues
 }
 
@@ -120,8 +152,56 @@ function Classify-Failure {
   if ($ExitCode -eq 124 -or $text.Contains("timeout")) { return "TIMEOUT" }
   if ($text.Contains("winerror 32") -or $text.Contains("cannot access the file")) { return "IO_LOCK" }
   if ($text.Contains("module not found") -or $text.Contains("no such file")) { return "ENV" }
+  if ($text.Contains("schema")) { return "SCHEMA_FAIL" }
+  if ($text.Contains("dod_fail") -or $text.Contains("artifact_integrity")) { return "DOD_FAIL" }
   if ($text.Contains("qa=fail") -or $text.Contains("quality score")) { return "QA_FAIL" }
   return "CODE_FAIL"
+}
+
+function Resolve-StepTimeout {
+  param([object]$Profile, [string]$StepName, [int]$DefaultTimeout)
+  if ($Profile -and $Profile.step_timeouts) {
+    $candidate = $Profile.step_timeouts.$StepName
+    if ($candidate) { return [int]$candidate }
+  }
+  return $DefaultTimeout
+}
+
+function Get-StepFailStreak {
+  param([string]$RegPath, [string]$StepName)
+  if (-not (Test-Path -LiteralPath $RegPath)) { return 0 }
+  $lines = Get-Content -LiteralPath $RegPath | Where-Object { $_.Trim() }
+  [array]::Reverse($lines)
+  $streak = 0
+  foreach ($line in $lines) {
+    $run = $null
+    try { $run = $line | ConvertFrom-Json } catch { continue }
+    if (-not $run) { continue }
+    $step = @($run.steps | Where-Object { $_.name -eq $StepName } | Select-Object -First 1)
+    if (-not $step -or $step.Count -eq 0) { break }
+    if ($step[0].status -ne "ok") {
+      $streak++
+      continue
+    }
+    break
+  }
+  return $streak
+}
+
+function Map-ExitCode {
+  param([string]$Class, [string]$Reason)
+  if ($Reason -eq "preflight_failed") { return 10 }
+  switch ($Class) {
+    "ENV" { return 20 }
+    "QA_FAIL" { return 30 }
+    "DOD_FAIL" { return 31 }
+    "TIMEOUT" { return 40 }
+    "IO_LOCK" { return 41 }
+    "SCHEMA_FAIL" { return 50 }
+    "CODE_FAIL" { return 60 }
+    "CIRCUIT_BREAKER" { return 70 }
+    default { return 1 }
+  }
 }
 
 function Invoke-ExternalStep {
@@ -266,9 +346,11 @@ try {
     $env:FFMPEG_BINARY = $ffmpeg.path
   }
 
-  $pre = Test-Preflight -RepoRoot $RepoRoot -Topics $Topics
+  $pre = Test-Preflight -RepoRoot $RepoRoot -Topics $Topics -Mode $Mode
   if (-not $ffmpeg.found) { $pre += "missing_ffmpeg_runtime" }
   if ($pre.Count -gt 0) {
+    $preClass = "ENV"
+    if ($pre -match "circuit_breaker:") { $preClass = "CIRCUIT_BREAKER" }
     $summary = [ordered]@{
       run_id = $RunId
       mode = $Mode
@@ -281,6 +363,7 @@ try {
       ffmpeg_path = $ffmpeg.path
       steps = @()
       recommendation = "fix_environment"
+      exit_code = (Map-ExitCode -Class $preClass -Reason "preflight_failed")
     }
     Write-AtomicJson -Path (Join-Path $RunDir "summary.json") -Payload $summary
     Add-Content -LiteralPath $RegPath -Value ($summary | ConvertTo-Json -Compress -Depth 20) -Encoding utf8
@@ -294,6 +377,34 @@ try {
     if ($profile.batch_limit -and -not $PSBoundParameters.ContainsKey("Limit")) { $Limit = [int]$profile.batch_limit }
   }
 
+  $breakerLimit = 3
+  if ($profile -and $profile.circuit_breaker_fail_streak) { $breakerLimit = [int]$profile.circuit_breaker_fail_streak }
+  $breakerSteps = @("youtube_batch", "canary_one_topic", "youtube_tests")
+  if ($Mode -eq "daily") { $breakerSteps += "verify_smoke" }
+  foreach ($s in $breakerSteps) {
+    $streak = Get-StepFailStreak -RegPath $RegPath -StepName $s
+    if ($streak -ge $breakerLimit) { $pre += ("circuit_breaker:{0}:{1}" -f $s, $streak) }
+  }
+  if ($pre -match "circuit_breaker:") {
+    $summary = [ordered]@{
+      run_id = $RunId
+      mode = $Mode
+      started_at = $StartedAt.ToString('o')
+      finished_at = (Get-Date).ToString('o')
+      status = "fail"
+      reason = "preflight_failed"
+      preflight_issues = $pre
+      ffmpeg_source = $ffmpeg.source
+      ffmpeg_path = $ffmpeg.path
+      steps = @()
+      recommendation = "manual_intervention"
+      exit_code = (Map-ExitCode -Class "CIRCUIT_BREAKER" -Reason "preflight_failed")
+    }
+    Write-AtomicJson -Path (Join-Path $RunDir "summary.json") -Payload $summary
+    Add-Content -LiteralPath $RegPath -Value ($summary | ConvertTo-Json -Compress -Depth 20) -Encoding utf8
+    throw "preflight_failed"
+  }
+
   Copy-Item -LiteralPath (Join-Path $RepoRoot $Topics) -Destination (Join-Path $RunDir "topics.snapshot.txt") -Force -ErrorAction SilentlyContinue
   Copy-Item -LiteralPath (Join-Path $RepoRoot $ProfilesPath) -Destination (Join-Path $RunDir "profiles.snapshot.json") -Force -ErrorAction SilentlyContinue
 
@@ -304,18 +415,23 @@ try {
 
   if ($Mode -eq "daily" -or $Mode -eq "batch") {
     if ($Mode -eq "daily") {
-      $steps += Invoke-ExternalStep -Name "verify_smoke" -FilePath $pwsh -Arguments @("./vo3lkr.ps1","verify","-Smoke") -TimeoutSeconds $TimeoutSeconds -Retries $Retries
+      $t = Resolve-StepTimeout -Profile $profile -StepName "verify_smoke" -DefaultTimeout $TimeoutSeconds
+      $steps += Invoke-ExternalStep -Name "verify_smoke" -FilePath $pwsh -Arguments @("./vo3lkr.ps1","verify","-Smoke") -TimeoutSeconds $t -Retries $Retries
     }
     if ($profile -and $profile.canary_first) {
-      $steps += Invoke-ExternalStep -Name "canary_one_topic" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","1") -TimeoutSeconds $TimeoutSeconds -Retries $Retries
+      $t = Resolve-StepTimeout -Profile $profile -StepName "canary_one_topic" -DefaultTimeout $TimeoutSeconds
+      $steps += Invoke-ExternalStep -Name "canary_one_topic" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","1") -TimeoutSeconds $t -Retries $Retries
     }
-    $steps += Invoke-ExternalStep -Name "youtube_batch" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","$Limit") -TimeoutSeconds $TimeoutSeconds -Retries $Retries
+    $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_batch" -DefaultTimeout $TimeoutSeconds
+    $steps += Invoke-ExternalStep -Name "youtube_batch" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","$Limit") -TimeoutSeconds $t -Retries $Retries
 
     if ($steps[-1].status -ne "ok") {
-      $steps += Invoke-ExternalStep -Name "fallback_safe_single" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style","tech_authority","--tts-provider","offline_synth","--no-music") -TimeoutSeconds $TimeoutSeconds -Retries 0
+      $t = Resolve-StepTimeout -Profile $profile -StepName "fallback_safe_single" -DefaultTimeout $TimeoutSeconds
+      $steps += Invoke-ExternalStep -Name "fallback_safe_single" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style","tech_authority","--tts-provider","offline_synth","--no-music") -TimeoutSeconds $t -Retries 0
     }
 
     $batchPath = Join-Path $RepoRoot "youtube_factory\runs\batch_last.json"
+    $resolvedRunManifests = @()
     if (Test-Path -LiteralPath $batchPath) {
       $batch = Get-Content -LiteralPath $batchPath -Raw | ConvertFrom-Json
       $artifactChecks = @()
@@ -323,28 +439,65 @@ try {
         $resolvedRunId = Resolve-RunIdFromBatchItem -Item $item
         if ($resolvedRunId) {
           $artifactChecks += Test-DoDArtifacts -DistRoot $distRoot -RunId $resolvedRunId
+          $resolvedRunManifests += ("dist/{0}/run_manifest.json" -f $resolvedRunId)
         }
       }
       Write-AtomicJson -Path (Join-Path $RunDir "artifact_integrity.json") -Payload $artifactChecks
+      $dodRequired = $true
+      if ($profile -and $profile.PSObject.Properties['dod_required']) { $dodRequired = [bool]$profile.dod_required }
+      if ($dodRequired -and @($artifactChecks | Where-Object { -not $_.ok }).Count -gt 0) {
+        $steps += [pscustomobject]@{
+          name = "artifact_integrity"
+          status = "fail"
+          exit_code = 31
+          duration_s = 0.0
+          attempts = 1
+          classification = "DOD_FAIL"
+        }
+      }
+      else {
+        $steps += [pscustomobject]@{
+          name = "artifact_integrity"
+          status = "ok"
+          exit_code = 0
+          duration_s = 0.0
+          attempts = 1
+          classification = "OK"
+        }
+      }
+      $schemaEnabled = $false
+      if ($profile -and $profile.PSObject.Properties['schema_validation']) { $schemaEnabled = [bool]$profile.schema_validation }
+      if ($schemaEnabled) {
+        $schemaArgs = @("tools/validate_youtube_artifacts.py", "--batch", "youtube_factory/runs/batch_last.json")
+        foreach ($m in $resolvedRunManifests) { $schemaArgs += @("--run-manifest", $m) }
+        $t = Resolve-StepTimeout -Profile $profile -StepName "schema_validate" -DefaultTimeout 120
+        $steps += Invoke-ExternalStep -Name "schema_validate" -FilePath $py -Arguments $schemaArgs -TimeoutSeconds $t -Retries 0
+      }
     }
 
     if (($Mode -eq "daily") -or ($profile -and $profile.run_quality_regression)) {
-      $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds 300 -Retries 0
+      $t = Resolve-StepTimeout -Profile $profile -StepName "quality_regression" -DefaultTimeout 300
+      $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds $t -Retries 0
     }
   }
   elseif ($Mode -eq "qa-only") {
-    $steps += Invoke-ExternalStep -Name "youtube_tests" -FilePath $py -Arguments @("-m","pytest","tests/youtube_factory","-q") -TimeoutSeconds $TimeoutSeconds -Retries 0
-    $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds 300 -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
+    $steps += Invoke-ExternalStep -Name "youtube_tests" -FilePath $py -Arguments @("-m","pytest","tests/youtube_factory","-q") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "quality_regression" -DefaultTimeout 300
+    $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")
     if ($NoMusic) { $args += "--no-music" }
-    $steps += Invoke-ExternalStep -Name "recovery_primary" -FilePath $py -Arguments $args -TimeoutSeconds $TimeoutSeconds -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "recovery_primary" -DefaultTimeout $TimeoutSeconds
+    $steps += Invoke-ExternalStep -Name "recovery_primary" -FilePath $py -Arguments $args -TimeoutSeconds $t -Retries 0
     if ($steps[-1].status -ne "ok") {
-      $steps += Invoke-ExternalStep -Name "recovery_nomusic" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto","--no-music") -TimeoutSeconds $TimeoutSeconds -Retries 0
+      $t = Resolve-StepTimeout -Profile $profile -StepName "recovery_nomusic" -DefaultTimeout $TimeoutSeconds
+      $steps += Invoke-ExternalStep -Name "recovery_nomusic" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto","--no-music") -TimeoutSeconds $t -Retries 0
     }
     if ($steps[-1].status -ne "ok") {
-      $steps += Invoke-ExternalStep -Name "recovery_offline" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style","tech_authority","--tts-provider","offline_synth","--no-music") -TimeoutSeconds $TimeoutSeconds -Retries 0
+      $t = Resolve-StepTimeout -Profile $profile -StepName "recovery_offline" -DefaultTimeout $TimeoutSeconds
+      $steps += Invoke-ExternalStep -Name "recovery_offline" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style","tech_authority","--tts-provider","offline_synth","--no-music") -TimeoutSeconds $t -Retries 0
     }
   }
 
@@ -353,14 +506,52 @@ try {
   $okCount = @($steps | Where-Object { $_.status -eq 'ok' }).Count
   $failCount = @($steps | Where-Object { $_.status -ne 'ok' }).Count
   $hardStepNames = switch ($Mode) {
-    "daily" { @("canary_one_topic", "youtube_batch") }
-    "batch" { @("youtube_batch") }
+    "daily" { @("canary_one_topic", "youtube_batch", "artifact_integrity", "schema_validate") }
+    "batch" { @("youtube_batch", "artifact_integrity", "schema_validate") }
     "qa-only" { @("youtube_tests") }
     "recovery" { @("recovery_primary", "recovery_nomusic", "recovery_offline") }
     default { @() }
   }
   $hardFailCount = @($steps | Where-Object { $_.status -ne 'ok' -and ($hardStepNames -contains $_.name) }).Count
+
+  if ($hardFailCount -gt 0 -and $Mode -eq "daily" -and $AutoRecover) {
+    $t = Resolve-StepTimeout -Profile $profile -StepName "recovery_auto" -DefaultTimeout $TimeoutSeconds
+    $steps += Invoke-ExternalStep -Name "recovery_auto" -FilePath $pwsh -Arguments @("./tools/autopilot_master.ps1","-Mode","recovery","-TimeoutSeconds","$t") -TimeoutSeconds $t -Retries 0
+  }
+
+  $summarySchemaErrors = @()
+  $requiredSummaryKeys = @("run_id", "mode", "status", "started_at", "finished_at", "steps", "ffmpeg_source", "ffmpeg_path")
+  $summaryPreview = @{
+    run_id = $RunId
+    mode = $Mode
+    status = "pending"
+    started_at = $StartedAt.ToString('o')
+    finished_at = (Get-Date).ToString('o')
+    steps = $steps
+    ffmpeg_source = $ffmpeg.source
+    ffmpeg_path = $ffmpeg.path
+  }
+  foreach ($k in $requiredSummaryKeys) {
+    if (-not $summaryPreview.ContainsKey($k)) { $summarySchemaErrors += "missing_summary_key:$k" }
+  }
+  if ($summarySchemaErrors.Count -gt 0) {
+    $steps += [pscustomobject]@{
+      name = "summary_schema"
+      status = "fail"
+      exit_code = 50
+      duration_s = 0.0
+      attempts = 1
+      classification = "SCHEMA_FAIL"
+    }
+  }
+
+  $okCount = @($steps | Where-Object { $_.status -eq 'ok' }).Count
+  $failCount = @($steps | Where-Object { $_.status -ne 'ok' }).Count
+  $hardFailCount = @($steps | Where-Object { $_.status -ne 'ok' -and ($hardStepNames -contains $_.name) }).Count
   $status = if ($hardFailCount -eq 0) { "ok" } else { "fail" }
+  $primaryFailClass = @($steps | Where-Object { $_.status -ne 'ok' } | Select-Object -First 1 | ForEach-Object { $_.classification })[0]
+  if (-not $primaryFailClass) { $primaryFailClass = "OK" }
+  $exitCode = $(if ($status -eq "ok") { 0 } else { Map-ExitCode -Class $primaryFailClass -Reason "" })
   $summary = [ordered]@{
     run_id = $RunId
     mode = $Mode
@@ -376,6 +567,8 @@ try {
     ffmpeg_path = $ffmpeg.path
     steps = $steps
     recommendation = $(if ($status -eq 'ok') { 'continue_daily' } else { 'run_recovery_mode' })
+    primary_failure_class = $primaryFailClass
+    exit_code = $exitCode
   }
 
   Write-AtomicJson -Path (Join-Path $RunDir "summary.json") -Payload $summary
@@ -405,7 +598,7 @@ try {
 "@
 
   Write-Host "[MASTER] mode=$Mode run_id=$RunId status=$status ok=$okCount fail=$failCount" -ForegroundColor Cyan
-  if ($status -ne 'ok') { exit 1 }
+  if ($status -ne 'ok') { exit $exitCode }
   exit 0
 }
 finally {

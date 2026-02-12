@@ -14,6 +14,8 @@ def collect_manifests(dist_dir: Path, window: int) -> list[dict]:
     manifests: list[tuple[float, Path]] = []
     for path in dist_dir.glob("*/run_manifest.json"):
         manifests.append((path.stat().st_mtime, path))
+    for path in (dist_dir / "_quarantine").glob("*/run_manifest.json"):
+        manifests.append((path.stat().st_mtime, path))
     manifests.sort(key=lambda item: item[0], reverse=True)
     selected = [p for _, p in manifests[: max(1, window)]]
     out = []
@@ -37,8 +39,10 @@ def summarize(manifests: list[dict]) -> dict:
     pass_flags = []
     quality_scores = []
     lufs_values = []
+    run_ids: list[str] = []
     fail_reasons: dict[str, int] = {}
     for m in manifests:
+        run_ids.append(str(m.get("run_id", "")))
         checks = m.get("checks", {})
         pass_flag = bool(checks.get("qa_passed", False))
         pass_flags.append(1 if pass_flag else 0)
@@ -64,6 +68,7 @@ def summarize(manifests: list[dict]) -> dict:
         "older_avg_quality_score": round(older_avg, 2),
         "degraded": degraded,
         "avg_lufs": round(mean(lufs_values), 2),
+        "last_run_ids": [rid for rid in run_ids[:5] if rid],
         "top_fail_reasons": [k for k, _ in top_reasons[:3]] or ["none"],
     }
 

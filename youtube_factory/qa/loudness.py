@@ -18,10 +18,14 @@ def _analyze_wav_proxy(path: Path) -> dict[str, float | str]:
     loudness = 20.0 * math.log10(rms + 1e-12)
     peak = float(np.max(np.abs(samples)) + 1e-12)
     true_peak_db = 20.0 * math.log10(peak)
+    silence_ratio = float(np.mean(np.abs(samples) < 0.01))
+    clipping_samples = int(np.sum(np.abs(samples) >= 0.999))
     return {
         "estimated_lufs": loudness,
         "true_peak_db": true_peak_db,
         "duration_sec": len(samples) / float(sample_rate),
+        "silence_ratio": silence_ratio,
+        "clipping_samples": clipping_samples,
         "method": "rms_proxy",
     }
 
@@ -81,7 +85,10 @@ def _analyze_ebur128(path: Path) -> dict[str, float | str] | None:
     parsed = _extract_loudnorm_json(proc.stderr or "")
     if not parsed:
         return None
+    proxy = _analyze_wav_proxy(path)
     parsed["duration_sec"] = _duration_from_wav(path)
+    parsed["silence_ratio"] = proxy["silence_ratio"]
+    parsed["clipping_samples"] = proxy["clipping_samples"]
     parsed["method"] = "ffmpeg_loudnorm"
     return parsed
 

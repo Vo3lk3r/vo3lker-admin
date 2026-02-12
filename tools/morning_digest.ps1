@@ -11,10 +11,44 @@ $out = Join-Path $RepoRoot "output\autopilot\morning_digest.md"
 $overnight = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $quality = Join-Path $RepoRoot "output\autopilot\quality_regression.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
+$registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
 $ov = $(if (Test-Path $overnight) { Get-Content $overnight -Raw | ConvertFrom-Json } else { $null })
 $q = $(if (Test-Path $quality) { Get-Content $quality -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
+$history = @()
+if (Test-Path $registry) {
+  $history = Get-Content $registry | Where-Object { $_.Trim() } | ForEach-Object {
+    try { $_ | ConvertFrom-Json } catch { $null }
+  } | Where-Object { $_ -ne $null }
+}
+
+$failStreak = 0
+foreach ($run in ($history | Sort-Object started_at -Descending)) {
+  if ($run.status -eq "ok") { break }
+  $failStreak++
+}
+
+$lastGood = $history | Sort-Object started_at -Descending | Where-Object { $_.status -eq "ok" } | Select-Object -First 1
+$topStepFails = @{}
+foreach ($run in $history) {
+  foreach ($step in @($run.steps)) {
+    if ($step.status -ne "ok") {
+      $name = [string]$step.name
+      if (-not $topStepFails.ContainsKey($name)) { $topStepFails[$name] = 0 }
+      $topStepFails[$name]++
+    }
+  }
+}
+$topFailList = $topStepFails.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5 | ForEach-Object {
+  "$($_.Key):$($_.Value)"
+}
+$nextActions = @()
+if ($l.status -ne "ok") { $nextActions += "run_recovery_mode" }
+if ($q.degraded -eq $true) { $nextActions += "reduce_batch_limit_and_retest" }
+if ($failStreak -ge 2) { $nextActions += "investigate_fail_streak_before_night_run" }
+if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
+while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
 $md = @"
 # Morning Digest
@@ -36,6 +70,17 @@ $md = @"
 - avg_quality_score: $($q.avg_quality_score)
 - degraded: $($q.degraded)
 - top_fail_reasons: $($q.top_fail_reasons -join ', ')
+- last_run_ids: $($q.last_run_ids -join ', ')
+
+## Stability
+- fail_streak: $failStreak
+- last_good_run: $($lastGood.run_id)
+- top_step_failures: $($topFailList -join ', ')
+
+## Next 3 Actions
+- 1) $($nextActions[0])
+- 2) $($nextActions[1])
+- 3) $($nextActions[2])
 "@
 
 Set-Content -LiteralPath $out -Value $md -Encoding utf8
