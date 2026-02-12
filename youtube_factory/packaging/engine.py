@@ -28,8 +28,10 @@ def _normalize_title(title: str) -> str:
 
 def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str]:
     base = topic.strip().rstrip(".")
+    base_no_warum = base[6:].strip() if base.lower().startswith("warum ") else base
     profile = get_style_profile(style)
     prefixes = profile.get("metadata", {}).get("title_prefixes", [])
+    benchmark_templates = profile.get("metadata", {}).get("benchmark_templates", [])
     templates = [
         "{base}: Der entscheidende Hebel",
         "Warum {base} jetzt alles verändert",
@@ -52,7 +54,13 @@ def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str
         "{base}: Ein Framework, das funktioniert",
         "{base}: Diese Regel ändert alles",
     ]
-    items = [tpl.format(base=base) for tpl in templates]
+    templates.extend([str(tpl) for tpl in benchmark_templates if str(tpl).strip()])
+    items = []
+    for tpl in templates:
+        if tpl.lower().startswith("warum {base}"):
+            items.append(tpl.format(base=base_no_warum))
+        else:
+            items.append(tpl.format(base=base))
     for p in prefixes:
         items.extend(
             [
