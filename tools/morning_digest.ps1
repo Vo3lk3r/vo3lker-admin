@@ -10,11 +10,13 @@ $RepoRoot = (Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
 $out = Join-Path $RepoRoot "output\autopilot\morning_digest.md"
 $overnight = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $quality = Join-Path $RepoRoot "output\autopilot\quality_regression.json"
+$monetization = Join-Path $RepoRoot "output\autopilot\monetization_audit.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
 $ov = $(if (Test-Path $overnight) { Get-Content $overnight -Raw | ConvertFrom-Json } else { $null })
 $q = $(if (Test-Path $quality) { Get-Content $quality -Raw | ConvertFrom-Json } else { $null })
+$m = $(if (Test-Path $monetization) { Get-Content $monetization -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -71,6 +73,11 @@ $md = @"
 - degraded: $($q.degraded)
 - top_fail_reasons: $($q.top_fail_reasons -join ', ')
 - last_run_ids: $($q.last_run_ids -join ', ')
+
+## Monetization
+- readiness: $($m.monetization_readiness)/100
+- blockers: $($m.blockers -join ', ')
+- top_actions: $($m.actions -join '; ')
 
 ## Stability
 - fail_streak: $failStreak

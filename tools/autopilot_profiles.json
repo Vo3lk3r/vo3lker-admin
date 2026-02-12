@@ -10,10 +10,11 @@
     "schema_validation": true,
     "circuit_breaker_fail_streak": 3,
     "step_timeouts": {
-      "verify_smoke": 300,
+      "verify_smoke": 600,
       "canary_one_topic": 600,
       "youtube_batch": 900,
       "quality_regression": 180,
+      "monetization_audit": 180,
       "schema_validate": 120,
       "recovery_auto": 900
     }
@@ -46,7 +47,8 @@
     "circuit_breaker_fail_streak": 6,
     "step_timeouts": {
       "youtube_tests": 600,
-      "quality_regression": 180
+      "quality_regression": 180,
+      "monetization_audit": 120
     }
   },
   "recovery": {

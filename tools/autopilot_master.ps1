@@ -479,12 +479,16 @@ try {
       $t = Resolve-StepTimeout -Profile $profile -StepName "quality_regression" -DefaultTimeout 300
       $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds $t -Retries 0
     }
+    $t = Resolve-StepTimeout -Profile $profile -StepName "monetization_audit" -DefaultTimeout 180
+    $steps += Invoke-ExternalStep -Name "monetization_audit" -FilePath $py -Arguments @("tools/youtube_monetization_audit.py","--window","20","--json-out","output/autopilot/monetization_audit.json","--md-out","output/autopilot/monetization_audit.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
     $steps += Invoke-ExternalStep -Name "youtube_tests" -FilePath $py -Arguments @("-m","pytest","tests/youtube_factory","-q") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "quality_regression" -DefaultTimeout 300
     $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "monetization_audit" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "monetization_audit" -FilePath $py -Arguments @("tools/youtube_monetization_audit.py","--window","20","--json-out","output/autopilot/monetization_audit.json","--md-out","output/autopilot/monetization_audit.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")

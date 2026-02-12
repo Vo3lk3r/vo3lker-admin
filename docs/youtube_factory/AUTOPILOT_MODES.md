@@ -10,11 +10,13 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - `vo3lkr.ps1 verify -Smoke`
   - `youtube_factory.pipeline.batch_run`
   - `tools/youtube_quality_regression.py`
+  - `tools/youtube_monetization_audit.py`
 - `batch`
   - only batch content generation from topics queue
 - `qa-only`
   - `pytest tests/youtube_factory -q`
   - quality regression summary generation
+  - monetization readiness audit generation
 - `recovery`
   - primary run
   - automatic fallback run with `--tts-provider offline_synth --no-music --style tech_authority` if primary fails
