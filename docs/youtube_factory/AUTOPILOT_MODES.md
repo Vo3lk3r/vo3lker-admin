@@ -51,6 +51,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - checks run-level publish gate (QA + links + CTA + chapters)
 - `tools/youtube_revenue_winner_pick.py`
   - picks top revenue/profit runs for scaling decisions
+- `tools/youtube_profit_dashboard.py`
+  - builds compact profit overview from conversion/monetization/readiness reports
 
 ## Combined Operations
 ```powershell
@@ -121,6 +123,7 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/conversion_events.jsonl`
 - `output/autopilot/publish_readiness.json`
 - `output/autopilot/revenue_winner_pick.json`
+- `output/autopilot/profit_dashboard.json`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
 
@@ -129,6 +132,11 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 .\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event click --source description
 .\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event lead --source description
 .\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event sale --value 49 --source description
+```
+
+## CSV Event Import
+```powershell
+.\.venv\Scripts\python.exe tools/youtube_event_import_csv.py --csv input/conversion_events.csv
 ```
 
 ## Monetization Env Vars

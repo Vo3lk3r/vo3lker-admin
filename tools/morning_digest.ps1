@@ -14,6 +14,7 @@ $monetization = Join-Path $RepoRoot "output\autopilot\monetization_audit.json"
 $conversion = Join-Path $RepoRoot "output\autopilot\conversion_report.json"
 $publishReadiness = Join-Path $RepoRoot "output\autopilot\publish_readiness.json"
 $winnerPick = Join-Path $RepoRoot "output\autopilot\revenue_winner_pick.json"
+$profitDashboard = Join-Path $RepoRoot "output\autopilot\profit_dashboard.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -23,6 +24,7 @@ $m = $(if (Test-Path $monetization) { Get-Content $monetization -Raw | ConvertFr
 $c = $(if (Test-Path $conversion) { Get-Content $conversion -Raw | ConvertFrom-Json } else { $null })
 $p = $(if (Test-Path $publishReadiness) { Get-Content $publishReadiness -Raw | ConvertFrom-Json } else { $null })
 $w = $(if (Test-Path $winnerPick) { Get-Content $winnerPick -Raw | ConvertFrom-Json } else { $null })
+$pd = $(if (Test-Path $profitDashboard) { Get-Content $profitDashboard -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -105,6 +107,12 @@ $md = @"
 - decision: $($w.decision)
 - picked: $($w.picked)
 - top_winner_run_ids: $($w.winners.run_id -join ', ')
+
+## Profit Dashboard
+- conversion_readiness: $($pd.conversion_readiness)/100
+- monetization_readiness: $($pd.monetization_readiness)/100
+- publish_ready_rate: $($pd.publish_ready_rate)
+- revenue_total: $($pd.revenue_total)
 
 ## Stability
 - fail_streak: $failStreak
