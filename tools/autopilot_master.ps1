@@ -330,6 +330,36 @@ function Load-ModeProfile {
   return $json.$Mode
 }
 
+function Get-OptimizationMode {
+  param([string]$RepoRoot)
+  $path = Join-Path $RepoRoot "output\autopilot\blindspot_audit.json"
+  if (-not (Test-Path -LiteralPath $path)) {
+    return [pscustomobject]@{
+      enabled = $false
+      reason = "blindspot_missing"
+      risk_score = 0
+    }
+  }
+  try {
+    $audit = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+    $decision = [string]$audit.decision
+    $risk = [int]($audit.risk_score ?? 0)
+    $enabled = ($decision -eq "block_scale")
+    return [pscustomobject]@{
+      enabled = $enabled
+      reason = $decision
+      risk_score = $risk
+    }
+  }
+  catch {
+    return [pscustomobject]@{
+      enabled = $false
+      reason = "blindspot_parse_failed"
+      risk_score = 0
+    }
+  }
+}
+
 trap {
   Remove-Item -LiteralPath $LockPath -Force -ErrorAction SilentlyContinue
   break
@@ -412,8 +442,21 @@ try {
   $distRoot = Join-Path $RepoRoot "dist"
   $py = Join-Path $RepoRoot ".venv\Scripts\python.exe"
   $pwsh = "pwsh"
+  $effectiveLimit = $Limit
+  $optimization = Get-OptimizationMode -RepoRoot $RepoRoot
 
   if ($Mode -eq "daily" -or $Mode -eq "batch") {
+    if ($optimization.enabled) {
+      $effectiveLimit = [Math]::Min($effectiveLimit, 1)
+      $steps += [pscustomobject]@{
+        name = "optimization_mode_guard"
+        status = "ok"
+        exit_code = 0
+        duration_s = 0.0
+        attempts = 1
+        classification = "OK"
+      }
+    }
     if ($Mode -eq "daily") {
       $t = Resolve-StepTimeout -Profile $profile -StepName "verify_smoke" -DefaultTimeout $TimeoutSeconds
       $steps += Invoke-ExternalStep -Name "verify_smoke" -FilePath $pwsh -Arguments @("./vo3lkr.ps1","verify","-Smoke") -TimeoutSeconds $t -Retries $Retries
@@ -423,7 +466,7 @@ try {
       $steps += Invoke-ExternalStep -Name "canary_one_topic" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","1") -TimeoutSeconds $t -Retries $Retries
     }
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_batch" -DefaultTimeout $TimeoutSeconds
-    $steps += Invoke-ExternalStep -Name "youtube_batch" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","$Limit") -TimeoutSeconds $t -Retries $Retries
+    $steps += Invoke-ExternalStep -Name "youtube_batch" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","$effectiveLimit") -TimeoutSeconds $t -Retries $Retries
 
     if ($steps[-1].status -ne "ok") {
       $t = Resolve-StepTimeout -Profile $profile -StepName "fallback_safe_single" -DefaultTimeout $TimeoutSeconds
@@ -609,6 +652,12 @@ try {
     recommendation = $(if ($status -eq 'ok') { 'continue_daily' } else { 'run_recovery_mode' })
     primary_failure_class = $primaryFailClass
     exit_code = $exitCode
+    optimization_mode = @{
+      enabled = $optimization.enabled
+      reason = $optimization.reason
+      risk_score = $optimization.risk_score
+      effective_limit = $effectiveLimit
+    }
   }
 
   Write-AtomicJson -Path (Join-Path $RunDir "summary.json") -Payload $summary

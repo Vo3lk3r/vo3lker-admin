@@ -28,6 +28,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 - step timeout + retry for transient failures
 - step-specific timeout profiles (`step_timeouts` in `tools/autopilot_profiles.json`)
 - circuit breaker on repeated failing steps
+- optimization mode guard: if `blindspot_audit.decision=block_scale`, batch limit is auto-capped to `1`
 - canary-before-batch in daily/batch profile
 - DoD artifact integrity gate (hard fail if missing required files)
 - schema validation gate for `batch_last.json` + `run_manifest.json`
