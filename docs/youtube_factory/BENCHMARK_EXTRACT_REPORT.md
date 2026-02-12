@@ -20,4 +20,6 @@
 - Source: docs/youtube_factory/CHANNEL_BENCHMARKS.md
 - This extraction is deterministic and offline-first.
 - Manual title hints: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\docs\youtube_factory\BENCHMARK_MANUAL_TITLES.json
-- Optional future enhancement: enrich with yt-dlp metadata when available.
+- yt cache: C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\docs\youtube_factory\BENCHMARK_YTDLP_CACHE.json
+- live enrich enabled: True
+- yt ingest errors: yt_dlp_missing

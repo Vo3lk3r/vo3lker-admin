@@ -66,6 +66,28 @@ def apply_manual_titles(
     return out
 
 
+def merge_title_maps(*maps: dict[str, list[str]]) -> dict[str, list[str]]:
+    merged: dict[str, list[str]] = {}
+    for mp in maps:
+        for channel, titles in mp.items():
+            key = str(channel).strip().lower()
+            bucket = merged.setdefault(key, [])
+            for t in titles:
+                title = str(t).strip()
+                if title and title not in bucket:
+                    bucket.append(title)
+    return merged
+
+
+def apply_title_map(benchmarks: list[ChannelBenchmark], title_map: dict[str, list[str]]) -> list[ChannelBenchmark]:
+    out: list[ChannelBenchmark] = []
+    by_lower = {k.strip().lower(): [str(x) for x in v] for k, v in title_map.items()}
+    for b in benchmarks:
+        titles = by_lower.get(b.name.strip().lower(), b.title_samples)
+        out.append(ChannelBenchmark(b.name, b.channel_url, b.video_urls[:], b.style, titles))
+    return out
+
+
 def resolve_style_for_channel(name: str) -> str:
     key = name.strip().lower()
     if key in CHANNEL_STYLE_MAP:
