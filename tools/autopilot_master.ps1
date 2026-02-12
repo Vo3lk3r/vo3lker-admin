@@ -63,6 +63,46 @@ function Test-Preflight {
   return $issues
 }
 
+function Resolve-FfmpegPath {
+  param([string]$RepoRoot)
+  $result = [ordered]@{
+    found = $false
+    source = "none"
+    path = $null
+  }
+
+  try {
+    $sys = Get-Command ffmpeg -ErrorAction Stop
+    if ($sys -and $sys.Source -and (Test-Path -LiteralPath $sys.Source)) {
+      $result.found = $true
+      $result.source = "system"
+      $result.path = $sys.Source
+      return [pscustomobject]$result
+    }
+  }
+  catch {}
+
+  $py = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+  if (-not (Test-Path -LiteralPath $py)) {
+    return [pscustomobject]$result
+  }
+
+  try {
+    $ff = & $py -c "from imageio_ffmpeg import get_ffmpeg_exe; print(get_ffmpeg_exe())" 2>$null
+    if ($LASTEXITCODE -eq 0) {
+      $candidate = ($ff | Select-Object -First 1).ToString().Trim()
+      if ($candidate -and (Test-Path -LiteralPath $candidate)) {
+        $result.found = $true
+        $result.source = "imageio_ffmpeg"
+        $result.path = $candidate
+      }
+    }
+  }
+  catch {}
+
+  return [pscustomobject]$result
+}
+
 function Remove-StaleLockOrFail {
   param([string]$LockPath, [int]$MaxAgeMinutes)
   if (-not (Test-Path -LiteralPath $LockPath)) { return }
@@ -204,7 +244,15 @@ Remove-StaleLockOrFail -LockPath $LockPath -MaxAgeMinutes $LockMaxAgeMinutes
 Set-Content -LiteralPath $LockPath -Value $RunId -Encoding utf8
 
 try {
+  $ffmpeg = Resolve-FfmpegPath -RepoRoot $RepoRoot
+  if ($ffmpeg.found) {
+    # Ensure child Python processes consistently use the same ffmpeg binary.
+    $env:IMAGEIO_FFMPEG_EXE = $ffmpeg.path
+    $env:FFMPEG_BINARY = $ffmpeg.path
+  }
+
   $pre = Test-Preflight -RepoRoot $RepoRoot -Topics $Topics
+  if (-not $ffmpeg.found) { $pre += "missing_ffmpeg_runtime" }
   if ($pre.Count -gt 0) {
     $summary = [ordered]@{
       run_id = $RunId
@@ -214,6 +262,8 @@ try {
       status = "fail"
       reason = "preflight_failed"
       preflight_issues = $pre
+      ffmpeg_source = $ffmpeg.source
+      ffmpeg_path = $ffmpeg.path
       steps = @()
       recommendation = "fix_environment"
     }
@@ -304,6 +354,8 @@ try {
     hard_failed_steps = $hardFailCount
     timeouts = @($steps | Where-Object { $_.classification -eq "TIMEOUT" }).Count
     retries_used = (@($steps | Measure-Object attempts -Sum).Sum) - $steps.Count
+    ffmpeg_source = $ffmpeg.source
+    ffmpeg_path = $ffmpeg.path
     steps = $steps
     recommendation = $(if ($status -eq 'ok') { 'continue_daily' } else { 'run_recovery_mode' })
   }
