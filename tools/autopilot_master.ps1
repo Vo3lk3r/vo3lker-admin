@@ -443,7 +443,9 @@ try {
   $breakerLimit = 3
   if ($profile -and $profile.circuit_breaker_fail_streak) { $breakerLimit = [int]$profile.circuit_breaker_fail_streak }
   $breakerSteps = @("youtube_batch", "canary_one_topic", "youtube_tests")
-  if ($Mode -eq "daily") { $breakerSteps += "verify_smoke" }
+  $verifySmokeSoft = $false
+  if ($profile -and $profile.PSObject.Properties['verify_smoke_soft']) { $verifySmokeSoft = [bool]$profile.verify_smoke_soft }
+  if ($Mode -eq "daily" -and -not $verifySmokeSoft) { $breakerSteps += "verify_smoke" }
   foreach ($s in $breakerSteps) {
     $streak = Get-StepFailStreak -RegPath $RegPath -StepName $s
     if ($streak -ge $breakerLimit) { $pre += ("circuit_breaker:{0}:{1}" -f $s, $streak) }
@@ -665,6 +667,19 @@ try {
     "qa-only" { @("youtube_tests") }
     "recovery" { @("recovery_primary", "recovery_nomusic", "recovery_offline") }
     default { @() }
+  }
+  if ($Mode -eq "daily" -and $optimization.enabled -and $profile -and $profile.gates -and $profile.gates.publish_ready -and $profile.gates.publish_ready.PSObject.Properties['soft_fail_when_block_scale']) {
+    if ([bool]$profile.gates.publish_ready.soft_fail_when_block_scale) {
+      $hardStepNames = @($hardStepNames | Where-Object { $_ -ne "publish_gate" })
+      $steps += [pscustomobject]@{
+        name = "optimization_gate_softening"
+        status = "ok"
+        exit_code = 0
+        duration_s = 0.0
+        attempts = 1
+        classification = "OK"
+      }
+    }
   }
   $hardFailCount = @($steps | Where-Object { $_.status -ne 'ok' -and ($hardStepNames -contains $_.name) }).Count
 

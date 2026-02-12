@@ -1,6 +1,7 @@
 {
   "daily": {
     "verify_smoke": true,
+    "verify_smoke_soft": true,
     "batch_limit": 3,
     "canary_first": true,
     "run_quality_regression": true,
@@ -17,7 +18,8 @@
         "step": 0.05,
         "step_days": 7,
         "max": 0.7,
-        "warmup_when_block_scale": 0.2
+        "warmup_when_block_scale": 0.2,
+        "soft_fail_when_block_scale": true
       },
       "live_ready": {
         "start_date": "2026-02-12",

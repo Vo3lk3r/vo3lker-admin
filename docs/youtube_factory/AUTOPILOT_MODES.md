@@ -30,6 +30,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 - circuit breaker on repeated failing steps
 - optimization mode guard: if `blindspot_audit.decision=block_scale`, batch limit is auto-capped to `1`
 - staged gate hardening: publish/live thresholds ramp over time via `tools/autopilot_profiles.json` `gates.*` config
+- daily soft-fail behavior in optimization mode: `publish_gate` can be downgraded from hard-fail via `gates.publish_ready.soft_fail_when_block_scale=true`
 - canary-before-batch in daily/batch profile
 - DoD artifact integrity gate (hard fail if missing required files)
 - schema validation gate for `batch_last.json` + `run_manifest.json`
