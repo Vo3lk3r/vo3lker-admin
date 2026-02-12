@@ -7,8 +7,9 @@
     "batch_limit": 3,
     "canary_first": true,
     "run_quality_regression": true,
-    "timeout_seconds": 900,
+    "timeout_seconds": 36000,
     "retries": 1,
+    "max_total_fail_steps": 4,
     "dod_required": true,
     "schema_validation": true,
     "circuit_breaker_fail_streak": 3,
@@ -33,9 +34,9 @@
       }
     },
     "step_timeouts": {
-      "verify_smoke": 600,
-      "canary_one_topic": 600,
-      "youtube_batch": 900,
+      "verify_smoke": 36000,
+      "canary_one_topic": 36000,
+      "youtube_batch": 18000,
       "quality_regression": 180,
       "monetization_audit": 180,
       "conversion_report": 120,
@@ -51,7 +52,7 @@
       "gate_escalation_report": 60,
       "gate_weekly_delta": 60,
       "schema_validate": 120,
-      "recovery_auto": 900
+      "recovery_auto": 36000
     }
   },
   "batch": {
@@ -60,8 +61,9 @@
     "batch_limit": 3,
     "canary_first": true,
     "run_quality_regression": false,
-    "timeout_seconds": 900,
+    "timeout_seconds": 36000,
     "retries": 1,
+    "max_total_fail_steps": 4,
     "dod_required": true,
     "schema_validation": true,
     "circuit_breaker_fail_streak": 4,
@@ -85,8 +87,8 @@
       }
     },
     "step_timeouts": {
-      "canary_one_topic": 600,
-      "youtube_batch": 900,
+      "canary_one_topic": 36000,
+      "youtube_batch": 18000,
       "schema_validate": 120,
       "publish_gate_live": 60,
       "gate_escalation_report": 60,
@@ -99,8 +101,9 @@
     "batch_limit": 0,
     "canary_first": false,
     "run_quality_regression": true,
-    "timeout_seconds": 600,
+    "timeout_seconds": 36000,
     "retries": 0,
+    "max_total_fail_steps": 4,
     "dod_required": false,
     "schema_validation": false,
     "circuit_breaker_fail_streak": 6,
@@ -124,7 +127,7 @@
       }
     },
     "step_timeouts": {
-      "youtube_tests": 600,
+      "youtube_tests": 36000,
       "quality_regression": 180,
       "monetization_audit": 120,
       "conversion_report": 120,
@@ -146,15 +149,15 @@
     "batch_limit": 1,
     "canary_first": false,
     "run_quality_regression": false,
-    "timeout_seconds": 900,
+    "timeout_seconds": 36000,
     "retries": 0,
     "dod_required": true,
     "schema_validation": true,
     "circuit_breaker_fail_streak": 6,
     "step_timeouts": {
-      "recovery_primary": 900,
-      "recovery_nomusic": 900,
-      "recovery_offline": 900,
+      "recovery_primary": 36000,
+      "recovery_nomusic": 36000,
+      "recovery_offline": 36000,
       "schema_validate": 120
     }
   }

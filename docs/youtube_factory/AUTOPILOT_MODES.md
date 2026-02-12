@@ -157,6 +157,10 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `live_ready` gate ramps bi-weekly and stays soft in optimization mode (`warmup_when_block_scale`).
 - Effective thresholds are written in each master `summary.json` under `gate_thresholds`.
 
+## Runtime Window (Configured)
+- `command runtime`: 600 minutes (`timeout_seconds = 36000`) for `daily`, `batch`, `qa-only`, `recovery`.
+- `batch action window`: 300 minutes (`step_timeouts.youtube_batch = 18000`) for `daily` + `batch`.
+
 ## Conversion Event Logging
 ```powershell
 .\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event click --source description --tier live
