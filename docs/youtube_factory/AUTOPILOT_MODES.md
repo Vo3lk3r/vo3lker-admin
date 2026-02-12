@@ -82,6 +82,20 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - Generates: `output/autopilot/youtube_env.ps1`
 - `autopilot_sleep_safe.ps1` auto-loads this file when present.
 
+## Refresh Token Helper
+```powershell
+# 1) Generate login URL
+.\.venv\Scripts\python.exe tools/youtube_oauth_refresh_token.py `
+  --client-json output/autopilot/youtube_client.local.json
+
+# 2) After Google login, rerun with auth code from callback URL
+.\.venv\Scripts\python.exe tools/youtube_oauth_refresh_token.py `
+  --client-json output/autopilot/youtube_client.local.json `
+  --auth-code "<paste_auth_code_here>"
+```
+- Writes token file: `output/autopilot/youtube_refresh_token.local.txt`
+- Updates env file: `output/autopilot/youtube_env.ps1`
+
 ## State Files
 - `output/autopilot/master_runs.jsonl`
 - `output/autopilot/master/<run_id>/summary.json`
