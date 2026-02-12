@@ -45,6 +45,55 @@ def _safe_div(a: float, b: float) -> float:
     return a / b
 
 
+def _manifest_map(manifests: list[dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for m in manifests:
+        run_id = str(m.get("run_id", "")).strip()
+        if run_id:
+            out[run_id] = m
+    return out
+
+
+def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
+    m_by_id = _manifest_map(manifests)
+    bucket: dict[str, dict[str, float]] = {}
+    for e in events:
+        run_id = str(e.get("run_id", "")).strip()
+        if not run_id:
+            continue
+        if run_id not in bucket:
+            bucket[run_id] = {"clicks": 0.0, "leads": 0.0, "sales": 0.0, "revenue": 0.0}
+        ev = str(e.get("event", "")).strip()
+        if ev == "click":
+            bucket[run_id]["clicks"] += 1
+        elif ev == "lead":
+            bucket[run_id]["leads"] += 1
+        elif ev == "sale":
+            bucket[run_id]["sales"] += 1
+            bucket[run_id]["revenue"] += float(e.get("value", 0.0) or 0.0)
+
+    rows: list[dict] = []
+    for run_id, s in bucket.items():
+        manifest = m_by_id.get(run_id, {})
+        quality = float(manifest.get("checks", {}).get("qa_metrics", {}).get("quality_score", 0.0))
+        qa_passed = bool(manifest.get("checks", {}).get("qa_passed", False))
+        score = (s["revenue"] * 1.0) + (s["sales"] * 20.0) + (s["leads"] * 5.0) + (s["clicks"] * 1.0) + (quality * 0.1)
+        rows.append(
+            {
+                "run_id": run_id,
+                "clicks": int(s["clicks"]),
+                "leads": int(s["leads"]),
+                "sales": int(s["sales"]),
+                "revenue": round(float(s["revenue"]), 2),
+                "quality_score": round(quality, 2),
+                "qa_passed": qa_passed,
+                "profit_score": round(score, 2),
+            }
+        )
+    rows.sort(key=lambda x: (x["profit_score"], x["revenue"], x["sales"]), reverse=True)
+    return rows
+
+
 def _build(events: list[dict], manifests: list[dict]) -> dict:
     clicks = sum(1 for e in events if e.get("event") == "click")
     leads = sum(1 for e in events if e.get("event") == "lead")
@@ -91,6 +140,8 @@ def _build(events: list[dict], manifests: list[dict]) -> dict:
     readiness = max(0, readiness)
     if not actions:
         actions = ["scale_daily_runs", "run_thumbnail_experiments", "review_top_converting_topics"]
+    per_run = _per_run_stats(events, manifests)
+    winners = per_run[:5]
 
     return {
         "events_total": len(events),
@@ -106,6 +157,7 @@ def _build(events: list[dict], manifests: list[dict]) -> dict:
         "runs_with_links": runs_with_links,
         "avg_links_per_run": round(avg_links, 2),
         "conversion_readiness": readiness,
+        "top_winners": winners,
         "blockers": blockers,
         "actions": actions[:10],
     }

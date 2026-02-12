@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[1]
+
+
+def _load_json(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _check_run(dist_dir: Path) -> dict:
+    metadata = _load_json(dist_dir / "metadata.json")
+    manifest = _load_json(dist_dir / "run_manifest.json")
+    qa_text = (dist_dir / "QA_REPORT.md").read_text(encoding="utf-8") if (dist_dir / "QA_REPORT.md").exists() else ""
+    upload_kit = dist_dir / "upload_kit"
+    has_links_file = (upload_kit / "links.txt").exists() and (upload_kit / "links.txt").stat().st_size > 0
+    conversion_links = metadata.get("conversion_links", []) if isinstance(metadata, dict) else []
+    cta_variants = metadata.get("cta_variants", []) if isinstance(metadata, dict) else []
+    qa_pass = bool(manifest.get("checks", {}).get("qa_passed", False))
+    gate_checks = {
+        "qa_passed": qa_pass and "Status: **PASS**" in qa_text,
+        "has_conversion_links": bool(conversion_links) or has_links_file,
+        "has_cta_variants": isinstance(cta_variants, list) and len(cta_variants) >= 2,
+        "has_upload_kit": upload_kit.exists(),
+        "has_chapters": (upload_kit / "chapters.txt").exists(),
+    }
+    ready = all(gate_checks.values())
+    return {
+        "run_id": dist_dir.name,
+        "publish_ready": ready,
+        "checks": gate_checks,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Evaluate publish readiness for recent YouTube runs.")
+    parser.add_argument("--window", type=int, default=20)
+    parser.add_argument("--json-out", default="output/autopilot/publish_readiness.json")
+    parser.add_argument("--md-out", default="output/autopilot/publish_readiness.md")
+    args = parser.parse_args()
+
+    root = _repo_root()
+    dist_root = root / "dist"
+    run_dirs = [p for p in dist_root.iterdir() if p.is_dir() and p.name != "_quarantine"] if dist_root.exists() else []
+    run_dirs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    checks = [_check_run(p) for p in run_dirs[: max(1, args.window)]]
+    ready = [c for c in checks if c["publish_ready"]]
+    payload = {
+        "runs_checked": len(checks),
+        "publish_ready_runs": len(ready),
+        "publish_ready_rate": round((len(ready) / len(checks)) if checks else 0.0, 3),
+        "top_ready_runs": [c["run_id"] for c in ready[:5]],
+        "details": checks[:20],
+    }
+
+    json_path = root / args.json_out
+    md_path = root / args.md_out
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    lines = [
+        "# Publish Readiness",
+        "",
+        f"- runs_checked: {payload['runs_checked']}",
+        f"- publish_ready_runs: {payload['publish_ready_runs']}",
+        f"- publish_ready_rate: {payload['publish_ready_rate']}",
+        f"- top_ready_runs: {', '.join(payload['top_ready_runs'])}",
+        "",
+        "## Details",
+    ]
+    for d in payload["details"]:
+        lines.append(f"- {d['run_id']}: {'READY' if d['publish_ready'] else 'BLOCKED'} ({d['checks']})")
+    md_path.write_text("\n".join(lines), encoding="utf-8")
+    print(json.dumps(payload, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -12,6 +12,8 @@ $overnight = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $quality = Join-Path $RepoRoot "output\autopilot\quality_regression.json"
 $monetization = Join-Path $RepoRoot "output\autopilot\monetization_audit.json"
 $conversion = Join-Path $RepoRoot "output\autopilot\conversion_report.json"
+$publishReadiness = Join-Path $RepoRoot "output\autopilot\publish_readiness.json"
+$winnerPick = Join-Path $RepoRoot "output\autopilot\revenue_winner_pick.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -19,6 +21,8 @@ $ov = $(if (Test-Path $overnight) { Get-Content $overnight -Raw | ConvertFrom-Js
 $q = $(if (Test-Path $quality) { Get-Content $quality -Raw | ConvertFrom-Json } else { $null })
 $m = $(if (Test-Path $monetization) { Get-Content $monetization -Raw | ConvertFrom-Json } else { $null })
 $c = $(if (Test-Path $conversion) { Get-Content $conversion -Raw | ConvertFrom-Json } else { $null })
+$p = $(if (Test-Path $publishReadiness) { Get-Content $publishReadiness -Raw | ConvertFrom-Json } else { $null })
+$w = $(if (Test-Path $winnerPick) { Get-Content $winnerPick -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -55,6 +59,7 @@ if ($failStreak -ge 2) { $nextActions += "investigate_fail_streak_before_night_r
 if ($m.monetization_readiness -lt 85) { $nextActions += "raise_monetization_readiness_to_85_plus" }
 if ($m.blockers -contains "utm_links_coverage_below_80pct") { $nextActions += "increase_utm_link_coverage_in_recent_runs" }
 if ($c.conversion_readiness -lt 80) { $nextActions += "increase_real_conversion_events_tracking" }
+if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to_70pct_plus" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -90,6 +95,16 @@ $md = @"
 - clicks/leads/sales: $($c.clicks)/$($c.leads)/$($c.sales)
 - revenue_total: $($c.revenue_total)
 - top_actions: $($c.actions -join '; ')
+
+## Publish Readiness
+- ready_rate: $($p.publish_ready_rate)
+- ready_runs: $($p.publish_ready_runs)/$($p.runs_checked)
+- top_ready_runs: $($p.top_ready_runs -join ', ')
+
+## Revenue Winner Pick
+- decision: $($w.decision)
+- picked: $($w.picked)
+- top_winner_run_ids: $($w.winners.run_id -join ', ')
 
 ## Stability
 - fail_streak: $failStreak
