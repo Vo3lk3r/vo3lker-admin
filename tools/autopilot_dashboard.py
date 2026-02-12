@@ -144,6 +144,7 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
                     "pass_rate": (ok / max(1, len(runs))),
                     "fail_count": len(runs) - ok,
                     "latest_mode": runs[-1].get("mode") if runs else "",
+                    "fail_streak": sum(1 for r in reversed(runs) if r.get("status") != "ok"),
                 }
             except Exception:
                 data["master"] = {}
@@ -285,9 +286,11 @@ class AutopilotDashboardHandler(SimpleHTTPRequestHandler):
             if (kpi?.youtube_quality) {
                 cards.push({label: 'YT Pass Rate', value: ((kpi.youtube_quality.pass_rate || 0) * 100).toFixed(1) + '%', cls: 'success'});
                 cards.push({label: 'YT Avg Score', value: (kpi.youtube_quality.avg_quality_score || 0).toFixed(1), cls: 'warning'});
+                cards.push({label: 'YT Degraded', value: (kpi.youtube_quality.degraded ? 'YES' : 'NO'), cls: (kpi.youtube_quality.degraded ? 'error' : 'success')});
             }
             if (kpi?.master) {
                 cards.push({label: 'Master Pass(20)', value: ((kpi.master.pass_rate || 0) * 100).toFixed(1) + '%', cls: 'success'});
+                cards.push({label: 'Master Fail Streak', value: (kpi.master.fail_streak || 0), cls: (kpi.master.fail_streak > 0 ? 'warning' : 'success')});
             }
 
             cards.forEach(card => {

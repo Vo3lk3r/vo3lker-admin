@@ -12,7 +12,8 @@ param(
 
   [string]$Time = '02:00',
   [switch]$Uninstall,
-  [switch]$ListTasks
+  [switch]$ListTasks,
+  [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,7 +53,12 @@ function New-AutopilotTask {
     }
   }
 
-  $Settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -Compatibility Win8 -MultipleInstances IgnoreNew -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 10)
+  $Settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -Compatibility Win8 -MultipleInstances IgnoreNew -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 10) -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+
+  if ($DryRun) {
+    Write-Host "[DRY-RUN] Would register task: $TaskName -> Mode=$Mode Trigger=$TriggerType at $TriggerTime" -ForegroundColor Yellow
+    return $true
+  }
 
   try {
     Register-ScheduledTask -TaskName $TaskName -TaskPath "\$TaskBasePath\" -Action $Action -Trigger $Trigger -Settings $Settings -Force | Out-Null
@@ -104,7 +110,7 @@ function List-AutopilotTasks {
 
 # Admin-Prüfung
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
+if (-not $isAdmin -and -not $DryRun -and -not $ListTasks) {
   Write-Host "❌ Administrator-Rechte erforderlich!" -ForegroundColor Red
   exit 1
 }

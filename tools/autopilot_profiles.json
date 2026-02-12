@@ -1,0 +1,34 @@
+{
+  "daily": {
+    "verify_smoke": true,
+    "batch_limit": 3,
+    "canary_first": true,
+    "run_quality_regression": true,
+    "timeout_seconds": 900,
+    "retries": 1
+  },
+  "batch": {
+    "verify_smoke": false,
+    "batch_limit": 3,
+    "canary_first": true,
+    "run_quality_regression": false,
+    "timeout_seconds": 900,
+    "retries": 1
+  },
+  "qa-only": {
+    "verify_smoke": false,
+    "batch_limit": 0,
+    "canary_first": false,
+    "run_quality_regression": true,
+    "timeout_seconds": 600,
+    "retries": 0
+  },
+  "recovery": {
+    "verify_smoke": false,
+    "batch_limit": 1,
+    "canary_first": false,
+    "run_quality_regression": false,
+    "timeout_seconds": 900,
+    "retries": 0
+  }
+}

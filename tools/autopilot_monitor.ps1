@@ -164,6 +164,7 @@ function Show-AutopilotStatus {
     if ($kpi) {
       Write-Host "  YouTube Pass Rate: $($kpi.pass_rate * 100)%" -ForegroundColor Gray
       Write-Host "  Avg Quality Score: $($kpi.avg_quality_score)" -ForegroundColor Gray
+      if ($null -ne $kpi.degraded) { Write-Host "  Degraded: $($kpi.degraded)" -ForegroundColor Gray }
       Write-Host "  Top Fail Reasons: $($kpi.top_fail_reasons -join ', ')" -ForegroundColor Gray
     }
     Write-Host ""

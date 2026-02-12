@@ -19,6 +19,16 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - primary run
   - automatic fallback run with `--tts-provider offline_synth --no-music --style tech_authority` if primary fails
 
+## Safety/Hardening (implemented)
+- stale lock cleanup (`master.lock`) with max-age guard
+- preflight checks (venv/topics/disk)
+- step timeout + retry for transient failures
+- canary-before-batch in daily/batch profile
+- retention cleanup for old `dist/` and master run folders
+- atomic summary/latest JSON write
+- overnight report (`output/autopilot/overnight_report.{json,md}`)
+- latest pointer (`output/autopilot/master/latest.json`)
+
 ## Supporting Autopilots
 - `tools/thumbnail_experiment_autopilot.py`
   - multi-topic thumbnail A/B experiment leaderboard
@@ -34,6 +44,18 @@ pwsh ./tools/autopilot_launcher.ps1 -Mode MasterDaily
 pwsh ./tools/autopilot_launcher.ps1 -Mode MasterBatch
 pwsh ./tools/autopilot_launcher.ps1 -Mode MasterRecovery
 pwsh ./tools/autopilot_launcher.ps1 -Mode MasterQaOnly
+```
+
+## Scheduler (master)
+```powershell
+pwsh ./tools/autopilot_scheduler.ps1 -Frequency MasterDaily -Time 02:00
+pwsh ./tools/autopilot_scheduler.ps1 -Frequency MasterQaOnly -Time 06:00
+pwsh ./tools/autopilot_scheduler.ps1 -DryRun -Frequency MasterDaily -Time 02:00
+```
+
+## Morning Digest
+```powershell
+pwsh ./tools/morning_digest.ps1
 ```
 
 ## State Files

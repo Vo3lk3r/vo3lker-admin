@@ -51,10 +51,18 @@ def summarize(manifests: list[dict]) -> dict:
                 if value is False:
                     fail_reasons[key] = fail_reasons.get(key, 0) + 1
     top_reasons = sorted(fail_reasons.items(), key=lambda kv: kv[1], reverse=True)
+    recent_scores = quality_scores[:3]
+    older_scores = quality_scores[3:] if len(quality_scores) > 3 else quality_scores
+    recent_avg = mean(recent_scores) if recent_scores else 0.0
+    older_avg = mean(older_scores) if older_scores else recent_avg
+    degraded = (recent_avg + 3.0) < older_avg
     return {
         "runs": len(manifests),
         "pass_rate": round(mean(pass_flags), 3),
         "avg_quality_score": round(mean(quality_scores), 2),
+        "recent_avg_quality_score": round(recent_avg, 2),
+        "older_avg_quality_score": round(older_avg, 2),
+        "degraded": degraded,
         "avg_lufs": round(mean(lufs_values), 2),
         "top_fail_reasons": [k for k, _ in top_reasons[:3]] or ["none"],
     }
@@ -72,6 +80,8 @@ def main() -> int:
     out_path = root / args.out
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    latest = root / "output" / "autopilot" / "quality_regression_latest.json"
+    latest.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary))
     return 0
 
