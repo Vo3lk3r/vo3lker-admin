@@ -15,13 +15,27 @@ def _pick_variant(candidates: list[str], seed: str) -> str:
     return candidates[idx]
 
 
+def _enforce_hook_strength(hook: str, style: str) -> str:
+    strong_terms = ["warum", "fakt", "schock", "unglaublich", "klar", "jetzt", "wahrheit", "?"]
+    lower = hook.lower()
+    if any(term in lower for term in strong_terms):
+        return hook
+    if style == "tech_authority":
+        return f"Fakt ist: {hook}"
+    if style == "urban_impact":
+        return f"Klare Ansage: {hook}"
+    if style == "spiritual_deep":
+        return f"Eine Frage, die alles verändert: {hook}"
+    return f"Unglaublich, aber wahr: {hook}"
+
+
 def generate_script(topic_text: str, style: str = "mystery_shock") -> tuple[str, list[dict[str, str]]]:
     topic_clean = " ".join(topic_text.split())
     s = get_style_profile(style)["script"]
     hook_templates = [f"{s['hook_prefix']} {{topic}}"]
     hook_templates.extend([str(x) for x in s.get("hook_templates", []) if str(x).strip()])
     hook_tpl = _pick_variant(hook_templates, f"{style}:{topic_clean}:hook")
-    hook = hook_tpl.format(topic=topic_clean)
+    hook = _enforce_hook_strength(hook_tpl.format(topic=topic_clean), style=style)
 
     setup_variants = [str(s["setup"])]
     setup_variants.extend([str(x) for x in s.get("setup_variants", []) if str(x).strip()])
