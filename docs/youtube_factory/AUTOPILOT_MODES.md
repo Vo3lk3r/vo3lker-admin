@@ -72,6 +72,16 @@ pwsh ./tools/morning_digest.ps1
 pwsh ./tools/autopilot_sleep_safe.ps1 -Limit 1
 ```
 
+## OAuth Setup Helper
+```powershell
+pwsh ./tools/setup_youtube_oauth.ps1 `
+  -ClientJsonPath "input/secrets/youtube_client.json" `
+  -RefreshToken "<refresh_token>" `
+  -CtaBaseUrl "https://yourdomain.com"
+```
+- Generates: `output/autopilot/youtube_env.ps1`
+- `autopilot_sleep_safe.ps1` auto-loads this file when present.
+
 ## State Files
 - `output/autopilot/master_runs.jsonl`
 - `output/autopilot/master/<run_id>/summary.json`
