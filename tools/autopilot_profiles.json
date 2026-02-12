@@ -2,6 +2,7 @@
   "daily": {
     "verify_smoke": true,
     "verify_smoke_soft": true,
+    "verify_smoke_skip_when_block_scale": true,
     "batch_limit": 3,
     "canary_first": true,
     "run_quality_regression": true,

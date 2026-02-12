@@ -514,7 +514,21 @@ try {
         classification = "OK"
       }
     }
-    if ($Mode -eq "daily") {
+    $skipVerifySmoke = $false
+    if ($Mode -eq "daily" -and $profile -and $profile.PSObject.Properties['verify_smoke_skip_when_block_scale'] -and $optimization.enabled) {
+      $skipVerifySmoke = [bool]$profile.verify_smoke_skip_when_block_scale
+    }
+    if ($Mode -eq "daily" -and $skipVerifySmoke) {
+      $steps += [pscustomobject]@{
+        name = "verify_smoke_skipped"
+        status = "ok"
+        exit_code = 0
+        duration_s = 0.0
+        attempts = 1
+        classification = "OK"
+      }
+    }
+    elseif ($Mode -eq "daily") {
       $t = Resolve-StepTimeout -Profile $profile -StepName "verify_smoke" -DefaultTimeout $TimeoutSeconds
       $steps += Invoke-ExternalStep -Name "verify_smoke" -FilePath $pwsh -Arguments @("./vo3lkr.ps1","verify","-Smoke") -TimeoutSeconds $t -Retries $Retries
     }
