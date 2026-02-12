@@ -89,6 +89,8 @@ Includes quality + monetization + conversion summary.
 ```powershell
 pwsh ./tools/autopilot_sleep_safe.ps1 -Limit 1
 ```
+- Flow: `qa-only` gate -> soft `verify -Smoke` (warn-only) -> productive `batch` run -> morning digest.
+- Goal: overnight output should continue even when smoke verify is flaky.
 
 ## OAuth Setup Helper
 ```powershell
