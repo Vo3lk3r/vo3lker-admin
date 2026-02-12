@@ -140,6 +140,10 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 .\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event lead --source description --tier live
 .\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event sale --value 49 --source description --tier live
 ```
+Prefer validated helper for live events:
+```powershell
+.\.venv\Scripts\python.exe tools/youtube_live_event_capture.py --run-id 20260212_164222 --event click --source description
+```
 
 ## CSV Event Import
 ```powershell

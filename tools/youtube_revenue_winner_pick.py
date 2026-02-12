@@ -19,6 +19,8 @@ def main() -> int:
         choices=["all", "live", "imported", "synthetic"],
         help="Prefer winners from selected data tier (default: live).",
     )
+    parser.add_argument("--min-sales", type=int, default=1, help="Minimum sales required across picked winners.")
+    parser.add_argument("--min-profit-score", type=float, default=20.0, help="Minimum profit score for each winner.")
     parser.add_argument("--json-out", default="output/autopilot/revenue_winner_pick.json")
     parser.add_argument("--md-out", default="output/autopilot/revenue_winner_pick.md")
     args = parser.parse_args()
@@ -40,11 +42,17 @@ def main() -> int:
         key=lambda x: (float(x.get("profit_score", 0.0)), float(x.get("revenue", 0.0)), int(x.get("sales", 0))),
         reverse=True,
     )[: max(1, args.limit)]
+    winners = [w for w in winners if float(w.get("profit_score", 0.0)) >= float(args.min_profit_score)]
+    sales_total = sum(int(w.get("sales", 0)) for w in winners)
+    ok = len(winners) > 0 and sales_total >= int(args.min_sales)
     result = {
         "picked": len(winners),
         "winners": winners,
         "tier_filter": args.tier_filter,
-        "decision": "scale_top_winners" if winners else "insufficient_data",
+        "min_sales": int(args.min_sales),
+        "min_profit_score": float(args.min_profit_score),
+        "sales_total": int(sales_total),
+        "decision": "scale_top_winners" if ok else "insufficient_data",
     }
 
     json_path = root / args.json_out
