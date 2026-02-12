@@ -89,7 +89,7 @@ if sys.version_info < (3, 11):
 else:
     from asyncio import TaskGroup
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 from dependency_injector.wiring import Provide, inject
@@ -117,6 +117,7 @@ from src.utils.visualizer import get_visualizer
 if TYPE_CHECKING:
     from src.chaos_engine import ChaosEngine
 
+from src.agents.auction_engine import AuctionEngine
 from src.agents.autonomous_tool_manager import get_autonomous_tool_manager
 from src.agents.base import Agent, AgentConfig, AgentResult
 from src.agents.doc_synthesis import get_doc_synthesis_engine
@@ -219,9 +220,6 @@ try:
 except Exception:
     _tracer = None
     _tracing_available = False
-
-
-logger = get_logger(__name__)
 
 
 # Helper functions have been moved to the top of the file for import safety.
@@ -339,6 +337,8 @@ class AgentOrchestrator:
         omega_interlock: Any = Provide["omega_interlock"],
         eval_mesh: Any = Provide["eval_mesh"],
         arbitrage_engine: Any = Provide["arbitrage_engine"],
+        auction_engine: Any = Provide["auction_engine"],
+        nas_manager: Any = Provide["nas_manager"],
     ) -> None:
         """
         Initialize orchestrator with injected dependencies.
@@ -395,6 +395,12 @@ class AgentOrchestrator:
         self.arbitrage_engine = (
             arbitrage_engine if not isinstance(arbitrage_engine, Provide) else get_arbitrage_engine()
         )
+        self.auction_engine = (
+            auction_engine
+            if not isinstance(auction_engine, Provide)
+            else AuctionEngine(AgentConfig(name="auction_engine", agent_type="auction"))
+        )
+        self.nas_manager = nas_manager if not isinstance(nas_manager, Provide) else get_nas_manager()
         _register_shutdown_hook()
 
         # PHASE 131: Simulation Runner
@@ -674,6 +680,26 @@ class AgentOrchestrator:
         if os.getenv("VO3LK3R_TEST_MODE") == "1":
             return
         self.logger.info(f"Executing post-workflow hooks (Success: {result.success})")
+
+        # PHASE 160: Cross-Project Intelligence (Pattern Publishing)
+        if result.success and os.getenv("VO3LK3R_DISABLE_FEDERATION") != "1":
+            try:
+                from src.memory.federated_manager import get_federated_memory_manager
+
+                fed_memory = get_federated_memory_manager()
+                pattern_desc = f"Successful workflow pattern: {' -> '.join(workflow)}"
+                fed_memory.add(
+                    content=pattern_desc,
+                    metadata={
+                        "type": "workflow_pattern",
+                        "workflow": ",".join(workflow),
+                        "success_rate": 1.0,
+                        "timestamp": time.time(),
+                    },
+                )
+                self.logger.info("PHASE 160: Published successful workflow pattern to federated memory.")
+            except Exception as e:
+                self.logger.warning(f"PHASE 160: Failed to publish workflow pattern: {e}")
 
         # PHASE 160: Self-Healing Conflict Resolution Analysis
         if hasattr(self, "conflict_resolver"):
@@ -1160,10 +1186,18 @@ class AgentOrchestrator:
             if start_agents and not disable_speculation:
                 self.logger.info(f"PHASE 103: Triggering start speculation for: {', '.join(start_agents)}")
                 initial_spec_input = state_manager.dump_state() if hasattr(state_manager, "dump_state") else {}
+
+                # PHASE 110: Enrich speculation with workflow context
+                wf_context = f"Workflow execution for {', '.join(workflow)}"
+                initial_spec_input["workflow_goal"] = wf_context
+
                 for start_agent_name in start_agents:
                     asyncio.create_task(
                         self._trigger_speculation(start_agent_name, self._agents[start_agent_name], initial_spec_input)
                     )
+
+                # Initial prefetch for the whole workflow
+                asyncio.create_task(self.prefetcher.prefetch_for_workflow(workflow, [], workflow_context=wf_context))
 
             async def _run_agent_with_dependencies(agent_name: str) -> AgentResult:
                 # self.logger.info(f"PERF: Agent {agent_name} task started at {time.time() - start_time:.4f}s")
@@ -1205,8 +1239,85 @@ class AgentOrchestrator:
                     if agent_name in agent_results:
                         return agent_results[agent_name]
 
+                # PHASE 130: Omega Interlock Check
+                from src.governance.omega_interlock import InterlockStatus, OmegaInterlock
+
+                interlock = OmegaInterlock()
+                if interlock.status == InterlockStatus.LOCKED:
+                    self.logger.critical(f"PHASE 130: SYSTEM LOCKED by OmegaInterlock! Reason: {interlock.reason}")
+                    return AgentResult(
+                        agent_name=agent_name,
+                        status="failure",
+                        output={},
+                        duration_seconds=0.0,
+                        error=f"SYSTEM_LOCKED: {interlock.reason}",
+                    )
+
+                # PHASE 123: Policy Enforcement
+                from src.governance.policy_manager import FederatedPolicyManager, PolicyEffect
+
+                policy_mgr = FederatedPolicyManager()
+                await policy_mgr.load_policies()
+
+                # Simple check against agent name/goal
+                for policy in policy_mgr._policies.values():
+                    if (policy.scope == "global" or policy.scope == agent_name) and (
+                        policy.effect == PolicyEffect.DENY and policy.condition in node.agent.config.goal.lower()
+                    ):
+                        # Dummy logic: if "deny" keyword in goal and policy is DENY, block it
+                        self.logger.warning(f"PHASE 123: Action BLOCKED by policy {policy.id}: {policy.description}")
+                        return AgentResult(
+                            agent_name=agent_name,
+                            status="failure",
+                            output={},
+                            duration_seconds=0.0,
+                            error=f"POLICY_VIOLATION: {policy.description}",
+                        )
+
+                # PHASE 118: Persona Evolution
+                if os.getenv("VO3LK3R_DISABLE_EVOLUTION") != "1":
+                    from src.governance.persona_optimizer import PersonaOptimizer
+
+                    optimizer = PersonaOptimizer()
+
+                    # We optimize based on recent history (async to not block)
+                    async def evolve_persona():
+                        new_prompt = await optimizer.optimize_persona(
+                            agent_name=agent_name, current_prompt=node.agent.config.goal, goal=node.agent.config.goal
+                        )
+                        if new_prompt:
+                            self.logger.info(
+                                f"PHASE 118: Evolving persona for {agent_name}. New Prompt Length: {len(new_prompt)}"
+                            )
+                            # For now we don't hot-swap the prompt in the current run to maintain stability,
+                            # but it's recorded in the optimizer's history for future synthesis.
+
+                    asyncio.create_task(evolve_persona())
+
+                # PHASE 117: Predictive Resource Scaling (Metrics Recording)
+                from src.governance.resource_scaler import ResourceScaler
+
+                scaler = ResourceScaler()
+                t_start_res = time.perf_counter()
+
                 # Run the agent
                 result = await self._run_single_agent(agent_name, state_manager_override=use_state_manager)
+
+                t_end_res = time.perf_counter()
+                latency_ms = (t_end_res - t_start_res) * 1000
+                scaler.record_metrics(
+                    resource_id=f"agent_{agent_name}",
+                    usage_count=1,
+                    latency_ms=latency_ms,
+                    errors=1 if result.status == "failure" else 0,
+                )
+
+                # Check for scaling needs
+                scaling_decision = scaler.predict_scaling_needs(f"agent_{agent_name}")
+                if scaling_decision and scaling_decision.get("action") == "scale_up":
+                    self.logger.warning(
+                        f"PHASE 117: Resource Scaling required for {agent_name}: {scaling_decision['reason']}"
+                    )
                 agent_results[agent_name] = result
 
                 # PHASE 103: Trigger Speculative Execution for next agents
@@ -1219,12 +1330,14 @@ class AgentOrchestrator:
                     completed_in_workflow.append(agent_name)
 
                     # PHASE 110: Predictive Context Pre-fetching
+                    # For mid-workflow prefetching, we focus on the current state and next agents
                     asyncio.create_task(self.prefetcher.prefetch_for_workflow(workflow, completed_in_workflow))
 
                     # Trigger speculation for agents that might run AFTER this one
                     next_candidates = self.speculative_engine.predict_next_agents(
                         current_workflow=workflow, completed_agents=completed_in_workflow
                     )
+
                     for next_agent_name in next_candidates:
                         if (
                             next_agent_name in self._agents
@@ -1443,6 +1556,102 @@ class AgentOrchestrator:
                 error=error_msg,
             )
 
+    async def _get_model_for_agent(self, agent_name: str, goal: str) -> str:
+        """
+        PHASE 132: Dynamic Model Tiering (Adaptive Routing).
+        Selects the most cost-effective model based on task complexity and criticality.
+        """
+        # 1. Criticality Check
+        is_critical = (
+            "critical" in agent_name.lower() or "legal" in agent_name.lower() or "finance" in agent_name.lower()
+        )
+
+        # 2. Complexity Heuristic
+        complexity_keywords = ["analyze", "design", "architecture", "solve", "debug", "complex", "evaluate"]
+        is_complex = any(kw in goal.lower() for kw in complexity_keywords) or len(goal) > 300
+
+        # 3. Routing Logic
+        if is_critical or is_complex:
+            # High-tier for critical or complex tasks
+            model = os.getenv("VO3LK3R_HIGH_TIER_MODEL", "gpt-4o")
+            self.logger.info(f"PHASE 132: Routing {agent_name} to HIGH-TIER model ({model})")
+            return model
+
+        # Default to standard/cost-effective tier
+        model = os.getenv("VO3LK3R_STANDARD_MODEL", "gpt-4o-mini")
+        self.logger.debug(f"PHASE 132: Routing {agent_name} to STANDARD model ({model})")
+        return model
+
+    async def _get_model_for_agent(self, agent_name: str, goal: str) -> str:
+        """
+        PHASE 132: Dynamic Model Tiering (Adaptive Routing).
+        Selects the most cost-effective model based on task complexity and criticality.
+        """
+        # 1. Criticality Check
+        is_critical = (
+            "critical" in agent_name.lower()
+            or "legal" in agent_name.lower()
+            or "finance" in agent_name.lower()
+            or "governance" in agent_name.lower()
+        )
+
+        # 2. Complexity Heuristic
+        complexity_keywords = ["analyze", "design", "architecture", "solve", "debug", "complex", "evaluate"]
+        is_complex = any(kw in goal.lower() for kw in complexity_keywords) or len(goal) > 300
+
+        # 3. Routing Logic
+        if is_critical or is_complex:
+            # High-tier for critical or complex tasks
+            model = os.getenv("VO3LK3R_HIGH_TIER_MODEL", "gpt-4o")
+            self.logger.info(f"PHASE 132: Routing {agent_name} to HIGH-TIER model ({model})")
+            return model
+
+        # Default to standard/cost-effective tier
+        model = os.getenv("VO3LK3R_STANDARD_MODEL", "gpt-4o-mini")
+        self.logger.debug(f"PHASE 132: Routing {agent_name} to STANDARD model ({model})")
+        return model
+
+    async def _get_optimized_parameters(self, agent_name: str, goal: str) -> dict[str, Any]:
+        """
+        PHASE 146: Dynamic Parameter Tuning (NAS-lite).
+        Adjusts LLM parameters like temperature based on agent purpose.
+        """
+        params = {"temperature": 0.3, "top_p": 1.0}
+
+        # Creative tasks: higher temperature
+        creative_keywords = ["creative", "content", "draft", "brainstorm", "produce"]
+        if any(kw in agent_name.lower() or kw in goal.lower() for kw in creative_keywords):
+            params["temperature"] = 0.8
+            self.logger.debug(f"PHASE 146: Tuning {agent_name} for CREATIVITY (temp=0.8)")
+
+        # Precise tasks: lower temperature
+        precise_keywords = ["legal", "finance", "audit", "compliance", "check", "verify", "debug"]
+        if any(kw in agent_name.lower() or kw in goal.lower() for kw in precise_keywords):
+            params["temperature"] = 0.0
+            self.logger.debug(f"PHASE 146: Tuning {agent_name} for PRECISION (temp=0.0)")
+
+        return params
+
+    async def _get_federated_context(self, query: str, limit: int = 3) -> str:
+        """
+        PHASE 160: Federated Knowledge Injection.
+        Retrieves context from all federated repositories.
+        """
+        from src.memory.federated_manager import get_federated_memory_manager
+
+        federated_mgr = get_federated_memory_manager()
+        results = federated_mgr.search(query, limit=limit)
+
+        if not results:
+            return ""
+
+        context_parts = ["--- FEDERATED KNOWLEDGE INJECTION ---"]
+        for res in results:
+            source = res.metadata.get("source", "unknown")
+            context_parts.append(f"Source [{source}]: {res.content}")
+
+        return "\n".join(context_parts)
+
     async def _run_single_agent(
         self, agent_name: str, state_manager_override: SharedStateManager | None = None
     ) -> AgentResult:
@@ -1595,6 +1804,61 @@ class AgentOrchestrator:
 
                 if spec_result and spec_result.status == "failure":
                     self.logger.info(f"PHASE 103: Speculative failure for {agent_name} ignored. Executing normally...")
+
+                # PHASE 146: Neural Architecture Search (NAS) Lite - Dynamic Tuning
+                if not is_test_mode and os.getenv("VO3LK3R_DISABLE_NAS") != "1":
+                    self.logger.info(f"PHASE 146: Invoking NASManager for {agent_name} optimization...")
+                    try:
+                        arch_config = await self.nas_manager.search_optimal_architecture(
+                            task=node.agent.config.goal, category=node.agent.config.agent_type or "general"
+                        )
+                        self.logger.info(
+                            f"PHASE 146: NAS Suggestion: {arch_config.model_tier}, strategy={arch_config.prompt_strategy}"
+                        )
+
+                        # Apply NAS suggestions to input_data or agent config
+                        input_data["_nas_optimized"] = True
+                        input_data["_model_tier"] = arch_config.model_tier
+                        input_data["_prompt_strategy"] = arch_config.prompt_strategy
+                        input_data["_temperature"] = arch_config.temperature
+                        input_data["_max_tokens"] = arch_config.max_tokens
+                    except Exception as e:
+                        self.logger.error(f"PHASE 146: NAS Optimization failed: {e}")
+
+                # PHASE 070: Auction-Based Task Routing (Economic Selection)
+                if not is_test_mode and os.getenv("VO3LK3R_DISABLE_AUCTION") != "1":
+                    self.logger.info(f"PHASE 070: Starting Auction for task routing: {agent_name}")
+                    try:
+                        # Create an auction for this agent's capability
+                        auction_id = await self.auction_engine.create_auction(
+                            resource_type="agent_execution",
+                            description=f"Execution of {agent_name} for goal: {node.agent.config.goal}",
+                            min_bid=0.01,
+                            duration_min=1,
+                        )
+                        # The agent itself places a bid based on its current reputation and efficiency
+                        score = self.reputation.get_score(agent_name)
+                        bid_amount = max(
+                            0.01, 1.0 - score
+                        )  # Lower bid for higher reputation (cheaper to run efficient agents)
+
+                        await self.auction_engine.place_bid(
+                            {
+                                "auction_id": auction_id,
+                                "swarm_id": agent_name,
+                                "amount": bid_amount,
+                                "metadata": {"reputation": score},
+                            }
+                        )
+
+                        # Close auction immediately to get the winner (simplified for single-repo)
+                        winner_res = await self.auction_engine.close_auction({"auction_id": auction_id})
+                        if winner_res.status == "success":
+                            self.logger.info(
+                                f"PHASE 070: Auction {auction_id} won by {winner_res.output['winner']} with bid {winner_res.output['amount']}"
+                            )
+                    except Exception as e:
+                        self.logger.error(f"PHASE 070: Auction routing failed: {e}")
 
                 # Phase 68: Purpose Alignment Check
                 purpose_engine = get_purpose_engine()
@@ -1847,6 +2111,53 @@ class AgentOrchestrator:
                 sys.stderr.write(f"\n>>> [ORCHESTRATOR DEBUG] Calling {agent_name}.run()\n")
                 sys.stderr.flush()
 
+                # PHASE 122: Adversarial Injection Guard
+                if os.getenv("VO3LK3R_DISABLE_GUARD") != "1":
+                    from src.governance.adversarial_guard import AdversarialGuard
+
+                    guard = AdversarialGuard()
+                    guard_res = await guard.scan(str(input_data))
+                    if not guard_res.is_safe:
+                        error_msg = f"SECURITY ALERT: Adversarial input detected for agent {agent_name}! Threat Level: {guard_res.threat_level}. Patterns: {guard_res.detected_patterns}"
+                        self.logger.error(error_msg)
+                        return AgentResult(
+                            agent_name=agent_name,
+                            status="failure",
+                            output={},
+                            duration_seconds=0.0,
+                            error=f"ADVERSARIAL_INPUT_DETECTED: {guard_res.reasoning}",
+                        )
+
+                # PHASE 132: Dynamic Model Tiering (Adaptive Routing)
+                model_to_use = await self._get_model_for_agent(agent_name, node.agent.config.goal)
+                if hasattr(node.agent, "config"):
+                    cfg = node.agent.config
+                    try:
+                        cfg.model = model_to_use
+                    except Exception:
+                        # Some tests/agents use frozen AgentConfig dataclasses.
+                        with contextlib.suppress(Exception):
+                            node.agent.config = replace(cfg, model=model_to_use)
+
+                # PHASE 146: Dynamic Parameter Tuning
+                optimized_params = await self._get_optimized_parameters(agent_name, node.agent.config.goal)
+                if hasattr(node.agent.config, "llm_config"):
+                    with contextlib.suppress(Exception):
+                        node.agent.config.llm_config.update(optimized_params)
+                elif hasattr(node.agent.config, "temperature"):
+                    try:
+                        node.agent.config.temperature = optimized_params["temperature"]
+                    except Exception:
+                        with contextlib.suppress(Exception):
+                            node.agent.config = replace(node.agent.config, temperature=optimized_params["temperature"])
+
+                # PHASE 160: Federated Knowledge Injection
+                if os.getenv("VO3LK3R_DISABLE_FEDERATION") != "1":
+                    federated_context = await self._get_federated_context(node.agent.config.goal)
+                    if federated_context:
+                        self.logger.info(f"PHASE 160: Injecting federated knowledge for {agent_name}")
+                        input_data["_federated_context"] = federated_context
+
                 t_before_run = time.perf_counter()
                 self.logger.info(f"PHASE 110: [ORCHESTRATOR DEBUG] Calling {agent_name}.run()")
                 try:
@@ -1952,10 +2263,71 @@ class AgentOrchestrator:
                         # but here we focus on the cognitive acquisition and potential tool mapping.
                         result = await node.agent.run(input_data)
 
+            # PHASE 114+: General Diagnostic-Driven Self-Healing
+            if result.status == "failure" and os.getenv("VO3LK3R_DISABLE_HEALING") != "1":
+                self.logger.info(f"PHASE 114+: Agent {agent_name} failed. Triggering autonomous diagnosis...")
+                from src.agents.base import AgentConfig
+                from src.agents.tool_diagnosis import AutonomousToolDiagnosisAgent
+
+                diag_agent = AutonomousToolDiagnosisAgent(AgentConfig(name="DiagnosisAgent", agent_type="diagnosis"))
+                diag_res = await diag_agent.run(
+                    {
+                        "tool_name": agent_name,
+                        "last_error": result.error,
+                        "error_context": {
+                            "agent_goal": node.agent.config.goal,
+                            "input_data": str(input_data)[:500],
+                            "traceback": result.error,
+                        },
+                    }
+                )
+
+                if diag_res.status == "success" and diag_res.output.get("remediation"):
+                    remediation = diag_res.output["remediation"]
+                    self.logger.info(f"PHASE 114+: Diagnosis complete. Remediation: {remediation}")
+
+                    if "retry" in remediation.lower():
+                        self.logger.info(f"PHASE 114+: Attempting smart retry for {agent_name}...")
+                        result = await node.agent.run(input_data)
+                    elif "prompt" in remediation.lower() or "persona" in remediation.lower():
+                        # PHASE 140: Autonomous Prompt Synthesis (Self-Evolution)
+                        self.logger.info(f"PHASE 140: Triggering autonomous prompt synthesis for {agent_name}...")
+                        try:
+                            evolution_res = await self.meta_synthesizer.evolve_agent(
+                                agent_name=agent_name, failure_context=result.error, goal=node.agent.config.goal
+                            )
+                            if evolution_res.get("success"):
+                                self.logger.info(f"PHASE 140: Agent {agent_name} evolved. Retrying with new DNA...")
+                                result = await node.agent.run(input_data)
+                        except Exception as e:
+                            self.logger.error(f"PHASE 140: Prompt synthesis failed: {e}")
+                    elif "patch" in remediation.lower():
+                        self.logger.info(f"PHASE 142: Triggering autonomous tool synthesis for {agent_name}...")
+                        try:
+                            devops = self._agents.get("DevOpsEngineerAgent")
+                            if devops:
+                                patch_res = await devops.agent.run(
+                                    {
+                                        "action": "synthesize_tool",
+                                        "target_agent": agent_name,
+                                        "error_context": result.error,
+                                        "remediation_plan": remediation,
+                                    }
+                                )
+                                if patch_res.status == "success":
+                                    self.logger.info(
+                                        f"PHASE 142: Tool synthesized/patched for {agent_name}. Retrying..."
+                                    )
+                                    result = await node.agent.run(input_data)
+                            else:
+                                self.logger.warning("PHASE 142: DevOpsEngineerAgent not available for hotpatching.")
+                        except Exception as e:
+                            self.logger.error(f"PHASE 142: Tool synthesis failed: {e}")
+
             # PHASE 113: Multi-Model Cross-Validation (for critical agents)
             if result.status == "success" and (node.requires_approval or "critical" in agent_name.lower()):
-                if os.getenv("VO3LK3R_TEST_MODE") == "1":
-                    self.logger.info(f"PHASE 113: Cross-validation skipped in TEST_MODE for {agent_name}.")
+                if os.getenv("VO3LK3R_DISABLE_VALIDATION") == "1":
+                    self.logger.info(f"PHASE 113: Cross-validation disabled for {agent_name}.")
                 else:
                     self.logger.info(f"PHASE 113: Triggering cross-validation for critical agent: {agent_name}")
                     verification = await self.verifier.verify_output(
@@ -2003,6 +2375,26 @@ class AgentOrchestrator:
                             duration_seconds=result.duration_seconds,
                             error=f"PHASE 122: Output blocked by AdversarialGuard: {out_guard.reasoning}",
                         )
+
+                # PHASE 130+: Context Distillation & Memory Compression
+                if (
+                    result.status == "success"
+                    and os.getenv("VO3LK3R_DISABLE_DISTILLATION") != "1"
+                    and len(str(result.output)) > 5000
+                ):
+                    # Check memory usage/size periodically or based on result size
+                    self.logger.info(
+                        f"PHASE 130+: Large output detected for {agent_name}. Triggering memory distillation..."
+                    )
+                    from src.memory.compressor import MemoryCompressor
+                    from src.memory.distiller import MemoryDistiller
+
+                    distiller = MemoryDistiller()
+                    compressor = MemoryCompressor()
+
+                    # Background distillation to avoid blocking
+                    asyncio.create_task(distiller.distill_recent_memories(topic=agent_name))
+                    asyncio.create_task(compressor.compress_memory(query=agent_name))
 
                 # PHASE 116: Emotional Resonance & Drift Monitoring
                 if result.status == "success":
