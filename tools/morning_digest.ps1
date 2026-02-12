@@ -19,6 +19,7 @@ $profitDashboard = Join-Path $RepoRoot "output\autopilot\profit_dashboard.json"
 $toolingAudit = Join-Path $RepoRoot "output\autopilot\tooling_audit.json"
 $liveSignalGate = Join-Path $RepoRoot "output\autopilot\live_signal_gate.json"
 $blindspotAudit = Join-Path $RepoRoot "output\autopilot\blindspot_audit.json"
+$gateEscalation = Join-Path $RepoRoot "output\autopilot\gate_escalation_report.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -33,6 +34,7 @@ $pd = $(if (Test-Path $profitDashboard) { Get-Content $profitDashboard -Raw | Co
 $ta = $(if (Test-Path $toolingAudit) { Get-Content $toolingAudit -Raw | ConvertFrom-Json } else { $null })
 $lg = $(if (Test-Path $liveSignalGate) { Get-Content $liveSignalGate -Raw | ConvertFrom-Json } else { $null })
 $ba = $(if (Test-Path $blindspotAudit) { Get-Content $blindspotAudit -Raw | ConvertFrom-Json } else { $null })
+$ge = $(if (Test-Path $gateEscalation) { Get-Content $gateEscalation -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -74,6 +76,7 @@ if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
 if ($lg.ok -ne $true) { $nextActions += "live_signal_gate_blocked_collect_verified_live_events" }
 if ($ba.decision -eq "block_scale") { $nextActions += "blindspot_audit_blocks_scaling_fix_high_severity_findings" }
+if ($ge.decision -eq "escalate_next_week") { $nextActions += "prepare_next_week_gate_hardening" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -142,6 +145,13 @@ $md = @"
 - findings_total: $($ba.findings_total)
 - high/medium/low: $($ba.high_count)/$($ba.medium_count)/$($ba.low_count)
 - top_actions: $($ba.top_actions -join '; ')
+
+## Gate Escalation
+- decision: $($ge.decision)
+- reason: $($ge.reason)
+- current publish/live: $($ge.current_thresholds.publish_ready_rate)/$($ge.current_thresholds.live_ready_rate)
+- next week publish/live: $($ge.next_week_thresholds.publish_ready_rate)/$($ge.next_week_thresholds.live_ready_rate)
+- metrics publish/live: $($ge.current_metrics.publish_ready_rate)/$($ge.current_metrics.live_ready_rate)
 
 ## Profit Dashboard
 - conversion_readiness: $($pd.conversion_readiness)/100
