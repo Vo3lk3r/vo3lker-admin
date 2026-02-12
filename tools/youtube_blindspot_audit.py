@@ -137,6 +137,7 @@ def _build(
         )
 
     ready_rate = _as_float(publish_readiness.get("publish_ready_rate"), 0.0)
+    live_ready_rate = _as_float(publish_readiness.get("live_ready_rate"), 0.0)
     if ready_rate < 0.7:
         _add_finding(
             findings,
@@ -145,6 +146,15 @@ def _build(
             f"publish_ready_rate={ready_rate:.2f}",
             "Too few runs are publish-ready, creating throughput waste.",
             "Fix recurring readiness blockers before increasing run count.",
+        )
+    if live_ready_rate < 0.3:
+        _add_finding(
+            findings,
+            "live_ready_rate_low",
+            "high",
+            f"live_ready_rate={live_ready_rate:.2f}",
+            "Too few runs are truly monetization-live-ready with real CTA base URL.",
+            "Configure live CTA base URL and refresh token to move from placeholder to live links.",
         )
 
     ffmpeg_ok = bool((tooling.get("executables") or {}).get("ffmpeg"))

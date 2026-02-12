@@ -260,6 +260,7 @@ def main() -> int:
         "conversion_tracking": {
             "campaign_id": run_id,
             "links_count": len(metadata.get("conversion_links", [])),
+            "link_mode": str(metadata.get("conversion_link_mode", "unknown")),
             "events_log": "output/autopilot/conversion_events.jsonl",
         },
         "quarantine": quarantine_info or {"enabled": False},

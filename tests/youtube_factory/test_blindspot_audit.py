@@ -9,7 +9,7 @@ def test_blindspot_blocks_scale_when_live_signal_missing() -> None:
         monetization={"monetization_readiness": 70},
         conversion_all={"conversion_readiness": 65},
         conversion_live={"events_total": 2, "sales": 0},
-        publish_readiness={"publish_ready_rate": 0.4},
+        publish_readiness={"publish_ready_rate": 0.4, "live_ready_rate": 0.1},
         live_signal_gate={"ok": False, "decision": "insufficient_live_signal"},
         tooling={"executables": {"ffmpeg": False}},
     )
@@ -24,7 +24,7 @@ def test_blindspot_scale_ready_when_core_metrics_are_good() -> None:
         monetization={"monetization_readiness": 92},
         conversion_all={"conversion_readiness": 88},
         conversion_live={"events_total": 20, "sales": 3},
-        publish_readiness={"publish_ready_rate": 0.85},
+        publish_readiness={"publish_ready_rate": 0.85, "live_ready_rate": 0.8},
         live_signal_gate={"ok": True, "decision": "scale_allowed"},
         tooling={"executables": {"ffmpeg": True}},
     )

@@ -120,6 +120,8 @@ $md = @"
 ## Publish Readiness
 - ready_rate: $($p.publish_ready_rate)
 - ready_runs: $($p.publish_ready_runs)/$($p.runs_checked)
+- live_ready_rate: $($p.live_ready_rate)
+- live_ready_runs: $($p.live_ready_runs)/$($p.runs_checked)
 - top_ready_runs: $($p.top_ready_runs -join ', ')
 
 ## Revenue Winner Pick

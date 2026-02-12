@@ -48,7 +48,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 - `tools/youtube_conversion_report.py`
   - computes clicks/leads/sales/revenue readiness from events + manifests
 - `tools/youtube_publish_readiness.py`
-  - checks run-level publish gate (QA + links + CTA + chapters)
+  - checks run-level publish gate (QA + links + CTA + chapters) and reports `publish_ready_rate` + `live_ready_rate`
 - `tools/youtube_revenue_winner_pick.py`
   - picks top revenue/profit runs for scaling decisions
 - `tools/youtube_profit_dashboard.py`

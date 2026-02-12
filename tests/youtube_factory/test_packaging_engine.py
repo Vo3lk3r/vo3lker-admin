@@ -54,4 +54,7 @@ def test_build_metadata_omits_conversion_links_without_cta_base(monkeypatch) -> 
     metadata = build_metadata(
         "KI Automatisierung", [{"start": 0.0, "end": 1.0, "text": "Hook"}], style="tech_authority"
     )
-    assert metadata.get("conversion_links") == []
+    links = metadata.get("conversion_links", [])
+    assert len(links) == 2
+    assert links[0].startswith("https://example.com/")
+    assert metadata.get("conversion_link_mode") == "placeholder"

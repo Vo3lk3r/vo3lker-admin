@@ -40,7 +40,7 @@ def _slugify(value: str) -> str:
 def _build_conversion_links(topic: str, style: str, run_id: str | None = None) -> list[str]:
     base = (os.environ.get("VO3LK3R_CTA_BASE_URL") or "").strip().rstrip("/")
     if not base:
-        return []
+        base = "https://example.com"
     default_path = (os.environ.get("VO3LK3R_CTA_DEFAULT_PATH") or "/offer").strip()
     if not default_path.startswith("/"):
         default_path = "/" + default_path
@@ -144,6 +144,7 @@ def build_metadata(
         "Schreib deinen nächsten konkreten Schritt in die Kommentare.",
     ]
     conversion_links = _build_conversion_links(base, style=style, run_id=run_id)
+    conversion_link_mode = "live" if (os.environ.get("VO3LK3R_CTA_BASE_URL") or "").strip() else "placeholder"
     return {
         "title_suggestions": titles,
         "description": description,
@@ -153,6 +154,7 @@ def build_metadata(
         "chapters": chapters,
         "style": style,
         "conversion_links": conversion_links,
+        "conversion_link_mode": conversion_link_mode,
     }
 
 

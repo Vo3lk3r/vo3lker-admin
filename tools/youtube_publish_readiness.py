@@ -25,19 +25,30 @@ def _check_run(dist_dir: Path) -> dict:
     upload_kit = dist_dir / "upload_kit"
     has_links_file = (upload_kit / "links.txt").exists() and (upload_kit / "links.txt").stat().st_size > 0
     conversion_links = metadata.get("conversion_links", []) if isinstance(metadata, dict) else []
+    conversion_link_mode = str(metadata.get("conversion_link_mode", "unknown")).strip().lower()
     cta_variants = metadata.get("cta_variants", []) if isinstance(metadata, dict) else []
     qa_pass = bool(manifest.get("checks", {}).get("qa_passed", False))
     gate_checks = {
         "qa_passed": qa_pass and "Status: **PASS**" in qa_text,
         "has_conversion_links": bool(conversion_links) or has_links_file,
+        "has_live_conversion_links": conversion_link_mode == "live",
         "has_cta_variants": isinstance(cta_variants, list) and len(cta_variants) >= 2,
         "has_upload_kit": upload_kit.exists(),
         "has_chapters": (upload_kit / "chapters.txt").exists(),
     }
-    ready = all(gate_checks.values())
+    publish_ready = (
+        gate_checks["qa_passed"]
+        and gate_checks["has_conversion_links"]
+        and gate_checks["has_cta_variants"]
+        and gate_checks["has_upload_kit"]
+        and gate_checks["has_chapters"]
+    )
+    monetization_live_ready = publish_ready and gate_checks["has_live_conversion_links"]
     return {
         "run_id": dist_dir.name,
-        "publish_ready": ready,
+        "publish_ready": publish_ready,
+        "monetization_live_ready": monetization_live_ready,
+        "conversion_link_mode": conversion_link_mode,
         "checks": gate_checks,
     }
 
@@ -55,11 +66,15 @@ def main() -> int:
     run_dirs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     checks = [_check_run(p) for p in run_dirs[: max(1, args.window)]]
     ready = [c for c in checks if c["publish_ready"]]
+    live_ready = [c for c in checks if c.get("monetization_live_ready")]
     payload = {
         "runs_checked": len(checks),
         "publish_ready_runs": len(ready),
         "publish_ready_rate": round((len(ready) / len(checks)) if checks else 0.0, 3),
+        "live_ready_runs": len(live_ready),
+        "live_ready_rate": round((len(live_ready) / len(checks)) if checks else 0.0, 3),
         "top_ready_runs": [c["run_id"] for c in ready[:5]],
+        "top_live_ready_runs": [c["run_id"] for c in live_ready[:5]],
         "details": checks[:20],
     }
 
@@ -74,12 +89,17 @@ def main() -> int:
         f"- runs_checked: {payload['runs_checked']}",
         f"- publish_ready_runs: {payload['publish_ready_runs']}",
         f"- publish_ready_rate: {payload['publish_ready_rate']}",
+        f"- live_ready_runs: {payload['live_ready_runs']}",
+        f"- live_ready_rate: {payload['live_ready_rate']}",
         f"- top_ready_runs: {', '.join(payload['top_ready_runs'])}",
+        f"- top_live_ready_runs: {', '.join(payload['top_live_ready_runs'])}",
         "",
         "## Details",
     ]
     for d in payload["details"]:
-        lines.append(f"- {d['run_id']}: {'READY' if d['publish_ready'] else 'BLOCKED'} ({d['checks']})")
+        state = "READY" if d["publish_ready"] else "BLOCKED"
+        live_state = "LIVE_READY" if d.get("monetization_live_ready") else "NOT_LIVE_READY"
+        lines.append(f"- {d['run_id']}: {state}/{live_state} ({d['checks']})")
     md_path.write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False))
     return 0
