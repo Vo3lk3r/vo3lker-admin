@@ -257,6 +257,11 @@ def main() -> int:
             "captions_mode": "phrase_weighted_chunking",
             "visual_mode": "motion_text_templates",
         },
+        "conversion_tracking": {
+            "campaign_id": run_id,
+            "links_count": len(metadata.get("conversion_links", [])),
+            "events_log": "output/autopilot/conversion_events.jsonl",
+        },
         "quarantine": quarantine_info or {"enabled": False},
     }
     write_run_manifest(dist_dir / "run_manifest.json", manifest)

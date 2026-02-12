@@ -11,12 +11,14 @@ $out = Join-Path $RepoRoot "output\autopilot\morning_digest.md"
 $overnight = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $quality = Join-Path $RepoRoot "output\autopilot\quality_regression.json"
 $monetization = Join-Path $RepoRoot "output\autopilot\monetization_audit.json"
+$conversion = Join-Path $RepoRoot "output\autopilot\conversion_report.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
 $ov = $(if (Test-Path $overnight) { Get-Content $overnight -Raw | ConvertFrom-Json } else { $null })
 $q = $(if (Test-Path $quality) { Get-Content $quality -Raw | ConvertFrom-Json } else { $null })
 $m = $(if (Test-Path $monetization) { Get-Content $monetization -Raw | ConvertFrom-Json } else { $null })
+$c = $(if (Test-Path $conversion) { Get-Content $conversion -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -52,6 +54,7 @@ if ($q.degraded -eq $true) { $nextActions += "reduce_batch_limit_and_retest" }
 if ($failStreak -ge 2) { $nextActions += "investigate_fail_streak_before_night_run" }
 if ($m.monetization_readiness -lt 85) { $nextActions += "raise_monetization_readiness_to_85_plus" }
 if ($m.blockers -contains "utm_links_coverage_below_80pct") { $nextActions += "increase_utm_link_coverage_in_recent_runs" }
+if ($c.conversion_readiness -lt 80) { $nextActions += "increase_real_conversion_events_tracking" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -81,6 +84,12 @@ $md = @"
 - readiness: $($m.monetization_readiness)/100
 - blockers: $($m.blockers -join ', ')
 - top_actions: $($m.actions -join '; ')
+
+## Conversion
+- readiness: $($c.conversion_readiness)/100
+- clicks/leads/sales: $($c.clicks)/$($c.leads)/$($c.sales)
+- revenue_total: $($c.revenue_total)
+- top_actions: $($c.actions -join '; ')
 
 ## Stability
 - fail_streak: $failStreak

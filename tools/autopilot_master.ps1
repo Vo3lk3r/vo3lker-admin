@@ -481,6 +481,8 @@ try {
     }
     $t = Resolve-StepTimeout -Profile $profile -StepName "monetization_audit" -DefaultTimeout 180
     $steps += Invoke-ExternalStep -Name "monetization_audit" -FilePath $py -Arguments @("tools/youtube_monetization_audit.py","--window","20","--json-out","output/autopilot/monetization_audit.json","--md-out","output/autopilot/monetization_audit.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "conversion_report" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--json-out","output/autopilot/conversion_report.json","--md-out","output/autopilot/conversion_report.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
@@ -489,6 +491,8 @@ try {
     $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "monetization_audit" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "monetization_audit" -FilePath $py -Arguments @("tools/youtube_monetization_audit.py","--window","20","--json-out","output/autopilot/monetization_audit.json","--md-out","output/autopilot/monetization_audit.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "conversion_report" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--json-out","output/autopilot/conversion_report.json","--md-out","output/autopilot/conversion_report.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")

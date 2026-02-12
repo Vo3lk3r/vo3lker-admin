@@ -45,6 +45,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - creates `output/autopilot/content_calendar.csv`
 - `tools/youtube_quality_regression.py`
   - computes pass-rate, avg score, top fail reasons from recent runs
+- `tools/youtube_conversion_report.py`
+  - computes clicks/leads/sales/revenue readiness from events + manifests
 
 ## Combined Operations
 ```powershell
@@ -66,6 +68,7 @@ pwsh ./tools/autopilot_scheduler.ps1 -DryRun -Frequency MasterDaily -Time 02:00
 ```powershell
 pwsh ./tools/morning_digest.ps1
 ```
+Includes quality + monetization + conversion summary.
 
 ## Sleep-Safe One-Command
 ```powershell
@@ -110,8 +113,17 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/master_runs.jsonl`
 - `output/autopilot/master/<run_id>/summary.json`
 - `output/autopilot/quality_regression.json`
+- `output/autopilot/conversion_report.json`
+- `output/autopilot/conversion_events.jsonl`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
+
+## Conversion Event Logging
+```powershell
+.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event click --source description
+.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event lead --source description
+.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event sale --value 49 --source description
+```
 
 ## Monetization Env Vars
 - `YOUTUBE_CLIENT_ID`

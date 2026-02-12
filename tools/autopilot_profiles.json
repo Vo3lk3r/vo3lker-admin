@@ -15,6 +15,7 @@
       "youtube_batch": 900,
       "quality_regression": 180,
       "monetization_audit": 180,
+      "conversion_report": 120,
       "schema_validate": 120,
       "recovery_auto": 900
     }
@@ -48,7 +49,8 @@
     "step_timeouts": {
       "youtube_tests": 600,
       "quality_regression": 180,
-      "monetization_audit": 120
+      "monetization_audit": 120,
+      "conversion_report": 120
     }
   },
   "recovery": {
