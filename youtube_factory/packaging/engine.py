@@ -22,6 +22,9 @@ def _normalize_title(title: str) -> str:
     t = " ".join(title.split())
     # Collapse repeated leading "Warum".
     t = t.replace("Warum Warum ", "Warum ")
+    t = t.replace("über Warum ", "über ")
+    t = t.replace("mit Warum ", "mit ")
+    t = t.replace(": Warum ", ": ")
     t = t.replace("??", "?")
     return t.strip()
 
@@ -29,6 +32,8 @@ def _normalize_title(title: str) -> str:
 def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str]:
     base = topic.strip().rstrip(".")
     base_no_warum = base[6:].strip() if base.lower().startswith("warum ") else base
+    if not base_no_warum:
+        base_no_warum = base
     profile = get_style_profile(style)
     prefixes = profile.get("metadata", {}).get("title_prefixes", [])
     benchmark_templates = profile.get("metadata", {}).get("benchmark_templates", [])
@@ -57,10 +62,10 @@ def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str
     templates.extend([str(tpl) for tpl in benchmark_templates if str(tpl).strip()])
     items = []
     for tpl in templates:
-        if tpl.lower().startswith("warum {base}"):
-            items.append(tpl.format(base=base_no_warum))
-        else:
-            items.append(tpl.format(base=base))
+        lower = tpl.lower()
+        use_no_warum = lower.startswith("warum {base}") or "über {base}" in lower or "mit {base}" in lower
+        fmt_base = base_no_warum if use_no_warum else base
+        items.append(tpl.format(base=fmt_base))
     for p in prefixes:
         items.extend(
             [

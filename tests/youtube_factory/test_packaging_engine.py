@@ -23,6 +23,8 @@ def test_metadata_contains_variants() -> None:
 def test_title_normalization_avoids_double_warum() -> None:
     titles = build_title_suggestions("Warum Prozesse helfen", style="tech_authority", count=24)
     assert not any("Warum Warum" in t for t in titles)
+    assert not any("über Warum " in t for t in titles)
+    assert not any("mit Warum " in t for t in titles)
 
 
 def test_write_upload_kit(tmp_path: Path) -> None:
