@@ -69,10 +69,16 @@ foreach ($run in ($history | Sort-Object started_at -Descending)) {
 $lastGood = $history | Sort-Object started_at -Descending | Where-Object { $_.status -eq "ok" } | Select-Object -First 1
 $topStepFails = @{}
 foreach ($run in $history) {
+  $runInOptimization = $false
+  if ($run.PSObject.Properties['optimization_mode'] -and $run.optimization_mode -and $run.optimization_mode.PSObject.Properties['enabled']) {
+    $runInOptimization = [bool]$run.optimization_mode.enabled
+  }
   foreach ($step in @($run.steps)) {
     if ($step.status -ne "ok") {
       $name = [string]$step.name
       if ([string]::IsNullOrWhiteSpace($name)) { continue }
+      if ($name -like "*_skipped") { continue }
+      if ($runInOptimization -and $name -eq "live_signal_gate") { continue }
       if (-not $topStepFails.ContainsKey($name)) { $topStepFails[$name] = 0 }
       $topStepFails[$name]++
     }
