@@ -78,3 +78,10 @@ pwsh ./tools/autopilot_sleep_safe.ps1 -Limit 1
 - `output/autopilot/quality_regression.json`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
+
+## Monetization Env Vars
+- `YOUTUBE_CLIENT_ID`
+- `YOUTUBE_CLIENT_SECRET`
+- `YOUTUBE_REFRESH_TOKEN`
+- `VO3LK3R_CTA_BASE_URL` (example: `https://yourdomain.com`)
+- `VO3LK3R_CTA_DEFAULT_PATH` (optional, default: `/offer`)

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 from pathlib import Path
 
 from youtube_factory.styles import get_style_profile
@@ -27,6 +29,28 @@ def _normalize_title(title: str) -> str:
     t = t.replace(": Warum ", ": ")
     t = t.replace("??", "?")
     return t.strip()
+
+
+def _slugify(value: str) -> str:
+    lower = value.lower()
+    lower = re.sub(r"[^a-z0-9]+", "-", lower)
+    return lower.strip("-") or "topic"
+
+
+def _build_conversion_links(topic: str, style: str, run_id: str | None = None) -> list[str]:
+    base = (os.environ.get("VO3LK3R_CTA_BASE_URL") or "").strip().rstrip("/")
+    if not base:
+        return []
+    default_path = (os.environ.get("VO3LK3R_CTA_DEFAULT_PATH") or "/offer").strip()
+    if not default_path.startswith("/"):
+        default_path = "/" + default_path
+    topic_slug = _slugify(topic)
+    campaign = run_id or f"{style}-{topic_slug}"
+    links = [
+        f"{base}{default_path}?utm_source=youtube&utm_medium=organic&utm_campaign={campaign}&utm_content=desc_primary",
+        f"{base}{default_path}?utm_source=youtube&utm_medium=organic&utm_campaign={campaign}&utm_content=comment_pin",
+    ]
+    return links
 
 
 def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str]:
@@ -80,7 +104,7 @@ def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str
 
 
 def build_metadata(
-    topic: str, caption_segments: list[dict[str, float | str]], style: str = "mystery_shock"
+    topic: str, caption_segments: list[dict[str, float | str]], style: str = "mystery_shock", run_id: str | None = None
 ) -> dict[str, object]:
     base = topic.strip().rstrip(".")
     profile = get_style_profile(style)
@@ -119,6 +143,7 @@ def build_metadata(
         "Speichere das Video und setze heute den ersten Schritt um.",
         "Schreib deinen nächsten konkreten Schritt in die Kommentare.",
     ]
+    conversion_links = _build_conversion_links(base, style=style, run_id=run_id)
     return {
         "title_suggestions": titles,
         "description": description,
@@ -127,6 +152,7 @@ def build_metadata(
         "hashtags": hashtags,
         "chapters": chapters,
         "style": style,
+        "conversion_links": conversion_links,
     }
 
 
@@ -143,16 +169,19 @@ def write_upload_kit(dist_dir: Path, metadata: dict[str, object]) -> dict[str, s
     descriptions = metadata.get("description_variants", [metadata.get("description", "")])
     hashtags = metadata.get("hashtags", [])
     chapters = metadata.get("chapters", [])
+    conversion_links = metadata.get("conversion_links", [])
 
     title_file = kit_dir / "title_candidates.txt"
     desc_file = kit_dir / "description.txt"
     hashtags_file = kit_dir / "hashtags.txt"
     chapters_file = kit_dir / "chapters.txt"
+    links_file = kit_dir / "links.txt"
 
     title_file.write_text("\n".join(f"- {t}" for t in titles), encoding="utf-8")
     desc_file.write_text("\n\n---\n\n".join(str(d) for d in descriptions), encoding="utf-8")
     hashtags_file.write_text(" ".join(str(h) for h in hashtags), encoding="utf-8")
     chapters_file.write_text("\n".join(str(c) for c in chapters), encoding="utf-8")
+    links_file.write_text("\n".join(str(link) for link in conversion_links), encoding="utf-8")
 
     return {
         "dir": str(kit_dir),
@@ -160,4 +189,5 @@ def write_upload_kit(dist_dir: Path, metadata: dict[str, object]) -> dict[str, s
         "description": str(desc_file),
         "hashtags": str(hashtags_file),
         "chapters": str(chapters_file),
+        "links": str(links_file),
     }

@@ -162,7 +162,7 @@ def main() -> int:
     )
 
     step_t = time.time()
-    metadata = build_metadata(topic, caption_segments, style=args.style)
+    metadata = build_metadata(topic, caption_segments, style=args.style, run_id=run_id)
     metadata["thumbnail_selection"] = thumb_result
     upload_kit = write_upload_kit(dist_dir, metadata)
     metadata["upload_kit"] = upload_kit
@@ -237,6 +237,7 @@ def main() -> int:
                 "description": "upload_kit/description.txt",
                 "hashtags": "upload_kit/hashtags.txt",
                 "chapters": "upload_kit/chapters.txt",
+                "links": "upload_kit/links.txt",
             },
             "qa_report": "QA_REPORT.md",
         },

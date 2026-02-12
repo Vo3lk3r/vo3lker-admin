@@ -36,3 +36,22 @@ def test_write_upload_kit(tmp_path: Path) -> None:
     assert Path(result["description"]).exists()
     assert Path(result["hashtags"]).exists()
     assert Path(result["chapters"]).exists()
+    assert Path(result["links"]).exists()
+
+
+def test_build_metadata_includes_conversion_links_when_cta_base_set(monkeypatch) -> None:
+    monkeypatch.setenv("VO3LK3R_CTA_BASE_URL", "https://example.com")
+    metadata = build_metadata(
+        "KI Automatisierung", [{"start": 0.0, "end": 1.0, "text": "Hook"}], style="tech_authority", run_id="run123"
+    )
+    links = metadata.get("conversion_links", [])
+    assert len(links) == 2
+    assert "utm_campaign=run123" in links[0]
+
+
+def test_build_metadata_omits_conversion_links_without_cta_base(monkeypatch) -> None:
+    monkeypatch.delenv("VO3LK3R_CTA_BASE_URL", raising=False)
+    metadata = build_metadata(
+        "KI Automatisierung", [{"start": 0.0, "end": 1.0, "text": "Hook"}], style="tech_authority"
+    )
+    assert metadata.get("conversion_links") == []

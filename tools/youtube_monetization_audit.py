@@ -45,6 +45,8 @@ def _audit(manifests: list[dict]) -> dict:
     hook_scores = []
     max_cps = []
     styles: list[str] = []
+    runs_with_links = 0
+    runs_with_chapters = 0
     for m in manifests:
         checks = m.get("checks", {})
         qa_pass.append(1 if checks.get("qa_passed") else 0)
@@ -53,6 +55,11 @@ def _audit(manifests: list[dict]) -> dict:
         hook_scores.append(float(qm.get("hook", {}).get("hook_score", 0)))
         max_cps.append(float(qm.get("captions", {}).get("max_cps", 0)))
         styles.append(str(m.get("inputs", {}).get("style", "")))
+        upload_kit = m.get("outputs", {}).get("upload_kit", {})
+        if isinstance(upload_kit, dict) and upload_kit.get("links"):
+            runs_with_links += 1
+        if upload_kit.get("chapters"):
+            runs_with_chapters += 1
 
     blockers: list[str] = []
     actions: list[str] = []
@@ -69,12 +76,25 @@ def _audit(manifests: list[dict]) -> dict:
         blockers.append("caption_pacing_too_fast")
         actions.append("tighten_caption_segmentation")
 
-    if not os.environ.get("YOUTUBE_API_KEY"):
-        blockers.append("youtube_upload_not_live")
-        actions.append("configure_oauth_upload_flow")
-    if not os.environ.get("VO3LK3R_SHOPIFY_ACCESS_TOKEN"):
-        blockers.append("commerce_attribution_not_live")
-        actions.append("configure_shopify_and_utm_tracking")
+    oauth_required = (
+        "YOUTUBE_CLIENT_ID",
+        "YOUTUBE_CLIENT_SECRET",
+        "YOUTUBE_REFRESH_TOKEN",
+    )
+    missing_oauth = [key for key in oauth_required if not os.environ.get(key)]
+    if missing_oauth:
+        blockers.append("youtube_oauth_not_configured")
+        actions.append("configure_youtube_oauth_credentials")
+    if not os.environ.get("VO3LK3R_CTA_BASE_URL"):
+        blockers.append("conversion_base_url_not_configured")
+        actions.append("set_vo3lkr_cta_base_url")
+
+    if runs_with_links < max(1, int(len(manifests) * 0.8)):
+        blockers.append("utm_links_coverage_below_80pct")
+        actions.append("ensure_metadata_writes_upload_kit_links")
+    if runs_with_chapters < max(1, int(len(manifests) * 0.9)):
+        blockers.append("chapter_coverage_below_90pct")
+        actions.append("ensure_upload_kit_includes_chapters")
 
     style_mix = sorted({s for s in styles if s})
     if len(style_mix) < 2:
@@ -98,6 +118,8 @@ def _audit(manifests: list[dict]) -> dict:
         "avg_quality_score": round(mean(quality), 2),
         "avg_hook_score": round(mean(hook_scores), 2),
         "avg_caption_max_cps": round(mean(max_cps), 2),
+        "runs_with_links": runs_with_links,
+        "runs_with_chapters": runs_with_chapters,
         "styles_seen": style_mix,
         "monetization_readiness": readiness,
         "blockers": blockers,
@@ -114,6 +136,8 @@ def _write_md(path: Path, payload: dict) -> None:
         f"- avg_quality_score: {payload['avg_quality_score']}",
         f"- avg_hook_score: {payload['avg_hook_score']}",
         f"- avg_caption_max_cps: {payload['avg_caption_max_cps']}",
+        f"- runs_with_links: {payload.get('runs_with_links', 0)}",
+        f"- runs_with_chapters: {payload.get('runs_with_chapters', 0)}",
         f"- monetization_readiness: {payload['monetization_readiness']}/100",
         f"- styles_seen: {', '.join(payload.get('styles_seen', []))}",
         "",
