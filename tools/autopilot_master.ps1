@@ -612,6 +612,15 @@ try {
       $skipLiveSignalGate = [bool]$profile.live_signal_gate_skip_when_block_scale
     }
     if ($skipLiveSignalGate) {
+      Write-AtomicJson -Path (Join-Path $RepoRoot "output/autopilot/live_signal_gate.json") -Payload ([ordered]@{
+          ok = $false
+          decision = "skipped_block_scale"
+          reason = "optimization_mode_active"
+          live_events = 0
+          sales = 0
+          min_live_events = 10
+          min_live_sales = 1
+        })
       $steps += [pscustomobject]@{
         name = "live_signal_gate_skipped"
         status = "ok"
@@ -662,6 +671,15 @@ try {
       $skipLiveSignalGate = [bool]$profile.live_signal_gate_skip_when_block_scale
     }
     if ($skipLiveSignalGate) {
+      Write-AtomicJson -Path (Join-Path $RepoRoot "output/autopilot/live_signal_gate.json") -Payload ([ordered]@{
+          ok = $false
+          decision = "skipped_block_scale"
+          reason = "optimization_mode_active"
+          live_events = 0
+          sales = 0
+          min_live_events = 10
+          min_live_sales = 1
+        })
       $steps += [pscustomobject]@{
         name = "live_signal_gate_skipped"
         status = "ok"

@@ -153,6 +153,8 @@ $md = @"
 
 ## Live Signal Gate
 - ok: $($lg.ok)
+- decision: $($lg.decision)
+- reason: $($lg.reason)
 - live_events: $($lg.live_events)
 - sales: $($lg.sales)
 - threshold(events/sales): $($lg.min_live_events)/$($lg.min_live_sales)
