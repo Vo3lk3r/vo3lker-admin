@@ -12,10 +12,12 @@ $overnight = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $quality = Join-Path $RepoRoot "output\autopilot\quality_regression.json"
 $monetization = Join-Path $RepoRoot "output\autopilot\monetization_audit.json"
 $conversion = Join-Path $RepoRoot "output\autopilot\conversion_report.json"
+$conversionLive = Join-Path $RepoRoot "output\autopilot\conversion_report_live.json"
 $publishReadiness = Join-Path $RepoRoot "output\autopilot\publish_readiness.json"
 $winnerPick = Join-Path $RepoRoot "output\autopilot\revenue_winner_pick.json"
 $profitDashboard = Join-Path $RepoRoot "output\autopilot\profit_dashboard.json"
 $toolingAudit = Join-Path $RepoRoot "output\autopilot\tooling_audit.json"
+$liveSignalGate = Join-Path $RepoRoot "output\autopilot\live_signal_gate.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -23,10 +25,12 @@ $ov = $(if (Test-Path $overnight) { Get-Content $overnight -Raw | ConvertFrom-Js
 $q = $(if (Test-Path $quality) { Get-Content $quality -Raw | ConvertFrom-Json } else { $null })
 $m = $(if (Test-Path $monetization) { Get-Content $monetization -Raw | ConvertFrom-Json } else { $null })
 $c = $(if (Test-Path $conversion) { Get-Content $conversion -Raw | ConvertFrom-Json } else { $null })
+$cl = $(if (Test-Path $conversionLive) { Get-Content $conversionLive -Raw | ConvertFrom-Json } else { $null })
 $p = $(if (Test-Path $publishReadiness) { Get-Content $publishReadiness -Raw | ConvertFrom-Json } else { $null })
 $w = $(if (Test-Path $winnerPick) { Get-Content $winnerPick -Raw | ConvertFrom-Json } else { $null })
 $pd = $(if (Test-Path $profitDashboard) { Get-Content $profitDashboard -Raw | ConvertFrom-Json } else { $null })
 $ta = $(if (Test-Path $toolingAudit) { Get-Content $toolingAudit -Raw | ConvertFrom-Json } else { $null })
+$lg = $(if (Test-Path $liveSignalGate) { Get-Content $liveSignalGate -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -66,6 +70,7 @@ if ($c.conversion_readiness -lt 80) { $nextActions += "increase_real_conversion_
 if ($c.live_events_total -lt 5) { $nextActions += "collect_more_live_events_before_scaling" }
 if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to_70pct_plus" }
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
+if ($lg.ok -ne $true) { $nextActions += "live_signal_gate_blocked_collect_verified_live_events" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -104,6 +109,11 @@ $md = @"
 - live/imported/synthetic events: $($c.live_events_total)/$($c.imported_events_total)/$($c.synthetic_events_total)
 - top_actions: $($c.actions -join '; ')
 
+## Conversion Live
+- readiness: $($cl.conversion_readiness)/100
+- clicks/leads/sales: $($cl.clicks)/$($cl.leads)/$($cl.sales)
+- events_total: $($cl.events_total)
+
 ## Publish Readiness
 - ready_rate: $($p.publish_ready_rate)
 - ready_runs: $($p.publish_ready_runs)/$($p.runs_checked)
@@ -114,6 +124,12 @@ $md = @"
 - tier_filter: $($w.tier_filter)
 - picked: $($w.picked)
 - top_winner_run_ids: $($w.winners.run_id -join ', ')
+
+## Live Signal Gate
+- ok: $($lg.ok)
+- live_events: $($lg.live_events)
+- sales: $($lg.sales)
+- threshold(events/sales): $($lg.min_live_events)/$($lg.min_live_sales)
 
 ## Profit Dashboard
 - conversion_readiness: $($pd.conversion_readiness)/100

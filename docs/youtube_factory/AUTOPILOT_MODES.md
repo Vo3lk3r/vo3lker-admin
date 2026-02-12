@@ -57,6 +57,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - enforces minimum publish-ready-rate (daily hard gate)
 - `tools/tooling_audit.py`
   - audits installed free tooling and emits recommendations
+- `tools/youtube_live_signal_gate.py`
+  - validates minimum live conversion signal before scaling
 
 ## Combined Operations
 ```powershell
@@ -148,6 +150,9 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - Event field: `data_quality_tier` with values `live|imported|synthetic`
 - `youtube_revenue_winner_pick.py` defaults to `--tier-filter live`
 - `youtube_conversion_report.py` supports `--tier-filter all|live|imported|synthetic`
+- Autopilot now generates both:
+  - `conversion_report.json` (`all`)
+  - `conversion_report_live.json` (`live`)
 
 ## Monetization Env Vars
 - `YOUTUBE_CLIENT_ID`
