@@ -42,6 +42,7 @@ def _audit(manifests: list[dict]) -> dict:
 
     qa_pass = []
     quality = []
+    high_quality = []
     hook_scores = []
     max_cps = []
     styles: list[str] = []
@@ -52,6 +53,7 @@ def _audit(manifests: list[dict]) -> dict:
         qa_pass.append(1 if checks.get("qa_passed") else 0)
         qm = checks.get("qa_metrics", {})
         quality.append(float(qm.get("quality_score", 0)))
+        high_quality.append(1 if float(qm.get("quality_score", 0)) >= 92.0 else 0)
         hook_scores.append(float(qm.get("hook", {}).get("hook_score", 0)))
         max_cps.append(float(qm.get("captions", {}).get("max_cps", 0)))
         styles.append(str(m.get("inputs", {}).get("style", "")))
@@ -66,11 +68,11 @@ def _audit(manifests: list[dict]) -> dict:
     if mean(qa_pass) < 0.9:
         blockers.append("qa_pass_rate_below_90pct")
         actions.append("stabilize_caption_and_audio_gates")
-    if mean(quality) < 90:
-        blockers.append("quality_score_below_90")
+    if mean(quality) < 92:
+        blockers.append("quality_score_below_92")
         actions.append("improve_script_structure_and_visual_density")
-    if mean(hook_scores) < 80:
-        blockers.append("hook_strength_below_target")
+    if mean(hook_scores) < 85:
+        blockers.append("hook_strength_below_85")
         actions.append("increase_hook_testing_variants")
     if mean(max_cps) > 22:
         blockers.append("caption_pacing_too_fast")
@@ -100,6 +102,9 @@ def _audit(manifests: list[dict]) -> dict:
     if len(style_mix) < 2:
         blockers.append("insufficient_style_diversity")
         actions.append("run_multistyle_batch_experiments")
+    if mean(high_quality) < 0.8:
+        blockers.append("high_quality_run_rate_below_80pct")
+        actions.append("run_winner_pick_on_hook_and_thumbnail")
 
     readiness = 100
     readiness -= min(60, len(blockers) * 10)
@@ -116,6 +121,7 @@ def _audit(manifests: list[dict]) -> dict:
         "runs": len(manifests),
         "qa_pass_rate": round(mean(qa_pass), 3),
         "avg_quality_score": round(mean(quality), 2),
+        "high_quality_rate": round(mean(high_quality), 3),
         "avg_hook_score": round(mean(hook_scores), 2),
         "avg_caption_max_cps": round(mean(max_cps), 2),
         "runs_with_links": runs_with_links,
@@ -134,6 +140,7 @@ def _write_md(path: Path, payload: dict) -> None:
         f"- runs: {payload['runs']}",
         f"- qa_pass_rate: {payload['qa_pass_rate']}",
         f"- avg_quality_score: {payload['avg_quality_score']}",
+        f"- high_quality_rate: {payload.get('high_quality_rate', 0)}",
         f"- avg_hook_score: {payload['avg_hook_score']}",
         f"- avg_caption_max_cps: {payload['avg_caption_max_cps']}",
         f"- runs_with_links: {payload.get('runs_with_links', 0)}",

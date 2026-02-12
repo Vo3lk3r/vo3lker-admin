@@ -37,6 +37,7 @@ foreach ($run in $history) {
   foreach ($step in @($run.steps)) {
     if ($step.status -ne "ok") {
       $name = [string]$step.name
+      if ([string]::IsNullOrWhiteSpace($name)) { continue }
       if (-not $topStepFails.ContainsKey($name)) { $topStepFails[$name] = 0 }
       $topStepFails[$name]++
     }
@@ -49,6 +50,8 @@ $nextActions = @()
 if ($l.status -ne "ok") { $nextActions += "run_recovery_mode" }
 if ($q.degraded -eq $true) { $nextActions += "reduce_batch_limit_and_retest" }
 if ($failStreak -ge 2) { $nextActions += "investigate_fail_streak_before_night_run" }
+if ($m.monetization_readiness -lt 85) { $nextActions += "raise_monetization_readiness_to_85_plus" }
+if ($m.blockers -contains "utm_links_coverage_below_80pct") { $nextActions += "increase_utm_link_coverage_in_recent_runs" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 

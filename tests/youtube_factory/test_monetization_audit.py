@@ -21,6 +21,7 @@ def test_audit_reports_blockers_when_data_is_weak() -> None:
     report = _audit(manifests)
     assert report["monetization_readiness"] < 80
     assert "qa_pass_rate_below_90pct" in report["blockers"]
+    assert "quality_score_below_92" in report["blockers"]
 
 
 def test_audit_handles_empty_manifests() -> None:
@@ -107,3 +108,4 @@ def test_audit_accepts_oauth_and_link_coverage(monkeypatch) -> None:
     assert "youtube_oauth_not_configured" not in report["blockers"]
     assert "utm_links_coverage_below_80pct" not in report["blockers"]
     assert report["runs_with_links"] == 2
+    assert report["high_quality_rate"] >= 0.8

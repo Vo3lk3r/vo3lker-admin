@@ -153,7 +153,7 @@ def run_qa(
         "silence_ok",
         "clipping_ok",
     }
-    passed = not missing and quality_score >= 85 and all(checks[k] for k in hard_checks)
+    passed = not missing and quality_score >= 92 and all(checks[k] for k in hard_checks)
     metrics = {
         "missing_files": missing,
         "audio": audio_stats,
@@ -175,6 +175,7 @@ def write_qa_report(path: Path, passed: bool, metrics: dict[str, object]) -> Non
         "",
         f"- Status: **{status}**",
         f"- Quality Score: {metrics['quality_score']}/100",
+        "- Gate: PASS requires Quality Score >= 92 and all hard checks true",
         f"- Loudness Method: {metrics['audio'].get('method', 'unknown')}",
         f"- Estimated LUFS: {metrics['audio']['estimated_lufs']:.2f}",
         f"- True Peak dB: {metrics['audio']['true_peak_db']:.2f}",
