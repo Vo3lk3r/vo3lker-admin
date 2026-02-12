@@ -17,8 +17,10 @@
       "monetization_audit": 180,
       "conversion_report": 120,
       "publish_readiness": 120,
+      "publish_gate": 60,
       "revenue_winner_pick": 120,
       "profit_dashboard": 120,
+      "tooling_audit": 60,
       "schema_validate": 120,
       "recovery_auto": 900
     }
@@ -55,8 +57,10 @@
       "monetization_audit": 120,
       "conversion_report": 120,
       "publish_readiness": 120,
+      "publish_gate": 60,
       "revenue_winner_pick": 120,
-      "profit_dashboard": 120
+      "profit_dashboard": 120,
+      "tooling_audit": 60
     }
   },
   "recovery": {

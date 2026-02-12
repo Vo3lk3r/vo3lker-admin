@@ -15,6 +15,7 @@ $conversion = Join-Path $RepoRoot "output\autopilot\conversion_report.json"
 $publishReadiness = Join-Path $RepoRoot "output\autopilot\publish_readiness.json"
 $winnerPick = Join-Path $RepoRoot "output\autopilot\revenue_winner_pick.json"
 $profitDashboard = Join-Path $RepoRoot "output\autopilot\profit_dashboard.json"
+$toolingAudit = Join-Path $RepoRoot "output\autopilot\tooling_audit.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -25,6 +26,7 @@ $c = $(if (Test-Path $conversion) { Get-Content $conversion -Raw | ConvertFrom-J
 $p = $(if (Test-Path $publishReadiness) { Get-Content $publishReadiness -Raw | ConvertFrom-Json } else { $null })
 $w = $(if (Test-Path $winnerPick) { Get-Content $winnerPick -Raw | ConvertFrom-Json } else { $null })
 $pd = $(if (Test-Path $profitDashboard) { Get-Content $profitDashboard -Raw | ConvertFrom-Json } else { $null })
+$ta = $(if (Test-Path $toolingAudit) { Get-Content $toolingAudit -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -62,6 +64,7 @@ if ($m.monetization_readiness -lt 85) { $nextActions += "raise_monetization_read
 if ($m.blockers -contains "utm_links_coverage_below_80pct") { $nextActions += "increase_utm_link_coverage_in_recent_runs" }
 if ($c.conversion_readiness -lt 80) { $nextActions += "increase_real_conversion_events_tracking" }
 if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to_70pct_plus" }
+if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -113,6 +116,11 @@ $md = @"
 - monetization_readiness: $($pd.monetization_readiness)/100
 - publish_ready_rate: $($pd.publish_ready_rate)
 - revenue_total: $($pd.revenue_total)
+
+## Tooling
+- ffmpeg_in_path: $($ta.executables.ffmpeg)
+- yt_dlp_module: $($ta.python_modules.yt_dlp)
+- pyloudnorm_module: $($ta.python_modules.pyloudnorm)
 
 ## Stability
 - fail_streak: $failStreak

@@ -485,10 +485,14 @@ try {
     $steps += Invoke-ExternalStep -Name "conversion_report" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--json-out","output/autopilot/conversion_report.json","--md-out","output/autopilot/conversion_report.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--min-ready-rate","0.6") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "revenue_winner_pick" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "revenue_winner_pick" -FilePath $py -Arguments @("tools/youtube_revenue_winner_pick.py","--report","output/autopilot/conversion_report.json","--limit","3","--json-out","output/autopilot/revenue_winner_pick.json","--md-out","output/autopilot/revenue_winner_pick.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "profit_dashboard" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "profit_dashboard" -FilePath $py -Arguments @("tools/youtube_profit_dashboard.py","--out-json","output/autopilot/profit_dashboard.json","--out-md","output/autopilot/profit_dashboard.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "tooling_audit" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "tooling_audit" -FilePath $py -Arguments @("tools/tooling_audit.py","--json-out","output/autopilot/tooling_audit.json","--md-out","output/autopilot/tooling_audit.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
@@ -501,10 +505,14 @@ try {
     $steps += Invoke-ExternalStep -Name "conversion_report" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--json-out","output/autopilot/conversion_report.json","--md-out","output/autopilot/conversion_report.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--min-ready-rate","0.6") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "revenue_winner_pick" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "revenue_winner_pick" -FilePath $py -Arguments @("tools/youtube_revenue_winner_pick.py","--report","output/autopilot/conversion_report.json","--limit","3","--json-out","output/autopilot/revenue_winner_pick.json","--md-out","output/autopilot/revenue_winner_pick.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "profit_dashboard" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "profit_dashboard" -FilePath $py -Arguments @("tools/youtube_profit_dashboard.py","--out-json","output/autopilot/profit_dashboard.json","--out-md","output/autopilot/profit_dashboard.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "tooling_audit" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "tooling_audit" -FilePath $py -Arguments @("tools/tooling_audit.py","--json-out","output/autopilot/tooling_audit.json","--md-out","output/autopilot/tooling_audit.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")
@@ -526,7 +534,7 @@ try {
   $okCount = @($steps | Where-Object { $_.status -eq 'ok' }).Count
   $failCount = @($steps | Where-Object { $_.status -ne 'ok' }).Count
   $hardStepNames = switch ($Mode) {
-    "daily" { @("canary_one_topic", "youtube_batch", "artifact_integrity", "schema_validate") }
+    "daily" { @("canary_one_topic", "youtube_batch", "artifact_integrity", "schema_validate", "publish_gate") }
     "batch" { @("youtube_batch", "artifact_integrity", "schema_validate") }
     "qa-only" { @("youtube_tests") }
     "recovery" { @("recovery_primary", "recovery_nomusic", "recovery_offline") }

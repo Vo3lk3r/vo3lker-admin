@@ -53,6 +53,10 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - picks top revenue/profit runs for scaling decisions
 - `tools/youtube_profit_dashboard.py`
   - builds compact profit overview from conversion/monetization/readiness reports
+- `tools/youtube_publish_gate.py`
+  - enforces minimum publish-ready-rate (daily hard gate)
+- `tools/tooling_audit.py`
+  - audits installed free tooling and emits recommendations
 
 ## Combined Operations
 ```powershell
@@ -124,6 +128,7 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/publish_readiness.json`
 - `output/autopilot/revenue_winner_pick.json`
 - `output/autopilot/profit_dashboard.json`
+- `output/autopilot/tooling_audit.json`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
 
