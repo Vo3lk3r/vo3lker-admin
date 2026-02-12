@@ -603,6 +603,8 @@ try {
     $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_escalation_report" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "gate_escalation_report" -FilePath $py -Arguments @("tools/youtube_gate_escalation_report.py","--profile",$Mode,"--json-out","output/autopilot/gate_escalation_report.json","--md-out","output/autopilot/gate_escalation_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "gate_weekly_delta" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "gate_weekly_delta" -FilePath $py -Arguments @("tools/youtube_gate_weekly_delta.py","--run-id",$RunId,"--report","output/autopilot/gate_escalation_report.json","--history","output/autopilot/gate_escalation_history.jsonl","--json-out","output/autopilot/gate_weekly_delta.json","--md-out","output/autopilot/gate_weekly_delta.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
@@ -635,6 +637,8 @@ try {
     $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_escalation_report" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "gate_escalation_report" -FilePath $py -Arguments @("tools/youtube_gate_escalation_report.py","--profile",$Mode,"--json-out","output/autopilot/gate_escalation_report.json","--md-out","output/autopilot/gate_escalation_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "gate_weekly_delta" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "gate_weekly_delta" -FilePath $py -Arguments @("tools/youtube_gate_weekly_delta.py","--run-id",$RunId,"--report","output/autopilot/gate_escalation_report.json","--history","output/autopilot/gate_escalation_history.jsonl","--json-out","output/autopilot/gate_weekly_delta.json","--md-out","output/autopilot/gate_weekly_delta.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")

@@ -45,6 +45,7 @@
       "tooling_audit": 60,
       "blindspot_audit": 90,
       "gate_escalation_report": 60,
+      "gate_weekly_delta": 60,
       "schema_validate": 120,
       "recovery_auto": 900
     }
@@ -83,7 +84,8 @@
       "youtube_batch": 900,
       "schema_validate": 120,
       "publish_gate_live": 60,
-      "gate_escalation_report": 60
+      "gate_escalation_report": 60,
+      "gate_weekly_delta": 60
     }
   },
   "qa-only": {
@@ -129,7 +131,8 @@
       "profit_dashboard": 120,
       "tooling_audit": 60,
       "blindspot_audit": 90,
-      "gate_escalation_report": 60
+      "gate_escalation_report": 60,
+      "gate_weekly_delta": 60
     }
   },
   "recovery": {

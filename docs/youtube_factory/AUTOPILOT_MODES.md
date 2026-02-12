@@ -65,6 +65,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - fuses quality/monetization/conversion/publish/tooling signals into one prioritized blindspot action list
 - `tools/youtube_gate_escalation_report.py`
   - weekly recommendation whether gate thresholds should escalate or stay in warmup mode
+- `tools/youtube_gate_weekly_delta.py`
+  - compares current thresholds vs previous week and writes trend decision + history snapshot
 
 ## Combined Operations
 ```powershell
@@ -141,6 +143,8 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/tooling_audit.json`
 - `output/autopilot/blindspot_audit.json`
 - `output/autopilot/gate_escalation_report.json`
+- `output/autopilot/gate_weekly_delta.json`
+- `output/autopilot/gate_escalation_history.jsonl`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
 
