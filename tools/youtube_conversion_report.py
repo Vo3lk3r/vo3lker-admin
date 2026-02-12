@@ -45,6 +45,13 @@ def _safe_div(a: float, b: float) -> float:
     return a / b
 
 
+def _normalize_tier(value: object) -> str:
+    tier = str(value or "").strip().lower()
+    if tier in {"live", "imported", "synthetic"}:
+        return tier
+    return "imported"
+
+
 def _manifest_map(manifests: list[dict]) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for m in manifests:
@@ -56,37 +63,57 @@ def _manifest_map(manifests: list[dict]) -> dict[str, dict]:
 
 def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
     m_by_id = _manifest_map(manifests)
-    bucket: dict[str, dict[str, float]] = {}
+    bucket: dict[str, dict[str, float | dict[str, int]]] = {}
     for e in events:
         run_id = str(e.get("run_id", "")).strip()
         if not run_id:
             continue
         if run_id not in bucket:
-            bucket[run_id] = {"clicks": 0.0, "leads": 0.0, "sales": 0.0, "revenue": 0.0}
+            bucket[run_id] = {
+                "clicks": 0.0,
+                "leads": 0.0,
+                "sales": 0.0,
+                "revenue": 0.0,
+                "tier_counts": {"live": 0, "imported": 0, "synthetic": 0},
+            }
         ev = str(e.get("event", "")).strip()
+        tier = _normalize_tier(e.get("data_quality_tier"))
+        tier_counts = bucket[run_id]["tier_counts"]
+        assert isinstance(tier_counts, dict)
+        tier_counts[tier] = int(tier_counts.get(tier, 0)) + 1
         if ev == "click":
-            bucket[run_id]["clicks"] += 1
+            bucket[run_id]["clicks"] = float(bucket[run_id]["clicks"]) + 1
         elif ev == "lead":
-            bucket[run_id]["leads"] += 1
+            bucket[run_id]["leads"] = float(bucket[run_id]["leads"]) + 1
         elif ev == "sale":
-            bucket[run_id]["sales"] += 1
-            bucket[run_id]["revenue"] += float(e.get("value", 0.0) or 0.0)
+            bucket[run_id]["sales"] = float(bucket[run_id]["sales"]) + 1
+            bucket[run_id]["revenue"] = float(bucket[run_id]["revenue"]) + float(e.get("value", 0.0) or 0.0)
 
     rows: list[dict] = []
     for run_id, s in bucket.items():
         manifest = m_by_id.get(run_id, {})
         quality = float(manifest.get("checks", {}).get("qa_metrics", {}).get("quality_score", 0.0))
         qa_passed = bool(manifest.get("checks", {}).get("qa_passed", False))
-        score = (s["revenue"] * 1.0) + (s["sales"] * 20.0) + (s["leads"] * 5.0) + (s["clicks"] * 1.0) + (quality * 0.1)
+        clicks = float(s["clicks"])
+        leads = float(s["leads"])
+        sales = float(s["sales"])
+        revenue = float(s["revenue"])
+        tier_counts = (
+            s["tier_counts"] if isinstance(s["tier_counts"], dict) else {"live": 0, "imported": 0, "synthetic": 0}
+        )
+        score = (revenue * 1.0) + (sales * 20.0) + (leads * 5.0) + (clicks * 1.0) + (quality * 0.1)
+        primary_tier = max(tier_counts, key=lambda k: int(tier_counts.get(k, 0)))
         rows.append(
             {
                 "run_id": run_id,
-                "clicks": int(s["clicks"]),
-                "leads": int(s["leads"]),
-                "sales": int(s["sales"]),
-                "revenue": round(float(s["revenue"]), 2),
+                "clicks": int(clicks),
+                "leads": int(leads),
+                "sales": int(sales),
+                "revenue": round(revenue, 2),
                 "quality_score": round(quality, 2),
                 "qa_passed": qa_passed,
+                "data_quality_tier": primary_tier,
+                "tier_counts": tier_counts,
                 "profit_score": round(score, 2),
             }
         )
@@ -94,12 +121,26 @@ def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
     return rows
 
 
-def _build(events: list[dict], manifests: list[dict]) -> dict:
-    clicks = sum(1 for e in events if e.get("event") == "click")
-    leads = sum(1 for e in events if e.get("event") == "lead")
-    sales = sum(1 for e in events if e.get("event") == "sale")
-    revenue = sum(float(e.get("value", 0.0) or 0.0) for e in events if e.get("event") == "sale")
-    run_ids = sorted({str(e.get("run_id", "")).strip() for e in events if str(e.get("run_id", "")).strip()})
+def _build(events: list[dict], manifests: list[dict], tier_filter: str = "all") -> dict:
+    tier_filter = str(tier_filter or "all").strip().lower()
+    if tier_filter not in {"all", "live", "imported", "synthetic"}:
+        tier_filter = "all"
+    filtered_events = events
+    if tier_filter != "all":
+        filtered_events = [e for e in events if _normalize_tier(e.get("data_quality_tier")) == tier_filter]
+
+    tier_counts = {"live": 0, "imported": 0, "synthetic": 0}
+    for e in events:
+        tier_counts[_normalize_tier(e.get("data_quality_tier"))] += 1
+    live_events_total = int(tier_counts["live"])
+    imported_events_total = int(tier_counts["imported"])
+    synthetic_events_total = int(tier_counts["synthetic"])
+
+    clicks = sum(1 for e in filtered_events if e.get("event") == "click")
+    leads = sum(1 for e in filtered_events if e.get("event") == "lead")
+    sales = sum(1 for e in filtered_events if e.get("event") == "sale")
+    revenue = sum(float(e.get("value", 0.0) or 0.0) for e in filtered_events if e.get("event") == "sale")
+    run_ids = sorted({str(e.get("run_id", "")).strip() for e in filtered_events if str(e.get("run_id", "")).strip()})
 
     runs_with_links = 0
     link_counts: list[int] = []
@@ -140,11 +181,17 @@ def _build(events: list[dict], manifests: list[dict]) -> dict:
     readiness = max(0, readiness)
     if not actions:
         actions = ["scale_daily_runs", "run_thumbnail_experiments", "review_top_converting_topics"]
-    per_run = _per_run_stats(events, manifests)
+    per_run = _per_run_stats(filtered_events, manifests)
     winners = per_run[:5]
 
     return {
-        "events_total": len(events),
+        "events_total": len(filtered_events),
+        "events_total_all_tiers": len(events),
+        "tier_filter": tier_filter,
+        "tier_counts": tier_counts,
+        "live_events_total": live_events_total,
+        "imported_events_total": imported_events_total,
+        "synthetic_events_total": synthetic_events_total,
         "runs_with_events": len(run_ids),
         "clicks": clicks,
         "leads": leads,
@@ -168,6 +215,9 @@ def _write_md(path: Path, p: dict) -> None:
         "# Conversion Report",
         "",
         f"- events_total: {p['events_total']}",
+        f"- events_total_all_tiers: {p.get('events_total_all_tiers', p['events_total'])}",
+        f"- tier_filter: {p.get('tier_filter', 'all')}",
+        f"- live/imported/synthetic: {p.get('live_events_total', 0)}/{p.get('imported_events_total', 0)}/{p.get('synthetic_events_total', 0)}",
         f"- runs_with_events: {p['runs_with_events']}",
         f"- clicks: {p['clicks']}",
         f"- leads: {p['leads']}",
@@ -196,6 +246,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build conversion report from conversion events + run manifests.")
     parser.add_argument("--window", type=int, default=20)
     parser.add_argument("--events", default="output/autopilot/conversion_events.jsonl")
+    parser.add_argument(
+        "--tier-filter",
+        default="all",
+        choices=["all", "live", "imported", "synthetic"],
+        help="Only include events of selected data quality tier.",
+    )
     parser.add_argument("--json-out", default="output/autopilot/conversion_report.json")
     parser.add_argument("--md-out", default="output/autopilot/conversion_report.md")
     args = parser.parse_args()
@@ -203,7 +259,7 @@ def main() -> int:
     root = _repo_root()
     events = _collect_events(root / args.events, args.window)
     manifests = _collect_manifests(root / "dist", args.window)
-    payload = _build(events, manifests)
+    payload = _build(events, manifests, tier_filter=args.tier_filter)
     json_path = root / args.json_out
     md_path = root / args.md_out
     json_path.parent.mkdir(parents=True, exist_ok=True)

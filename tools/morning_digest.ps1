@@ -63,6 +63,7 @@ if ($failStreak -ge 2) { $nextActions += "investigate_fail_streak_before_night_r
 if ($m.monetization_readiness -lt 85) { $nextActions += "raise_monetization_readiness_to_85_plus" }
 if ($m.blockers -contains "utm_links_coverage_below_80pct") { $nextActions += "increase_utm_link_coverage_in_recent_runs" }
 if ($c.conversion_readiness -lt 80) { $nextActions += "increase_real_conversion_events_tracking" }
+if ($c.live_events_total -lt 5) { $nextActions += "collect_more_live_events_before_scaling" }
 if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to_70pct_plus" }
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
@@ -99,6 +100,8 @@ $md = @"
 - readiness: $($c.conversion_readiness)/100
 - clicks/leads/sales: $($c.clicks)/$($c.leads)/$($c.sales)
 - revenue_total: $($c.revenue_total)
+- tier_filter: $($c.tier_filter)
+- live/imported/synthetic events: $($c.live_events_total)/$($c.imported_events_total)/$($c.synthetic_events_total)
 - top_actions: $($c.actions -join '; ')
 
 ## Publish Readiness
@@ -108,6 +111,7 @@ $md = @"
 
 ## Revenue Winner Pick
 - decision: $($w.decision)
+- tier_filter: $($w.tier_filter)
 - picked: $($w.picked)
 - top_winner_run_ids: $($w.winners.run_id -join ', ')
 

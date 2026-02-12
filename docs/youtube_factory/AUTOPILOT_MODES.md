@@ -134,15 +134,20 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 
 ## Conversion Event Logging
 ```powershell
-.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event click --source description
-.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event lead --source description
-.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event sale --value 49 --source description
+.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event click --source description --tier live
+.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event lead --source description --tier live
+.\.venv\Scripts\python.exe tools/youtube_conversion_event.py --run-id 20260212_160705 --event sale --value 49 --source description --tier live
 ```
 
 ## CSV Event Import
 ```powershell
 .\.venv\Scripts\python.exe tools/youtube_event_import_csv.py --csv input/conversion_events.csv
 ```
+
+## Data-Tiering
+- Event field: `data_quality_tier` with values `live|imported|synthetic`
+- `youtube_revenue_winner_pick.py` defaults to `--tier-filter live`
+- `youtube_conversion_report.py` supports `--tier-filter all|live|imported|synthetic`
 
 ## Monetization Env Vars
 - `YOUTUBE_CLIENT_ID`

@@ -45,6 +45,7 @@ def main() -> int:
                 "event": event,
                 "value": value,
                 "source": str(row.get("source", "import_csv")).strip() or "import_csv",
+                "data_quality_tier": str(row.get("data_quality_tier", "imported")).strip().lower() or "imported",
                 "note": str(row.get("note", "")).strip(),
             }
             with out_path.open("a", encoding="utf-8") as out:

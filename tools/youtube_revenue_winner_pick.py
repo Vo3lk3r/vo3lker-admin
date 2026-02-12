@@ -13,6 +13,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Pick best runs by revenue/profit score from conversion report.")
     parser.add_argument("--report", default="output/autopilot/conversion_report.json")
     parser.add_argument("--limit", type=int, default=3)
+    parser.add_argument(
+        "--tier-filter",
+        default="live",
+        choices=["all", "live", "imported", "synthetic"],
+        help="Prefer winners from selected data tier (default: live).",
+    )
     parser.add_argument("--json-out", default="output/autopilot/revenue_winner_pick.json")
     parser.add_argument("--md-out", default="output/autopilot/revenue_winner_pick.md")
     args = parser.parse_args()
@@ -27,6 +33,8 @@ def main() -> int:
             payload = {}
 
     winners = payload.get("top_winners", []) if isinstance(payload, dict) else []
+    if args.tier_filter != "all":
+        winners = [w for w in winners if str(w.get("data_quality_tier", "")).strip().lower() == args.tier_filter]
     winners = sorted(
         winners,
         key=lambda x: (float(x.get("profit_score", 0.0)), float(x.get("revenue", 0.0)), int(x.get("sales", 0))),
@@ -35,6 +43,7 @@ def main() -> int:
     result = {
         "picked": len(winners),
         "winners": winners,
+        "tier_filter": args.tier_filter,
         "decision": "scale_top_winners" if winners else "insufficient_data",
     }
 
