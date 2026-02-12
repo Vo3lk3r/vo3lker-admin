@@ -96,6 +96,16 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - Writes token file: `output/autopilot/youtube_refresh_token.local.txt`
 - Updates env file: `output/autopilot/youtube_env.ps1`
 
+## One-Click OAuth (Recommended)
+```powershell
+.\.venv\Scripts\python.exe tools/youtube_oauth_oneclick.py `
+  --client-json output/autopilot/youtube_client.local.json `
+  --cta-base-url "https://yourdomain.com"
+```
+- Opens browser automatically.
+- Captures OAuth callback locally.
+- Writes `YOUTUBE_REFRESH_TOKEN` directly to `output/autopilot/youtube_env.ps1`.
+
 ## State Files
 - `output/autopilot/master_runs.jsonl`
 - `output/autopilot/master/<run_id>/summary.json`
