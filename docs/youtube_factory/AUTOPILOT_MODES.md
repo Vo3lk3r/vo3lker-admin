@@ -59,6 +59,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - audits installed free tooling and emits recommendations
 - `tools/youtube_live_signal_gate.py`
   - validates minimum live conversion signal before scaling
+- `tools/youtube_blindspot_audit.py`
+  - fuses quality/monetization/conversion/publish/tooling signals into one prioritized blindspot action list
 
 ## Combined Operations
 ```powershell
@@ -131,6 +133,7 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/revenue_winner_pick.json`
 - `output/autopilot/profit_dashboard.json`
 - `output/autopilot/tooling_audit.json`
+- `output/autopilot/blindspot_audit.json`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
 

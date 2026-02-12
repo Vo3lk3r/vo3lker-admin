@@ -497,6 +497,8 @@ try {
     $steps += Invoke-ExternalStep -Name "profit_dashboard" -FilePath $py -Arguments @("tools/youtube_profit_dashboard.py","--out-json","output/autopilot/profit_dashboard.json","--out-md","output/autopilot/profit_dashboard.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "tooling_audit" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "tooling_audit" -FilePath $py -Arguments @("tools/tooling_audit.py","--json-out","output/autopilot/tooling_audit.json","--md-out","output/autopilot/tooling_audit.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "blindspot_audit" -DefaultTimeout 90
+    $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
@@ -521,6 +523,8 @@ try {
     $steps += Invoke-ExternalStep -Name "profit_dashboard" -FilePath $py -Arguments @("tools/youtube_profit_dashboard.py","--out-json","output/autopilot/profit_dashboard.json","--out-md","output/autopilot/profit_dashboard.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "tooling_audit" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "tooling_audit" -FilePath $py -Arguments @("tools/tooling_audit.py","--json-out","output/autopilot/tooling_audit.json","--md-out","output/autopilot/tooling_audit.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "blindspot_audit" -DefaultTimeout 90
+    $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")

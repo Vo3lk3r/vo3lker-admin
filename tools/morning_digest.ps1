@@ -18,6 +18,7 @@ $winnerPick = Join-Path $RepoRoot "output\autopilot\revenue_winner_pick.json"
 $profitDashboard = Join-Path $RepoRoot "output\autopilot\profit_dashboard.json"
 $toolingAudit = Join-Path $RepoRoot "output\autopilot\tooling_audit.json"
 $liveSignalGate = Join-Path $RepoRoot "output\autopilot\live_signal_gate.json"
+$blindspotAudit = Join-Path $RepoRoot "output\autopilot\blindspot_audit.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -31,6 +32,7 @@ $w = $(if (Test-Path $winnerPick) { Get-Content $winnerPick -Raw | ConvertFrom-J
 $pd = $(if (Test-Path $profitDashboard) { Get-Content $profitDashboard -Raw | ConvertFrom-Json } else { $null })
 $ta = $(if (Test-Path $toolingAudit) { Get-Content $toolingAudit -Raw | ConvertFrom-Json } else { $null })
 $lg = $(if (Test-Path $liveSignalGate) { Get-Content $liveSignalGate -Raw | ConvertFrom-Json } else { $null })
+$ba = $(if (Test-Path $blindspotAudit) { Get-Content $blindspotAudit -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 $history = @()
 if (Test-Path $registry) {
@@ -71,6 +73,7 @@ if ($c.live_events_total -lt 5) { $nextActions += "collect_more_live_events_befo
 if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to_70pct_plus" }
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
 if ($lg.ok -ne $true) { $nextActions += "live_signal_gate_blocked_collect_verified_live_events" }
+if ($ba.decision -eq "block_scale") { $nextActions += "blindspot_audit_blocks_scaling_fix_high_severity_findings" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -130,6 +133,13 @@ $md = @"
 - live_events: $($lg.live_events)
 - sales: $($lg.sales)
 - threshold(events/sales): $($lg.min_live_events)/$($lg.min_live_sales)
+
+## Blindspot Audit
+- decision: $($ba.decision)
+- risk_score: $($ba.risk_score)
+- findings_total: $($ba.findings_total)
+- high/medium/low: $($ba.high_count)/$($ba.medium_count)/$($ba.low_count)
+- top_actions: $($ba.top_actions -join '; ')
 
 ## Profit Dashboard
 - conversion_readiness: $($pd.conversion_readiness)/100

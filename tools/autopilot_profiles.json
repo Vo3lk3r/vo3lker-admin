@@ -23,6 +23,7 @@
       "revenue_winner_pick": 120,
       "profit_dashboard": 120,
       "tooling_audit": 60,
+      "blindspot_audit": 90,
       "schema_validate": 120,
       "recovery_auto": 900
     }
@@ -64,7 +65,8 @@
       "live_signal_gate": 60,
       "revenue_winner_pick": 120,
       "profit_dashboard": 120,
-      "tooling_audit": 60
+      "tooling_audit": 60,
+      "blindspot_audit": 90
     }
   },
   "recovery": {
