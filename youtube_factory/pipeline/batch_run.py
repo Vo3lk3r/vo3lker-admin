@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,11 @@ def _load_topics(path: Path) -> list[str]:
         return []
     lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     return lines
+
+
+def _extract_kv(stdout: str, key: str) -> str:
+    match = re.search(rf"(?m)^{re.escape(key)}=(.+)$", stdout)
+    return match.group(1).strip() if match else ""
 
 
 def main() -> int:
@@ -49,12 +55,16 @@ def main() -> int:
             args.tts_provider,
         ]
         proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True)
+        raw_stdout = proc.stdout.strip()
         out.append(
             {
                 "index": idx,
                 "topic": topic,
                 "exit_code": proc.returncode,
-                "stdout": proc.stdout.strip(),
+                "stdout": raw_stdout,
+                "run_id": _extract_kv(raw_stdout, "run_id"),
+                "dist": _extract_kv(raw_stdout, "dist"),
+                "qa": _extract_kv(raw_stdout, "qa"),
             }
         )
         if proc.returncode != 0:

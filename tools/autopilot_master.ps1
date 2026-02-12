@@ -212,6 +212,21 @@ function Test-DoDArtifacts {
   }
 }
 
+function Resolve-RunIdFromBatchItem {
+  param([object]$Item)
+  if ($Item -and $Item.PSObject.Properties['run_id'] -and $Item.run_id) {
+    return [string]$Item.run_id
+  }
+  $stdout = ""
+  if ($Item -and $Item.PSObject.Properties['stdout']) {
+    $stdout = [string]$Item.stdout
+  }
+  if (-not $stdout) { return $null }
+  $m = [regex]::Match($stdout, "(?m)^run_id=(.+)$")
+  if ($m.Success) { return $m.Groups[1].Value.Trim() }
+  return $null
+}
+
 function Invoke-Retention {
   param([string]$RepoRoot, [int]$Days)
   $cut = (Get-Date).AddDays(-$Days)
@@ -305,7 +320,10 @@ try {
       $batch = Get-Content -LiteralPath $batchPath -Raw | ConvertFrom-Json
       $artifactChecks = @()
       foreach ($item in $batch) {
-        if ($item.run_id) { $artifactChecks += Test-DoDArtifacts -DistRoot $distRoot -RunId $item.run_id }
+        $resolvedRunId = Resolve-RunIdFromBatchItem -Item $item
+        if ($resolvedRunId) {
+          $artifactChecks += Test-DoDArtifacts -DistRoot $distRoot -RunId $resolvedRunId
+        }
       }
       Write-AtomicJson -Path (Join-Path $RunDir "artifact_integrity.json") -Payload $artifactChecks
     }
