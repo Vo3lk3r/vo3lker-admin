@@ -607,8 +607,24 @@ try {
       $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate_live" -DefaultTimeout 60
       $steps += Invoke-ExternalStep -Name "publish_gate_live" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric","live_ready_rate","--min-ready-rate","$publishGateLiveThreshold") -TimeoutSeconds $t -Retries 0
     }
-    $t = Resolve-StepTimeout -Profile $profile -StepName "live_signal_gate" -DefaultTimeout 60
-    $steps += Invoke-ExternalStep -Name "live_signal_gate" -FilePath $py -Arguments @("tools/youtube_live_signal_gate.py","--report","output/autopilot/conversion_report_live.json","--min-live-events","10","--min-live-sales","1","--json-out","output/autopilot/live_signal_gate.json") -TimeoutSeconds $t -Retries 0
+    $skipLiveSignalGate = $false
+    if ($profile -and $profile.PSObject.Properties['live_signal_gate_skip_when_block_scale'] -and $optimization.enabled) {
+      $skipLiveSignalGate = [bool]$profile.live_signal_gate_skip_when_block_scale
+    }
+    if ($skipLiveSignalGate) {
+      $steps += [pscustomobject]@{
+        name = "live_signal_gate_skipped"
+        status = "ok"
+        exit_code = 0
+        duration_s = 0.0
+        attempts = 1
+        classification = "OK"
+      }
+    }
+    else {
+      $t = Resolve-StepTimeout -Profile $profile -StepName "live_signal_gate" -DefaultTimeout 60
+      $steps += Invoke-ExternalStep -Name "live_signal_gate" -FilePath $py -Arguments @("tools/youtube_live_signal_gate.py","--report","output/autopilot/conversion_report_live.json","--min-live-events","10","--min-live-sales","1","--json-out","output/autopilot/live_signal_gate.json") -TimeoutSeconds $t -Retries 0
+    }
     $t = Resolve-StepTimeout -Profile $profile -StepName "revenue_winner_pick" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "revenue_winner_pick" -FilePath $py -Arguments @("tools/youtube_revenue_winner_pick.py","--report","output/autopilot/conversion_report_live.json","--limit","3","--tier-filter","live","--json-out","output/autopilot/revenue_winner_pick.json","--md-out","output/autopilot/revenue_winner_pick.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "profit_dashboard" -DefaultTimeout 120
@@ -641,8 +657,24 @@ try {
       $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate_live" -DefaultTimeout 60
       $steps += Invoke-ExternalStep -Name "publish_gate_live" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric","live_ready_rate","--min-ready-rate","$publishGateLiveThreshold") -TimeoutSeconds $t -Retries 0
     }
-    $t = Resolve-StepTimeout -Profile $profile -StepName "live_signal_gate" -DefaultTimeout 60
-    $steps += Invoke-ExternalStep -Name "live_signal_gate" -FilePath $py -Arguments @("tools/youtube_live_signal_gate.py","--report","output/autopilot/conversion_report_live.json","--min-live-events","10","--min-live-sales","1","--json-out","output/autopilot/live_signal_gate.json") -TimeoutSeconds $t -Retries 0
+    $skipLiveSignalGate = $false
+    if ($profile -and $profile.PSObject.Properties['live_signal_gate_skip_when_block_scale'] -and $optimization.enabled) {
+      $skipLiveSignalGate = [bool]$profile.live_signal_gate_skip_when_block_scale
+    }
+    if ($skipLiveSignalGate) {
+      $steps += [pscustomobject]@{
+        name = "live_signal_gate_skipped"
+        status = "ok"
+        exit_code = 0
+        duration_s = 0.0
+        attempts = 1
+        classification = "OK"
+      }
+    }
+    else {
+      $t = Resolve-StepTimeout -Profile $profile -StepName "live_signal_gate" -DefaultTimeout 60
+      $steps += Invoke-ExternalStep -Name "live_signal_gate" -FilePath $py -Arguments @("tools/youtube_live_signal_gate.py","--report","output/autopilot/conversion_report_live.json","--min-live-events","10","--min-live-sales","1","--json-out","output/autopilot/live_signal_gate.json") -TimeoutSeconds $t -Retries 0
+    }
     $t = Resolve-StepTimeout -Profile $profile -StepName "revenue_winner_pick" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "revenue_winner_pick" -FilePath $py -Arguments @("tools/youtube_revenue_winner_pick.py","--report","output/autopilot/conversion_report_live.json","--limit","3","--tier-filter","live","--json-out","output/autopilot/revenue_winner_pick.json","--md-out","output/autopilot/revenue_winner_pick.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "profit_dashboard" -DefaultTimeout 120

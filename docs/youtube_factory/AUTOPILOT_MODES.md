@@ -32,6 +32,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 - staged gate hardening: publish/live thresholds ramp over time via `tools/autopilot_profiles.json` `gates.*` config
 - daily soft-fail behavior in optimization mode: `publish_gate` can be downgraded from hard-fail via `gates.publish_ready.soft_fail_when_block_scale=true`
 - optional daily smoke skip in optimization mode: `verify_smoke_skip_when_block_scale=true`
+- optional live signal gate skip in optimization mode: `live_signal_gate_skip_when_block_scale=true`
 - canary-before-batch in daily/batch profile
 - DoD artifact integrity gate (hard fail if missing required files)
 - schema validation gate for `batch_last.json` + `run_manifest.json`
