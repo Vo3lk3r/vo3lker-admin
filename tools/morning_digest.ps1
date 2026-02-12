@@ -38,6 +38,21 @@ $ba = $(if (Test-Path $blindspotAudit) { Get-Content $blindspotAudit -Raw | Conv
 $ge = $(if (Test-Path $gateEscalation) { Get-Content $gateEscalation -Raw | ConvertFrom-Json } else { $null })
 $gwd = $(if (Test-Path $gateWeeklyDelta) { Get-Content $gateWeeklyDelta -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
+
+if (-not $ov) { $ov = [pscustomobject]@{ latest_run_id = "n/a"; latest_status = "unknown"; ok_steps = 0; failed_steps = 0 } }
+if (-not $q) { $q = [pscustomobject]@{ runs = 0; pass_rate = 0; avg_quality_score = 0; degraded = $false; top_fail_reasons = @(); last_run_ids = @() } }
+if (-not $m) { $m = [pscustomobject]@{ monetization_readiness = 0; blockers = @("missing_report"); actions = @("run_monetization_audit") } }
+if (-not $c) { $c = [pscustomobject]@{ conversion_readiness = 0; clicks = 0; leads = 0; sales = 0; revenue_total = 0; tier_filter = "all"; live_events_total = 0; imported_events_total = 0; synthetic_events_total = 0; actions = @("run_conversion_report") } }
+if (-not $cl) { $cl = [pscustomobject]@{ conversion_readiness = 0; clicks = 0; leads = 0; sales = 0; events_total = 0 } }
+if (-not $p) { $p = [pscustomobject]@{ publish_ready_rate = 0; publish_ready_runs = 0; runs_checked = 0; live_ready_rate = 0; live_ready_runs = 0; top_ready_runs = @() } }
+if (-not $w) { $w = [pscustomobject]@{ decision = "unknown"; tier_filter = "n/a"; picked = 0; winners = @() } }
+if (-not $pd) { $pd = [pscustomobject]@{ conversion_readiness = 0; monetization_readiness = 0; publish_ready_rate = 0; revenue_total = 0 } }
+if (-not $ta) { $ta = [pscustomobject]@{ executables = [pscustomobject]@{ ffmpeg = $false }; python_modules = [pscustomobject]@{ yt_dlp = $false; pyloudnorm = $false } } }
+if (-not $lg) { $lg = [pscustomobject]@{ ok = $false; live_events = 0; sales = 0; min_live_events = 0; min_live_sales = 0 } }
+if (-not $ba) { $ba = [pscustomobject]@{ decision = "unknown"; risk_score = 0; findings_total = 0; high_count = 0; medium_count = 0; low_count = 0; top_actions = @() } }
+if (-not $ge) { $ge = [pscustomobject]@{ decision = "unknown"; reason = "missing_report"; current_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; next_week_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; current_metrics = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 } } }
+if (-not $gwd) { $gwd = [pscustomobject]@{ decision = "unknown"; current_week = "n/a"; delta_vs_previous_week = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; current_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; previous_week_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 } } }
+if (-not $l) { $l = [pscustomobject]@{ run_id = "n/a"; mode = "unknown"; status = "unknown"; recommendation = "inspect_latest_summary" } }
 $history = @()
 if (Test-Path $registry) {
   $history = Get-Content $registry | Where-Object { $_.Trim() } | ForEach-Object {
