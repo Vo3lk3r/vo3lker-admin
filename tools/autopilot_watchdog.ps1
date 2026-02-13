@@ -66,7 +66,7 @@ if ($lockExists) {
   catch {
     $lockHeartbeatAgeMin = $lockAgeMin
   }
-  $lockPidAlive = Test-ProcessAlive -Pid $lockPid
+  $lockPidAlive = Test-ProcessAlive -ProcessId $lockPid
   $freshHeartbeatGraceMin = 2.0
   $heartbeatExpired = $lockHeartbeatAgeMin -gt $StaleLockMinutes
   $pidMissingButFresh = (-not $lockPidAlive) -and ($lockHeartbeatAgeMin -le $freshHeartbeatGraceMin)

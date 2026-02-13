@@ -76,6 +76,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - builds style/topic cohort quality report for allocation decisions
 - `tools/youtube_quarantine_triage.py`
   - summarizes quarantined runs and top failed QA checks
+- `tools/youtube_quarantine_recovery.py`
+  - retries recoverable quarantine runs (`lufs_ok` / `caption_pacing_ok`) with safe fallback profile and archives recovered runs
 - `tools/youtube_weekly_decision_report.py`
   - emits weekly `scale|optimize|hold` decision with concrete actions
 - `tools/youtube_runtime_budget_guard.py`
@@ -167,6 +169,8 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/gate_escalation_history.jsonl`
 - `output/autopilot/cohort_report.json`
 - `output/autopilot/quarantine_triage.json`
+- `output/autopilot/quarantine_recovery.json`
+- `output/autopilot/quarantine_recovery.md`
 - `output/autopilot/weekly_decision_report.json`
 - `output/autopilot/runtime_budget_guard.json`
 - `output/autopilot/process_hygiene.json`

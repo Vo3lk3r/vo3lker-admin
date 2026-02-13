@@ -22,6 +22,7 @@ $blindspotAudit = Join-Path $RepoRoot "output\autopilot\blindspot_audit.json"
 $gateEscalation = Join-Path $RepoRoot "output\autopilot\gate_escalation_report.json"
 $gateWeeklyDelta = Join-Path $RepoRoot "output\autopilot\gate_weekly_delta.json"
 $cohortReport = Join-Path $RepoRoot "output\autopilot\cohort_report.json"
+$quarantineRecovery = Join-Path $RepoRoot "output\autopilot\quarantine_recovery.json"
 $quarantineTriage = Join-Path $RepoRoot "output\autopilot\quarantine_triage.json"
 $weeklyDecision = Join-Path $RepoRoot "output\autopilot\weekly_decision_report.json"
 $runtimeBudget = Join-Path $RepoRoot "output\autopilot\runtime_budget_guard.json"
@@ -44,6 +45,7 @@ $ba = $(if (Test-Path $blindspotAudit) { Get-Content $blindspotAudit -Raw | Conv
 $ge = $(if (Test-Path $gateEscalation) { Get-Content $gateEscalation -Raw | ConvertFrom-Json } else { $null })
 $gwd = $(if (Test-Path $gateWeeklyDelta) { Get-Content $gateWeeklyDelta -Raw | ConvertFrom-Json } else { $null })
 $cohort = $(if (Test-Path $cohortReport) { Get-Content $cohortReport -Raw | ConvertFrom-Json } else { $null })
+$qr = $(if (Test-Path $quarantineRecovery) { Get-Content $quarantineRecovery -Raw | ConvertFrom-Json } else { $null })
 $qt = $(if (Test-Path $quarantineTriage) { Get-Content $quarantineTriage -Raw | ConvertFrom-Json } else { $null })
 $wd = $(if (Test-Path $weeklyDecision) { Get-Content $weeklyDecision -Raw | ConvertFrom-Json } else { $null })
 $rb = $(if (Test-Path $runtimeBudget) { Get-Content $runtimeBudget -Raw | ConvertFrom-Json } else { $null })
@@ -65,6 +67,7 @@ if (-not $ba) { $ba = [pscustomobject]@{ decision = "unknown"; risk_score = 0; f
 if (-not $ge) { $ge = [pscustomobject]@{ decision = "unknown"; reason = "missing_report"; current_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; next_week_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; current_metrics = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 } } }
 if (-not $gwd) { $gwd = [pscustomobject]@{ decision = "unknown"; current_week = "n/a"; delta_vs_previous_week = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; current_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; previous_week_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 } } }
 if (-not $cohort) { $cohort = [pscustomobject]@{ runs = 0; best_style = "unknown"; style_cohorts = @() } }
+if (-not $qr) { $qr = [pscustomobject]@{ attempted = 0; recovered = 0; remaining_quarantine_runs = 0; status = "unknown"; attempts = @() } }
 if (-not $qt) { $qt = [pscustomobject]@{ quarantine_runs = 0; top_failure_checks = @() } }
 if (-not $wd) { $wd = [pscustomobject]@{ decision = "unknown"; actions = @("generate_weekly_decision_report") } }
 if (-not $rb) { $rb = [pscustomobject]@{ status = "unknown"; total_duration_sec = 0; failed_steps = 0; violations = @() } }
@@ -117,6 +120,7 @@ if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
 if ($lg.ok -ne $true -and $lg.decision -ne "skipped_block_scale") { $nextActions += "live_signal_gate_blocked_collect_verified_live_events" }
 if ($ba.decision -eq "block_scale") { $nextActions += "blindspot_audit_blocks_scaling_fix_high_severity_findings" }
+if ([int]$qr.remaining_quarantine_runs -gt 0 -and [string]$qr.status -ne "ok") { $nextActions += "run_quarantine_recovery_with_higher_limit" }
 if ($ph.status -ne "ok" -or $ph.stale_lock -eq $true -or [int]$ph.orphan_processes -gt 0) { $nextActions += "run_autopilot_watchdog_and_cleanup_orphans" }
 if ($ge.decision -eq "escalate_next_week") { $nextActions += "prepare_next_week_gate_hardening" }
 if ($gwd.decision -eq "raise_next_week_thresholds") { $nextActions += "apply_weekly_gate_threshold_increase" }
@@ -212,6 +216,12 @@ $md = @"
 ## Quarantine Triage
 - quarantine_runs: $($qt.quarantine_runs)
 - top_fail_checks: $($qt.top_failure_checks.check -join ', ')
+
+## Quarantine Recovery
+- attempted: $($qr.attempted)
+- recovered: $($qr.recovered)
+- remaining: $($qr.remaining_quarantine_runs)
+- status: $($qr.status)
 
 ## Weekly Decision
 - decision: $($wd.decision)
