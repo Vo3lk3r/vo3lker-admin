@@ -67,13 +67,16 @@ if ($lockExists) {
     $lockHeartbeatAgeMin = $lockAgeMin
   }
   $lockPidAlive = Test-ProcessAlive -Pid $lockPid
-  if (-not $lockPidAlive -or $lockHeartbeatAgeMin -gt $StaleLockMinutes) {
+  $freshHeartbeatGraceMin = 2.0
+  $heartbeatExpired = $lockHeartbeatAgeMin -gt $StaleLockMinutes
+  $pidMissingButFresh = (-not $lockPidAlive) -and ($lockHeartbeatAgeMin -le $freshHeartbeatGraceMin)
+  if ($heartbeatExpired -or ((-not $lockPidAlive) -and (-not $pidMissingButFresh))) {
     $staleLock = $true
-    if (-not $lockPidAlive) {
-      $staleLockReason = "pid_not_alive"
-    }
-    else {
+    if ($heartbeatExpired) {
       $staleLockReason = "heartbeat_timeout"
+    }
+    elseif (-not $lockPidAlive) {
+      $staleLockReason = "pid_not_alive"
     }
   }
 }
