@@ -30,7 +30,7 @@
         "step": 0.05,
         "step_days": 14,
         "max": 0.4,
-        "warmup_when_block_scale": 0.0
+        "warmup_when_block_scale": 0.05
       },
       "conversion_ready": {
         "start_date": "2026-02-13",
@@ -66,6 +66,10 @@
       "tooling_audit": 60,
       "blindspot_audit": 90,
       "cohort_report": 120,
+      "trend_radar": 120,
+      "narrative_series_engine": 120,
+      "final_cut_gate": 120,
+      "control_tower_16x": 120,
       "quarantine_recovery": 1800,
       "quarantine_triage": 120,
       "gate_escalation_report": 60,
@@ -105,7 +109,7 @@
         "step": 0.05,
         "step_days": 14,
         "max": 0.4,
-        "warmup_when_block_scale": 0.0
+        "warmup_when_block_scale": 0.05
       },
       "conversion_ready": {
         "start_date": "2026-02-13",
@@ -130,6 +134,10 @@
       "bandit_allocator": 60,
       "live_capture_plan": 60,
       "cohort_report": 120,
+      "trend_radar": 120,
+      "narrative_series_engine": 120,
+      "final_cut_gate": 120,
+      "control_tower_16x": 120,
       "quarantine_recovery": 1800,
       "quarantine_triage": 120,
       "gate_escalation_report": 60,
@@ -167,7 +175,7 @@
         "step": 0.05,
         "step_days": 14,
         "max": 0.4,
-        "warmup_when_block_scale": 0.0
+        "warmup_when_block_scale": 0.05
       },
       "conversion_ready": {
         "start_date": "2026-02-13",
@@ -200,6 +208,10 @@
       "tooling_audit": 60,
       "blindspot_audit": 90,
       "cohort_report": 120,
+      "trend_radar": 120,
+      "narrative_series_engine": 120,
+      "final_cut_gate": 120,
+      "control_tower_16x": 120,
       "quarantine_recovery": 1800,
       "quarantine_triage": 120,
       "gate_escalation_report": 60,

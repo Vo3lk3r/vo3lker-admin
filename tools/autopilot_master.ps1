@@ -828,8 +828,16 @@ try {
     $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "cohort_report" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "cohort_report" -FilePath $py -Arguments @("tools/youtube_cohort_report.py","--window","20","--json-out","output/autopilot/cohort_report.json","--md-out","output/autopilot/cohort_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "trend_radar" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "trend_radar" -FilePath $py -Arguments @("tools/youtube_trend_radar.py","--window","30","--json-out","output/autopilot/trend_radar.json","--md-out","output/autopilot/trend_radar.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "narrative_series_engine" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "narrative_series_engine" -FilePath $py -Arguments @("tools/youtube_narrative_series_engine.py","--window","30","--json-out","output/autopilot/narrative_series.json","--md-out","output/autopilot/narrative_series.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "final_cut_gate" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "final_cut_gate" -FilePath $py -Arguments @("tools/youtube_final_cut_gate.py","--window","20","--min-rate","1.0","--json-out","output/autopilot/final_cut_gate.json","--md-out","output/autopilot/final_cut_gate.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "control_tower_16x" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "control_tower_16x" -FilePath $py -Arguments @("tools/youtube_control_tower_16x.py","--window","30","--json-out","output/autopilot/control_tower_16x.json","--md-out","output/autopilot/control_tower_16x.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "quarantine_recovery" -DefaultTimeout 1800
-    $steps += Invoke-ExternalStep -Name "quarantine_recovery" -FilePath $py -Arguments @("tools/youtube_quarantine_recovery.py","--window","30","--limit","2","--json-out","output/autopilot/quarantine_recovery.json","--md-out","output/autopilot/quarantine_recovery.md") -TimeoutSeconds $t -Retries 0
+    $steps += Invoke-ExternalStep -Name "quarantine_recovery" -FilePath $py -Arguments @("tools/youtube_quarantine_recovery.py","--window","30","--limit","4","--json-out","output/autopilot/quarantine_recovery.json","--md-out","output/autopilot/quarantine_recovery.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "quarantine_triage" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "quarantine_triage" -FilePath $py -Arguments @("tools/youtube_quarantine_triage.py","--window","30","--json-out","output/autopilot/quarantine_triage.json","--md-out","output/autopilot/quarantine_triage.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_escalation_report" -DefaultTimeout 60
@@ -910,8 +918,16 @@ try {
     $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "cohort_report" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "cohort_report" -FilePath $py -Arguments @("tools/youtube_cohort_report.py","--window","20","--json-out","output/autopilot/cohort_report.json","--md-out","output/autopilot/cohort_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "trend_radar" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "trend_radar" -FilePath $py -Arguments @("tools/youtube_trend_radar.py","--window","30","--json-out","output/autopilot/trend_radar.json","--md-out","output/autopilot/trend_radar.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "narrative_series_engine" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "narrative_series_engine" -FilePath $py -Arguments @("tools/youtube_narrative_series_engine.py","--window","30","--json-out","output/autopilot/narrative_series.json","--md-out","output/autopilot/narrative_series.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "final_cut_gate" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "final_cut_gate" -FilePath $py -Arguments @("tools/youtube_final_cut_gate.py","--window","20","--min-rate","1.0","--json-out","output/autopilot/final_cut_gate.json","--md-out","output/autopilot/final_cut_gate.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "control_tower_16x" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "control_tower_16x" -FilePath $py -Arguments @("tools/youtube_control_tower_16x.py","--window","30","--json-out","output/autopilot/control_tower_16x.json","--md-out","output/autopilot/control_tower_16x.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "quarantine_recovery" -DefaultTimeout 1800
-    $steps += Invoke-ExternalStep -Name "quarantine_recovery" -FilePath $py -Arguments @("tools/youtube_quarantine_recovery.py","--window","30","--limit","2","--json-out","output/autopilot/quarantine_recovery.json","--md-out","output/autopilot/quarantine_recovery.md") -TimeoutSeconds $t -Retries 0
+    $steps += Invoke-ExternalStep -Name "quarantine_recovery" -FilePath $py -Arguments @("tools/youtube_quarantine_recovery.py","--window","30","--limit","4","--json-out","output/autopilot/quarantine_recovery.json","--md-out","output/autopilot/quarantine_recovery.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "quarantine_triage" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "quarantine_triage" -FilePath $py -Arguments @("tools/youtube_quarantine_triage.py","--window","30","--json-out","output/autopilot/quarantine_triage.json","--md-out","output/autopilot/quarantine_triage.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_escalation_report" -DefaultTimeout 60
@@ -945,8 +961,8 @@ try {
   $okCount = @($steps | Where-Object { $_.status -eq 'ok' }).Count
   $failCount = @($steps | Where-Object { $_.status -ne 'ok' }).Count
   $hardStepNames = switch ($Mode) {
-    "daily" { @("canary_one_topic", "youtube_batch", "artifact_integrity", "schema_validate", "publish_gate") }
-    "batch" { @("youtube_batch", "artifact_integrity", "schema_validate") }
+    "daily" { @("canary_one_topic", "youtube_batch", "artifact_integrity", "schema_validate", "publish_gate", "publish_gate_live", "final_cut_gate") }
+    "batch" { @("youtube_batch", "artifact_integrity", "schema_validate", "publish_gate", "publish_gate_live", "final_cut_gate") }
     "qa-only" { @("youtube_tests") }
     "recovery" { @("recovery_primary", "recovery_nomusic", "recovery_offline") }
     default { @() }

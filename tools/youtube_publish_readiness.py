@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 def _repo_root() -> Path:
@@ -18,6 +19,38 @@ def _load_json(path: Path) -> dict:
         return {}
 
 
+def _read_lines(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    try:
+        return [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except Exception:
+        return []
+
+
+def _is_live_url(url: str) -> bool:
+    text = str(url or "").strip()
+    if not text:
+        return False
+    try:
+        parsed = urlparse(text)
+    except Exception:
+        return False
+    host = (parsed.netloc or "").lower()
+    if not host:
+        return False
+    if "example.com" in host or "localhost" in host or host.startswith("127."):
+        return False
+    return True
+
+
+def _final_cut_approved(dist_dir: Path) -> bool:
+    approval = _load_json(dist_dir / "FINAL_CUT_APPROVAL.json")
+    reviewer = str(approval.get("reviewer", "")).strip()
+    approved = bool(approval.get("approved", False))
+    return approved and bool(reviewer)
+
+
 def _check_run(dist_dir: Path) -> dict:
     metadata = _load_json(dist_dir / "metadata.json")
     manifest = _load_json(dist_dir / "run_manifest.json")
@@ -27,14 +60,19 @@ def _check_run(dist_dir: Path) -> dict:
     conversion_links = metadata.get("conversion_links", []) if isinstance(metadata, dict) else []
     conversion_link_mode = str(metadata.get("conversion_link_mode", "unknown")).strip().lower()
     cta_variants = metadata.get("cta_variants", []) if isinstance(metadata, dict) else []
+    link_lines = _read_lines(upload_kit / "links.txt")
+    combined_links = [str(x) for x in conversion_links if str(x).strip()] + link_lines
+    live_link_count = sum(1 for link in combined_links if _is_live_url(link))
     qa_pass = bool(manifest.get("checks", {}).get("qa_passed", False))
+    final_cut_ok = _final_cut_approved(dist_dir)
     gate_checks = {
         "qa_passed": qa_pass and "Status: **PASS**" in qa_text,
         "has_conversion_links": bool(conversion_links) or has_links_file,
-        "has_live_conversion_links": conversion_link_mode == "live",
+        "has_live_conversion_links": conversion_link_mode == "live" and live_link_count > 0,
         "has_cta_variants": isinstance(cta_variants, list) and len(cta_variants) >= 2,
         "has_upload_kit": upload_kit.exists(),
         "has_chapters": (upload_kit / "chapters.txt").exists(),
+        "final_cut_approved": final_cut_ok,
     }
     publish_ready = (
         gate_checks["qa_passed"]
@@ -42,6 +80,7 @@ def _check_run(dist_dir: Path) -> dict:
         and gate_checks["has_cta_variants"]
         and gate_checks["has_upload_kit"]
         and gate_checks["has_chapters"]
+        and gate_checks["final_cut_approved"]
     )
     monetization_live_ready = publish_ready and gate_checks["has_live_conversion_links"]
     return {
@@ -49,6 +88,7 @@ def _check_run(dist_dir: Path) -> dict:
         "publish_ready": publish_ready,
         "monetization_live_ready": monetization_live_ready,
         "conversion_link_mode": conversion_link_mode,
+        "live_link_count": live_link_count,
         "checks": gate_checks,
     }
 
