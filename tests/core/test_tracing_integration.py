@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 
 from src.tracing import (
+    _normalize_http_trace_endpoint,
     _parse_endpoint_host_port,
     _should_skip_exporter,
     get_tracer,
@@ -148,6 +149,14 @@ def test_parse_endpoint_host_port_no_port():
     assert host == "example.com"
     assert port is None
     assert scheme == "http"
+
+
+def test_normalize_http_trace_endpoint_base_url():
+    assert _normalize_http_trace_endpoint("http://localhost:4318") == "http://localhost:4318/v1/traces"
+
+
+def test_normalize_http_trace_endpoint_existing_path():
+    assert _normalize_http_trace_endpoint("http://localhost:4318/v1/traces") == "http://localhost:4318/v1/traces"
 
 
 def test_should_skip_exporter_when_env_set():

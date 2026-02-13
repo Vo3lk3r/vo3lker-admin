@@ -178,6 +178,27 @@ def _parse_endpoint_host_port(endpoint: str) -> tuple[str | None, int | None, st
     return parsed.hostname, parsed.port, parsed.scheme
 
 
+def _normalize_http_trace_endpoint(endpoint: str) -> str:
+    """
+    Ensure OTLP HTTP trace endpoint includes /v1/traces.
+
+    Some setups expose OTLP on a base URL (e.g. http://localhost:4318).
+    The HTTP exporter expects the trace route /v1/traces.
+    """
+    parsed = urlparse(endpoint)
+    if parsed.scheme not in {"http", "https"}:
+        return endpoint
+
+    path = parsed.path or ""
+    if path.endswith("/v1/traces"):
+        return endpoint
+    if path in {"", "/"}:
+        return endpoint.rstrip("/") + "/v1/traces"
+    if path.endswith("/v1"):
+        return endpoint.rstrip("/") + "/traces"
+    return endpoint.rstrip("/") + "/v1/traces"
+
+
 def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
     host, port, scheme = _parse_endpoint_host_port(endpoint)
     if not host:
@@ -192,8 +213,15 @@ def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
 
 
 def _should_skip_exporter(endpoint: str) -> bool:
-    # All checks use centralized config in src/config.py
-    # For now, always attempt connection (config will control via service_name filters)
+    if os.getenv("OTEL_TRACES_EXPORTER", "").strip().lower() == "none":
+        return True
+    if _truthy_env("VO3LK3R_DISABLE_OTLP", "0"):
+        return True
+
+    skip_offline = _truthy_env("VO3LK3R_TRACE_SKIP_OFFLINE", "1")
+    if not skip_offline:
+        return False
+
     host, _, _ = _parse_endpoint_host_port(endpoint)
     if host in ("localhost", "127.0.0.1", "::1"):
         # Try to reach localhost endpoints
@@ -267,10 +295,9 @@ def setup_tracing(
             print(f"TRACING: Using gRPC Exporter for endpoint {endpoint}")
         else:
             # Fallback to HTTP
-            # Note: HTTPSpanExporter expects the full path /v1/traces for some versions,
-            # but we'll stick to the base or environment provided endpoint.
-            otlp_exporter = HTTPSpanExporter(endpoint=endpoint)
-            print(f"TRACING: Using HTTP Exporter for endpoint {endpoint}")
+            http_endpoint = _normalize_http_trace_endpoint(endpoint)
+            otlp_exporter = HTTPSpanExporter(endpoint=http_endpoint)
+            print(f"TRACING: Using HTTP Exporter for endpoint {http_endpoint}")
 
         tracer_provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
 
