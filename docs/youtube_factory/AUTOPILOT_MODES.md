@@ -54,6 +54,8 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - computes pass-rate, avg score, top fail reasons from recent runs
 - `tools/youtube_conversion_report.py`
   - computes clicks/leads/sales/revenue readiness from events + manifests
+- `tools/youtube_conversion_gate.py`
+  - hard-gates conversion readiness/events/sales before scaling
 - `tools/youtube_publish_readiness.py`
   - checks run-level publish gate (QA + links + CTA + chapters) and reports `publish_ready_rate` + `live_ready_rate`
 - `tools/youtube_revenue_winner_pick.py`
@@ -158,6 +160,8 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/master/<run_id>/summary.json`
 - `output/autopilot/quality_regression.json`
 - `output/autopilot/conversion_report.json`
+- `output/autopilot/conversion_gate.json`
+- `output/autopilot/conversion_gate.md`
 - `output/autopilot/conversion_events.jsonl`
 - `output/autopilot/publish_readiness.json`
 - `output/autopilot/revenue_winner_pick.json`

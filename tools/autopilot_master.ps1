@@ -638,6 +638,10 @@ try {
   $publishGateThreshold = 0.6
   $publishGateLiveEnabled = $false
   $publishGateLiveThreshold = 0.2
+  $conversionGateEnabled = $true
+  $conversionGateThreshold = 85
+  $conversionGateMinEvents = 8
+  $conversionGateMinSales = 2
   if ($profile -and $profile.gates) {
     if ($profile.gates.publish_ready) {
       $publishCfg = $profile.gates.publish_ready
@@ -654,6 +658,16 @@ try {
       if ($optimization.enabled -and $liveCfg.PSObject.Properties['warmup_when_block_scale']) {
         $publishGateLiveThreshold = [double]$liveCfg.warmup_when_block_scale
       }
+    }
+    if ($profile.gates.conversion_ready) {
+      $convCfg = $profile.gates.conversion_ready
+      $conversionGateThreshold = [int](Resolve-RampedThreshold -GateCfg $convCfg -DefaultValue $conversionGateThreshold)
+      if ($convCfg.PSObject.Properties['min_events']) { $conversionGateMinEvents = [int]$convCfg.min_events }
+      if ($convCfg.PSObject.Properties['min_sales']) { $conversionGateMinSales = [int]$convCfg.min_sales }
+      if ($optimization.enabled -and $convCfg.PSObject.Properties['warmup_when_block_scale']) {
+        $conversionGateThreshold = [int]$convCfg.warmup_when_block_scale
+      }
+      if ($convCfg.PSObject.Properties['enabled']) { $conversionGateEnabled = [bool]$convCfg.enabled }
     }
   }
 
@@ -757,6 +771,10 @@ try {
     $steps += Invoke-ExternalStep -Name "monetization_audit" -FilePath $py -Arguments @("tools/youtube_monetization_audit.py","--window","20","--json-out","output/autopilot/monetization_audit.json","--md-out","output/autopilot/monetization_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "conversion_report" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--json-out","output/autopilot/conversion_report.json","--md-out","output/autopilot/conversion_report.md") -TimeoutSeconds $t -Retries 0
+    if ($conversionGateEnabled) {
+      $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_gate" -DefaultTimeout 60
+      $steps += Invoke-ExternalStep -Name "conversion_gate" -FilePath $py -Arguments @("tools/youtube_conversion_gate.py","--report","output/autopilot/conversion_report.json","--min-ready","$conversionGateThreshold","--min-events","$conversionGateMinEvents","--min-sales","$conversionGateMinSales","--json-out","output/autopilot/conversion_gate.json","--md-out","output/autopilot/conversion_gate.md") -TimeoutSeconds $t -Retries 0
+    }
     $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report_live" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "conversion_report_live" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--tier-filter","live","--json-out","output/autopilot/conversion_report_live.json","--md-out","output/autopilot/conversion_report_live.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
@@ -831,6 +849,10 @@ try {
     $steps += Invoke-ExternalStep -Name "monetization_audit" -FilePath $py -Arguments @("tools/youtube_monetization_audit.py","--window","20","--json-out","output/autopilot/monetization_audit.json","--md-out","output/autopilot/monetization_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "conversion_report" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--json-out","output/autopilot/conversion_report.json","--md-out","output/autopilot/conversion_report.md") -TimeoutSeconds $t -Retries 0
+    if ($conversionGateEnabled) {
+      $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_gate" -DefaultTimeout 60
+      $steps += Invoke-ExternalStep -Name "conversion_gate" -FilePath $py -Arguments @("tools/youtube_conversion_gate.py","--report","output/autopilot/conversion_report.json","--min-ready","$conversionGateThreshold","--min-events","$conversionGateMinEvents","--min-sales","$conversionGateMinSales","--json-out","output/autopilot/conversion_gate.json","--md-out","output/autopilot/conversion_gate.md") -TimeoutSeconds $t -Retries 0
+    }
     $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report_live" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "conversion_report_live" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--tier-filter","live","--json-out","output/autopilot/conversion_report_live.json","--md-out","output/autopilot/conversion_report_live.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
@@ -1013,6 +1035,10 @@ try {
       publish_min_ready_rate = $publishGateThreshold
       live_gate_enabled = $publishGateLiveEnabled
       live_min_ready_rate = $publishGateLiveThreshold
+      conversion_gate_enabled = $conversionGateEnabled
+      conversion_min_ready = $conversionGateThreshold
+      conversion_min_events = $conversionGateMinEvents
+      conversion_min_sales = $conversionGateMinSales
     }
   }
 

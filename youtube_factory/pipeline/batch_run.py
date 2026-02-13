@@ -42,6 +42,17 @@ def _select_style(topic: str, style_arg: str, index: int, core_style: str = "tec
 
 
 def _resolve_core_style(root: Path) -> str:
+    winner_path = root / "output" / "autopilot" / "revenue_winner_pick.json"
+    if winner_path.exists():
+        try:
+            payload = json.loads(winner_path.read_text(encoding="utf-8"))
+            winners = payload.get("winners", []) if isinstance(payload, dict) else []
+            if winners:
+                candidate = str(winners[0].get("style", "")).strip()
+                if candidate in STYLE_PROFILES:
+                    return candidate
+        except Exception:
+            pass
     cohort_path = root / "output" / "autopilot" / "cohort_report.json"
     if not cohort_path.exists():
         return "tech_authority"

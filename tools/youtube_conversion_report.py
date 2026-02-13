@@ -106,6 +106,8 @@ def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
         rows.append(
             {
                 "run_id": run_id,
+                "style": str(manifest.get("inputs", {}).get("style", "unknown")),
+                "topic": str(manifest.get("inputs", {}).get("topic_text", "")),
                 "clicks": int(clicks),
                 "leads": int(leads),
                 "sales": int(sales),
