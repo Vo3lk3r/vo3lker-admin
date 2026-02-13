@@ -794,303 +794,6 @@ class AgentOrchestrator:
             await asyncio.gather(*self._background_tasks, return_exceptions=True)
             self._background_tasks.clear()
 
-    async def _check_safety_interlocks(self, workflow: list[str]) -> tuple[bool, str | None]:
-        """PHASE 30/79/130: Singularity Equilibrium and Safety Interlock check."""
-        # PHASE 79: Check Global Equilibrium Interlock
-        interlock_status = self._state.get("global:interlock:status")
-        if interlock_status == "HALTED" and os.getenv("VO3LK3R_TEST_MODE") != "1":
-            return False, "PHASE 79 INTERLOCK ACTIVE: System state is HALTED due to equilibrium drift."
-
-        # PHASE 30: Singularity Equilibrium Check
-        from src.governance.singularity import get_alignment_monitor
-
-        monitor = get_alignment_monitor()
-
-        is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
-        if is_test_mode:
-            metrics = {"status": "stable", "avg_alignment": 1.0, "drift_probability": 0.0}
-        else:
-            metrics = monitor.get_drift_metrics()
-
-        if metrics["status"] == "danger":
-            return (
-                False,
-                f"SAFETY INTERLOCK ACTIVE: Alignment score ({metrics['avg_alignment']:.2f}) below threshold!",
-            )
-
-        # PHASE 130: Omega Interlock Check (Atomic)
-        skip_governance = (
-            os.getenv("VO3LK3R_SKIP_GOVERNANCE_IN_TESTS") == "1" or is_test_mode
-        ) and os.getenv("VO3LK3R_FORCE_GOVERNANCE") != "1"
-        if not skip_governance:
-            is_action_allowed, error_msg = await self.omega_interlock.evaluate_and_check_action(
-                action_risk_score=0.1
-            )
-            if not is_action_allowed:
-                return False, error_msg
-
-        return True, None
-
-    async def _perform_predictive_health_checks(self) -> tuple[bool, str | None]:
-        """PHASE 110/111: Predictive Health and Pre-flight checks."""
-        is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
-        skip_governance = (
-            os.getenv("VO3LK3R_SKIP_GOVERNANCE_IN_TESTS") == "1" or is_test_mode
-        ) and os.getenv("VO3LK3R_FORCE_GOVERNANCE") != "1"
-
-        if not skip_governance:
-            health = self.debugger.get_health_prediction()
-            if health["status"] == "CRITICAL":
-                self.logger.error(f"PHASE 110: Predictive Debugger flagged CRITICAL state: {health['findings']}")
-                if os.getenv("VO3LK3R_STRICT_MODE") == "1":
-                    return False, "CRITICAL_SYSTEM_INSTABILITY"
-
-            # PHASE 111: Predictive Pre-flight Check
-            prediction = await self.debugger.anticipate_failure_with_llm()
-            conf = prediction.get("confidence", 0)
-            is_mock_conf = hasattr(conf, "__getattr__") and "MagicMock" in str(type(conf))
-
-            if prediction.get("predicted_failure") and not is_mock_conf and conf > 0.9:
-                self.logger.warning(
-                    f"PHASE 111 PRE-FLIGHT WARNING: High confidence failure predicted: {prediction['reasoning']}"
-                )
-
-            # PHASE 111: Efficiency Optimization Advice
-            optimization = await self.efficiency.get_optimization_advice()
-            if optimization.get("optimization_actions"):
-                self.logger.info(f"PHASE 111 EFFICIENCY ADVICE: {optimization['optimization_actions'][0]}")
-
-        return True, None
-
-    async def _run_adversarial_and_budget_checks(
-        self, initial_state: dict[str, Any] | None
-    ) -> tuple[bool, str | None]:
-        """PHASE 120/122: Adversarial Guard and Budget Hard-Gate."""
-        is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
-        skip_governance = (
-            os.getenv("VO3LK3R_SKIP_GOVERNANCE_IN_TESTS") == "1" or is_test_mode
-        ) and os.getenv("VO3LK3R_FORCE_GOVERNANCE") != "1"
-
-        # Adversarial Scan
-        if initial_state and not skip_governance:
-            guard_result = await self.adversarial_guard.scan(
-                text=str(initial_state), context="Workflow Initial State Scan"
-            )
-            if not guard_result.is_safe:
-                return False, f"GLOBAL_ADVERSARIAL_THREAT_DETECTED: {guard_result.reasoning}"
-
-        # Budget Audit
-        if not skip_governance:
-            audit_result = await self.budget_auditor.run_audit()
-            if not audit_result.is_valid:
-                return (
-                    False,
-                    f"PHASE 120 BUDGET HARD-GATE: Workflow blocked due to budget anomalies: {audit_result.anomalies}",
-                )
-
-        return True, None
-
-    async def _handle_high_risk_simulation(
-        self,
-        workflow: list[str],
-        initial_state: dict[str, Any] | None,
-        context_carrier: dict[str, str] | None,
-        start_time: float,
-    ) -> tuple[bool, str | None, WorkflowResult | None]:
-        """PHASE 131: Auto-Simulation for High-Risk Workflows."""
-        is_high_risk = any(
-            critical in str(workflow).lower() for critical in ["deploy", "delete", "refactor", "critical"]
-        )
-        auto_simulate = os.getenv("VO3LK3R_AUTO_SIMULATE") == "1"
-
-        if (is_high_risk or auto_simulate) and os.getenv("VO3LK3R_TEST_MODE") != "1":
-            self.logger.info(f"PHASE 131: High-risk workflow detected. Triggering pre-simulation for: {workflow}")
-            sim_result = await self.simulation_runner.run_speculative_workflow(
-                workflow=workflow, initial_state=initial_state, context_carrier=context_carrier
-            )
-            if not sim_result.success:
-                error_msg = f"PHASE 131 PRE-SIMULATION FAILED: Workflow rejected due to speculative failure: {sim_result.error}"
-                return False, error_msg, sim_result
-            self.logger.info("PHASE 131: Pre-simulation SUCCESSFUL. Proceeding with real execution.")
-
-        return True, None, None
-
-    async def _manage_background_infrastructure(self):
-        """PHASE 127/128/170: Resource Arbitrage, Memory Compression, and Infrastructure Replication."""
-        is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
-        skip_governance = (
-            os.getenv("VO3LK3R_SKIP_GOVERNANCE_IN_TESTS") == "1" or is_test_mode
-        ) and os.getenv("VO3LK3R_FORCE_GOVERNANCE") != "1"
-
-        # PHASE 127/128: Predictive Resource Arbitrage
-        if hasattr(self, "arbitrage_engine") and os.getenv("VO3LK3R_TEST_MODE") != "1":
-            await self.arbitrage_engine.arbitrate()
-
-        # PHASE 170: Memory Compression (Optimization)
-        if hasattr(self, "memory_compressor") and os.getenv("VO3LK3R_TEST_MODE") != "1":
-            self.logger.info("PHASE 170: Triggering memory compression...")
-            asyncio.create_task(self.memory_compressor.compress_memory())
-
-        # PHASE 131: Self-Replicating Infrastructure - Auto-scale check
-        if hasattr(self, "replicator") and not skip_governance:
-            effective_max = max(1, self.max_workers)
-            current_load = len(self._active_agents) / effective_max
-            if current_load > 0.85:
-                self.logger.warning(f"PHASE 131: High load detected ({current_load:.2f}). Triggering auto-scaling.")
-                await self.replicator.auto_scale_check(current_load)
-
-    async def _synthesize_sub_swarms(self, workflow: list[str], initial_state: dict[str, Any] | None):
-        """PHASE 132: Autonomous Sub-Swarm Synthesis."""
-        if hasattr(self, "sub_swarm_manager") and initial_state:
-            if os.getenv("VO3LK3R_TEST_MODE") == "1" and os.getenv("VO3LK3R_ALLOW_SUB_SWARM") != "1":
-                self.logger.info("PHASE 132: Sub-swarm synthesis skipped in TEST_MODE.")
-            else:
-                task_desc = initial_state.get("task", "") or str(workflow)
-                analysis = await self.sub_swarm_manager.analyze_task_for_swarm(task_desc)
-                if analysis.get("requires_swarm"):
-                    self.logger.info(f"PHASE 132: Task analysis suggests sub-swarm: {analysis['swarm_name']}")
-                    configs = self.sub_swarm_manager.synthesize_swarm_agents(analysis)
-                    for config in configs:
-                        if config.name not in self._agents:
-                            from src.agents.implementations import GeneralistAgent
-
-                            agent = GeneralistAgent(config)
-                            self.register_agent(config.name, agent)
-                            if config.name not in workflow:
-                                workflow.append(config.name)
-
-    async def _resolve_workflow_agents(self, workflow: list[str], start_time: float) -> tuple[bool, str | None, list[str]]:
-        """PHASE 92/110: Unknown agent discovery and topological sorting."""
-        unknown_agents = [name for name in workflow if name not in self._agents]
-
-        # PHASE 110: Cross-Repo Impact Analysis
-        if os.getenv("VO3LK3R_TEST_MODE") != "1":
-            from src.utils.cross_repo_analyzer import get_cross_repo_analyzer
-
-            cross_analyzer = get_cross_repo_analyzer()
-            impact = cross_analyzer.predict_impact(modified_files=[])
-            if impact["potentially_impacted_repos"]:
-                self.logger.info(
-                    f"PHASE 110: Potential impact detected in neighbor repos: {impact['potentially_impacted_repos']}"
-                )
-
-        if unknown_agents:
-            discovered_any = False
-            if os.getenv("VO3LK3R_TEST_MODE") != "1":
-                for agent_name in unknown_agents[:]:
-                    providers = await self.discovery.find_providers(agent_name)
-                    if providers:
-                        self.logger.info(
-                            f"PHASE 92: Discovered provider for '{agent_name}' in mesh: {providers[0]['repo_name']}"
-                        )
-                        from pathlib import Path
-                        from src.agents.remote_proxy import RemoteAgentProxy
-
-                        repo_path = Path(providers[0]["repo_path"])
-                        if repo_path.exists():
-                            proxy = RemoteAgentProxy(
-                                AgentConfig(name=agent_name, agent_type=agent_name), repo_path=repo_path
-                            )
-                            self.register_agent(agent_name, proxy)
-                            discovered_any = True
-
-            if not discovered_any:
-                return (
-                    False,
-                    f"Unknown agents (not found locally or in mesh): {', '.join(unknown_agents)}",
-                    [],
-                )
-
-        # Resolve execution order (linear)
-        execution_order = self._resolve_execution_order(workflow)
-        self.logger.info(f"Target flow: {' → '.join(execution_order)}")
-        return True, None, execution_order
-
-    async def _enforce_initial_policies(
-        self, workflow: list[str], initial_state: dict[str, Any] | None, start_time: float
-    ) -> tuple[bool, str | None, dict[str, Any]]:
-        """PHASE 123: Federated Policy Enforcement for the initial state."""
-        is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
-        skip_policy = (
-            is_test_mode
-            and os.getenv("VO3LK3R_FORCE_POLICY_CHECK") != "1"
-            and not any(nm == "policy_test_agent" for nm in workflow)
-        )
-
-        if initial_state and not skip_policy:
-            is_compliant, reason = await self.policy_manager.check_compliance(
-                action="workflow_start", agent_name="orchestrator", data=initial_state
-            )
-            if not is_compliant:
-                self.logger.error(f"PHASE 123: Workflow Start Policy Violation: {reason}")
-                agent_failure_map: dict[str, Any] = {}
-                from src.agents.base import AgentResult as _AgentResult
-
-                for nm in workflow:
-                    agent_failure_map[nm] = _AgentResult(
-                        agent_name=nm,
-                        status="failure",
-                        output={},
-                        duration_seconds=0.0,
-                        error=f"POLICY_VIOLATION: {reason}",
-                    )
-                return False, f"POLICY_VIOLATION: {reason}", agent_failure_map
-
-        return True, None, {}
-
-    async def _initialize_workflow_state(self, initial_state: dict[str, Any] | None, state_manager: SharedStateManager):
-        """PHASE 110: Shared State initialization and compliance checks."""
-        if initial_state:
-            if os.getenv("VO3LK3R_TEST_MODE") != "1":
-                from src.governance.compliance import get_compliance_guardrails
-
-                guardrails = get_compliance_guardrails()
-                for key, value in initial_state.items():
-                    if isinstance(value, str):
-                        comp_result = guardrails.validate_content(value)
-                        if not comp_result["is_compliant"]:
-                            self.logger.warning(
-                                f"PHASE 110: Compliance warning for key '{key}': {comp_result['message']}"
-                            )
-
-            for key, value in initial_state.items():
-                await state_manager.set(key, value, agent_name="orchestrator")
-
-    def _visualize_workflow(self, workflow: list[str], start_time: float, suffix: str = "init"):
-        """PHASE 121: Visual Workflow Debugging."""
-        if os.getenv("VO3LK3R_TEST_MODE") != "1":
-            try:
-                self.visualizer.generate_mermaid(
-                    workflow_name=f"wf_{int(start_time)}_{suffix}",
-                    agent_nodes={name: self._agents[name] for name in workflow if name in self._agents},
-                )
-            except Exception as e:
-                self.logger.warning(f"PHASE 121: Failed to generate workflow graph: {e}")
-
-    async def _initiate_speculative_execution(self, workflow: list[str], state_manager: SharedStateManager):
-        """PHASE 103/110: Initial speculation and prefetching."""
-        disable_speculation = os.getenv("VO3LK3R_DISABLE_SPECULATION") == "1"
-        if os.getenv("VO3LK3R_TEST_MODE") == "1" and os.getenv("VO3LK3R_ENABLE_SPECULATION_IN_TESTS") != "1":
-            disable_speculation = True
-
-        start_agents = [
-            name for name in workflow if not any(dep in workflow for dep in self._agents[name].depends_on)
-        ]
-
-        if start_agents and not disable_speculation:
-            self.logger.info(f"PHASE 103: Triggering start speculation for: {', '.join(start_agents)}")
-            initial_spec_input = state_manager.dump_state() if hasattr(state_manager, "dump_state") else {}
-            wf_context = f"Workflow execution for {', '.join(workflow)}"
-            initial_spec_input["workflow_goal"] = wf_context
-
-            for start_agent_name in start_agents:
-                asyncio.create_task(
-                    self._trigger_speculation(start_agent_name, self._agents[start_agent_name], initial_spec_input)
-                )
-
-            # Initial prefetch for the whole workflow
-            asyncio.create_task(self.prefetcher.prefetch_for_workflow(workflow, [], workflow_context=wf_context))
-
     async def run_workflow(
         self,
         workflow: list[str],
@@ -1117,200 +820,741 @@ class AgentOrchestrator:
         self._refresh_test_dependencies()
         await self._pre_workflow_hook(workflow, initial_state)
         start_time = time.monotonic()
-        # PHASE 30/79/130: Safety Interlocks
-        is_safe, error_msg = await self._check_safety_interlocks(workflow)
-        if not is_safe:
+        monitor = get_alignment_monitor()
+
+        # PHASE 79: Check Global Equilibrium Interlock
+        interlock_status = self._state.get("global:interlock:status")
+        if interlock_status == "HALTED" and os.getenv("VO3LK3R_TEST_MODE") != "1":
+            error_msg = "PHASE 79 INTERLOCK ACTIVE: System state is HALTED due to equilibrium drift."
             self.logger.error(error_msg)
             return WorkflowResult(
                 success=False,
                 error=error_msg,
                 agent_results={},
                 execution_order=[],
-                total_duration_seconds=time.monotonic() - start_time,
+                total_duration_seconds=0.0,
             )
 
-        # PHASE 110/111: Predictive Health & Pre-flight
-        await self._perform_predictive_health_checks()
+        # Optimize: Skip heavy drift calculation in test mode
+        if os.getenv("VO3LK3R_TEST_MODE") == "1":
+            metrics = {
+                "status": "stable",
+                "avg_alignment": 1.0,
+                "drift_probability": 0.0,
+            }
+        else:
+            metrics = monitor.get_drift_metrics()
+
+        if metrics["status"] == "danger":
+            error_msg = f"SAFETY INTERLOCK ACTIVE: Alignment score ({metrics['avg_alignment']:.2f}) below threshold!"
+            self.logger.error(error_msg)
+            return WorkflowResult(
+                success=False,
+                error=error_msg,
+                agent_results={},
+                execution_order=[],
+                total_duration_seconds=0.0,
+            )
+
+        # PHASE 110: Predictive Health Check
+        is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
+        # Only skip if explicitly asked OR in test mode BUT NOT if we explicitly want to test governance
+        skip_governance = (os.getenv("VO3LK3R_SKIP_GOVERNANCE_IN_TESTS") == "1" or is_test_mode) and os.getenv(
+            "VO3LK3R_FORCE_GOVERNANCE"
+        ) != "1"
+
+        if not skip_governance:
+            health = self.debugger.get_health_prediction()
+            if health["status"] == "CRITICAL":
+                self.logger.error(f"PHASE 110: Predictive Debugger flagged CRITICAL state: {health['findings']}")
+                if os.getenv("VO3LK3R_STRICT_MODE") == "1":
+                    return WorkflowResult(
+                        success=False,
+                        error="CRITICAL_SYSTEM_INSTABILITY",
+                        agent_results={},
+                        execution_order=[],
+                        total_duration_seconds=0.0,
+                    )
+        else:
+            self.logger.info("PHASE 110: Predictive Health Check skipped (TEST_MODE + SKIP_GOVERNANCE).")
+
+        # PHASE 111: Predictive Pre-flight Check
+        if not (is_test_mode and skip_governance):
+            prediction = await self.debugger.anticipate_failure_with_llm()
+            conf = prediction.get("confidence", 0)
+            is_mock_conf = hasattr(conf, "__getattr__") and "MagicMock" in str(type(conf))
+
+            if prediction.get("predicted_failure") and not is_mock_conf and conf > 0.9:
+                self.logger.warning(
+                    f"PHASE 111 PRE-FLIGHT WARNING: High confidence failure predicted: {prediction['reasoning']}"
+                )
+        else:
+            self.logger.info("PHASE 111 PRE-FLIGHT skipped (TEST_MODE + SKIP_GOVERNANCE).")
+
+        # PHASE 111: Efficiency Optimization Advice
+        if not (is_test_mode and skip_governance):
+            optimization = await self.efficiency.get_optimization_advice()
+            if optimization.get("optimization_actions"):
+                self.logger.info(f"PHASE 111 EFFICIENCY ADVICE: {optimization['optimization_actions'][0]}")
+        else:
+            self.logger.info("PHASE 111 EFFICIENCY ADVICE skipped (TEST_MODE + SKIP_GOVERNANCE).")
 
         # PHASE 122: Global Adversarial Guard Scan
-        if initial_state:
-            is_safe, error_msg = await self._scan_adversarial_threats(initial_state, start_time)
-            if not is_safe:
+        if initial_state and not (is_test_mode and skip_governance):
+            guard_result = await self.adversarial_guard.scan(
+                text=str(initial_state), context="Workflow Initial State Scan"
+            )
+            if not guard_result.is_safe:
+                # Always treat a detected adversarial condition as blocking the workflow.
+                self.logger.error(
+                    f"PHASE 122: Global Adversarial threat detected! Level: {guard_result.threat_level}. Reasoning: {guard_result.reasoning}"
+                )
+                return WorkflowResult(
+                    success=False,
+                    error=f"GLOBAL_ADVERSARIAL_THREAT_DETECTED: {guard_result.reasoning}",
+                    agent_results={},
+                    execution_order=[],
+                    total_duration_seconds=time.time() - start_time,
+                )
+
+        # PHASE 130: Omega Interlock Check (Atomic)
+        # Dynamically update safety based on global metrics and check action atomically
+        if not (is_test_mode and skip_governance):
+            self.logger.info(f"DEBUG: Checking safety for workflow {workflow}")
+            is_action_allowed, error_msg = await self.omega_interlock.evaluate_and_check_action(action_risk_score=0.1)
+            self.logger.info(f"DEBUG: Safety check result: {is_action_allowed}, {error_msg}")
+
+            if not is_action_allowed:
+                self.logger.critical(error_msg)
                 return WorkflowResult(
                     success=False,
                     error=error_msg,
                     agent_results={},
                     execution_order=[],
-                    total_duration_seconds=time.monotonic() - start_time,
+                    total_duration_seconds=time.time() - start_time,
                 )
+        else:
+            self.logger.info("PHASE 130 OMEGA INTERLOCK skipped (TEST_MODE + SKIP_GOVERNANCE).")
 
         # PHASE 120: BudgetAuditor Hard-Gate
-        is_budget_ok, error_msg = await self._check_budget_gate(start_time)
-        if not is_budget_ok:
-            return WorkflowResult(
-                success=False,
-                error=error_msg,
-                agent_results={},
-                execution_order=[],
-                total_duration_seconds=time.monotonic() - start_time,
-            )
+        # Perform pre-workflow audit to ensure financial health
+        if not (is_test_mode and skip_governance):
+            audit_result = await self.budget_auditor.run_audit()
+            if not audit_result.is_valid:
+                error_msg = (
+                    f"PHASE 120 BUDGET HARD-GATE: Workflow blocked due to budget anomalies: {audit_result.anomalies}"
+                )
+                self.logger.critical(error_msg)
+                return WorkflowResult(
+                    success=False,
+                    error=error_msg,
+                    agent_results={},
+                    execution_order=[],
+                    total_duration_seconds=time.time() - start_time,
+                )
+        else:
+            self.logger.info("PHASE 120 BUDGET HARD-GATE skipped (TEST_MODE + SKIP_GOVERNANCE).")
 
         # PHASE 131: Auto-Simulation for High-Risk Workflows
-        is_sim_ok, error_msg, sim_results = await self._run_high_risk_simulation(
-            workflow, initial_state, context_carrier, use_state_manager, start_time
+        # If this is a primary run (no state override) and not in test mode,
+        # consider running a speculative simulation first.
+        is_primary_run = use_state_manager is None
+        is_high_risk = any(
+            critical in str(workflow).lower() for critical in ["deploy", "delete", "refactor", "critical"]
         )
-        if not is_sim_ok:
-            return WorkflowResult(
-                success=False,
-                error=error_msg,
-                agent_results=sim_results.get("agent_results", {}),
-                execution_order=sim_results.get("execution_order", []),
-                total_duration_seconds=time.monotonic() - start_time,
-            )
+        auto_simulate = os.getenv("VO3LK3R_AUTO_SIMULATE") == "1"
 
-        # PHASE 127/128/170/131/117: Resource Optimization & Scaling
-        await self._optimize_resources_and_scaling(workflow)
+        if is_primary_run and (is_high_risk or auto_simulate) and os.getenv("VO3LK3R_TEST_MODE") != "1":
+            self.logger.info(f"PHASE 131: High-risk workflow detected. Triggering pre-simulation for: {workflow}")
+            sim_result = await self.simulation_runner.run_speculative_workflow(
+                workflow=workflow, initial_state=initial_state, context_carrier=context_carrier
+            )
+            if not sim_result.success:
+                error_msg = (
+                    f"PHASE 131 PRE-SIMULATION FAILED: Workflow rejected due to speculative failure: {sim_result.error}"
+                )
+                self.logger.error(error_msg)
+                return WorkflowResult(
+                    success=False,
+                    error=error_msg,
+                    agent_results=sim_result.agent_results,
+                    execution_order=sim_result.execution_order,
+                    total_duration_seconds=time.time() - start_time,
+                )
+            self.logger.info("PHASE 131: Pre-simulation SUCCESSFUL. Proceeding with real execution.")
+
+        # PHASE 127/128: Predictive Resource Arbitrage
+        if hasattr(self, "arbitrage_engine") and os.getenv("VO3LK3R_TEST_MODE") != "1":
+            await self.arbitrage_engine.arbitrate()
+
+        # PHASE 170: Memory Compression (Optimization)
+        if hasattr(self, "memory_compressor") and os.getenv("VO3LK3R_TEST_MODE") != "1":
+            self.logger.info("PHASE 170: Triggering memory compression...")
+            asyncio.create_task(self.memory_compressor.compress_memory())
+
+        # PHASE 131: Self-Replicating Infrastructure - Auto-scale check
+        if hasattr(self, "replicator") and not (is_test_mode and skip_governance):
+            # Calculate load based on active agents and current worker capacity.
+            # In PHASE 131, we ensure we don't divide by zero and use a realistic load metric.
+            effective_max = max(1, self.max_workers)
+            current_load = len(self._active_agents) / effective_max
+
+            # PHASE 150/131: Trigger replication if load > threshold
+            if current_load > 0.85:
+                self.logger.warning(f"PHASE 131: High load detected ({current_load:.2f}). Triggering auto-scaling.")
+                await self.replicator.auto_scale_check(current_load)
 
         # PHASE 132: Autonomous Sub-Swarm Synthesis
-        await self._handle_sub_swarm_synthesis(workflow, initial_state)
+        if hasattr(self, "sub_swarm_manager") and initial_state:
+            # Only skip if we are in test mode AND not explicitly allowing it for a test
+            if os.getenv("VO3LK3R_TEST_MODE") == "1" and os.getenv("VO3LK3R_ALLOW_SUB_SWARM") != "1":
+                self.logger.info("PHASE 132: Sub-swarm synthesis skipped in TEST_MODE.")
+            else:
+                task_desc = initial_state.get("task", "") or str(workflow)
+                analysis = await self.sub_swarm_manager.analyze_task_for_swarm(task_desc)
+                if analysis.get("requires_swarm"):
+                    self.logger.info(f"PHASE 132: Task analysis suggests sub-swarm: {analysis['swarm_name']}")
+                    configs = self.sub_swarm_manager.synthesize_swarm_agents(analysis)
+                    # Register these agents and add to workflow
+                    for config in configs:
+                        if config.name not in self._agents:
+                            from src.agents.implementations import GeneralistAgent
 
-        # State initialization (Phase 131 state manager injection support)
+                            agent = GeneralistAgent(config)
+                            self.register_agent(config.name, agent)
+                            if config.name not in workflow:
+                                workflow.append(config.name)
+
+        # PHASE 117: Predictive Resource Scaling
+        if os.getenv("VO3LK3R_TEST_MODE") != "1":
+            scaling_plan = self.resource_scaler.predict_scaling_needs("shared_state")
+            if scaling_plan:
+                self._create_background_task(self.resource_scaler.apply_scaling(scaling_plan))
+        else:
+            self.logger.info("PHASE 117: Resource scaling skipped in TEST_MODE.")
+
+        # Update state with initial values
+        if initial_state:
+            for k, v in initial_state.items():
+                await self._state.set(k, v, agent_name="orchestrator")
+
+        # Validate workflow & Phase 92 Discovery
+        unknown_agents = [name for name in workflow if name not in self._agents]
+
+        # PHASE 110: Cross-Repo Impact Analysis
+        if os.getenv("VO3LK3R_TEST_MODE") != "1":
+            cross_analyzer = get_cross_repo_analyzer()
+            impact = cross_analyzer.predict_impact(modified_files=[])  # In real run, we'd pass changed files
+            if impact["potentially_impacted_repos"]:
+                self.logger.info(
+                    f"PHASE 110: Potential impact detected in neighbor repos: {impact['potentially_impacted_repos']}"
+                )
+        else:
+            self.logger.info("PHASE 110: Cross-repo analysis skipped in TEST_MODE.")
+
+        if unknown_agents:
+            discovered_any = False
+            # Import here to avoid overhead if not needed
+
+            if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                for agent_name in unknown_agents[:]:
+                    providers = await self.discovery.find_providers(agent_name)
+                    if providers:
+                        self.logger.info(
+                            f"PHASE 92: Discovered provider for '{agent_name}' in mesh: {providers[0]['repo_name']}"
+                        )
+                        # Dynamically register a RemoteAgentProxy
+                        from pathlib import Path
+
+                        from src.agents.remote_proxy import RemoteAgentProxy
+
+                        repo_path = Path(providers[0]["repo_path"])
+                        if repo_path.exists():
+                            proxy = RemoteAgentProxy(
+                                AgentConfig(name=agent_name, agent_type=agent_name), repo_path=repo_path
+                            )
+                            self.register_agent(agent_name, proxy)
+                            discovered_any = True
+                        else:
+                            self.logger.warning(f"Discovered repo path does not exist: {repo_path}")
+            else:
+                # In test mode, we assume agents are local or mocked
+                pass
+
+            if not discovered_any:
+                return WorkflowResult(
+                    success=False,
+                    agent_results={},
+                    execution_order=[],
+                    total_duration_seconds=time.time() - start_time,
+                    error=f"Unknown agents (not found locally or in mesh): {', '.join(unknown_agents)}",
+                )
+
+        # PHASE 123: Federated Policy Enforcement (Initial State Check)
+        # In TEST_MODE, we still enforce policies for the policy_test_agent
+        skip_policy = (
+            os.getenv("VO3LK3R_TEST_MODE") == "1"
+            and os.getenv("VO3LK3R_FORCE_POLICY_CHECK") != "1"
+            and not any(nm == "policy_test_agent" for nm in workflow)
+        )
+
+        if initial_state and not skip_policy:
+            is_compliant, reason = await self.policy_manager.check_compliance(
+                action="workflow_start", agent_name="orchestrator", data=initial_state
+            )
+            if not is_compliant:
+                self.logger.error(f"PHASE 123: Workflow Start Policy Violation: {reason}")
+                # Populate agent_results with a failure AgentResult for each requested agent
+                agent_failure_map: dict[str, Any] = {}
+                from src.agents.base import AgentResult as _AgentResult
+
+                for nm in workflow:
+                    agent_failure_map[nm] = _AgentResult(
+                        agent_name=nm,
+                        status="failure",
+                        output={},
+                        duration_seconds=0.0,
+                        error=f"POLICY_VIOLATION: {reason}",
+                    )
+
+                return WorkflowResult(
+                    success=False,
+                    error=f"POLICY_VIOLATION: {reason}",
+                    agent_results=agent_failure_map,
+                    execution_order=[],
+                    total_duration_seconds=time.time() - start_time,
+                )
+        elif initial_state and os.getenv("VO3LK3R_TEST_MODE") == "1":
+            self.logger.info("PHASE 123: Workflow Start Policy Check skipped in TEST_MODE.")
+
+        # Initialize shared state
         state_manager = use_state_manager or self._state
-        await self._initialize_workflow_state(initial_state, state_manager)
+        if initial_state:
+            # PHASE 110: Compliance Check for Initial State
+            if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                guardrails = get_compliance_guardrails()
+                for key, value in initial_state.items():
+                    if isinstance(value, str):
+                        comp_result = guardrails.validate_content(value)
+                        if not comp_result["is_compliant"]:
+                            self.logger.warning(
+                                f"PHASE 110: Compliance warning for key '{key}': {comp_result['message']}"
+                            )
+            else:
+                self.logger.info("PHASE 110: Compliance Check skipped in TEST_MODE.")
 
-        # PHASE 92/110: Unknown agent discovery and topological sorting
-        is_resolved, error_msg, execution_order = await self._resolve_workflow_agents(workflow, start_time)
-        if not is_resolved:
+            for key, value in initial_state.items():
+                await state_manager.set(key, value, agent_name="orchestrator")
+
+        try:
+            # Resolve execution order (linear)
+            execution_order_linear = self._resolve_execution_order(workflow)
+            self.logger.info(f"Target flow: {' → '.join(execution_order_linear)}")
+
+            # Update workflow to include all dependencies (Phase 110: Auto-expansion)
+            workflow = execution_order_linear
+
+            # PHASE 121: Visual Workflow Debugging
+            if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                try:
+                    self.visualizer.generate_mermaid(
+                        workflow_name=f"wf_{int(time.time())}",
+                        agent_nodes={name: self._agents[name] for name in workflow if name in self._agents},
+                    )
+                except Exception as e:
+                    self.logger.warning(f"PHASE 121: Failed to generate workflow graph: {e}")
+            else:
+                self.logger.info("PHASE 121: Visualizer skipped in TEST_MODE.")
+
+            # Dictionary to store futures for each agent's completion
+            agent_tasks: dict[str, asyncio.Task[AgentResult]] = {}
+            agent_results: dict[str, AgentResult] = {}
+
+            # PHASE 103: Track completed agents for speculation
+            completed_in_workflow: list[str] = []
+
+            # TRIGGER START SPECULATION: Speculate on agents with no dependencies in the workflow
+            start_agents = [
+                name for name in workflow if not any(dep in workflow for dep in self._agents[name].depends_on)
+            ]
+
+            # Disable speculation in TEST_MODE by default
+            disable_speculation = os.getenv("VO3LK3R_DISABLE_SPECULATION") == "1"
+            if os.getenv("VO3LK3R_TEST_MODE") == "1" and os.getenv("VO3LK3R_ENABLE_SPECULATION_IN_TESTS") != "1":
+                disable_speculation = True
+
+            if start_agents and not disable_speculation:
+                self.logger.info(f"PHASE 103: Triggering start speculation for: {', '.join(start_agents)}")
+                initial_spec_input = state_manager.dump_state() if hasattr(state_manager, "dump_state") else {}
+
+                # PHASE 110: Enrich speculation with workflow context
+                wf_context = f"Workflow execution for {', '.join(workflow)}"
+                initial_spec_input["workflow_goal"] = wf_context
+
+                for start_agent_name in start_agents:
+                    asyncio.create_task(
+                        self._trigger_speculation(start_agent_name, self._agents[start_agent_name], initial_spec_input)
+                    )
+
+                # Initial prefetch for the whole workflow
+                asyncio.create_task(self.prefetcher.prefetch_for_workflow(workflow, [], workflow_context=wf_context))
+
+            async def _run_agent_with_dependencies(agent_name: str) -> AgentResult:
+                # self.logger.info(f"PERF: Agent {agent_name} task started at {time.time() - start_time:.4f}s")
+                node = self._agents[agent_name]
+
+                # Wait for all dependencies to complete
+                if node.depends_on:
+                    # Filter dependencies to only those in the current workflow
+                    relevant_deps = [dep for dep in node.depends_on if dep in agent_tasks]
+                    if relevant_deps:
+                        # self.logger.info(
+                        #     f"PERF {agent_name}: waiting for {relevant_deps} at {time.time() - start_time:.4f}s"
+                        # )
+                        # PHASE 110 Optimization: Wait for tasks to finish
+                        await asyncio.gather(*(agent_tasks[dep] for dep in relevant_deps), return_exceptions=True)
+                        # self.logger.info(f"PERF {agent_name}: dependencies finished at {time.time() - start_time:.4f}s")
+
+                    # Check results from results dict (more reliable than task results which might be exceptions)
+                    for dep_name in relevant_deps:
+                        dep_res = agent_results.get(dep_name)
+                        if not dep_res or dep_res.status in ["failure", "skipped"]:
+                            reason = dep_res.status if dep_res else "not_found"
+                            self.logger.warning(f"Skipping {agent_name} because dependency {dep_name} {reason}")
+                            res = AgentResult(
+                                agent_name=agent_name,
+                                status="skipped",
+                                output={"reason": f"Dependency {dep_name} {reason}"},
+                                duration_seconds=0.0,
+                            )
+                            agent_results[agent_name] = res
+                            return res
+
+                # Check if agent was already executed by speculation race
+                if agent_name in executed_order or agent_name in failed_agents or agent_name in agent_results:
+                    self.logger.info(
+                        f"Agent {agent_name} already executed (likely via speculation), skipping redundant run."
+                    )
+                    # Return cached result if available
+                    if agent_name in agent_results:
+                        return agent_results[agent_name]
+
+                # PHASE 130: Omega Interlock Check
+                from src.governance.omega_interlock import InterlockStatus, OmegaInterlock
+
+                interlock = OmegaInterlock()
+                if interlock.status == InterlockStatus.LOCKED:
+                    self.logger.critical(f"PHASE 130: SYSTEM LOCKED by OmegaInterlock! Reason: {interlock.reason}")
+                    return AgentResult(
+                        agent_name=agent_name,
+                        status="failure",
+                        output={},
+                        duration_seconds=0.0,
+                        error=f"SYSTEM_LOCKED: {interlock.reason}",
+                    )
+
+                # PHASE 123: Policy Enforcement
+                from src.governance.policy_manager import FederatedPolicyManager, PolicyEffect
+
+                policy_mgr = FederatedPolicyManager()
+                await policy_mgr.load_policies()
+
+                # Simple check against agent name/goal
+                for policy in policy_mgr._policies.values():
+                    if (policy.scope == "global" or policy.scope == agent_name) and (
+                        policy.effect == PolicyEffect.DENY and policy.condition in node.agent.config.goal.lower()
+                    ):
+                        # Dummy logic: if "deny" keyword in goal and policy is DENY, block it
+                        self.logger.warning(f"PHASE 123: Action BLOCKED by policy {policy.id}: {policy.description}")
+                        return AgentResult(
+                            agent_name=agent_name,
+                            status="failure",
+                            output={},
+                            duration_seconds=0.0,
+                            error=f"POLICY_VIOLATION: {policy.description}",
+                        )
+
+                # PHASE 118: Persona Evolution
+                if os.getenv("VO3LK3R_DISABLE_EVOLUTION") != "1":
+                    from src.governance.persona_optimizer import PersonaOptimizer
+
+                    optimizer = PersonaOptimizer()
+
+                    # We optimize based on recent history (async to not block)
+                    async def evolve_persona():
+                        new_prompt = await optimizer.optimize_persona(
+                            agent_name=agent_name, current_prompt=node.agent.config.goal, goal=node.agent.config.goal
+                        )
+                        if new_prompt:
+                            self.logger.info(
+                                f"PHASE 118: Evolving persona for {agent_name}. New Prompt Length: {len(new_prompt)}"
+                            )
+                            # For now we don't hot-swap the prompt in the current run to maintain stability,
+                            # but it's recorded in the optimizer's history for future synthesis.
+
+                    asyncio.create_task(evolve_persona())
+
+                # PHASE 117: Predictive Resource Scaling (Metrics Recording)
+                from src.governance.resource_scaler import ResourceScaler
+
+                scaler = ResourceScaler()
+                t_start_res = time.perf_counter()
+
+                # Run the agent
+                result = await self._run_single_agent(agent_name, state_manager_override=use_state_manager)
+
+                t_end_res = time.perf_counter()
+                latency_ms = (t_end_res - t_start_res) * 1000
+                scaler.record_metrics(
+                    resource_id=f"agent_{agent_name}",
+                    usage_count=1,
+                    latency_ms=latency_ms,
+                    errors=1 if result.status == "failure" else 0,
+                )
+
+                # Check for scaling needs
+                scaling_decision = scaler.predict_scaling_needs(f"agent_{agent_name}")
+                if scaling_decision and scaling_decision.get("action") == "scale_up":
+                    self.logger.warning(
+                        f"PHASE 117: Resource Scaling required for {agent_name}: {scaling_decision['reason']}"
+                    )
+                agent_results[agent_name] = result
+
+                # PHASE 103: Trigger Speculative Execution for next agents
+                if result.status == "success" and not disable_speculation:
+                    # Record transition for future predictions
+                    if completed_in_workflow:
+                        prev_agent = completed_in_workflow[-1]
+                        await self.speculative_engine.record_transition(prev_agent, agent_name)
+
+                    completed_in_workflow.append(agent_name)
+
+                    # PHASE 110: Predictive Context Pre-fetching
+                    # For mid-workflow prefetching, we focus on the current state and next agents
+                    asyncio.create_task(self.prefetcher.prefetch_for_workflow(workflow, completed_in_workflow))
+
+                    # Trigger speculation for agents that might run AFTER this one
+                    next_candidates = self.speculative_engine.predict_next_agents(
+                        current_workflow=workflow, completed_agents=completed_in_workflow
+                    )
+
+                    for next_agent_name in next_candidates:
+                        if (
+                            next_agent_name in self._agents
+                            and next_agent_name not in completed_in_workflow
+                            and next_agent_name not in self._active_agents
+                        ):
+                            next_node = self._agents[next_agent_name]
+
+                            # Only speculate if dependencies are met in the current workflow context
+                            deps_met = all(
+                                dep in completed_in_workflow for dep in next_node.depends_on if dep in workflow
+                            )
+
+                            if deps_met:
+                                # We speculation in the background without blocking the main flow
+                                # Dump state for speculation input
+                                spec_input = state_manager.dump_state() if hasattr(state_manager, "dump_state") else {}
+                                # Use dependency-based hashing for speculation
+                                next_deps = next_node.depends_on if next_node.depends_on else None
+                                asyncio.create_task(
+                                    self._trigger_speculation(
+                                        next_agent_name, next_node, spec_input, relevant_agents=next_deps
+                                    )
+                                )
+
+                # Also trigger speculation at the very beginning of the workflow for agents with no dependencies
+                # This is handled by the first agent (A) finishing, but what if there are multiple start agents?
+                # We add a check for all remaining agents periodically or at start.
+
+                return result
+
+            # Shared result collectors
+            executed_order: list[str] = []
+            failed_agents: list[str] = []
+            total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+
+            async def _execute_flow():
+                # PHASE 121: Initial Visualization (Structural)
+                if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                    self.visualizer.generate_mermaid(
+                        {name: self._agents[name] for name in workflow if name in self._agents},
+                        workflow_name=f"wf_{int(start_time)}_init",
+                    )
+
+                # PHASE 103/146: Dynamic Parallel Execution with TaskGroups
+                # Instead of sequential task creation based on topological order,
+                # we trigger all agents immediately. Their _run_agent_with_dependencies
+                # will internally wait for their specific dependencies to complete.
+                try:
+                    async with TaskGroup() as tg:
+                        for agent_name in execution_order_linear:
+                            agent_tasks[agent_name] = tg.create_task(_run_agent_with_dependencies(agent_name))
+                except ExceptionGroup as eg:
+                    self.logger.error(f"Workflow execution encountered multiple errors: {eg}")
+                    # Some tasks might have failed without returning AgentResult (e.g. system errors)
+                    # We continue to collect results from those that did finish.
+                except Exception as e:
+                    self.logger.error(f"Workflow execution failed: {e}")
+
+                # Collect results
+                for name in workflow:
+                    task = agent_tasks[name]
+                    if task.done():
+                        try:
+                            res = task.result()
+                            if res.status == "skipped":
+                                continue
+
+                            agent_results[name] = res
+                            if hasattr(res, "token_usage") and res.token_usage:
+                                total_tokens["prompt_tokens"] += res.token_usage.get("prompt_tokens", 0)
+                                total_tokens["completion_tokens"] += res.token_usage.get("completion_tokens", 0)
+                                total_tokens["total_tokens"] += res.token_usage.get("total_tokens", 0)
+
+                            if res.status == "failure":
+                                failed_agents.append(name)
+                            elif res.status == "success":
+                                executed_order.append(name)
+                        except Exception as e:
+                            self.logger.error(f"Task for {name} raised exception: {e}")
+                            agent_results[name] = AgentResult(
+                                agent_name=name, status="failure", output={}, duration_seconds=0.0, error=str(e)
+                            )
+                            failed_agents.append(name)
+
+            # Trace the entire workflow if available
+            if self.tracer:
+                from opentelemetry import trace
+
+                from src.tracing import extract_context, record_span_tokens
+
+                # Extract context from carrier if provided
+                parent_context = extract_context(context_carrier) if context_carrier else None
+
+                with self.tracer.start_as_current_span(
+                    f"workflow.{workflow[0] if workflow else 'empty'}", context=parent_context
+                ) as workflow_span:
+                    workflow_span.set_attribute("workflow.agents", workflow)
+
+                    await _execute_flow()
+
+                    # Record workflow-level tokens
+                    record_span_tokens(
+                        workflow_span,
+                        prompt=total_tokens["prompt_tokens"],
+                        completion=total_tokens["completion_tokens"],
+                        total=total_tokens["total_tokens"],
+                    )
+
+                    success = len(failed_agents) == 0
+                    workflow_span.set_status(trace.Status(trace.StatusCode.OK if success else trace.StatusCode.ERROR))
+            else:
+                # Standard execution without tracing
+                await _execute_flow()
+                success = len(failed_agents) == 0
+
+            # PHASE 121: Final Visualization (with results)
+            if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                self.visualizer.generate_mermaid(
+                    {name: self._agents[name] for name in workflow if name in self._agents},
+                    workflow_name=f"wf_{int(start_time)}_final",
+                    results={
+                        name: {
+                            "status": res.status,
+                            "duration": res.duration_seconds,
+                            "routing": res.routing_info,
+                        }
+                        for name, res in agent_results.items()
+                    },
+                )
+
+            # Phase 68: Record achievement if successful
+            if success and os.getenv("VO3LK3R_TEST_MODE") != "1":
+                purpose_engine = get_purpose_engine()
+                purpose_engine.record_evolution(
+                    achievement=f"Workflow with {len(workflow)} agents completed successfully.",
+                    impact=0.8,  # Default impact for successful workflow
+                )
+
+            # PHASE 110: Record Efficiency
+            duration = time.monotonic() - start_time
+            if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                # Rough cost estimation (0.01 per 1k tokens)
+                cost_est = (total_tokens["total_tokens"] / 1000.0) * 0.01
+                await self.efficiency.record_workflow_efficiency(
+                    workflow_id=f"wf_{int(start_time)}",
+                    tokens_in=total_tokens["prompt_tokens"],
+                    tokens_out=total_tokens["completion_tokens"],
+                    cost=cost_est,
+                    duration=duration,
+                    success=success,
+                )
+
+            # PHASE 120: Self-Auditing Smart Contracts for Budgets
+            if os.getenv("VO3LK3R_TEST_MODE") != "1":
+                asyncio.create_task(self.budget_auditor.run_audit())
+
+            workflow_result = WorkflowResult(
+                success=success,
+                agent_results=agent_results,
+                execution_order=executed_order,
+                total_duration_seconds=duration,
+                total_token_usage=total_tokens,
+            )
+
+            # PHASE 160/170: Post-workflow lifecycle hooks
+            await self._post_workflow_hook(workflow, workflow_result)
+
+            # PHASE 127: Background Evaluation Submission
+            if hasattr(self, "eval_mesh"):
+                # Global workflow evaluation could be added here if needed,
+                # but individual agents are already evaluated in the execution loop.
+                pass
+
+            # PHASE 133: Cross-Swarm Neural Synchronization
+            is_test_mode = os.getenv("VO3LK3R_TEST_MODE") == "1"
+            force_gov = os.getenv("VO3LK3R_FORCE_GOVERNANCE") == "1"
+            if hasattr(self, "neural_sync") and success and (not is_test_mode or force_gov):
+                # Extract swarm insights if applicable
+                swarms = {
+                    node.agent.config.tags.get("swarm")
+                    for name, node in self._agents.items()
+                    if name in workflow and hasattr(node.agent, "config") and "swarm" in node.agent.config.tags
+                }
+                for swarm_name in swarms:
+                    if not swarm_name:
+                        continue
+                    state = NeuralState(
+                        swarm_id=swarm_name,
+                        goal=str(workflow),
+                        patterns=["dynamic_synthesis", "parallel_execution"],
+                        success_rate=1.0 if success else 0.0,
+                        avg_latency=duration / max(1, len(agent_results)),
+                        config_snapshot={},
+                        timestamp=time.time(),
+                    )
+                    asyncio.create_task(self.neural_sync.broadcast_swarm_state(state))
+
+            # PHASE 112: Holographic Memory Synthesis (Post-workflow background task)
+            if success and workflow and os.getenv("VO3LK3R_TEST_MODE") != "1":
+                asyncio.create_task(self.holographic_memory.synthesize_holographic_nodes(topic=workflow[0]))
+
+            # PHASE 110: Cleanup step-specific inputs
+            self._step_inputs.clear()
+
+            return workflow_result
+
+        except Exception as e:
+            error_msg = f"Orchestrator error: {str(e)}"
+            self.logger.error(error_msg)
             return WorkflowResult(
                 success=False,
-                error=error_msg,
                 agent_results={},
                 execution_order=[],
-                total_duration_seconds=time.monotonic() - start_time,
-            )
-
-        # PHASE 123: Federated Policy Enforcement
-        is_compliant, error_msg, agent_failure_map = await self._enforce_initial_policies(
-            workflow, initial_state, start_time
-        )
-        if not is_compliant:
-            return WorkflowResult(
-                success=False,
+                total_duration_seconds=time.time() - start_time,
                 error=error_msg,
-                agent_results=agent_failure_map,
-                execution_order=execution_order,
-                total_duration_seconds=time.monotonic() - start_time,
             )
-
-        # PHASE 121: Visual Workflow Debugging
-        self._visualize_workflow(workflow, start_time)
-
-        # PHASE 103/110: Speculative Execution & Prefetching
-        await self._initiate_speculative_execution(workflow, state_manager)
-
-        # Result tracking
-        agent_results: dict[str, Any] = {}
-        agent_tasks: dict[str, asyncio.Task[AgentResult]] = {}
-        total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-        executed_order: list[str] = []
-        failed_agents: list[str] = []
-
-        async def _run_agent_with_dependencies(agent_name: str) -> AgentResult:
-            node = self._agents[agent_name]
-
-            # Wait for all dependencies to complete
-            if node.depends_on:
-                relevant_deps = [dep for dep in node.depends_on if dep in agent_tasks]
-                if relevant_deps:
-                    await asyncio.gather(*(agent_tasks[dep] for dep in relevant_deps), return_exceptions=True)
-
-                for dep_name in relevant_deps:
-                    dep_res = agent_results.get(dep_name)
-                    if not dep_res or dep_res.status in ["failure", "skipped"]:
-                        reason = dep_res.status if dep_res else "not_found"
-                        self.logger.warning(f"Skipping {agent_name} because dependency {dep_name} {reason}")
-                        res = AgentResult(
-                            agent_name=agent_name,
-                            status="skipped",
-                            output={"reason": f"Dependency {dep_name} {reason}"},
-                            duration_seconds=0.0,
-                        )
-                        agent_results[agent_name] = res
-                        return res
-
-            # Check if agent was already executed by speculation race
-            if agent_name in executed_order or agent_name in failed_agents or agent_name in agent_results:
-                self.logger.info(f"Agent {agent_name} already executed (likely via speculation), skipping.")
-                return agent_results.get(agent_name)
-
-            # Execution logic extracted to _execute_agent_logic
-            result = await self._execute_agent_logic(agent_name, node, state_manager, use_state_manager, workflow)
-            agent_results[agent_name] = result
-            return result
-
-        async def _execute_flow():
-            self._visualize_workflow(workflow, start_time, suffix="init")
-            try:
-                async with TaskGroup() as tg:
-                    for agent_name in execution_order:
-                        agent_tasks[agent_name] = tg.create_task(_run_agent_with_dependencies(agent_name))
-            except ExceptionGroup as eg:
-                self.logger.error(f"Workflow execution encountered multiple errors: {eg}")
-            except Exception as e:
-                self.logger.error(f"Workflow execution failed: {e}")
-
-            # Collect results
-            for name in workflow:
-                task = agent_tasks[name]
-                if task.done():
-                    try:
-                        res = task.result()
-                        if res.status == "skipped": continue
-                        agent_results[name] = res
-                        if hasattr(res, "token_usage") and res.token_usage:
-                            total_tokens["prompt_tokens"] += res.token_usage.get("prompt_tokens", 0)
-                            total_tokens["completion_tokens"] += res.token_usage.get("completion_tokens", 0)
-                            total_tokens["total_tokens"] += res.token_usage.get("total_tokens", 0)
-
-                        if res.status == "failure": failed_agents.append(name)
-                        elif res.status == "success": executed_order.append(name)
-                    except Exception as e:
-                        self.logger.error(f"Task for {name} raised exception: {e}")
-                        agent_results[name] = AgentResult(agent_name=name, status="failure", output={}, duration_seconds=0.0, error=str(e))
-                        failed_agents.append(name)
-
-        # Execution with Optional Tracing
-        if self.tracer:
-            from opentelemetry import trace
-            from src.tracing import extract_context, record_span_tokens
-            parent_context = extract_context(context_carrier) if context_carrier else None
-            with self.tracer.start_as_current_span(f"workflow.{workflow[0] if workflow else 'empty'}", context=parent_context) as span:
-                span.set_attribute("workflow.agents", workflow)
-                await _execute_flow()
-                record_span_tokens(span, prompt=total_tokens["prompt_tokens"], completion=total_tokens["completion_tokens"], total=total_tokens["total_tokens"])
-                success = len(failed_agents) == 0
-                span.set_status(trace.Status(trace.StatusCode.OK if success else trace.StatusCode.ERROR))
-        else:
-            await _execute_flow()
-            success = len(failed_agents) == 0
-
-        # Post-Execution lifecycle
-        duration = time.monotonic() - start_time
-        self._visualize_workflow(workflow, start_time, suffix="final")
-        await self._record_workflow_completion(success, workflow, agent_results, total_tokens, duration, start_time)
-
-        workflow_result = WorkflowResult(
-            success=success,
-            agent_results=agent_results,
-            execution_order=executed_order,
-            total_duration_seconds=duration,
-            total_token_usage=total_tokens,
-        )
-
-        await self._post_workflow_hook(workflow, workflow_result)
-        await self._perform_post_workflow_tasks(success, workflow, duration, agent_results)
-        self._step_inputs.clear()
-        return workflow_result
 
     async def _get_model_for_agent(self, agent_name: str, goal: str) -> str:
         """
