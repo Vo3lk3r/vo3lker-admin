@@ -39,6 +39,36 @@ def _collect_manifests(dist_root: Path, window: int) -> list[dict]:
     return out
 
 
+def _load_manifest_for_run_id(dist_root: Path, run_id: str) -> dict | None:
+    candidates = [
+        dist_root / run_id / "run_manifest.json",
+        dist_root / "_quarantine" / run_id / "run_manifest.json",
+        dist_root / "_quarantine_resolved" / run_id / "run_manifest.json",
+    ]
+    for path in candidates:
+        if not path.exists():
+            continue
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+    return None
+
+
+def _augment_manifests_for_events(dist_root: Path, manifests: list[dict], events: list[dict]) -> list[dict]:
+    out = list(manifests)
+    known = {str(m.get("run_id", "")).strip() for m in out if str(m.get("run_id", "")).strip()}
+    run_ids = {str(e.get("run_id", "")).strip() for e in events if str(e.get("run_id", "")).strip()}
+    for run_id in run_ids:
+        if run_id in known:
+            continue
+        manifest = _load_manifest_for_run_id(dist_root, run_id)
+        if manifest:
+            out.append(manifest)
+            known.add(run_id)
+    return out
+
+
 def _safe_div(a: float, b: float) -> float:
     if b <= 0:
         return 0.0
@@ -283,6 +313,7 @@ def main() -> int:
     root = _repo_root()
     events = _collect_events(root / args.events, args.window)
     manifests = _collect_manifests(root / "dist", args.window)
+    manifests = _augment_manifests_for_events(root / "dist", manifests, events)
     aliases = _collect_recovery_aliases(root / "dist")
     payload = _build(events, manifests, tier_filter=args.tier_filter, alias_map=aliases)
     json_path = root / args.json_out
