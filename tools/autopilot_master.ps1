@@ -667,6 +667,8 @@ try {
     $steps += Invoke-ExternalStep -Name "conversion_report_live" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--tier-filter","live","--json-out","output/autopilot/conversion_report_live.json","--md-out","output/autopilot/conversion_report_live.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "live_capture_plan" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "live_capture_plan" -FilePath $py -Arguments @("tools/youtube_live_capture_plan.py","--publish-readiness","output/autopilot/publish_readiness.json","--conversion-live","output/autopilot/conversion_report_live.json","--json-out","output/autopilot/live_capture_plan.json","--md-out","output/autopilot/live_capture_plan.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric",$publishGateMetric,"--min-ready-rate","$publishGateThreshold") -TimeoutSeconds $t -Retries 0
     if ($publishGateLiveEnabled) {
@@ -735,6 +737,8 @@ try {
     $steps += Invoke-ExternalStep -Name "conversion_report_live" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--tier-filter","live","--json-out","output/autopilot/conversion_report_live.json","--md-out","output/autopilot/conversion_report_live.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "live_capture_plan" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "live_capture_plan" -FilePath $py -Arguments @("tools/youtube_live_capture_plan.py","--publish-readiness","output/autopilot/publish_readiness.json","--conversion-live","output/autopilot/conversion_report_live.json","--json-out","output/autopilot/live_capture_plan.json","--md-out","output/autopilot/live_capture_plan.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_gate" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "publish_gate" -FilePath $py -Arguments @("tools/youtube_publish_gate.py","--report","output/autopilot/publish_readiness.json","--metric",$publishGateMetric,"--min-ready-rate","$publishGateThreshold") -TimeoutSeconds $t -Retries 0
     if ($publishGateLiveEnabled) {

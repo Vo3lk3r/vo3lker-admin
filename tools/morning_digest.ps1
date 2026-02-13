@@ -25,6 +25,7 @@ $cohortReport = Join-Path $RepoRoot "output\autopilot\cohort_report.json"
 $quarantineTriage = Join-Path $RepoRoot "output\autopilot\quarantine_triage.json"
 $weeklyDecision = Join-Path $RepoRoot "output\autopilot\weekly_decision_report.json"
 $runtimeBudget = Join-Path $RepoRoot "output\autopilot\runtime_budget_guard.json"
+$liveCapturePlan = Join-Path $RepoRoot "output\autopilot\live_capture_plan.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -45,6 +46,7 @@ $cohort = $(if (Test-Path $cohortReport) { Get-Content $cohortReport -Raw | Conv
 $qt = $(if (Test-Path $quarantineTriage) { Get-Content $quarantineTriage -Raw | ConvertFrom-Json } else { $null })
 $wd = $(if (Test-Path $weeklyDecision) { Get-Content $weeklyDecision -Raw | ConvertFrom-Json } else { $null })
 $rb = $(if (Test-Path $runtimeBudget) { Get-Content $runtimeBudget -Raw | ConvertFrom-Json } else { $null })
+$lcp = $(if (Test-Path $liveCapturePlan) { Get-Content $liveCapturePlan -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 
 if (-not $ov) { $ov = [pscustomobject]@{ latest_run_id = "n/a"; latest_status = "unknown"; ok_steps = 0; failed_steps = 0 } }
@@ -64,6 +66,7 @@ if (-not $cohort) { $cohort = [pscustomobject]@{ runs = 0; best_style = "unknown
 if (-not $qt) { $qt = [pscustomobject]@{ quarantine_runs = 0; top_failure_checks = @() } }
 if (-not $wd) { $wd = [pscustomobject]@{ decision = "unknown"; actions = @("generate_weekly_decision_report") } }
 if (-not $rb) { $rb = [pscustomobject]@{ status = "unknown"; total_duration_sec = 0; failed_steps = 0; violations = @() } }
+if (-not $lcp) { $lcp = [pscustomobject]@{ status = "unknown"; need_events = 0; need_sales = 0; candidate_runs = @(); commands = @() } }
 if (-not $l) { $l = [pscustomobject]@{ run_id = "n/a"; mode = "unknown"; status = "unknown"; recommendation = "inspect_latest_summary" } }
 $history = @()
 if (Test-Path $registry) {
@@ -215,6 +218,12 @@ $md = @"
 - total_duration_sec: $($rb.total_duration_sec)
 - failed_steps: $($rb.failed_steps)
 - violations: $($rb.violations -join ', ')
+
+## Live Capture Plan
+- status: $($lcp.status)
+- need_events/sales: $($lcp.need_events)/$($lcp.need_sales)
+- candidate_runs: $($lcp.candidate_runs -join ', ')
+- first_command: $($lcp.commands | Select-Object -First 1)
 
 ## Profit Dashboard
 - conversion_readiness: $($pd.conversion_readiness)/100
