@@ -11,9 +11,33 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
+def _ffmpeg_runtime_available(root: Path) -> tuple[bool, str]:
+    if shutil.which("ffmpeg"):
+        return True, "system_path"
+    pin_path = root / "output" / "autopilot" / "ffmpeg_pin.json"
+    if pin_path.exists():
+        try:
+            payload = json.loads(pin_path.read_text(encoding="utf-8"))
+            if bool(payload.get("pinned")):
+                return True, "pinned_env"
+        except Exception:
+            pass
+    try:
+        from imageio_ffmpeg import get_ffmpeg_exe
+
+        exe = get_ffmpeg_exe()
+        if exe:
+            return True, "imageio_ffmpeg"
+    except Exception:
+        pass
+    return False, "missing"
+
+
 def _build() -> dict:
+    root = _repo_root()
+    ffmpeg_ok, ffmpeg_source = _ffmpeg_runtime_available(root)
     executables = {
-        "ffmpeg": bool(shutil.which("ffmpeg")),
+        "ffmpeg": ffmpeg_ok,
         "yt-dlp": bool(shutil.which("yt-dlp")),
         "node": bool(shutil.which("node")),
         "npm": bool(shutil.which("npm")),
@@ -35,7 +59,12 @@ def _build() -> dict:
         recommendations.append("install pyloudnorm for stricter loudness checks")
     if not python_modules["whisper"] and not python_modules["faster_whisper"]:
         recommendations.append("add whisper/faster-whisper for better caption alignment")
-    return {"executables": executables, "python_modules": python_modules, "recommendations": recommendations}
+    return {
+        "executables": executables,
+        "python_modules": python_modules,
+        "ffmpeg_source": ffmpeg_source,
+        "recommendations": recommendations,
+    }
 
 
 def _write_md(path: Path, payload: dict) -> None:
