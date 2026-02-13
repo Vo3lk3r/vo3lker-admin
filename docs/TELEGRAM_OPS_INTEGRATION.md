@@ -40,3 +40,7 @@ python tools/telegram_command_bot.py --once --poll-timeout 2
 - Do not print token values in logs.
 - Keep `.env` local and untracked.
 - Approval actions should remain allowlisted commands only.
+- Command-Bot allowlist:
+  - `TELEGRAM_ALLOWED_CHAT_IDS=123456789,987654321`
+  - If unset, bot falls back to `TELEGRAM_CHAT_ID`.
+  - Privileged commands (`/run ...`, `/digest`, `A/B/C <id>`) are blocked for non-allowlisted chats.

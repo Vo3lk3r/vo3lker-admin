@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from tools.telegram_runtime import get_updates, send_telegram_message
+    from tools.telegram_runtime import get_allowed_chat_ids, get_updates, send_telegram_message
 except ModuleNotFoundError:
-    from telegram_runtime import get_updates, send_telegram_message
+    from telegram_runtime import get_allowed_chat_ids, get_updates, send_telegram_message
 
 
 def _repo_root() -> Path:
@@ -119,9 +119,21 @@ def _approval_update(root: Path, code: str, request_id: str) -> str:
     return f"🛂 Approval {target['status']} gesetzt für {request_id}"
 
 
-def _handle_command(text: str, root: Path) -> str:
+def _is_privileged(low_cmd: str, raw_cmd: str) -> bool:
+    if low_cmd.startswith("/run "):
+        return True
+    if low_cmd.startswith("/digest"):
+        return True
+    parts = raw_cmd.strip().split()
+    return len(parts) >= 2 and parts[0].upper() in {"A", "B", "C"}
+
+
+def _handle_command(text: str, root: Path, chat_id: str, allowed_chat_ids: set[str]) -> str:
     norm = text.strip()
     low = norm.lower()
+
+    if _is_privileged(low, norm) and chat_id not in allowed_chat_ids:
+        return "⛔ Nicht autorisiert für diesen Befehl."
 
     if low.startswith("/status"):
         return _format_status(root)
@@ -165,6 +177,7 @@ def main() -> int:
     state_path = root / args.state
     state = _load_json(state_path, {"last_update_id": 0})
     last_update_id = int(state.get("last_update_id", 0))
+    allowed_chat_ids = get_allowed_chat_ids()
 
     while True:
         upd = get_updates(offset=last_update_id + 1, timeout=max(1, int(args.poll_timeout)))
@@ -179,7 +192,7 @@ def main() -> int:
             text = str(message.get("text", "")).strip()
             chat_id = str((message.get("chat") or {}).get("id", "")).strip()
             if text and chat_id:
-                reply = _handle_command(text, root)
+                reply = _handle_command(text, root, chat_id=chat_id, allowed_chat_ids=allowed_chat_ids)
                 send_telegram_message(reply, chat_id=chat_id)
             last_update_id = max(last_update_id, update_id)
         _save_json(state_path, {"last_update_id": last_update_id, "updated_at": _utc_now()})

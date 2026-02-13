@@ -35,6 +35,20 @@ def get_telegram_credentials() -> tuple[str, str]:
     return token, chat_id
 
 
+def get_env_value(key: str) -> str:
+    return _load_env_fallback(key)
+
+
+def get_allowed_chat_ids() -> set[str]:
+    raw = _load_env_fallback("TELEGRAM_ALLOWED_CHAT_IDS")
+    values = [x.strip() for x in raw.split(",") if x.strip()]
+    if not values:
+        _, default_chat = get_telegram_credentials()
+        if default_chat:
+            values = [default_chat]
+    return set(values)
+
+
 def send_telegram_message(text: str, chat_id: str | None = None) -> dict[str, Any]:
     token, default_chat = get_telegram_credentials()
     target_chat = str(chat_id or default_chat or "").strip()
