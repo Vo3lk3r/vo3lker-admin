@@ -14,14 +14,26 @@ import moviepy
 from youtube_factory.captions.engine import build_caption_segments, write_srt
 from youtube_factory.editing.engine import render_vertical_from_horizontal, render_video_from_timeline
 from youtube_factory.packaging.engine import build_metadata, write_metadata, write_upload_kit
-from youtube_factory.qa.engine import run_qa, write_qa_report
+from youtube_factory.qa.engine import analyze_thumbnail, run_qa, write_qa_report
 from youtube_factory.script.engine import generate_script, write_script_and_chapters
 from youtube_factory.styles import STYLE_PROFILES
+from youtube_factory.transcription.engine import transcribe_audio, write_transcript
 from youtube_factory.tts.engine import SUPPORTED_TTS_PROVIDERS, synthesize_voice
 from youtube_factory.utils.assets import ensure_asset_tree
 from youtube_factory.utils.manifest import write_run_manifest
 from youtube_factory.visuals.engine import build_thumbnail_variants
 from youtube_factory.visuals.timeline import build_timeline
+
+FINAL_CUT_CHECKLIST = """# Final Cut Checklist
+
+- [ ] Hook in first 3 seconds is clear and strong
+- [ ] Voice sounds natural and intelligible
+- [ ] Captions are readable on mobile
+- [ ] Thumbnail headline and contrast are clear
+- [ ] CTA in description + pinned comment is consistent
+- [ ] No risky claims / policy violations
+- [ ] Overall pacing feels professional
+"""
 
 
 def _repo_root() -> Path:
@@ -130,6 +142,13 @@ def main() -> int:
         help="Optional preferred thumbnail variant (1-3, 0=auto score)",
     )
     parser.add_argument("--no-music", action="store_true", help="Disable generated background music layer")
+    parser.add_argument(
+        "--transcript-provider",
+        type=str,
+        default="auto",
+        choices=["auto", "whisper", "vosk", "none"],
+        help="Transcription provider for voice.wav (auto with fallback).",
+    )
     args = parser.parse_args()
 
     started = time.time()
@@ -169,20 +188,35 @@ def main() -> int:
     )
 
     step_t = time.time()
-    style_caption_target_max_cps = {
-        "tech_authority": 19.0,
-        "mystery_shock": 20.0,
-        "urban_impact": 20.5,
-        "spiritual_deep": 18.5,
-    }
+    style_caption_target_max_cps = {"tech_authority": 19.0, "mystery_shock": 20.0, "urban_impact": 20.5, "spiritual_deep": 18.5}
     caption_target_max_cps = float(style_caption_target_max_cps.get(args.style, 20.0))
-    caption_segments = build_caption_segments(
-        script,
-        tts_result.duration_sec,
-        min_segment_sec=0.85,
-        target_max_cps=caption_target_max_cps,
-    )
+    if args.transcript_provider == "none":
+        transcribed = {
+            "provider": "none",
+            "mode": "fallback_script_timing",
+            "segments": build_caption_segments(script, tts_result.duration_sec, min_segment_sec=0.85, target_max_cps=caption_target_max_cps),
+            "transcript_text": script,
+            "used_fallback": True,
+            "errors": [],
+        }
+    else:
+        transcribed = transcribe_audio(
+            voice_path,
+            script_hint=script,
+            total_duration_sec=tts_result.duration_sec,
+            provider=args.transcript_provider,
+        )
+    caption_segments = list(transcribed.get("segments", []))
+    if not caption_segments:
+        caption_segments = build_caption_segments(
+            script,
+            tts_result.duration_sec,
+            min_segment_sec=0.85,
+            target_max_cps=caption_target_max_cps,
+        )
     captions_path = dist_dir / "captions.srt"
+    transcript_path = dist_dir / "transcript.txt"
+    write_transcript(transcript_path, str(transcribed.get("transcript_text", script)))
     write_srt(captions_path, caption_segments)
     _log_step(
         log_dir,
@@ -190,7 +224,14 @@ def main() -> int:
         "03_captions",
         "ok",
         step_t,
-        {"segments": len(caption_segments), "target_max_cps": caption_target_max_cps},
+        {
+            "segments": len(caption_segments),
+            "target_max_cps": caption_target_max_cps,
+            "transcript_provider": str(transcribed.get("provider", "none")),
+            "transcription_mode": str(transcribed.get("mode", "fallback_script_timing")),
+            "used_fallback": bool(transcribed.get("used_fallback", True)),
+            "transcription_errors": list(transcribed.get("errors", [])),
+        },
     )
 
     step_t = time.time()
@@ -222,12 +263,38 @@ def main() -> int:
     thumbnail_path = dist_dir / "thumbnail.png"
     thumb_result = build_thumbnail_variants(dist_dir, title=topic, style=args.style, keep_candidates=True)
     preferred_variant = int(args.thumbnail_variant_prefer or 0)
+    preferred_variant_for_consistency = preferred_variant
     if preferred_variant in {1, 2, 3}:
         for candidate in thumb_result.get("candidates", []):
             if int(candidate.get("variant", 0)) == preferred_variant:
                 thumb_result["selected_variant"] = preferred_variant
                 thumb_result["selected_path"] = str(candidate.get("path", thumb_result["selected_path"]))
                 break
+
+    candidate_qa: list[dict[str, object]] = []
+    for candidate in thumb_result.get("candidates", []):
+        candidate_path = Path(str(candidate.get("path", "")))
+        metrics = analyze_thumbnail(candidate_path)
+        entry = dict(candidate)
+        entry["qa_score"] = float(metrics.get("score", 0.0))
+        entry["qa_thumbnail_ok"] = bool(metrics.get("thumbnail_ok", False))
+        candidate_qa.append(entry)
+
+    # If a forced variant is too weak, auto-fallback to the best QA-safe candidate.
+    if preferred_variant in {1, 2, 3} and candidate_qa:
+        selected_variant = int(thumb_result.get("selected_variant", 0) or 0)
+        selected_entry = next((c for c in candidate_qa if int(c.get("variant", 0)) == selected_variant), None)
+        selected_ok = bool((selected_entry or {}).get("qa_thumbnail_ok", False))
+        if not selected_ok:
+            best_entry = sorted(candidate_qa, key=lambda c: float(c.get("qa_score", 0.0)), reverse=True)[0]
+            thumb_result["selected_variant"] = int(best_entry.get("variant", selected_variant))
+            thumb_result["selected_path"] = str(best_entry.get("path", thumb_result["selected_path"]))
+            preferred_variant_for_consistency = int(thumb_result["selected_variant"])
+            thumb_result["override_relaxed_due_quality"] = True
+        else:
+            thumb_result["override_relaxed_due_quality"] = False
+    thumb_result["candidate_qa"] = candidate_qa
+
     Path(str(thumb_result["selected_path"])).replace(thumbnail_path)
     thumb_result["selected_path"] = str(thumbnail_path)
     _log_step(
@@ -253,6 +320,7 @@ def main() -> int:
         "video_9x16.mp4",
         "voice.wav",
         "script.txt",
+        "transcript.txt",
         "captions.srt",
         "thumbnail.png",
         "metadata.json",
@@ -268,7 +336,7 @@ def main() -> int:
     override_consistency = _evaluate_override_consistency(
         script=script,
         hook_prefix_override=(args.hook_prefix_override or "").strip(),
-        thumbnail_variant_prefer=int(args.thumbnail_variant_prefer or 0),
+        thumbnail_variant_prefer=preferred_variant_for_consistency,
         thumbnail_selection=thumb_result,
     )
     checks_block = qa_metrics.setdefault("checks", {})
@@ -280,6 +348,24 @@ def main() -> int:
     qa_path = dist_dir / "QA_REPORT.md"
     write_qa_report(qa_path, qa_passed, qa_metrics)
     _log_step(log_dir, run_id, "07_qa", "ok" if qa_passed else "fail", step_t, {"qa_passed": qa_passed})
+    checklist_path = dist_dir / "FINAL_CUT_CHECKLIST.md"
+    approval_path = dist_dir / "FINAL_CUT_APPROVAL.json"
+    if not checklist_path.exists():
+        checklist_path.write_text(FINAL_CUT_CHECKLIST, encoding="utf-8")
+    if not approval_path.exists():
+        approval_path.write_text(
+            json.dumps(
+                {
+                    "approved": False,
+                    "reviewer": "",
+                    "reviewed_at": "",
+                    "notes": "Pending human final cut review",
+                },
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
 
     quarantine_info: dict[str, object] | None = None
     if not qa_passed:
@@ -293,6 +379,8 @@ def main() -> int:
         quarantine_info = {
             "enabled": True,
             "reason": "qa_failed",
+            "failed_checks": list(qa_metrics.get("quality_gate_v3", {}).get("failed_checks", [])),
+            "fail_reason_codes": list(qa_metrics.get("quality_gate_v3", {}).get("fail_reason_codes", [])),
             "path": str(dist_dir.relative_to(root)),
         }
 
@@ -308,6 +396,7 @@ def main() -> int:
             "hook_prefix_override": (args.hook_prefix_override or "").strip(),
             "thumbnail_variant_prefer": int(args.thumbnail_variant_prefer or 0),
             "music_enabled": not args.no_music,
+            "transcript_provider": args.transcript_provider,
         },
         "versions": {
             "python": sys.version.split()[0],
@@ -320,6 +409,7 @@ def main() -> int:
             "video_9x16": "video_9x16.mp4",
             "voice": "voice.wav",
             "script": "script.txt",
+            "transcript": "transcript.txt",
             "captions": "captions.srt",
             "thumbnail": "thumbnail.png",
             "thumbnail_variants": ["thumbnail_v1.png", "thumbnail_v2.png", "thumbnail_v3.png"],
@@ -333,6 +423,8 @@ def main() -> int:
                 "links": "upload_kit/links.txt",
             },
             "qa_report": "QA_REPORT.md",
+            "final_cut_checklist": "FINAL_CUT_CHECKLIST.md",
+            "final_cut_approval": "FINAL_CUT_APPROVAL.json",
         },
         "timings_sec": {
             "total": round(time.time() - started, 3),
@@ -343,11 +435,16 @@ def main() -> int:
         "checks": {
             "qa_passed": qa_passed,
             "qa_metrics": qa_metrics,
+            "qa_fail_reason_codes": list(qa_metrics.get("quality_gate_v3", {}).get("fail_reason_codes", [])),
             "thumbnail_selection": thumb_result,
         },
         "fallbacks_used": {
             "tts_provider": tts_result.provider,
-            "captions_mode": "phrase_weighted_chunking",
+            "captions_mode": str(transcribed.get("mode", "fallback_script_timing")),
+            "transcript_provider_used": str(transcribed.get("provider", "none")),
+            "transcript_used_fallback": bool(transcribed.get("used_fallback", True)),
+            "transcript_segments": len(caption_segments),
+            "transcription_errors": list(transcribed.get("errors", [])),
             "visual_mode": "motion_text_templates",
         },
         "conversion_tracking": {

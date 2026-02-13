@@ -87,6 +87,10 @@ def generate_script(
     hook_candidates = _build_hook_candidates(topic_clean, style, profile, hook_prefix_override=hook_prefix_override)
     top_hooks = sorted(hook_candidates, key=_hook_score, reverse=True)[:8]
     hook = _pick_variant(top_hooks, f"{style}:{topic_clean}:hook")
+    if hook_prefix_override and hook_prefix_override.strip():
+        forced_prefix = hook_prefix_override.strip()
+        if not hook.lower().startswith(forced_prefix.lower()):
+            hook = f"{forced_prefix} {topic_clean}"
 
     setup_variants = [str(s["setup"])]
     setup_variants.extend([str(x) for x in s.get("setup_variants", []) if str(x).strip()])
@@ -99,13 +103,38 @@ def generate_script(
     cta_variants = [str(s["cta"])]
     cta_variants.extend([str(x) for x in s.get("cta_variants", []) if str(x).strip()])
     loop_cta = _pick_variant(cta_variants, f"{style}:{topic_clean}:cta")
-    lines = [hook, setup, payoff, loop_cta]
+
+    context_line = f"Das Problem ist klar: Ohne System wird {topic_clean} zum Chaos."
+    payoff_line = f"Die Loesung ist ein klarer Schritt-fuer-Schritt Prozess fuer {topic_clean}."
+    cta_line = f"Naechster Schritt: Link in der Beschreibung und im Kommentar nutzen."
+    cliffhanger_line = "Im naechsten Teil siehst du, wie du das in 24 Stunden messbar machst."
+
+    def _ensure_sentence(line: str) -> str:
+        txt = line.strip()
+        if not txt:
+            return txt
+        if txt[-1] not in ".!?":
+            return txt + "."
+        return txt
+
+    lines = [
+        _ensure_sentence(hook),
+        _ensure_sentence(setup),
+        _ensure_sentence(context_line),
+        _ensure_sentence(payoff),
+        _ensure_sentence(payoff_line),
+        _ensure_sentence(loop_cta),
+        _ensure_sentence(cta_line),
+        _ensure_sentence(cliffhanger_line),
+    ]
     script = "\n".join(lines)
     chapters = [
         {"title": "Hook", "text": hook},
         {"title": "Setup", "text": setup},
-        {"title": "Payoff", "text": payoff},
-        {"title": "Loop/CTA", "text": loop_cta},
+        {"title": "Context", "text": context_line},
+        {"title": "Payoff", "text": payoff_line},
+        {"title": "CTA", "text": cta_line},
+        {"title": "Cliffhanger", "text": cliffhanger_line},
     ]
     return script, chapters
 

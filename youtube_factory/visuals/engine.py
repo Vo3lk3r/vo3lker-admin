@@ -45,6 +45,27 @@ def _gradient(
         draw.line([(0, y), (width, y)], fill=color)
 
 
+def _load_font(size: int) -> ImageFont.ImageFont:
+    candidates = [
+        Path("assets/fonts/Anton-Regular.ttf"),
+        Path("assets/fonts/BebasNeue-Regular.ttf"),
+        Path("assets/fonts/Oswald-Bold.ttf"),
+        Path("C:/Windows/Fonts/impact.ttf"),
+        Path("C:/Windows/Fonts/arialbd.ttf"),
+        Path("C:/Windows/Fonts/segoeuib.ttf"),
+    ]
+    for p in candidates:
+        try:
+            if p.exists():
+                return ImageFont.truetype(str(p), size=size)
+        except Exception:
+            continue
+    try:
+        return ImageFont.truetype("arialbd.ttf", size=size)
+    except Exception:
+        return ImageFont.load_default()
+
+
 def render_slide_image(
     path: Path,
     text: str,
@@ -98,23 +119,48 @@ def _build_thumbnail_variant(
     text_color = _rgb(thumb["text"])
     image = Image.new("RGB", (width, height), color=top)
     draw = ImageDraw.Draw(image)
-    font = ImageFont.load_default()
+    headline_font = _load_font(max(44, width // 16))
+    title_font = _load_font(max(34, width // 26))
     _gradient(draw, width, height, top, bottom)
+    draw.rectangle([(0, int(height * 0.58)), (width, height)], fill=(0, 0, 0))
 
     if variant == 0:
-        draw.rectangle([(60, 60), (width - 60, height - 60)], outline=accent, width=4)
-        hx, hy = 96, 140
+        draw.rectangle([(40, 40), (width - 40, int(height * 0.5))], fill=(0, 0, 0))
+        draw.rectangle([(40, 40), (width - 40, height - 40)], outline=accent, width=8)
+        hx, hy = 80, 80
     elif variant == 1:
-        draw.rectangle([(40, 40), (width - 40, 180)], fill=accent)
-        draw.rectangle([(40, 500), (width - 40, height - 40)], fill=(0, 0, 0))
-        hx, hy = 72, 76
+        draw.rectangle([(30, 30), (width - 30, 170)], fill=accent)
+        draw.rectangle([(30, int(height * 0.52)), (width - 30, height - 30)], fill=(0, 0, 0))
+        hx, hy = 64, 60
     else:
-        draw.ellipse([(width - 420, -80), (width + 120, 460)], fill=accent)
-        draw.rectangle([(56, 56), (width - 56, height - 56)], outline=text_color, width=2)
-        hx, hy = 84, 120
+        draw.polygon(
+            [(0, int(height * 0.2)), (int(width * 0.55), 0), (width, int(height * 0.18)), (width, int(height * 0.36)), (0, int(height * 0.52))],
+            fill=(0, 0, 0),
+        )
+        draw.rectangle([(40, 40), (width - 40, height - 40)], outline=text_color, width=5)
+        hx, hy = 76, 72
 
-    draw.text((hx, hy), str(thumb["headline"])[:28], fill=text_color, font=font)
-    draw.text((96, 220 if variant != 1 else 560), title[:80], fill=accent, font=font)
+    headline = str(thumb["headline"]).upper()[:40]
+    title_lines = _wrap_text(title.strip().upper(), 28)[:2]
+    draw.text(
+        (hx, hy),
+        headline,
+        fill=text_color,
+        font=headline_font,
+        stroke_width=4,
+        stroke_fill=(0, 0, 0),
+    )
+    ty = int(height * 0.64)
+    for line in title_lines:
+        draw.text(
+            (72, ty),
+            line,
+            fill=accent,
+            font=title_font,
+            stroke_width=3,
+            stroke_fill=(0, 0, 0),
+        )
+        ty += int(height * 0.11)
     image.save(path)
 
 
