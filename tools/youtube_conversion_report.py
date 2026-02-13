@@ -61,7 +61,25 @@ def _manifest_map(manifests: list[dict]) -> dict[str, dict]:
     return out
 
 
-def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
+def _collect_recovery_aliases(dist_root: Path) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    resolved_root = dist_root / "_quarantine_resolved"
+    if not resolved_root.exists():
+        return aliases
+    for marker in resolved_root.glob("*/RECOVERED.json"):
+        try:
+            payload = json.loads(marker.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        old_id = str(payload.get("old_run_id", "")).strip()
+        new_id = str(payload.get("recovered_run_id", "")).strip()
+        if old_id and new_id:
+            aliases[old_id] = new_id
+    return aliases
+
+
+def _per_run_stats(events: list[dict], manifests: list[dict], alias_map: dict[str, str] | None = None) -> list[dict]:
+    alias_map = alias_map or {}
     m_by_id = _manifest_map(manifests)
     bucket: dict[str, dict[str, float | dict[str, int]]] = {}
     for e in events:
@@ -92,6 +110,8 @@ def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
     rows: list[dict] = []
     for run_id, s in bucket.items():
         manifest = m_by_id.get(run_id, {})
+        if not manifest and run_id in alias_map:
+            manifest = m_by_id.get(alias_map[run_id], {})
         quality = float(manifest.get("checks", {}).get("qa_metrics", {}).get("quality_score", 0.0))
         qa_passed = bool(manifest.get("checks", {}).get("qa_passed", False))
         clicks = float(s["clicks"])
@@ -123,7 +143,9 @@ def _per_run_stats(events: list[dict], manifests: list[dict]) -> list[dict]:
     return rows
 
 
-def _build(events: list[dict], manifests: list[dict], tier_filter: str = "all") -> dict:
+def _build(
+    events: list[dict], manifests: list[dict], tier_filter: str = "all", alias_map: dict[str, str] | None = None
+) -> dict:
     tier_filter = str(tier_filter or "all").strip().lower()
     if tier_filter not in {"all", "live", "imported", "synthetic"}:
         tier_filter = "all"
@@ -183,7 +205,7 @@ def _build(events: list[dict], manifests: list[dict], tier_filter: str = "all") 
     readiness = max(0, readiness)
     if not actions:
         actions = ["scale_daily_runs", "run_thumbnail_experiments", "review_top_converting_topics"]
-    per_run = _per_run_stats(filtered_events, manifests)
+    per_run = _per_run_stats(filtered_events, manifests, alias_map=alias_map)
     winners = per_run[:5]
 
     return {
@@ -261,7 +283,8 @@ def main() -> int:
     root = _repo_root()
     events = _collect_events(root / args.events, args.window)
     manifests = _collect_manifests(root / "dist", args.window)
-    payload = _build(events, manifests, tier_filter=args.tier_filter)
+    aliases = _collect_recovery_aliases(root / "dist")
+    payload = _build(events, manifests, tier_filter=args.tier_filter, alias_map=aliases)
     json_path = root / args.json_out
     md_path = root / args.md_out
     json_path.parent.mkdir(parents=True, exist_ok=True)
