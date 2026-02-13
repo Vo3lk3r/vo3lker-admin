@@ -777,6 +777,10 @@ try {
     }
     $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report_live" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "conversion_report_live" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--tier-filter","live","--json-out","output/autopilot/conversion_report_live.json","--md-out","output/autopilot/conversion_report_live.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "funnel_dropoff_report" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "funnel_dropoff_report" -FilePath $py -Arguments @("tools/youtube_funnel_dropoff_report.py","--conversion","output/autopilot/conversion_report.json","--json-out","output/autopilot/funnel_dropoff_report.json","--md-out","output/autopilot/funnel_dropoff_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "bandit_allocator" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "bandit_allocator" -FilePath $py -Arguments @("tools/youtube_bandit_allocator.py","--conversion","output/autopilot/conversion_report.json","--hooks","output/autopilot/hook_rotation_plan.json","--budget-slots","12","--json-out","output/autopilot/bandit_allocator.json","--md-out","output/autopilot/bandit_allocator.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "live_capture_plan" -DefaultTimeout 60
@@ -855,6 +859,10 @@ try {
     }
     $t = Resolve-StepTimeout -Profile $profile -StepName "conversion_report_live" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "conversion_report_live" -FilePath $py -Arguments @("tools/youtube_conversion_report.py","--window","20","--tier-filter","live","--json-out","output/autopilot/conversion_report_live.json","--md-out","output/autopilot/conversion_report_live.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "funnel_dropoff_report" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "funnel_dropoff_report" -FilePath $py -Arguments @("tools/youtube_funnel_dropoff_report.py","--conversion","output/autopilot/conversion_report.json","--json-out","output/autopilot/funnel_dropoff_report.json","--md-out","output/autopilot/funnel_dropoff_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "bandit_allocator" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "bandit_allocator" -FilePath $py -Arguments @("tools/youtube_bandit_allocator.py","--conversion","output/autopilot/conversion_report.json","--hooks","output/autopilot/hook_rotation_plan.json","--budget-slots","12","--json-out","output/autopilot/bandit_allocator.json","--md-out","output/autopilot/bandit_allocator.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "publish_readiness" -DefaultTimeout 120
     $steps += Invoke-ExternalStep -Name "publish_readiness" -FilePath $py -Arguments @("tools/youtube_publish_readiness.py","--window","20","--json-out","output/autopilot/publish_readiness.json","--md-out","output/autopilot/publish_readiness.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "live_capture_plan" -DefaultTimeout 60
