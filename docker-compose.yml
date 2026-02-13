@@ -2,6 +2,8 @@ services:
   orchestrator:
     build: .
     container_name: vo3lkr-orchestrator
+    init: true
+    stop_grace_period: 30s
     ports:
       - "8501:8501"
     env_file:
@@ -20,8 +22,10 @@ services:
       - ./tests:/app/tests
       - ./promptops:/app/promptops
     depends_on:
-      - redis
-      - jaeger
+      redis:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
     networks:
       - vo3lkr-mesh
     # deploy:
@@ -32,6 +36,18 @@ services:
     #           count: all
     #           capabilities: [gpu]
     restart: unless-stopped
+    pids_limit: 512
+    mem_limit: 4g
+    cpus: 3.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8501/_stcore/health" ]
       interval: 30s
@@ -41,12 +57,27 @@ services:
   redis:
     image: redis:7-alpine
     container_name: vo3lkr-redis
+    init: true
+    stop_grace_period: 20s
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     networks:
       - vo3lkr-mesh
+    restart: unless-stopped
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
@@ -56,16 +87,38 @@ services:
   prometheus:
     image: prom/prometheus:latest
     container_name: vo3lkr-prometheus
+    init: true
+    stop_grace_period: 20s
     volumes:
       - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "9090:9090"
     networks:
       - vo3lkr-mesh
+    restart: unless-stopped
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --spider -q http://localhost:9090/-/healthy || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   grafana:
     image: grafana/grafana:latest
     container_name: vo3lkr-grafana
+    init: true
+    stop_grace_period: 20s
     ports:
       - "3000:3000"
     volumes:
@@ -75,29 +128,71 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_USERS_ALLOW_SIGN_UP=false
     depends_on:
-      - prometheus
+      prometheus:
+        condition: service_healthy
     networks:
       - vo3lkr-mesh
+    restart: unless-stopped
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --spider -q http://localhost:3000/api/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   dashboard-backend:
     build:
       context: .
       dockerfile: docker/Dockerfile.backend
     container_name: vo3lkr-dashboard-backend
+    init: true
+    stop_grace_period: 20s
     ports:
       - "8001:8001"
     env_file:
       - .env
     depends_on:
-      - redis
-      - jaeger
+      redis:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
     networks:
       - vo3lkr-mesh
     restart: unless-stopped
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --spider -q http://localhost:8001/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   vault:
     image: hashicorp/vault:latest
     container_name: vo3lkr-vault
+    init: true
+    stop_grace_period: 20s
     ports:
       - "8200:8200"
     environment:
@@ -107,10 +202,28 @@ services:
       - IPC_LOCK
     networks:
       - vo3lkr-mesh
+    restart: unless-stopped
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --spider -q http://localhost:8200/v1/sys/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   jaeger:
     image: jaegertracing/all-in-one:latest
     container_name: vo3lkr-jaeger
+    init: true
+    stop_grace_period: 20s
     ports:
       - "16686:16686" # Jaeger UI
       - "4317:4317" # OTLP gRPC Receiver
@@ -119,6 +232,24 @@ services:
       COLLECTOR_OTLP_ENABLED: "true"
     networks:
       - vo3lkr-mesh
+    restart: unless-stopped
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --spider -q http://localhost:16686 || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
 networks:
   vo3lkr-mesh:

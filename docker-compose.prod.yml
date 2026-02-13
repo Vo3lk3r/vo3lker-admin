@@ -1,0 +1,33 @@
+services:
+  orchestrator:
+    profiles: ["prod"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    volumes:
+      - ./logs:/app/logs
+      - ./docs/ssot:/app/docs/ssot
+      - ./sandbox:/app/sandbox
+
+  redis:
+    profiles: ["prod"]
+    volumes:
+      - redis_data:/data
+
+  jaeger:
+    profiles: ["prod"]
+
+  prometheus:
+    profiles: ["prod"]
+
+  grafana:
+    profiles: ["prod"]
+
+  dashboard-backend:
+    profiles: ["prod"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+
+  vault:
+    profiles: ["prod"]

@@ -26,6 +26,9 @@ docker compose up -d redis
 # Vollständiges System
 docker compose up -d
 
+# Profil-basiert (empfohlen)
+docker compose -f docker-compose.base.yml -f docker-compose.dev.yml --profile dev --profile ops up -d
+
 # Tests im Container ausführen
 docker compose run orchestrator pytest tests/test_omega_properties.py -v
 ```
@@ -64,6 +67,18 @@ docker compose down
 
 Für stabile Tests: **Docker verwenden**
 Für schnelles Entwickeln: **Lokal bleiben** (aber production_safety Tests skip)
+
+## Governance / Diagnose
+
+```powershell
+# Compose-Lint (nur sicherer config-check)
+pwsh ./tools/docker_compose_lint.ps1
+
+# Desktop-/Stack-Diagnose
+pwsh ./tools/docker_desktop_doctor.ps1 -IncludeComposePs
+```
+
+Hinweis: Verwende für `docker compose config` nur `-q`, um keine aufgelösten Env-Werte in Logs zu schreiben.
 
 ## Week 5 Roadmap
 
