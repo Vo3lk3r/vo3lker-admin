@@ -63,6 +63,42 @@ def _log_step(
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def _evaluate_override_consistency(
+    script: str,
+    hook_prefix_override: str,
+    thumbnail_variant_prefer: int,
+    thumbnail_selection: dict[str, object],
+) -> dict[str, object]:
+    requested_hook = (hook_prefix_override or "").strip()
+    first_line = (script.splitlines()[0].strip() if script.splitlines() else "").strip()
+    hook_ok = True
+    if requested_hook:
+        hook_ok = first_line.lower().startswith(requested_hook.lower())
+
+    requested_thumb = int(thumbnail_variant_prefer or 0)
+    selected_thumb = int(thumbnail_selection.get("selected_variant", 0) or 0)
+    thumb_ok = True
+    if requested_thumb in {1, 2, 3}:
+        thumb_ok = selected_thumb == requested_thumb
+
+    reasons: list[str] = []
+    if not hook_ok:
+        reasons.append("hook_prefix_override_not_applied")
+    if not thumb_ok:
+        reasons.append("thumbnail_variant_override_not_applied")
+
+    return {
+        "override_consistency_ok": bool(hook_ok and thumb_ok),
+        "requested_hook_prefix": requested_hook,
+        "script_first_line": first_line,
+        "requested_thumbnail_variant": requested_thumb,
+        "selected_thumbnail_variant": selected_thumb,
+        "hook_override_ok": bool(hook_ok),
+        "thumbnail_override_ok": bool(thumb_ok),
+        "reasons": reasons,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run faceless-first YouTube factory pipeline")
     parser.add_argument("--topic", type=str, default="input/topic.md", help="Path to topic markdown")
@@ -229,6 +265,18 @@ def main() -> int:
         chapters_path=chapters_path,
         style=args.style,
     )
+    override_consistency = _evaluate_override_consistency(
+        script=script,
+        hook_prefix_override=(args.hook_prefix_override or "").strip(),
+        thumbnail_variant_prefer=int(args.thumbnail_variant_prefer or 0),
+        thumbnail_selection=thumb_result,
+    )
+    checks_block = qa_metrics.setdefault("checks", {})
+    checks_block["override_consistency_ok"] = bool(override_consistency["override_consistency_ok"])
+    qa_metrics["override_consistency"] = override_consistency
+    if not override_consistency["override_consistency_ok"]:
+        qa_passed = False
+
     qa_path = dist_dir / "QA_REPORT.md"
     write_qa_report(qa_path, qa_passed, qa_metrics)
     _log_step(log_dir, run_id, "07_qa", "ok" if qa_passed else "fail", step_t, {"qa_passed": qa_passed})
