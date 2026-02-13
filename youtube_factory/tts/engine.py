@@ -70,7 +70,9 @@ def _synth_sentence(text: str, sample_rate: int, dur_sec: float) -> np.ndarray:
 
 def _post_process(samples: np.ndarray) -> np.ndarray:
     current_dbfs = _estimate_dbfs(samples)
-    target_dbfs = -14.0
+    # Slightly hotter target improves pass stability against ffmpeg loudnorm
+    # while staying below true-peak hard ceiling via limiter.
+    target_dbfs = -13.5
     samples = samples * _db_to_gain(target_dbfs - current_dbfs)
     peak_limit = _db_to_gain(-1.0)
     peak = float(np.max(np.abs(samples)) + 1e-12)

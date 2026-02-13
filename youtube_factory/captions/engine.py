@@ -39,7 +39,7 @@ def split_caption_phrases(script: str, max_words: int = 9, max_chars: int = 48) 
 
 
 def build_caption_segments(
-    script: str, total_duration_sec: float, min_segment_sec: float = 0.8, target_max_cps: float = 24.0
+    script: str, total_duration_sec: float, min_segment_sec: float = 0.8, target_max_cps: float = 21.0
 ) -> list[dict[str, float | str]]:
     lines = split_caption_phrases(script)
     char_weights = [max(1, len(line)) for line in lines]
