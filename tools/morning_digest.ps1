@@ -157,6 +157,10 @@ $stabilityPath = "keep_batch_with_watchdog_and_publish_gates"
 if ($ph.status -ne "ok" -or $qt.quarantine_runs -gt 0 -or $cg.ok -ne $true) {
   $stabilityPath = "run_qa_only_then_batch_limit_1_until_all_gates_green"
 }
+if ($ba2.blocked_arm_ids -and $ba2.blocked_arm_ids.Count -gt 0) {
+  $stabilityPath = "unblock_arms_before_scale"
+  $l.recommendation = "guard_intervention_required"
+}
 
 $md = @"
 # Morning Digest
