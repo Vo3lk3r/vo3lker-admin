@@ -14,6 +14,8 @@ $monetization = Join-Path $RepoRoot "output\autopilot\monetization_audit.json"
 $conversion = Join-Path $RepoRoot "output\autopilot\conversion_report.json"
 $conversionGate = Join-Path $RepoRoot "output\autopilot\conversion_gate.json"
 $conversionLive = Join-Path $RepoRoot "output\autopilot\conversion_report_live.json"
+$funnelDropoff = Join-Path $RepoRoot "output\autopilot\funnel_dropoff_report.json"
+$banditAllocator = Join-Path $RepoRoot "output\autopilot\bandit_allocator.json"
 $publishReadiness = Join-Path $RepoRoot "output\autopilot\publish_readiness.json"
 $winnerPick = Join-Path $RepoRoot "output\autopilot\revenue_winner_pick.json"
 $profitDashboard = Join-Path $RepoRoot "output\autopilot\profit_dashboard.json"
@@ -38,6 +40,8 @@ $m = $(if (Test-Path $monetization) { Get-Content $monetization -Raw | ConvertFr
 $c = $(if (Test-Path $conversion) { Get-Content $conversion -Raw | ConvertFrom-Json } else { $null })
 $cg = $(if (Test-Path $conversionGate) { Get-Content $conversionGate -Raw | ConvertFrom-Json } else { $null })
 $cl = $(if (Test-Path $conversionLive) { Get-Content $conversionLive -Raw | ConvertFrom-Json } else { $null })
+$fd = $(if (Test-Path $funnelDropoff) { Get-Content $funnelDropoff -Raw | ConvertFrom-Json } else { $null })
+$ba2 = $(if (Test-Path $banditAllocator) { Get-Content $banditAllocator -Raw | ConvertFrom-Json } else { $null })
 $p = $(if (Test-Path $publishReadiness) { Get-Content $publishReadiness -Raw | ConvertFrom-Json } else { $null })
 $w = $(if (Test-Path $winnerPick) { Get-Content $winnerPick -Raw | ConvertFrom-Json } else { $null })
 $pd = $(if (Test-Path $profitDashboard) { Get-Content $profitDashboard -Raw | ConvertFrom-Json } else { $null })
@@ -61,6 +65,8 @@ if (-not $m) { $m = [pscustomobject]@{ monetization_readiness = 0; blockers = @(
 if (-not $c) { $c = [pscustomobject]@{ conversion_readiness = 0; clicks = 0; leads = 0; sales = 0; revenue_total = 0; tier_filter = "all"; live_events_total = 0; imported_events_total = 0; synthetic_events_total = 0; actions = @("run_conversion_report") } }
 if (-not $cg) { $cg = [pscustomobject]@{ ok = $false; decision = "unknown"; failed_checks = @("missing_conversion_gate"); thresholds = [pscustomobject]@{ min_ready = 85; min_events = 8; min_sales = 2 } } }
 if (-not $cl) { $cl = [pscustomobject]@{ conversion_readiness = 0; clicks = 0; leads = 0; sales = 0; events_total = 0 } }
+if (-not $fd) { $fd = [pscustomobject]@{ funnel = [pscustomobject]@{ clicks = 0; leads = 0; sales = 0; click_to_lead_rate = 0; lead_to_sale_rate = 0; sale_per_click_rate = 0 }; dropoff = [pscustomobject]@{ click_to_lead = 0; lead_to_sale = 0; dominant_stage = "none" }; reasons = @(); actions = @("generate_funnel_dropoff_report") } }
+if (-not $ba2) { $ba2 = [pscustomobject]@{ budget_slots = 0; arms = @(); actions = @("generate_bandit_allocator") } }
 if (-not $p) { $p = [pscustomobject]@{ publish_ready_rate = 0; publish_ready_runs = 0; runs_checked = 0; live_ready_rate = 0; live_ready_runs = 0; top_ready_runs = @() } }
 if (-not $w) { $w = [pscustomobject]@{ decision = "unknown"; tier_filter = "n/a"; picked = 0; winners = @() } }
 if (-not $pd) { $pd = [pscustomobject]@{ conversion_readiness = 0; monetization_readiness = 0; publish_ready_rate = 0; revenue_total = 0 } }
@@ -119,6 +125,8 @@ if ($m.monetization_readiness -lt 85) { $nextActions += "raise_monetization_read
 if ($m.blockers -contains "utm_links_coverage_below_80pct") { $nextActions += "increase_utm_link_coverage_in_recent_runs" }
 if ($c.conversion_readiness -lt 80) { $nextActions += "increase_real_conversion_events_tracking" }
 if ($cg.ok -ne $true) { $nextActions += "fix_conversion_gate_failures_before_scaling" }
+if ($fd.dropoff.dominant_stage -eq "click_to_lead") { $nextActions += "fix_click_to_lead_dropoff_with_cta_and_landing_alignment" }
+if ($fd.dropoff.dominant_stage -eq "lead_to_sale") { $nextActions += "fix_lead_to_sale_dropoff_with_offer_clarity_and_urgency" }
 if ($c.live_events_total -lt 5) { $nextActions += "collect_more_live_events_before_scaling" }
 if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to_70pct_plus" }
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
@@ -128,6 +136,7 @@ if ([int]$qr.remaining_quarantine_runs -gt 0 -and [string]$qr.status -ne "ok") {
 if ($ph.status -ne "ok" -or $ph.stale_lock -eq $true -or [int]$ph.orphan_processes -gt 0) { $nextActions += "run_autopilot_watchdog_and_cleanup_orphans" }
 if ($ge.decision -eq "escalate_next_week") { $nextActions += "prepare_next_week_gate_hardening" }
 if ($gwd.decision -eq "raise_next_week_thresholds") { $nextActions += "apply_weekly_gate_threshold_increase" }
+if ($ba2.arms -and $ba2.arms.Count -gt 0) { $nextActions += "execute_bandit_top_arms_in_next_batch" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -186,6 +195,21 @@ $md = @"
 - readiness: $($cl.conversion_readiness)/100
 - clicks/leads/sales: $($cl.clicks)/$($cl.leads)/$($cl.sales)
 - events_total: $($cl.events_total)
+
+## Funnel Dropoff
+- dominant_stage: $($fd.dropoff.dominant_stage)
+- dropoff click_to_lead: $($fd.dropoff.click_to_lead)
+- dropoff lead_to_sale: $($fd.dropoff.lead_to_sale)
+- likely_reasons: $($fd.reasons -join ', ')
+- top_actions: $($fd.actions -join '; ')
+
+## Bandit Allocator
+- budget_slots: $($ba2.budget_slots)
+- top_arm: $($ba2.arms[0].arm_id)
+- top_arm_slots: $($ba2.arms[0].allocated_slots)
+- top_arm_style: $($ba2.arms[0].style)
+- top_arm_hook: $($ba2.arms[0].hook_prefix)
+- actions: $($ba2.actions -join '; ')
 
 ## Publish Readiness
 - ready_rate: $($p.publish_ready_rate)
