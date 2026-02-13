@@ -93,6 +93,63 @@ def analyze_chapters(chapters_path: Path) -> dict[str, object]:
     return {"chapter_quality_ok": chapter_quality_ok, "unique_ratio": unique_ratio, "count": len(texts)}
 
 
+def analyze_cta_link_coverage(dist_dir: Path) -> dict[str, object]:
+    metadata_path = dist_dir / "metadata.json"
+    upload_links = dist_dir / "upload_kit" / "links.txt"
+    conversion_links_count = 0
+    has_description_cta = False
+    if metadata_path.exists():
+        try:
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            conversion_links = metadata.get("conversion_links", []) if isinstance(metadata, dict) else []
+            conversion_links_count = len([x for x in conversion_links if str(x).strip()])
+            description = str(metadata.get("description", "")).lower()
+            has_description_cta = ("cta:" in description) or ("komment" in description) or ("link" in description)
+        except Exception:
+            pass
+    upload_links_count = 0
+    if upload_links.exists():
+        lines = [ln.strip() for ln in upload_links.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        upload_links_count = len(lines)
+    cta_ok = conversion_links_count >= 1 and upload_links_count >= 1 and has_description_cta
+    return {
+        "cta_ok": cta_ok,
+        "conversion_links_count": conversion_links_count,
+        "upload_links_count": upload_links_count,
+        "description_has_cta": has_description_cta,
+    }
+
+
+def analyze_compliance_text(script_path: Path, metadata_path: Path) -> dict[str, object]:
+    risky_patterns = [
+        r"\bgarantiert\b",
+        r"\b100%\b",
+        r"\bohne risiko\b",
+        r"\bsicher reich\b",
+        r"\bheilung\b",
+        r"\bverdoppeln\b",
+        r"\bsofort garantiert\b",
+    ]
+    text_parts: list[str] = []
+    if script_path.exists():
+        text_parts.append(script_path.read_text(encoding="utf-8", errors="ignore"))
+    if metadata_path.exists():
+        try:
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            if isinstance(metadata, dict):
+                text_parts.append(str(metadata.get("description", "")))
+                text_parts.extend([str(x) for x in metadata.get("title_suggestions", [])[:10]])
+        except Exception:
+            pass
+    text = "\n".join(text_parts).lower()
+    hits = []
+    for pat in risky_patterns:
+        if re.search(pat, text):
+            hits.append(pat)
+    compliance_ok = len(hits) == 0
+    return {"compliance_ok": compliance_ok, "risk_hits": hits}
+
+
 def _score_checks(checks: dict[str, bool]) -> int:
     weights = {
         "lufs_ok": 20,
@@ -105,6 +162,8 @@ def _score_checks(checks: dict[str, bool]) -> int:
         "hook_ok": 15,
         "thumbnail_ok": 10,
         "chapter_quality_ok": 10,
+        "cta_ok": 10,
+        "compliance_ok": 10,
     }
     return int(sum(weights[k] for k, v in checks.items() if v and k in weights))
 
@@ -144,6 +203,8 @@ def run_qa(
     hook = analyze_hook(script_path or (dist_dir / "script.txt"), style=style)
     thumb = analyze_thumbnail(dist_dir / "thumbnail.png")
     chapters = analyze_chapters(chapters_path or (dist_dir / "chapters.json"))
+    cta = analyze_cta_link_coverage(dist_dir)
+    compliance = analyze_compliance_text(script_path or (dist_dir / "script.txt"), dist_dir / "metadata.json")
     video16 = VideoFileClip(str(dist_dir / "video_16x9.mp4"))
     video9 = VideoFileClip(str(dist_dir / "video_9x16.mp4"))
     duration_delta = abs(float(video16.duration) - float(audio_stats["duration_sec"]))
@@ -161,6 +222,8 @@ def run_qa(
         "hook_ok": bool(hook["hook_ok"]),
         "thumbnail_ok": bool(thumb["thumbnail_ok"]),
         "chapter_quality_ok": bool(chapters["chapter_quality_ok"]),
+        "cta_ok": bool(cta["cta_ok"]),
+        "compliance_ok": bool(compliance["compliance_ok"]),
     }
     quality_score = _score_checks(checks)
     hard_checks = {
@@ -172,10 +235,13 @@ def run_qa(
         "hook_ok",
         "thumbnail_ok",
         "chapter_quality_ok",
+        "cta_ok",
+        "compliance_ok",
         "silence_ok",
         "clipping_ok",
     }
     passed = not missing and quality_score >= 92 and all(checks[k] for k in hard_checks)
+    gate_v2_blockers = [k for k in ("hook_ok", "thumbnail_ok", "lufs_ok", "cta_ok", "compliance_ok") if not checks[k]]
     metrics = {
         "missing_files": missing,
         "audio": audio_stats,
@@ -183,11 +249,18 @@ def run_qa(
         "hook": hook,
         "thumbnail": thumb,
         "chapters": chapters,
+        "cta": cta,
+        "compliance": compliance,
         "checks": checks,
         "quality_score": quality_score,
         "duration_delta_sec": duration_delta,
         "style": style,
         "caption_limits": {"avg_cps_max": cps_avg_limit, "max_cps_max": cps_max_limit},
+        "quality_gate_v2": {
+            "hard_blockers": ["hook_ok", "thumbnail_ok", "lufs_ok", "cta_ok", "compliance_ok"],
+            "failed_blockers": gate_v2_blockers,
+            "passed": len(gate_v2_blockers) == 0,
+        },
     }
     return passed, metrics
 
@@ -210,7 +283,10 @@ def write_qa_report(path: Path, passed: bool, metrics: dict[str, object]) -> Non
         f"- Hook Score: {metrics['hook'].get('hook_score', 0)}",
         f"- Thumbnail Contrast Score: {metrics['thumbnail']['score']:.2f}",
         f"- Chapter Unique Ratio: {metrics['chapters']['unique_ratio']:.2f}",
+        f"- CTA Coverage OK: {metrics['cta'].get('cta_ok', False)}",
+        f"- Compliance OK: {metrics['compliance'].get('compliance_ok', False)}",
         f"- Duration delta (audio vs 16:9): {metrics['duration_delta_sec']:.2f}s",
+        f"- Gate v2 failed blockers: {metrics.get('quality_gate_v2', {}).get('failed_blockers', [])}",
         f"- Checks: {metrics['checks']}",
         f"- Missing files: {metrics['missing_files']}",
     ]

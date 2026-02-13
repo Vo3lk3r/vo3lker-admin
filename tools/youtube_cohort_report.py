@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 
@@ -27,17 +28,34 @@ def _collect_manifests(dist_root: Path, window: int) -> list[dict]:
 
 
 def _build(manifests: list[dict]) -> dict:
-    by_style: dict[str, list[float]] = {}
+    by_style: dict[str, list[dict[str, float | bool]]] = {}
     by_topic: dict[str, list[float]] = {}
+    by_week: dict[str, list[dict[str, float | bool]]] = {}
     for m in manifests:
         style = str(m.get("inputs", {}).get("style", "unknown"))
         topic = str(m.get("inputs", {}).get("topic_text", "unknown"))
         score = float(m.get("checks", {}).get("qa_metrics", {}).get("quality_score", 0.0))
-        by_style.setdefault(style, []).append(score)
+        qa_passed = bool(m.get("checks", {}).get("qa_passed", False))
+        ov = bool(m.get("checks", {}).get("qa_metrics", {}).get("checks", {}).get("override_consistency_ok", True))
+        row = {"score": score, "qa_passed": qa_passed, "override_ok": ov}
+        by_style.setdefault(style, []).append(row)
         by_topic.setdefault(topic, []).append(score)
+        ts = str(m.get("timestamp_utc", "")).strip()
+        week = "unknown"
+        if ts:
+            try:
+                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                iso = dt.isocalendar()
+                week = f"{iso.year}-W{iso.week:02d}"
+            except Exception:
+                pass
+        by_week.setdefault(week, []).append(row)
 
     style_rows = []
-    for style, scores in by_style.items():
+    for style, rows in by_style.items():
+        scores = [float(r["score"]) for r in rows]
+        qa_rate = sum(1 for r in rows if bool(r["qa_passed"])) / max(1, len(rows))
+        override_rate = sum(1 for r in rows if bool(r["override_ok"])) / max(1, len(rows))
         style_rows.append(
             {
                 "style": style,
@@ -45,6 +63,8 @@ def _build(manifests: list[dict]) -> dict:
                 "avg_quality": round(mean(scores), 2),
                 "min_quality": round(min(scores), 2),
                 "max_quality": round(max(scores), 2),
+                "qa_pass_rate": round(qa_rate, 3),
+                "override_consistency_rate": round(override_rate, 3),
             }
         )
     style_rows.sort(key=lambda x: (x["avg_quality"], x["runs"]), reverse=True)
@@ -54,10 +74,24 @@ def _build(manifests: list[dict]) -> dict:
         topic_rows.append({"topic": topic, "runs": len(scores), "avg_quality": round(mean(scores), 2)})
     topic_rows.sort(key=lambda x: (x["avg_quality"], x["runs"]), reverse=True)
 
+    weekly_rows = []
+    for week, rows in by_week.items():
+        scores = [float(r["score"]) for r in rows]
+        weekly_rows.append(
+            {
+                "week": week,
+                "runs": len(rows),
+                "avg_quality": round(mean(scores), 2) if scores else 0.0,
+                "qa_pass_rate": round(sum(1 for r in rows if bool(r["qa_passed"])) / max(1, len(rows)), 3),
+            }
+        )
+    weekly_rows.sort(key=lambda r: r["week"], reverse=True)
+
     return {
         "runs": len(manifests),
         "style_cohorts": style_rows,
         "topic_cohorts": topic_rows[:10],
+        "weekly_cohorts": weekly_rows[:8],
         "best_style": style_rows[0]["style"] if style_rows else "unknown",
     }
 
@@ -73,11 +107,14 @@ def _write_md(path: Path, payload: dict) -> None:
     ]
     for row in payload.get("style_cohorts", []):
         lines.append(
-            f"- {row['style']}: runs={row['runs']}, avg={row['avg_quality']}, min={row['min_quality']}, max={row['max_quality']}"
+            f"- {row['style']}: runs={row['runs']}, avg={row['avg_quality']}, min={row['min_quality']}, max={row['max_quality']}, qa_rate={row.get('qa_pass_rate', 0)}, override_rate={row.get('override_consistency_rate', 0)}"
         )
     lines.extend(["", "## Top Topic Cohorts"])
     for row in payload.get("topic_cohorts", []):
         lines.append(f"- {row['topic']}: runs={row['runs']}, avg={row['avg_quality']}")
+    lines.extend(["", "## Weekly Cohorts"])
+    for row in payload.get("weekly_cohorts", []):
+        lines.append(f"- {row['week']}: runs={row['runs']}, avg={row['avg_quality']}, qa_rate={row['qa_pass_rate']}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
 

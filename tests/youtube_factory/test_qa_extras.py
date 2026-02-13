@@ -5,7 +5,13 @@ from pathlib import Path
 
 from PIL import Image
 
-from youtube_factory.qa.engine import analyze_chapters, analyze_hook, analyze_thumbnail
+from youtube_factory.qa.engine import (
+    analyze_chapters,
+    analyze_compliance_text,
+    analyze_cta_link_coverage,
+    analyze_hook,
+    analyze_thumbnail,
+)
 
 
 def test_analyze_hook_ok(tmp_path: Path) -> None:
@@ -37,3 +43,24 @@ def test_analyze_chapters_quality(tmp_path: Path) -> None:
     chapters.write_text(json.dumps(payload), encoding="utf-8")
     result = analyze_chapters(chapters)
     assert result["chapter_quality_ok"] is True
+
+
+def test_analyze_cta_link_coverage_ok(tmp_path: Path) -> None:
+    (tmp_path / "upload_kit").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "upload_kit" / "links.txt").write_text("https://example.com/offer?a=1\n", encoding="utf-8")
+    (tmp_path / "metadata.json").write_text(
+        json.dumps({"description": "CTA: Jetzt starten", "conversion_links": ["https://example.com/offer"]}),
+        encoding="utf-8",
+    )
+    result = analyze_cta_link_coverage(tmp_path)
+    assert result["cta_ok"] is True
+
+
+def test_analyze_compliance_text_detects_risky_claims(tmp_path: Path) -> None:
+    script = tmp_path / "script.txt"
+    metadata = tmp_path / "metadata.json"
+    script.write_text("Das ist garantiert und ohne Risiko.", encoding="utf-8")
+    metadata.write_text(json.dumps({"description": "Sicher reich in 1 Tag"}), encoding="utf-8")
+    result = analyze_compliance_text(script, metadata)
+    assert result["compliance_ok"] is False
+    assert result["risk_hits"]

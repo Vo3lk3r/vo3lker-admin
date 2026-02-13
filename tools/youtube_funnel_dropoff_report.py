@@ -54,11 +54,20 @@ def _build(conversion: dict) -> dict:
         actions += ["increase_total_click_volume_for_statistical_confidence"]
 
     winner_rows = []
+    style_bucket: dict[str, dict[str, float]] = {}
     for row in conversion.get("top_winners", []) or []:
+        style = str(row.get("style", "unknown"))
+        if style not in style_bucket:
+            style_bucket[style] = {"clicks": 0.0, "leads": 0.0, "sales": 0.0, "revenue": 0.0, "runs": 0.0}
+        style_bucket[style]["clicks"] += int(row.get("clicks", 0))
+        style_bucket[style]["leads"] += int(row.get("leads", 0))
+        style_bucket[style]["sales"] += int(row.get("sales", 0))
+        style_bucket[style]["revenue"] += float(row.get("revenue", 0.0))
+        style_bucket[style]["runs"] += 1
         winner_rows.append(
             {
                 "run_id": row.get("run_id"),
-                "style": row.get("style"),
+                "style": style,
                 "clicks": int(row.get("clicks", 0)),
                 "leads": int(row.get("leads", 0)),
                 "sales": int(row.get("sales", 0)),
@@ -66,12 +75,42 @@ def _build(conversion: dict) -> dict:
             }
         )
 
+    style_breakdown = []
+    anomalies: list[str] = []
+    for style, b in style_bucket.items():
+        clicks_s = int(b["clicks"])
+        leads_s = int(b["leads"])
+        sales_s = int(b["sales"])
+        c2l_style = leads_s / max(1, clicks_s)
+        l2s_style = sales_s / max(1, leads_s)
+        if sales_s > leads_s and leads_s > 0:
+            anomalies.append(f"style:{style}:sales_gt_leads")
+        if leads_s > clicks_s and clicks_s > 0:
+            anomalies.append(f"style:{style}:leads_gt_clicks")
+        style_breakdown.append(
+            {
+                "style": style,
+                "runs": int(b["runs"]),
+                "clicks": clicks_s,
+                "leads": leads_s,
+                "sales": sales_s,
+                "revenue": round(float(b["revenue"]), 2),
+                "click_to_lead_rate": round(min(1.0, c2l_style), 3),
+                "lead_to_sale_rate": round(min(1.0, l2s_style), 3),
+            }
+        )
+    style_breakdown.sort(key=lambda x: (x["sales"], x["revenue"]), reverse=True)
+    confidence = round(min(1.0, (clicks + leads + sales) / 40.0), 3)
+
     return {
         "funnel": {"clicks": clicks, "leads": leads, "sales": sales, "click_to_lead_rate": round(c2l, 3), "lead_to_sale_rate": round(l2s, 3), "sale_per_click_rate": round(s2c, 3)},
         "dropoff": {"click_to_lead": drop_click_to_lead, "lead_to_sale": drop_lead_to_sale, "dominant_stage": dominant_stage},
+        "analysis_confidence": confidence,
         "reasons": reasons[:6],
         "actions": actions[:8],
         "winner_rows": winner_rows[:10],
+        "style_breakdown": style_breakdown,
+        "data_anomalies": anomalies[:20],
     }
 
 
@@ -86,6 +125,7 @@ def _write_md(path: Path, payload: dict) -> None:
         f"- dropoff click_to_lead: {d.get('click_to_lead', 0)}",
         f"- dropoff lead_to_sale: {d.get('lead_to_sale', 0)}",
         f"- dominant_stage: {d.get('dominant_stage', 'none')}",
+        f"- analysis_confidence: {payload.get('analysis_confidence', 0)}",
         "",
         "## Likely Reasons",
     ]
@@ -94,6 +134,14 @@ def _write_md(path: Path, payload: dict) -> None:
     lines.extend(["", "## Actions"])
     for action in payload.get("actions", []):
         lines.append(f"- {action}")
+    lines.extend(["", "## Style Breakdown"])
+    for row in payload.get("style_breakdown", []):
+        lines.append(
+            f"- {row['style']}: runs={row['runs']} clicks={row['clicks']} leads={row['leads']} sales={row['sales']} revenue={row['revenue']} c2l={row['click_to_lead_rate']} l2s={row['lead_to_sale_rate']}"
+        )
+    lines.extend(["", "## Data Anomalies"])
+    for row in payload.get("data_anomalies", []):
+        lines.append(f"- {row}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -117,4 +165,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
