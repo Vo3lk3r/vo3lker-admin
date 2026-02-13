@@ -17,7 +17,7 @@ param(
   [string]$Mode = 'daily',
   [string]$Topics = 'input/topics.txt',
   [int]$Limit = 2,
-  [string]$Style = 'tech_authority',
+  [string]$Style = 'auto',
   [switch]$NoMusic,
   [switch]$DryRun,
   [int]$TimeoutSeconds = 900,
@@ -35,11 +35,22 @@ $StartedAt = Get-Date
 $RunDir = Join-Path $RepoRoot "output\autopilot\master\$RunId"
 $RegPath = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 $LatestPath = Join-Path $RepoRoot "output\autopilot\master\latest.json"
+$HeartbeatPath = Join-Path $RepoRoot "output\autopilot\master\heartbeat.json"
+$CheckpointPath = Join-Path $RepoRoot "output\autopilot\master\latest_checkpoint.json"
 $LockPath = Join-Path $RepoRoot "output\autopilot\master.lock"
 $OvernightJson = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $OvernightMd = Join-Path $RepoRoot "output\autopilot\overnight_report.md"
+$YoutubeEnvPath = Join-Path $RepoRoot "output\autopilot\youtube_env.ps1"
+$FfmpegEnvPath = Join-Path $RepoRoot "output\autopilot\ffmpeg_env.ps1"
 New-Item -ItemType Directory -Path $RunDir -Force | Out-Null
 New-Item -ItemType Directory -Path (Split-Path -Parent $RegPath) -Force | Out-Null
+
+if (Test-Path -LiteralPath $YoutubeEnvPath) {
+  . $YoutubeEnvPath
+}
+if (Test-Path -LiteralPath $FfmpegEnvPath) {
+  . $FfmpegEnvPath
+}
 
 function Write-AtomicJson {
   param([string]$Path, [object]$Payload)
@@ -47,6 +58,41 @@ function Write-AtomicJson {
   $json = $Payload | ConvertTo-Json -Depth 30 -Compress
   Set-Content -LiteralPath $tmp -Value $json -Encoding utf8
   Move-Item -LiteralPath $tmp -Destination $Path -Force
+}
+
+function Write-Heartbeat {
+  param(
+    [string]$RunId,
+    [string]$Mode,
+    [string]$Step,
+    [string]$State
+  )
+  $hb = [ordered]@{
+    run_id = $RunId
+    mode = $Mode
+    step = $Step
+    state = $State
+    timestamp = (Get-Date).ToString('o')
+  }
+  Write-AtomicJson -Path $HeartbeatPath -Payload $hb
+}
+
+function Write-Checkpoint {
+  param(
+    [string]$RunId,
+    [string]$Mode,
+    [array]$Steps
+  )
+  $ok = @($Steps | Where-Object { $_.status -eq "ok" }).Count
+  $fail = @($Steps | Where-Object { $_.status -ne "ok" }).Count
+  $cp = [ordered]@{
+    run_id = $RunId
+    mode = $Mode
+    ok_steps = $ok
+    failed_steps = $fail
+    updated_at = (Get-Date).ToString('o')
+  }
+  Write-AtomicJson -Path $CheckpointPath -Payload $cp
 }
 
 function Test-Preflight {
@@ -221,13 +267,24 @@ function Invoke-ExternalStep {
     $stdoutPath = Join-Path $logsDir "$($Name)_attempt$attempt.stdout.log"
     $stderrPath = Join-Path $logsDir "$($Name)_attempt$attempt.stderr.log"
     $proc = Start-Process -FilePath $FilePath -ArgumentList $Arguments -WorkingDirectory $RepoRoot -PassThru -NoNewWindow -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+    Write-Heartbeat -RunId $RunId -Mode $Mode -Step $Name -State "running"
     $timedOut = $false
-    try {
-      Wait-Process -Id $proc.Id -Timeout $TimeoutSeconds -ErrorAction Stop
-    }
-    catch {
-      $timedOut = $true
-      try { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+    $pollStart = Get-Date
+    while ($true) {
+      try {
+        $p = Get-Process -Id $proc.Id -ErrorAction Stop
+      }
+      catch {
+        break
+      }
+      $elapsed = ((Get-Date) - $pollStart).TotalSeconds
+      if ($elapsed -ge $TimeoutSeconds) {
+        $timedOut = $true
+        try { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+        break
+      }
+      Write-Heartbeat -RunId $RunId -Mode $Mode -Step $Name -State "running"
+      Start-Sleep -Seconds 5
     }
     $stdout = $(if (Test-Path $stdoutPath) { Get-Content $stdoutPath -Raw } else { "" })
     $stderr = $(if (Test-Path $stderrPath) { Get-Content $stderrPath -Raw } else { "" })
@@ -252,6 +309,7 @@ function Invoke-ExternalStep {
     }
     Write-AtomicJson -Path (Join-Path $logsDir "$($Name)_attempt$attempt.json") -Payload $logObj
     if ($exit -eq 0) {
+      Write-Heartbeat -RunId $RunId -Mode $Mode -Step $Name -State "ok"
       return [pscustomobject]@{
         name = $Name
         status = "ok"
@@ -266,6 +324,7 @@ function Invoke-ExternalStep {
       Start-Sleep -Seconds ([Math]::Min(30, 3 * $attempt))
       continue
     }
+    Write-Heartbeat -RunId $RunId -Mode $Mode -Step $Name -State "fail"
     return [pscustomobject]@{
       name = $Name
       status = "fail"
@@ -439,6 +498,8 @@ try {
     if ($profile.retries -ne $null -and -not $PSBoundParameters.ContainsKey("Retries")) { $Retries = [int]$profile.retries }
     if ($profile.batch_limit -and -not $PSBoundParameters.ContainsKey("Limit")) { $Limit = [int]$profile.batch_limit }
   }
+  $maxTotalFailSteps = 0
+  if ($profile -and $profile.PSObject.Properties['max_total_fail_steps']) { $maxTotalFailSteps = [int]$profile.max_total_fail_steps }
 
   $breakerLimit = 3
   if ($profile -and $profile.circuit_breaker_fail_streak) { $breakerLimit = [int]$profile.circuit_breaker_fail_streak }
@@ -531,13 +592,18 @@ try {
     elseif ($Mode -eq "daily") {
       $t = Resolve-StepTimeout -Profile $profile -StepName "verify_smoke" -DefaultTimeout $TimeoutSeconds
       $steps += Invoke-ExternalStep -Name "verify_smoke" -FilePath $pwsh -Arguments @("./vo3lkr.ps1","verify","-Smoke") -TimeoutSeconds $t -Retries $Retries
+      Write-Checkpoint -RunId $RunId -Mode $Mode -Steps $steps
     }
     if ($profile -and $profile.canary_first) {
       $t = Resolve-StepTimeout -Profile $profile -StepName "canary_one_topic" -DefaultTimeout $TimeoutSeconds
       $steps += Invoke-ExternalStep -Name "canary_one_topic" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","1") -TimeoutSeconds $t -Retries $Retries
+      Write-Checkpoint -RunId $RunId -Mode $Mode -Steps $steps
     }
     $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_batch" -DefaultTimeout $TimeoutSeconds
     $steps += Invoke-ExternalStep -Name "youtube_batch" -FilePath $py -Arguments @("-m","youtube_factory.pipeline.batch_run","--topics",$Topics,"--style",$Style,"--limit","$effectiveLimit") -TimeoutSeconds $t -Retries $Retries
+    $t = Resolve-StepTimeout -Profile $profile -StepName "thumbnail_experiment" -DefaultTimeout 300
+    $steps += Invoke-ExternalStep -Name "thumbnail_experiment" -FilePath $py -Arguments @("tools/thumbnail_experiment_autopilot.py","--topics",$Topics,"--style","tech_authority","--limit","1","--out","output/autopilot/thumbnail_experiment.json") -TimeoutSeconds $t -Retries 0
+    Write-Checkpoint -RunId $RunId -Mode $Mode -Steps $steps
 
     if ($steps[-1].status -ne "ok") {
       $t = Resolve-StepTimeout -Profile $profile -StepName "fallback_safe_single" -DefaultTimeout $TimeoutSeconds
@@ -642,14 +708,23 @@ try {
     $steps += Invoke-ExternalStep -Name "tooling_audit" -FilePath $py -Arguments @("tools/tooling_audit.py","--json-out","output/autopilot/tooling_audit.json","--md-out","output/autopilot/tooling_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "blindspot_audit" -DefaultTimeout 90
     $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "cohort_report" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "cohort_report" -FilePath $py -Arguments @("tools/youtube_cohort_report.py","--window","20","--json-out","output/autopilot/cohort_report.json","--md-out","output/autopilot/cohort_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "quarantine_triage" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "quarantine_triage" -FilePath $py -Arguments @("tools/youtube_quarantine_triage.py","--window","30","--json-out","output/autopilot/quarantine_triage.json","--md-out","output/autopilot/quarantine_triage.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_escalation_report" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "gate_escalation_report" -FilePath $py -Arguments @("tools/youtube_gate_escalation_report.py","--profile",$Mode,"--json-out","output/autopilot/gate_escalation_report.json","--md-out","output/autopilot/gate_escalation_report.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_weekly_delta" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "gate_weekly_delta" -FilePath $py -Arguments @("tools/youtube_gate_weekly_delta.py","--run-id",$RunId,"--report","output/autopilot/gate_escalation_report.json","--history","output/autopilot/gate_escalation_history.jsonl","--json-out","output/autopilot/gate_weekly_delta.json","--md-out","output/autopilot/gate_weekly_delta.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "weekly_decision" -DefaultTimeout 90
+    $steps += Invoke-ExternalStep -Name "weekly_decision" -FilePath $py -Arguments @("tools/youtube_weekly_decision_report.py","--json-out","output/autopilot/weekly_decision_report.json","--md-out","output/autopilot/weekly_decision_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "runtime_budget_guard" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "runtime_budget_guard" -FilePath $py -Arguments @("tools/youtube_runtime_budget_guard.py","--summary","output/autopilot/master/latest.json","--max-total-duration-sec","21000","--max-failed-steps","2","--json-out","output/autopilot/runtime_budget_guard.json") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
-    $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
-    $steps += Invoke-ExternalStep -Name "youtube_tests" -FilePath $py -Arguments @("-m","pytest","tests/youtube_factory","-q") -TimeoutSeconds $t -Retries 0
+      $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
+      $steps += Invoke-ExternalStep -Name "youtube_tests" -FilePath $py -Arguments @("-m","pytest","tests/youtube_factory","-q") -TimeoutSeconds $t -Retries 0
+      Write-Checkpoint -RunId $RunId -Mode $Mode -Steps $steps
     $t = Resolve-StepTimeout -Profile $profile -StepName "quality_regression" -DefaultTimeout 300
     $steps += Invoke-ExternalStep -Name "quality_regression" -FilePath $py -Arguments @("tools/youtube_quality_regression.py","--window","20","--out","output/autopilot/quality_regression.json") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "monetization_audit" -DefaultTimeout 120
@@ -701,10 +776,18 @@ try {
     $steps += Invoke-ExternalStep -Name "tooling_audit" -FilePath $py -Arguments @("tools/tooling_audit.py","--json-out","output/autopilot/tooling_audit.json","--md-out","output/autopilot/tooling_audit.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "blindspot_audit" -DefaultTimeout 90
     $steps += Invoke-ExternalStep -Name "blindspot_audit" -FilePath $py -Arguments @("tools/youtube_blindspot_audit.py","--json-out","output/autopilot/blindspot_audit.json","--md-out","output/autopilot/blindspot_audit.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "cohort_report" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "cohort_report" -FilePath $py -Arguments @("tools/youtube_cohort_report.py","--window","20","--json-out","output/autopilot/cohort_report.json","--md-out","output/autopilot/cohort_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "quarantine_triage" -DefaultTimeout 120
+    $steps += Invoke-ExternalStep -Name "quarantine_triage" -FilePath $py -Arguments @("tools/youtube_quarantine_triage.py","--window","30","--json-out","output/autopilot/quarantine_triage.json","--md-out","output/autopilot/quarantine_triage.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_escalation_report" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "gate_escalation_report" -FilePath $py -Arguments @("tools/youtube_gate_escalation_report.py","--profile",$Mode,"--json-out","output/autopilot/gate_escalation_report.json","--md-out","output/autopilot/gate_escalation_report.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "gate_weekly_delta" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "gate_weekly_delta" -FilePath $py -Arguments @("tools/youtube_gate_weekly_delta.py","--run-id",$RunId,"--report","output/autopilot/gate_escalation_report.json","--history","output/autopilot/gate_escalation_history.jsonl","--json-out","output/autopilot/gate_weekly_delta.json","--md-out","output/autopilot/gate_weekly_delta.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "weekly_decision" -DefaultTimeout 90
+    $steps += Invoke-ExternalStep -Name "weekly_decision" -FilePath $py -Arguments @("tools/youtube_weekly_decision_report.py","--json-out","output/autopilot/weekly_decision_report.json","--md-out","output/autopilot/weekly_decision_report.md") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "runtime_budget_guard" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "runtime_budget_guard" -FilePath $py -Arguments @("tools/youtube_runtime_budget_guard.py","--summary","output/autopilot/master/latest.json","--max-total-duration-sec","21000","--max-failed-steps","2","--json-out","output/autopilot/runtime_budget_guard.json") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")
@@ -746,6 +829,17 @@ try {
     }
   }
   $hardFailCount = @($steps | Where-Object { $_.status -ne 'ok' -and ($hardStepNames -contains $_.name) }).Count
+  if ($maxTotalFailSteps -gt 0 -and $failCount -ge $maxTotalFailSteps) {
+    $steps += [pscustomobject]@{
+      name = "failure_budget_exceeded"
+      status = "fail"
+      exit_code = 60
+      duration_s = 0.0
+      attempts = 1
+      classification = "CODE_FAIL"
+    }
+    $hardFailCount = [Math]::Max($hardFailCount, 1)
+  }
 
   if ($hardFailCount -gt 0 -and $Mode -eq "daily" -and $AutoRecover) {
     $t = Resolve-StepTimeout -Profile $profile -StepName "recovery_auto" -DefaultTimeout $TimeoutSeconds

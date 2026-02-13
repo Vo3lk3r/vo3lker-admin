@@ -40,7 +40,7 @@ def analyze_caption_pacing(srt_path: Path) -> dict[str, float | bool]:
     return {"segments": len(cps_values), "avg_cps": avg_cps, "max_cps": max_cps, "pacing_ok": pacing_ok}
 
 
-def analyze_hook(script_path: Path) -> dict[str, object]:
+def analyze_hook(script_path: Path, style: str = "mystery_shock") -> dict[str, object]:
     if not script_path.exists():
         return {"hook_ok": False, "reason": "missing_script"}
     lines = [line.strip() for line in script_path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -56,8 +56,15 @@ def analyze_hook(script_path: Path) -> dict[str, object]:
         hook_score += 70
     if length_ok:
         hook_score += 30
-    hook_ok = hook_score >= 70
-    return {"hook_ok": hook_ok, "hook_score": hook_score, "first_line": first}
+    min_score_by_style = {
+        "tech_authority": 75,
+        "mystery_shock": 70,
+        "urban_impact": 70,
+        "spiritual_deep": 68,
+    }
+    min_score = int(min_score_by_style.get(style, 70))
+    hook_ok = hook_score >= min_score
+    return {"hook_ok": hook_ok, "hook_score": hook_score, "first_line": first, "min_score": min_score}
 
 
 def analyze_thumbnail(thumbnail_path: Path) -> dict[str, object]:
@@ -108,6 +115,7 @@ def run_qa(
     *,
     script_path: Path | None = None,
     chapters_path: Path | None = None,
+    style: str = "mystery_shock",
 ) -> tuple[bool, dict[str, object]]:
     missing = [name for name in expected_files if not (dist_dir / name).exists()]
     audio_stats = analyze_wav(dist_dir / "voice.wav")
@@ -118,8 +126,22 @@ def run_qa(
     clipping_ok = int(audio_stats.get("clipping_samples", 0)) == 0
     captions_ok = (dist_dir / "captions.srt").exists() and (dist_dir / "captions.srt").stat().st_size > 20
     pacing = analyze_caption_pacing(dist_dir / "captions.srt")
-    caption_pacing_ok = bool(pacing["pacing_ok"])
-    hook = analyze_hook(script_path or (dist_dir / "script.txt"))
+    style_max_cps = {
+        "tech_authority": 22.0,
+        "mystery_shock": 23.0,
+        "urban_impact": 24.0,
+        "spiritual_deep": 20.0,
+    }
+    style_avg_cps = {
+        "tech_authority": 16.0,
+        "mystery_shock": 17.0,
+        "urban_impact": 17.5,
+        "spiritual_deep": 15.0,
+    }
+    cps_max_limit = float(style_max_cps.get(style, 24.0))
+    cps_avg_limit = float(style_avg_cps.get(style, 17.0))
+    caption_pacing_ok = bool(pacing["avg_cps"] <= cps_avg_limit and pacing["max_cps"] <= cps_max_limit)
+    hook = analyze_hook(script_path or (dist_dir / "script.txt"), style=style)
     thumb = analyze_thumbnail(dist_dir / "thumbnail.png")
     chapters = analyze_chapters(chapters_path or (dist_dir / "chapters.json"))
     video16 = VideoFileClip(str(dist_dir / "video_16x9.mp4"))
@@ -164,6 +186,8 @@ def run_qa(
         "checks": checks,
         "quality_score": quality_score,
         "duration_delta_sec": duration_delta,
+        "style": style,
+        "caption_limits": {"avg_cps_max": cps_avg_limit, "max_cps_max": cps_max_limit},
     }
     return passed, metrics
 

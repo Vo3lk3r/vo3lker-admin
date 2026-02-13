@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+from youtube_factory.styles import STYLE_PROFILES
 
 
 def _repo_root() -> Path:
@@ -24,10 +27,24 @@ def _extract_kv(stdout: str, key: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+def _select_style(topic: str, style_arg: str, index: int) -> str:
+    if style_arg != "auto":
+        return style_arg
+    # 70/20/10 allocation with deterministic topic hash.
+    # 70% core: tech_authority, 20% growth: mystery_shock, 10% explore: urban/spiritual.
+    digest = hashlib.sha1(f"{topic}:{index}".encode()).hexdigest()
+    slot = int(digest[:2], 16) % 10
+    if slot < 7:
+        return "tech_authority"
+    if slot < 9:
+        return "mystery_shock"
+    return "urban_impact" if int(digest[-1], 16) % 2 == 0 else "spiritual_deep"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Batch run YouTube factory pipeline")
     parser.add_argument("--topics", type=str, default="input/topics.txt", help="Text file with one topic per line")
-    parser.add_argument("--style", type=str, default="tech_authority", help="Style preset")
+    parser.add_argument("--style", type=str, default="auto", help="Style preset or 'auto' (70/20/10 allocator)")
     parser.add_argument("--tts-provider", type=str, default="auto", help="TTS provider")
     parser.add_argument("--limit", type=int, default=5, help="Max topics to process")
     args = parser.parse_args()
@@ -43,6 +60,10 @@ def main() -> int:
         topic_file = root / "input" / f"topic_batch_{idx:03d}.md"
         topic_file.parent.mkdir(parents=True, exist_ok=True)
         topic_file.write_text(topic, encoding="utf-8")
+        selected_style = _select_style(topic=topic, style_arg=args.style, index=idx)
+        if selected_style not in STYLE_PROFILES:
+            print(f"Unsupported style: {selected_style}")
+            return 1
         cmd = [
             sys.executable,
             "-m",
@@ -50,7 +71,7 @@ def main() -> int:
             "--topic",
             str(topic_file.relative_to(root)),
             "--style",
-            args.style,
+            selected_style,
             "--tts-provider",
             args.tts_provider,
         ]
@@ -65,6 +86,7 @@ def main() -> int:
                 "run_id": _extract_kv(raw_stdout, "run_id"),
                 "dist": _extract_kv(raw_stdout, "dist"),
                 "qa": _extract_kv(raw_stdout, "qa"),
+                "style": selected_style,
             }
         )
         if proc.returncode != 0:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from youtube_factory.pipeline.batch_run import _extract_kv
+from youtube_factory.pipeline.batch_run import _extract_kv, _select_style
 
 
 def test_extract_kv_reads_expected_value() -> None:
@@ -12,3 +12,12 @@ def test_extract_kv_reads_expected_value() -> None:
 def test_extract_kv_returns_empty_for_missing_key() -> None:
     stdout = "foo=bar"
     assert _extract_kv(stdout, "run_id") == ""
+
+
+def test_select_style_uses_explicit_style() -> None:
+    assert _select_style("topic", "tech_authority", 1) == "tech_authority"
+
+
+def test_select_style_auto_returns_supported_style() -> None:
+    style = _select_style("Warum klare Prozesse helfen", "auto", 3)
+    assert style in {"tech_authority", "mystery_shock", "urban_impact", "spiritual_deep"}

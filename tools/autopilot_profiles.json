@@ -37,6 +37,7 @@
       "verify_smoke": 36000,
       "canary_one_topic": 36000,
       "youtube_batch": 18000,
+      "thumbnail_experiment": 300,
       "quality_regression": 180,
       "monetization_audit": 180,
       "conversion_report": 120,
@@ -49,8 +50,12 @@
       "profit_dashboard": 120,
       "tooling_audit": 60,
       "blindspot_audit": 90,
+      "cohort_report": 120,
+      "quarantine_triage": 120,
       "gate_escalation_report": 60,
       "gate_weekly_delta": 60,
+      "weekly_decision": 90,
+      "runtime_budget_guard": 60,
       "schema_validate": 120,
       "recovery_auto": 36000
     }
@@ -89,10 +94,15 @@
     "step_timeouts": {
       "canary_one_topic": 36000,
       "youtube_batch": 18000,
+      "thumbnail_experiment": 300,
       "schema_validate": 120,
       "publish_gate_live": 60,
+      "cohort_report": 120,
+      "quarantine_triage": 120,
       "gate_escalation_report": 60,
-      "gate_weekly_delta": 60
+      "gate_weekly_delta": 60,
+      "weekly_decision": 90,
+      "runtime_budget_guard": 60
     }
   },
   "qa-only": {
@@ -140,8 +150,12 @@
       "profit_dashboard": 120,
       "tooling_audit": 60,
       "blindspot_audit": 90,
+      "cohort_report": 120,
+      "quarantine_triage": 120,
       "gate_escalation_report": 60,
-      "gate_weekly_delta": 60
+      "gate_weekly_delta": 60,
+      "weekly_decision": 90,
+      "runtime_budget_guard": 60
     }
   },
   "recovery": {

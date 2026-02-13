@@ -37,6 +37,7 @@ def test_write_upload_kit(tmp_path: Path) -> None:
     assert Path(result["hashtags"]).exists()
     assert Path(result["chapters"]).exists()
     assert Path(result["links"]).exists()
+    assert Path(result["cta_plan"]).exists()
 
 
 def test_build_metadata_includes_conversion_links_when_cta_base_set(monkeypatch) -> None:

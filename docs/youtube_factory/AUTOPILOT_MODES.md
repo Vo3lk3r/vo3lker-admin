@@ -70,6 +70,16 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
   - weekly recommendation whether gate thresholds should escalate or stay in warmup mode
 - `tools/youtube_gate_weekly_delta.py`
   - compares current thresholds vs previous week and writes trend decision + history snapshot
+- `tools/youtube_cohort_report.py`
+  - builds style/topic cohort quality report for allocation decisions
+- `tools/youtube_quarantine_triage.py`
+  - summarizes quarantined runs and top failed QA checks
+- `tools/youtube_weekly_decision_report.py`
+  - emits weekly `scale|optimize|hold` decision with concrete actions
+- `tools/youtube_runtime_budget_guard.py`
+  - enforces runtime/failure budget from latest master summary
+- `tools/youtube_ffmpeg_pin.py`
+  - pins resolved ffmpeg binary into env script for deterministic media runs
 
 ## Combined Operations
 ```powershell
@@ -148,6 +158,10 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/gate_escalation_report.json`
 - `output/autopilot/gate_weekly_delta.json`
 - `output/autopilot/gate_escalation_history.jsonl`
+- `output/autopilot/cohort_report.json`
+- `output/autopilot/quarantine_triage.json`
+- `output/autopilot/weekly_decision_report.json`
+- `output/autopilot/runtime_budget_guard.json`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
 

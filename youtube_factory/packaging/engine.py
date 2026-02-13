@@ -53,6 +53,31 @@ def _build_conversion_links(topic: str, style: str, run_id: str | None = None) -
     return links
 
 
+def _build_cta_route_plan(topic: str, style: str, run_id: str | None = None) -> list[dict[str, str]]:
+    topic_slug = _slugify(topic)
+    campaign = run_id or f"{style}-{topic_slug}"
+    return [
+        {
+            "slot": "description_primary",
+            "goal": "click",
+            "utm_content": "desc_primary",
+            "campaign": campaign,
+        },
+        {
+            "slot": "pinned_comment",
+            "goal": "lead",
+            "utm_content": "comment_pin",
+            "campaign": campaign,
+        },
+        {
+            "slot": "chapter_midroll",
+            "goal": "sale",
+            "utm_content": "chapter_midroll",
+            "campaign": campaign,
+        },
+    ]
+
+
 def build_title_suggestions(topic: str, style: str, count: int = 20) -> list[str]:
     base = topic.strip().rstrip(".")
     base_no_warum = base[6:].strip() if base.lower().startswith("warum ") else base
@@ -144,6 +169,7 @@ def build_metadata(
         "Schreib deinen nächsten konkreten Schritt in die Kommentare.",
     ]
     conversion_links = _build_conversion_links(base, style=style, run_id=run_id)
+    cta_route_plan = _build_cta_route_plan(base, style=style, run_id=run_id)
     conversion_link_mode = "live" if (os.environ.get("VO3LK3R_CTA_BASE_URL") or "").strip() else "placeholder"
     return {
         "title_suggestions": titles,
@@ -154,6 +180,7 @@ def build_metadata(
         "chapters": chapters,
         "style": style,
         "conversion_links": conversion_links,
+        "cta_route_plan": cta_route_plan,
         "conversion_link_mode": conversion_link_mode,
     }
 
@@ -172,18 +199,21 @@ def write_upload_kit(dist_dir: Path, metadata: dict[str, object]) -> dict[str, s
     hashtags = metadata.get("hashtags", [])
     chapters = metadata.get("chapters", [])
     conversion_links = metadata.get("conversion_links", [])
+    cta_route_plan = metadata.get("cta_route_plan", [])
 
     title_file = kit_dir / "title_candidates.txt"
     desc_file = kit_dir / "description.txt"
     hashtags_file = kit_dir / "hashtags.txt"
     chapters_file = kit_dir / "chapters.txt"
     links_file = kit_dir / "links.txt"
+    cta_plan_file = kit_dir / "cta_plan.json"
 
     title_file.write_text("\n".join(f"- {t}" for t in titles), encoding="utf-8")
     desc_file.write_text("\n\n---\n\n".join(str(d) for d in descriptions), encoding="utf-8")
     hashtags_file.write_text(" ".join(str(h) for h in hashtags), encoding="utf-8")
     chapters_file.write_text("\n".join(str(c) for c in chapters), encoding="utf-8")
     links_file.write_text("\n".join(str(link) for link in conversion_links), encoding="utf-8")
+    cta_plan_file.write_text(json.dumps(cta_route_plan, indent=2, ensure_ascii=False), encoding="utf-8")
 
     return {
         "dir": str(kit_dir),
@@ -192,4 +222,5 @@ def write_upload_kit(dist_dir: Path, metadata: dict[str, object]) -> dict[str, s
         "hashtags": str(hashtags_file),
         "chapters": str(chapters_file),
         "links": str(links_file),
+        "cta_plan": str(cta_plan_file),
     }

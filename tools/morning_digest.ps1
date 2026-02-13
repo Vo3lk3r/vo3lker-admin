@@ -21,6 +21,10 @@ $liveSignalGate = Join-Path $RepoRoot "output\autopilot\live_signal_gate.json"
 $blindspotAudit = Join-Path $RepoRoot "output\autopilot\blindspot_audit.json"
 $gateEscalation = Join-Path $RepoRoot "output\autopilot\gate_escalation_report.json"
 $gateWeeklyDelta = Join-Path $RepoRoot "output\autopilot\gate_weekly_delta.json"
+$cohortReport = Join-Path $RepoRoot "output\autopilot\cohort_report.json"
+$quarantineTriage = Join-Path $RepoRoot "output\autopilot\quarantine_triage.json"
+$weeklyDecision = Join-Path $RepoRoot "output\autopilot\weekly_decision_report.json"
+$runtimeBudget = Join-Path $RepoRoot "output\autopilot\runtime_budget_guard.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -37,6 +41,10 @@ $lg = $(if (Test-Path $liveSignalGate) { Get-Content $liveSignalGate -Raw | Conv
 $ba = $(if (Test-Path $blindspotAudit) { Get-Content $blindspotAudit -Raw | ConvertFrom-Json } else { $null })
 $ge = $(if (Test-Path $gateEscalation) { Get-Content $gateEscalation -Raw | ConvertFrom-Json } else { $null })
 $gwd = $(if (Test-Path $gateWeeklyDelta) { Get-Content $gateWeeklyDelta -Raw | ConvertFrom-Json } else { $null })
+$cohort = $(if (Test-Path $cohortReport) { Get-Content $cohortReport -Raw | ConvertFrom-Json } else { $null })
+$qt = $(if (Test-Path $quarantineTriage) { Get-Content $quarantineTriage -Raw | ConvertFrom-Json } else { $null })
+$wd = $(if (Test-Path $weeklyDecision) { Get-Content $weeklyDecision -Raw | ConvertFrom-Json } else { $null })
+$rb = $(if (Test-Path $runtimeBudget) { Get-Content $runtimeBudget -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 
 if (-not $ov) { $ov = [pscustomobject]@{ latest_run_id = "n/a"; latest_status = "unknown"; ok_steps = 0; failed_steps = 0 } }
@@ -52,6 +60,10 @@ if (-not $lg) { $lg = [pscustomobject]@{ ok = $false; live_events = 0; sales = 0
 if (-not $ba) { $ba = [pscustomobject]@{ decision = "unknown"; risk_score = 0; findings_total = 0; high_count = 0; medium_count = 0; low_count = 0; top_actions = @() } }
 if (-not $ge) { $ge = [pscustomobject]@{ decision = "unknown"; reason = "missing_report"; current_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; next_week_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; current_metrics = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 } } }
 if (-not $gwd) { $gwd = [pscustomobject]@{ decision = "unknown"; current_week = "n/a"; delta_vs_previous_week = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; current_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 }; previous_week_thresholds = [pscustomobject]@{ publish_ready_rate = 0; live_ready_rate = 0 } } }
+if (-not $cohort) { $cohort = [pscustomobject]@{ runs = 0; best_style = "unknown"; style_cohorts = @() } }
+if (-not $qt) { $qt = [pscustomobject]@{ quarantine_runs = 0; top_failure_checks = @() } }
+if (-not $wd) { $wd = [pscustomobject]@{ decision = "unknown"; actions = @("generate_weekly_decision_report") } }
+if (-not $rb) { $rb = [pscustomobject]@{ status = "unknown"; total_duration_sec = 0; failed_steps = 0; violations = @() } }
 if (-not $l) { $l = [pscustomobject]@{ run_id = "n/a"; mode = "unknown"; status = "unknown"; recommendation = "inspect_latest_summary" } }
 $history = @()
 if (Test-Path $registry) {
@@ -185,6 +197,24 @@ $md = @"
 - delta publish/live: $($gwd.delta_vs_previous_week.publish_ready_rate)/$($gwd.delta_vs_previous_week.live_ready_rate)
 - current publish/live: $($gwd.current_thresholds.publish_ready_rate)/$($gwd.current_thresholds.live_ready_rate)
 - previous publish/live: $($gwd.previous_week_thresholds.publish_ready_rate)/$($gwd.previous_week_thresholds.live_ready_rate)
+
+## Cohort Report
+- runs: $($cohort.runs)
+- best_style: $($cohort.best_style)
+
+## Quarantine Triage
+- quarantine_runs: $($qt.quarantine_runs)
+- top_fail_checks: $($qt.top_failure_checks.check -join ', ')
+
+## Weekly Decision
+- decision: $($wd.decision)
+- actions: $($wd.actions -join '; ')
+
+## Runtime Budget Guard
+- status: $($rb.status)
+- total_duration_sec: $($rb.total_duration_sec)
+- failed_steps: $($rb.failed_steps)
+- violations: $($rb.violations -join ', ')
 
 ## Profit Dashboard
 - conversion_readiness: $($pd.conversion_readiness)/100

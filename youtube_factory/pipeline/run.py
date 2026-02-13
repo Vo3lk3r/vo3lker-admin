@@ -185,6 +185,7 @@ def main() -> int:
         expected_files,
         script_path=script_path,
         chapters_path=chapters_path,
+        style=args.style,
     )
     qa_path = dist_dir / "QA_REPORT.md"
     write_qa_report(qa_path, qa_passed, qa_metrics)
