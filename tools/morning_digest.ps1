@@ -26,6 +26,7 @@ $quarantineTriage = Join-Path $RepoRoot "output\autopilot\quarantine_triage.json
 $weeklyDecision = Join-Path $RepoRoot "output\autopilot\weekly_decision_report.json"
 $runtimeBudget = Join-Path $RepoRoot "output\autopilot\runtime_budget_guard.json"
 $liveCapturePlan = Join-Path $RepoRoot "output\autopilot\live_capture_plan.json"
+$processHygiene = Join-Path $RepoRoot "output\autopilot\process_hygiene.json"
 $latest = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $registry = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
 
@@ -47,6 +48,7 @@ $qt = $(if (Test-Path $quarantineTriage) { Get-Content $quarantineTriage -Raw | 
 $wd = $(if (Test-Path $weeklyDecision) { Get-Content $weeklyDecision -Raw | ConvertFrom-Json } else { $null })
 $rb = $(if (Test-Path $runtimeBudget) { Get-Content $runtimeBudget -Raw | ConvertFrom-Json } else { $null })
 $lcp = $(if (Test-Path $liveCapturePlan) { Get-Content $liveCapturePlan -Raw | ConvertFrom-Json } else { $null })
+$ph = $(if (Test-Path $processHygiene) { Get-Content $processHygiene -Raw | ConvertFrom-Json } else { $null })
 $l = $(if (Test-Path $latest) { Get-Content $latest -Raw | ConvertFrom-Json } else { $null })
 
 if (-not $ov) { $ov = [pscustomobject]@{ latest_run_id = "n/a"; latest_status = "unknown"; ok_steps = 0; failed_steps = 0 } }
@@ -67,6 +69,7 @@ if (-not $qt) { $qt = [pscustomobject]@{ quarantine_runs = 0; top_failure_checks
 if (-not $wd) { $wd = [pscustomobject]@{ decision = "unknown"; actions = @("generate_weekly_decision_report") } }
 if (-not $rb) { $rb = [pscustomobject]@{ status = "unknown"; total_duration_sec = 0; failed_steps = 0; violations = @() } }
 if (-not $lcp) { $lcp = [pscustomobject]@{ status = "unknown"; need_events = 0; need_sales = 0; candidate_runs = @(); commands = @() } }
+if (-not $ph) { $ph = [pscustomobject]@{ status = "unknown"; stale_lock = $false; orphan_processes = 0; cleaned_processes = 0; actions = @("run_autopilot_watchdog") } }
 if (-not $l) { $l = [pscustomobject]@{ run_id = "n/a"; mode = "unknown"; status = "unknown"; recommendation = "inspect_latest_summary" } }
 $history = @()
 if (Test-Path $registry) {
@@ -114,6 +117,7 @@ if ($p.publish_ready_rate -lt 0.7) { $nextActions += "raise_publish_readiness_to
 if ($ta.python_modules.pyloudnorm -ne $true) { $nextActions += "install_pyloudnorm_for_audio_precision" }
 if ($lg.ok -ne $true -and $lg.decision -ne "skipped_block_scale") { $nextActions += "live_signal_gate_blocked_collect_verified_live_events" }
 if ($ba.decision -eq "block_scale") { $nextActions += "blindspot_audit_blocks_scaling_fix_high_severity_findings" }
+if ($ph.status -ne "ok" -or $ph.stale_lock -eq $true -or [int]$ph.orphan_processes -gt 0) { $nextActions += "run_autopilot_watchdog_and_cleanup_orphans" }
 if ($ge.decision -eq "escalate_next_week") { $nextActions += "prepare_next_week_gate_hardening" }
 if ($gwd.decision -eq "raise_next_week_thresholds") { $nextActions += "apply_weekly_gate_threshold_increase" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
@@ -218,6 +222,13 @@ $md = @"
 - total_duration_sec: $($rb.total_duration_sec)
 - failed_steps: $($rb.failed_steps)
 - violations: $($rb.violations -join ', ')
+
+## Process Hygiene
+- status: $($ph.status)
+- stale_lock: $($ph.stale_lock)
+- orphan_processes: $($ph.orphan_processes)
+- cleaned_processes: $($ph.cleaned_processes)
+- actions: $($ph.actions -join '; ')
 
 ## Live Capture Plan
 - status: $($lcp.status)

@@ -38,6 +38,7 @@ $LatestPath = Join-Path $RepoRoot "output\autopilot\master\latest.json"
 $HeartbeatPath = Join-Path $RepoRoot "output\autopilot\master\heartbeat.json"
 $CheckpointPath = Join-Path $RepoRoot "output\autopilot\master\latest_checkpoint.json"
 $LockPath = Join-Path $RepoRoot "output\autopilot\master.lock"
+$CurrentPid = $PID
 $OvernightJson = Join-Path $RepoRoot "output\autopilot\overnight_report.json"
 $OvernightMd = Join-Path $RepoRoot "output\autopilot\overnight_report.md"
 $YoutubeEnvPath = Join-Path $RepoRoot "output\autopilot\youtube_env.ps1"
@@ -75,6 +76,7 @@ function Write-Heartbeat {
     timestamp = (Get-Date).ToString('o')
   }
   Write-AtomicJson -Path $HeartbeatPath -Payload $hb
+  Update-LockHeartbeat -LockPath $LockPath -RunId $RunId
 }
 
 function Write-Checkpoint {
@@ -181,15 +183,100 @@ function Resolve-FfmpegPath {
   return [pscustomobject]$result
 }
 
+function Test-ProcessAlive {
+  param([int]$ProcessId)
+  if ($ProcessId -le 0) { return $false }
+  try {
+    Get-Process -Id $ProcessId -ErrorAction Stop | Out-Null
+    return $true
+  }
+  catch {
+    return $false
+  }
+}
+
+function Update-LockHeartbeat {
+  param([string]$LockPath, [string]$RunId)
+  if (-not (Test-Path -LiteralPath $LockPath)) { return }
+  try {
+    $lock = Get-Content -LiteralPath $LockPath -Raw | ConvertFrom-Json
+    $lock.last_heartbeat_at = (Get-Date).ToString('o')
+    $lock.last_run_id = $RunId
+    Write-AtomicJson -Path $LockPath -Payload $lock
+  }
+  catch {
+    Set-ItemProperty -LiteralPath $LockPath -Name LastWriteTime -Value (Get-Date) -ErrorAction SilentlyContinue
+  }
+}
+
 function Remove-StaleLockOrFail {
   param([string]$LockPath, [int]$MaxAgeMinutes)
   if (-not (Test-Path -LiteralPath $LockPath)) { return }
-  $age = (Get-Date) - (Get-Item -LiteralPath $LockPath).LastWriteTime
-  if ($age.TotalMinutes -gt $MaxAgeMinutes) {
+
+  $now = Get-Date
+  $maxAgeSec = [Math]::Max(60, ($MaxAgeMinutes * 60))
+  $heartbeatAt = (Get-Item -LiteralPath $LockPath).LastWriteTime
+  $lockPid = 0
+  $lockRunId = ""
+  $validJson = $false
+  try {
+    $lock = Get-Content -LiteralPath $LockPath -Raw | ConvertFrom-Json
+    $validJson = $true
+    if ($lock.PSObject.Properties['pid']) { $lockPid = [int]$lock.pid }
+    if ($lock.PSObject.Properties['run_id']) { $lockRunId = [string]$lock.run_id }
+    if ($lock.PSObject.Properties['last_heartbeat_at'] -and $lock.last_heartbeat_at) {
+      $heartbeatAt = [datetime]::Parse([string]$lock.last_heartbeat_at)
+    }
+  }
+  catch {
+    $validJson = $false
+  }
+
+  $ageSec = [Math]::Round(($now - $heartbeatAt).TotalSeconds, 2)
+  $pidAlive = Test-ProcessAlive -Pid $lockPid
+
+  if (-not $validJson) {
+    if ($ageSec -gt $maxAgeSec) {
+      Remove-Item -LiteralPath $LockPath -Force -ErrorAction SilentlyContinue
+      return
+    }
+    throw "active_lock_present_non_json_lock"
+  }
+
+  if (-not $pidAlive -or $ageSec -gt $maxAgeSec) {
     Remove-Item -LiteralPath $LockPath -Force -ErrorAction SilentlyContinue
     return
   }
-  throw "active_lock_present"
+
+  throw ("active_lock_present:run_id={0}:pid={1}:heartbeat_age_sec={2}" -f $lockRunId, $lockPid, $ageSec)
+}
+
+function Get-ChildProcessIds {
+  param([int]$ParentPid)
+  $childIds = New-Object System.Collections.Generic.List[int]
+  $queue = New-Object System.Collections.Generic.Queue[int]
+  $queue.Enqueue($ParentPid)
+  while ($queue.Count -gt 0) {
+    $current = $queue.Dequeue()
+    $children = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$current" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty ProcessId)
+    foreach ($cid in $children) {
+      if (-not $childIds.Contains([int]$cid)) {
+        $childIds.Add([int]$cid)
+        $queue.Enqueue([int]$cid)
+      }
+    }
+  }
+  return @($childIds)
+}
+
+function Stop-ProcessTree {
+  param([int]$RootPid)
+  if ($RootPid -le 0) { return }
+  $childIds = Get-ChildProcessIds -ParentPid $RootPid
+  foreach ($cid in ($childIds | Sort-Object -Descending)) {
+    try { Stop-Process -Id $cid -Force -ErrorAction SilentlyContinue } catch {}
+  }
+  try { Stop-Process -Id $RootPid -Force -ErrorAction SilentlyContinue } catch {}
 }
 
 function Classify-Failure {
@@ -280,7 +367,7 @@ function Invoke-ExternalStep {
       $elapsed = ((Get-Date) - $pollStart).TotalSeconds
       if ($elapsed -ge $TimeoutSeconds) {
         $timedOut = $true
-        try { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+        Stop-ProcessTree -RootPid $proc.Id
         break
       }
       Write-Heartbeat -RunId $RunId -Mode $Mode -Step $Name -State "running"
@@ -458,7 +545,14 @@ trap {
 }
 
 Remove-StaleLockOrFail -LockPath $LockPath -MaxAgeMinutes $LockMaxAgeMinutes
-Set-Content -LiteralPath $LockPath -Value $RunId -Encoding utf8
+Write-AtomicJson -Path $LockPath -Payload ([ordered]@{
+    run_id = $RunId
+    pid = $CurrentPid
+    mode = $Mode
+    acquired_at = (Get-Date).ToString('o')
+    last_heartbeat_at = (Get-Date).ToString('o')
+    lock_version = 2
+  })
 
 try {
   $ffmpeg = Resolve-FfmpegPath -RepoRoot $RepoRoot
@@ -722,6 +816,8 @@ try {
     $steps += Invoke-ExternalStep -Name "weekly_decision" -FilePath $py -Arguments @("tools/youtube_weekly_decision_report.py","--json-out","output/autopilot/weekly_decision_report.json","--md-out","output/autopilot/weekly_decision_report.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "runtime_budget_guard" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "runtime_budget_guard" -FilePath $py -Arguments @("tools/youtube_runtime_budget_guard.py","--summary","output/autopilot/master/latest.json","--max-total-duration-sec","21000","--max-failed-steps","2","--json-out","output/autopilot/runtime_budget_guard.json") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "process_hygiene_watchdog" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "process_hygiene_watchdog" -FilePath $pwsh -Arguments @("./tools/autopilot_watchdog.ps1","-Remediate") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "qa-only") {
       $t = Resolve-StepTimeout -Profile $profile -StepName "youtube_tests" -DefaultTimeout $TimeoutSeconds
@@ -792,6 +888,8 @@ try {
     $steps += Invoke-ExternalStep -Name "weekly_decision" -FilePath $py -Arguments @("tools/youtube_weekly_decision_report.py","--json-out","output/autopilot/weekly_decision_report.json","--md-out","output/autopilot/weekly_decision_report.md") -TimeoutSeconds $t -Retries 0
     $t = Resolve-StepTimeout -Profile $profile -StepName "runtime_budget_guard" -DefaultTimeout 60
     $steps += Invoke-ExternalStep -Name "runtime_budget_guard" -FilePath $py -Arguments @("tools/youtube_runtime_budget_guard.py","--summary","output/autopilot/master/latest.json","--max-total-duration-sec","21000","--max-failed-steps","2","--json-out","output/autopilot/runtime_budget_guard.json") -TimeoutSeconds $t -Retries 0
+    $t = Resolve-StepTimeout -Profile $profile -StepName "process_hygiene_watchdog" -DefaultTimeout 60
+    $steps += Invoke-ExternalStep -Name "process_hygiene_watchdog" -FilePath $pwsh -Arguments @("./tools/autopilot_watchdog.ps1","-Remediate") -TimeoutSeconds $t -Retries 0
   }
   elseif ($Mode -eq "recovery") {
     $args = @("-m","youtube_factory.pipeline.run","--topic","input/topic.md","--style",$Style,"--tts-provider","auto")

@@ -23,6 +23,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 
 ## Safety/Hardening (implemented)
 - stale lock cleanup (`master.lock`) with max-age guard
+- lock heartbeat with pid-aware stale detection (`master.lock` + `heartbeat.json`)
 - preflight checks (venv/topics/disk)
 - asset readiness + writable-path preflight
 - step timeout + retry for transient failures
@@ -42,6 +43,7 @@ pwsh ./tools/autopilot_master.ps1 -Mode daily
 - latest pointer (`output/autopilot/master/latest.json`)
 - classified exit codes (`ENV/QA_FAIL/TIMEOUT/SCHEMA_FAIL/...`)
 - optional automatic recovery step when daily hard fails
+- process hygiene watchdog step (`tools/autopilot_watchdog.ps1`) with optional orphan cleanup
 
 ## Supporting Autopilots
 - `tools/thumbnail_experiment_autopilot.py`
@@ -102,6 +104,7 @@ pwsh ./tools/autopilot_scheduler.ps1 -DryRun -Frequency MasterDaily -Time 02:00
 pwsh ./tools/morning_digest.ps1
 ```
 Includes quality + monetization + conversion summary.
+Includes process hygiene (`stale_lock`, orphan process count, cleanup actions).
 
 ## Sleep-Safe One-Command
 ```powershell
@@ -162,6 +165,8 @@ pwsh ./tools/setup_youtube_oauth.ps1 `
 - `output/autopilot/quarantine_triage.json`
 - `output/autopilot/weekly_decision_report.json`
 - `output/autopilot/runtime_budget_guard.json`
+- `output/autopilot/process_hygiene.json`
+- `output/autopilot/process_hygiene.md`
 - `output/autopilot/content_calendar.csv`
 - `output/autopilot/thumbnail_experiment.json`
 
