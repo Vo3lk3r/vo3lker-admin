@@ -79,3 +79,11 @@ tasks.db
 memory_dump.json
 performance_history.json
 *.mmd
+
+# Secrets / Local env
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.crt
