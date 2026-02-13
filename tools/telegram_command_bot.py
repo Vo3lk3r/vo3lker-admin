@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shlex
 import subprocess
 import time
@@ -60,6 +61,38 @@ def _run_detached(cmd: list[str], cwd: Path) -> dict[str, Any]:
         return {"ok": True, "cmd": cmd}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc), "cmd": cmd}
+
+
+def _read_lock_state(root: Path) -> dict[str, Any]:
+    lock_path = root / "output" / "autopilot" / "master.lock"
+    if not lock_path.exists():
+        return {"has_lock": False}
+    payload = _load_json(lock_path, {})
+    pid = int(payload.get("pid", 0) or 0)
+    heartbeat_raw = str(payload.get("last_heartbeat_at", "")).strip()
+    age_sec = 10**9
+    if heartbeat_raw:
+        try:
+            hb = datetime.fromisoformat(heartbeat_raw.replace("Z", "+00:00"))
+            now = datetime.now(timezone.utc)
+            age_sec = max(0.0, (now - hb.astimezone(timezone.utc)).total_seconds())
+        except Exception:
+            age_sec = 10**9
+    alive = False
+    if pid > 0:
+        try:
+            os.kill(pid, 0)
+            alive = True
+        except Exception:
+            alive = False
+    return {
+        "has_lock": True,
+        "run_id": str(payload.get("run_id", "")),
+        "mode": str(payload.get("mode", "")),
+        "pid": pid,
+        "age_sec": age_sec,
+        "alive": alive,
+    }
 
 
 def _format_status(root: Path) -> str:
@@ -145,17 +178,29 @@ def _handle_command(text: str, root: Path, chat_id: str, allowed_chat_ids: set[s
         excerpt = "\n".join(lines[:18])
         return f"📬 Digest\n{excerpt}"
     if low.startswith("/run qa"):
+        lock = _read_lock_state(root)
+        if lock.get("has_lock") and lock.get("alive") and float(lock.get("age_sec", 10**9)) < 300:
+            return (
+                f"⏳ Bereits ein Run aktiv (mode={lock.get('mode')}, run_id={lock.get('run_id')}). "
+                "Bitte warten oder zuerst Abschluss prüfen."
+            )
         res = _run_detached(
             ["pwsh", "./tools/autopilot_master.ps1", "-Mode", "qa-only", "-Limit", "1"],
             cwd=root,
         )
         return "▶️ QA-Run gestartet." if res.get("ok") else f"❌ Start fehlgeschlagen: {res.get('error')}"
     if low.startswith("/run batch"):
+        lock = _read_lock_state(root)
+        if lock.get("has_lock") and lock.get("alive") and float(lock.get("age_sec", 10**9)) < 300:
+            return (
+                f"⏳ Bereits ein Run aktiv (mode={lock.get('mode')}, run_id={lock.get('run_id')}). "
+                "Batch-Start wurde blockiert."
+            )
         res = _run_detached(
-            ["pwsh", "./tools/autopilot_master.ps1", "-Mode", "batch", "-Limit", "1"],
+            ["pwsh", "./tools/autopilot_sleep_safe.ps1", "-Limit", "1", "-TimeoutSeconds", "900", "-SkipSoftVerify"],
             cwd=root,
         )
-        return "▶️ Batch-Run gestartet." if res.get("ok") else f"❌ Start fehlgeschlagen: {res.get('error')}"
+        return "▶️ Batch-Safe-Run gestartet." if res.get("ok") else f"❌ Start fehlgeschlagen: {res.get('error')}"
     if low.startswith("/help"):
         return "Befehle: /status, /digest, /run qa, /run batch, /help\nApproval: A <id>, B <id>, C <id>"
 
