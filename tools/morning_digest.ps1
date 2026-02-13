@@ -137,6 +137,7 @@ if ($ph.status -ne "ok" -or $ph.stale_lock -eq $true -or [int]$ph.orphan_process
 if ($ge.decision -eq "escalate_next_week") { $nextActions += "prepare_next_week_gate_hardening" }
 if ($gwd.decision -eq "raise_next_week_thresholds") { $nextActions += "apply_weekly_gate_threshold_increase" }
 if ($ba2.arms -and $ba2.arms.Count -gt 0) { $nextActions += "execute_bandit_top_arms_in_next_batch" }
+if ($ba2.blocked_arm_ids -and $ba2.blocked_arm_ids.Count -gt 0) { $nextActions += "review_and_unblock_bandit_arms_with_override_drift" }
 if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumbnail_experiment", "schedule_batch_window") }
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
@@ -216,7 +217,14 @@ $md = @"
 - top_arm_slots: $($ba2.arms[0].allocated_slots)
 - top_arm_style: $($ba2.arms[0].style)
 - top_arm_hook: $($ba2.arms[0].hook_prefix)
+- blocked_arms: $($ba2.blocked_arm_ids -join ', ')
 - actions: $($ba2.actions -join '; ')
+
+## Bandit Guard
+- blocked_arm_count: $($ba2.blocked_arm_ids.Count)
+- guard_min_history: $($ba2.override_guard.min_history_for_block)
+- guard_block_fail_rate: $($ba2.override_guard.block_fail_rate)
+- blocked_arm_ids: $($ba2.blocked_arm_ids -join ', ')
 
 ## Publish Readiness
 - ready_rate: $($p.publish_ready_rate)
