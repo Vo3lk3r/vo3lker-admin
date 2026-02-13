@@ -81,6 +81,18 @@ def main() -> int:
         choices=sorted(STYLE_PROFILES.keys()),
         help="Content style profile",
     )
+    parser.add_argument(
+        "--hook-prefix-override",
+        type=str,
+        default="",
+        help="Optional hook prefix override (used by bandit allocator)",
+    )
+    parser.add_argument(
+        "--thumbnail-variant-prefer",
+        type=int,
+        default=0,
+        help="Optional preferred thumbnail variant (1-3, 0=auto score)",
+    )
     parser.add_argument("--no-music", action="store_true", help="Disable generated background music layer")
     args = parser.parse_args()
 
@@ -98,7 +110,11 @@ def main() -> int:
         p.mkdir(parents=True, exist_ok=True)
 
     step_t = time.time()
-    script, chapters = generate_script(topic, style=args.style)
+    script, chapters = generate_script(
+        topic,
+        style=args.style,
+        hook_prefix_override=(args.hook_prefix_override or "").strip() or None,
+    )
     script_path = dist_dir / "script.txt"
     chapters_path = run_dir / "chapters.json"
     write_script_and_chapters(script_path, chapters_path, script, chapters)
@@ -169,6 +185,13 @@ def main() -> int:
     step_t = time.time()
     thumbnail_path = dist_dir / "thumbnail.png"
     thumb_result = build_thumbnail_variants(dist_dir, title=topic, style=args.style, keep_candidates=True)
+    preferred_variant = int(args.thumbnail_variant_prefer or 0)
+    if preferred_variant in {1, 2, 3}:
+        for candidate in thumb_result.get("candidates", []):
+            if int(candidate.get("variant", 0)) == preferred_variant:
+                thumb_result["selected_variant"] = preferred_variant
+                thumb_result["selected_path"] = str(candidate.get("path", thumb_result["selected_path"]))
+                break
     Path(str(thumb_result["selected_path"])).replace(thumbnail_path)
     thumb_result["selected_path"] = str(thumbnail_path)
     _log_step(
@@ -234,6 +257,8 @@ def main() -> int:
             "preset": args.preset,
             "tts_provider_requested": args.tts_provider,
             "style": args.style,
+            "hook_prefix_override": (args.hook_prefix_override or "").strip(),
+            "thumbnail_variant_prefer": int(args.thumbnail_variant_prefer or 0),
             "music_enabled": not args.no_music,
         },
         "versions": {

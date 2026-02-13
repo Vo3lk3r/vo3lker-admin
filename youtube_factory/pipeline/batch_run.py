@@ -41,6 +41,46 @@ def _select_style(topic: str, style_arg: str, index: int, core_style: str = "tec
     return "urban_impact" if int(digest[-1], 16) % 2 == 0 else "spiritual_deep"
 
 
+def _load_bandit_arms(root: Path) -> list[dict]:
+    path = root / "output" / "autopilot" / "bandit_allocator.json"
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    arms = payload.get("arms", []) if isinstance(payload, dict) else []
+    out = []
+    for arm in arms:
+        try:
+            style = str(arm.get("style", "")).strip()
+            if style not in STYLE_PROFILES:
+                continue
+            slots = max(1, int(arm.get("allocated_slots", 1)))
+            out.append(
+                {
+                    "style": style,
+                    "hook_prefix": str(arm.get("hook_prefix", "")).strip(),
+                    "thumbnail_variant": int(arm.get("thumbnail_variant", 0)),
+                    "allocated_slots": slots,
+                }
+            )
+        except Exception:
+            continue
+    return out
+
+
+def _build_arm_schedule(arms: list[dict], limit: int) -> list[dict]:
+    schedule: list[dict] = []
+    for arm in arms:
+        slots = int(arm.get("allocated_slots", 1))
+        for _ in range(max(1, slots)):
+            schedule.append(arm)
+            if len(schedule) >= max(1, limit):
+                return schedule
+    return schedule[: max(1, limit)]
+
+
 def _resolve_core_style(root: Path) -> str:
     winner_path = root / "output" / "autopilot" / "revenue_winner_pick.json"
     if winner_path.exists():
@@ -76,6 +116,7 @@ def main() -> int:
 
     root = _repo_root()
     core_style = _resolve_core_style(root)
+    arm_schedule = _build_arm_schedule(_load_bandit_arms(root), args.limit) if args.style == "auto" else []
     topics = _load_topics(root / args.topics)[: max(1, args.limit)]
     if not topics:
         print("No topics found for batch run.")
@@ -86,7 +127,15 @@ def main() -> int:
         topic_file = root / "input" / f"topic_batch_{idx:03d}.md"
         topic_file.parent.mkdir(parents=True, exist_ok=True)
         topic_file.write_text(topic, encoding="utf-8")
-        selected_style = _select_style(topic=topic, style_arg=args.style, index=idx, core_style=core_style)
+        selected_arm = arm_schedule[idx - 1] if idx - 1 < len(arm_schedule) else None
+        if selected_arm:
+            selected_style = str(selected_arm.get("style", "tech_authority"))
+            selected_hook = str(selected_arm.get("hook_prefix", "")).strip()
+            selected_thumb_variant = int(selected_arm.get("thumbnail_variant", 0))
+        else:
+            selected_style = _select_style(topic=topic, style_arg=args.style, index=idx, core_style=core_style)
+            selected_hook = ""
+            selected_thumb_variant = 0
         if selected_style not in STYLE_PROFILES:
             print(f"Unsupported style: {selected_style}")
             return 1
@@ -101,6 +150,10 @@ def main() -> int:
             "--tts-provider",
             args.tts_provider,
         ]
+        if selected_hook:
+            cmd += ["--hook-prefix-override", selected_hook]
+        if selected_thumb_variant in {1, 2, 3}:
+            cmd += ["--thumbnail-variant-prefer", str(selected_thumb_variant)]
         proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True)
         raw_stdout = proc.stdout.strip()
         out.append(
@@ -113,6 +166,8 @@ def main() -> int:
                 "dist": _extract_kv(raw_stdout, "dist"),
                 "qa": _extract_kv(raw_stdout, "qa"),
                 "style": selected_style,
+                "hook_prefix": selected_hook,
+                "thumbnail_variant": selected_thumb_variant,
             }
         )
         if proc.returncode != 0:

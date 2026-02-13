@@ -46,9 +46,14 @@ def _hook_score(hook: str) -> int:
     return min(100, score)
 
 
-def _build_hook_candidates(topic_clean: str, style: str, profile: dict[str, object]) -> list[str]:
+def _build_hook_candidates(
+    topic_clean: str, style: str, profile: dict[str, object], hook_prefix_override: str | None = None
+) -> list[str]:
     s = profile["script"]
-    base_templates = [f"{s['hook_prefix']} {{topic}}"]
+    base_templates = []
+    if hook_prefix_override and hook_prefix_override.strip():
+        base_templates.append(f"{hook_prefix_override.strip()} {{topic}}")
+    base_templates.append(f"{s['hook_prefix']} {{topic}}")
     base_templates.extend([str(x) for x in s.get("hook_templates", []) if str(x).strip()])
     generic_templates = [
         "Fakt ist: {topic}",
@@ -73,11 +78,13 @@ def _build_hook_candidates(topic_clean: str, style: str, profile: dict[str, obje
     return out
 
 
-def generate_script(topic_text: str, style: str = "mystery_shock") -> tuple[str, list[dict[str, str]]]:
+def generate_script(
+    topic_text: str, style: str = "mystery_shock", hook_prefix_override: str | None = None
+) -> tuple[str, list[dict[str, str]]]:
     topic_clean = " ".join(topic_text.split())
     profile = get_style_profile(style)
     s = profile["script"]
-    hook_candidates = _build_hook_candidates(topic_clean, style, profile)
+    hook_candidates = _build_hook_candidates(topic_clean, style, profile, hook_prefix_override=hook_prefix_override)
     top_hooks = sorted(hook_candidates, key=_hook_score, reverse=True)[:8]
     hook = _pick_variant(top_hooks, f"{style}:{topic_clean}:hook")
 
