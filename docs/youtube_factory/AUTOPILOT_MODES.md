@@ -106,6 +106,10 @@ pwsh ./tools/morning_digest.ps1
 Includes quality + monetization + conversion summary.
 Includes process hygiene (`stale_lock`, orphan process count, cleanup actions).
 
+## Operating Model
+- Role/Skill/Capability SSOT:
+  - `docs/youtube_factory/ROLE_SKILL_MATRIX.md`
+
 ## Sleep-Safe One-Command
 ```powershell
 pwsh ./tools/autopilot_sleep_safe.ps1 -Limit 1
