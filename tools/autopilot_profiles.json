@@ -4,7 +4,7 @@
     "verify_smoke_soft": true,
     "verify_smoke_skip_when_block_scale": true,
     "live_signal_gate_skip_when_block_scale": true,
-    "batch_limit": 3,
+    "batch_limit": 5,
     "canary_first": true,
     "run_quality_regression": true,
     "timeout_seconds": 36000,
@@ -64,7 +64,7 @@
   "batch": {
     "verify_smoke": false,
     "live_signal_gate_skip_when_block_scale": true,
-    "batch_limit": 3,
+    "batch_limit": 5,
     "canary_first": true,
     "run_quality_regression": false,
     "timeout_seconds": 36000,
