@@ -117,10 +117,29 @@ def main() -> int:
     )
 
     step_t = time.time()
-    caption_segments = build_caption_segments(script, tts_result.duration_sec)
+    style_caption_target_max_cps = {
+        "tech_authority": 19.0,
+        "mystery_shock": 20.0,
+        "urban_impact": 20.5,
+        "spiritual_deep": 18.5,
+    }
+    caption_target_max_cps = float(style_caption_target_max_cps.get(args.style, 20.0))
+    caption_segments = build_caption_segments(
+        script,
+        tts_result.duration_sec,
+        min_segment_sec=0.85,
+        target_max_cps=caption_target_max_cps,
+    )
     captions_path = dist_dir / "captions.srt"
     write_srt(captions_path, caption_segments)
-    _log_step(log_dir, run_id, "03_captions", "ok", step_t, {"segments": len(caption_segments)})
+    _log_step(
+        log_dir,
+        run_id,
+        "03_captions",
+        "ok",
+        step_t,
+        {"segments": len(caption_segments), "target_max_cps": caption_target_max_cps},
+    )
 
     step_t = time.time()
     lines = [line.strip() for line in script.splitlines() if line.strip()]

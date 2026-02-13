@@ -69,12 +69,24 @@ def _synth_sentence(text: str, sample_rate: int, dur_sec: float) -> np.ndarray:
 
 
 def _post_process(samples: np.ndarray) -> np.ndarray:
+    # Keep output centered around QA loudness window with extra headroom.
     current_dbfs = _estimate_dbfs(samples)
-    # Slightly hotter target improves pass stability against ffmpeg loudnorm
-    # while staying below true-peak hard ceiling via limiter.
-    target_dbfs = -13.5
+    target_dbfs = -13.9
     samples = samples * _db_to_gain(target_dbfs - current_dbfs)
-    peak_limit = _db_to_gain(-1.0)
+
+    # Hard peak guard first to prevent true-peak spillover after conversion.
+    peak_limit = _db_to_gain(-1.2)
+    peak = float(np.max(np.abs(samples)) + 1e-12)
+    if peak > peak_limit:
+        samples = samples * (peak_limit / peak)
+
+    # Final correction pass keeps the signal away from QA boundary edges.
+    final_dbfs = _estimate_dbfs(samples)
+    if final_dbfs < -14.6:
+        samples = samples * _db_to_gain(-14.3 - final_dbfs)
+    elif final_dbfs > -13.1:
+        samples = samples * _db_to_gain(-13.4 - final_dbfs)
+
     peak = float(np.max(np.abs(samples)) + 1e-12)
     if peak > peak_limit:
         samples = samples * (peak_limit / peak)
