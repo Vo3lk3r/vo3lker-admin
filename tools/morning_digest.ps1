@@ -141,7 +141,14 @@ if ($nextActions.Count -eq 0) { $nextActions = @("continue_daily", "review_thumb
 while ($nextActions.Count -lt 3) { $nextActions += "monitor_and_continue" }
 
 $fastestCashflowPath = "push_winner_style_and_track_live_events_daily"
-if ($w.decision -eq "scale_top_winners" -and $w.winners -and $w.winners.Count -gt 0) {
+if ($ba2.arms -and $ba2.arms.Count -gt 0) {
+  $topArm = $ba2.arms[0]
+  $fastestCashflowPath = "scale_arm:$($topArm.arm_id) style:$($topArm.style) hook:'$($topArm.hook_prefix)' slots:$($topArm.allocated_slots)"
+}
+elseif ($cohort.best_style -and $cohort.best_style -ne "unknown") {
+  $fastestCashflowPath = "scale_style:$($cohort.best_style) with CTA alignment and live event capture"
+}
+elseif ($w.decision -eq "scale_top_winners" -and $w.winners -and $w.winners.Count -gt 0) {
   $top = $w.winners[0]
   $fastestCashflowPath = "scale_run:$($top.run_id) style:$($top.style) via description+pin CTA"
 }
