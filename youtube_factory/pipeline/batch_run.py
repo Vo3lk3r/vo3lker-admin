@@ -56,7 +56,10 @@ def _load_bandit_arms(root: Path) -> list[dict]:
             style = str(arm.get("style", "")).strip()
             if style not in STYLE_PROFILES:
                 continue
-            slots = max(1, int(arm.get("allocated_slots", 1)))
+            slots = int(arm.get("allocated_slots", 1))
+            blocked = bool(arm.get("blocked", False))
+            if blocked or slots <= 0:
+                continue
             out.append(
                 {
                     "style": style,

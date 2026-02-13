@@ -63,6 +63,32 @@ def test_load_bandit_arms_reads_valid_entries(tmp_path) -> None:
     assert arms[0]["allocated_slots"] == 3
 
 
+def test_load_bandit_arms_skips_blocked_and_zero_slots(tmp_path) -> None:
+    out = tmp_path / "output" / "autopilot"
+    out.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "arms": [
+            {
+                "style": "mystery_shock",
+                "hook_prefix": "Fakt ist:",
+                "thumbnail_variant": 2,
+                "allocated_slots": 0,
+                "blocked": True,
+            },
+            {
+                "style": "tech_authority",
+                "hook_prefix": "Stell dir vor:",
+                "thumbnail_variant": 1,
+                "allocated_slots": 2,
+            },
+        ]
+    }
+    (out / "bandit_allocator.json").write_text(json.dumps(payload), encoding="utf-8")
+    arms = _load_bandit_arms(tmp_path)
+    assert len(arms) == 1
+    assert arms[0]["style"] == "tech_authority"
+
+
 def test_build_arm_schedule_respects_limit() -> None:
     arms = [
         {"style": "mystery_shock", "hook_prefix": "A", "thumbnail_variant": 1, "allocated_slots": 2},
