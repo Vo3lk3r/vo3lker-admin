@@ -16,6 +16,7 @@ $doctorJson = Join-Path $OutDir "doctor_$stamp.json"
 $doctorMd = Join-Path $OutDir "doctor_$stamp.md"
 $lintJson = Join-Path $OutDir "lint_$stamp.json"
 $summaryJson = Join-Path $OutDir "summary_$stamp.json"
+$latestSummaryJson = Join-Path $OutDir "latest_summary.json"
 $notifyJson = Join-Path $OutDir "notify_$stamp.json"
 
 function Get-LocalEnvValue {
@@ -66,6 +67,7 @@ $summary = [ordered]@{
 }
 
 $summary | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $summaryJson -Encoding utf8
+$summary | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $latestSummaryJson -Encoding utf8
 
 $notifyStatus = [ordered]@{
   attempted = [bool]$NotifyTelegram
