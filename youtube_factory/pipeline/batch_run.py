@@ -27,18 +27,32 @@ def _extract_kv(stdout: str, key: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-def _select_style(topic: str, style_arg: str, index: int) -> str:
+def _select_style(topic: str, style_arg: str, index: int, core_style: str = "tech_authority") -> str:
     if style_arg != "auto":
         return style_arg
     # 70/20/10 allocation with deterministic topic hash.
-    # 70% core: tech_authority, 20% growth: mystery_shock, 10% explore: urban/spiritual.
+    # 70% core style, 20% growth style, 10% explore styles.
     digest = hashlib.sha1(f"{topic}:{index}".encode()).hexdigest()
     slot = int(digest[:2], 16) % 10
     if slot < 7:
-        return "tech_authority"
+        return core_style
     if slot < 9:
-        return "mystery_shock"
+        return "mystery_shock" if core_style != "mystery_shock" else "tech_authority"
     return "urban_impact" if int(digest[-1], 16) % 2 == 0 else "spiritual_deep"
+
+
+def _resolve_core_style(root: Path) -> str:
+    cohort_path = root / "output" / "autopilot" / "cohort_report.json"
+    if not cohort_path.exists():
+        return "tech_authority"
+    try:
+        payload = json.loads(cohort_path.read_text(encoding="utf-8"))
+        candidate = str(payload.get("best_style", "")).strip()
+        if candidate in STYLE_PROFILES:
+            return candidate
+    except Exception:
+        pass
+    return "tech_authority"
 
 
 def main() -> int:
@@ -50,6 +64,7 @@ def main() -> int:
     args = parser.parse_args()
 
     root = _repo_root()
+    core_style = _resolve_core_style(root)
     topics = _load_topics(root / args.topics)[: max(1, args.limit)]
     if not topics:
         print("No topics found for batch run.")
@@ -60,7 +75,7 @@ def main() -> int:
         topic_file = root / "input" / f"topic_batch_{idx:03d}.md"
         topic_file.parent.mkdir(parents=True, exist_ok=True)
         topic_file.write_text(topic, encoding="utf-8")
-        selected_style = _select_style(topic=topic, style_arg=args.style, index=idx)
+        selected_style = _select_style(topic=topic, style_arg=args.style, index=idx, core_style=core_style)
         if selected_style not in STYLE_PROFILES:
             print(f"Unsupported style: {selected_style}")
             return 1

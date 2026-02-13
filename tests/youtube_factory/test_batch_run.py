@@ -21,3 +21,8 @@ def test_select_style_uses_explicit_style() -> None:
 def test_select_style_auto_returns_supported_style() -> None:
     style = _select_style("Warum klare Prozesse helfen", "auto", 3)
     assert style in {"tech_authority", "mystery_shock", "urban_impact", "spiritual_deep"}
+
+
+def test_select_style_auto_can_use_custom_core_style() -> None:
+    styles = [_select_style("Warum klare Prozesse helfen", "auto", i, core_style="mystery_shock") for i in range(1, 40)]
+    assert "mystery_shock" in styles
