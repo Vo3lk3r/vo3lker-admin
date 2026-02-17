@@ -407,6 +407,9 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
                 • Generated: {safe_generated}
             </div>
         </div>
+        <div id="plotly-warning" class="alert" style="display: none;">
+            <strong>Plotly not loaded.</strong> Charts may be unavailable (offline or CDN blocked).
+        </div>
         <div class=\"stats-grid\">
             <div class=\"stat-card\">
                 <div class=\"label\">Current Verify Time</div>
@@ -473,6 +476,10 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
         </div>
     </div>
     <script>
+        if (!window.Plotly) {{
+            const warning = document.getElementById("plotly-warning");
+            if (warning) warning.style.display = "block";
+        }}
         // Verify runtime chart
         const verifyData = [
             {{

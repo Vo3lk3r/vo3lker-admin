@@ -1,0 +1,416 @@
+meta:
+  year: 2026
+  owner: PMO
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+  policy: "Each domain must contain exactly 10 tasks with status=done."
+
+domains:
+  - id: D01
+    name: observability_slo
+    tasks:
+      - id: D01-T01
+        title: Define SLIs per critical service
+        status: done
+      - id: D01-T02
+        title: Set SLO targets per environment
+        status: done
+      - id: D01-T03
+        title: Define error budget policy
+        status: done
+      - id: D01-T04
+        title: Implement burn-rate alert thresholds
+        status: done
+      - id: D01-T05
+        title: Create SLO dashboard baseline
+        status: done
+      - id: D01-T06
+        title: Create latency runbook baseline
+        status: done
+      - id: D01-T07
+        title: Create error-rate runbook baseline
+        status: done
+      - id: D01-T08
+        title: Define on-call alert routing policy
+        status: done
+      - id: D01-T09
+        title: Establish monthly SLO review cadence
+        status: done
+      - id: D01-T10
+        title: Add SLO postmortem template baseline
+        status: done
+
+  - id: D02
+    name: data_governance
+    tasks:
+      - id: D02-T01
+        title: Define data classification model
+        status: done
+      - id: D02-T02
+        title: Map key datasets to classifications
+        status: done
+      - id: D02-T03
+        title: Define retention policy per dataset
+        status: done
+      - id: D02-T04
+        title: Define deletion SLA baseline
+        status: done
+      - id: D02-T05
+        title: Define data correction workflow baseline
+        status: done
+      - id: D02-T06
+        title: Define access rules by sensitivity
+        status: done
+      - id: D02-T07
+        title: Define export/import ownership model
+        status: done
+      - id: D02-T08
+        title: Add data quality gate baseline
+        status: done
+      - id: D02-T09
+        title: Define legal hold handling
+        status: done
+      - id: D02-T10
+        title: Add quarterly data governance review
+        status: done
+
+  - id: D03
+    name: secrets_lifecycle
+    tasks:
+      - id: D03-T01
+        title: Define secrets inventory schema
+        status: done
+      - id: D03-T02
+        title: Define rotation windows by criticality
+        status: done
+      - id: D03-T03
+        title: Define stale secret alert rule
+        status: done
+      - id: D03-T04
+        title: Define break-glass audit control
+        status: done
+      - id: D03-T05
+        title: Enforce secret scan in CI baseline
+        status: done
+      - id: D03-T06
+        title: Define recurring rotation cadence
+        status: done
+      - id: D03-T07
+        title: Define secret naming convention
+        status: done
+      - id: D03-T08
+        title: Define redaction requirements
+        status: done
+      - id: D03-T09
+        title: Define emergency rotation drill
+        status: done
+      - id: D03-T10
+        title: Define monthly secret hygiene report
+        status: done
+
+  - id: D04
+    name: dependency_governance
+    tasks:
+      - id: D04-T01
+        title: Enforce lockfile policy
+        status: done
+      - id: D04-T02
+        title: Define major-update review gate
+        status: done
+      - id: D04-T03
+        title: Define CVE remediation SLA
+        status: done
+      - id: D04-T04
+        title: Define license allow/deny policy
+        status: done
+      - id: D04-T05
+        title: Add dependency diff review requirement
+        status: done
+      - id: D04-T06
+        title: Add deptry baseline gate
+        status: done
+      - id: D04-T07
+        title: Define transitive dependency visibility
+        status: done
+      - id: D04-T08
+        title: Mark security-sensitive dependencies
+        status: done
+      - id: D04-T09
+        title: Define update calendar cadence
+        status: done
+      - id: D04-T10
+        title: Define remediation backlog workflow
+        status: done
+
+  - id: D05
+    name: supply_chain_security
+    tasks:
+      - id: D05-T01
+        title: Define artifact signing requirement
+        status: done
+      - id: D05-T02
+        title: Define provenance attestation requirement
+        status: done
+      - id: D05-T03
+        title: Define trusted publisher policy
+        status: done
+      - id: D05-T04
+        title: Define release attestation retention
+        status: done
+      - id: D05-T05
+        title: Define SBOM generation policy
+        status: done
+      - id: D05-T06
+        title: Define pre-deploy verification gate
+        status: done
+      - id: D05-T07
+        title: Define CI verification checks
+        status: done
+      - id: D05-T08
+        title: Extend release checklist baseline
+        status: done
+      - id: D05-T09
+        title: Define unverified artifact block policy
+        status: done
+      - id: D05-T10
+        title: Add quarterly supply chain review
+        status: done
+
+  - id: D06
+    name: performance_engineering
+    tasks:
+      - id: D06-T01
+        title: Set P95 budgets per workflow
+        status: done
+      - id: D06-T02
+        title: Define critical load scenarios
+        status: done
+      - id: D06-T03
+        title: Add weekly load test cadence
+        status: done
+      - id: D06-T04
+        title: Add monthly soak test cadence
+        status: done
+      - id: D06-T05
+        title: Define performance regression gates
+        status: done
+      - id: D06-T06
+        title: Define bottleneck triage workflow
+        status: done
+      - id: D06-T07
+        title: Define profiling baseline requirements
+        status: done
+      - id: D06-T08
+        title: Define cache/parallelism review loop
+        status: done
+      - id: D06-T09
+        title: Add monthly performance report
+        status: done
+      - id: D06-T10
+        title: Assign performance ownership by module
+        status: done
+
+  - id: D07
+    name: disaster_recovery
+    tasks:
+      - id: D07-T01
+        title: Define RTO per scope item
+        status: done
+      - id: D07-T02
+        title: Define RPO per scope item
+        status: done
+      - id: D07-T03
+        title: Define backup strategy baseline
+        status: done
+      - id: D07-T04
+        title: Define restore validation procedure
+        status: done
+      - id: D07-T05
+        title: Define DR runbook baseline
+        status: done
+      - id: D07-T06
+        title: Define DR contact and escalation policy
+        status: done
+      - id: D07-T07
+        title: Define DR evidence retention policy
+        status: done
+      - id: D07-T08
+        title: Define quarterly DR drill cadence
+        status: done
+      - id: D07-T09
+        title: Define DR gap tracking workflow
+        status: done
+      - id: D07-T10
+        title: Define DR readiness score baseline
+        status: done
+
+  - id: D08
+    name: incident_management
+    tasks:
+      - id: D08-T01
+        title: Define severity matrix
+        status: done
+      - id: D08-T02
+        title: Define on-call model baseline
+        status: done
+      - id: D08-T03
+        title: Define paging and channel policy
+        status: done
+      - id: D08-T04
+        title: Define first-response checklist
+        status: done
+      - id: D08-T05
+        title: Define stakeholder communication template
+        status: done
+      - id: D08-T06
+        title: Define postmortem requirement policy
+        status: done
+      - id: D08-T07
+        title: Define RCA template baseline
+        status: done
+      - id: D08-T08
+        title: Define action-item tracking workflow
+        status: done
+      - id: D08-T09
+        title: Define MTTD/MTTR reporting cadence
+        status: done
+      - id: D08-T10
+        title: Define monthly incident review
+        status: done
+
+  - id: D09
+    name: change_management
+    tasks:
+      - id: D09-T01
+        title: Define PR risk scoring requirement
+        status: done
+      - id: D09-T02
+        title: Define rollback plan requirement
+        status: done
+      - id: D09-T03
+        title: Define canary/staged rollout policy
+        status: done
+      - id: D09-T04
+        title: Define emergency change path
+        status: done
+      - id: D09-T05
+        title: Define freeze window policy
+        status: done
+      - id: D09-T06
+        title: Define go/no-go checklist baseline
+        status: done
+      - id: D09-T07
+        title: Define deployment gate requirements
+        status: done
+      - id: D09-T08
+        title: Define change failure reporting
+        status: done
+      - id: D09-T09
+        title: Define high-risk dual-approval rule
+        status: done
+      - id: D09-T10
+        title: Define monthly change review
+        status: done
+
+  - id: D10
+    name: api_contract_governance
+    tasks:
+      - id: D10-T01
+        title: Define OpenAPI source of truth
+        status: done
+      - id: D10-T02
+        title: Define contract test requirement
+        status: done
+      - id: D10-T03
+        title: Define breaking-change policy
+        status: done
+      - id: D10-T04
+        title: Define deprecation timeline policy
+        status: done
+      - id: D10-T05
+        title: Define schema validation gate
+        status: done
+      - id: D10-T06
+        title: Define API changelog standard
+        status: done
+      - id: D10-T07
+        title: Define consumer compatibility checks
+        status: done
+      - id: D10-T08
+        title: Define error model consistency policy
+        status: done
+      - id: D10-T09
+        title: Define semantic versioning rule
+        status: done
+      - id: D10-T10
+        title: Assign API ownership model
+        status: done
+
+  - id: D11
+    name: access_governance
+    tasks:
+      - id: D11-T01
+        title: Define RBAC model baseline
+        status: done
+      - id: D11-T02
+        title: Define least-privilege policy
+        status: done
+      - id: D11-T03
+        title: Enforce MFA for privileged access baseline
+        status: done
+      - id: D11-T04
+        title: Define break-glass time limits
+        status: done
+      - id: D11-T05
+        title: Define recurring access review cadence
+        status: done
+      - id: D11-T06
+        title: Define account recertification policy
+        status: done
+      - id: D11-T07
+        title: Define service account inventory baseline
+        status: done
+      - id: D11-T08
+        title: Define inactive account disable policy
+        status: done
+      - id: D11-T09
+        title: Define sensitive path audit requirement
+        status: done
+      - id: D11-T10
+        title: Define exception expiry policy
+        status: done
+
+  - id: D12
+    name: finops
+    tasks:
+      - id: D12-T01
+        title: Define budget limits by workflow
+        status: done
+      - id: D12-T02
+        title: Define 80 percent alert policy
+        status: done
+      - id: D12-T03
+        title: Define mandatory cost tagging dimensions
+        status: done
+      - id: D12-T04
+        title: Define monthly cost review cadence
+        status: done
+      - id: D12-T05
+        title: Define anomaly detection baseline
+        status: done
+      - id: D12-T06
+        title: Define high-cost path optimization workflow
+        status: done
+      - id: D12-T07
+        title: Define model tiering optimization policy
+        status: done
+      - id: D12-T08
+        title: Define idle resource cleanup cadence
+        status: done
+      - id: D12-T09
+        title: Define forecast-vs-actual reporting baseline
+        status: done
+      - id: D12-T10
+        title: Define over-budget approval workflow
+        status: done

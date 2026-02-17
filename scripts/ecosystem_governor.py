@@ -8,10 +8,13 @@ sys.path.append(".")
 from src.agent_orchestrator import get_orchestrator
 from src.agents.auction_engine import get_auction_engine
 from src.agents.base import AgentConfig
+from src.agents.daily_summary_agent import DailySummaryAgent
 from src.agents.economic_governance import get_economic_engine
 from src.agents.neural_evolution import get_neural_engine
 from src.agents.predictive_maintenance import PredictiveMaintenanceAgent
+from src.agents.proactive_optimizer_agent import ProactiveOptimizerAgent
 from src.agents.resource_trading import get_market_engine
+from src.agents.self_reflection_agent import SelfReflectionAgent
 from src.agents.service_discovery import get_discovery_engine
 from src.agents.sla_governance import get_sla_engine
 from src.agents.sovereignty_agent import SovereigntyAgent
@@ -66,6 +69,18 @@ class EcosystemGovernor:
         if "sovereignty_agent" not in self.orchestrator._agents:
             config = AgentConfig(name="sovereignty_agent", agent_type="SOVEREIGNTY_GOVERNOR")
             self.orchestrator.register_agent("sovereignty_agent", SovereigntyAgent(config))
+
+        if "self_reflection" not in self.orchestrator._agents:
+            config = AgentConfig(name="self_reflection", agent_type="SELF_REFLECTION")
+            self.orchestrator.register_agent("self_reflection", SelfReflectionAgent(config))
+
+        if "proactive_optimizer" not in self.orchestrator._agents:
+            config = AgentConfig(name="proactive_optimizer", agent_type="PROACTIVE_OPTIMIZER")
+            self.orchestrator.register_agent("proactive_optimizer", ProactiveOptimizerAgent(config))
+
+        if "daily_summary" not in self.orchestrator._agents:
+            config = AgentConfig(name="daily_summary", agent_type="DAILY_SUMMARY")
+            self.orchestrator.register_agent("daily_summary", DailySummaryAgent(config))
 
     async def start(self):
         self.is_running = True
@@ -173,6 +188,39 @@ class EcosystemGovernor:
 
         except Exception as e:
             logger.error(f"Mainnet/Sovereignty sync failed: {e}")
+
+        # 10. Self-Reflection & Insight Generation (Phase 148)
+        logger.info("Running Self-Reflection analysis...")
+        try:
+            wf = await self.orchestrator.run_workflow(
+                workflow=["self_reflection"],
+                initial_state={"scope": "all", "time_range": "24h"},
+            )
+            if wf.success:
+                reflection = wf.agent_results["self_reflection"].output
+                logger.info(f"Reflection complete: {len(reflection.get('insights', []))} insights generated.")
+        except Exception as e:
+            logger.error(f"Self-Reflection failed: {e}")
+
+        # 11. Proactive Optimization Proposals (Phase 155)
+        logger.info("Checking for Proactive Optimization opportunities...")
+        try:
+            # We pass reflection data if available from the previous step
+            reflection_data = reflection.get("reflection", "") if "reflection" in locals() else ""
+            wf = await self.orchestrator.run_workflow(
+                workflow=["proactive_optimizer"],
+                initial_state={
+                    "reflection_data": reflection_data,
+                    "available_agents": self.orchestrator._agents,
+                },
+            )
+            if wf.success:
+                proposal = wf.agent_results["proactive_optimizer"].output
+                logger.info(f"Optimization proposed: {proposal.get('proposed_goal')}")
+                # In a fully autonomous mode, we could trigger the workflow plan here
+                # logger.info(f"Executing proposed plan: {proposal.get('workflow_plan')}")
+        except Exception as e:
+            logger.error(f"Proactive Optimization failed: {e}")
 
         logger.info("--- Ecosystem Maintenance Cycle Completed ---")
 

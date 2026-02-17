@@ -48,6 +48,13 @@ Complete structured documentation for the performance metrics implementation (Ph
 - PowerShell 7+ (for orchestrator commands)
 - Git (for repo operations)
 
+### Live-Run Safe Work (No Interference)
+- `docs/ops/LIVE_RUN_NON_INTRUSIVE_TASKS.md` - tasks you can execute while autopilot runs
+- `docs/youtube_factory/QUARANTINE_PRIORITY_PLAN.md` - prioritized fixes from quarantine history
+- `docs/DOCKER_AUTOPILOT_RUNBOOK.md` - Docker Desktop + scheduler hardening runbook
+- `docs/ops/BACKUP_RESTORE_ONEPAGER.md` - backup/restore drill one-pager
+- `docs/phase7_8/REFACTOR_BRANCH_PREP_PLAN.md` - next refactor branch prep plan
+
 ### Setup (Development)
 ```powershell
 # Clone repository
@@ -103,6 +110,7 @@ Orchestrates: verify → ingest → content_build → case_pack → compliance_s
 pwsh ./vo3lkr.ps1 bootstrap -Overwrite  # Initialize 01_SYSTEM baseline
 pwsh ./vo3lkr.ps1 audit                 # Validate SSOT registers
 pwsh ./vo3lkr.ps1 doctor                # Diagnostics + health check
+pwsh ./vo3lkr.ps1 config:dump           # Redacted config snapshot
 pwsh ./vo3lkr.ps1 cleanup               # Archive artifacts
 ```
 
@@ -230,21 +238,65 @@ pytest tests/test_determinism.py -v
 - [ERROR_HANDLING.md](docs/ERROR_HANDLING.md) - Exit codes + error categories
 - [TRACING.md](docs/TRACING.md) - OpenTelemetry observability
 - [PHASE_4_5_IMPLEMENTATION.md](docs/archive/PHASE_4_5_IMPLEMENTATION.md) - Semantic evaluator details
+- [docs/ssot/enterprise_operating_model_2026.yml](docs/ssot/enterprise_operating_model_2026.yml) - 12-domain operating baseline (SLO, DR, FinOps, Access, etc.)
+- [docs/ssot/integration_tasks_2026.yml](docs/ssot/integration_tasks_2026.yml) - execution tracker with 10 completed tasks per domain
+- [docs/policies/data_governance_request_flow.md](docs/policies/data_governance_request_flow.md) - request workflow for deletion/correction/legal-hold
+- [docs/policies/secrets_rotation_playbook.md](docs/policies/secrets_rotation_playbook.md) - rotation and emergency secret handling baseline
+- [docs/policies/dependency_governance_policy.md](docs/policies/dependency_governance_policy.md) - dependency review, CVE SLA, and license policy
+- [docs/policies/supply_chain_security_policy.md](docs/policies/supply_chain_security_policy.md) - signing, provenance, and verification baseline
+- [docs/policies/performance_review_playbook.md](docs/policies/performance_review_playbook.md) - monthly performance review and regression handling baseline
+- [docs/policies/disaster_recovery_playbook.md](docs/policies/disaster_recovery_playbook.md) - recovery sequence, targets, and evidence baseline
+- [docs/policies/incident_response_playbook.md](docs/policies/incident_response_playbook.md) - incident command and containment baseline
+- [docs/policies/change_management_policy.md](docs/policies/change_management_policy.md) - risk scoring, rollback, approvals, and release guards baseline
+- [docs/policies/api_contract_governance_policy.md](docs/policies/api_contract_governance_policy.md) - API schema, contract test, and deprecation baseline
+- [docs/policies/access_governance_policy.md](docs/policies/access_governance_policy.md) - RBAC, MFA, recertification, and break-glass baseline
+- [docs/policies/finops_policy.md](docs/policies/finops_policy.md) - budget control, anomaly review, and optimization baseline
 
 ---
 
 ## 🧑‍💻 Development
+
+### Dependency Injection Wiring
+The DI container wiring is intentionally scoped to avoid importing the entire `src` package during test startup.
+- Only modules that use `Provide`/`@inject` should be wired.
+- Avoid `container.wire(packages=["src"])` because it can import heavy modules (e.g. `src.mcp_server`).
+- If you add new `Provide`/`@inject` usage, update `initialize_vo3lkr()` in `src/container.py`.
 
 ### Running Tests
 ```powershell
 # All tests
 pytest -q
 
+# Smoke tests (fast, with timeout)
+pwsh ./scripts/run_smoke.ps1
+
 # Specific test file
 pytest tests/test_determinism.py -v
 
+# Parallel tests (requires pytest-xdist)
+pytest -n auto -q
+
 # With coverage
 pytest --cov=src --cov=eval --cov-report=term-missing
+```
+
+### Quality Tooling (Free)
+```powershell
+# Install dev tooling
+pip install -r requirements-dev.txt
+
+# List nox sessions
+nox --list
+
+# Run quality sessions
+nox -s lint
+nox -s deptry
+nox -s semgrep
+nox -s schemathesis
+nox -s tests
+
+# Changed-lines coverage gate
+diff-cover coverage.xml --compare-branch origin/main --fail-under=70
 ```
 
 ### Adding New Evaluators
@@ -276,6 +328,13 @@ export OTLP_ENDPOINT="http://localhost:4318"
 
 # Debug paths (optional)
 export VO3LK3R_DEBUG_PATHS=1
+
+# Test/diagnostics
+export VO3LK3R_SECRET_BACKEND="vault"   # or "env" / "stub"
+export VO3LK3R_SMOKE_TEST="1"
+export VO3LK3R_CONTROL_API_HEALTH_URL="http://127.0.0.1:8000/health"
+export VO3LK3R_MCP_PING_CHECK="1"
+export VO3LK3R_ALLOW_EXTERNAL="1"
 ```
 
 ### SSOT Configuration
@@ -304,7 +363,17 @@ pytest -q --cov=src --cov-report=term-missing --cov-report=xml --basetemp .pytes
 # Run all local checks (mirrors GitHub Actions)
 pre-commit run --all-files
 
-# Expected: ruff, formatting, YAML/JSON validation, merge-conflict checks all pass
+# Expected: ruff, formatting, YAML/JSON validation, merge-conflict checks, gitleaks
+```
+
+### Control API (Health Checks)
+```powershell
+# Start control API
+uvicorn src.ui.api:app --reload --port 8000
+
+# Health endpoints
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/ready
 ```
 
 ### Security Audit

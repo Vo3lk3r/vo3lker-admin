@@ -30,22 +30,34 @@ def check_dependencies(modules: list[str], symbols: list[str] | None = None) -> 
         DependencyError: If a dependency is missing.
     """
     missing = []
+    module_entries = modules if isinstance(modules, list) else []
+    symbol_entries = symbols if isinstance(symbols, list) else []
 
     # Check modules
-    for mod_name in modules:
+    for mod_name in module_entries:
+        mod_name = str(mod_name).strip()
+        if not mod_name:
+            missing.append("Invalid module name ''")
+            continue
         try:
             importlib.import_module(mod_name)
         except ImportError:
             missing.append(f"Module '{mod_name}' not found")
 
     # Check symbols
-    if symbols:
-        for sym_entry in symbols:
+    if symbol_entries:
+        for sym_entry in symbol_entries:
+            sym_entry = str(sym_entry).strip()
             if ":" not in sym_entry:
                 missing.append(f"Invalid symbol format '{sym_entry}' (expected 'module:symbol')")
                 continue
 
             mod_name, sym_name = sym_entry.split(":", 1)
+            mod_name = mod_name.strip()
+            sym_name = sym_name.strip()
+            if not mod_name or not sym_name:
+                missing.append(f"Invalid symbol format '{sym_entry}' (expected 'module:symbol')")
+                continue
             try:
                 mod = importlib.import_module(mod_name)
                 if not hasattr(mod, sym_name):
@@ -66,6 +78,9 @@ def validate_agent_dependencies(agent_class_name: str, requirements: dict) -> bo
     Validates dependencies for a specific agent class.
     """
     logger.info(f"Validating dependencies for {agent_class_name}...")
+    if not isinstance(requirements, dict):
+        logger.warning(f"Dependency validation failed for {agent_class_name}: invalid requirements payload")
+        return False
     try:
         return check_dependencies(modules=requirements.get("modules", []), symbols=requirements.get("symbols", []))
     except DependencyError as e:

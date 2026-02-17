@@ -32,6 +32,31 @@ function Get-LatestAutopilotSummary {
   return $null
 }
 
+function Get-QualityKpi {
+  $path = Join-Path $RepoRoot "output\autopilot\quality_regression.json"
+  if (-not (Test-Path $path)) { return $null }
+  try { return Get-Content $path -Raw | ConvertFrom-Json } catch { return $null }
+}
+
+function Get-MasterRunsKpi {
+  $path = Join-Path $RepoRoot "output\autopilot\master_runs.jsonl"
+  if (-not (Test-Path $path)) { return $null }
+  try {
+    $lines = Get-Content $path | Where-Object { $_.Trim() -ne '' } | Select-Object -Last 20
+    if (-not $lines) { return $null }
+    $runs = $lines | ForEach-Object { $_ | ConvertFrom-Json }
+    $ok = @($runs | Where-Object { $_.status -eq 'ok' }).Count
+    $fail = @($runs | Where-Object { $_.status -ne 'ok' }).Count
+    return [pscustomobject]@{
+      total = $runs.Count
+      pass_rate = [Math]::Round(($ok / [Math]::Max(1, $runs.Count)) * 100, 1)
+      fail_count = $fail
+      latest_mode = $runs[-1].mode
+    }
+  }
+  catch { return $null }
+}
+
 function Get-AutopilotRunLog {
   param([string]$RunId)
 
@@ -123,6 +148,24 @@ function Show-AutopilotStatus {
     Write-Host "  Message: $($summary.failure_message)" -ForegroundColor Red
     if ($summary.failure_command) {
       Write-Host "  Command: $($summary.failure_command)" -ForegroundColor Red
+    }
+    Write-Host ""
+  }
+
+  $kpi = Get-QualityKpi
+  $master = Get-MasterRunsKpi
+  if ($kpi -or $master) {
+    Write-Host "KPIs:" -ForegroundColor Cyan
+    if ($master) {
+      Write-Host "  Master Pass Rate(20): $($master.pass_rate)%" -ForegroundColor Gray
+      Write-Host "  Master Fail Count(20): $($master.fail_count)" -ForegroundColor Gray
+      Write-Host "  Latest Master Mode: $($master.latest_mode)" -ForegroundColor Gray
+    }
+    if ($kpi) {
+      Write-Host "  YouTube Pass Rate: $($kpi.pass_rate * 100)%" -ForegroundColor Gray
+      Write-Host "  Avg Quality Score: $($kpi.avg_quality_score)" -ForegroundColor Gray
+      if ($null -ne $kpi.degraded) { Write-Host "  Degraded: $($kpi.degraded)" -ForegroundColor Gray }
+      Write-Host "  Top Fail Reasons: $($kpi.top_fail_reasons -join ', ')" -ForegroundColor Gray
     }
     Write-Host ""
   }

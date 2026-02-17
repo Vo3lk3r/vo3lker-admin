@@ -1,0 +1,36 @@
+version: "2026-02-14"
+owner: "ops"
+channel: "telegram"
+
+alerts:
+  autopilot_run_fail:
+    enabled: true
+    trigger: "latest_status == fail"
+    severity: "high"
+  gate_regression:
+    enabled: true
+    trigger: "publish_ready_rate < 0.20 or live_ready_rate < 0.05"
+    severity: "high"
+  final_cut_block:
+    enabled: true
+    trigger: "final_cut_decision == block"
+    severity: "medium"
+  fail_streak_rising:
+    enabled: true
+    trigger: "fail_streak >= 2"
+    severity: "high"
+  quarantine_spike:
+    enabled: true
+    trigger: "quarantine_runs_30d >= 30"
+    severity: "medium"
+
+routing:
+  privileged_commands_allowlist_required: true
+  default_chat_policy: "deny"
+  summary_digest:
+    enabled: true
+    schedule: "every_6h"
+
+recommendation:
+  - "Bei high severity sofort /gates + /latest_daily senden."
+  - "Bei fail_streak >=2 nur recovery-mode zulassen."

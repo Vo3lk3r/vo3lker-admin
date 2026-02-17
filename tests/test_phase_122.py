@@ -18,7 +18,7 @@ async def test_phase_122_adversarial_guard(monkeypatch):
     monkeypatch.setenv("VO3LK3R_FORCE_GOVERNANCE", "1")
 
     orchestrator = AgentOrchestrator(max_workers=1)
-    guard = get_adversarial_guard()
+    get_adversarial_guard()
 
     agent_name = "security_test_agent"
     agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="Test security"))

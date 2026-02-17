@@ -49,28 +49,21 @@ jobs:
         run: |
           pytest tests/ --cov=src --cov-report=xml
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-
-
-      - name: Install Playwright deps
+      - name: Validate Workflow Schemas
         run: |
-          npm install
-          npx playwright install --with-deps chromium
+          python tools/validate_workflows.py
 
-      - name: Run Playwright E2E
+      - name: Quality Gate (strict)
         run: |
-          npm run test:e2e
+          python tools/quality_gate.py --strict
+
+      - name: SLO Evaluation (non-blocking)
+        run: |
+          python tools/slo_eval.py
+
+      - name: Dependency Audit
+        run: |
+          uv run pip-audit -r requirements.txt -r requirements-dev.txt
 
       - name: Upload coverage
         uses: codecov/codecov-action@v4
@@ -82,7 +75,7 @@ jobs:
     name: Playwright E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push' }}
 
     steps:
       - name: Checkout code
@@ -147,3 +140,15 @@ jobs:
           name: playwright-test-results
           path: test-results
           if-no-files-found: ignore
+
+  secrets-scan:
+    name: Secrets Scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2

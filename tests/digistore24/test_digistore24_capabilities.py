@@ -53,7 +53,7 @@ def analyze_html_response(html: str) -> dict[str, Any]:
 
         # Extract all text
         text = soup.get_text().lower()
-        html_lower = html.lower()
+        html.lower()
 
         # Check for keywords
         keywords = {
@@ -280,7 +280,7 @@ def main():
     print("📊 Key Format: Valid (48 characters)")
 
     # Test affiliate account endpoint
-    account_analysis = test_affiliate_account(api_key)
+    test_affiliate_account(api_key)
 
     # Test various endpoints
     endpoint_results = test_various_endpoints(api_key)

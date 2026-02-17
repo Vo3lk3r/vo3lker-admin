@@ -1,0 +1,57 @@
+diff --git a/src/scheduler.py b/src/scheduler.py
+index 1111111..2222222 100644
+--- a/src/scheduler.py
++++ b/src/scheduler.py
+@@ -1,10 +1,70 @@
++import os
++import time
++
++# Prometheus metrics for Scheduler (Scheduler/Automation)
++try:
++    from prometheus_client import Counter, Gauge, Histogram
++    _PROM_OK = True
++except Exception:
++    _PROM_OK = False
++
++if _PROM_OK:
++    VO3LK3R_SCHED_TICKS_TOTAL = Counter(
++        "vo3lkr_scheduler_ticks_total",
++        "Scheduler ticks total",
++    )
++    VO3LK3R_SCHED_JOBS_TOTAL = Counter(
++        "vo3lkr_scheduler_jobs_total",
++        "Scheduler jobs started, by job+status",
++        ["job", "status"],
++    )
++    VO3LK3R_SCHED_INFLIGHT = Gauge(
++        "vo3lkr_scheduler_inflight",
++        "Scheduler jobs inflight",
++        ["job"],
++    )
++    VO3LK3R_SCHED_JOB_SECONDS = Histogram(
++        "vo3lkr_scheduler_job_seconds",
++        "Scheduler job runtime in seconds",
++        ["job", "status"],
++        buckets=(0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 60, 120, 300),
++    )
++
++def instrument_job(job: str):
++    def _decorator(fn):
++        def _wrapped(*args, **kwargs):
++            if not _PROM_OK:
++                return fn(*args, **kwargs)
++            VO3LK3R_SCHED_INFLIGHT.labels(job=job).inc()
++            t0 = time.perf_counter()
++            status = "success"
++            try:
++                return fn(*args, **kwargs)
++            except Exception:
++                status = "error"
++                raise
++            finally:
++                dt = time.perf_counter() - t0
++                VO3LK3R_SCHED_JOB_SECONDS.labels(job=job, status=status).observe(dt)
++                VO3LK3R_SCHED_JOBS_TOTAL.labels(job=job, status=status).inc()
++                VO3LK3R_SCHED_INFLIGHT.labels(job=job).dec()
++        return _wrapped
++    return _decorator

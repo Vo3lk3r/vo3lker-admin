@@ -1,0 +1,102 @@
+meta:
+  year: 2026
+  owner: Release Manager
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/roadmap_topdown_2026.yml
+    - docs/ssot/dependency_matrix_2026.yml
+
+release_windows:
+  - id: REL-2026-02
+    name: "February Release"
+    target_date: 2026-02-28
+    freeze_start: 2026-02-24
+    go_no_go: 2026-02-27
+    status: planned
+    scope: "Reliability baseline"
+
+  - id: REL-2026-03
+    name: "March Release"
+    target_date: 2026-03-31
+    freeze_start: 2026-03-25
+    go_no_go: 2026-03-30
+    status: planned
+    scope: "Observability coverage"
+
+  - id: REL-2026-04
+    name: "April Release"
+    target_date: 2026-04-30
+    freeze_start: 2026-04-24
+    go_no_go: 2026-04-29
+    status: planned
+    scope: "Compliance integrity"
+
+  - id: REL-2026-05
+    name: "May Release"
+    target_date: 2026-05-29
+    freeze_start: 2026-05-25
+    go_no_go: 2026-05-28
+    status: planned
+    scope: "Revenue instrumentation"
+
+  - id: REL-2026-06
+    name: "June Release"
+    target_date: 2026-06-30
+    freeze_start: 2026-06-24
+    go_no_go: 2026-06-29
+    status: planned
+    scope: "Automation scale"
+
+  - id: REL-2026-07
+    name: "July Release"
+    target_date: 2026-07-31
+    freeze_start: 2026-07-27
+    go_no_go: 2026-07-30
+    status: planned
+    scope: "Security hardening"
+
+  - id: REL-2026-08
+    name: "August Release"
+    target_date: 2026-08-31
+    freeze_start: 2026-08-25
+    go_no_go: 2026-08-28
+    status: planned
+    scope: "Productization"
+
+  - id: REL-2026-09
+    name: "September Release"
+    target_date: 2026-09-30
+    freeze_start: 2026-09-24
+    go_no_go: 2026-09-29
+    status: planned
+    scope: "Growth enablement"
+
+  - id: REL-2026-10
+    name: "October Release"
+    target_date: 2026-10-30
+    freeze_start: 2026-10-26
+    go_no_go: 2026-10-29
+    status: planned
+    scope: "Performance optimization"
+
+  - id: REL-2026-11
+    name: "November Release"
+    target_date: 2026-11-30
+    freeze_start: 2026-11-24
+    go_no_go: 2026-11-27
+    status: planned
+    scope: "Strategic expansion"
+
+  - id: REL-2026-12
+    name: "December Release"
+    target_date: 2026-12-18
+    freeze_start: 2026-12-11
+    go_no_go: 2026-12-17
+    status: planned
+    scope: "Year-end stability and reporting"
+
+notes:
+  - "Dates are planning targets and should be confirmed in monthly KPI review."
+  - "Freeze windows assume 3 to 6 business days depending on scope."

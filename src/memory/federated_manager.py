@@ -33,6 +33,24 @@ class FederatedMemoryManager(MemoryInterface):
         """
         return self.local_manager.add(content, metadata)
 
+    def broadcast(self, content: str, metadata: dict[str, Any] | None = None) -> list[str]:
+        """
+        PHASE 165: Bidirectional State Sync.
+        Broadcasts a memory update to ALL federated repositories.
+        """
+        results = []
+        # Add to local
+        results.append(self.add(content, metadata))
+
+        # Add to all external managers
+        for manager in self.external_managers:
+            try:
+                results.append(manager.add(content, metadata))
+            except Exception as e:
+                print(f"Warning: Failed to broadcast to external manager: {e}")
+
+        return results
+
     def search(self, query: str, limit: int = 5, min_score: float = 0.0) -> list[MemoryItem]:
         """
         Search memory across ALL configured repositories.
@@ -52,20 +70,56 @@ class FederatedMemoryManager(MemoryInterface):
         all_results.sort(key=lambda x: x.score, reverse=True)
         return all_results[:limit]
 
-    def retrieve_context(self, query: str, limit: int = 3) -> str:
+    def retrieve_context(self, query: str, limit: int = 10, prefetched_items: list[str] | None = None) -> str:
         """
         Retrieve relevant context formatted for LLM prompt across all repos.
+        Uses token-aware pruning from the local manager.
         """
-        items = self.search(query, limit=limit)
-
-        if not items:
-            return "No relevant context found across federated repositories."
+        all_items = self.search(query, limit=limit)
 
         context_parts = []
-        for i, item in enumerate(items):
+        current_tokens = 0
+        # Use local_manager's limit
+        max_tokens = getattr(self.local_manager, "max_context_tokens", 4096)
+
+        # 1. Process prefetched items
+        if prefetched_items:
+            for i, content in enumerate(prefetched_items):
+                formatted_item = f"[PREFETCH-{i + 1}]: {content}"
+                item_tokens = (
+                    self.local_manager._count_tokens(formatted_item)
+                    if hasattr(self.local_manager, "_count_tokens")
+                    else len(formatted_item) // 4
+                )
+                if current_tokens + item_tokens > max_tokens:
+                    break
+                context_parts.append(formatted_item)
+                current_tokens += item_tokens
+
+        # 2. Process search results
+        for i, item in enumerate(all_items):
             source = item.metadata.get("agent") or item.metadata.get("source", "unknown")
             repo = item.metadata.get("repo", "local")
-            context_parts.append(f"[{i + 1}] (Repo: {repo}, Source: {source}): {item.content}")
+            formatted_item = f"[{i + 1}] (Repo: {repo}, Source: {source}): {item.content}"
+
+            # Avoid duplication
+            if any(item.content in cp for cp in context_parts):
+                continue
+
+            item_tokens = (
+                self.local_manager._count_tokens(formatted_item)
+                if hasattr(self.local_manager, "_count_tokens")
+                else len(formatted_item) // 4
+            )
+
+            if current_tokens + item_tokens > max_tokens:
+                break
+
+            context_parts.append(formatted_item)
+            current_tokens += item_tokens
+
+        if not context_parts:
+            return "No relevant context found across federated repositories."
 
         return "\n\n".join(context_parts)
 

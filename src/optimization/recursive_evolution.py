@@ -32,7 +32,7 @@ class RecursiveEvolutionEngine:
         if not self.evolution_history_file.parent.exists():
             self.evolution_history_file.parent.mkdir(parents=True, exist_ok=True)
         if not self.evolution_history_file.exists():
-            self.evolution_history_file.write_text(json.dumps({"evolution_cycles": []}, indent=2))
+            self.evolution_history_file.write_text(json.dumps({"evolution_cycles": []}, indent=2), encoding="utf-8")
 
     async def run_evolution_cycle(self, agent_ids: list[str] | None = None) -> dict[str, Any]:
         """
@@ -100,9 +100,19 @@ class RecursiveEvolutionEngine:
         for trace_file in self.trace_dir.glob("trace_*.json"):
             try:
                 data = json.loads(trace_file.read_text(encoding="utf-8"))
-                for step in data.get("steps", []):
+                if not isinstance(data, dict):
+                    continue
+                steps = data.get("steps", [])
+                if not isinstance(steps, list):
+                    continue
+                for step in steps:
+                    if not isinstance(step, dict):
+                        continue
                     if step.get("type") == "llm_call":
-                        agent_id = step.get("metadata", {}).get("agent_id") or data.get("agent_id")
+                        metadata = step.get("metadata", {})
+                        if not isinstance(metadata, dict):
+                            metadata = {}
+                        agent_id = metadata.get("agent_id") or data.get("agent_id")
                         if agent_id:
                             if agent_id not in trace_data:
                                 trace_data[agent_id] = []
@@ -118,14 +128,25 @@ class RecursiveEvolutionEngine:
         # 1. Check Memory (Existing Logic)
         results = self.memory.search("failure error", limit=20)
         for res in results:
-            agent_id = res.metadata.get("agent_id") or res.metadata.get("agent_name")
+            metadata = getattr(res, "metadata", {})
+            if not isinstance(metadata, dict):
+                metadata = {}
+            agent_id = metadata.get("agent_id") or metadata.get("agent_name")
             if agent_id:
                 low_performers.add(agent_id)
 
         # 2. Check Traces (Phase 140 Logic)
         for agent_id, steps in traces.items():
             failures = [s for s in steps if s.get("status") == "failure"]
-            retries = sum(s.get("metadata", {}).get("retry_count", 0) for s in steps)
+            retries = 0.0
+            for s in steps:
+                metadata = s.get("metadata", {})
+                if not isinstance(metadata, dict):
+                    metadata = {}
+                try:
+                    retries += float(metadata.get("retry_count", 0) or 0)
+                except (TypeError, ValueError):
+                    retries += 0.0
 
             if len(steps) > 0:
                 failure_rate = len(failures) / len(steps)
@@ -139,7 +160,7 @@ class RecursiveEvolutionEngine:
 
         return list(low_performers)
 
-    async def _collect_agent_feedback(self, agent_id: str, agent_traces: list[dict[str, Any]] = None) -> str:
+    async def _collect_agent_feedback(self, agent_id: str, agent_traces: list[dict[str, Any]] | None = None) -> str:
         """Collects combined feedback from memory and execution traces."""
         feedback_parts = []
 
@@ -153,9 +174,14 @@ class RecursiveEvolutionEngine:
         if agent_traces:
             trace_summary = []
             for t in agent_traces[-10:]:  # Last 10 traces
+                if not isinstance(t, dict):
+                    continue
                 status = t.get("status")
                 error = t.get("error")
-                latency = t.get("duration_ms", 0)
+                try:
+                    latency = float(t.get("duration_ms", 0) or 0)
+                except (TypeError, ValueError):
+                    latency = 0.0
                 trace_summary.append(
                     f"- Status: {status}, Latency: {latency}ms" + (f", Error: {error}" if error else "")
                 )
@@ -168,7 +194,11 @@ class RecursiveEvolutionEngine:
     def _record_evolution(self, agent_id: str, suggestion: dict[str, Any]):
         """Records the evolution step in the history file."""
         try:
-            history = json.loads(self.evolution_history_file.read_text())
+            history = json.loads(self.evolution_history_file.read_text(encoding="utf-8"))
+            if not isinstance(history, dict):
+                history = {"evolution_cycles": []}
+            if not isinstance(history.get("evolution_cycles"), list):
+                history["evolution_cycles"] = []
             history["evolution_cycles"].append(
                 {
                     "timestamp": datetime.now().isoformat(),
@@ -178,6 +208,6 @@ class RecursiveEvolutionEngine:
                     "version_id": f"v_{datetime.now().strftime('%Y%m%d%H%M%S')}",
                 }
             )
-            self.evolution_history_file.write_text(json.dumps(history, indent=2))
+            self.evolution_history_file.write_text(json.dumps(history, indent=2), encoding="utf-8")
         except Exception as e:
             logger.error(f"Failed to record evolution history: {e}")

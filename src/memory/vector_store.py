@@ -30,6 +30,30 @@ class DummyEF:
         return "dummy"
 
 
+class SentenceTransformerEF:
+    """Real local embedding function using sentence-transformers."""
+
+    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+        from sentence_transformers import SentenceTransformer
+
+        self.model = SentenceTransformer(model_name)
+
+    def __call__(self, input: list[str]) -> list[list[float]]:
+        embeddings = self.model.encode(input)
+        return embeddings.tolist()
+
+    def embed_documents(self, input: list[str]) -> list[list[float]]:
+        return self.__call__(input)
+
+    def embed_query(self, input: str) -> list[list[float]]:
+        # Return a list of lists of floats for a single query
+        embeddings = self.model.encode([input])
+        return embeddings.tolist()
+
+    def name(self) -> str:
+        return "sentence-transformers"
+
+
 class VectorStore:
     """
     Local Vector Store using ChromaDB with fallback to simple in-memory storage.
@@ -91,12 +115,29 @@ class VectorStore:
                     path=self.persist_dir, settings=Settings(anonymized_telemetry=False)
                 )
 
-                # Simple dummy embedding function to avoid native crashes on Windows
+                # Try to use SentenceTransformer if available, otherwise fallback to DummyEF
+                embedding_function = DummyEF()
+                try:
+                    import sentence_transformers
+
+                    embedding_function = SentenceTransformerEF()
+                    import sys
+
+                    sys.stderr.write("DEBUG: Using SentenceTransformerEF for VectorStore\n")
+                except ImportError:
+                    import sys
+
+                    sys.stderr.write("DEBUG: SentenceTransformers not found, using DummyEF\n")
+
                 self.collection = self.client.get_or_create_collection(
-                    name=collection_name, embedding_function=DummyEF()
+                    name=collection_name, embedding_function=embedding_function
                 )
             except Exception as e:
                 import sys
+
+                sys.stderr.write(f"ERROR: Failed to initialize ChromaDB: {e}. Falling back to memory.\n")
+                self.use_fallback = True
+                self.fallback_data = []
 
                 sys.stderr.write(
                     f">>> [WARNING] ChromaDB initialization failed: {e}. Falling back to in-memory store.\n"
@@ -141,6 +182,8 @@ class VectorStore:
             sys.stderr.write(f">>> [ERROR] ChromaDB add failed: {e}. Switching to fallback for this session.\n")
             sys.stderr.flush()
             self.use_fallback = True
+            if not hasattr(self, "fallback_data"):
+                self.fallback_data = []
             return self.add_documents(documents, metadatas)
         return ids
 
@@ -206,6 +249,8 @@ class VectorStore:
             sys.stderr.write(f">>> [ERROR] ChromaDB query failed: {e}. Falling back to in-memory search.\n")
             sys.stderr.flush()
             self.use_fallback = True
+            if not hasattr(self, "fallback_data"):
+                self.fallback_data = []
             return self._fallback_query(query_text, n_results)
 
     def _fallback_query(self, query_text: str, n_results: int) -> list[VectorSearchResult]:

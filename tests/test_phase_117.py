@@ -9,8 +9,8 @@ import pytest
 repo_root = Path(__file__).parent.parent
 sys.path.append(str(repo_root))
 
-from src.governance.resource_scaler import get_resource_scaler
-from src.shared_state import SharedStateManager
+from src.governance.resource_scaler import get_resource_scaler  # noqa: E402
+from src.shared_state import SharedStateManager  # noqa: E402
 
 
 @pytest.mark.asyncio

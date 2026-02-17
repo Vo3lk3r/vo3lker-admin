@@ -1,0 +1,19 @@
+# docker-compose*.yml (merge snippet)
+services:
+  orchestrator:
+    environment:
+      - VO3LK3R_ORCHESTRATOR_METRICS_ENABLED=1
+      - VO3LK3R_ORCHESTRATOR_METRICS_PORT=8502
+      - SAFE_LIFE_PACK=1
+      - AUTOPILOT_OFF=0
+      - OMEGA_INTERLOCK=0
+      - VO3LK3R_PANIC=0
+    ports:
+      - "8502:8502"
+
+  dashboard-backend:
+    environment:
+      - VO3LK3R_DASHBOARD_METRICS_ENABLED=0
+      - VO3LK3R_DASHBOARD_METRICS_PORT=8502
+    ports:
+      - "8000:8000"

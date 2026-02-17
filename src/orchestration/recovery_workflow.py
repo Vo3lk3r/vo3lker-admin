@@ -32,23 +32,40 @@ class RecoveryWorkflow:
         logger.info("PHASE 135: Initiating Autonomous Recovery Sequence...")
 
         # 1. Diagnosis
-        diagnosis = await self.recovery_engine.diagnose_halt()
-        logger.info(f"PHASE 135: Diagnosis complete. Recommendation: {diagnosis.get('recommendation')}")
+        try:
+            diagnosis = await self.recovery_engine.diagnose_halt()
+        except Exception as e:
+            logger.error("PHASE 135: Diagnosis step failed: %s", e)
+            return False
+        recommendation = diagnosis.get("recommendation") if isinstance(diagnosis, dict) else None
+        logger.info(f"PHASE 135: Diagnosis complete. Recommendation: {recommendation}")
 
         # 2. Autonomous Corrections
         logger.info("PHASE 135: Applying autonomous corrections...")
-        correction_success = await self.recovery_engine.apply_autonomous_corrections()
+        try:
+            correction_success = await self.recovery_engine.apply_autonomous_corrections()
+        except Exception as e:
+            logger.warning("PHASE 135: Autonomous corrections raised an error: %s", e)
+            correction_success = False
         if not correction_success:
             logger.warning("PHASE 135: Autonomous corrections failed or were not available.")
 
         # 3. Trigger Omega Recovery Handlers
         logger.info("PHASE 135: Triggering Omega Interlock recovery handlers...")
-        interlock_success = await self.interlock.trigger_autonomous_recovery()
+        try:
+            interlock_success = await self.interlock.trigger_autonomous_recovery()
+        except Exception as e:
+            logger.error("PHASE 135: Interlock recovery handlers failed: %s", e)
+            return False
 
         # 4. Final Verification and Restart
         if interlock_success:
             logger.info("PHASE 135: Recovery sequence SUCCESSFUL. System ready for restart.")
-            return await self.recovery_engine.attempt_safe_restart()
+            try:
+                return bool(await self.recovery_engine.attempt_safe_restart())
+            except Exception as e:
+                logger.error("PHASE 135: Safe restart failed: %s", e)
+                return False
         else:
             logger.error("PHASE 135: Recovery sequence FAILED. Manual intervention required.")
             return False

@@ -43,6 +43,9 @@ python src/agent_orchestrator.py --workflow example_wf
 | **SmartRetryAgent** | Context-aware failure recovery | Error, Input Data | Corrected Input/Retry | LLM, failure_recovery | **Verified** | [EVID-052](docs/evidence/manifest.json) |
 | **AdversarialRedTeamAgent** | Security & adversarial testing | System Target | Attack Vectors, Risks | LLM, Security Tools | **Verified** | [EVID-060](docs/evidence/manifest.json) |
 | **AuctionEngine** | Resource & task bidding | Task, Agent Bids | Winning Bidder | EconomicEngine | **Verified** | [EVID-070](docs/evidence/manifest.json) |
+| **SelfReflectionAgent** | Deep analysis of user activity & system history | Scope, Time Range | Actionable Insights, Patterns | BlackBox, LLM | **Verified** | [EVID-148](docs/evidence/manifest.json) |
+| **DailySummaryAgent** | Holistic daily strategic synthesis & optimization | Time Range | Strategic Report, Next Steps | GitStoryteller, BlackBox | **Verified** | [EVID-152](docs/evidence/manifest.json) |
+| **ProactiveOptimizerAgent** | Proactive workflow proposals based on patterns | Reflection Data | Workflow Plan, Proposed Goal | GoalDecompositionAgent | **Verified** | [EVID-155](docs/evidence/manifest.json) |
 
 ## 🛡️ Guardrails
 - **Budget**: VO3LK3R_PATCH_MAX_MB: 25 MB.

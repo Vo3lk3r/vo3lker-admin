@@ -1,0 +1,11 @@
+# --- VO3LK3R Ultra additions (copy into your .gitignore) ---
+.env
+.env.*
+!.env.example
+**/*.log
+reports/**
+!reports/.gitkeep
+state/**
+!state/.gitkeep
+memory/**
+!memory/.gitkeep

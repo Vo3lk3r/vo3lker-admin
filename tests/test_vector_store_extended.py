@@ -49,7 +49,7 @@ def test_vector_store_keyword_fallback(temp_vector_store):
 
 def test_vector_store_no_results(temp_vector_store):
     temp_vector_store.add_documents(["Some data"])
-    results = temp_vector_store.query("nonexistentword", n_results=5)
+    temp_vector_store.query("nonexistentword", n_results=5)
     # With DummyEF and current implementation, it might return empty or everything if not filtered
     # Let's check current behavior and then refine it.
     pass

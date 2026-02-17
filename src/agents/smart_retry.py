@@ -66,7 +66,13 @@ class SmartRetryAgent(Agent):
         # Reset token usage for this run
         from src.llm_client import token_usage_var
 
-        token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+        self.logger.info(f"DEBUG: SmartRetryAgent token_usage_var type: {type(token_usage_var)}")
+        if hasattr(token_usage_var, "set"):
+            token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+        else:
+            self.logger.error(
+                f"CRITICAL: SmartRetryAgent token_usage_var is NOT a ContextVar! Type: {type(token_usage_var)}, Value: {token_usage_var}"
+            )
 
         current_input = input_data.copy()
 
@@ -148,8 +154,37 @@ class SmartRetryAgent(Agent):
 
     async def _analyze_error(self, original_input: dict, error_msg: str) -> dict | None:
         """
-        Ask LLM to analyze the error and suggest input modifications.
+        Ask LLM and SelfCorrectionEngine to analyze the error and suggest input modifications.
         """
+        # 1. Deterministic correction from SelfCorrectionEngine
+        try:
+            from src.optimization.self_correction import SelfCorrectionEngine
+
+            engine = SelfCorrectionEngine()
+            diagnosis = {
+                "failed_agent": self.config.name,
+                "error": error_msg,
+                "last_input": original_input,
+                "primary_reason": "execution_failure",
+            }
+            corrections = await engine.suggest_corrections(diagnosis)
+            if corrections:
+                # Find parameter adjustments or input modifications
+                for corr in corrections:
+                    corr_type = corr.get("type")
+                    param = corr.get("parameter")
+
+                    if corr_type == "parameter_adjustment" and param in original_input:
+                        self.logger.info(f"PHASE 86: Applying deterministic parameter adjustment for {param}")
+                        return {"reason": corr.get("reason"), "new_input": {param: corr.get("suggested_value")}}
+
+                    if corr_type == "input_modification":
+                        self.logger.info(f"PHASE 86: Applying deterministic input modification for {param}")
+                        return {"reason": corr.get("reason"), "new_input": {param: corr.get("suggested_value")}}
+        except Exception as e:
+            self.logger.warning(f"SelfCorrectionEngine failed: {e}")
+
+        # 2. Fallback to LLM analysis
         system_msg = render("error_correction_system")
         user_msg = render(
             "error_correction_analysis",

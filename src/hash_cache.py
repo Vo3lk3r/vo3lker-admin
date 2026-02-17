@@ -76,6 +76,8 @@ class CachedHasher:
         cache_path: Path | None = None,
         max_entries: int = 10_000,
         auto_save: bool = True,
+        salt: str | None = None,
+        ttl_seconds: int = 2592000,  # Default 30 days
     ):
         """
         Initialize hash cache.
@@ -84,6 +86,8 @@ class CachedHasher:
             cache_path: Path to cache file (default: .cache/hash_cache.json)
             max_entries: Max cache entries (LRU eviction)
             auto_save: Auto-save cache on program exit
+            salt: Optional salt for key generation (cache invalidation)
+            ttl_seconds: Time-to-live for cache entries in seconds
         """
         if cache_path is None:
             repo_root = Path(__file__).resolve().parents[1]
@@ -92,10 +96,13 @@ class CachedHasher:
         self.cache_path = cache_path
         self.max_entries = max_entries
         self.auto_save = auto_save
+        self.salt = salt or ""
+        self.ttl_seconds = ttl_seconds
 
-        self._cache: dict[str, str] = {}  # key_json → sha256
+        self._cache: dict[str, dict[str, Any]] = {}  # key_json -> {hash, timestamp}
         self._hits = 0
         self._misses = 0
+        self._modified = False
 
         self._load()
 
@@ -111,7 +118,16 @@ class CachedHasher:
 
         try:
             data = json.loads(self.cache_path.read_text(encoding="utf-8"))
-            self._cache = data.get("entries", {})
+            raw_entries = data.get("entries", {})
+            # Migrate old format if needed
+            self._cache = {}
+            import time
+
+            for k, v in raw_entries.items():
+                if isinstance(v, str):
+                    self._cache[k] = {"hash": v, "timestamp": time.time()}
+                else:
+                    self._cache[k] = v
             logger.debug(f"Loaded {len(self._cache)} entries from {self.cache_path}")
         except Exception as e:
             logger.warning(f"Failed to load hash cache: {e}")
@@ -119,6 +135,9 @@ class CachedHasher:
 
     def save(self) -> None:
         """Save cache to disk (called automatically on exit if auto_save=True)."""
+        if not self._modified:
+            return
+
         try:
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -161,18 +180,31 @@ class CachedHasher:
             Hexadecimal SHA256 hash (64 chars) or empty string on error
         """
         try:
-            key = CacheKey.from_path(path)
-            key_json = json.dumps(key.to_dict(), sort_keys=True)
+            import time
+
+            key_dict = CacheKey.from_path(path).to_dict()
+            if self.salt:
+                key_dict["salt"] = self.salt
+            key_json = json.dumps(key_dict, sort_keys=True)
 
             # Cache hit?
             if key_json in self._cache:
-                self._hits += 1
-                return self._cache[key_json]
+                entry = self._cache[key_json]
+                # PHASE 135: Check TTL
+                cached_at = entry.get("timestamp", 0)
+                if time.time() - cached_at <= self.ttl_seconds:
+                    self._hits += 1
+                    return str(entry["hash"])
+                else:
+                    logger.debug(f"PHASE 135: Hash cache expired for {path}")
+                    del self._cache[key_json]
+                    self._modified = True
 
             # Cache miss - compute hash
             self._misses += 1
             sha = self._compute_hash(path)
-            self._cache[key_json] = sha
+            self._cache[key_json] = {"hash": sha, "timestamp": time.time()}
+            self._modified = True
             return sha
 
         except Exception as e:

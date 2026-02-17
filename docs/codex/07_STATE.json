@@ -1,0 +1,14 @@
+{
+  "current_loop": 1,
+  "active_issue_id": "P1-BASELINE-001",
+  "last_validation_command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+  "last_result": "fail",
+  "open_risks": [
+    "baseline test suite failing",
+    "async/logging teardown emits closed-file errors"
+  ],
+  "next_actions": [
+    "wait for GO before code changes",
+    "run targeted failing test and patch minimal fix"
+  ]
+}

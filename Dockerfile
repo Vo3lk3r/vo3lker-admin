@@ -38,6 +38,7 @@ RUN mkdir -p logs/data sandbox/HITL sandbox/forecasting
 
 # Expose Streamlit port
 EXPOSE 8501
+EXPOSE 8502
 
 # Healthcheck
 HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1

@@ -30,6 +30,8 @@ class RecursiveEvolutionEngine:
 
         # 1. Gather Performance Data
         efficiency_stats = self.efficiency.get_aggregate_stats()
+        if not isinstance(efficiency_stats, dict):
+            efficiency_stats = {"status": "unavailable"}
         # In a real run, we'd fetch specific failures for this agent from the Black Box
 
         logger.info(f"PHASE 111: Starting recursive optimization for agent '{agent_name}'")
@@ -49,23 +51,30 @@ class RecursiveEvolutionEngine:
             # Clean JSON response
             import re
 
-            json_match = re.search(r"\{.*\}", response, re.DOTALL)
+            text = response.get("content", "") if isinstance(response, dict) else response
+            text = str(text or "")
+            json_match = re.search(r"\{.*\}", text, re.DOTALL)
             if json_match:
                 optimization = json.loads(json_match.group(0))
             else:
                 optimization = {"optimized_prompt": current_prompt, "error": "Invalid LLM response format"}
+            if not isinstance(optimization, dict):
+                optimization = {"optimized_prompt": current_prompt, "error": "Non-dict optimization payload"}
 
             # 2. Store optimization in Shared State
-            await self.state.set(
-                f"evolution:prompt:{agent_name}",
-                {
-                    "original": current_prompt,
-                    "optimized": optimization.get("optimized_prompt"),
-                    "changes": optimization.get("changes_made", []),
-                    "timestamp": datetime.now().isoformat(),
-                },
-                agent_name="evolution_engine",
-            )
+            try:
+                await self.state.set(
+                    f"evolution:prompt:{agent_name}",
+                    {
+                        "original": current_prompt,
+                        "optimized": optimization.get("optimized_prompt"),
+                        "changes": optimization.get("changes_made", []),
+                        "timestamp": datetime.now().isoformat(),
+                    },
+                    agent_name="evolution_engine",
+                )
+            except Exception as state_error:
+                logger.warning(f"PHASE 111: Failed to persist optimization state: {state_error}")
 
             logger.info(f"PHASE 111: Prompt for '{agent_name}' optimized. Changes: {optimization.get('changes_made')}")
 
@@ -86,8 +95,14 @@ class RecursiveEvolutionEngine:
             current_prompt = f"You are a {agent_type} responsible for system tasks."
             tasks.append(self.optimize_agent_prompt(agent_type, current_prompt))
 
-        results = await asyncio.gather(*tasks)
-        return results
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        normalized = []
+        for item in results:
+            if isinstance(item, Exception):
+                normalized.append({"success": False, "error": str(item)})
+            else:
+                normalized.append(item)
+        return normalized
 
 
 _evolution_engine = None

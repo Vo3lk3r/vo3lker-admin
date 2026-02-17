@@ -77,12 +77,14 @@ class VirtualSpace:
     """
 
     def __init__(self, worker_count: int = 2000):
-        self.worker_count = worker_count
+        self.worker_count = max(1, int(worker_count))
         self.simulator = HighSpeedSimulator()
         self.results: list[SimulationResult] = []
 
     async def run_batch(self, scenarios: list[Scenario]) -> list[SimulationResult]:
         """Runs a batch of scenarios using a pool of workers."""
+        if not scenarios:
+            return []
         tasks = [self.simulator.simulate(s) for s in scenarios]
         return await asyncio.gather(*tasks)
 
@@ -90,9 +92,17 @@ class VirtualSpace:
         """
         Runs total_scenarios in batches.
         """
+        total_scenarios = self._coerce_non_negative_int(total_scenarios, default=0)
+        batch_size = self._coerce_positive_int(batch_size, default=1000)
+        if total_scenarios == 0:
+            logger.info("No scenarios requested. Skipping massive simulation.")
+            self.results = []
+            return []
+
         logger.info(f"Starting massive simulation of {total_scenarios} scenarios...")
         start_time = time.time()
         completed = 0
+        run_results: list[SimulationResult] = []
 
         while completed < total_scenarios:
             current_batch_size = min(batch_size, total_scenarios - completed)
@@ -109,7 +119,7 @@ class VirtualSpace:
             ]
 
             batch_results = await self.run_batch(batch)
-            self.results.extend(batch_results)
+            run_results.extend(batch_results)
             completed += current_batch_size
 
             if completed % (batch_size * 10) == 0:
@@ -121,4 +131,21 @@ class VirtualSpace:
 
         total_duration = time.time() - start_time
         logger.info(f"Massive simulation finished! Total time: {total_duration:.2f}s for {total_scenarios} scenarios.")
-        return self.results
+        self.results = run_results
+        return run_results
+
+    @staticmethod
+    def _coerce_non_negative_int(value: Any, default: int = 0) -> int:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            return default
+        return max(0, parsed)
+
+    @staticmethod
+    def _coerce_positive_int(value: Any, default: int = 1) -> int:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            return default
+        return parsed if parsed > 0 else default

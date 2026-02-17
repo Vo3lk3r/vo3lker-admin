@@ -120,7 +120,16 @@ class EconomicEngine:
 
         logger.info(
             f"PHASE 90: Transaction for '{swarm_id}': -{cost:.4f}. Total spent: {budget.spent:.4f} "
-            f"({usage_pct if not is_mock_usage else 'MOCKED' if not isinstance(usage_pct, (int, float)) else usage_pct:.1f}%)"
+            f"({usage_pct if not is_mock_usage else 'MOCKED' if not isinstance(usage_pct, int | float) else usage_pct:.1f}%)"
+        )
+        await self.state_manager.set(
+            f"economic:budget:{swarm_id}",
+            {
+                "total": float(budget.total_budget),
+                "spent": float(budget.spent),
+                "repo": self.repo_name,
+                "timestamp": datetime.now().isoformat(),
+            },
         )
 
         if not is_mock_usage and usage_pct > 90:

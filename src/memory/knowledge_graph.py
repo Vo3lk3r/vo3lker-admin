@@ -39,7 +39,7 @@ class KnowledgeGraph:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(KnowledgeGraph, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -49,8 +49,30 @@ class KnowledgeGraph:
         self.entities: dict[str, Entity] = {}
         self.relations: list[Relation] = []
         self.llm_client = LLMClient(model="llama3.1:8b")
+        from src.shared_state import get_shared_state_manager
+
+        self.state_manager = get_shared_state_manager()
         self._initialized = True
-        logger.info("PHASE 119: KnowledgeGraph initialized.")
+        logger.info("PHASE 119/050: KnowledgeGraph initialized with Federated Support.")
+
+    async def publish_to_federation(self, entity_or_relation: Entity | Relation):
+        """PHASE 050: Publishes knowledge to the federated shared state via Redis Pub/Sub."""
+        from dataclasses import asdict
+
+        channel = "global:knowledge:updates"
+        payload = {
+            "type": "entity" if isinstance(entity_or_relation, Entity) else "relation",
+            "data": asdict(entity_or_relation),
+            "origin_repo": os.path.basename(os.getcwd()),
+        }
+
+        # 1. Update the 'last_update' state for tracking (Differential)
+        await self.state_manager.set(f"knowledge:last_update:{payload['origin_repo']}", payload)
+
+        # 2. Publish to the real-time Pub/Sub channel for other agents/repos
+        await self.state_manager.publish(channel, payload)
+
+        logger.info(f"PHASE 050: Knowledge published to federation channel '{channel}': {payload['type']}")
 
     async def extract_from_text(self, text: str, agent_name: str):
         """
@@ -83,35 +105,61 @@ class KnowledgeGraph:
                 logger.error(f"PHASE 119: Knowledge extraction failed to parse JSON from content: {content[:100]}...")
                 return
 
-            for ent_data in data.get("entities", []):
+            if not isinstance(data, dict):
+                logger.error("PHASE 119: Knowledge extraction payload must be a JSON object.")
+                return
+
+            entities = data.get("entities", [])
+            relations = data.get("relations", [])
+            if not isinstance(entities, list):
+                entities = []
+            if not isinstance(relations, list):
+                relations = []
+
+            for ent_data in entities:
+                if not isinstance(ent_data, dict):
+                    continue
                 ent_id = ent_data.get("id")
                 if ent_id:
+                    properties = ent_data.get("properties", {})
+                    if not isinstance(properties, dict):
+                        properties = {}
                     self.entities[ent_id] = Entity(
                         id=ent_id,
                         label=ent_data.get("label", "Unknown"),
-                        properties=ent_data.get("properties", {}),
+                        properties=properties,
                         source_agent=agent_name,
                     )
                     # Add name to properties if available
                     if "name" in ent_data:
                         self.entities[ent_id].properties["name"] = ent_data["name"]
 
-            for rel_data in data.get("relations", []):
+                    # PHASE 050: Publish to federation
+                    await self.publish_to_federation(self.entities[ent_id])
+
+            for rel_data in relations:
+                if not isinstance(rel_data, dict):
+                    continue
                 source = rel_data.get("source")
                 target = rel_data.get("target")
                 rel_type = rel_data.get("type")
                 if source and target and rel_type:
-                    self.relations.append(
-                        Relation(
-                            source_id=source,
-                            target_id=target,
-                            relation_type=rel_type,
-                            properties=rel_data.get("properties", {}),
-                        )
+                    rel_properties = rel_data.get("properties", {})
+                    if not isinstance(rel_properties, dict):
+                        rel_properties = {}
+                    new_rel = Relation(
+                        source_id=source,
+                        target_id=target,
+                        relation_type=rel_type,
+                        properties=rel_properties,
                     )
+                    self.relations.append(new_rel)
+
+                    # PHASE 050: Publish to federation
+                    await self.publish_to_federation(new_rel)
 
             logger.info(
-                f"PHASE 119: Extracted {len(data.get('entities', []))} entities and {len(data.get('relations', []))} relations for {agent_name}"
+                f"PHASE 119: Extracted {len(entities)} entities and {len(relations)} relations for {agent_name}"
             )
 
         except Exception as e:

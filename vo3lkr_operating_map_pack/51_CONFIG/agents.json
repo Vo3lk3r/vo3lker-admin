@@ -1,0 +1,59 @@
+{
+  "agents": [
+    {
+      "id": "1",
+      "name": "Revenue Engine",
+      "area": "REVENUE",
+      "risk": "R1",
+      "command": [
+        "cmd",
+        "/k",
+        "echo REVENUE: run monetization pipeline here"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Distribution Engine",
+      "area": "TRAFFIC",
+      "risk": "R1",
+      "command": [
+        "cmd",
+        "/k",
+        "echo TRAFFIC: run content/distribution tasks here"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Scale Engine",
+      "area": "SYSTEM",
+      "risk": "R2",
+      "command": [
+        "cmd",
+        "/k",
+        "echo SYSTEM: run scaling/automation tasks here"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Expansion Lab",
+      "area": "R&D",
+      "risk": "R0",
+      "command": [
+        "cmd",
+        "/k",
+        "echo R&D: run opportunity scanner here"
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Command Center",
+      "area": "CONTROL",
+      "risk": "R0",
+      "command": [
+        "cmd",
+        "/k",
+        "echo CONTROL: run supervisor/dashboard here"
+      ]
+    }
+  ]
+}

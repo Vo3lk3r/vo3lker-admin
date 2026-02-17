@@ -1,0 +1,8 @@
+{
+  "agent_b": {
+    "agent_a": 1
+  },
+  "LegalNavigatorAgent": {
+    "DevOpsEngineerAgent": 2
+  }
+}

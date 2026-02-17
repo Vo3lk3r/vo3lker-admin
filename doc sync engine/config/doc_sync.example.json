@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "repo_root": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check",
+  "backup_dir": "docs/_backups",
+  "sections_dir": "FINAL_CORE/DOC_SYNC/sections",
+  "targets": [
+    {
+      "file": "SYSTEM_STATE_REPORT.md",
+      "insert_before_heading": "## VO3LK3R Codex-Ultra Pack Integration",
+      "sections": [
+        {
+          "id": "RUNNER_SUBSYSTEM",
+          "path": "runner_subsystem.md"
+        }
+      ]
+    }
+  ]
+}

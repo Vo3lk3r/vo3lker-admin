@@ -31,9 +31,12 @@ class BiometricAlignment:
         """
         # Search memory for user interactions or feedback
         feedback = self.memory.search(query="user feedback coding style preference", limit=10)
+        if not isinstance(feedback, list):
+            feedback = []
         if feedback:
             # Simple heuristic: look for keywords in feedback
-            all_content = " ".join([f.content.lower() for f in feedback])
+            contents = [str(getattr(item, "content", "")).lower() for item in feedback]
+            all_content = " ".join([c for c in contents if c])
 
             if "terse" in all_content or "short" in all_content:
                 self._user_profile["coding_style"] = "terse"
@@ -51,13 +54,16 @@ class BiometricAlignment:
         """
         Modifies a prompt to align with the user's profile.
         """
+        base_prompt = str(base_prompt or "")
+        coding_style = str(self._user_profile.get("coding_style", "standard"))
+        tone = str(self._user_profile.get("tone", "professional"))
         style_instructions = ""
-        if self._user_profile["coding_style"] == "terse":
+        if coding_style == "terse":
             style_instructions = " Keep code examples as concise as possible."
-        elif self._user_profile["coding_style"] == "verbose":
+        elif coding_style == "verbose":
             style_instructions = " Provide detailed comments and explanations in code examples."
 
-        tone_instructions = f" Use a {self._user_profile['tone']} tone."
+        tone_instructions = f" Use a {tone} tone."
 
         aligned_prompt = f"{base_prompt}\n\n[Alignment Instructions]:{style_instructions}{tone_instructions}"
         return aligned_prompt

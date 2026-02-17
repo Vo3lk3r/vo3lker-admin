@@ -49,27 +49,49 @@ class StressAutomationEngine:
             try:
                 logger.info("Triggering automated stress test cycle...")
                 results = await self.tester.run_all()
+                if not isinstance(results, list):
+                    results = []
                 self._report_results(results)
 
                 # Sleep for the configured interval
-                await asyncio.sleep(settings.stress_test_interval_minutes * 60)
+                interval_minutes = self._to_non_negative_float(settings.stress_test_interval_minutes, default=1.0)
+                await asyncio.sleep(interval_minutes * 60)
             except Exception as e:
                 logger.error(f"Error in stress automation loop: {e}")
                 await asyncio.sleep(60)  # Wait a bit before retrying on error
 
     async def _report_results(self, results: list[StressTestResult]):
         """Reports automated results to the Alignment Monitor for tracking drift."""
-        for res in results:
+        for res in results or []:
+            if res is None:
+                continue
+            scenario_name = str(getattr(res, "scenario_name", "unknown_scenario"))
+            success = bool(getattr(res, "success", False))
+            metrics = getattr(res, "metrics", {})
+            if not isinstance(metrics, dict):
+                metrics = {"raw_metrics": metrics}
+            violations = getattr(res, "violations", [])
+            if not isinstance(violations, list):
+                violations = [str(violations)]
+
             # Create a mock assessment for the monitor
             # In a real scenario, the tester would return the actual assessment objects
             await self.alignment_monitor.record_interaction(
-                goal=f"Automated Stress: {res.scenario_name}",
-                outcome={"status": "success" if res.success else "failure", "metrics": res.metrics},
+                goal=f"Automated Stress: {scenario_name}",
+                outcome={"status": "success" if success else "failure", "metrics": metrics},
                 assessment=None,  # The monitor will handle None or we could extend it
             )
 
-            if not res.success:
-                logger.warning(f"AUTOMATED STRESS TEST FAILED: {res.scenario_name}. Violations: {res.violations}")
+            if not success:
+                logger.warning(f"AUTOMATED STRESS TEST FAILED: {scenario_name}. Violations: {violations}")
+
+    @staticmethod
+    def _to_non_negative_float(value, default: float = 0.0) -> float:
+        try:
+            parsed = float(value)
+        except (TypeError, ValueError):
+            return default
+        return max(0.0, parsed)
 
 
 _automation_engine = None

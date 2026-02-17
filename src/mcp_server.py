@@ -15,6 +15,7 @@ import structlog
 import yaml
 
 from src.logging_config import configure_logging
+from src.testing.test_mode import is_smoke_mode
 from src.tracing import trace_operation
 
 try:
@@ -41,6 +42,7 @@ from src.agents import (
     CommunityManagerAgent,
     ComplianceAgent,
     ContentProducerAgent,
+    DailySummaryAgent,
     DevOpsEngineerAgent,
     DynamicReconfigAgent,
     FinanceControllerAgent,
@@ -50,8 +52,10 @@ from src.agents import (
     LegalNavigatorAgent,
     MultiSwarmOrchestrator,
     PredictiveMaintenanceAgent,
+    ProactiveOptimizerAgent,
     PurposeDiscoveryAgent,
     RevenueIntelligenceAgent,
+    SelfReflectionAgent,
     SovereigntyAgent,
 )
 from src.config import settings
@@ -81,14 +85,46 @@ def is_mock(obj):
 # Initialize FastMCP server
 mcp = FastMCP(settings.mcp_server_name)
 
-# Initialize Orchestrator for agent execution
-chaos_engine = None
+# Initialize Orchestrator for agent execution (lazy to avoid heavy imports during tests)
+_chaos_engine = None
 if settings.stress_test_automation_enabled:
     from src.chaos_engine import get_chaos_engine
 
-    chaos_engine = get_chaos_engine()
+    _chaos_engine = get_chaos_engine()
 
-orchestrator = AgentOrchestrator(chaos_engine=chaos_engine)
+_orchestrator_instance = None
+
+
+def _build_orchestrator() -> AgentOrchestrator:
+    global _orchestrator_instance
+    if _orchestrator_instance is None:
+        _orchestrator_instance = AgentOrchestrator(chaos_engine=_chaos_engine)
+    return _orchestrator_instance
+
+
+class _LazyOrchestrator:
+    def __init__(self, factory):
+        object.__setattr__(self, "_factory", factory)
+        object.__setattr__(self, "_instance", None)
+
+    def _get(self):
+        instance = object.__getattribute__(self, "_instance")
+        if instance is None:
+            instance = object.__getattribute__(self, "_factory")()
+            object.__setattr__(self, "_instance", instance)
+        return instance
+
+    def __getattr__(self, name):
+        return getattr(self._get(), name)
+
+    def __setattr__(self, name, value):
+        if name in {"_factory", "_instance"}:
+            object.__setattr__(self, name, value)
+        else:
+            setattr(self._get(), name, value)
+
+
+orchestrator = _LazyOrchestrator(_build_orchestrator)
 
 # ---- PowerShell Execution Helpers ------------------------------------------
 
@@ -172,6 +208,8 @@ ALLOWED_COMMANDS = {
     "doctor": ["doctor"],
     "doctor_install": ["doctor:install"],
     "meta_governor": ["meta:governor"],
+    "verify": ["verify", "-CI", "-SkipStatepack"],
+    "audit": ["audit"],
 }
 
 # ---- Security Configuration ------------------------------------------------
@@ -192,6 +230,9 @@ ALLOWED_AGENTS = {
     "purpose_discovery",
     "sovereignty",
     "goal_decomposition",
+    "self_reflection",
+    "daily_summary",
+    "proactive_optimizer",
     "ads_manager",
     "community_manager",
     "revenue_intel",
@@ -360,6 +401,11 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
     logger.info("Starting agent execution", name=name, agent_type=agent_type)
 
     try:
+        if is_smoke_mode():
+            logger.info("Smoke test mode: returning stubbed agent response", name=name, agent_type=agent_type)
+            stub_output = {"status": "completed", "calculated_deadline": None, "note": "smoke_test_stub"}
+            return json.dumps(stub_output, ensure_ascii=False, indent=2)
+
         # Dynamic registration if needed
         await _ensure_agent_registered(agent_class, name, agent_type)
 
@@ -478,6 +524,97 @@ async def _run_agent(agent_class: type, name: str, agent_type: str, request: str
 
 
 @mcp.tool()
+async def get_system_integrity(
+    repo_root: str | None = None,
+    auth_token: str | None = None,
+) -> str:
+    """
+    Check the overall system integrity and structural health.
+    """
+    auth = _auth_status(auth_token, "get_system_integrity")
+    if not auth.allowed:
+        return _auth_error("get_system_integrity", auth.message or "Unauthorized")
+
+    with trace_operation("get_system_integrity"):
+        root = _resolve_repo_root(repo_root)
+        script = os.path.join(root, "src", "setup_check.py")
+        py = os.path.join(root, ".venv", "Scripts", "python.exe")
+        if not os.path.isfile(py):
+            py = "python"
+
+        logger.info("Running setup check for integrity")
+        try:
+            p = subprocess.run(
+                [py, script],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+            )
+            return json.dumps(
+                {
+                    "status": "success" if p.returncode == 0 else "failure",
+                    "exit_code": p.returncode,
+                    "output": p.stdout.strip(),
+                    "error": p.stderr.strip() if p.returncode != 0 else None,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        except Exception as e:
+            return json.dumps({"status": "error", "error": str(e)})
+
+
+@mcp.tool()
+async def run_system_command(
+    command: str,
+    repo_root: str | None = None,
+    auth_token: str | None = None,
+) -> str:
+    """
+    Execute an authorized vo3lkr system command (e.g., doctor, verify, audit).
+
+    Args:
+        command: The command name to execute (doctor, verify, audit, meta_governor).
+        repo_root: Optional custom repository root path.
+    """
+    auth = _auth_status(auth_token, f"run_system_command:{command}")
+    if not auth.allowed:
+        return _auth_error(f"run_system_command:{command}", auth.message or "Unauthorized")
+
+    if command not in ALLOWED_COMMANDS:
+        return json.dumps(
+            {
+                "status": "error",
+                "error": f"Command '{command}' is not in the allowed list: {list(ALLOWED_COMMANDS.keys())}",
+                "category": ErrorCategory.COMPLIANCE.name,
+                "exit_code": ExitCode.COMPLIANCE_ERROR,
+            }
+        )
+
+    with trace_operation("run_system_command", {"command": command}):
+        root = _resolve_repo_root(repo_root)
+        args = ALLOWED_COMMANDS[command]
+
+        logger.info("Executing system command", command=command, args=args)
+        result = _run_pwsh(root, args)
+
+        return json.dumps(
+            {
+                "status": "success" if result.ok else "failure",
+                "exit_code": result.exit_code,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "command": " ".join(result.cmd),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+@mcp.tool()
 async def execute_workflow(
     agents: list[str],
     initial_state_json: str | None = None,
@@ -556,6 +693,17 @@ async def execute_workflow(
                     "exit_code": wrapped.exit_code,
                 }
             )
+
+
+@mcp.tool()
+async def dry_run_workflow(agents: list[str], auth_token: str | None = None) -> str:
+    """Validate a workflow without executing it."""
+    auth = _auth_status(auth_token, "dry_run_workflow")
+    if not auth.allowed:
+        return _auth_error("dry_run_workflow", auth.message or "Unauthorized")
+
+    result = orchestrator.dry_run_workflow(agents)
+    return json.dumps(result, ensure_ascii=False, indent=2)
 
 
 @mcp.tool()
@@ -910,6 +1058,54 @@ async def run_goal_decomposition(goal: str, auth_token: str | None = None) -> st
         return await _run_agent(
             GoalDecompositionAgent, "goal_decomposition", "GOAL_ARCHITECT", "Decompose goal", context={"goal": goal}
         )
+
+
+@mcp.tool()
+async def run_self_reflection(scope: str = "general", time_range: str = "24h", auth_token: str | None = None) -> str:
+    """
+    Perform a deep self-reflection on user activity and system history via the SelfReflectionAgent.
+    """
+    with trace_operation("run_self_reflection", {"scope": scope}):
+        auth = _auth_status(auth_token, "run_self_reflection")
+        if not auth.allowed:
+            return _auth_error("run_self_reflection", auth.message or "Unauthorized")
+
+        ctx = {"scope": scope, "time_range": time_range}
+        return await _run_agent(
+            SelfReflectionAgent, "self_reflection", "SELF_REFLECTION", "Perform self-reflection", context=ctx
+        )
+
+
+@mcp.tool()
+async def run_daily_summary(time_range: str = "24h", auth_token: str | None = None) -> str:
+    """
+    Generate a holistic daily strategic synthesis and optimization report via the DailySummaryAgent.
+    """
+    with trace_operation("run_daily_summary", {"time_range": time_range}):
+        auth = _auth_status(auth_token, "run_daily_summary")
+        if not auth.allowed:
+            return _auth_error("run_daily_summary", auth.message or "Unauthorized")
+
+    ctx = {"time_range": time_range}
+    return await _run_agent(
+        DailySummaryAgent, "daily_summary", "DAILY_STRATEGIST", "Generate daily summary", context=ctx
+    )
+
+
+@mcp.tool()
+async def run_proactive_optimizer(reflection_data: str, auth_token: str | None = None) -> str:
+    """
+    Identify and propose proactive optimization workflows via the ProactiveOptimizerAgent.
+    """
+    with trace_operation("run_proactive_optimizer"):
+        auth = _auth_status(auth_token, "run_proactive_optimizer")
+        if not auth.allowed:
+            return _auth_error("run_proactive_optimizer", auth.message or "Unauthorized")
+
+    ctx = {"reflection_data": reflection_data}
+    return await _run_agent(
+        ProactiveOptimizerAgent, "proactive_optimizer", "PROACTIVE_OPTIMIZER", "Propose optimization", context=ctx
+    )
 
 
 @mcp.tool()

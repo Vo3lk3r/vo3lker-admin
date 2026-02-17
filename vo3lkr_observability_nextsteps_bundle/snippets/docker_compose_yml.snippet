@@ -1,0 +1,14 @@
+# docker-compose*.yml (merge snippet)
+services:
+  dashboard-backend:
+    environment:
+      - VO3LK3R_DASHBOARD_METRICS_ENABLED=0
+      - VO3LK3R_DASHBOARD_METRICS_PORT=8502
+      - VO3LK3R_ENERGY_LEVEL=50
+      - SAFE_LIFE_PACK=1
+      - AUTOPILOT_OFF=0
+      - OMEGA_INTERLOCK=0
+      - VO3LK3R_PANIC=0
+    ports:
+      - "8000:8000"
+      - "8502:8502"  # optional, nur wenn *_METRICS_ENABLED=1

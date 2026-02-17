@@ -1,6 +1,13 @@
 class ScikitLearn:
     async def execute(self, **kwargs):
-        return {"status": "simulated", "skill": "scikit-learn"}
+        task = kwargs.get("task")
+        if task is None:
+            task = "default"
+        return {
+            "status": "simulated",
+            "skill": "scikit-learn",
+            "task": task,
+        }
 
 
 # Alias for non-identifier tool names

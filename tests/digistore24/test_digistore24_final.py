@@ -100,7 +100,7 @@ def test_digistore24_api(api_key: str) -> dict:
 
                     # Print first few fields
                     print(f"   Response: JSON object with {len(data)} fields")
-                    for i, (key, value) in enumerate(list(data.items())[:3]):
+                    for _i, (key, value) in enumerate(list(data.items())[:3]):
                         if isinstance(value, (str, int, float, bool)):
                             print(f"      - {key}: {value}")
                         else:

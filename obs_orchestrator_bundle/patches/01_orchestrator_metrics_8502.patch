@@ -1,0 +1,104 @@
+diff --git a/src/agent_orchestrator.py b/src/agent_orchestrator.py
+index 1111111..2222222 100644
+--- a/src/agent_orchestrator.py
++++ b/src/agent_orchestrator.py
+@@ -1,10 +1,120 @@
++import os
++import time
++import threading
++
++# -----------------------------------------------------------------------------
++# Prometheus (Observability / Überwachung) - Orchestrator
++# -----------------------------------------------------------------------------
++try:
++    from prometheus_client import Counter, Gauge, Histogram, start_http_server
++    _PROM_OK = True
++except Exception:
++    _PROM_OK = False
++
++_METRICS_STARTED = False
++_METRICS_LOCK = threading.Lock()
++
++if _PROM_OK:
++    VO3LK3R_WORKFLOWS_TOTAL = Counter(
++        "vo3lkr_workflows_total",
++        "Anzahl Workflow-Runs (Arbeitsablauf-Ausführungen), pro Status",
++        ["workflow", "status"],
++    )
++    VO3LK3R_WORKFLOWS_INFLIGHT = Gauge(
++        "vo3lkr_workflows_inflight",
++        "Workflows aktuell in Bearbeitung (inflight)",
++        ["workflow"],
++    )
++    VO3LK3R_WORKFLOW_SECONDS = Histogram(
++        "vo3lkr_workflow_seconds",
++        "Laufzeit von Workflows in Sekunden",
++        ["workflow", "status"],
++        buckets=(0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 60, 120, 300),
++    )
++
++def _env_flag(name: str, default: str = "0") -> bool:
++    return os.getenv(name, default).strip() in ("1", "true", "TRUE", "yes", "YES", "on", "ON")
++
++def _env_int(name: str, default: str) -> int:
++    try:
++        return int(os.getenv(name, default))
++    except Exception:
++        return int(default)
++
++def _start_metrics_server_once():
++    '''
++    Starts Prometheus HTTP server exactly once.
++    Env:
++      VO3LK3R_ORCHESTRATOR_METRICS_ENABLED=1
++      VO3LK3R_ORCHESTRATOR_METRICS_PORT=8502
++    '''
++    global _METRICS_STARTED
++    if not _PROM_OK:
++        return
++    enabled = _env_flag("VO3LK3R_ORCHESTRATOR_METRICS_ENABLED", "1")
++    if not enabled:
++        return
++    port = _env_int("VO3LK3R_ORCHESTRATOR_METRICS_PORT", "8502")
++    with _METRICS_LOCK:
++        if _METRICS_STARTED:
++            return
++        start_http_server(port)
++        _METRICS_STARTED = True
++
++def instrument_workflow(workflow_name: str):
++    '''
++    Decorator: Counts success/error, measures duration, tracks inflight.
++    '''
++    def _decorator(fn):
++        def _wrapped(*args, **kwargs):
++            _start_metrics_server_once()
++            if not _PROM_OK:
++                return fn(*args, **kwargs)
++            VO3LK3R_WORKFLOWS_INFLIGHT.labels(workflow=workflow_name).inc()
++            t0 = time.perf_counter()
++            status = "success"
++            try:
++                return fn(*args, **kwargs)
++            except Exception:
++                status = "error"
++                raise
++            finally:
++                dt = time.perf_counter() - t0
++                VO3LK3R_WORKFLOW_SECONDS.labels(workflow=workflow_name, status=status).observe(dt)
++                VO3LK3R_WORKFLOWS_TOTAL.labels(workflow=workflow_name, status=status).inc()
++                VO3LK3R_WORKFLOWS_INFLIGHT.labels(workflow=workflow_name).dec()
++        return _wrapped
++    return _decorator
++
+@@
+-# existing code...
++# existing code...
++
++# Auto-instrument your central runner if present
++try:
++    run_workflow  # noqa: F401
++except NameError:
++    pass
++else:
++    run_workflow = instrument_workflow("run_workflow")(run_workflow)

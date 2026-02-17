@@ -92,7 +92,7 @@ class MetaIntelligenceSynthesizer:
                 from src.evolution_engine import get_evolution_engine
 
                 # Trigger background evolution cycle (non-blocking if possible)
-                engine = get_evolution_engine()
+                get_evolution_engine()
                 # We can't easily await here in a synchronous method, so we log it as a recommendation
                 insight = MetaInsight(
                     id=f"insight_{int(datetime.now().timestamp())}_efficiency_drop",

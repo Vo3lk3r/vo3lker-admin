@@ -10,9 +10,11 @@ import sys
 
 import structlog
 
+from src.agent_orchestrator import get_orchestrator
 from src.logging_config import configure_logging
 from src.orchestration.recovery_workflow import get_recovery_workflow
 from src.run_context import run_context
+from src.shared_state import get_shared_state_manager
 
 
 def parse_args():
@@ -36,18 +38,24 @@ async def main():
     configure_logging()
     logger = structlog.get_logger("recovery_engine")
 
-    run_id = args.run_id or os.environ.get("VO3LKR_RUN_ID")
+    run_id = args.run_id or os.environ.get("VO3LK3R_RUN_ID") or os.environ.get("VO3LKR_RUN_ID")
 
     with run_context(run_id=run_id) as active_run_id:
+        state_manager = get_shared_state_manager()
+        reason_code = state_manager.get("global:interlock:reason_code")
+        reason_codes = state_manager.get("global:interlock:reason_codes")
         logger.info(
-            "Starting Autonomous Recovery Engine", phase="135", run_id=active_run_id, env=args.env, reason=args.reason
+            "Starting Autonomous Recovery Engine",
+            phase="135",
+            run_id=active_run_id,
+            env=args.env,
+            reason=args.reason,
+            interlock_reason_code=reason_code,
+            interlock_reason_codes=reason_codes,
         )
 
-        # Real orchestrator would be imported here in a full system
-        # For now, we use a more robust mock that can be passed to the workflow
-        from src.orchestrator import AgentOrchestrator
-
-        orchestrator = AgentOrchestrator()
+        # Use shared orchestrator singleton for production parity
+        orchestrator = get_orchestrator()
 
         workflow = get_recovery_workflow(orchestrator)
 

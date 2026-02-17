@@ -35,8 +35,8 @@ def _resolve_schema_path(repo_root: Path, ssot_root: Path, stem: str) -> Path:
 def _parse_decimal(value: str, *, field: str) -> Decimal:
     try:
         return Decimal((value or "").strip())
-    except InvalidOperation:
-        raise ValueError(f"Invalid decimal for {field}: {value!r}")
+    except InvalidOperation as e:
+        raise ValueError(f"Invalid decimal for {field}: {value!r}") from e
 
 
 def _money_2(value: Decimal) -> Decimal:
@@ -64,12 +64,16 @@ def _validate_line_items_json(raw: str) -> list[dict[str, object]]:
     try:
         payload = json.loads(raw)
     except Exception as e:
-        raise ValueError(f"line_items_json is not valid JSON: {e}")
+        raise ValueError(f"line_items_json is not valid JSON: {e}") from e
 
     if not isinstance(payload, list):
         raise ValueError("line_items_json must be a JSON list")
 
     items: list[dict[str, object]] = []
+
+    def _is_number(value: object) -> bool:
+        return isinstance(value, int | float) and not isinstance(value, bool)
+
     for i, item in enumerate(payload):
         if not isinstance(item, dict):
             raise ValueError(f"line_items_json[{i}] must be an object")
@@ -80,9 +84,11 @@ def _validate_line_items_json(raw: str) -> list[dict[str, object]]:
 
         if not isinstance(desc, str) or not desc.strip():
             raise ValueError(f"line_items_json[{i}].desc must be a non-empty string")
-        if not isinstance(qty, (int, float)):
+        if not _is_number(qty):
             raise ValueError(f"line_items_json[{i}].qty must be a number")
-        if not isinstance(unit, (int, float, str)):
+        if isinstance(unit, bool):
+            raise ValueError(f"line_items_json[{i}].unit_price_eur must be a number")
+        if not isinstance(unit, int | float | str):
             raise ValueError(f"line_items_json[{i}].unit_price_eur must be a number")
 
         items.append({"desc": desc, "qty": qty, "unit_price_eur": unit})

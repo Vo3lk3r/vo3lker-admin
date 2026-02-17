@@ -4,8 +4,8 @@ Semantic Quality Evaluator for vo3lkr automation framework.
 Evaluates the semantic quality of automation outputs using Claude Sonnet 4.
 
 Metrics:
-1. Output Completeness (50%): Did the automation produce meaningful results?
-2. Output Clarity (50%): Are results readable, structured, understandable?
+1. Output Completeness (60%): Did the automation produce meaningful results?
+2. Output Clarity (40%): Are results readable, structured, understandable?
 
 Requirements:
 - AZURE_OPENAI_ENDPOINT environment variable
@@ -320,8 +320,8 @@ Respond with JSON only:
             completeness = int(result.get("completeness", 0)) / 100.0
             clarity = int(result.get("clarity", 0)) / 100.0
 
-            # Weighted score: 50% completeness + 50% clarity
-            score = (completeness * 0.5) + (clarity * 0.5)
+            # Weighted score: 60% completeness + 40% clarity
+            score = (completeness * 0.6) + (clarity * 0.4)
 
             final_result = {
                 "completeness": completeness,
@@ -403,8 +403,8 @@ Respond with JSON only:
                     completeness = 0.6
                     clarity = 0.7
 
-        # Weighted score: 50% completeness + 50% clarity
-        score = (completeness * 0.5) + (clarity * 0.5)
+        # Weighted score: 60% completeness + 40% clarity
+        score = (completeness * 0.6) + (clarity * 0.4)
 
         return {
             "completeness": completeness,
@@ -473,8 +473,8 @@ Respond with JSON only:
             # State errors: completeness penalty (bad state transition)
             completeness = max(0.0, completeness - 0.20)
 
-        # Recalculate overall score with adjusted components
-        overall_score = (completeness * 0.5) + (clarity * 0.5)
+        # Recalculate overall score with adjusted components (60/40)
+        overall_score = (completeness * 0.6) + (clarity * 0.4)
 
         scores["completeness"] = completeness
         scores["clarity"] = clarity

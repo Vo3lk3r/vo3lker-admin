@@ -22,7 +22,7 @@ class InfraReplicator:
 
     def __new__(cls, llm: LLMClient | None = None):
         if cls._instance is None:
-            cls._instance = super(InfraReplicator, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 

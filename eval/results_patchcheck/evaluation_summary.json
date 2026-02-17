@@ -1,0 +1,95 @@
+{
+  "evaluation_timestamp": "1770999679.653246",
+  "semantic_mode": "fallback",
+  "dataset_type": "artifactless",
+  "data_integrity_applicable": false,
+  "expected_baseline_pass_rate": 0.33,
+  "total_evaluated": 80,
+  "eval_total_seconds": 1.4366451999812853,
+  "evaluator_durations": {
+    "step_accuracy": 0.0007983001705724746,
+    "data_integrity": 0.17449089986621402,
+    "completion_rate": 0.0002132997615262866,
+    "semantic_quality": 0.08434679999481887,
+    "performance_governance": 0.025852400140138343,
+    "cost_governance": 0.00012770018656738102
+  },
+  "metrics": {
+    "step_accuracy": {
+      "pass": 77,
+      "partial": 3,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    },
+    "data_integrity": {
+      "pass": 28,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 52,
+      "counted": 28,
+      "avg_score": 0.0
+    },
+    "completion_rate": {
+      "pass": 80,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    },
+    "semantic_quality": {
+      "pass": 80,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80,
+      "avg_score": 0.0
+    }
+  },
+  "governance_metrics": {
+    "performance_governance": {
+      "pass": 80,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80
+    },
+    "cost_governance": {
+      "pass": 80,
+      "partial": 0,
+      "fail": 0,
+      "skipped": 0,
+      "counted": 80
+    }
+  },
+  "overall_pass_rate": 0.9888059701492538,
+  "core_overall_pass_rate": 0.9888059701492538,
+  "governance_overall_pass_rate": 1.0,
+  "details": null,
+  "aggregate_metrics": {
+    "step_accuracy.exit_code_match": 1.0,
+    "step_accuracy.exit_code_accuracy": 1.0,
+    "step_accuracy.expected_exit_code": 0.3625,
+    "step_accuracy.actual_exit_code": 0.3625,
+    "step_accuracy.steps_match_rate": 0.9895833333333333,
+    "step_accuracy.overall_accuracy": 0.9958333333333333,
+    "data_integrity.json_files_checked": 0.5625,
+    "data_integrity.manifest_files_checked": 0.0,
+    "data_integrity.pdf_files_checked": 0.0,
+    "data_integrity.counted": 0.35,
+    "completion_rate.completion_rate": 1.0,
+    "semantic_quality.score": 0.7178125000000002,
+    "semantic_quality.completeness": 0.7100000000000002,
+    "semantic_quality.clarity": 0.725625,
+    "performance_governance.score": 1.0,
+    "cost_governance.score": 1.0
+  },
+  "governance_violations": [],
+  "total_token_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  }
+}

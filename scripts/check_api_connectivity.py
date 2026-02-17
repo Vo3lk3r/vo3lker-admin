@@ -163,7 +163,6 @@ async def run_checks():
     for service, res in results.items():
         status = res["status"]
         msg = res["message"]
-        color = ""
         if status == "OK":
             print(f"✅ {service}: {status} - {msg}")
         elif status == "SKIPPED":

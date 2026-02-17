@@ -6,6 +6,7 @@ by synthesizing wrapper code based on documentation or examples.
 
 import logging
 import re
+from pathlib import Path
 from typing import Any
 
 from src.agents.base import Agent, AgentConfig
@@ -46,6 +47,8 @@ class SkillAcquisitionAgent(Agent):
                 code += f'\n# Alias for non-identifier tool names\nglobals()["{name}"] = {class_name}\n'
             return code
 
+        used_fallback = False
+
         # 1. Synthesize wrapper code using LLM
         if self.llm.is_available():
             system_prompt = render("tool_synthesizer_system", ROLE="SkillAcquisitionEngine")
@@ -64,17 +67,30 @@ class SkillAcquisitionAgent(Agent):
         else:
             self.logger.warning("LLM not available, falling back to basic wrapper.")
             generated_code = _fallback_code(target_skill)
+            used_fallback = True
 
         try:
             compile(generated_code, f"{target_skill}.py", "exec")
         except SyntaxError:
             self.logger.warning("Generated skill code failed to compile. Using safe fallback.")
             generated_code = _fallback_code(target_skill)
+            used_fallback = True
 
         # 2. Store the new skill via HotSwapEngine
         from src.agents.hot_swap_engine import get_hot_swap_engine
 
         hot_swap = get_hot_swap_engine()
+
+        # Prevent fallback stubs from downgrading already specialized tool implementations.
+        tool_path = Path(hot_swap.tools_dir) / f"{str(target_skill).lower()}.py"
+        if used_fallback and tool_path.exists():
+            try:
+                existing_code = tool_path.read_text(encoding="utf-8")
+                if existing_code.strip():
+                    generated_code = existing_code
+            except Exception:
+                pass
+
         success = hot_swap.hot_swap_tool(target_skill, generated_code)
 
         return {

@@ -3,11 +3,16 @@ AppContainer - Dependency Injection Container for vo3lkr.
 Uses dependency-injector for structured singleton management.
 """
 
+import importlib
+import logging
+
 from dependency_injector import containers, providers
 
 from src.config import get_settings
 from src.governance.black_box import get_black_box
 from src.governance.resource_scaler import get_resource_scaler
+
+logger = logging.getLogger(__name__)
 
 
 class AppContainer(containers.DeclarativeContainer):
@@ -19,6 +24,10 @@ class AppContainer(containers.DeclarativeContainer):
 
     # Core system settings
     settings = providers.Singleton(get_settings)
+
+    # Agents & Markets
+    auction_engine = providers.Singleton("src.agents.auction_engine.get_auction_engine")
+    nas_manager = providers.Singleton("src.agents.nas_manager.get_nas_manager")
 
     # Security & Governance
     black_box = providers.Singleton(get_black_box)
@@ -81,5 +90,17 @@ def initialize_vo3lkr() -> AppContainer:
     Initializes the container and wires all core modules.
     """
     container = AppContainer()
-    container.wire(packages=["src"])
+    # Limit wiring to modules that actually use Provide/@inject to avoid
+    # importing the entire src package (which can be expensive).
+    module_names = ["src.agent_orchestrator", "src.shared_state"]
+    modules = []
+    for module_name in module_names:
+        try:
+            modules.append(importlib.import_module(module_name))
+        except Exception as exc:
+            logger.warning("container_wire_module_import_failed module=%s error=%s", module_name, exc)
+    if modules:
+        container.wire(modules=modules)
+    else:
+        logger.warning("container_wire_skipped_no_modules")
     return container

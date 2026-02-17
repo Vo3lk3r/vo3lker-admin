@@ -10,7 +10,7 @@ from src.shared_state import SharedStateManager
 async def verify_encryption():
     print("--- PHASE 145: State Encryption Verification ---")
 
-    settings = get_settings()
+    get_settings()
     test_state_file = Path("output/test_encrypted_state.json")
     if test_state_file.exists():
         test_state_file.unlink()

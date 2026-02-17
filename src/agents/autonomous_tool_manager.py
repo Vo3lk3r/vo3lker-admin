@@ -55,6 +55,42 @@ class AutonomousToolManager:
         else:
             return {"success": False, "error": result.get("error")}
 
+    async def validate_tool_speculatively(self, tool_name: str, **kwargs) -> dict[str, Any]:
+        """
+        PHASE 131: Speculative tool validation.
+        Runs the tool in a forked state environment to check for errors or side-effects.
+        """
+        from src.testing.simulation_runner import SimulationRunner
+
+        tool_instance = self.synthesizer.load_tool(tool_name)
+        if not tool_instance:
+            return {"success": False, "error": "Tool not found"}
+
+        runner = SimulationRunner()
+
+        async def _tool_action(state_manager: Any, **tool_kwargs):
+            # In Phase 131, we assume the tool can take an optional state_manager
+            # or we could temporarily replace the global one if needed.
+            # For now, we just call the execute method.
+            try:
+                # Some tools might need the state manager to be injected
+                if hasattr(tool_instance, "state"):
+                    old_state = tool_instance.state
+                    tool_instance.state = state_manager
+                    try:
+                        res = await tool_instance.execute(**tool_kwargs)
+                    finally:
+                        tool_instance.state = old_state
+                else:
+                    res = await tool_instance.execute(**tool_kwargs)
+                return {"success": True, "output": res}
+            except Exception as e:
+                return {"success": False, "error": str(e)}
+
+        self.logger.info(f"PHASE 131: Speculatively validating tool '{tool_name}'...")
+        result = await runner.run_speculative_action(_tool_action, source_state_manager=self.state, **kwargs)
+        return result
+
     async def run_tool(self, tool_name: str, **kwargs) -> Any:
         """Executes a synthesized tool with automatic self-healing (Phase 114)."""
         tool_instance = self.synthesizer.load_tool(tool_name)

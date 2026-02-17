@@ -1,0 +1,13 @@
+slo_alerts:
+  - slo_id: SLO-003
+    alert_id: ALRT-005
+    note: "Subsystem P95 latency impacts workflow latency alerts."
+  - slo_id: SLO-005
+    alert_id: ALRT-005
+    note: "Workflow P95 latency matches alert threshold."
+  - slo_id: SLO-006
+    alert_id: ALRT-006
+    note: "Workflow retry rate maps to retry alert."
+  - slo_id: SLO-004
+    alert_id: ALRT-004
+    note: "Workflow failure rate related to success rate."

@@ -1,0 +1,13 @@
+{
+  "run_at": "2026-02-15T19:04:09.973673",
+  "dry_run": true,
+  "results": [
+    {
+      "file": "SYSTEM_STATE_REPORT.md",
+      "status": "would_update",
+      "backup": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\docs\\_backups\\SYSTEM_STATE_REPORT.md.20260215_190409.bak",
+      "changed": true,
+      "inserted": true
+    }
+  ]
+}

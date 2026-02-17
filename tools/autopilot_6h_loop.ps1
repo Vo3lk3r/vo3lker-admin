@@ -1,6 +1,6 @@
 param(
     [int]$DurationHours = 6,
-    [string]$Mode = "Full"
+    [string]$Mode = "batch"
 )
 
 $RepoRoot = (Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
@@ -23,8 +23,8 @@ while ((Get-Date) -lt $EndTime) {
     "Iteration Log: $IterationLog" | Out-File $LogFile -Append
 
     try {
-        # Run the launcher and capture all output to both central and run-specific logs
-        & "$RepoRoot\tools\autopilot_launcher.ps1" -Mode $Mode *>> $IterationLog
+        # Run unified master autopilot and capture all output.
+        & "$RepoRoot\tools\autopilot_master.ps1" -Mode $Mode *>> $IterationLog
         Get-Content $IterationLog | Out-File $LogFile -Append
     }
     catch {

@@ -48,7 +48,7 @@ async def validate_kg_parsing():
 ```
 """
 
-    kg = KnowledgeGraph()
+    KnowledgeGraph()
 
     # We'll use a small trick: since kg.extract_entities calls llm.generate_async,
     # and we want to test the parsing logic inside, we'll manually call the parsing logic

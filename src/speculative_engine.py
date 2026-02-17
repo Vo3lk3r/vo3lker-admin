@@ -5,6 +5,7 @@ Speculative Execution Engine (Phase 103) - Pre-caching agent results to reduce l
 import asyncio
 import hashlib
 import json
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -33,14 +34,43 @@ class SpeculativeExecutionEngine:
     Predicts next agents in a workflow and pre-executes them if resources allow.
     """
 
-    def __init__(self, ttl_seconds: int = 300, max_cache_size: int = 50):
+    def __init__(
+        self,
+        ttl_seconds: int = 300,
+        max_cache_size: int = 50,
+        persistence_path: str = "docs/ssot/speculation_history.json",
+        salt: str | None = None,
+    ):
         self.ttl_seconds = ttl_seconds
         self.max_cache_size = max_cache_size
+        self.persistence_path = persistence_path
+        self.salt = salt or ""
         self._cache: dict[str, SpeculativeResult] = {}
         self._in_progress: dict[str, asyncio.Task] = {}
         self._transition_history: dict[str, dict[str, int]] = {}  # (current_agent) -> {next_agent: count}
         self._lock = asyncio.Lock()
         self.logger = get_logger(__name__)
+        self._load_history()
+
+    def _load_history(self):
+        """Loads transition history from disk."""
+        if os.path.exists(self.persistence_path):
+            try:
+                with open(self.persistence_path, encoding="utf-8") as f:
+                    self._transition_history = json.load(f)
+                self.logger.info(f"Loaded {len(self._transition_history)} transitions from {self.persistence_path}")
+            except Exception as e:
+                self.logger.warning(f"Failed to load transition history: {e}")
+
+    def _save_history(self):
+        """Saves transition history to disk."""
+        try:
+            os.makedirs(os.path.dirname(self.persistence_path), exist_ok=True)
+            with open(self.persistence_path, "w", encoding="utf-8") as f:
+                json.dump(self._transition_history, f, indent=2)
+            self.logger.info(f"Saved transition history to {self.persistence_path}")
+        except Exception as e:
+            self.logger.error(f"Failed to save transition history: {e}")
 
     def _generate_input_hash(self, input_data: dict[str, Any], relevant_agents: list[str] | None = None) -> str:
         """Generates a stable hash for input data."""
@@ -55,6 +85,10 @@ class SpeculativeExecutionEngine:
                 # Filter out volatile fields
                 exclude = {"logs", "history", "trace_id", "timestamp", "duration_seconds"}
                 filtered_data = {k: v for k, v in input_data.items() if k not in exclude}
+
+            # PHASE 135: Add salt for cache invalidation
+            if self.salt:
+                filtered_data["_salt"] = self.salt
 
             serialized = json.dumps(filtered_data, sort_keys=True, default=str)
             return hashlib.sha256(serialized.encode()).hexdigest()
@@ -156,6 +190,16 @@ class SpeculativeExecutionEngine:
             speculative_input = input_data.copy()
             speculative_input["_speculative"] = True
 
+            # VO3LK3R_SETUP_EXPERT: Reset token_usage_var for speculative execution
+            # to prevent type contamination and AttributeError in agent.run()
+            try:
+                from src.llm_client import token_usage_var
+
+                token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+                self.logger.info(f"PHASE 103: token_usage_var reset for speculative execution of {agent_name}")
+            except (ImportError, AttributeError) as e:
+                self.logger.error(f"PHASE 103: Failed to reset token_usage_var for speculation: {e}")
+
             # Ensure we pass the actual result object, not just the output dict
             # If agent.run returns a dict, wrap it.
             raw_result = await agent.run(speculative_input)
@@ -203,11 +247,12 @@ class SpeculativeExecutionEngine:
             if from_agent not in self._transition_history:
                 self._transition_history[from_agent] = {}
             self._transition_history[from_agent][to_agent] = self._transition_history[from_agent].get(to_agent, 0) + 1
+            self._save_history()
 
     def predict_next_agents(self, current_workflow: list[str], completed_agents: list[str]) -> list[str]:
         """
         Predicts which agents are likely to run next.
-        Phase 103 Refined: 3-step lookahead with probabilistic ranking.
+        Phase 135: Adaptive lookahead based on transition confidence.
         """
         if not current_workflow:
             return []
@@ -216,31 +261,40 @@ class SpeculativeExecutionEngine:
         if not remaining:
             return []
 
-        # 1. Start with historical predictions
         predictions = []
+        lookahead_depth = 1  # Default
+
         if completed_agents:
             last_agent = completed_agents[-1]
             if last_agent in self._transition_history:
-                # Sort next potential agents by frequency
+                # Calculate total transitions from this agent to get probabilities
+                total_transitions = sum(self._transition_history[last_agent].values())
                 historical_next = sorted(self._transition_history[last_agent].items(), key=lambda x: x[1], reverse=True)
 
-                # Add historical candidates if they are in the workflow and not completed
                 for next_agent, count in historical_next:
+                    confidence = count / total_transitions
+
+                    # Adaptive Lookahead: If confidence is very high, increase depth
+                    if confidence > 0.85:
+                        lookahead_depth = 3
+                    elif confidence > 0.60:
+                        lookahead_depth = 2
+
                     if next_agent in current_workflow and next_agent not in completed_agents:
                         if next_agent not in predictions:
                             predictions.append(next_agent)
-                            if len(predictions) >= 3:
+                            if len(predictions) >= lookahead_depth:
                                 break
 
-        # 2. Fill remaining slots with sequential workflow candidates
+        # Fill with sequential if we haven't reached lookahead_depth
         for agent in remaining:
-            if len(predictions) >= 3:
+            if len(predictions) >= lookahead_depth:
                 break
             if agent not in predictions:
                 predictions.append(agent)
 
         self.logger.info(
-            f"PHASE 103: Predicted next agents for workflow {current_workflow} (completed: {completed_agents}): {predictions}"
+            f"PHASE 135: Adaptive prediction (depth={lookahead_depth}) for {current_workflow}: {predictions}"
         )
         return predictions
 

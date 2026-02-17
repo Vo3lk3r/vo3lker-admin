@@ -1,0 +1,63 @@
+{
+  "agents": [
+    {
+      "id": "1",
+      "name": "Revenue Engine (Monetization)",
+      "area": "REVENUE",
+      "risk": "R1",
+      "command": [
+        "python",
+        "FINAL_CORE/tools/money_radar.py",
+        "--mode",
+        "daily_top1"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Distribution Engine (Growth/Traffic)",
+      "area": "TRAFFIC",
+      "risk": "R1",
+      "command": [
+        "python",
+        "FINAL_CORE/tools/youtube_factory_runner.py",
+        "--mode",
+        "plan"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Scale Engine (Automation/Infrastructure)",
+      "area": "SYSTEM",
+      "risk": "R2",
+      "command": [
+        "python",
+        "FINAL_CORE/tools/supervisor_firewall.py",
+        "--mode",
+        "standard"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Expansion Lab (Opportunities)",
+      "area": "R&D",
+      "risk": "R0",
+      "command": [
+        "python",
+        "FINAL_CORE/tools/money_radar.py",
+        "--mode",
+        "scan"
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Command Center (Control/Safety)",
+      "area": "CONTROL",
+      "risk": "R0",
+      "command": [
+        "python",
+        "FINAL_CORE/tools/dashboard_cli.py",
+        "--watch"
+      ]
+    }
+  ]
+}

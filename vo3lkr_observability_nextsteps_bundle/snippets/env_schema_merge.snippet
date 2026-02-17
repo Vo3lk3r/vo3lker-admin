@@ -1,0 +1,25 @@
+# config/.env.schema.yml (merge snippet)
+VO3LK3R_DASHBOARD_METRICS_ENABLED:
+  type: bool
+  default: false
+  description: "Prometheus-Server im Backend starten (optional); Standard: /api/metrics Route nutzen."
+VO3LK3R_DASHBOARD_METRICS_PORT:
+  type: int
+  default: 8502
+  description: "Port für Prometheus-HTTP-Server (wenn enabled)."
+VO3LK3R_ENERGY_LEVEL:
+  type: int
+  default: 50
+  description: "Energie-Level 0..100 (für Gate/Status)."
+VO3LK3R_LOG_ROTATE_DAYS:
+  type: int
+  default: 14
+  description: "Logrotation: JSON Snapshots > N Tage gzippen (wenn AUTOPILOT_OFF=0)."
+VO3LK3R_PANIC:
+  type: bool
+  default: false
+  description: "Panic Button (Not-Aus). Blockiert aktive Automationen."
+OMEGA_INTERLOCK:
+  type: bool
+  default: false
+  description: "Omega Interlock (harte Sperre)."

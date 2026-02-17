@@ -30,8 +30,17 @@ class MassiveScenarioGenerator:
         """
         Generates 'count' scenarios by permuting base goals and randomizing parameters.
         """
+        try:
+            count = int(count)
+        except (TypeError, ValueError):
+            count = 0
+        if count <= 0:
+            return []
+
         scenarios = []
-        base_goals = self.curriculum.base_goals
+        base_goals = [str(g) for g in getattr(self.curriculum, "base_goals", []) if str(g).strip()]
+        if not base_goals:
+            base_goals = ["Improve system robustness under constrained resources."]
 
         for i in range(count):
             base_goal = random.choice(base_goals)
@@ -62,7 +71,15 @@ class MassiveScenarioGenerator:
         """
         Uses the curriculum engine to generate a seed goal, then expands it.
         """
-        seed_goal = await self.curriculum.generate_next_goal()
+        try:
+            count = int(count)
+        except (TypeError, ValueError):
+            count = 0
+        if count <= 0:
+            return []
+
+        seed_goal_raw = await self.curriculum.generate_next_goal()
+        seed_goal = str(seed_goal_raw or "Adaptive optimization goal")
         scenarios = []
 
         for i in range(count):
@@ -73,7 +90,7 @@ class MassiveScenarioGenerator:
                     goal=f"{seed_goal} - Iteration {i}",
                     complexity=complexity,
                     constraints=["adaptive_curriculum"],
-                    agents_required=random.sample(self.archetypes, 4),
+                    agents_required=random.sample(self.archetypes, min(4, len(self.archetypes))),
                     chaos_intensity=0.2,
                 )
             )

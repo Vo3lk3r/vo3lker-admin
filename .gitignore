@@ -42,9 +42,11 @@ venv/
 **/__pycache__/
 .pytest_cache/
 .pytest_tmp/
+.hypothesis/
 .mypy_cache/
 .ruff_cache/
 .cache/
+security_reports/
 node_modules/
 dist/
 build/
@@ -68,3 +70,34 @@ _artifacts_*/      # local artifacts, never commit
 logs/
 STARTUP_LOG.txt
 backups/backup_log.txt
+
+# local test/runtime artifacts
+.tmp_tests/
+.pytest_tmp_root/
+state.json
+pytest_core.log
+pytest_full.log
+pytestdebug.log
+
+# generated workflow traces (keep existing tracked files, ignore new ones)
+docs/workflows/wf_*.mermaid
+# youtube_factory generated runtime artifacts
+youtube_factory/runs/*
+!youtube_factory/runs/.gitkeep
+youtube_factory/logs/*.json
+input/topic_batch_*.md
+docs/agents/policy_test_agent.md
+output/autopilot/morning_digest.md
+
+# Large models
+models/
+
+# Logs
+*.log
+repro_*.log
+
+# Temp files
+temp_*.py
+repro_*.py
+fix_runner.py
+test_atomic_state.json

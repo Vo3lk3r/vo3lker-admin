@@ -11,7 +11,7 @@ Startet das komplette Autopilot-System mit Verify, Ingest, Content Build, CasePa
 
 [CmdletBinding()]
 param(
-  [ValidateSet('Full', 'Minimal', 'ContentOnly', 'ComplianceOnly', 'Quick')]
+  [ValidateSet('Full', 'Minimal', 'ContentOnly', 'ComplianceOnly', 'Quick', 'MasterDaily', 'MasterBatch', 'MasterRecovery', 'MasterQaOnly')]
   [string]$Mode = 'Full',
 
   [switch]$DryRun,
@@ -39,11 +39,23 @@ Write-Host "ContentLimit:   $ContentLimit" -ForegroundColor Yellow
 Write-Host "Statepack:      $Statepack" -ForegroundColor Yellow
 Write-Host ""
 
-# Splatting Hashtable vorbereiten
-$splat = @{
-    Command = 'autopilot'
+# Fast path: master autopilot modes.
+if ($Mode -like 'Master*') {
+  $masterScript = Join-Path $RepoRoot "tools\autopilot_master.ps1"
+  $masterMode = switch ($Mode) {
+    'MasterDaily' { 'daily' }
+    'MasterBatch' { 'batch' }
+    'MasterRecovery' { 'recovery' }
+    'MasterQaOnly' { 'qa-only' }
+    default { 'daily' }
+  }
+  Write-Host "[AUTOPILOT] Master Mode: $masterMode" -ForegroundColor Green
+  & $masterScript -Mode $masterMode
+  exit $LASTEXITCODE
 }
 
+# Splatting Hashtable vorbereiten
+$splat = @{ Command = 'autopilot' }
 if ($DryRun) { $splat.DryRun = $true }
 if ($Verify) { $splat.Verify = $true }
 if ($SkipDaily) { $splat.SkipDaily = $true }

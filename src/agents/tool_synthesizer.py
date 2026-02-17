@@ -1,3 +1,4 @@
+import ast
 import os
 import re
 from typing import Any
@@ -48,6 +49,22 @@ class ToolSynthesizer:
             class_match = re.search(r"(class\s+" + re.escape(tool_name) + r".*)", code, re.DOTALL)
             if class_match:
                 code = class_match.group(1).strip()
+
+        # Enforce class name match (PHASE 114)
+        try:
+            tree = ast.parse(code)
+            found_class = None
+            for node in tree.body:
+                if isinstance(node, ast.ClassDef):
+                    found_class = node.name
+                    break
+
+            if found_class and found_class != tool_name:
+                logger.warning(f"PHASE 114: Renaming synthesized class '{found_class}' to '{tool_name}'")
+                # Use regex with word boundaries to replace all occurrences safely
+                code = re.sub(r"\b" + re.escape(found_class) + r"\b", tool_name, code)
+        except Exception as e:
+            logger.warning(f"PHASE 114: Failed to enforce class name: {e}")
 
         # Validate syntax
         try:

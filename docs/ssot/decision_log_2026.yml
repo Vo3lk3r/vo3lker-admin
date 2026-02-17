@@ -1,0 +1,100 @@
+meta:
+  year: 2026
+  owner: Governance
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/kpi_review_cadence_2026.yml
+    - docs/ssot/governance_risk_register_2026.yml
+
+policy:
+  purpose: "Maintain a durable record of strategic, technical, and governance decisions."
+  retention: "24 months"
+  update_rules:
+    - "Every KPI review or release decision must create an entry."
+    - "Changes require an approver, timestamp, and change_reason."
+    - "Entries link to evidence artifacts when available."
+  required_fields:
+    - decision_id
+    - date
+    - title
+    - decision
+    - rationale
+    - alternatives
+    - owner
+    - approver
+    - status
+    - impact
+    - evidence_links
+    - audit_log_id
+
+log_schema:
+  fields:
+    - name: decision_id
+      type: string
+      example: D-2026-001
+    - name: date
+      type: date
+      example: 2026-02-11
+    - name: title
+      type: string
+      example: "Release gate policy update"
+    - name: decision
+      type: string
+      example: "Adopt strict release gate checks"
+    - name: rationale
+      type: string
+      example: "Reduce regressions by enforcing gates"
+    - name: alternatives
+      type: list
+      example: ["soft gates", "manual review only"]
+    - name: owner
+      type: string
+      example: "Release Manager"
+    - name: approver
+      type: string
+      example: "Strategy Lead"
+    - name: status
+      type: string
+      example: "approved"
+    - name: impact
+      type: string
+      example: "improves reliability, adds 10 min to release"
+    - name: evidence_links
+      type: list
+      example: ["docs/evidence/manifest.json"]
+    - name: audit_log_id
+      type: string
+      example: "AUD-2026-004"
+    - name: change_reason
+      type: string
+      example: "post-incident review"
+
+entries: []
+
+example_entry:
+  decision_id: D-2026-001
+  date: 2026-02-11
+  title: "Template decision entry"
+  decision: "Template only"
+  rationale: "Demonstrates required fields and structure"
+  alternatives: ["N/A"]
+  owner: Governance
+  approver: Strategy
+  status: template
+  impact: "none"
+  evidence_links: []
+  audit_log_id: "AUD-2026-000"
+  change_reason: "initial template"
+
+audit_trail:
+  steps:
+    - "Draft entry created in SSOT"
+    - "Owner review and approval"
+    - "Approver sign-off with timestamp"
+    - "Evidence link added"
+    - "Entry locked after release or milestone"
+  storage:
+    location: registers/audit_log.csv
+    linkage: "audit_log_id field in decision entries"

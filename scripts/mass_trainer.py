@@ -39,7 +39,7 @@ async def run_massive_training(total_scenarios: int = 100000, batch_size: int = 
 
     # 1. Generate Scenarios
     logger.info("Generating scenarios...")
-    scenarios = generator.generate_bulk(total_scenarios)
+    generator.generate_bulk(total_scenarios)
 
     # 2. Run Simulation
     logger.info(f"Running simulation in Virtual Space (Batch Size: {batch_size})...")

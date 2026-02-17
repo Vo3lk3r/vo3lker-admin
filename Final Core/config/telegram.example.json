@@ -1,0 +1,17 @@
+{
+  "token_env": "TELEGRAM_BOT_TOKEN",
+  "chat_id_env": "TELEGRAM_CHAT_ID",
+  "token": "<PASTE_TOKEN_OR_LEAVE_EMPTY>",
+  "chat_id": "<PASTE_CHAT_ID_OR_LEAVE_EMPTY>",
+  "poll_seconds": 3,
+  "allowed_commands": [
+    "/status",
+    "/menu",
+    "/start",
+    "/stop",
+    "/help"
+  ],
+  "pin_required": true,
+  "pin_env": "TELEGRAM_PIN",
+  "pin": "1234"
+}

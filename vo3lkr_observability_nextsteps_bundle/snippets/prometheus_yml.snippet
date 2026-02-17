@@ -1,0 +1,6 @@
+# prometheus.yml (merge snippet)
+scrape_configs:
+  - job_name: "vo3lkr_dashboard"
+    metrics_path: "/api/metrics"
+    static_configs:
+      - targets: ["dashboard-backend:8000"]  # service:port anpassen

@@ -69,7 +69,6 @@ output/
 reports/
 registers/
 content/
-dashboard/
 training_room/
 
 # State & Logs
@@ -79,3 +78,15 @@ tasks.db
 memory_dump.json
 performance_history.json
 *.mmd
+
+# Secrets / Local env
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.crt
+
+# Dashboard muss für den Build dabei sein
+!dashboard/
+!dashboard/**

@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import socket
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -61,6 +62,11 @@ except ImportError:
 _tracer_provider: TracerProvider | None = None
 
 
+def _truthy_env(name: str, default: str = "0") -> bool:
+    value = os.getenv(name, default)
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def inject_context(carrier: dict[str, str]) -> None:
     """
     Inject current trace context into a carrier (e.g., HTTP headers).
@@ -101,10 +107,6 @@ def trace_operation(
     """
     Context manager for tracing an operation.
     """
-    if not _otel_available:
-        yield None
-        return
-
     tracer = get_tracer("vo3lkr.tracing")
     with tracer.start_as_current_span(name, context=context) as span:
         if attributes:
@@ -176,6 +178,27 @@ def _parse_endpoint_host_port(endpoint: str) -> tuple[str | None, int | None, st
     return parsed.hostname, parsed.port, parsed.scheme
 
 
+def _normalize_http_trace_endpoint(endpoint: str) -> str:
+    """
+    Ensure OTLP HTTP trace endpoint includes /v1/traces.
+
+    Some setups expose OTLP on a base URL (e.g. http://localhost:4318).
+    The HTTP exporter expects the trace route /v1/traces.
+    """
+    parsed = urlparse(endpoint)
+    if parsed.scheme not in {"http", "https"}:
+        return endpoint
+
+    path = parsed.path or ""
+    if path.endswith("/v1/traces"):
+        return endpoint
+    if path in {"", "/"}:
+        return endpoint.rstrip("/") + "/v1/traces"
+    if path.endswith("/v1"):
+        return endpoint.rstrip("/") + "/traces"
+    return endpoint.rstrip("/") + "/v1/traces"
+
+
 def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
     host, port, scheme = _parse_endpoint_host_port(endpoint)
     if not host:
@@ -190,8 +213,15 @@ def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
 
 
 def _should_skip_exporter(endpoint: str) -> bool:
-    # All checks use centralized config in src/config.py
-    # For now, always attempt connection (config will control via service_name filters)
+    if os.getenv("OTEL_TRACES_EXPORTER", "").strip().lower() == "none":
+        return True
+    if _truthy_env("VO3LK3R_DISABLE_OTLP", "0"):
+        return True
+
+    skip_offline = _truthy_env("VO3LK3R_TRACE_SKIP_OFFLINE", "1")
+    if not skip_offline:
+        return False
+
     host, _, _ = _parse_endpoint_host_port(endpoint)
     if host in ("localhost", "127.0.0.1", "::1"):
         # Try to reach localhost endpoints
@@ -265,10 +295,9 @@ def setup_tracing(
             print(f"TRACING: Using gRPC Exporter for endpoint {endpoint}")
         else:
             # Fallback to HTTP
-            # Note: HTTPSpanExporter expects the full path /v1/traces for some versions,
-            # but we'll stick to the base or environment provided endpoint.
-            otlp_exporter = HTTPSpanExporter(endpoint=endpoint)
-            print(f"TRACING: Using HTTP Exporter for endpoint {endpoint}")
+            http_endpoint = _normalize_http_trace_endpoint(endpoint)
+            otlp_exporter = HTTPSpanExporter(endpoint=http_endpoint)
+            print(f"TRACING: Using HTTP Exporter for endpoint {http_endpoint}")
 
         tracer_provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
 
@@ -293,7 +322,7 @@ def setup_tracing(
         except Exception as e:
             print(f"Redis instrumentation failed: {e}")
 
-    if _asyncio_available:
+    if _asyncio_available and not _truthy_env("VO3LK3R_TEST_MODE", "0"):
         try:
             _asyncio_instrumentor.instrument(tracer_provider=tracer_provider)
         except Exception as e:
@@ -330,8 +359,18 @@ def shutdown_tracing() -> None:
     """
     global _tracer_provider
     if _tracer_provider is not None:
-        _tracer_provider.force_flush()
-        _tracer_provider.shutdown()
+        try:
+            _tracer_provider.force_flush(timeout_millis=1000)
+        except TypeError:
+            _tracer_provider.force_flush()
+        except Exception:
+            pass
+        try:
+            _tracer_provider.shutdown(timeout_millis=1000)
+        except TypeError:
+            _tracer_provider.shutdown()
+        except Exception:
+            pass
         _tracer_provider = None
 
 

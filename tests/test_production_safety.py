@@ -45,7 +45,7 @@ class TestProductionSafetyPhase111:
         orchestrator = AgentOrchestrator()
 
         # Create a minimal workflow
-        config = AgentConfig(name="test_agent", agent_type="TestAgent")
+        AgentConfig(name="test_agent", agent_type="TestAgent")
 
         # PHASE 111 should run and validate governance structure
         # This test simply verifies the orchestrator initializes without bypassing checks
@@ -69,7 +69,7 @@ class TestProductionSafetyPhase120:
         # Ensure test mode is disabled
         assert os.getenv("VO3LK3R_TEST_MODE") != "1"
 
-        orchestrator = AgentOrchestrator()
+        AgentOrchestrator()
         budget_auditor = get_budget_auditor()
 
         # PHASE 120 should be available and functional
@@ -95,7 +95,7 @@ class TestProductionSafetyPhase117:
         # Ensure test mode is disabled
         assert os.getenv("VO3LK3R_TEST_MODE") != "1"
 
-        orchestrator = AgentOrchestrator()
+        AgentOrchestrator()
         compliance = get_compliance_guardrails()
 
         # PHASE 117 should be available
@@ -133,7 +133,6 @@ class TestProductionSafetyPhase130Atomic:
         interlock = OmegaInterlock()
 
         # Mock the update_safety to keep it locked
-        original_update = interlock.update_safety
 
         async def mock_update(*args, **kwargs):
             # Just set LOCKED without calling original update
@@ -161,7 +160,6 @@ class TestEvalCounterRaceCondition:
         mesh = EvaluationMesh()
 
         # Track eval_ids from concurrent submissions
-        eval_ids = []
 
         async def submit_eval(index: int):
             await mesh.submit_evaluation(

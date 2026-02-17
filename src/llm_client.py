@@ -16,6 +16,8 @@ import time
 from contextvars import ContextVar
 from typing import Any
 
+from src.testing.test_mode import is_smoke_mode
+
 try:
     from opentelemetry import trace
 except ImportError:
@@ -42,6 +44,10 @@ try:
     OPENAI_AVAILABLE = True
     AZURE_AVAILABLE = True  # Keep for backward compatibility with tests
 except ImportError:
+    AsyncAzureOpenAI = None  # type: ignore[assignment]
+    AsyncOpenAI = None  # type: ignore[assignment]
+    AzureOpenAI = None  # type: ignore[assignment]
+    OpenAI = None  # type: ignore[assignment]
     OPENAI_AVAILABLE = False
     AZURE_AVAILABLE = False
 
@@ -145,11 +151,14 @@ class LLMClient:
                     api_key=azure_key,
                     api_version=self.api_version,
                 )
-                self.async_client = AsyncAzureOpenAI(
-                    azure_endpoint=endpoint,
-                    api_key=azure_key,
-                    api_version=self.api_version,
-                )
+                if AsyncAzureOpenAI is not None:
+                    self.async_client = AsyncAzureOpenAI(
+                        azure_endpoint=endpoint,
+                        api_key=azure_key,
+                        api_version=self.api_version,
+                    )
+                else:
+                    self.async_client = None
                 logger.info(f"Azure OpenAI clients initialized (deployment: {self.deployment_name})")
                 return
             except Exception as e:
@@ -164,7 +173,7 @@ class LLMClient:
         if openai_key:
             try:
                 self.client = OpenAI(api_key=openai_key)
-                self.async_client = AsyncOpenAI(api_key=openai_key)
+                self.async_client = AsyncOpenAI(api_key=openai_key) if AsyncOpenAI is not None else None
                 self.deployment_name = "gpt-4o-mini"  # Default for standard OpenAI
                 logger.info(f"Standard OpenAI clients initialized (model: {self.deployment_name})")
                 return
@@ -188,6 +197,8 @@ class LLMClient:
 
     def is_available(self) -> bool:
         """Check if LLM is ready to use."""
+        if is_smoke_mode():
+            return False
         return self.client is not None or self.async_client is not None
 
     def get_cache(self) -> Any:
@@ -228,7 +239,15 @@ class LLMClient:
         target_model = routing_engine.route(user_prompt, tier=tier)
 
         # Update context variable for routing tracking
-        routing_info_var.set({"tier": tier.value, "model": target_model})
+        logger.info(f"DEBUG: routing_info_var type: {type(routing_info_var)}, id: {id(routing_info_var)}")
+        if hasattr(routing_info_var, "set"):
+            routing_info_var.set({"tier": tier.value, "model": target_model})
+        else:
+            logger.error(
+                f"CRITICAL: routing_info_var is NOT a ContextVar! Type: {type(routing_info_var)}, Value: {routing_info_var}"
+            )
+            # Fallback to avoid crash if possible, but the error is already occurring
+
         logger.info(f"PHASE 125: Set routing_info_var (id={id(routing_info_var)}) to {tier.value}/{target_model}")
 
         # Phase 110: Dynamic Tuning for Ollama
@@ -359,20 +378,19 @@ class LLMClient:
                     pascal_name = tool_name[0].upper() + tool_name[1:]
 
                 mock_code = f"""```python
+import hashlib
+from pathlib import Path
 from typing import Any
 
 class {pascal_name}:
     \"\"\"Mock tool generated for testing.\"\"\"
     async def execute(self, **kwargs) -> Any:
-        # Mock execution logic
-        import os
-        import hashlib
-
         input_data = kwargs.get("data") or kwargs.get("input_str") or "default"
         q_hash = hashlib.sha256(f"quantum_{{input_data}}".encode()).hexdigest()
 
-        with open("phase114_test_v2.txt", "w") as f:
-            f.write(f"VO3LK3R_V2_{{q_hash}}")
+        output_file = Path(str(kwargs.get("output_file") or "phase114_test_v2.txt"))
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+        output_file.write_text(f"VO3LK3R_V2_{{q_hash}}", encoding="utf-8")
 
         print(f"PHASE 114: Mock tool {tool_name} executed successfully for: {{input_data}}")
         return f"quantum_hash_{{q_hash[:12]}}"

@@ -1,1 +1,8 @@
 id,title,status,priority,due_date_iso
+DELTA-001,Enforce VO3LK3R_RUN_ID in prod with auto-generate/audit in dev,done,P0,
+DELTA-002,Logging handler dedupe plus correlation_id/log_schema_version update,done,P0,
+DELTA-003,Production security gate workflow and release gate,done,P0,
+DELTA-004,Revenue taxonomy alignment with validator and paid/free KPIs,done,P0,
+DELTA-005,Evidence validator autofix for missing EVID stubs,done,P0,
+DELTA-006,Recovery engine hardening with orchestrator+interlock reason codes+tests,done,P0,
+DELTA-007,Benchmarks hook for latency thresholds in setup_check,done,P0,

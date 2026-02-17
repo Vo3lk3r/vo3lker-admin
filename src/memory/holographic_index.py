@@ -42,7 +42,13 @@ class HolographicMemoryManager(MemoryInterface):
         # 1. Add to base memory
         mem_id = self.base_memory.add(content, final_metadata)
 
-        # 2. Check for clustering (simplified for Phase 112/139)
+        # 2. Trigger holographic synthesis in background if it's a significant type
+        topic = final_metadata.get("topic") or final_metadata.get("swarm_id")
+        if topic and final_metadata.get("type") in ("neural_state", "insight", "report"):
+            import asyncio
+
+            asyncio.create_task(self.synthesize_holographic_nodes(topic))
+
         return mem_id
 
     async def synthesize_holographic_nodes(self, topic: str):
@@ -185,7 +191,7 @@ class HolographicMemoryManager(MemoryInterface):
                     new_meta["last_accessed"] = datetime.now().isoformat()
                     try:
                         self.base_memory.update_metadata(item.id, new_meta)
-                    except:
+                    except Exception:
                         pass
 
         return combined[:limit]

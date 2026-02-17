@@ -19,3 +19,5 @@ Das vollständige Manuskript und die Kapitel des Vo3lk3r-Buchs in verschiedenen 
 ## 🤖 Agenten-Nutzung
 Die Agenten (insb. `LegalNavigatorAgent` und `ContentProducerAgent`) scannen dieses Verzeichnis automatisch bei relevanten Anfragen.
 
+## 🔐 Policy
+Siehe `docs/knowledge_base/KB_POLICY.md` für Klassifizierung, Zugriff und PII-Regeln.

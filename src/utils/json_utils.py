@@ -7,12 +7,16 @@ from typing import Any
 logger = logging.getLogger("JsonUtils")
 
 
-def parse_json_robustly(text: str) -> dict[str, Any] | None:
+def parse_json_robustly(text: Any) -> dict[str, Any] | list[Any] | None:
     """
     Robustly extracts and parses JSON from LLM output.
     Handles markdown wrappers, comments, single quotes, and trailing commas.
     """
-    if not text:
+    if text is None:
+        return None
+    if not isinstance(text, str):
+        text = str(text)
+    if not text.strip():
         return None
 
     # 1. Basic cleanup
@@ -33,7 +37,8 @@ def parse_json_robustly(text: str) -> dict[str, Any] | None:
 
     # 3. Try standard JSON parse first
     try:
-        return json.loads(text)
+        parsed = json.loads(text)
+        return parsed if isinstance(parsed, dict | list) else None
     except json.JSONDecodeError:
         pass
 
@@ -59,44 +64,58 @@ def parse_json_robustly(text: str) -> dict[str, Any] | None:
         try:
             # Clean and try to parse
             cleaned_block = _clean_json_string(block)
-            return json.loads(cleaned_block)
+            parsed = json.loads(cleaned_block)
+            if isinstance(parsed, dict | list):
+                return parsed
         except Exception:
             continue
 
     # Fallback to the old "first { to last }" method if regex failed
     start_brace = text.find("{")
     end_brace = text.rfind("}")
+    start_bracket = text.find("[")
+    end_bracket = text.rfind("]")
 
-    if start_brace != -1 and end_brace != -1 and end_brace > start_brace:
-        json_str = text[start_brace : end_brace + 1]
+    object_slice = (
+        text[start_brace : end_brace + 1] if start_brace != -1 and end_brace != -1 and end_brace > start_brace else ""
+    )
+    array_slice = (
+        text[start_bracket : end_bracket + 1]
+        if start_bracket != -1 and end_bracket != -1 and end_bracket > start_bracket
+        else ""
+    )
+
+    if array_slice and object_slice:
+        # Prefer the earliest enclosing JSON-looking block in mixed free text outputs.
+        json_str = array_slice if start_bracket < start_brace else object_slice
+    elif array_slice:
+        json_str = array_slice
+    elif object_slice:
+        json_str = object_slice
     else:
-        # Try finding array if no object
-        start_bracket = text.find("[")
-        end_bracket = text.rfind("]")
-        if start_bracket != -1 and end_bracket != -1 and end_bracket > start_bracket:
-            json_str = text[start_bracket : end_bracket + 1]
-        else:
-            json_str = text
+        json_str = text
 
     # 5. Clean common LLM artifacts
     json_str = _clean_json_string(json_str)
 
     # 6. Try parsing again after cleaning
     try:
-        return json.loads(json_str)
+        parsed = json.loads(json_str)
+        return parsed if isinstance(parsed, dict | list) else None
     except json.JSONDecodeError:
         pass
 
     # 7. Advanced: Handle single quotes and trailing commas
     try:
         cleaned = _aggressive_clean(json_str)
-        return json.loads(cleaned)
+        parsed = json.loads(cleaned)
+        return parsed if isinstance(parsed, dict | list) else None
     except Exception:
         # 8. Final attempt: literal_eval
         try:
             # literal_eval handles single quotes and True/False/None natively
             data = ast.literal_eval(json_str)
-            if isinstance(data, (dict, list)):
+            if isinstance(data, dict | list):
                 return data
         except Exception:
             pass

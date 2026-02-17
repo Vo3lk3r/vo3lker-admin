@@ -41,31 +41,56 @@ def save_run_summary(
     Returns:
         Path to the saved summary file.
     """
-    duration = end_time - start_time
+    safe_run_id = str(run_id or "unknown").strip() or "unknown"
+    safe_modules = modules_executed if isinstance(modules_executed, list) else []
+    safe_modules = [str(m) for m in safe_modules if str(m).strip()]
+    safe_config = config_snapshot if isinstance(config_snapshot, dict) else {}
+    try:
+        safe_exit_code = int(exit_code)
+    except Exception:
+        safe_exit_code = 1
+    try:
+        safe_input_files = max(0, int(input_files))
+    except Exception:
+        safe_input_files = 0
+    try:
+        safe_processed_files = max(0, int(processed_files))
+    except Exception:
+        safe_processed_files = 0
+
+    try:
+        safe_start_time = float(start_time)
+    except Exception:
+        safe_start_time = 0.0
+    try:
+        safe_end_time = float(end_time)
+    except Exception:
+        safe_end_time = safe_start_time
+    duration = max(0.0, safe_end_time - safe_start_time)
 
     summary = {
-        "run_id": run_id,
+        "run_id": safe_run_id,
         "vo3lkr_version": __version__,
-        "timestamp_start_iso": datetime.fromtimestamp(start_time).isoformat(),
-        "timestamp_end_iso": datetime.fromtimestamp(end_time).isoformat(),
+        "timestamp_start_iso": datetime.fromtimestamp(safe_start_time).isoformat(),
+        "timestamp_end_iso": datetime.fromtimestamp(safe_end_time).isoformat(),
         "duration_seconds": round(duration, 3),
-        "exit_code": exit_code,
-        "status": "SUCCESS" if exit_code == 0 else "FAILURE",
+        "exit_code": safe_exit_code,
+        "status": "SUCCESS" if safe_exit_code == 0 else "FAILURE",
         "environment": {
             "python_version": sys.version.split()[0],
             "platform": platform.platform(),
             "user": os.environ.get("USERNAME") or os.environ.get("USER"),
         },
         "metrics": {
-            "input_files": input_files,
-            "processed_files": processed_files,
-            "modules_executed": modules_executed,
+            "input_files": safe_input_files,
+            "processed_files": safe_processed_files,
+            "modules_executed": safe_modules,
         },
-        "config_snapshot": config_snapshot or {},
+        "config_snapshot": safe_config,
     }
 
     # Ensure directory exists
-    run_dir = output_dir / f"run_{run_id}"
+    run_dir = output_dir / f"run_{safe_run_id}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
     summary_path = run_dir / "summary.json"

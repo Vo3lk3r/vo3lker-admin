@@ -105,13 +105,17 @@ class AutonomousTrainer:
                 "agent_results": {k: str(v) for k, v in result.agent_results.items()},
                 "error": result.error,
             }
-            output_file.write_text(json.dumps(result_dict, indent=2))
+            output_file.write_text(json.dumps(result_dict, indent=2), encoding="utf-8")
 
             # 3. Trigger Evolution every 5 rounds
             if round_num % 5 == 0:
                 logger.info(f"PHASE 112: Triggering Evolution Cycle at round {round_num}")
-                evolution_result = await self.evolution_engine.run_evolution_cycle()
-                logger.info(f"PHASE 112: Evolution result: {evolution_result}")
+                try:
+                    evolution_result = await self.evolution_engine.run_evolution_cycle()
+                    logger.info(f"PHASE 112: Evolution result: {evolution_result}")
+                except Exception as e:
+                    # Evolution should not invalidate a successful workflow round.
+                    logger.error(f"PHASE 112: Evolution cycle failed at round {round_num}: {e}")
 
             return result.success
         except Exception as e:

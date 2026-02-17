@@ -1,0 +1,127 @@
+meta:
+  year: 2026
+  owner: Strategy
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+
+priority_criteria:
+  - name: impact
+    description: Business or system impact of the initiative.
+  - name: risk
+    description: Risk of failure, regression, or compliance issues.
+  - name: dependency
+    description: Downstream tasks blocked if not completed.
+  - name: effort
+    description: Relative delivery effort (lower effort prioritized).
+
+roadmap:
+  - id: R1
+    name: Reliability Baseline
+    priority: P0
+    objective: Stabilize core tests, gates, and workflows.
+    dependencies: []
+    risks: ["test flakiness", "interlock false positives"]
+    outcomes:
+      - "Smoke suite consistently green"
+      - "CI gate failures reduced"
+      - "Deterministic outputs for critical workflows"
+
+  - id: R2
+    name: Observability Coverage
+    priority: P0
+    objective: Ensure full tracing and health visibility for key services.
+    dependencies: ["R1"]
+    risks: ["missing traces", "undetected latency regressions"]
+    outcomes:
+      - "Standard health endpoints"
+      - "Trace spans across orchestrator workflows"
+      - "Latency baselines documented"
+
+  - id: R3
+    name: Compliance Integrity
+    priority: P0
+    objective: Guarantee auditability and SSOT consistency.
+    dependencies: ["R1"]
+    risks: ["evidence gaps", "policy drift"]
+    outcomes:
+      - "SSOT audits always pass"
+      - "Evidence manifest validated"
+      - "Rollback path for SSOT changes"
+
+  - id: R4
+    name: Revenue Instrumentation
+    priority: P1
+    objective: Make revenue signals reliable and actionable.
+    dependencies: ["R1", "R3"]
+    risks: ["schema drift", "misreported KPIs"]
+    outcomes:
+      - "Normalized revenue logs"
+      - "KPI schema validated"
+      - "Monthly revenue snapshot"
+
+  - id: R5
+    name: Workflow Automation Scale
+    priority: P1
+    objective: Expand automation coverage for repeatable tasks.
+    dependencies: ["R1", "R2"]
+    risks: ["orchestrator overload", "unexpected side effects"]
+    outcomes:
+      - "More workflows in autopilot"
+      - "Safe dry-run validation"
+      - "Lower manual ops time"
+
+  - id: R6
+    name: Security Hardening
+    priority: P1
+    objective: Reduce security risks in code and ops.
+    dependencies: ["R1", "R2"]
+    risks: ["secret leakage", "insufficient guardrails"]
+    outcomes:
+      - "Secret scanning enforced"
+      - "Policies for sensitive actions"
+      - "Reduced false positives"
+
+  - id: R7
+    name: Productization
+    priority: P2
+    objective: Prepare stable packaging and deployment practices.
+    dependencies: ["R1", "R2", "R3"]
+    risks: ["release instability", "dependency drift"]
+    outcomes:
+      - "Release checklist"
+      - "Versioned artifacts"
+      - "Stable install/update path"
+
+  - id: R8
+    name: Growth Enablement
+    priority: P2
+    objective: Improve marketing and funnel execution.
+    dependencies: ["R4"]
+    risks: ["unmeasured conversion", "content drift"]
+    outcomes:
+      - "Funnel metrics tracked"
+      - "Content cadence stabilized"
+      - "ROI feedback loops"
+
+  - id: R9
+    name: Performance Optimization
+    priority: P2
+    objective: Reduce p95 latency in critical workflows.
+    dependencies: ["R2"]
+    risks: ["regressions", "premature optimization"]
+    outcomes:
+      - "Top 3 bottlenecks fixed"
+      - "Regression alerts in place"
+      - "Documented baselines"
+
+  - id: R10
+    name: Strategic Expansion
+    priority: P3
+    objective: Explore new agent capabilities and integrations.
+    dependencies: ["R5", "R7"]
+    risks: ["scope creep", "integration instability"]
+    outcomes:
+      - "Validated new connectors"
+      - "New agent prototypes"
+      - "Integration readiness checklist"

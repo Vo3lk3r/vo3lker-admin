@@ -1,10 +1,13 @@
 import os
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
 from src.agent_orchestrator import AgentOrchestrator
 from src.agents.base import Agent, AgentConfig
+from src.governance.budget_auditor import get_budget_auditor
 from src.sovereignty_engine import get_sovereignty_engine
 
 
@@ -41,6 +44,10 @@ async def test_orchestrator_l2_blocking(orchestrator, sovereignty_engine):
         agent_name = "restricted_agent"
         agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="test goal"))
         orchestrator.register_agent(agent_name, agent)
+        await get_budget_auditor().economic_engine.allocate_budget(agent_name, 10.0)
+        orchestrator.adversarial_guard.scan = AsyncMock(
+            return_value=SimpleNamespace(is_safe=True, threat_level=0.0, reasoning="")
+        )
 
         # Set a policy that does NOT allow 'agent_execution'
         await sovereignty_engine.update_swarm_policy(
@@ -70,6 +77,10 @@ async def test_orchestrator_l2_allowing(orchestrator, sovereignty_engine):
         agent_name = "allowed_agent"
         agent = MockAgent(AgentConfig(name=agent_name, agent_type="mock", goal="test goal"))
         orchestrator.register_agent(agent_name, agent)
+        await get_budget_auditor().economic_engine.allocate_budget(agent_name, 10.0)
+        orchestrator.adversarial_guard.scan = AsyncMock(
+            return_value=SimpleNamespace(is_safe=True, threat_level=0.0, reasoning="")
+        )
 
         # Set a policy that ALLOWS 'agent_execution'
         await sovereignty_engine.update_swarm_policy(

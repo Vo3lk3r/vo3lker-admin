@@ -2,6 +2,8 @@ import asyncio
 import logging
 import time
 
+import pytest
+
 from src.agent_orchestrator import AgentOrchestrator
 from src.agents.base import Agent, AgentConfig, AgentResult
 from src.shared_state import get_shared_state_manager
@@ -24,9 +26,6 @@ class MockAgent(Agent):
             output={"processed": True, "agent": self.config.name},
             duration_seconds=delay,
         )
-
-
-import pytest
 
 
 @pytest.mark.asyncio
@@ -64,7 +63,7 @@ async def test_parallel_execution():
     await state_manager.set("C_delay", 0.1)
 
     # Start timing just before workflow execution
-    start_time = time.time()
+    time.time()
     result = await orchestrator.run_workflow(
         ["A", "B", "C"], initial_state={"A_delay": 0.5, "B_delay": 0.5, "C_delay": 0.1}
     )

@@ -75,7 +75,6 @@ async def test_redis_backend_load_with_decryption():
     backend._key_prefix = "test_vo3lkr"
 
     manager = get_quantum_manager()
-    test_key = "app.config.api_key"
     test_val = "sk-12345"
     encrypted_val = manager.encrypt_data(test_val)
 
@@ -89,7 +88,6 @@ async def test_redis_backend_load_with_decryption():
     assert backend.get("app.config.api_key") == test_val
 
     # Test legacy fallback
-    legacy_key = "legacy.data"
     legacy_val = {"old": "school"}
     mock_redis.keys.return_value = ["test_vo3lkr:legacy.data"]
     mock_redis.get.return_value = json.dumps(legacy_val)

@@ -1,0 +1,199 @@
+diff --git a/dashboard/backend/routers/metrics.py b/dashboard/backend/routers/metrics.py
+index 1111111..2222222 100644
+--- a/dashboard/backend/routers/metrics.py
++++ b/dashboard/backend/routers/metrics.py
+@@ -1,20 +1,220 @@
++import os
++import time
++import threading
++from typing import Dict, Any
++
++from fastapi import APIRouter, Response
++
++# Prometheus (Observability / Überwachung)
++try:
++    from prometheus_client import (
++        Counter,
++        Gauge,
++        Histogram,
++        REGISTRY,
++        generate_latest,
++        CONTENT_TYPE_LATEST,
++        start_http_server,
++    )
++    _PROM_OK = True
++except Exception:
++    _PROM_OK = False
++
++router = APIRouter()
++
++# -----------------------------------------------------------------------------
++# Safety / Safe Life Pack
++# -----------------------------------------------------------------------------
++def _env_flag(name: str, default: str = "0") -> bool:
++    return os.getenv(name, default).strip() in ("1", "true", "TRUE", "yes", "YES", "on", "ON")
++
++def _env_int(name: str, default: str) -> int:
++    try:
++        return int(os.getenv(name, default))
++    except Exception:
++        return int(default)
++
++# -----------------------------------------------------------------------------
++# Prometheus metrics registry
++# -----------------------------------------------------------------------------
++_METRICS_STARTED = False
++_METRICS_LOCK = threading.Lock()
++
++if _PROM_OK:
++    # Core workflow counters
++    VO3LK3R_WORKFLOWS_TOTAL = Counter(
++        "vo3lkr_workflows_total",
++        "Anzahl Workflow-Runs (Arbeitsablauf-Ausführungen), pro Status",
++        ["workflow", "status"],
++        registry=REGISTRY,
++    )
++    VO3LK3R_WORKFLOWS_INFLIGHT = Gauge(
++        "vo3lkr_workflows_inflight",
++        "Workflows aktuell in Bearbeitung (inflight)",
++        ["workflow"],
++        registry=REGISTRY,
++    )
++    VO3LK3R_WORKFLOW_SECONDS = Histogram(
++        "vo3lkr_workflow_seconds",
++        "Laufzeit von Workflows in Sekunden",
++        ["workflow", "status"],
++        buckets=(0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 60, 120, 300),
++        registry=REGISTRY,
++    )
++
++    # Safe Life Pack Signals
++    VO3LK3R_SAFE_FLAGS = Gauge(
++        "vo3lkr_safe_flags",
++        "Safety-Flags (0/1): SAFE_LIFE_PACK, AUTOPILOT_OFF, PANIC_BUTTON, OMEGA_INTERLOCK",
++        ["flag"],
++        registry=REGISTRY,
++    )
++
++    # Energy / Gate signals
++    VO3LK3R_ENERGY_LEVEL = Gauge(
++        "vo3lkr_energy_level",
++        "Energy Level (Energie-Level) 0..100",
++        registry=REGISTRY,
++    )
++
++    # Decision/Gate C (example, can be wired later)
++    VO3LK3R_GATE_BLOCKED = Gauge(
++        "vo3lkr_gate_blocked",
++        "Gate blocked (Gate gesperrt) 0/1",
++        ["gate"],
++        registry=REGISTRY,
++    )
++
++def _start_metrics_server_once():
++    '''
++    Optional standalone HTTP server for Prometheus metrics.
++    Env:
++      VO3LK3R_DASHBOARD_METRICS_ENABLED=1
++      VO3LK3R_DASHBOARD_METRICS_PORT=8502
++    Notes:
++      - If you already expose /metrics via FastAPI route, you can disable this.
++    '''
++    global _METRICS_STARTED
++    if not _PROM_OK:
++        return
++    enabled = _env_flag("VO3LK3R_DASHBOARD_METRICS_ENABLED", "0")
++    if not enabled:
++        return
++    port = _env_int("VO3LK3R_DASHBOARD_METRICS_PORT", "8502")
++    with _METRICS_LOCK:
++        if _METRICS_STARTED:
++            return
++        start_http_server(port)
++        _METRICS_STARTED = True
++
++def _refresh_signal_metrics():
++    '''Refresh gauges from env flags (safe for hot reload).'''
++    if not _PROM_OK:
++        return
++    # Re-read flags on each call for drift tolerance
++    safe_life_pack = 1 if _env_flag("SAFE_LIFE_PACK", "1") else 0
++    autopilot_off = 1 if _env_flag("AUTOPILOT_OFF", "0") else 0
++    panic = 1 if (_env_flag("VO3LK3R_PANIC", "0") or _env_flag("PANIC_BUTTON", "0")) else 0
++    omega = 1 if (_env_flag("OMEGA_INTERLOCK", "0") or _env_flag("VO3LK3R_OMEGA_INTERLOCK", "0")) else 0
++
++    VO3LK3R_SAFE_FLAGS.labels(flag="SAFE_LIFE_PACK").set(safe_life_pack)
++    VO3LK3R_SAFE_FLAGS.labels(flag="AUTOPILOT_OFF").set(autopilot_off)
++    VO3LK3R_SAFE_FLAGS.labels(flag="PANIC_BUTTON").set(panic)
++    VO3LK3R_SAFE_FLAGS.labels(flag="OMEGA_INTERLOCK").set(omega)
++
++    try:
++        energy = int(os.getenv("VO3LK3R_ENERGY_LEVEL", "50"))
++    except Exception:
++        energy = 50
++    energy = max(0, min(100, energy))
++    VO3LK3R_ENERGY_LEVEL.set(energy)
++
++    # Gate C example: block if panic/omega/autopilot_off
++    gate_c_block = 1 if (panic or omega or autopilot_off) else 0
++    VO3LK3R_GATE_BLOCKED.labels(gate="C").set(gate_c_block)
++
++@router.get("/metrics")
++def metrics() -> Response:
++    '''Prometheus scrape endpoint.'''
++    if not _PROM_OK:
++        return Response(content=b"# prometheus_client not installed\n", media_type="text/plain")
++    _start_metrics_server_once()
++    _refresh_signal_metrics()
++    output = generate_latest(REGISTRY)
++    return Response(content=output, media_type=CONTENT_TYPE_LATEST)
++
++@router.get("/metrics/status")
++def metrics_status() -> Dict[str, Any]:
++    '''JSON status endpoint for the frontend (Wallboard).'''
++    safe_life_pack = _env_flag("SAFE_LIFE_PACK", "1")
++    autopilot_off = _env_flag("AUTOPILOT_OFF", "0")
++    panic = _env_flag("VO3LK3R_PANIC", "0") or _env_flag("PANIC_BUTTON", "0")
++    omega = _env_flag("OMEGA_INTERLOCK", "0") or _env_flag("VO3LK3R_OMEGA_INTERLOCK", "0")
++    try:
++        energy = int(os.getenv("VO3LK3R_ENERGY_LEVEL", "50"))
++    except Exception:
++        energy = 50
++    energy = max(0, min(100, energy))
++    gate_c_blocked = bool(panic or omega or autopilot_off)
++    return {
++        "safe_life_pack": bool(safe_life_pack),
++        "autopilot_off": bool(autopilot_off),
++        "panic_button": bool(panic),
++        "omega_interlock": bool(omega),
++        "energy_level": energy,
++        "gate_c_blocked": gate_c_blocked,
++        "prometheus_client_available": _PROM_OK,
++    }
++
++def instrument_workflow(workflow_name: str):
++    '''
++    Decorator for workflow functions in orchestrator/runner.
++    Counts success/error, measures duration, tracks inflight.
++    '''
++    def _decorator(fn):
++        def _wrapped(*args, **kwargs):
++            if not _PROM_OK:
++                return fn(*args, **kwargs)
++            _start_metrics_server_once()
++            _refresh_signal_metrics()
++            VO3LK3R_WORKFLOWS_INFLIGHT.labels(workflow=workflow_name).inc()
++            t0 = time.perf_counter()
++            status = "success"
++            try:
++                return fn(*args, **kwargs)
++            except Exception:
++                status = "error"
++                raise
++            finally:
++                dt = time.perf_counter() - t0
++                VO3LK3R_WORKFLOW_SECONDS.labels(workflow=workflow_name, status=status).observe(dt)
++                VO3LK3R_WORKFLOWS_TOTAL.labels(workflow=workflow_name, status=status).inc()
++                VO3LK3R_WORKFLOWS_INFLIGHT.labels(workflow=workflow_name).dec()
++        return _wrapped
++    return _decorator

@@ -32,13 +32,18 @@ class SovereigntyAuditor:
         """
         Validates if a specific provider is allowed for the given sensitivity level.
         """
+        provider_norm = str(provider or "").strip().lower()
         allowed_providers = self.policy.get(data_sensitivity, [])
 
-        is_allowed = "*" in allowed_providers or provider in allowed_providers
+        is_allowed = "*" in allowed_providers or provider_norm in allowed_providers
 
         if not is_allowed:
-            msg = f"SOVEREIGNTY VIOLATION: Agent {agent_name} attempts to use provider '{provider}' for {data_sensitivity.name} data."
-            logger.error("sovereignty_violation", agent=agent_name, provider=provider, level=data_sensitivity.name)
+            logger.error(
+                "sovereignty_violation",
+                agent=str(agent_name),
+                provider=provider_norm,
+                level=data_sensitivity.name,
+            )
             if self.strict_mode:
                 return False
 
@@ -49,16 +54,29 @@ class SovereigntyAuditor:
         Performs a pre-flight audit of an entire workflow.
         """
         violations = []
-        for step in workflow_data.get("steps", []):
-            sensitivity = SensitivityLevel[step.get("sensitivity", "INTERNAL")]
-            provider = step.get("provider", "openai")  # Default
+        steps = workflow_data.get("steps", []) if isinstance(workflow_data, dict) else []
+        if not isinstance(steps, list):
+            return []
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            step_id = str(step.get("id", "unknown_step"))
+            sensitivity = self._parse_sensitivity(step.get("sensitivity", "INTERNAL"))
+            provider = str(step.get("provider", "openai")).strip().lower()  # Default
 
-            if not self.validate_step(step["id"], provider, sensitivity):
+            if not self.validate_step(step_id, provider, sensitivity):
                 violations.append(
-                    {"step_id": step["id"], "violation": f"Provider '{provider}' not allowed for {sensitivity.name}"}
+                    {"step_id": step_id, "violation": f"Provider '{provider}' not allowed for {sensitivity.name}"}
                 )
 
         return violations
+
+    @staticmethod
+    def _parse_sensitivity(value: Any) -> SensitivityLevel:
+        if isinstance(value, SensitivityLevel):
+            return value
+        text = str(value or "INTERNAL").strip().upper()
+        return SensitivityLevel.__members__.get(text, SensitivityLevel.INTERNAL)
 
 
 # Global instance

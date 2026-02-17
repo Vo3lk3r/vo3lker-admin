@@ -53,7 +53,7 @@ async def test_phase_124_doc_synthesis():
         assert "# Agent: doc_test_agent" in content
     else:
         print("FAILURE: Documentation file NOT found!")
-        assert False, "Documentation file was not generated."
+        raise AssertionError("Documentation file was not generated.")
 
     # 3. Test manual synthesis (Phase 77/124)
     print("\nTesting swarm manual synthesis...")

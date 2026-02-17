@@ -1,0 +1,12 @@
+{
+  "include": [
+    "dashboard/backend/routers/metrics.py",
+    "dashboard/backend/tests/test_metrics_endpoint.py"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    ".venv"
+  ],
+  "typeCheckingMode": "basic",
+  "reportMissingTypeStubs": false
+}

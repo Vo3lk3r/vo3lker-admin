@@ -38,10 +38,12 @@ class HotFixEngine:
         Returns:
             A status report of the fix application.
         """
+        if not isinstance(diagnosis, dict):
+            return {"status": "failed", "reason": "Invalid diagnosis payload."}
         if not diagnosis.get("self_healing_possible"):
             return {"status": "skipped", "reason": "Self-healing not possible according to diagnosis."}
 
-        action = diagnosis.get("action", "")
+        action = str(diagnosis.get("action", "")).strip()
         if not action:
             return {"status": "failed", "reason": "No action specified in diagnosis."}
 
@@ -63,28 +65,40 @@ class HotFixEngine:
         """
         Applies a configuration fix (e.g., 'key=value').
         """
+        config_instr = str(config_instr or "").strip()
         if "=" not in config_instr:
             raise HotFixError(f"Invalid config instruction: {config_instr}")
 
         key, value = config_instr.split("=", 1)
         key = key.strip()
         value = value.strip()
+        if not key:
+            raise HotFixError(f"Invalid config key in instruction: {config_instr}")
 
-        # Try to parse value as JSON if it looks like it
-        try:
-            if value.lower() in ("true", "false"):
-                parsed_value = value.lower() == "true"
-            elif value.isdigit():
-                parsed_value = int(value)
-            else:
-                parsed_value = json.loads(value)
-        except json.JSONDecodeError:
-            parsed_value = value
+        parsed_value = self._parse_value(value)
 
         async with self.state_manager.transaction() as state:
             state[key] = parsed_value
 
         return {"status": "success", "action": f"Updated config key '{key}' to '{parsed_value}'"}
+
+    @staticmethod
+    def _parse_value(value: str) -> Any:
+        text = str(value).strip()
+        low = text.lower()
+        if low in ("true", "false"):
+            return low == "true"
+        try:
+            if text and "." not in text:
+                return int(text)
+            if text:
+                return float(text)
+        except ValueError:
+            pass
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            return text
 
 
 _engine: HotFixEngine | None = None

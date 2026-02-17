@@ -19,11 +19,15 @@ def generate_dashboard():
     # 1. Revenue Analytics
     try:
         rev_df = pd.read_csv(revenue_file)
-        total_rev = rev_df["Amount"].sum()
-        rev_by_currency = rev_df.groupby("Currency")["Amount"].sum().to_dict()
+        amount_col = "Amount" if "Amount" in rev_df.columns else None
+        currency_col = "Currency" if "Currency" in rev_df.columns else None
+        total_rev = float(rev_df[amount_col].sum()) if amount_col else 0.0
+        rev_by_currency = (
+            rev_df.groupby(currency_col)[amount_col].sum().to_dict() if amount_col and currency_col else {}
+        )
         recent_rev = rev_df.tail(3).to_dict("records")
     except Exception:
-        total_rev = 0
+        total_rev = 0.0
         rev_by_currency = {}
         recent_rev = []
 
@@ -32,10 +36,16 @@ def generate_dashboard():
         audit_df = pd.read_csv(audit_file)
         total_events = len(audit_df)
         recent_audits = audit_df.tail(10)
-        success_rate = (audit_df["result"] == "SUCCESS").mean() * 100
+        if "result" in audit_df.columns and total_events > 0:
+            success_rate = float((audit_df["result"] == "SUCCESS").mean() * 100)
+        else:
+            success_rate = 0.0
 
         # Health Status calculation
-        recent_success_rate = (recent_audits["result"] == "SUCCESS").mean() * 100
+        if "result" in recent_audits.columns and len(recent_audits) > 0:
+            recent_success_rate = float((recent_audits["result"] == "SUCCESS").mean() * 100)
+        else:
+            recent_success_rate = 0.0
         if recent_success_rate == 100:
             health_status = "🟢 OPERATIONAL"
         elif recent_success_rate > 80:
@@ -119,11 +129,16 @@ def generate_dashboard():
             try:
                 with open(wf_file, encoding="utf-8") as f:
                     wf_data = json.load(f)
+                    if not isinstance(wf_data, dict):
+                        wf_data = {}
+                    steps = wf_data.get("steps", [])
+                    if not isinstance(steps, list):
+                        steps = []
                     workflows_list.append(
                         {
                             "name": wf_data.get("name", wf_file.stem),
                             "id": wf_file.stem,
-                            "steps": len(wf_data.get("steps", [])),
+                            "steps": len(steps),
                         }
                     )
             except Exception:
@@ -131,9 +146,17 @@ def generate_dashboard():
 
     # Generate Markdown
     formatted_rev_breakdown = ", ".join([f"{curr}: {amt:,.2f}" for curr, amt in rev_by_currency.items()])
-    recent_rev_md = "\n".join(
-        [f"- {r['Date']}: {r['Amount']} {r['Currency']} (ID: {r['ID']}, Type: {r['Type']})" for r in recent_rev]
-    )
+    recent_rev_lines = []
+    for r in recent_rev:
+        if not isinstance(r, dict):
+            continue
+        date = r.get("Date", "N/A")
+        amount = r.get("Amount", "N/A")
+        currency = r.get("Currency", "N/A")
+        record_id = r.get("ID", "N/A")
+        record_type = r.get("Type", "N/A")
+        recent_rev_lines.append(f"- {date}: {amount} {currency} (ID: {record_id}, Type: {record_type})")
+    recent_rev_md = "\n".join(recent_rev_lines)
 
     wf_md = ""
     if workflows_list:
@@ -181,7 +204,10 @@ Status: {health_status}
 """
     if not recent_audits.empty:
         for _, row in recent_audits.tail(5).iloc[::-1].iterrows():
-            md += f"| {row['when']} | {row['what']} | {row['result']} |\n"
+            when = row.get("when", "N/A")
+            what = row.get("what", "N/A")
+            result = row.get("result", "N/A")
+            md += f"| {when} | {what} | {result} |\n"
 
     with open(output_file, "w", encoding="utf-8") as f:
         f.write(md)

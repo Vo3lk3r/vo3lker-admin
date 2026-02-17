@@ -1,10 +1,10 @@
 import json
 import logging
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from typing import Any
 
 from src.llm_client import LLMClient
-from src.memory.manager import get_memory_manager
 from src.prompts import render
 
 logger = logging.getLogger("NeuralSyncEngine")
@@ -35,7 +35,7 @@ class NeuralSyncEngine:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(NeuralSyncEngine, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -43,9 +43,11 @@ class NeuralSyncEngine:
         if self._initialized:
             return
         self._initialized = True
-        self.memory = get_memory_manager()
+        from src.memory.holographic_index import get_holographic_memory
+
+        self.memory = get_holographic_memory()
         self.llm = LLMClient()
-        logger.info("PHASE 133: NeuralSyncEngine initialized.")
+        logger.info("PHASE 133: NeuralSyncEngine initialized with Holographic Memory.")
 
     async def broadcast_swarm_state(self, state: NeuralState):
         """
@@ -73,17 +75,37 @@ class NeuralSyncEngine:
         except Exception as e:
             logger.error(f"PHASE 133: Failed to broadcast neural state: {e}")
 
-    async def get_relevant_neural_context(self, current_goal: str, limit: int = 3) -> list[NeuralState]:
+    async def get_relevant_neural_context(self, current_goal: str, limit: int = 5) -> list[NeuralState]:
         """
         Retrieves relevant neural states from other swarms to inform current operations.
+        PHASE 139: Prefers holographic nodes for condensed cross-swarm context.
         """
         try:
-            items = self.memory.search(f"TYPE: neural_state GOAL: {current_goal}", limit=limit)
+            # Search for both raw states and holographic summaries
+            search_query = f"TYPE: neural_state GOAL: {current_goal}"
+            items = self.memory.search(search_query, limit=limit)
+
             states = []
             for item in items:
-                if "data" in item.metadata:
+                # If it's a holographic node, it represents multiple states condensed
+                if item.metadata.get("type") == "holographic_node":
+                    # We create a pseudo-NeuralState from the holographic summary
+                    # This allows the existing synthesis logic to work with condensed data
+                    states.append(
+                        NeuralState(
+                            swarm_id=f"hologram_{item.metadata.get('topic', 'unknown')}",
+                            goal=current_goal,
+                            patterns=[item.content[:200] + "..."],  # Patterns are in the summary
+                            success_rate=item.metadata.get("avg_success_rate", 0.0),
+                            avg_latency=item.metadata.get("avg_latency", 0.0),
+                            config_snapshot={"is_holographic": True},
+                            timestamp=datetime.now().timestamp(),
+                        )
+                    )
+                elif "data" in item.metadata:
                     data = json.loads(item.metadata["data"])
                     states.append(NeuralState(**data))
+
             return states
         except Exception as e:
             logger.error(f"PHASE 133: Failed to retrieve neural context: {e}")

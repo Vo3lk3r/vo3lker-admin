@@ -23,7 +23,7 @@ class PersonaOptimizer:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(PersonaOptimizer, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -44,13 +44,20 @@ class PersonaOptimizer:
         Suggests an optimized prompt/persona based on resonance metrics and eval mesh data.
         """
         # 1. Gather Resonance Metrics
-        res_metrics = [m for m in self.resonance_engine.history if m.agent_name == agent_name]
-        avg_tone = sum(m.tone_score for m in res_metrics) / len(res_metrics) if res_metrics else 0.7
-        avg_align = sum(m.alignment_score for m in res_metrics) / len(res_metrics) if res_metrics else 0.7
+        history = getattr(self.resonance_engine, "history", [])
+        if not isinstance(history, list):
+            history = []
+        res_metrics = [m for m in history if getattr(m, "agent_name", None) == agent_name]
+
+        tone_values = [self._to_float(getattr(m, "tone_score", 0.7), default=0.7) for m in res_metrics]
+        align_values = [self._to_float(getattr(m, "alignment_score", 0.7), default=0.7) for m in res_metrics]
+        avg_tone = sum(tone_values) / len(tone_values) if tone_values else 0.7
+        avg_align = sum(align_values) / len(align_values) if align_values else 0.7
 
         # 2. Gather Eval Mesh Stats
         eval_stats = self.eval_mesh.get_agent_reputation(agent_name)
-        avg_eval_score = eval_stats.get("avg_score", 0.0)
+        eval_stats = eval_stats if isinstance(eval_stats, dict) else {}
+        avg_eval_score = self._to_float(eval_stats.get("avg_score", 0.0), default=0.0)
 
         # 3. Skip if performance is already excellent and we have few samples
         if avg_tone > 0.9 and avg_align > 0.9 and avg_eval_score > 0.9 and len(res_metrics) < 10:
@@ -61,15 +68,17 @@ class PersonaOptimizer:
             f"PHASE 118: Optimizing persona for {agent_name} (Tone: {avg_tone:.2f}, Align: {avg_align:.2f}, Eval: {avg_eval_score:.2f})"
         )
 
-        recent_sentiments = [m.sentiment for m in res_metrics[-5:]] if res_metrics else ["neutral"]
+        recent_sentiments = (
+            [str(getattr(m, "sentiment", "neutral")) for m in res_metrics[-5:]] if res_metrics else ["neutral"]
+        )
 
         system_prompt = render("persona_optimizer_system")
         user_prompt = render(
             "persona_optimizer_user",
             agent_name=agent_name,
             goal=goal,
-            current_prompt=current_prompt,
-            target_style=target_style,
+            current_prompt=str(current_prompt or ""),
+            target_style=str(target_style or "professional"),
             avg_tone=avg_tone,
             avg_align=avg_align,
             avg_eval_score=avg_eval_score,
@@ -78,19 +87,23 @@ class PersonaOptimizer:
 
         try:
             response = await self.llm_client.generate_async(system_prompt=system_prompt, user_prompt=user_prompt)
-            new_prompt = response.get("content", "") if isinstance(response, dict) else response
+            new_prompt_raw = response.get("content", "") if isinstance(response, dict) else response
+            new_prompt = str(new_prompt_raw or "").strip()
+            current_prompt_text = str(current_prompt or "")
 
-            if new_prompt and new_prompt != current_prompt:
-                if agent_name not in self.evolution_history:
+            if new_prompt and new_prompt != current_prompt_text:
+                if agent_name not in self.evolution_history or not isinstance(
+                    self.evolution_history.get(agent_name), list
+                ):
                     self.evolution_history[agent_name] = []
 
                 self.evolution_history[agent_name].append(
                     {
                         "timestamp": datetime.now().isoformat(),
-                        "old_prompt": current_prompt,
+                        "old_prompt": current_prompt_text,
                         "new_prompt": new_prompt,
                         "metrics": {"tone": avg_tone, "align": avg_align, "eval": avg_eval_score},
-                        "style": target_style,
+                        "style": str(target_style or "professional"),
                     }
                 )
 
@@ -103,6 +116,13 @@ class PersonaOptimizer:
         except Exception as e:
             logger.error(f"PHASE 118: Persona optimization failed for {agent_name}: {e}")
             return None
+
+    @staticmethod
+    def _to_float(value, default: float = 0.0) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
 
 
 _optimizer = None

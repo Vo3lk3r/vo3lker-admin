@@ -33,6 +33,7 @@ class OmegaInterlock:
         self._initialized = True
         self.status = InterlockStatus.SAFE
         self.reason: str | None = None
+        self.reason_codes: list[str] = []
         self.lock_timestamp: str | None = None
         self.metrics = {"drift": 0.0, "budget_usage": 0.0, "adversarial_score": 0.0}
 
@@ -143,31 +144,42 @@ class OmegaInterlock:
         if c_drift > self.DRIFT_THRESHOLD or c_budget > self.BUDGET_THRESHOLD or c_adv > self.ADVERSARIAL_THRESHOLD:
             if not self.is_locked():
                 reason = []
+                codes = []
                 if c_drift > self.DRIFT_THRESHOLD:
                     reason.append(f"Drift={c_drift:.2f}")
+                    codes.append("DRIFT_THRESHOLD")
                 if c_budget > self.BUDGET_THRESHOLD:
                     reason.append(f"Budget={c_budget:.2f}")
+                    codes.append("BUDGET_THRESHOLD")
                 if c_adv > self.ADVERSARIAL_THRESHOLD:
                     reason.append(f"Adversarial={c_adv:.2f}")
+                    codes.append("ADVERSARIAL_THRESHOLD")
 
                 self.status = InterlockStatus.LOCKED
                 self.reason = f"Threshold violation: {', '.join(reason)}"
+                self.reason_codes = codes
                 self.lock_timestamp = datetime.now(timezone.utc).isoformat()
                 logger.critical(f"PHASE 130 OMEGA INTERLOCK ACTIVATED: {self.reason}")
 
                 # Broadcast lock status to shared state
                 await state_manager.set("global:interlock:status", "HALTED")
                 await state_manager.set("global:interlock:reason", self.reason)
+                await state_manager.set("global:interlock:reason_code", codes[0] if len(codes) == 1 else "MULTIPLE")
+                await state_manager.set("global:interlock:reason_codes", codes)
         elif c_drift > 0.5 or c_budget > 0.8:
             self.status = InterlockStatus.WARNING
             self.reason = None
+            self.reason_codes = []
             asyncio.create_task(state_manager.set("global:interlock:status", "WARNING"))
         else:
             if self.status != InterlockStatus.SAFE:
                 asyncio.create_task(state_manager.set("global:interlock:status", "RUNNING"))
                 asyncio.create_task(state_manager.set("global:interlock:reason", None))
+                asyncio.create_task(state_manager.set("global:interlock:reason_code", None))
+                asyncio.create_task(state_manager.set("global:interlock:reason_codes", []))
             self.status = InterlockStatus.SAFE
             self.reason = None
+            self.reason_codes = []
 
     def is_action_allowed(self, action_risk_score: float = 0.1) -> bool:
         """Check if a specific action is allowed under current interlock status."""
@@ -195,22 +207,80 @@ class OmegaInterlock:
             except (ImportError, AttributeError):
                 drift = 0.0
 
+            # PHASE 131: Enhanced Real-time Alignment Monitoring
+            # Check for high-frequency drift updates in shared state
+            try:
+                from src.shared_state import get_shared_state_manager
+
+                sm = get_shared_state_manager()
+                recent_resonance = sm.get("global:recent_resonance_drift", 0.0)
+                if recent_resonance > 0.5:
+                    logger.warning(f"PHASE 131: High resonance drift detected: {recent_resonance}")
+                    drift = max(drift, recent_resonance)
+            except Exception:
+                pass
+
             # 2. Update internal safety state
-            # Use existing budget/adversarial metrics unless upstream systems update them.
             budget_usage = self.metrics.get("budget_usage", 0.0)
             adversarial_score = self.metrics.get("adversarial_score", 0.0)
             await self.update_safety(drift, budget_usage, adversarial_score)
 
             # 3. Check if current action (with its risk) is allowed
             if self.status == InterlockStatus.LOCKED:
-                return False, f"PHASE 130: ACTION BLOCKED - OMEGA INTERLOCK ACTIVE: {self.reason}"
+                msg = f"PHASE 130: ACTION BLOCKED - OMEGA INTERLOCK ACTIVE: {self.reason}"
+                logger.warning(msg)
+                try:
+                    from src.shared_state import get_shared_state_manager
+
+                    sm = get_shared_state_manager()
+                    await sm.set(
+                        "global:interlock:last_decision",
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "decision": "blocked",
+                            "reason": self.reason,
+                            "risk_score": action_risk_score,
+                        },
+                    )
+                except Exception:
+                    pass
+                return False, msg
 
             if action_risk_score > 0.8:
-                return (
-                    False,
-                    f"PHASE 130: ACTION REJECTED - Risk score {action_risk_score} too high for current safety level.",
-                )
+                msg = f"PHASE 130: ACTION REJECTED - Risk score {action_risk_score} too high for current safety level."
+                logger.warning(msg)
+                try:
+                    from src.shared_state import get_shared_state_manager
 
+                    sm = get_shared_state_manager()
+                    await sm.set(
+                        "global:interlock:last_decision",
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "decision": "rejected",
+                            "reason": "risk_score",
+                            "risk_score": action_risk_score,
+                        },
+                    )
+                except Exception:
+                    pass
+                return False, msg
+
+            try:
+                from src.shared_state import get_shared_state_manager
+
+                sm = get_shared_state_manager()
+                await sm.set(
+                    "global:interlock:last_decision",
+                    {
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "decision": "allowed",
+                        "reason": None,
+                        "risk_score": action_risk_score,
+                    },
+                )
+            except Exception:
+                pass
             return True, "SAFE"
 
     async def release_interlock(self, authorization_token: str):
@@ -244,6 +314,7 @@ class OmegaInterlock:
         """
         self.status = InterlockStatus.SAFE
         self.reason = None
+        self.reason_codes = []
         self.lock_timestamp = None
         self.metrics = {"drift": 0.0, "budget_usage": 0.0, "adversarial_score": 0.0}
 

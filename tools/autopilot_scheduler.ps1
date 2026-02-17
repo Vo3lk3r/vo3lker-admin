@@ -7,12 +7,13 @@ Erstellt Windows Task Scheduler Jobs für tägliche, wöchentliche und monatlich
 
 [CmdletBinding()]
 param(
-  [ValidateSet('Daily', 'Weekly', 'Monthly', 'Quick')]
+  [ValidateSet('Daily', 'Weekly', 'Monthly', 'Quick', 'MasterDaily', 'Master6h', 'MasterQaOnly')]
   [string]$Frequency = 'Daily',
 
   [string]$Time = '02:00',
   [switch]$Uninstall,
-  [switch]$ListTasks
+  [switch]$ListTasks,
+  [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,7 +53,12 @@ function New-AutopilotTask {
     }
   }
 
-  $Settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -Compatibility Win8 -MultipleInstances Parallel
+  $Settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -Compatibility Win8 -MultipleInstances IgnoreNew -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 10) -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+
+  if ($DryRun) {
+    Write-Host "[DRY-RUN] Would register task: $TaskName -> Mode=$Mode Trigger=$TriggerType at $TriggerTime" -ForegroundColor Yellow
+    return $true
+  }
 
   try {
     Register-ScheduledTask -TaskName $TaskName -TaskPath "\$TaskBasePath\" -Action $Action -Trigger $Trigger -Settings $Settings -Force | Out-Null
@@ -104,7 +110,7 @@ function List-AutopilotTasks {
 
 # Admin-Prüfung
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
+if (-not $isAdmin -and -not $DryRun -and -not $ListTasks) {
   Write-Host "❌ Administrator-Rechte erforderlich!" -ForegroundColor Red
   exit 1
 }
@@ -127,6 +133,9 @@ if ($Uninstall) {
   Remove-AutopilotTask -TaskName "Weekly_Full"
   Remove-AutopilotTask -TaskName "Daily_Quick"
   Remove-AutopilotTask -TaskName "Monthly_Compliance"
+  Remove-AutopilotTask -TaskName "Master_Daily"
+  Remove-AutopilotTask -TaskName "Master_6h"
+  Remove-AutopilotTask -TaskName "Master_QAOnly"
 
   try {
     Remove-Item -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\VO3LK3R" -Recurse -Force -ErrorAction SilentlyContinue
@@ -180,6 +189,18 @@ switch ($Frequency) {
   'Quick' {
     Write-Host "Creating Quick Autopilot Task..." -ForegroundColor Cyan
     New-AutopilotTask -TaskName "Quick_ContentBuild" -LauncherScript $launcherScript -Mode "Quick" -TriggerTime $Time -TriggerType "Daily"
+  }
+  'MasterDaily' {
+    Write-Host "Creating Master Daily Task..." -ForegroundColor Cyan
+    New-AutopilotTask -TaskName "Master_Daily" -LauncherScript $launcherScript -Mode "MasterDaily" -TriggerTime $Time -TriggerType "Daily"
+  }
+  'Master6h' {
+    Write-Host "Creating Master 6h Task..." -ForegroundColor Cyan
+    New-AutopilotTask -TaskName "Master_6h" -LauncherScript $launcherScript -Mode "MasterBatch" -TriggerTime $Time -TriggerType "Daily"
+  }
+  'MasterQaOnly' {
+    Write-Host "Creating Master QA Task..." -ForegroundColor Cyan
+    New-AutopilotTask -TaskName "Master_QAOnly" -LauncherScript $launcherScript -Mode "MasterQaOnly" -TriggerTime $Time -TriggerType "Daily"
   }
 }
 

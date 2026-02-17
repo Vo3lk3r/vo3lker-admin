@@ -11,6 +11,16 @@ kpis:
     source: "revenue/revenue_log.csv"
     filter: "Amount == 0"
     threshold_min: 1
+  - id: KPI-001c
+    name: "Paid Transactions"
+    unit: "Count"
+    source: "revenue/revenue_log.csv"
+    filter: "Amount > 0"
+    threshold_min: 1
+  - id: KPI-001d
+    name: "AOV (Paid)"
+    unit: "EUR"
+    calculation: "GrossRevenuePaid / PaidTransactions"
   - id: KPI-002
     name: "Conversion Rate (CVR)"
     unit: "Percentage"

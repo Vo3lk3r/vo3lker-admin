@@ -12,7 +12,7 @@ def show_interlock_ui():
     st.header("🛑 Singularity Interlock (Safety Override)")
     st.markdown("---")
 
-    monitor = get_alignment_monitor()
+    get_alignment_monitor()
     status = "UNKNOWN"
 
     # Simulate fetching status (in real app, would query monitor)

@@ -63,14 +63,16 @@ class AuctionEngine(Agent):
         return AgentResult(agent_name=self.config.name, status="error", output={"error": f"Unknown action: {action}"})
 
     async def _create_auction(self, state: dict[str, Any]) -> AgentResult:
+        duration_min = self._coerce_int(state.get("duration_min", 5), default=5, minimum=1)
+        min_bid = self._coerce_float(state.get("min_bid", 1.0), default=1.0, minimum=0.0)
         auction_id = str(uuid.uuid4())[:8]
         auction = Auction(
             auction_id=auction_id,
             resource_type=state.get("resource_type", "compute"),
             description=state.get("description", ""),
             start_time=datetime.now(),
-            end_time=datetime.now() + timedelta(minutes=state.get("duration_min", 5)),
-            min_bid=state.get("min_bid", 1.0),
+            end_time=datetime.now() + timedelta(minutes=duration_min),
+            min_bid=min_bid,
         )
         self.auctions[auction_id] = auction
         logger.info(f"Auction {auction_id} created for {auction.resource_type}")
@@ -98,7 +100,7 @@ class AuctionEngine(Agent):
             auction.status = "closed"
             return AgentResult(agent_name=self.config.name, status="error", output={"error": "Auction closed"})
 
-        amount = state.get("amount", 0.0)
+        amount = self._coerce_float(state.get("amount", 0.0), default=0.0)
         if amount < auction.min_bid:
             return AgentResult(
                 agent_name=self.config.name, status="error", output={"error": f"Bid below minimum {auction.min_bid}"}
@@ -109,7 +111,7 @@ class AuctionEngine(Agent):
             swarm_id=state.get("swarm_id", "unknown"),
             amount=amount,
             timestamp=datetime.now(),
-            metadata=state.get("metadata", {}),
+            metadata=state.get("metadata", {}) if isinstance(state.get("metadata", {}), dict) else {},
         )
         auction.bids.append(bid)
         logger.info(f"Bid {bid.bid_id} placed on auction {auction_id} by {bid.swarm_id}")
@@ -143,6 +145,26 @@ class AuctionEngine(Agent):
                 "sla_id": f"SLA-{auction_id}-{auction.winner_bid.bid_id}",
             },
         )
+
+    @staticmethod
+    def _coerce_float(value: Any, default: float = 0.0, minimum: float | None = None) -> float:
+        try:
+            parsed = float(value)
+        except (TypeError, ValueError):
+            parsed = default
+        if minimum is not None and parsed < minimum:
+            return minimum
+        return parsed
+
+    @staticmethod
+    def _coerce_int(value: Any, default: int = 0, minimum: int | None = None) -> int:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            parsed = default
+        if minimum is not None and parsed < minimum:
+            return minimum
+        return parsed
 
 
 def get_auction_engine() -> AuctionEngine:

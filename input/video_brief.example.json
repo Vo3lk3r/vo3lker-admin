@@ -1,0 +1,42 @@
+{
+  "topic_or_niche": "Wie du mit klaren AI-Workflows jede Woche 5 Stunden sparst",
+  "video_length": "mid_3_8m",
+  "language": "de",
+  "target_viewer": "beginner",
+  "goal": "educate",
+  "style": "zinny_educational_clean",
+  "assets_available": [
+    "logo",
+    "screen_recordings",
+    "b_roll"
+  ],
+  "toolchain": {
+    "editor": "davinci",
+    "tts_provider": "offline_synth",
+    "gen_tools": [
+      "local_images",
+      "motion_templates"
+    ]
+  },
+  "constraints": {
+    "must_have": [
+      "hook_in_first_7s",
+      "pattern_interrupt_3_7s",
+      "captions_mobile_readable"
+    ],
+    "must_not": [
+      "clickbait_lies",
+      "robotic_voice"
+    ],
+    "compliance_flags": []
+  },
+  "brand_preset": {
+    "colors": [
+      "#0F172A",
+      "#38BDF8"
+    ],
+    "font_family": "Montserrat",
+    "logo_path": "assets/logo.png",
+    "lower_third_style": "clean_minimal"
+  }
+}

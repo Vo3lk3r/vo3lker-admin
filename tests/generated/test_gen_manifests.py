@@ -87,6 +87,4 @@ def test_manifest_manager_get_policies_by_type(mock_manifest_manager):
 
 
 def test_manifest_manager_update_policy(mock_manifest_manager, caplog):
-    manifest_id = "global_resonance_v1"
-    key = "tonal_alignment"
-    value = "human_analytical"
+    pass

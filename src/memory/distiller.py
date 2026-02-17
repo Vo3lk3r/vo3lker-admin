@@ -26,34 +26,54 @@ class MemoryDistiller:
         Summarizes recent memories on a specific topic into a single meta-insight.
         """
         try:
+            normalized_topic = str(topic or "").strip()
+            if not normalized_topic:
+                return ""
+            try:
+                safe_limit = max(1, int(limit))
+            except Exception:
+                safe_limit = 20
+
             # 1. Search for relevant memories
-            results = self.memory.search(topic, limit=limit)
+            results = self.memory.search(normalized_topic, limit=safe_limit)
             if not results:
                 return ""
 
-            memory_texts = "\n---\n".join([r.content for r in results])
+            memory_texts_list = []
+            for r in results:
+                content = str(getattr(r, "content", "") or "").strip()
+                if content:
+                    memory_texts_list.append(content)
+            if not memory_texts_list:
+                return ""
+            memory_texts = "\n---\n".join(memory_texts_list)
 
             # 2. Distill via LLM
             system_prompt = render("knowledge_architect_system")
 
-            user_prompt = render("knowledge_architect_user", TOPIC=topic, MEMORY_TEXTS=memory_texts)
+            user_prompt = render("knowledge_architect_user", TOPIC=normalized_topic, MEMORY_TEXTS=memory_texts)
 
             response = await self.llm.generate_async(system_prompt=system_prompt, user_prompt=user_prompt)
 
-            distilled_knowledge = response["content"].strip()
+            if isinstance(response, dict):
+                distilled_knowledge = str(response.get("content", "")).strip()
+            else:
+                distilled_knowledge = str(response or "").strip()
+            if not distilled_knowledge:
+                return ""
 
             # 3. Store distilled insight back to memory with high importance
             await self.memory.add(
                 content=distilled_knowledge,
                 metadata={
                     "type": "meta_insight",
-                    "topic": topic,
+                    "topic": normalized_topic,
                     "distilled_from_count": len(results),
                     "importance": 0.9,
                 },
             )
 
-            logger.info(f"Distilled {len(results)} memories about '{topic}' into a meta-insight.")
+            logger.info(f"Distilled {len(results)} memories about '{normalized_topic}' into a meta-insight.")
             return distilled_knowledge
 
         except Exception as e:

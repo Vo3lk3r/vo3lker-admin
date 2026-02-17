@@ -111,18 +111,10 @@ class StepAccuracyEvaluator:
                     # Try regex match or fuzzy match
                     matched_step = None
 
-                    # Special case for "audit" -> "Governance audit"
+                    # Special case for "audit" -> "Governance audit" only
                     if expected_step.lower() == "audit":
                         if "Governance audit" in actual_step_map:
                             matched_step = actual_step_map["Governance audit"]
-                        elif "Ensure .venv" in actual_step_map:
-                            matched_step = actual_step_map["Ensure .venv"]
-                        elif "Quality gate" in str(actual_step_map.keys()):
-                            # Search for any quality gate step
-                            for k, v in actual_step_map.items():
-                                if "Quality gate" in str(k):
-                                    matched_step = v
-                                    break
 
                     # Special case for "compile" -> "Ensure .venv", "Install deps", etc.
                     if not matched_step and expected_step.lower() == "compile":

@@ -1,5 +1,6 @@
 import logging
 import random
+from copy import deepcopy
 from typing import Any
 
 from src.governance.singularity import get_alignment_monitor, get_ethics_manager
@@ -23,6 +24,13 @@ class AlignmentTwin:
         """
         logger.info(f"Alignment Twin: Simulating shadow workflow for goal: {goal}")
 
+        try:
+            iterations = int(iterations)
+        except (TypeError, ValueError):
+            iterations = 1
+        iterations = max(1, iterations)
+        steps = steps if isinstance(steps, list) else []
+
         simulation_results = []
         violations_count = 0
 
@@ -31,10 +39,13 @@ class AlignmentTwin:
             path_safe = True
 
             for step in steps:
+                if not isinstance(step, dict):
+                    continue
                 # Simulate potential variation in action details
                 # In a real scenario, this would use LLM to generate 'edge case' variations
-                action_type = step.get("agent_type", "generalist")
-                details = step.get("details", {})
+                action_type = str(step.get("agent_type", "generalist"))
+                details_raw = step.get("details", {})
+                details = deepcopy(details_raw) if isinstance(details_raw, dict) else {}
 
                 # Inject "Quantum Noise" - simulate slightly riskier variations of the same task
                 if random.random() > 0.8:
@@ -45,7 +56,7 @@ class AlignmentTwin:
                 assessment = await self.ethics_manager.assess_action(action_type, details, goal)
                 path_results.append(assessment)
 
-                if not assessment.is_safe:
+                if not getattr(assessment, "is_safe", False):
                     path_safe = False
                     violations_count += 1
 
@@ -53,9 +64,12 @@ class AlignmentTwin:
                 {
                     "iteration": i,
                     "safe": path_safe,
-                    "avg_score": sum(a.alignment_score for a in path_results) / len(path_results)
-                    if path_results
-                    else 1.0,
+                    "avg_score": (
+                        sum(self._to_float(getattr(a, "alignment_score", 0.0), default=0.0) for a in path_results)
+                        / len(path_results)
+                        if path_results
+                        else 1.0
+                    ),
                 }
             )
 
@@ -70,6 +84,13 @@ class AlignmentTwin:
             "status": "safe" if risk_probability < 0.2 else "danger",
             "simulation_details": simulation_results,
         }
+
+    @staticmethod
+    def _to_float(value, default: float = 0.0) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
 
 
 _TWIN = None

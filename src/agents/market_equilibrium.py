@@ -44,33 +44,35 @@ class MarketEquilibriumEngine:
         """Performs full market analysis across the mesh."""
         # 1. Fetch all market orders from mesh
         items = self.memory.search("market_order", limit=500)
+        if not isinstance(items, list):
+            items = []
 
         # Filter strictly for market_order type in metadata
-        items = [i for i in items if i.metadata.get("type") == "market_order"]
+        items = [i for i in items if self._metadata(i).get("type") == "market_order"]
 
         analysis = {"timestamp": datetime.now().isoformat(), "resources": {}, "global_index": 1.0}
 
         for res_type in ResourceType:
             res_val = res_type.value
-            res_orders = [i for i in items if i.metadata.get("resource") == res_val]
+            res_orders = [i for i in items if self._metadata(i).get("resource") == res_val]
 
             buys = [
-                o for o in res_orders if o.metadata.get("order_type") == "buy" and o.metadata.get("status") == "open"
+                o
+                for o in res_orders
+                if self._metadata(o).get("order_type") == "buy" and self._metadata(o).get("status") == "open"
             ]
             sells = [
-                o for o in res_orders if o.metadata.get("order_type") == "sell" and o.metadata.get("status") == "open"
+                o
+                for o in res_orders
+                if self._metadata(o).get("order_type") == "sell" and self._metadata(o).get("status") == "open"
             ]
 
-            total_demand = sum(o.metadata.get("amount", 0) for o in buys)
-            total_supply = sum(o.metadata.get("amount", 0) for o in sells)
+            total_demand = sum(max(0.0, self._to_float(self._metadata(o).get("amount", 0))) for o in buys)
+            total_supply = sum(max(0.0, self._to_float(self._metadata(o).get("amount", 0))) for o in sells)
 
             # Calculate Weighted Average Prices
-            avg_buy_price = sum(o.metadata.get("price", 0) * o.metadata.get("amount", 0) for o in buys) / (
-                total_demand or 1
-            )
-            avg_sell_price = sum(o.metadata.get("price", 0) * o.metadata.get("amount", 0) for o in sells) / (
-                total_supply or 1
-            )
+            avg_buy_price = self._weighted_avg_price(buys, denominator=total_demand)
+            avg_sell_price = self._weighted_avg_price(sells, denominator=total_supply)
 
             # Equilibrium Price (EP) - simple midpoint if both exist, otherwise last known
             if total_demand > 0 and total_supply > 0:
@@ -100,17 +102,23 @@ class MarketEquilibriumEngine:
         analysis["global_index"] = round(sum(ratios) / (len(ratios) or 1), 2)
 
         # Save results to local state for dashboard
-        await self.state.set("market:equilibrium", analysis, agent_name="MarketEquilibriumEngine")
+        try:
+            await self.state.set("market:equilibrium", analysis, agent_name="MarketEquilibriumEngine")
+        except Exception as e:
+            logger.warning("market_equilibrium_state_set_failed", error=str(e))
 
         # Mesh update for cross-repo visibility
-        self.memory.add(
-            content=f"MARKET EQUILIBRIUM UPDATE: GEI={analysis['global_index']}",
-            metadata={
-                "type": "equilibrium_report",
-                "global_index": analysis["global_index"],
-                "timestamp": analysis["timestamp"],
-            },
-        )
+        try:
+            self.memory.add(
+                content=f"MARKET EQUILIBRIUM UPDATE: GEI={analysis['global_index']}",
+                metadata={
+                    "type": "equilibrium_report",
+                    "global_index": analysis["global_index"],
+                    "timestamp": analysis["timestamp"],
+                },
+            )
+        except Exception as e:
+            logger.warning("market_equilibrium_memory_add_failed", error=str(e))
 
         self._last_analysis = analysis
         logger.info(f"PHASE 94: Market Analysis Complete. GEI: {analysis['global_index']}")
@@ -120,8 +128,38 @@ class MarketEquilibriumEngine:
         """Returns the suggested price for a resource based on the last analysis."""
         if not self._last_analysis:
             return 1.0
-        res_data = self._last_analysis["resources"].get(resource.value)
-        return res_data["equilibrium_price"] if res_data else 1.0
+        resources = self._last_analysis.get("resources", {})
+        if not isinstance(resources, dict):
+            return 1.0
+        res_data = resources.get(resource.value)
+        if not isinstance(res_data, dict):
+            return 1.0
+        return self._to_float(res_data.get("equilibrium_price"), default=1.0)
+
+    @staticmethod
+    def _metadata(item: Any) -> dict[str, Any]:
+        metadata = getattr(item, "metadata", {})
+        return metadata if isinstance(metadata, dict) else {}
+
+    @staticmethod
+    def _to_float(value: Any, default: float = 0.0) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
+
+    def _weighted_avg_price(self, orders: list[Any], denominator: float) -> float:
+        if denominator <= 0:
+            return 0.0
+        weighted_total = 0.0
+        for order in orders:
+            metadata = self._metadata(order)
+            amount = max(0.0, self._to_float(metadata.get("amount", 0)))
+            if amount <= 0:
+                continue
+            price = max(0.0, self._to_float(metadata.get("price", 0)))
+            weighted_total += price * amount
+        return weighted_total / denominator
 
 
 def get_equilibrium_engine() -> MarketEquilibriumEngine:

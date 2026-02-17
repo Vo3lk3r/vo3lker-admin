@@ -1,0 +1,166 @@
+{
+  "mystery_shock": {
+    "script": {
+      "hook_templates": [
+        "Unglaublich, aber wahr: {topic}",
+        "\"{topic}\" wird komplett unterschätzt",
+        "Die unbequeme Wahrheit zu {topic}"
+      ],
+      "setup_variants": [
+        "Die meisten sehen nur die Oberfläche. Der Hebel liegt im System dahinter.",
+        "Ohne klare Struktur bleibt selbst guter Content unter seinen Möglichkeiten."
+      ],
+      "payoff_variants": [
+        "Wenn du das Muster erkennst, wird aus Zufall ein reproduzierbarer Prozess.",
+        "Der Unterschied ist nicht Talent, sondern ein System, das täglich liefert."
+      ],
+      "cta_variants": [
+        "Nimm einen Schritt daraus und setze ihn heute um.",
+        "Kommentiere dein naechstes Thema und wir bauen die naechste Folge darauf."
+      ]
+    },
+    "metadata": {
+      "benchmark_templates": [
+        "{base}: Der Hebel, den fast alle uebersehen",
+        "{base}: Klarer Prozess statt Zufall",
+        "\"{base}\" - was dir niemand ehrlich sagt",
+        "Die Wahrheit ueber {base}"
+      ],
+      "benchmark_channels": [
+        "MaskedCreator2099",
+        "Secret Origins"
+      ]
+    },
+    "_benchmark": {
+      "video_count": 6,
+      "channels": [
+        "MaskedCreator2099",
+        "Secret Origins"
+      ],
+      "question_weight": 0.0,
+      "number_weight": 0.0
+    }
+  },
+  "spiritual_deep": {
+    "script": {
+      "hook_templates": [
+        "Eine Frage, die alles verändert: {topic}",
+        "Was {topic} über deinen inneren Fokus verrät",
+        "Wenn {topic} dich triggert, hör genau hin"
+      ],
+      "setup_variants": [
+        "Die meisten sehen nur die Oberfläche. Der Hebel liegt im System dahinter.",
+        "Ohne klare Struktur bleibt selbst guter Content unter seinen Möglichkeiten."
+      ],
+      "payoff_variants": [
+        "Wenn du das Muster erkennst, wird aus Zufall ein reproduzierbarer Prozess.",
+        "Der Unterschied ist nicht Talent, sondern ein System, das täglich liefert."
+      ],
+      "cta_variants": [
+        "Notiere deinen nächsten ruhigen, klaren Schritt und setze ihn heute um.",
+        "Wenn du mehr davon willst: kommentiere dein Thema fuer die naechste Folge."
+      ]
+    },
+    "metadata": {
+      "benchmark_templates": [
+        "{base}: Der Hebel, den fast alle uebersehen",
+        "{base}: Klarer Prozess statt Zufall",
+        "{base}: Tiefe Klarheit in 4 Schritten",
+        "Was {base} mit deinem Fokus macht"
+      ],
+      "benchmark_channels": [
+        "NextLevelSoulDeutsch"
+      ]
+    },
+    "_benchmark": {
+      "video_count": 3,
+      "channels": [
+        "NextLevelSoulDeutsch"
+      ],
+      "question_weight": 0.0,
+      "number_weight": 0.0
+    }
+  },
+  "urban_impact": {
+    "script": {
+      "hook_templates": [
+        "Klare Ansage: {topic}",
+        "Kein Blabla: So gewinnst du mit {topic}",
+        "Wenn {topic} nicht wirkt, liegt es daran"
+      ],
+      "setup_variants": [
+        "Die meisten sehen nur die Oberfläche. Der Hebel liegt im System dahinter.",
+        "Ohne klare Struktur bleibt selbst guter Content unter seinen Möglichkeiten."
+      ],
+      "payoff_variants": [
+        "Mit klaren Prioritäten steigt Output und Qualität sofort sichtbar.",
+        "Ein sauberer Ablauf gibt dir Reichweite, statt dich zu überfordern."
+      ],
+      "cta_variants": [
+        "Nimm einen Schritt daraus und setze ihn heute um.",
+        "Kommentiere dein naechstes Thema und wir bauen die naechste Folge darauf."
+      ]
+    },
+    "metadata": {
+      "benchmark_templates": [
+        "{base}: Der Hebel, den fast alle uebersehen",
+        "{base}: Klarer Prozess statt Zufall",
+        "{base}: Ohne Ausreden, mit Ergebnis",
+        "{base}: Direkt. Hart. Wirksam."
+      ],
+      "benchmark_channels": [
+        "KIANUSH"
+      ]
+    },
+    "_benchmark": {
+      "video_count": 3,
+      "channels": [
+        "KIANUSH"
+      ],
+      "question_weight": 0.0,
+      "number_weight": 0.0
+    }
+  },
+  "tech_authority": {
+    "script": {
+      "hook_templates": [
+        "Fakt ist: {topic}",
+        "Die Daten zeigen, warum {topic} jetzt zählt",
+        "So nutzt du {topic} mit echtem Vorsprung",
+        "3 Dinge, die du bei {topic} sofort besser machen kannst"
+      ],
+      "setup_variants": [
+        "Im KI-Umfeld entscheidet nicht Lautstärke, sondern ein messbares System.",
+        "Die meisten scheitern nicht an Tools, sondern an fehlender Methodik."
+      ],
+      "payoff_variants": [
+        "Wenn du das Muster erkennst, wird aus Zufall ein reproduzierbarer Prozess.",
+        "Der Unterschied ist nicht Talent, sondern ein System, das täglich liefert."
+      ],
+      "cta_variants": [
+        "Nimm einen Schritt daraus und setze ihn heute um.",
+        "Kommentiere dein naechstes Thema und wir bauen die naechste Folge darauf."
+      ]
+    },
+    "metadata": {
+      "benchmark_templates": [
+        "{base}: Der Hebel, den fast alle uebersehen",
+        "{base}: Klarer Prozess statt Zufall",
+        "{base}: Daten, System, Ergebnis",
+        "{base}: Das Framework fuer 2026",
+        "3 Fehler bei {base}, die dich Reichweite kosten"
+      ],
+      "benchmark_channels": [
+        "everlast AI"
+      ]
+    },
+    "_benchmark": {
+      "video_count": 3,
+      "channels": [
+        "everlast AI"
+      ],
+      "question_weight": 0.0,
+      "number_weight": 0.333
+    }
+  }
+}

@@ -7,10 +7,13 @@ Usage:
 This script:
 1. Loads queries.json and responses.json
 2. Converts to JSONL format (required by azure-ai-evaluation SDK)
-3. Initializes three custom evaluators:
-   - StepAccuracyEvaluator: Exit codes and step execution
-   - DataIntegrityEvaluator: CSV register schema validation
-   - CompletionRateEvaluator: Pipeline success rate
+3. Initializes evaluators for core quality and governance:
+    - StepAccuracyEvaluator: Exit codes and step execution
+    - DataIntegrityEvaluator: CSV register schema validation
+    - CompletionRateEvaluator: Pipeline success rate
+    - SemanticQualityEvaluator: Output quality scoring
+    - PerformanceGovernanceEvaluator: Regression warnings
+    - CostGovernanceEvaluator: Token budget warnings
 4. Runs evaluation using azure-ai-evaluation SDK
 5. Generates comprehensive report
 """
@@ -140,8 +143,16 @@ def create_evaluation_dataset(queries: list[dict], responses: dict, dataset_type
             logger.warning(f"No response found for query {query_id}, skipping")
             continue
 
-        # Merge query and response
+        # Merge query and response.
+        # Query remains SSOT for expectations (e.g., expected_steps/expected_outputs),
+        # response provides observed execution data.
         record = {**query, **response}
+        if "expected_steps" in query:
+            record["expected_steps"] = query.get("expected_steps")
+        if "expected_outputs" in query:
+            record["expected_outputs"] = query.get("expected_outputs")
+        if "expected_exit_code" in query:
+            record["expected_exit_code"] = query.get("expected_exit_code")
 
         # Add dataset_type for evaluators
         # If global dataset_type is mixed or unknown, detect per-record
@@ -334,7 +345,10 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     data_integrity_evaluator = DataIntegrityEvaluator()
     completion_rate_evaluator = CompletionRateEvaluator()
     semantic_quality_evaluator = SemanticQualityEvaluator()
-    performance_governance_evaluator = PerformanceGovernanceEvaluator()
+    performance_governance_evaluator = PerformanceGovernanceEvaluator(
+        metrics_path=output_dir / "PERFORMANCE_SUMMARY.json",
+        history_path=Path("output/performance_history.json"),
+    )
     cost_governance_evaluator = CostGovernanceEvaluator()
 
     # Configure evaluators for the evaluate() API
@@ -610,7 +624,25 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
                 "avg_score": 0.0,
             },
         },
+        "governance_metrics": {
+            "performance_governance": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+            },
+            "cost_governance": {
+                "pass": 0,
+                "partial": 0,
+                "fail": 0,
+                "skipped": 0,
+                "counted": 0,
+            },
+        },
         "overall_pass_rate": 0.0,
+        "core_overall_pass_rate": 0.0,
+        "governance_overall_pass_rate": 0.0,
         "details": result if verbose else None,
     }
 
@@ -648,6 +680,16 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
                             summary["metrics"][metric_name][status] += 1
                             summary["metrics"][metric_name]["counted"] += 1
 
+                for metric_name in ["performance_governance", "cost_governance"]:
+                    status_key = f"outputs.{metric_name}.status"
+                    if status_key in row:
+                        status = row[status_key]
+                        if status == "skipped":
+                            summary["governance_metrics"][metric_name]["skipped"] += 1
+                        elif status in ["pass", "partial", "fail"]:
+                            summary["governance_metrics"][metric_name][status] += 1
+                            summary["governance_metrics"][metric_name]["counted"] += 1
+
         # Include aggregate metrics if present
         if "metrics" in result:
             summary["aggregate_metrics"] = result["metrics"]
@@ -660,9 +702,19 @@ def generate_summary_report(result: dict, output_dir: Path, verbose: bool = Fals
     total_counted = sum(summary["metrics"][m]["counted"] for m in summary["metrics"])
     if total_counted > 0:
         total_passed = sum(summary["metrics"][m]["pass"] for m in summary["metrics"])
-        summary["overall_pass_rate"] = total_passed / total_counted
+        summary["core_overall_pass_rate"] = total_passed / total_counted
     else:
-        summary["overall_pass_rate"] = 0.0
+        summary["core_overall_pass_rate"] = 0.0
+
+    gov_total_counted = sum(summary["governance_metrics"][m]["counted"] for m in summary["governance_metrics"])
+    if gov_total_counted > 0:
+        gov_total_passed = sum(summary["governance_metrics"][m]["pass"] for m in summary["governance_metrics"])
+        summary["governance_overall_pass_rate"] = gov_total_passed / gov_total_counted
+    else:
+        summary["governance_overall_pass_rate"] = 0.0
+
+    # Keep backward-compatible field as core pass-rate
+    summary["overall_pass_rate"] = summary["core_overall_pass_rate"]
 
     # Phase 4: Aggregate total token usage
     total_token_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -797,6 +849,8 @@ def main(
         logger.info("EVALUATION SUMMARY")
         logger.info("=" * 60)
         logger.info(f"Total Evaluated:     {summary['total_evaluated']}")
+        logger.info(f"Core Pass Rate:      {summary['core_overall_pass_rate']:.1%}")
+        logger.info(f"Governance Pass Rate:{summary['governance_overall_pass_rate']:.1%}")
         logger.info(f"Overall Pass Rate:   {summary['overall_pass_rate']:.1%}")
         logger.info("\nMetrics Breakdown:")
         for metric_name, scores in summary["metrics"].items():

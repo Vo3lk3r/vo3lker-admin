@@ -9,8 +9,8 @@ import pytest
 repo_root = Path(__file__).parent.parent
 sys.path.append(str(repo_root))
 
-from src.agent_orchestrator import AgentOrchestrator
-from src.agents.base import Agent, AgentConfig, AgentResult
+from src.agent_orchestrator import AgentOrchestrator  # noqa: E402
+from src.agents.base import Agent, AgentConfig, AgentResult  # noqa: E402
 
 
 class MoodAgent(Agent):

@@ -1,0 +1,111 @@
+meta:
+  year: 2026
+  owner: Governance
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/roadmap_topdown_2026.yml
+    - docs/ssot/decision_log_2026.yml
+    - docs/ssot/kpi_review_cadence_2026.yml
+
+risks:
+  - id: GR1
+    category: ssot_integrity
+    description: "SSOT drift due to unreviewed changes."
+    likelihood: medium
+    impact: high
+    detection: "SSOT audit failures or checksum mismatch."
+    mitigation: "Enforce review gate and daily SSOT audit."
+    owner: Governance
+    next_review: 2026-03-01
+
+  - id: GR2
+    category: evidence_integrity
+    description: "Evidence manifest missing or out of sync with artifacts."
+    likelihood: medium
+    impact: high
+    detection: "Manifest validation failures in CI."
+    mitigation: "Run evidence validator on release and nightly."
+    owner: Compliance
+    next_review: 2026-03-01
+
+  - id: GR3
+    category: policy_enforcement
+    description: "Policy or interlock bypass during critical operations."
+    likelihood: low
+    impact: high
+    detection: "Audit log anomalies or missing gate decisions."
+    mitigation: "Require gate decision logging and alert on bypass."
+    owner: Security
+    next_review: 2026-03-01
+
+  - id: GR4
+    category: secrets_handling
+    description: "Secrets exposed in logs, configs, or artifacts."
+    likelihood: medium
+    impact: high
+    detection: "Secret scan alerts or manual review findings."
+    mitigation: "Enforce secret scanning and safe logging defaults."
+    owner: Security
+    next_review: 2026-03-01
+
+  - id: GR5
+    category: audit_trail
+    description: "Audit log incomplete for orchestrated runs."
+    likelihood: medium
+    impact: medium
+    detection: "Missing audit entries or inconsistent timestamps."
+    mitigation: "Standardize audit log fields and require write-before-exit."
+    owner: Governance
+    next_review: 2026-03-01
+
+  - id: GR6
+    category: budget_control
+    description: "Budget caps overridden without approval."
+    likelihood: low
+    impact: high
+    detection: "Budget auditor exceptions or manual overrides."
+    mitigation: "Require approval trail for overrides and monthly review."
+    owner: Finance
+    next_review: 2026-03-01
+
+  - id: GR7
+    category: release_management
+    description: "Release schedule slippage due to untracked dependencies."
+    likelihood: medium
+    impact: medium
+    detection: "Milestone misses or dependency status mismatches."
+    mitigation: "Maintain dependency matrix and release checkpoints."
+    owner: Release Manager
+    next_review: 2026-03-01
+
+  - id: GR8
+    category: data_quality
+    description: "Revenue or KPI data quality regressions."
+    likelihood: medium
+    impact: medium
+    detection: "Schema validation failures or anomaly alerts."
+    mitigation: "Validate logs against KPI schema and review anomalies."
+    owner: Revenue Intelligence
+    next_review: 2026-03-01
+
+  - id: GR9
+    category: supply_chain
+    description: "Dependency drift or unvetted updates introduce regressions."
+    likelihood: medium
+    impact: medium
+    detection: "Lockfile diffs without review or failing security scans."
+    mitigation: "Pin dependencies and require changelog review."
+    owner: Engineering
+    next_review: 2026-03-01
+
+  - id: GR10
+    category: ownership
+    description: "Unclear ownership in incident response or escalations."
+    likelihood: low
+    impact: high
+    detection: "Delayed response times or unresolved incidents."
+    mitigation: "Publish responsibility matrix and escalation paths."
+    owner: Operations
+    next_review: 2026-03-01

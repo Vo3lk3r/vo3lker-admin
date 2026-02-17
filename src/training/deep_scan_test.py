@@ -7,6 +7,18 @@ from src.agents.neural_synthesis import get_multi_swarm_orchestrator
 from src.logging_config import configure_logging
 
 
+def _to_jsonable(value):
+    if isinstance(value, str | int | float | bool) or value is None:
+        return value
+    if isinstance(value, dict):
+        return {str(k): _to_jsonable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_to_jsonable(v) for v in value]
+    if hasattr(value, "__dict__"):
+        return _to_jsonable(vars(value))
+    return str(value)
+
+
 async def run_deep_scan():
     configure_logging()
     logger = logging.getLogger("deep_scan")
@@ -27,7 +39,7 @@ async def run_deep_scan():
     logger.info(f"Executing Multi-Swarm Workflow with goal: {goal}")
 
     try:
-        result = await orchestrator.run_workflow(
+        result_raw = await orchestrator.run_workflow(
             {
                 "goal": goal,
                 "available_agents": ["LegalNavigatorAgent", "FinanceControllerAgent", "DevOpsEngineerAgent"],
@@ -35,6 +47,9 @@ async def run_deep_scan():
                 "optimization_enabled": True,
             }
         )
+        result = _to_jsonable(result_raw)
+        if not isinstance(result, dict):
+            result = {"status": "unknown", "result": result}
 
         output_path = Path("output/deep_scan_result.json")
         output_path.parent.mkdir(parents=True, exist_ok=True)

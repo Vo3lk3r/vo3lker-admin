@@ -65,11 +65,14 @@ class SwarmGovernanceEngine:
         self, goal: str, team_report: dict[str, Any], consensus_score: float
     ) -> dict[str, Any]:
         """Audits the final aggregated output of the swarm."""
-        return await self.guardrails.assess_action(
+        assessment = await self.guardrails.assess_action(
             action_type="swarm_collective_output",
             details={"report": team_report, "consensus": consensus_score},
             goal=goal,
         )
+        result = asdict(assessment)
+        result["level"] = assessment.level.value
+        return result
 
 
 class SwarmMemoryManager:
@@ -214,7 +217,7 @@ class SwarmIntelligenceEngine:
 
         return {
             "swarm_consensus": avg_score,
-            "global_findings": list(set(str(f) for f in all_findings)),
+            "global_findings": list({str(f) for f in all_findings}),
             "cross_role_suggestions": all_suggestions,
             "status": "optimized" if avg_score > 0.8 else "divergent",
         }
@@ -431,7 +434,7 @@ class NeuralSynthesisAgent(Agent):
             return {"status": "failure", "error": "Missing task for neural synthesis."}
 
         # 1. Gather Global Context
-        global_ctx = await self.context_provider.get_context(context_query)
+        global_ctx = await self.context_provider.get_context(context_query, agent_name=self.config.name)
         formatted_context = self.context_provider.format_context_for_prompt(global_ctx)
 
         # 2. Autonomous Selection

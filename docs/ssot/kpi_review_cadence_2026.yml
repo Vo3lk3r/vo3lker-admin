@@ -1,0 +1,132 @@
+meta:
+  year: 2026
+  owner: Strategy
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/okr_2026.yml
+    - docs/ssot/roadmap_topdown_2026.yml
+    - docs/ssot/decision_log_2026.yml
+
+cadence:
+  - id: C1
+    name: Weekly Ops Pulse
+    frequency: weekly
+    timing: "Every Monday, first business hour"
+    owner: Operations
+    scope: ["reliability", "incidents", "ci health"]
+    inputs:
+      - "logs/ (latest summaries)"
+      - "tests/ (smoke and quality results)"
+      - docs/metrics/benchmarks.yml
+    outputs:
+      - action_items
+      - risk_flags
+      - decision_log_update
+
+  - id: C2
+    name: Monthly KPI Review
+    frequency: monthly
+    timing: "First business week"
+    owner: Strategy
+    scope: ["reliability", "performance", "compliance", "revenue"]
+    inputs:
+      - docs/metrics/benchmarks.yml
+      - docs/ssot/okr_2026.yml
+      - docs/ssot/roadmap_topdown_2026.yml
+    outputs:
+      - kpi_report
+      - decision_log_update
+      - backlog_adjustments
+
+  - id: C3
+    name: Monthly Revenue Review
+    frequency: monthly
+    timing: "Second business week"
+    owner: Revenue Intelligence
+    scope: ["pipeline", "offers", "roi"]
+    inputs:
+      - revenue/revenue_log.csv
+      - revenue/kpi_schema.yml
+      - revenue/offer_catalog.yml
+    outputs:
+      - revenue_snapshot
+      - anomaly_flags
+      - pricing_adjustments
+
+  - id: C4
+    name: Quarterly Business Review
+    frequency: quarterly
+    timing: "Last month of the quarter"
+    owner: Strategy
+    scope: ["okr progress", "roadmap", "budget posture"]
+    inputs:
+      - docs/ssot/okr_2026.yml
+      - docs/ssot/roadmap_topdown_2026.yml
+      - docs/ssot/budget_limits_2026.yml
+    outputs:
+      - okr_updates
+      - roadmap_updates
+      - budget_revisions
+
+  - id: C5
+    name: Quarterly Compliance Review
+    frequency: quarterly
+    timing: "Week after QBR"
+    owner: Compliance
+    scope: ["evidence", "audit trails", "policy coverage"]
+    inputs:
+      - docs/evidence/manifest.json
+      - registers/audit_log.csv
+      - docs/ssot/decision_log_2026.yml
+    outputs:
+      - compliance_summary
+      - remediation_plan
+
+  - id: C6
+    name: Annual Baseline Reset
+    frequency: annual
+    timing: "January planning window"
+    owner: Strategy
+    scope: ["baseline metrics", "targets", "priorities"]
+    inputs:
+      - docs/metrics/benchmarks.yml
+      - docs/ssot/okr_2026.yml
+    outputs:
+      - baseline_reset
+      - target_updates
+
+kpi_groups:
+  - id: K1
+    name: Reliability
+    cadence: monthly
+    primary_metrics: ["pass_rate", "smoke_flakiness", "recovery_success"]
+    owner: Engineering
+  - id: K2
+    name: Performance
+    cadence: monthly
+    primary_metrics: ["workflow_p95", "subsystem_p95", "throughput"]
+    owner: Engineering
+  - id: K3
+    name: Compliance
+    cadence: quarterly
+    primary_metrics: ["evidence_coverage", "audit_completeness", "policy_coverage"]
+    owner: Compliance
+  - id: K4
+    name: Revenue
+    cadence: monthly
+    primary_metrics: ["mrr", "roi", "conversion_rate"]
+    owner: Revenue Intelligence
+  - id: K5
+    name: Risk
+    cadence: monthly
+    primary_metrics: ["open_risks", "risk_age", "mitigation_progress"]
+    owner: Governance
+
+review_triggers:
+  - "p95 regression over 10 percent"
+  - "policy or compliance failure"
+  - "revenue anomaly over 15 percent"
+  - "critical incident or outage"
+  - "release gate failure"

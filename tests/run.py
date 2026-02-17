@@ -17,7 +17,10 @@ def _parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
 
 
 def _mode_to_pytest_args(mode: str) -> list[str]:
-    # Minimal-invasive: do not assume markers exist.
+    if mode == "smoke":
+        return ["tests/smoke"]
+    if mode == "e2e":
+        return ["tests/integration"]
     return []
 
 

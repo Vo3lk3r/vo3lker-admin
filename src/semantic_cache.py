@@ -52,6 +52,8 @@ class SemanticCache:
         cache_path: Path | None = None,
         max_entries: int = 5000,
         auto_save: bool = True,
+        salt: str | None = None,
+        ttl_seconds: int = 86400,  # Default 24 hours
     ):
         """
         Initialize the semantic cache.
@@ -60,6 +62,8 @@ class SemanticCache:
             cache_path: Custom path for cache file (default: .cache/semantic_cache.json)
             max_entries: Max entries to keep
             auto_save: Whether to register atexit handler
+            salt: Optional salt for key generation (cache invalidation)
+            ttl_seconds: Time-to-live for cache entries in seconds
         """
         if cache_path is None:
             # Default to repo_root/.cache/semantic_cache.json
@@ -69,6 +73,8 @@ class SemanticCache:
 
         self.cache_path = cache_path
         self.max_entries = max_entries
+        self.salt = salt or ""
+        self.ttl_seconds = ttl_seconds
         self._cache: dict[str, dict[str, Any]] = {}
         self._modified = False
 
@@ -130,7 +136,7 @@ class SemanticCache:
         """
         Generate a unique cache key for an evaluation inputs.
 
-        Key = sha256(command_type | exit_code | status | output_sample)
+        Key = sha256(command_type | exit_code | status | output_sample | salt)
         """
         # Normalize inputs
         cmd = str(command_type).strip().lower()
@@ -139,15 +145,34 @@ class SemanticCache:
         out = str(output_sample or "").strip()
 
         # Create stable signature
-        payload = f"{cmd}|{code}|{stat}|{out}"
+        payload = f"{cmd}|{code}|{stat}|{out}|{self.salt}"
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
+    def generate_holographic_key(self, command: str, state_snapshot: dict[str, Any]) -> str:
+        """
+        PHASE 175: Holographic State Hashing.
+        Generates a key that includes the system state to ensure context-aware caching.
+        """
+        import json
+
+        state_str = json.dumps(state_snapshot, sort_keys=True)
+        raw = f"{self.salt}:HOLOGRAPHIC:{command}:{state_str}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
     def get(self, key: str) -> dict[str, Any] | None:
-        """Retrieve a cached result."""
+        """Retrieve a cached result, checking for TTL."""
         result = self._cache.get(key)
         if result:
-            self.hits += 1
-            return result
+            # Check TTL
+            cached_at = result.get("_cached_at", 0)
+            if time.time() - cached_at <= self.ttl_seconds:
+                self.hits += 1
+                return result
+            else:
+                logger.info(f"PHASE 135: Semantic cache expired for key {key[:8]}...")
+                del self._cache[key]
+                self._modified = True
+
         self.misses += 1
         return None
 

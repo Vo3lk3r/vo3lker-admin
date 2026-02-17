@@ -28,6 +28,7 @@ def test_load_settings_defaults():
             "VO3LK3R_OTLP_ENDPOINT": "http://localhost:4318",
             "VO3LK3R_PATCH_MAX_MB": "25",
         },
+        clear=True,
     ):
         settings = load_settings()
         assert settings.app_env == "dev"

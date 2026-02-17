@@ -27,7 +27,11 @@ def test_cost_governance():
 
     # 2. Over Limit
     logger.info("--- Test 2: Over Limit ---")
-    res2 = evaluator(query_id="q2", token_usage={"prompt_tokens": 5000, "completion_tokens": 50, "total_tokens": 5050})
+    over_limit = evaluator.max_input_tokens + 1
+    res2 = evaluator(
+        query_id="q2",
+        token_usage={"prompt_tokens": over_limit, "completion_tokens": 50, "total_tokens": over_limit + 50},
+    )
     print(f"Result 2: {res2}")
     assert res2["status"] == "partial"
     assert len(res2["violations"]) == 1

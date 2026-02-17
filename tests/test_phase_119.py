@@ -9,8 +9,8 @@ import pytest
 repo_root = Path(__file__).parent.parent
 sys.path.append(str(repo_root))
 
-from src.agent_orchestrator import AgentOrchestrator
-from src.agents.base import Agent, AgentConfig, AgentResult
+from src.agent_orchestrator import AgentOrchestrator  # noqa: E402
+from src.agents.base import Agent, AgentConfig, AgentResult  # noqa: E402
 
 
 class KnowledgeAgent(Agent):
@@ -35,7 +35,7 @@ async def test_phase_119():
 
     # 2. Run the workflow
     print("\nRunning KnowledgeAgent workflow...")
-    results = await orchestrator.run_workflow(["KnowledgeAgent"])
+    await orchestrator.run_workflow(["KnowledgeAgent"])
 
     # 3. Wait a bit for the background extraction task to complete
     print("Waiting for knowledge extraction...")

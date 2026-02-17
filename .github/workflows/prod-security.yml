@@ -1,0 +1,36 @@
+name: Prod Security Check
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  prod-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run production security gate
+        env:
+          VO3LK3R_ENV: prod
+          VO3LK3R_RUN_ID: ${{ github.run_id }}
+          VO3LK3R_DASHBOARD_PASSWORD: ${{ secrets.VO3LK3R_DASHBOARD_PASSWORD }}
+          VO3LK3R_ADMIN_OVERRIDE_TOKEN: ${{ secrets.VO3LK3R_ADMIN_OVERRIDE_TOKEN }}
+          VO3LK3R_QUANTUM_SECRET: ${{ secrets.VO3LK3R_QUANTUM_SECRET }}
+          VO3LK3R_QUANTUM_SALT: ${{ secrets.VO3LK3R_QUANTUM_SALT }}
+        run: |
+          python src/setup_check.py --json

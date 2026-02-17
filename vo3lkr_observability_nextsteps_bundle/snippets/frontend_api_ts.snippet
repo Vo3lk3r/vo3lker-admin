@@ -1,0 +1,17 @@
+// dashboard/frontend/src/api.ts (snippet)
+// Status-Polling für Wallboard (SciFiComponents / Statusanzeigen)
+export type MetricsStatus = {
+  safe_life_pack: boolean;
+  autopilot_off: boolean;
+  panic_button: boolean;
+  omega_interlock: boolean;
+  energy_level: number;
+  gate_c_blocked: boolean;
+  prometheus_client_available: boolean;
+};
+
+export async function fetchMetricsStatus(): Promise<MetricsStatus> {
+  const res = await fetch("/api/metrics/status", { method: "GET" });
+  if (!res.ok) throw new Error(`metrics status failed: ${res.status}`);
+  return (await res.json()) as MetricsStatus;
+}

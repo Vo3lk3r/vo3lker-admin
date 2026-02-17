@@ -33,7 +33,7 @@ class ResourceScaler:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(ResourceScaler, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._initialized = False
         return cls._instance
 
@@ -52,8 +52,16 @@ class ResourceScaler:
         self.ewma_values: dict[str, dict[str, float]] = {}  # Track EWMA for latency, usage
 
         self.current_capacity: dict[str, int] = {}  # e.g., connection pool size
+        self.scaling_callbacks: dict[str, list[callable]] = {}  # Phase 117: Adaptive Scaling
         self._initialized = True
         logger.info("PHASE 117: Advanced ResourceScaler initialized with EWMA and Z-Score logic.")
+
+    def register_scaling_callback(self, resource_id: str, callback: callable):
+        """Registers a callback to be executed when scaling is needed."""
+        if resource_id not in self.scaling_callbacks:
+            self.scaling_callbacks[resource_id] = []
+        self.scaling_callbacks[resource_id].append(callback)
+        logger.info(f"PHASE 117: Scaling callback registered for {resource_id}.")
 
     def record_metrics(self, resource_id: str, usage_count: int, latency_ms: float, errors: int = 0):
         """Records a metric snapshot and updates EWMA."""
@@ -82,6 +90,24 @@ class ResourceScaler:
         # Keep history manageable (last 100 snapshots)
         if len(self.metrics_history[resource_id]) > 100:
             self.metrics_history[resource_id].pop(0)
+
+        # Phase 117: Auto-trigger prediction and scaling
+        plan = self.predict_scaling_needs(resource_id)
+        if plan:
+            try:
+                loop = asyncio.get_running_loop()
+                if loop.is_running():
+                    loop.create_task(self.apply_scaling(plan))
+                else:
+                    # Loop exists but not running (unlikely for get_running_loop)
+                    asyncio.run(self.apply_scaling(plan))
+            except RuntimeError:
+                # No running loop - this happens in sync contexts like Streamlit or initial scripts
+                try:
+                    # One-off run
+                    asyncio.run(self.apply_scaling(plan))
+                except Exception as e:
+                    logger.debug(f"PHASE 117: Could not run scaling task in sync context: {e}")
 
     def _calculate_z_score(self, values: list[float], current: float) -> float:
         if len(values) < 3:
@@ -125,10 +151,10 @@ class ResourceScaler:
 
         # 1. Z-Score Anomaly Detection
         latency_z = self._calculate_z_score(recent_latencies[:-1], recent_latencies[-1])
-        usage_z = self._calculate_z_score(recent_usages[:-1], recent_usages[-1])
+        self._calculate_z_score(recent_usages[:-1], recent_usages[-1])
 
         # 2. Slope Analysis (Trend Prediction)
-        latency_slope = self._calculate_slope(recent_latencies)
+        self._calculate_slope(recent_latencies)
         usage_slope = self._calculate_slope(recent_usages)
 
         needs_scaling = False
@@ -181,6 +207,17 @@ class ResourceScaler:
         current = self.current_capacity.get(resource_id, 10)  # default 10 units
         new_capacity = current + 5 if action == "scale_up" else current
         self.current_capacity[resource_id] = new_capacity
+
+        # Execute registered callbacks
+        if resource_id in self.scaling_callbacks:
+            for cb in self.scaling_callbacks[resource_id]:
+                try:
+                    if asyncio.iscoroutinefunction(cb):
+                        await cb(plan)
+                    else:
+                        cb(plan)
+                except Exception as e:
+                    logger.error(f"PHASE 117: Error in scaling callback for {resource_id}: {e}")
 
         await asyncio.sleep(0.5)
         logger.info(f"PHASE 117: Scaling successful for {resource_id}. New capacity: {new_capacity}")

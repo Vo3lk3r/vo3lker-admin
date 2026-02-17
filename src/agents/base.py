@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 try:
@@ -24,6 +25,7 @@ except ImportError:
 from src import llm_client
 from src.analytics.trace_manager import trace_manager
 from src.logging_config import get_logger
+from src.shared_state import get_shared_state_manager
 from src.utils.dependency_manager import validate_agent_dependencies
 
 try:
@@ -154,6 +156,23 @@ class Agent:
         """Return the capabilities of this agent for Phase 21 discovery."""
         return self.config.capabilities if self.config.capabilities else self.DEFAULT_CAPABILITIES
 
+    async def _log_intention(self, input_data: dict[str, Any]) -> None:
+        """PHASE 156: Logs agent intention to shared state for better swarm cooperation."""
+        try:
+            sm = get_shared_state_manager()
+            intention = {
+                "agent": self.config.name,
+                "type": self.config.agent_type,
+                "goal": self.config.goal,
+                "timestamp": datetime.now().isoformat(),
+                "status": "starting",
+                "brief": str(input_data.get("request", input_data.get("action", "Processing...")))[:100],
+            }
+            # Log to a global intentions blackboard
+            await sm.patch("swarm.intentions", {self.config.name: intention})
+        except Exception as e:
+            self.logger.debug(f"Failed to log intention: {e}")
+
     async def run(self, input_data: dict[str, Any]) -> AgentResult:
         """
         Execute agent with retry logic and error handling.
@@ -168,9 +187,25 @@ class Agent:
         retries_used = 0
 
         # Reset token usage for this run
+        try:
+            from src.llm_client import token_usage_var
 
-        # Use a token to ensure we can restore if needed, though usually not required for reset
-        llm_client.token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+            # VO3LK3R_SETUP_EXPERT: Use a safer check and reset pattern
+            current_val = token_usage_var.get()
+            self.logger.info(f"DEBUG: token_usage_var current value: {current_val} (Type: {type(current_val)})")
+
+            # If it's not a dict, reset it immediately to prevent AttributeError
+            if current_val is None or not isinstance(current_val, dict):
+                token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+            else:
+                # Even if it is a dict, we reset it for a fresh run
+                token_usage_var.set({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0})
+
+        except (AttributeError, ImportError) as e:
+            self.logger.error(f"DEBUG: Failed to set token_usage_var: {e}")
+            # Non-critical failure, we don't raise here to allow agent execution
+        except Exception as e:
+            self.logger.error(f"DEBUG: Unexpected error resetting token_usage_var: {e}")
         # routing_info_var will be set by LLMClient.generate_async if called
 
         # Phase 55: Dependency Validation
@@ -187,7 +222,10 @@ class Agent:
             )
 
         # PHASE 22: Start CoT Trace
-        trace_id = trace_manager.start_trace(self.config.name, input_data)
+        _trace_id = trace_manager.start_trace(self.config.name, input_data)
+
+        # PHASE 156: Log Intention for Swarm Cooperation
+        await self._log_intention(input_data)
 
         try:
             # Validate input
@@ -212,7 +250,7 @@ class Agent:
 
                     self.logger.info(f"DEBUG [{self.config.name}]: Starting global context retrieval...")
                     provider = get_context_provider()
-                    context = await provider.get_context(input_data["request"], limit=3)
+                    context = await provider.get_context(input_data["request"], limit=3, agent_name=self.config.name)
                     self.logger.info(f"DEBUG [{self.config.name}]: Global context retrieval finished.")
 
                     if context:
@@ -303,6 +341,23 @@ class Agent:
                     else:
                         # All retries failed
                         trace_manager.complete_trace(output_data={}, status="failure", error=final_error)
+
+                        # PHASE 156: Update intention to failed
+                        try:
+                            sm = get_shared_state_manager()
+                            await sm.patch(
+                                "swarm.intentions",
+                                {
+                                    self.config.name: {
+                                        "status": "failed",
+                                        "error": final_error,
+                                        "timestamp": datetime.now().isoformat(),
+                                    }
+                                },
+                            )
+                        except Exception:
+                            pass
+
                         return AgentResult(
                             agent_name=self.config.name,
                             status="failure",
@@ -328,6 +383,16 @@ class Agent:
                     self.memory.add(content, metadata={"agent": self.config.name})
                 except Exception as e:
                     self.logger.warning(f"Memory storage failed: {e}")
+
+            # PHASE 156: Update intention to completed
+            try:
+                sm = get_shared_state_manager()
+                await sm.patch(
+                    "swarm.intentions",
+                    {self.config.name: {"status": "completed", "timestamp": datetime.now().isoformat()}},
+                )
+            except Exception:
+                pass
 
             return AgentResult(
                 agent_name=self.config.name,

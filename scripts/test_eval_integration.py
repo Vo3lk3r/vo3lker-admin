@@ -65,7 +65,7 @@ async def test_evaluators_with_mesh():
     print("\n3. Verifying Mesh Data:")
     from src.governance.eval_mesh import get_eval_mesh
 
-    mesh = get_eval_mesh()
+    get_eval_mesh()
 
     # Wait a bit for async submissions to complete (if any)
     await asyncio.sleep(1)

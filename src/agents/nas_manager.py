@@ -105,7 +105,17 @@ class NASManager(Agent):
         # 3. Suggest architectural optimizations
         suggestions = self._generate_optimizations(bottlenecks)
 
-        # 4. Update shared state
+        # 4. PHASE 131: Check for pending architecture correction requests
+        correction_reqs = self.state_manager.get("nas.requests.correction", [])
+        if correction_reqs:
+            for req in correction_reqs:
+                agent_id = req.get("agent_id")
+                if agent_id:
+                    self.logger.info(f"PHASE 131: Processing correction request for {agent_id}")
+                    # In a real scenario, this would trigger deep analysis or search_optimal_architecture
+                    pass
+
+        # 5. Update shared state
         await self.state_manager.set(
             "global:nas:last_analysis", {"metrics": metrics, "bottlenecks": bottlenecks, "suggestions": suggestions}
         )
@@ -165,6 +175,6 @@ class NASManager(Agent):
         return suggestions
 
 
-def get_nas_manager():
-    config = AgentConfig(name="NASManager", agent_type="nas_optimization")
-    return NASManager(config=config)
+def get_nas_manager() -> NASManager:
+    """PHASE 131: Factory for NASManager."""
+    return NASManager(AgentConfig(name="NASManager", agent_type="optimization"))

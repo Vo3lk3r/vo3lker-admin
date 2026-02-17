@@ -30,6 +30,8 @@ class LLMCache:
         max_entries: int = 10000,
         auto_save: bool = True,
         enable_semantic: bool = True,
+        salt: str | None = None,
+        ttl_seconds: int = 604800,  # Default 7 days
     ):
         if cache_path is None:
             from src.config import settings
@@ -38,6 +40,8 @@ class LLMCache:
 
         self.cache_path = cache_path
         self.max_entries = max_entries
+        self.salt = salt or ""
+        self.ttl_seconds = ttl_seconds
         self._cache: dict[str, dict[str, Any]] = {}
         self._modified = False
 
@@ -84,11 +88,19 @@ class LLMCache:
             content = self.cache_path.read_text(encoding="utf-8")
             data = json.loads(content)
             if isinstance(data, dict):
-                self._cache = data.get("entries", {})
+                raw_entries = data.get("entries", {})
+                if isinstance(raw_entries, dict):
+                    self._cache = {str(k): v for k, v in raw_entries.items() if isinstance(v, dict) and "response" in v}
+                else:
+                    logger.warning("Invalid LLM cache entries format, starting with empty entries")
+                    self._cache = {}
+
                 stats = data.get("stats", {})
-                self.hits = stats.get("hits", 0)
-                self.semantic_hits = stats.get("semantic_hits", 0)
-                self.misses = stats.get("misses", 0)
+                if not isinstance(stats, dict):
+                    stats = {}
+                self.hits = int(stats.get("hits", 0) or 0)
+                self.semantic_hits = int(stats.get("semantic_hits", 0) or 0)
+                self.misses = int(stats.get("misses", 0) or 0)
                 logger.info(f"Loaded {len(self._cache)} LLM cache entries")
             else:
                 logger.warning("Invalid LLM cache format, starting fresh")
@@ -171,6 +183,7 @@ class LLMCache:
             "user": user_prompt,
             "model": model,
             "params": {k: v for k, v in kwargs.items() if k not in ["api_key", "base_url"]},
+            "salt": self.salt,
         }
         encoded = json.dumps(payload, sort_keys=True).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
@@ -182,8 +195,19 @@ class LLMCache:
         """
         # 1. Exact match
         if key in self._cache:
-            self.hits += 1
-            return self._cache[key]["response"]
+            entry = self._cache[key]
+            if isinstance(entry, dict) and "response" in entry:
+                # PHASE 135: Check TTL
+                cached_at = entry.get("timestamp", 0)
+                if time.time() - cached_at <= self.ttl_seconds:
+                    self.hits += 1
+                    return str(entry["response"])
+                else:
+                    logger.info(f"PHASE 135: LLM cache expired for key: {key[:8]}...")
+                    del self._cache[key]
+                    self._modified = True
+            else:
+                logger.warning(f"Invalid LLM cache entry for key: {key}")
 
         # 2. Semantic match (optional)
         if self.enable_semantic and user_prompt:

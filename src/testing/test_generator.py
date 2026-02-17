@@ -40,14 +40,16 @@ class TestGenerator:
             user_prompt = render("test_engineer_user", FILE_PATH=file_path, SOURCE_CODE=source_code, SCENARIO=scenario)
 
             response = await self.llm.generate_async(system_prompt=system_prompt, user_prompt=user_prompt)
-
-            test_code = response["content"].strip()
+            test_code = response.get("content", "") if isinstance(response, dict) else response
+            test_code = str(test_code or "").strip()
 
             # Basic cleaning if LLM ignored instructions
             if "```python" in test_code:
                 test_code = test_code.split("```python")[1].split("```")[0].strip()
             elif "```" in test_code:
                 test_code = test_code.split("```")[1].split("```")[0].strip()
+            if not test_code:
+                return ""
 
             # Generate filename
             safe_name = full_path.stem.replace(".", "_")
@@ -67,6 +69,9 @@ class TestGenerator:
         Executes a generated test file and returns the result.
         """
         try:
+            test_path = Path(test_file_path)
+            if not test_path.exists():
+                return {"success": False, "error": f"Test file not found: {test_file_path}", "exit_code": -1}
             logger.info(f"Running generated test: {test_file_path}")
             result = subprocess.run(
                 ["pytest", test_file_path, "-v", "--tb=short"], capture_output=True, text=True, timeout=60

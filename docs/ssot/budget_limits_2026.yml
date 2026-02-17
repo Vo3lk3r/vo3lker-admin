@@ -1,0 +1,91 @@
+meta:
+  year: 2026
+  owner: Finance
+  status: draft
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/ssot/roadmap_topdown_2026.yml
+    - docs/ssot/kpi_review_cadence_2026.yml
+
+currency: USD
+review_frequency: monthly
+
+approval_thresholds:
+  - level: finance_lead
+    over_usd: 2000
+  - level: strategy_lead
+    over_usd: 10000
+  - level: executive
+    over_usd: 25000
+
+limits:
+  - id: B1
+    scope: "LLM API usage"
+    cap_usd_monthly: 3000
+    owner: Finance
+    approval_required_over_usd: 500
+    notes: "Placeholder cap pending finance approval."
+
+  - id: B2
+    scope: "CI and testing services"
+    cap_usd_monthly: 500
+    owner: Engineering
+    approval_required_over_usd: 250
+    notes: "Track build minutes and storage."
+
+  - id: B3
+    scope: "Storage and backups"
+    cap_usd_monthly: 400
+    owner: Operations
+    approval_required_over_usd: 200
+    notes: "Includes evidence and artifact retention."
+
+  - id: B4
+    scope: "Monitoring and observability"
+    cap_usd_monthly: 300
+    owner: Operations
+    approval_required_over_usd: 150
+    notes: "Includes tracing and alerting services."
+
+  - id: B5
+    scope: "Security tooling"
+    cap_usd_monthly: 600
+    owner: Security
+    approval_required_over_usd: 300
+    notes: "Includes secret scanning and audit tools."
+
+  - id: B6
+    scope: "Marketing spend"
+    cap_usd_monthly: 1500
+    owner: Marketing
+    approval_required_over_usd: 500
+    notes: "Includes content distribution and tools."
+
+  - id: B7
+    scope: "Paid ads experiments"
+    cap_usd_monthly: 2000
+    owner: Ads Manager
+    approval_required_over_usd: 500
+    notes: "Requires ROI tracking and anomaly review."
+
+  - id: B8
+    scope: "Content production"
+    cap_usd_monthly: 800
+    owner: Content Producer
+    approval_required_over_usd: 250
+    notes: "Includes contractor and tooling costs."
+
+  - id: B9
+    scope: "Integrations and connectors"
+    cap_usd_monthly: 700
+    owner: Engineering
+    approval_required_over_usd: 300
+    notes: "Applies to new connector subscriptions."
+
+  - id: B10
+    scope: "Contractor hours"
+    cap_usd_monthly: 2500
+    owner: Operations
+    approval_required_over_usd: 500
+    notes: "Requires scope and deliverable checklist."

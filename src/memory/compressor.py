@@ -66,14 +66,12 @@ class MemoryCompressor:
 
     def _find_clusters(self, memories: list[MemoryItem], threshold: float) -> list[list[MemoryItem]]:
         """Finds groups of memories that are highly similar."""
-        clusters = []
         visited = set()
 
-        for i, m1 in enumerate(memories):
+        for _i, m1 in enumerate(memories):
             if m1.id in visited:
                 continue
 
-            current_cluster = [m1]
             visited.add(m1.id)
 
             # In a real implementation, we would use vector distances.

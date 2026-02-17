@@ -3,6 +3,7 @@ offers:
     name: "VO3LK3R Setup Audit"
     description: "Deep-dive analysis of agent system configuration and compliance."
     price: 0.00 # Example
+    offer_type: free
     currency: EUR
     category: Service
     delivery: Digital/Manual

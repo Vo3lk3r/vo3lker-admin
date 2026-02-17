@@ -1,3 +1,3 @@
-class AutoTool_27668d71:
+class AutoTool_27668d71:  # noqa: N801
     async def execute(self, input_data: str) -> str:
-        return f"Synthesized: {input_data}"
+        return f"Synthesized: {str(input_data or '').strip()}"

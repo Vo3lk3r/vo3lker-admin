@@ -1,0 +1,72 @@
+meta:
+  year: 2026
+  owner: Operations
+  status: active
+  last_updated: 2026-02-11
+  source: ssot
+  references:
+    - docs/runbooks/observability_service_degradation.md
+    - docs/runbooks/observability_latency_spike.md
+    - docs/runbooks/observability_error_rate_spike.md
+    - output/audit/slo_report_2026.md
+
+slos:
+  - service: orchestrator_api
+    sli: availability
+    target: "99.5%"
+    window: 30d
+  - service: orchestrator_api
+    sli: p95_latency_ms
+    target: "<=1200"
+    window: 30d
+  - service: setup_check
+    sli: pass_rate
+    target: ">=99%"
+    window: 30d
+
+error_budget:
+  policy: burn_rate_alerts
+  thresholds:
+    - severity: page
+      burn_rate: ">=14x"
+      lookback: 1h
+    - severity: ticket
+      burn_rate: ">=2x"
+      lookback: 6h
+  response:
+    - burn_rate: ">=14x"
+      action: "page on-call and open sev1 incident"
+    - burn_rate: ">=2x"
+      action: "open ticket and assign service owner"
+
+alert_routing:
+  sev1_channel: "#incident-sev1"
+  sev2_channel: "#incident-sev2"
+  ticket_queue: "ops-observability"
+  escalation_minutes: 15
+
+synthetic_checks:
+  cadence: "every 5m"
+  probes:
+    - id: SYN-API-001
+      target: orchestrator_api_health
+      timeout_seconds: 5
+    - id: SYN-SETUP-001
+      target: setup_check_json
+      timeout_seconds: 15
+
+review_cadence:
+  monthly_slo_review: true
+  owner: Operations
+  evidence_output: output/audit/slo_report_2026.md
+
+runbooks:
+  - id: OBS-RB-01
+    name: service_degradation
+    location: docs/runbooks/observability_service_degradation.md
+  - id: OBS-RB-02
+    name: latency_spike
+    location: docs/runbooks/observability_latency_spike.md
+  - id: OBS-RB-03
+    name: error_rate_spike
+    location: docs/runbooks/observability_error_rate_spike.md

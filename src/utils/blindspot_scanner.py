@@ -47,11 +47,11 @@ class BlindspotScanner:
         test_files = list(self.tests_dir.rglob("*.py")) + list(self.tests_dir.rglob("*.ps1"))
 
         # Cache Test-Inhalte für schnellere Suche
-        test_contents = {}
+        test_contents: dict[str, str] = {}
         for tf in test_files:
             try:
                 test_contents[str(tf)] = tf.read_text(encoding="utf-8")
-            except:
+            except Exception:
                 continue
 
         untested = []
@@ -60,12 +60,15 @@ class BlindspotScanner:
                 continue
 
             module_name = src_file.stem
+            module_rel = src_file.relative_to(self.src_dir).with_suffix("")
+            module_dotted = ".".join(module_rel.parts)
             found = False
 
             # 1. Suche nach Dateiname in Test-Dateinamen (z.B. test_module.py oder simulate_module.py)
             for tf_path in test_contents:
                 tf_name = Path(tf_path).name
-                if module_name in tf_name:
+                name_pattern = re.compile(rf"(^|[_\-.]){re.escape(module_name)}([_\-.]|$)", re.IGNORECASE)
+                if name_pattern.search(tf_name):
                     found = True
                     break
 
@@ -73,7 +76,10 @@ class BlindspotScanner:
                 continue
 
             # 2. Suche nach Modul-Import oder Erwähnung in Test-Inhalten
-            import_pattern = re.compile(rf"(import|from).*{module_name}", re.IGNORECASE)
+            import_pattern = re.compile(
+                rf"\b(from|import)\b[^\n#]*(\b{re.escape(module_dotted)}\b|\b{re.escape(module_name)}\b)",
+                re.IGNORECASE,
+            )
             for content in test_contents.values():
                 if import_pattern.search(content):
                     found = True
@@ -81,7 +87,7 @@ class BlindspotScanner:
 
             if not found:
                 rel_path = src_file.relative_to(self.root_dir)
-                untested.append(str(rel_path))
+                untested.append(str(rel_path).replace("\\", "/"))
 
         return untested
 

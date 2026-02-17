@@ -13,7 +13,7 @@ from src.shared_state import InMemoryBackend, get_shared_state_manager
 
 async def test_atomic_persistence():
     print("--- Phase 115: Atomic Persistence Check ---")
-    settings = get_settings()
+    get_settings()
     state_file = Path("test_atomic_state.json")
     if state_file.exists():
         state_file.unlink()

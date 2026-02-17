@@ -26,11 +26,12 @@ class SemanticSimilarityEvaluator:
 
         if not expected_output:
             # If no expectation, we can't evaluate similarity.
-            # In some contexts, this might be a skip, but here we'll return neutral/fail.
+            # In governance context this should be skipped, not pass/fail.
             return {
                 "query_id": query_id,
                 "score": 0.0,
-                "passed": True,  # Pass if nothing expected? Or False?
+                "status": "skipped",
+                "passed": False,
                 "reason": "no_expected_output",
             }
 
