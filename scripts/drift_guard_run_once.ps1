@@ -13,6 +13,7 @@ $ts = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 $allowRoot = @("docs", "src", "tests", "tools", "scripts", "config", "registers", "dashboard", ".github")
 $secretPattern = '(?i)(\.env($|\.)|token|secret|credential|password|jwt|bearer|\.pem$|\.key$|id_rsa)'
 $driftPattern = '(?i)(_PREVIEW|_PATCH|_SNAPSHOT|^AUTOGEN_|\.tmp$|\.bak$|\.snapshot_)'
+$deniedArtifactPattern = '(?i)(\.csv$|\.log$|\.sqlite$|\.db$|/logs/|/\.hypothesis/|/\.pytest_cache/|/__pycache__/)'
 
 $excludeMarkerStart = "# workspace-drift-guard:start"
 $excludeMarkerEnd = "# workspace-drift-guard:end"
@@ -98,26 +99,27 @@ foreach ($line in $statusLines) {
   $isUntracked = $parsed.XY.Contains("?")
   $isDrift = $path -match $driftPattern
   $isSecretLike = $path -match $secretPattern
+  $isDeniedArtifact = $path -match $deniedArtifactPattern
 
   if ($isSecretLike) {
     $class = "review-required"
     $reason = "Secret-Muster erkannt (niemals automatisch stashen)"
     $review += $path
   }
+  elseif ($isDeniedArtifact) {
+    $class = "blockierend"
+    $reason = "Denied-Artefakt erkannt"
+    $blocking += $path
+  }
   elseif ($isUntracked -and $isRootFile -and $isDrift) {
     $class = "blockierend"
     $reason = "Root-Drift-Artefakt (untracked)"
     $blocking += $path
   }
-  elseif ($isRootFile -and ($allowRoot -notcontains $top)) {
-    $class = "blockierend"
-    $reason = "Unerwartete Root-Datei außerhalb Allowlist"
-    $blocking += $path
-  }
   elseif ($allowRoot -notcontains $top) {
-    $class = "review-required"
+    $class = "blockierend"
     $reason = "Pfad außerhalb Root-Allowlist"
-    $review += $path
+    $blocking += $path
   }
   else {
     $class = "harmlos"
