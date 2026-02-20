@@ -81,10 +81,16 @@ def run_job_once(base_dir: Path = Path("vo3lkr_local_system"), repo_root: Path =
     guardian_status = _load_json(_guardian_status_path(repo_root))
     blockers = guardian_status.get("planung", {}).get("blocker", [])
     secret_findings = guardian_status.get("secret_findings", [])
+    ok = drift["ok"] and plan["ok"] and scan["ok"]
+    requires_manual = bool(blockers) or len(secret_findings) > 0
 
     summary = {
         "job": "repo_health",
         "ts": int(time.time()),
+        "ok": ok,
+        "requires_manual_gate": requires_manual,
+        "blockers": len(blockers),
+        "secret_findings": len(secret_findings),
         "commands": {"drift_guard_dry_run": drift, "guardian_plan": plan, "guardian_scan": scan},
         "guardian_status": {
             "modus": guardian_status.get("modus"),
@@ -95,7 +101,6 @@ def run_job_once(base_dir: Path = Path("vo3lkr_local_system"), repo_root: Path =
         },
     }
 
-    requires_manual = bool(blockers) or len(secret_findings) > 0
     manual_dir = None
     if requires_manual:
         manual_dir = _write_manual_gate(manual_review_root, summary)

@@ -44,6 +44,7 @@ def run_job_once(base_dir: Path = Path("vo3lkr_local_system")) -> dict[str, Any]
 
     hb = _read_json(metrics_dir / "scheduler_heartbeat.json")
     repo_health = _read_json(audit_dir / "repo_health_last.json")
+    rh_guardian = repo_health.get("guardian_status", {}) if isinstance(repo_health, dict) else {}
     last_decisions = _recent_files(audit_dir, "*__decision.json")
     error_files = _recent_files(errors_dir, "*.log")
 
@@ -54,8 +55,8 @@ def run_job_once(base_dir: Path = Path("vo3lkr_local_system")) -> dict[str, Any]
         "heartbeat": hb,
         "repo_health": {
             "ok": repo_health.get("ok"),
-            "blockers": repo_health.get("blockers"),
-            "secret_findings": repo_health.get("secret_findings"),
+            "blockers": repo_health.get("blockers", rh_guardian.get("blocker")),
+            "secret_findings": repo_health.get("secret_findings", rh_guardian.get("secret_findings_count")),
             "requires_manual_gate": repo_health.get("requires_manual_gate"),
         },
         "recent_audit_decisions": last_decisions,

@@ -31,7 +31,13 @@ paths:
         encoding="utf-8",
     )
     (logs / "audit/repo_health_last.json").write_text(
-        json.dumps({"ok": False, "blockers": 2, "secret_findings": 1, "requires_manual_gate": True}),
+        json.dumps(
+            {
+                "ok": False,
+                "requires_manual_gate": True,
+                "guardian_status": {"blocker": ["x"], "secret_findings_count": 1},
+            }
+        ),
         encoding="utf-8",
     )
     (logs / "errors/a.log").write_text("x", encoding="utf-8")
@@ -43,3 +49,6 @@ paths:
     assert Path(out["snapshot"]).exists()
     assert Path(out["error_summary"]).exists()
     assert Path(out["incident_template"]).exists()
+    snap = json.loads(Path(out["snapshot"]).read_text(encoding="utf-8"))
+    assert snap["repo_health"]["blockers"] == ["x"]
+    assert snap["repo_health"]["secret_findings"] == 1
