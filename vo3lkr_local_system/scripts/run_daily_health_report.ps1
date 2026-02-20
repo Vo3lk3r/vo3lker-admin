@@ -1,7 +1,8 @@
 param()
 
 $ErrorActionPreference = "Stop"
-$repo = (Resolve-Path ".").Path
+$repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+Set-Location $repo
 $logsRoot = Join-Path $repo "vo3lkr_local_system\logs"
 $auditDir = Join-Path $logsRoot "audit"
 New-Item -ItemType Directory -Force -Path $auditDir | Out-Null

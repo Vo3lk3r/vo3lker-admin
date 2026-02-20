@@ -6,9 +6,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+Set-Location $repoRoot
 
 function Get-PythonExe {
-  $venvPy = Join-Path (Resolve-Path ".").Path ".venv\Scripts\python.exe"
+  $venvPy = Join-Path $repoRoot ".venv\Scripts\python.exe"
   if (Test-Path $venvPy) {
     return $venvPy
   }
@@ -29,9 +31,8 @@ function Read-JsonOrNull {
 }
 
 function Show-Health {
-  $repo = (Resolve-Path ".").Path
-  $rhPath = Join-Path $repo "vo3lkr_local_system\logs\audit\repo_health_last.json"
-  $obsPath = Join-Path $repo "vo3lkr_local_system\logs\metrics\observability_snapshot.json"
+  $rhPath = Join-Path $repoRoot "vo3lkr_local_system\logs\audit\repo_health_last.json"
+  $obsPath = Join-Path $repoRoot "vo3lkr_local_system\logs\metrics\observability_snapshot.json"
   $rh = Read-JsonOrNull -Path $rhPath
   $obs = Read-JsonOrNull -Path $obsPath
 

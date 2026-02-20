@@ -12,14 +12,14 @@ if ($IntervalMinutes -lt 1) {
 }
 
 $repoRoot = (Resolve-Path ".").Path
-$runner = Join-Path $repoRoot "vo3lkr_local_system\scripts\run_autopilot.ps1"
+$runner = Join-Path $repoRoot "vo3lkr_local_system\scripts\task_entry_autopilot.ps1"
 if (-not (Test-Path $runner)) {
   Write-Host "Fehler: Runner-Skript nicht gefunden: $runner"
   exit 3
 }
 
 $runUser = "$env:USERDOMAIN\$env:USERNAME"
-$tr = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$runner`" -Once -SleepSeconds 1"
+$tr = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$runner`""
 
 $args = @(
   "/Create",

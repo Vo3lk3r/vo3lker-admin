@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path ".").Path
-$script = Join-Path $repoRoot "vo3lkr_local_system\scripts\run_daily_health_report.ps1"
+$script = Join-Path $repoRoot "vo3lkr_local_system\scripts\task_entry_daily_health.ps1"
 if (-not (Test-Path $script)) {
   Write-Host "Fehler: Script nicht gefunden: $script"
   exit 3
