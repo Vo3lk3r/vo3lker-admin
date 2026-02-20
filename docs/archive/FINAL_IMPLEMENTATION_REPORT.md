@@ -27,7 +27,7 @@ Successfully implemented a comprehensive, production-ready error handling framew
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                  Error Framework (src/errors.py)            │
+│                  Error Framework (../../src/errors.py)            │
 │  ┌────────────────────────────────────────────────────────┐ │
 │  │  Base Exception Class: Vo3lk3rError                    │ │
 │  │  - message: str (human readable error)                 │ │
@@ -313,16 +313,16 @@ if __name__ == "__main__":
 ## 🔗 References
 
 ### Documentation Files
-- [ERROR_HANDLING.md](ERROR_HANDLING.md) - Comprehensive guide (520 lines)
-- [AGENTS.md](AGENTS.md) - Agent patterns (200+ lines added)
+- [ERROR_HANDLING.md](../ERROR_HANDLING.md) - Comprehensive guide (520 lines)
+- [AGENTS.md](../../AGENTS.md) - Agent patterns (200+ lines added)
 - [P3_COMPLETION_SUMMARY.md](P3_COMPLETION_SUMMARY.md) - Phase summary
 
 ### Implementation Files
-- [src/errors.py](src/errors.py) - Error framework foundation
-- [src/automation.py](src/automation.py) - Denylist validation example
-- [src/compliance_snapshot.py](src/compliance_snapshot.py) - Config validation example
-- [src/case_pack.py](src/case_pack.py) - Integrity check example
-- [eval/evaluators/semantic_quality.py](eval/evaluators/semantic_quality.py) - Category scoring
+- [src/errors.py](../../src/errors.py) - Error framework foundation
+- [src/automation.py](../../src/automation.py) - Denylist validation example
+- [src/compliance_snapshot.py](../../src/compliance_snapshot.py) - Config validation example
+- [src/case_pack.py](../../src/case_pack.py) - Integrity check example
+- [eval/evaluators/semantic_quality.py](../../eval/evaluators/semantic_quality.py) - Category scoring
 
 ### Git History
 ```
@@ -378,3 +378,4 @@ The framework provides developers, operators, and evaluators with:
 **Framework Version**: 1.0.0
 **Status**: ✅ Complete
 **Maintainer**: Vo3lk3r Team
+

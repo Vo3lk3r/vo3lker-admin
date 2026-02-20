@@ -351,7 +351,8 @@ def test_build_case_pack_integration():
 ## 📌 References
 
 - Phase 3 Completion: [FINAL_IMPLEMENTATION_REPORT.md](FINAL_IMPLEMENTATION_REPORT.md)
-- Evaluation Framework: [docs/EVALUATORS.md](docs/EVALUATORS.md)
-- Agent Architecture: [AGENTS.md](AGENTS.md)
-- Coverage Details: [COVERAGE_THRESHOLDS.md](COVERAGE_THRESHOLDS.md)
-- Security Details: [SECURITY_BASELINE.md](SECURITY_BASELINE.md)
+- Evaluation Framework: [docs/EVALUATORS.md](../EVALUATORS.md)
+- Agent Architecture: [AGENTS.md](../../AGENTS.md)
+- Coverage Details: [COVERAGE_THRESHOLDS.md](../COVERAGE_THRESHOLDS.md)
+- Security Details: [SECURITY_BASELINE.md](../SECURITY_BASELINE.md)
+

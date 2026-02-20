@@ -652,14 +652,16 @@ print(result)
 
 ## References
 
-- **Source**: [src/errors.py](src/errors.py)
-- **Configuration**: [src/config.py](src/config.py)
-- **Evidence/Hashing**: [src/evidence.py](src/evidence.py)
-- **Tests**: [tests/test_errors.py](tests/test_errors.py)
-- **Evaluators**: [eval/evaluators/](eval/evaluators/)
+- **Source**: [src/errors.py](../src/errors.py)
+- **Configuration**: [src/config.py](../src/config.py)
+- **Evidence/Hashing**: [src/evidence.py](../src/evidence.py)
+- **Tests**: [tests/test_errors.py](../tests/core/test_errors_wrap_exception.py)
+- **Evaluators**: [eval/evaluators/](../eval/evaluators/)
 
 ---
 
 **Version History**:
 - 2.0 (Jan 2026): Added error category scoring in semantic evaluator
 - 1.0 (Jan 2026): Initial error handling framework
+
+

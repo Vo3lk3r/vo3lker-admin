@@ -4,10 +4,10 @@ Dieser Index bietet eine übersichtliche Auflistung aller im System registrierte
 
 | ID | Typ | Pfad | Erstellt am | Zusammenfassung |
 | :--- | :--- | :--- | :--- | :--- |
-| [EVID-001](../../SYSTEM_REPORT.md) | Report | [SYSTEM_REPORT.md](../../SYSTEM_REPORT.md) | 2026-01-28 | Full system integrity check for Phases 1-145. |
+| [EVID-001](../../SYSTEM_STATE_REPORT.md) | Report | [SYSTEM_STATE_REPORT.md](../../SYSTEM_STATE_REPORT.md) | 2026-01-28 | Full system integrity check for Phases 1-145. |
 | [EVID-002](../../docs/archive/PHASE_1_COMPLETE.md) | TestResult | [PHASE_1_COMPLETE.md](../../docs/archive/PHASE_1_COMPLETE.md) | 2025-01-01 | Core memory and tracing modules (Phase 14 & 15). |
-| [EVID-003](../../SYSTEM_REPORT.md) | CodeAudit | [SYSTEM_REPORT.md](../../SYSTEM_REPORT.md) | 2026-01-28 | BudgetAuditor (P120) and Predictive Resource (P128). |
-| [EVID-004](../../SYSTEM_REPORT.md) | PerformanceReport | [SYSTEM_REPORT.md](../../SYSTEM_REPORT.md) | 2026-01-28 | Quantum-Resilient Sync (Phase 145) and Latency Monitoring. |
+| [EVID-003](../../SYSTEM_STATE_REPORT.md) | CodeAudit | [SYSTEM_STATE_REPORT.md](../../SYSTEM_STATE_REPORT.md) | 2026-01-28 | BudgetAuditor (P120) and Predictive Resource (P128). |
+| [EVID-004](../../SYSTEM_STATE_REPORT.md) | PerformanceReport | [SYSTEM_STATE_REPORT.md](../../SYSTEM_STATE_REPORT.md) | 2026-01-28 | Quantum-Resilient Sync (Phase 145) and Latency Monitoring. |
 | [EVID-005](../../registers/audit_log.csv) | Log | [audit_log.csv](../../registers/audit_log.csv) | 2026-01-28 | Initial Taskpack scan and repo structure finalization. |
 | [EVID-006](../../compliance/templates/) | Template | [compliance/templates/](../../compliance/templates/) | 2026-01-28 | P0 Compliance templates (Impressum, DSGVO, Affiliate). |
 | [EVID-007](../../revenue/offer_catalog.yml) | Config | [offer_catalog.yml](../../revenue/offer_catalog.yml) | 2026-01-28 | Initial Revenue Offer Catalog for monetization. |
@@ -34,7 +34,8 @@ Dieser Index bietet eine übersichtliche Auflistung aller im System registrierte
 | [EVID-028](../../ops/) | Config | [ops/](../../ops/) | 2026-01-28 | SLO and Alert configurations. |
 | [EVID-029](../../registers/experiments.csv) | Register | [experiments.csv](../../registers/experiments.csv) | 2026-01-28 | Tracking log for monetization experiments. |
 | [EVID-030](../../policies/SECRETS_POLICY.md) | Policy | [SECRETS_POLICY.md](../../policies/SECRETS_POLICY.md) | 2026-01-28 | Secrets management and security policy. |
-| [EVID-031](../../REPORTS/SYSTEM_DASHBOARD.md) | Analytics | [SYSTEM_DASHBOARD.md](../../REPORTS/SYSTEM_DASHBOARD.md) | 2026-01-28 | Automated system dashboard. |
+| [EVID-031](../../reports/SYSTEM_DASHBOARD.md) | Analytics | [SYSTEM_DASHBOARD.md](../../reports/SYSTEM_DASHBOARD.md) | 2026-01-28 | Automated system dashboard. |
 | [EVID-032](../../src/agents/goal_decomposition.py) | Code | [goal_decomposition.py](../../src/agents/goal_decomposition.py) | 2026-01-28 | Phase 21 GoalDecompositionAgent (The Architect). |
 | [EVID-033](../../src/agents/implementations.py) | Code | [implementations.py](../../src/agents/implementations.py) | 2026-01-28 | Core Agent implementations (Finance, DevOps, Content, etc). |
+
 
