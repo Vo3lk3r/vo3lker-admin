@@ -12,6 +12,8 @@ if (-not (Test-Path $Guardian)) {
   exit 1
 }
 
+Set-Location -Path $RepoRoot
+
 $VenvPython = Join-Path $RepoRoot ".venv\Scripts\python.exe"
 if (Test-Path $VenvPython) {
   & $VenvPython $Guardian $Command

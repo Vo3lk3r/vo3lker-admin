@@ -174,7 +174,8 @@ class Guardian:
         ok = p.returncode == 0
         if check and not ok:
             raise RuntimeError(f"Befehl fehlgeschlagen: {' '.join(shlex.quote(x) for x in args)}\n{err}")
-        return CmdResult(ok, out.strip(), err.strip(), p.returncode)
+        # Keep leading whitespace intact (needed for `git status --porcelain` parsing).
+        return CmdResult(ok, out.rstrip("\r\n"), err.rstrip("\r\n"), p.returncode)
 
     def _decode_bytes(self, raw: bytes | None) -> str:
         if raw is None:
