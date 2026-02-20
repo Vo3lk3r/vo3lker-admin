@@ -518,7 +518,7 @@ class AsyncFileLock:
         self.poll_s = poll_s
         self.fd = None
 
-    async def __aenter__(self):
+    async def __aenter__(self):  # noqa: C901
         import random
 
         start = time.monotonic()
@@ -636,7 +636,7 @@ def reset_shared_state_singleton():
 
 
 @contextmanager
-def _file_lock(lock_path: Path, timeout_s: float = 20.0, poll_s: float = 0.1):
+def _file_lock(lock_path: Path, timeout_s: float = 20.0, poll_s: float = 0.1):  # noqa: C901
     """Simple file lock for inter-process synchronization with stale lock detection."""
     import random
 
@@ -858,7 +858,7 @@ class RedisBackend:
             self._pubsub_task = None
             self.logger.info("Redis connection closed.")
 
-    async def _listen_for_updates(self):
+    async def _listen_for_updates(self):  # noqa: C901
         """Listens for remote updates via Redis Pub/Sub and invalidates/updates local cache."""
         channel = f"{self._key_prefix}:updates"
         await self._pubsub.subscribe(channel)
@@ -1046,7 +1046,7 @@ class RedisBackend:
         """Returns a copy of the local cache (fully namespaced state)."""
         return deepcopy(self._cache)
 
-    async def load(self) -> None:
+    async def load(self) -> None:  # noqa: C901
         """Loads all state from Redis into local cache."""
         await self._ensure_redis()
         pattern = f"{self._key_prefix}:*"
@@ -1142,6 +1142,10 @@ class SQLBackend:
                 updated_at = Column(DateTime, default=datetime.datetime.utcnow)
 
             async with self._engine.begin() as conn:
+                # SQLite-specific durability/performance tuning for frequent writes.
+                if self.db_url.startswith("sqlite"):
+                    await conn.exec_driver_sql("PRAGMA journal_mode=WAL")
+                    await conn.exec_driver_sql("PRAGMA synchronous=NORMAL")
                 await conn.run_sync(Base.metadata.create_all)
 
             self.StateEntry = StateEntry
@@ -1205,10 +1209,50 @@ class SQLBackend:
             if asyncio.iscoroutine(res):
                 await res
 
-    async def set_many(self, updates: dict[str, Any]) -> None:
+    async def set_many(self, updates: dict[str, Any]) -> None:  # noqa: C901
         """Atomic batch update for SQL backend."""
-        for key, value in updates.items():
-            await self.set(key, value)
+        if not updates:
+            return
+
+        # Keep cache in sync regardless of DB availability.
+        self._cache.update(updates)
+
+        if not await self._ensure_db():
+            if self.on_change_callback:
+                for key, value in updates.items():
+                    res = self.on_change_callback(key, value)
+                    if asyncio.iscoroutine(res):
+                        await res
+            return
+
+        now = datetime.datetime.utcnow()
+        rows = [
+            {"key": key, "value": json.dumps(value, default=str), "updated_at": now} for key, value in updates.items()
+        ]
+
+        # SQLite fast-path: single UPSERT statement for all rows.
+        if self.db_url.startswith("sqlite"):
+            from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+            async with self._session_factory() as session:
+                async with session.begin():
+                    stmt = sqlite_insert(self.StateEntry).values(rows)
+                    stmt = stmt.on_conflict_do_update(
+                        index_elements=["key"],
+                        set_={"value": stmt.excluded.value, "updated_at": now},
+                    )
+                    await session.execute(stmt)
+        else:
+            # Generic fallback for non-SQLite backends.
+            for key, value in updates.items():
+                await self.set(key, value)
+            return
+
+        if self.on_change_callback:
+            for key, value in updates.items():
+                res = self.on_change_callback(key, value)
+                if asyncio.iscoroutine(res):
+                    await res
 
     async def keys(self) -> list[str]:
         """Returns all keys from SQL backend."""
