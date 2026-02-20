@@ -204,6 +204,28 @@ class Guardian:
         status_path.write_text(json.dumps(status, indent=2, ensure_ascii=False), encoding="utf-8")
         report_path.write_text("\n".join(report_lines).rstrip() + "\n", encoding="utf-8")
 
+    def _risk_from_change(self, change: dict[str, Any]) -> str:
+        if change.get("secret_findings") or change.get("denied_matches"):
+            return "HIGH"
+        if change.get("outside_allowlist") or change.get("oversized") or change.get("untracked_outside"):
+            return "MEDIUM"
+        return "LOW"
+
+    def _next_steps_default(self, blocked: bool = False) -> list[str]:
+        if blocked:
+            return [
+                "scan ausführen und Treffer beheben.",
+                "plan ausführen und Blocker prüfen.",
+                "run-once erneut starten.",
+            ]
+        return [
+            "Bericht unter logs/gitguardian_autopilot/reports/ prüfen.",
+            "Bei Bedarf plan oder run-once ausführen.",
+        ]
+
+    def _append_next_steps(self, lines: list[str], steps: list[str]) -> None:
+        lines.extend(["", "## Nächste Schritte", *[f"- {s}" for s in steps]])
+
     def _rel(self, p: str | Path) -> str:
         s = str(p).replace("\\", "/")
         if s.startswith("./"):
@@ -514,6 +536,10 @@ class Guardian:
         payload = {
             "zeit": dt.datetime.now().isoformat(timespec="seconds"),
             "modus": mode,
+            "aktion": mode,
+            "ergebnis": "info",
+            "risiko": "LOW",
+            "naechste_schritte": self._next_steps_default(False),
             "autopilot_on": bool(self.config.get("autopilot_on", False)),
             "autocommit_on": bool(self.config.get("autocommit_on", True)),
             "autopush_on": bool(self.config.get("autopush_on", True)),
@@ -526,7 +552,15 @@ class Guardian:
 
     def cmd_status(self) -> int:
         change = self._collect_changes()
-        payload = self._status_payload("status", change)
+        payload = self._status_payload(
+            "status",
+            {
+                "ergebnis": "ok",
+                "risiko": self._risk_from_change(change),
+                "naechste_schritte": self._next_steps_default(False),
+                **change,
+            },
+        )
         lines = [
             "# GitGuardian Autopilot Status",
             "",
@@ -539,6 +573,7 @@ class Guardian:
             f"- Denied-Treffer: {len(change['denied_matches'])}",
             f"- Secret-Findings: {len(change['secret_findings'])}",
         ]
+        self._append_next_steps(lines, payload["naechste_schritte"])
         self._write_daily(payload, lines)
         print("Status wurde erstellt.")
         self._audit("INFO", "Status erstellt")
@@ -547,7 +582,16 @@ class Guardian:
     def cmd_scan(self) -> int:
         change = self._collect_changes()
         findings = change["secret_findings"]
-        payload = self._status_payload("scan", change)
+        blocked = bool(findings)
+        payload = self._status_payload(
+            "scan",
+            {
+                "ergebnis": "blockiert" if blocked else "ok",
+                "risiko": "HIGH" if blocked else self._risk_from_change(change),
+                "naechste_schritte": self._next_steps_default(blocked),
+                **change,
+            },
+        )
         lines = ["# GitGuardian Scan", "", f"- Secret-Findings: {len(findings)}", ""]
         if findings:
             lines.append("## Funde")
@@ -555,6 +599,7 @@ class Guardian:
                 lines.append(f"- `{f['pfad']}` ({f['quelle']}): `{f['treffer']}`")
         else:
             lines.append("Keine Secret-Funde erkannt.")
+        self._append_next_steps(lines, payload["naechste_schritte"])
         self._write_daily(payload, lines)
         print("Scan abgeschlossen.")
         self._audit("INFO", f"Scan abgeschlossen: {len(findings)} Funde")
@@ -578,12 +623,23 @@ class Guardian:
         ):
             reasons.append("Untracked außerhalb Allowlist vorhanden")
 
-        payload = self._status_payload("plan", {"planung": {"safe_candidates": safe, "blocker": reasons}, **change})
+        blocked = bool(reasons)
+        payload = self._status_payload(
+            "plan",
+            {
+                "ergebnis": "blockiert" if blocked else "ok",
+                "risiko": "HIGH" if blocked else self._risk_from_change(change),
+                "naechste_schritte": self._next_steps_default(blocked),
+                "planung": {"safe_candidates": safe, "blocker": reasons},
+                **change,
+            },
+        )
         lines = ["# GitGuardian Plan", "", "## Geplante Dateien", *[f"- `{p}`" for p in safe[:200]]]
         if reasons:
             lines.extend(["", "## Blocker", *[f"- {r}" for r in reasons]])
         else:
             lines.extend(["", "Keine Blocker erkannt."])
+        self._append_next_steps(lines, payload["naechste_schritte"])
         self._write_daily(payload, lines)
         print("Plan wurde erstellt.")
         self._audit("INFO", "Plan erstellt")
@@ -619,8 +675,17 @@ class Guardian:
         }
         if lock_path.exists():
             checks["lock_mtime"] = dt.datetime.fromtimestamp(lock_path.stat().st_mtime).isoformat(timespec="seconds")
-        payload = self._status_payload("doctor", {"doctor": checks})
+        payload = self._status_payload(
+            "doctor",
+            {
+                "ergebnis": "ok",
+                "risiko": "LOW",
+                "naechste_schritte": self._next_steps_default(False),
+                "doctor": checks,
+            },
+        )
         lines = ["# GitGuardian Doctor", ""] + [f"- {k}: {v}" for k, v in checks.items()]
+        self._append_next_steps(lines, payload["naechste_schritte"])
         self._write_daily(payload, lines)
         print("Doctor abgeschlossen.")
         self._audit("INFO", "Doctor abgeschlossen")
@@ -630,24 +695,59 @@ class Guardian:
         lock_ok, lock = self._acquire_lock()
         if not lock_ok:
             self._audit("WARN", "Run abgebrochen: Lock aktiv")
+            payload = self._status_payload(
+                "run-once",
+                {
+                    "ergebnis": "blockiert",
+                    "risiko": "MEDIUM",
+                    "naechste_schritte": [
+                        "Auf Freigabe des Lock warten oder stale lock prüfen.",
+                        "Danach run-once erneut starten.",
+                    ],
+                    "blocker": ["Lock-Datei aktiv"],
+                },
+            )
+            lines = ["# GitGuardian Lauf", "", "Lauf blockiert: Lock-Datei aktiv."]
+            self._append_next_steps(lines, payload["naechste_schritte"])
+            self._write_daily(payload, lines)
             print("Run abgebrochen: Lock-Datei aktiv.")
             return 3
         try:
             if self._panic_on():
                 self._audit("WARN", "Panik-Schalter aktiv. Run beendet.")
-                payload = self._status_payload("run-once", {"ergebnis": "panic_stop"})
-                self._write_daily(
-                    payload, ["# GitGuardian Lauf", "", "Panik-Datei erkannt. Keine Aktionen ausgeführt."]
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "panic_stop",
+                        "risiko": "LOW",
+                        "naechste_schritte": [
+                            "AUTOPILOT_OFF entfernen, falls wieder aktiviert werden soll.",
+                            "run-once erneut starten.",
+                        ],
+                    },
                 )
+                lines = ["# GitGuardian Lauf", "", "Panik-Datei erkannt. Keine Aktionen ausgeführt."]
+                self._append_next_steps(lines, payload["naechste_schritte"])
+                self._write_daily(payload, lines)
                 print("Panik-Datei erkannt. Keine Aktionen ausgeführt.")
                 return 0
 
             if not self.config.get("autopilot_on", False):
                 self._audit("INFO", "Autopilot ist aus. Nur Bericht erstellt.")
-                payload = self._status_payload("run-once", {"ergebnis": "autopilot_off"})
-                self._write_daily(
-                    payload, ["# GitGuardian Lauf", "", "Autopilot ist deaktiviert. Nur Statusbericht erstellt."]
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "autopilot_off",
+                        "risiko": "LOW",
+                        "naechste_schritte": [
+                            "autopilot_on nur bewusst auf true setzen.",
+                            "Für Analyse status/scan/plan nutzen.",
+                        ],
+                    },
                 )
+                lines = ["# GitGuardian Lauf", "", "Autopilot ist deaktiviert. Nur Statusbericht erstellt."]
+                self._append_next_steps(lines, payload["naechste_schritte"])
+                self._write_daily(payload, lines)
                 print("Autopilot ist deaktiviert. Keine Commit/Push-Aktion.")
                 return 0
 
@@ -672,7 +772,16 @@ class Guardian:
             ]
 
             if blockers:
-                payload = self._status_payload("run-once", {"ergebnis": "blockiert", "blocker": blockers, **change})
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "blockiert",
+                        "risiko": "HIGH",
+                        "naechste_schritte": self._next_steps_default(True),
+                        "blocker": blockers,
+                        **change,
+                    },
+                )
                 lines = [
                     "# GitGuardian Lauf",
                     "",
@@ -689,6 +798,7 @@ class Guardian:
                     )
                 else:
                     lines.append("- Keine")
+                self._append_next_steps(lines, payload["naechste_schritte"])
                 self._write_daily(payload, lines)
                 self._audit("WARN", f"Lauf blockiert: {', '.join(blockers)}")
                 print("Lauf blockiert. Details im Report.")
@@ -696,8 +806,17 @@ class Guardian:
 
             staged = self._stage_safe(safe_candidates)
             if not staged:
-                payload = self._status_payload("run-once", {"ergebnis": "nichts_zu_tun"})
-                self._write_daily(payload, ["# GitGuardian Lauf", "", "Keine sicheren Änderungen zum Commit gefunden."])
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "nichts_zu_tun",
+                        "risiko": "LOW",
+                        "naechste_schritte": self._next_steps_default(False),
+                    },
+                )
+                lines = ["# GitGuardian Lauf", "", "Keine sicheren Änderungen zum Commit gefunden."]
+                self._append_next_steps(lines, payload["naechste_schritte"])
+                self._write_daily(payload, lines)
                 self._audit("INFO", "Keine Änderungen zum Commit")
                 print("Keine sicheren Änderungen gefunden.")
                 return 0
@@ -719,6 +838,8 @@ class Guardian:
                     "run-once",
                     {
                         "ergebnis": "blockiert_nach_stage",
+                        "risiko": "HIGH",
+                        "naechste_schritte": self._next_steps_default(True),
                         "blocker": post_stage_blockers,
                         **post_stage,
                         **post_stage_checks,
@@ -743,6 +864,7 @@ class Guardian:
                     )
                 else:
                     lines.append("- Keine")
+                self._append_next_steps(lines, payload["naechste_schritte"])
                 self._write_daily(payload, lines)
                 self._audit("WARN", f"Blockiert nach Staging: {', '.join(post_stage_blockers)}")
                 print("Blockiert nach Staging. Details im Report.")
@@ -752,8 +874,21 @@ class Guardian:
             failed = [c for c in checks if not c["ok"]]
             if failed and self.config.get("safety", {}).get("require_clean_tests", True):
                 self._unstage_files(staged)
-                payload = self._status_payload("run-once", {"ergebnis": "checks_failed", "checks": checks})
-                self._write_daily(payload, ["# GitGuardian Lauf", "", "Checks fehlgeschlagen."])
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "checks_failed",
+                        "risiko": "MEDIUM",
+                        "naechste_schritte": [
+                            "Fehlerhafte Checks im Report prüfen und beheben.",
+                            "run-once erneut starten.",
+                        ],
+                        "checks": checks,
+                    },
+                )
+                lines = ["# GitGuardian Lauf", "", "Checks fehlgeschlagen."]
+                self._append_next_steps(lines, payload["naechste_schritte"])
+                self._write_daily(payload, lines)
                 self._audit("WARN", "Checks fehlgeschlagen, Commit abgebrochen")
                 print("Checks fehlgeschlagen. Commit/Push blockiert.")
                 return 1
@@ -761,9 +896,22 @@ class Guardian:
             ok, msg = self._commit_and_push()
             payload = self._status_payload(
                 "run-once",
-                {"ergebnis": "erfolg" if ok else "fehler", "nachricht": msg, "checks": checks, "staged": staged},
+                {
+                    "ergebnis": "erfolg" if ok else "fehler",
+                    "risiko": "LOW" if ok else "MEDIUM",
+                    "naechste_schritte": (
+                        ["Statusbericht prüfen und nächsten Zyklus abwarten.", "Optional daemon verwenden."]
+                        if ok
+                        else ["Fehlermeldung im Report prüfen.", "Nach Korrektur run-once erneut starten."]
+                    ),
+                    "nachricht": msg,
+                    "checks": checks,
+                    "staged": staged,
+                },
             )
-            self._write_daily(payload, ["# GitGuardian Lauf", "", f"Ergebnis: {msg}"])
+            lines = ["# GitGuardian Lauf", "", f"Ergebnis: {msg}"]
+            self._append_next_steps(lines, payload["naechste_schritte"])
+            self._write_daily(payload, lines)
             self._audit("INFO" if ok else "ERROR", msg)
             print(msg)
             return 0 if ok else 1
