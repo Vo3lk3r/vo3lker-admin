@@ -49,3 +49,4 @@ safety:
   block_if_secret_scan_findings: true
   panic_file: "AUTOPILOT_OFF"
   lock_file: "AUTOPILOT_LOCK"
+  lock_stale_seconds: 3600

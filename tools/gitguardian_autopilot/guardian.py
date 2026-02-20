@@ -5,6 +5,7 @@ import argparse
 import datetime as dt
 import fnmatch
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -116,6 +117,7 @@ class Guardian:
                 "block_if_secret_scan_findings": True,
                 "panic_file": "AUTOPILOT_OFF",
                 "lock_file": "AUTOPILOT_LOCK",
+                "lock_stale_seconds": 3600,
             },
         }
 
@@ -356,14 +358,35 @@ class Guardian:
     def _acquire_lock(self) -> tuple[bool, Path]:
         lock_name = self.config.get("safety", {}).get("lock_file", "AUTOPILOT_LOCK")
         lock = self.repo_root / str(lock_name)
-        if lock.exists():
+        stale_seconds = self._lock_stale_seconds()
+        if lock.exists() and stale_seconds > 0:
+            age = time.time() - lock.stat().st_mtime
+            if age > stale_seconds:
+                self._audit("WARN", f"Stale Lock entfernt (Alter: {int(age)}s): {lock}")
+                lock.unlink(missing_ok=True)
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            payload = {
+                "created_at": dt.datetime.now().isoformat(timespec="seconds"),
+                "pid": os.getpid(),
+            }
+            os.write(fd, json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+            os.close(fd)
+            return True, lock
+        except FileExistsError:
             return False, lock
-        lock.write_text(dt.datetime.now().isoformat(), encoding="utf-8")
-        return True, lock
 
     def _release_lock(self, lock: Path) -> None:
         if lock.exists():
             lock.unlink(missing_ok=True)
+
+    def _lock_stale_seconds(self) -> int:
+        safety = self.config.get("safety", {})
+        configured = int(safety.get("lock_stale_seconds", 0) or 0)
+        if configured > 0:
+            return configured
+        interval = int(self.config.get("interval_seconds", 900) or 900)
+        return max(interval * 4, 3600)
 
     def _panic_on(self) -> bool:
         panic_name = self.config.get("safety", {}).get("panic_file", "AUTOPILOT_OFF")
@@ -581,13 +604,21 @@ class Guardian:
         return 0
 
     def cmd_doctor(self) -> int:
+        lock_name = self.config.get("safety", {}).get("lock_file", "AUTOPILOT_LOCK")
+        panic_name = self.config.get("safety", {}).get("panic_file", "AUTOPILOT_OFF")
+        lock_path = self.repo_root / str(lock_name)
         checks = {
             "repo_git": (self.repo_root / ".git").exists(),
             "config_example": self.example_cfg.exists(),
             "config": self.cfg_path.exists(),
             "log_dir": self.log_dir.exists(),
+            "panic_aktiv": (self.repo_root / str(panic_name)).exists(),
+            "lock_aktiv": lock_path.exists(),
+            "lock_stale_seconds": self._lock_stale_seconds(),
             "python": sys.version,
         }
+        if lock_path.exists():
+            checks["lock_mtime"] = dt.datetime.fromtimestamp(lock_path.stat().st_mtime).isoformat(timespec="seconds")
         payload = self._status_payload("doctor", {"doctor": checks})
         lines = ["# GitGuardian Doctor", ""] + [f"- {k}: {v}" for k, v in checks.items()]
         self._write_daily(payload, lines)
@@ -600,7 +631,7 @@ class Guardian:
         if not lock_ok:
             self._audit("WARN", "Run abgebrochen: Lock aktiv")
             print("Run abgebrochen: Lock-Datei aktiv.")
-            return 0
+            return 3
         try:
             if self._panic_on():
                 self._audit("WARN", "Panik-Schalter aktiv. Run beendet.")
