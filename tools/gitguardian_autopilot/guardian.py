@@ -105,7 +105,7 @@ class Guardian:
             ],
             "allowed_file_overrides": [],
             "max_file_mb": 3,
-            "checks": {"run_pytest": True, "run_ruff": False, "run_compileall": True},
+            "checks": {"run_pytest": True, "run_ruff": False, "run_compileall": True, "timeout_seconds": 300},
             "commit": {
                 "message_template": "chore(autopilot): safe sync {date} {short_hash}",
                 "max_files_per_commit": 50,
@@ -166,9 +166,18 @@ class Guardian:
         with self.audit_log.open("a", encoding="utf-8") as fh:
             fh.write(f"[{ts}] [{level}] {message}\n")
 
-    def _run(self, args: list[str], check: bool = False) -> CmdResult:
+    def _run(self, args: list[str], check: bool = False, timeout: int | None = None) -> CmdResult:
         try:
-            p = subprocess.run(args, cwd=self.repo_root, text=False, capture_output=True, check=False)
+            p = subprocess.run(
+                args,
+                cwd=self.repo_root,
+                text=False,
+                capture_output=True,
+                check=False,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return CmdResult(False, "", f"Timeout nach {timeout}s", 124)
         except Exception as exc:
             return CmdResult(False, "", str(exc), 1)
         out = self._decode_bytes(p.stdout)
@@ -487,27 +496,42 @@ class Guardian:
 
     def _run_checks(self) -> list[dict[str, Any]]:
         checks_cfg = self.config.get("checks", {})
+        timeout = int(checks_cfg.get("timeout_seconds", 300))
         results: list[dict[str, Any]] = []
         py = sys.executable
+
+        def run_check(name: str, cmd: list[str]) -> None:
+            started = time.perf_counter()
+            r = self._run(cmd, timeout=timeout)
+            duration_ms = int((time.perf_counter() - started) * 1000)
+            results.append(
+                {
+                    "name": name,
+                    "ok": r.ok,
+                    "code": r.code,
+                    "duration_ms": duration_ms,
+                    "cmd": cmd,
+                    "out": r.out,
+                    "err": r.err,
+                }
+            )
+
         if checks_cfg.get("run_compileall", True):
-            cmd = [py, "-m", "compileall", "tools/gitguardian_autopilot", "-q"]
-            r = self._run(cmd)
-            results.append({"name": "compileall", "ok": r.ok, "out": r.out, "err": r.err})
+            run_check("compileall", [py, "-m", "compileall", "tools/gitguardian_autopilot", "-q"])
         if checks_cfg.get("run_pytest", True):
-            cmd = [py, "-m", "pytest", "-q", "tests/tools/test_gitguardian_autopilot_smoke.py"]
-            r = self._run(cmd)
-            results.append({"name": "pytest", "ok": r.ok, "out": r.out, "err": r.err})
+            run_check("pytest", [py, "-m", "pytest", "-q", "tests/tools/test_gitguardian_autopilot_smoke.py"])
         if checks_cfg.get("run_ruff", False):
-            cmd = [
-                py,
-                "-m",
+            run_check(
                 "ruff",
-                "check",
-                "tools/gitguardian_autopilot",
-                "tests/tools/test_gitguardian_autopilot_smoke.py",
-            ]
-            r = self._run(cmd)
-            results.append({"name": "ruff", "ok": r.ok, "out": r.out, "err": r.err})
+                [
+                    py,
+                    "-m",
+                    "ruff",
+                    "check",
+                    "tools/gitguardian_autopilot",
+                    "tests/tools/test_gitguardian_autopilot_smoke.py",
+                ],
+            )
         return results
 
     def _commit_and_push(self) -> tuple[bool, str]:
@@ -886,7 +910,15 @@ class Guardian:
                         "checks": checks,
                     },
                 )
-                lines = ["# GitGuardian Lauf", "", "Checks fehlgeschlagen."]
+                lines = ["# GitGuardian Lauf", "", "Checks fehlgeschlagen.", "", "## Fehlgeschlagene Checks"]
+                for chk in failed:
+                    err_excerpt = (chk.get("err") or chk.get("out") or "").strip().replace("\n", " ")
+                    if len(err_excerpt) > 220:
+                        err_excerpt = err_excerpt[:220] + "..."
+                    lines.append(
+                        f"- `{chk.get('name')}` code={chk.get('code')} dauer={chk.get('duration_ms')}ms "
+                        f"cmd=`{' '.join(chk.get('cmd', []))}` fehler=`{self._mask(err_excerpt)}`"
+                    )
                 self._append_next_steps(lines, payload["naechste_schritte"])
                 self._write_daily(payload, lines)
                 self._audit("WARN", "Checks fehlgeschlagen, Commit abgebrochen")
