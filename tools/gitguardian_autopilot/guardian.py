@@ -226,7 +226,17 @@ class Guardian:
         globs = self.config.get("denied_globs", [])
         for pattern in globs:
             p = pattern.replace("\\", "/")
-            if fnmatch.fnmatch(rel, p) or fnmatch.fnmatch("/" + rel, p):
+            if self._glob_match(rel, p):
+                return True
+        return False
+
+    def _glob_match(self, rel: str, pattern: str) -> bool:
+        # Support common deny patterns for both nested and root-level files (e.g. ".env" vs "**/.env").
+        if fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch("/" + rel, pattern):
+            return True
+        if pattern.startswith("**/"):
+            tail = pattern[3:]
+            if fnmatch.fnmatch(rel, tail):
                 return True
         return False
 
@@ -388,6 +398,47 @@ class Guardian:
             else:
                 self._audit("WARN", f"Konnte Datei nicht stagen: {p} ({add.err})")
         return staged
+
+    def _unstage_files(self, paths: list[str]) -> None:
+        for p in paths:
+            self._git("restore", "--staged", "--", p)
+
+    def _post_stage_findings(self, staged_paths: list[str]) -> dict[str, Any]:
+        max_bytes = int(float(self.config.get("max_file_mb", 3)) * 1024 * 1024)
+        denied: list[str] = []
+        outside: list[str] = []
+        oversized: list[str] = []
+        findings: list[dict[str, str]] = []
+
+        for p in staged_paths:
+            rel = self._rel(p)
+            abs_path = self.repo_root / rel
+            if self._denied(rel):
+                denied.append(rel)
+            if not self._allowed(rel):
+                outside.append(rel)
+            if abs_path.exists() and abs_path.is_file() and abs_path.stat().st_size > max_bytes:
+                oversized.append(rel)
+            if SECRET_FILENAME_RE.search(Path(rel).name):
+                findings.append(
+                    {
+                        "pfad": rel,
+                        "quelle": "Dateiname (staged)",
+                        "muster": "secret-filename",
+                        "treffer": self._mask(Path(rel).name),
+                    }
+                )
+            sdiff = self._git("diff", "--staged", "--", rel)
+            if sdiff.ok and sdiff.out:
+                findings.extend(self._scan_text(sdiff.out, rel, "Diff (staged)"))
+                findings.extend(self._scan_risk_text(sdiff.out, rel, "Heuristik (staged)"))
+
+        return {
+            "staged_denied": sorted(set(denied)),
+            "staged_outside_allowlist": sorted(set(outside)),
+            "staged_oversized": sorted(set(oversized)),
+            "staged_secret_findings": findings,
+        }
 
     def _run_checks(self) -> list[dict[str, Any]]:
         checks_cfg = self.config.get("checks", {})
@@ -621,20 +672,55 @@ class Guardian:
                 return 0
 
             post_stage = self._collect_changes()
-            if post_stage["secret_findings"]:
-                self._git("restore", "--staged", "--", ".")
-                payload = self._status_payload("run-once", {"ergebnis": "blockiert_nach_stage", **post_stage})
-                self._write_daily(
-                    payload, ["# GitGuardian Lauf", "", "Secret-Treffer nach Staging. Commit abgebrochen."]
+            post_stage_checks = self._post_stage_findings(staged)
+            post_stage_blockers: list[str] = []
+            if post_stage_checks["staged_outside_allowlist"]:
+                post_stage_blockers.append("Staged-Datei außerhalb Allowlist")
+            if post_stage_checks["staged_denied"]:
+                post_stage_blockers.append("Staged-Datei trifft Denylist")
+            if post_stage_checks["staged_oversized"]:
+                post_stage_blockers.append("Staged-Datei zu groß")
+            if post_stage_checks["staged_secret_findings"]:
+                post_stage_blockers.append("Secret-/Risiko-Treffer in staged Diff")
+            if post_stage_blockers:
+                self._unstage_files(staged)
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "blockiert_nach_stage",
+                        "blocker": post_stage_blockers,
+                        **post_stage,
+                        **post_stage_checks,
+                    },
                 )
-                self._audit("WARN", "Blockiert nach Staging wegen Secret-Fund")
-                print("Blockiert nach Staging wegen Secret-Fund.")
+                lines = [
+                    "# GitGuardian Lauf",
+                    "",
+                    "Blockiert nach Staging.",
+                    "",
+                    "## Gründe",
+                    *[f"- {b}" for b in post_stage_blockers],
+                    "",
+                    "## Secret-/Risiko-Funde (staged)",
+                ]
+                if post_stage_checks["staged_secret_findings"]:
+                    lines.extend(
+                        [
+                            f"- `{f['pfad']}` ({f['quelle']}): `{f['treffer']}`"
+                            for f in post_stage_checks["staged_secret_findings"][:200]
+                        ]
+                    )
+                else:
+                    lines.append("- Keine")
+                self._write_daily(payload, lines)
+                self._audit("WARN", f"Blockiert nach Staging: {', '.join(post_stage_blockers)}")
+                print("Blockiert nach Staging. Details im Report.")
                 return 1
 
             checks = self._run_checks()
             failed = [c for c in checks if not c["ok"]]
             if failed and self.config.get("safety", {}).get("require_clean_tests", True):
-                self._git("restore", "--staged", "--", ".")
+                self._unstage_files(staged)
                 payload = self._status_payload("run-once", {"ergebnis": "checks_failed", "checks": checks})
                 self._write_daily(payload, ["# GitGuardian Lauf", "", "Checks fehlgeschlagen."])
                 self._audit("WARN", "Checks fehlgeschlagen, Commit abgebrochen")
