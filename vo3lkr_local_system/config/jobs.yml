@@ -1,0 +1,15 @@
+# Jobs Schedule (local scheduler)
+version: 1
+jobs:
+  - name: inbox_triage
+    every_minutes: 15
+    enabled: true
+  - name: content_factory
+    every_minutes: 60
+    enabled: true
+  - name: repo_health
+    every_minutes: 60
+    enabled: true
+  - name: observability
+    every_minutes: 15
+    enabled: true
