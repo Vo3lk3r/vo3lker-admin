@@ -2669,6 +2669,630 @@
       ],
       "previous_hash": "e400af5cbcd3d53a0856bfd00a220669d9b699ce38eedf2d850c41327598acf3",
       "hash": "d6dfdbdd729574070c8db11a007ef113f5f647dadb2764294ef22beadeba855f"
+    },
+    {
+      "index": 166,
+      "timestamp": "2026-02-20T15:51:45.256144+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "5009aef92719be5632d0276bd124cf826aca530a13d8b990dc4fb83cad2c1cee"
+          },
+          "tx_id": "46a73d6e6f01aaea"
+        }
+      ],
+      "previous_hash": "d6dfdbdd729574070c8db11a007ef113f5f647dadb2764294ef22beadeba855f",
+      "hash": "fc95f49d406fbf4012b1ea58a1d0c99e02d134c6929a08e714f633c88f509183"
+    },
+    {
+      "index": 167,
+      "timestamp": "2026-02-20T15:51:46.412716+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "01cc920769d5b78a75fb26323a42d7e6afca35f71bcf228b68c39551f0ced6cf"
+          },
+          "tx_id": "1a216ed93bce393e"
+        }
+      ],
+      "previous_hash": "fc95f49d406fbf4012b1ea58a1d0c99e02d134c6929a08e714f633c88f509183",
+      "hash": "3b287759af70f7853972d496a42c477a7025325d409da3d6dba62d5d3942c493"
+    },
+    {
+      "index": 168,
+      "timestamp": "2026-02-20T15:51:46.434851+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "68d67d73400b48a4e340ed257d0f2d734f126d87807d500fde11c1d387c7eb2c"
+          },
+          "tx_id": "c588f5d5b41ee5e5"
+        }
+      ],
+      "previous_hash": "3b287759af70f7853972d496a42c477a7025325d409da3d6dba62d5d3942c493",
+      "hash": "767252bed5276186cde0de48f8b83be29807bdde25884c836c9805c851433751"
+    },
+    {
+      "index": 169,
+      "timestamp": "2026-02-20T15:51:46.922634+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "economic",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "5c814e4454722c19"
+        }
+      ],
+      "previous_hash": "767252bed5276186cde0de48f8b83be29807bdde25884c836c9805c851433751",
+      "hash": "b774ddac8d3e1638467d3130b20741f67bbf2eab84eeda042bef73c294684725"
+    },
+    {
+      "index": 170,
+      "timestamp": "2026-02-20T15:51:46.922907+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "market",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "a315055f2fa08657"
+        }
+      ],
+      "previous_hash": "b774ddac8d3e1638467d3130b20741f67bbf2eab84eeda042bef73c294684725",
+      "hash": "02e1a7b036557c86e2280586255e6a28b937f1fb18617dd8b3bbb147eeb97752"
+    },
+    {
+      "index": 171,
+      "timestamp": "2026-02-20T15:51:46.923507+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "discovery",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "ec37c73dd0a9d2dc"
+        }
+      ],
+      "previous_hash": "02e1a7b036557c86e2280586255e6a28b937f1fb18617dd8b3bbb147eeb97752",
+      "hash": "4474735780c39fd3f9edd8d4399ba10fc5350734bfee5220e45cf995ce5781c7"
+    },
+    {
+      "index": 172,
+      "timestamp": "2026-02-20T15:51:46.923913+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "consensus",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "2718d4f3538da957"
+        }
+      ],
+      "previous_hash": "4474735780c39fd3f9edd8d4399ba10fc5350734bfee5220e45cf995ce5781c7",
+      "hash": "e358d014a77289e792d45a8a2c1af21e85082db28e548de87677fa1ed93f7561"
+    },
+    {
+      "index": 173,
+      "timestamp": "2026-02-20T15:51:46.924147+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "sovereignty",
+            "state_hash": "add5a9d4d7a1e7582ff6812939549a965b5d7b53d6146a08efc88dcb9aa590ae"
+          },
+          "tx_id": "e22c0afa89487505"
+        }
+      ],
+      "previous_hash": "e358d014a77289e792d45a8a2c1af21e85082db28e548de87677fa1ed93f7561",
+      "hash": "11cb5d85571cda740126189db161249596ef699e28bc2bbcda35e9446176a2fc"
+    },
+    {
+      "index": 174,
+      "timestamp": "2026-02-20T15:51:47.570286+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "9e96b13a8a315d108d436488a971aac96afc102eccba3ff37daa59a72fb6e95a"
+          },
+          "tx_id": "2f3f748444bdf7ab"
+        }
+      ],
+      "previous_hash": "11cb5d85571cda740126189db161249596ef699e28bc2bbcda35e9446176a2fc",
+      "hash": "bb726473144f06264da82b87edbfc98d3e20e4f937746c0595b9eb9ce6a67f47"
+    },
+    {
+      "index": 175,
+      "timestamp": "2026-02-20T15:51:47.594099+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "8aa22deb0ea8ce0db397a3dd39326dece9313afe8e1a3ec5d7aa590cf875ccf2"
+          },
+          "tx_id": "29aa631306402e22"
+        }
+      ],
+      "previous_hash": "bb726473144f06264da82b87edbfc98d3e20e4f937746c0595b9eb9ce6a67f47",
+      "hash": "4db2e07085a7c9f108a84a46b5c10d4709a7d951090b6d99d14e5c3a5b79a3a9"
+    },
+    {
+      "index": 176,
+      "timestamp": "2026-02-20T15:51:48.998488+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "e77af0276caef29ccb59851e959c804fc4b638b2aeb01f29a8e7accc77284f53"
+          },
+          "tx_id": "4d9b5026b6e6f2c2"
+        }
+      ],
+      "previous_hash": "4db2e07085a7c9f108a84a46b5c10d4709a7d951090b6d99d14e5c3a5b79a3a9",
+      "hash": "87a10895bea2198983541e325755213a9f89ff0410a47358550d5decdc5340fd"
+    },
+    {
+      "index": 177,
+      "timestamp": "2026-02-20T15:51:49.023423+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "f5c344f8cf6709ade3e4f1d8b8adf1c62c5f2576b6890de5ea6ad64294e65c83"
+          },
+          "tx_id": "cfa5edf96231d22a"
+        }
+      ],
+      "previous_hash": "87a10895bea2198983541e325755213a9f89ff0410a47358550d5decdc5340fd",
+      "hash": "4cefe45ebd6afbac3ed38d566ff980ff60a77529548066a95c08514dbba01b19"
+    },
+    {
+      "index": 178,
+      "timestamp": "2026-02-20T15:51:50.052762+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "62402cb9fc4036542acb0bad0386ec38adf919ae17451e7f6f874779615977be"
+          },
+          "tx_id": "b50b1d301f425a20"
+        }
+      ],
+      "previous_hash": "4cefe45ebd6afbac3ed38d566ff980ff60a77529548066a95c08514dbba01b19",
+      "hash": "a289fb3e69f31d1e40a36a64fb2501cb6e5ae1e6b88acde749c0c20f9e1be637"
+    },
+    {
+      "index": 179,
+      "timestamp": "2026-02-20T16:51:50.204092+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "01ff74e2a43ca9e53c802ea0f2d264f8ceb225c6633414349cdd8b4faaafaae3"
+          },
+          "tx_id": "04d2c0a72f8f2eb3"
+        }
+      ],
+      "previous_hash": "a289fb3e69f31d1e40a36a64fb2501cb6e5ae1e6b88acde749c0c20f9e1be637",
+      "hash": "c70df0b25beb5b6be8f5fcf41b8700f9c3edd57367f73750b1dc0a64948fe6a2"
+    },
+    {
+      "index": 180,
+      "timestamp": "2026-02-20T16:51:51.413428+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "56fb9a2f79dd12de49e01500e59ad84d371a85d3b1c81e328bb7ae9c7682f30f"
+          },
+          "tx_id": "128411e95259dbc3"
+        }
+      ],
+      "previous_hash": "c70df0b25beb5b6be8f5fcf41b8700f9c3edd57367f73750b1dc0a64948fe6a2",
+      "hash": "3f511f0899d1211a77fe9a2334047fcf929e0f21805597eac2ea2ee6d47ecccf"
+    },
+    {
+      "index": 181,
+      "timestamp": "2026-02-20T16:51:51.435565+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "0c69c55189795ab8b717c6f87604c1181679df956d37d415551907baae835ab0"
+          },
+          "tx_id": "a3f1e69740e5cbda"
+        }
+      ],
+      "previous_hash": "3f511f0899d1211a77fe9a2334047fcf929e0f21805597eac2ea2ee6d47ecccf",
+      "hash": "2b4ff320135d492955bac543a2afb59d49c2dae09f8e3cfb237130988f85b6f5"
+    },
+    {
+      "index": 182,
+      "timestamp": "2026-02-20T16:51:51.993081+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "economic",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "85310a1f269324f0"
+        }
+      ],
+      "previous_hash": "2b4ff320135d492955bac543a2afb59d49c2dae09f8e3cfb237130988f85b6f5",
+      "hash": "7b34ec0db568fa331c72bccccaf8093af361af3161da60cf5a4d4de85808cc6d"
+    },
+    {
+      "index": 183,
+      "timestamp": "2026-02-20T16:51:51.993398+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "market",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "e71bf4dbd4021ccc"
+        }
+      ],
+      "previous_hash": "7b34ec0db568fa331c72bccccaf8093af361af3161da60cf5a4d4de85808cc6d",
+      "hash": "66397ed78eb0ba8315b6b5fa21259640b0e5cb72f14d59282503f46b0bf847cb"
+    },
+    {
+      "index": 184,
+      "timestamp": "2026-02-20T16:51:51.994062+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "discovery",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "f2350feff4aca1c5"
+        }
+      ],
+      "previous_hash": "66397ed78eb0ba8315b6b5fa21259640b0e5cb72f14d59282503f46b0bf847cb",
+      "hash": "7160364ede7b83b79d75ffd92333be88a057c3ac9b5166340a0467baf240aeb1"
+    },
+    {
+      "index": 185,
+      "timestamp": "2026-02-20T16:51:51.994357+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "consensus",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "9fdfa3a9be7ff009"
+        }
+      ],
+      "previous_hash": "7160364ede7b83b79d75ffd92333be88a057c3ac9b5166340a0467baf240aeb1",
+      "hash": "d7c05149dbc8ff057b97cfd3a3ecb2c950e032fba79a40b28f707108f99b859e"
+    },
+    {
+      "index": 186,
+      "timestamp": "2026-02-20T16:51:51.994601+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "sovereignty",
+            "state_hash": "4bf7f07dea6cc9de30c8bcabd7a25998a01c257184bb97940220813a5f22c78d"
+          },
+          "tx_id": "f29a1f787bbbd192"
+        }
+      ],
+      "previous_hash": "d7c05149dbc8ff057b97cfd3a3ecb2c950e032fba79a40b28f707108f99b859e",
+      "hash": "070bf9b7a13719f0f14d8092785e986c7e5bd1559617db9f49b1e9176dda2e3c"
+    },
+    {
+      "index": 187,
+      "timestamp": "2026-02-20T16:51:52.611938+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "963987b9e988f0c4a3844e5a0e744c0ec586554d489b68994977b8dc8fdaad25"
+          },
+          "tx_id": "14cb5934e1f872ff"
+        }
+      ],
+      "previous_hash": "070bf9b7a13719f0f14d8092785e986c7e5bd1559617db9f49b1e9176dda2e3c",
+      "hash": "208500a84895606044efe528817f108e1a82511e7c47b6598815da2c91530f80"
+    },
+    {
+      "index": 188,
+      "timestamp": "2026-02-20T16:51:52.633708+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "62421881f4e8f7ea58cedaf268078fbed718d21c2adc11b6a894e92dbafe5eeb"
+          },
+          "tx_id": "3793fcff34ba0b50"
+        }
+      ],
+      "previous_hash": "208500a84895606044efe528817f108e1a82511e7c47b6598815da2c91530f80",
+      "hash": "264d1527cd9fa6e46cd7c1a8cda367bb6fdb29bd69c15a01f37b3ec46f441240"
+    },
+    {
+      "index": 189,
+      "timestamp": "2026-02-20T16:51:53.984377+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "78dfbb465d6d26db1a1c7d8c4fd822c89fcac7ed906cc744f8d6a46237be1eb0"
+          },
+          "tx_id": "1a6f658c6da641e2"
+        }
+      ],
+      "previous_hash": "264d1527cd9fa6e46cd7c1a8cda367bb6fdb29bd69c15a01f37b3ec46f441240",
+      "hash": "ca7203a661f34347a7e45b1e678dcf378f075f99f9fc57c102c98260fcaa9299"
+    },
+    {
+      "index": 190,
+      "timestamp": "2026-02-20T16:51:54.007616+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "946a92aad2446902b9eb98ff7bc3e5431687edf00e1b0e030d378367a902f608"
+          },
+          "tx_id": "ee6d416508386858"
+        }
+      ],
+      "previous_hash": "ca7203a661f34347a7e45b1e678dcf378f075f99f9fc57c102c98260fcaa9299",
+      "hash": "ce90cfbeef50dcfbe99ccf585bdf75489d3557a8d10460034266e51f06858922"
+    },
+    {
+      "index": 191,
+      "timestamp": "2026-02-20T16:51:55.062942+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "5ccfcea2691643ba9fdf2a707d14e80423f6651a8578083423fa768a44a7799e"
+          },
+          "tx_id": "b3ace59cff3a1163"
+        }
+      ],
+      "previous_hash": "ce90cfbeef50dcfbe99ccf585bdf75489d3557a8d10460034266e51f06858922",
+      "hash": "bff0aa5990d6eecf63f2ea79e3291284248c10e7128b3be979864a7d639c2ce1"
+    },
+    {
+      "index": 192,
+      "timestamp": "2026-02-20T17:51:55.143133+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "619728ea020bc73b20c453c4040760927abda6538d0ee0178b684543f0521a9f"
+          },
+          "tx_id": "493af68bd7fa2a37"
+        }
+      ],
+      "previous_hash": "bff0aa5990d6eecf63f2ea79e3291284248c10e7128b3be979864a7d639c2ce1",
+      "hash": "6c9cf27cdc7c9f79437d7928ebb69841aec8b0b3c15cf314025bb7d6fbff6d9e"
+    },
+    {
+      "index": 193,
+      "timestamp": "2026-02-20T17:51:56.198412+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "06d53d7df38960267ef3bf229f2c1aa5aa08c23166c2dc9cbc983b0095241c0c"
+          },
+          "tx_id": "2fe107ae0a7ee370"
+        }
+      ],
+      "previous_hash": "6c9cf27cdc7c9f79437d7928ebb69841aec8b0b3c15cf314025bb7d6fbff6d9e",
+      "hash": "d3ee7d65cc21bebe5445bb296ff777487c81da9a0946ce9fabaec5a82049750c"
+    },
+    {
+      "index": 194,
+      "timestamp": "2026-02-20T17:51:56.222980+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "b1700348269e8cf899b728a6bc260727e693cffed74775bbbcb2778cdffda524"
+          },
+          "tx_id": "89f65a822eabc0d9"
+        }
+      ],
+      "previous_hash": "d3ee7d65cc21bebe5445bb296ff777487c81da9a0946ce9fabaec5a82049750c",
+      "hash": "864aff36eff1626bf250cf1b1a923b01ca3380cda64b65de24b1fc5f020788fa"
+    },
+    {
+      "index": 195,
+      "timestamp": "2026-02-20T17:51:56.703909+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "economic",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "5397b6349a6dbbb1"
+        }
+      ],
+      "previous_hash": "864aff36eff1626bf250cf1b1a923b01ca3380cda64b65de24b1fc5f020788fa",
+      "hash": "dabc1a4ee6e2c4f28f0b042504a8b3b9e814c1a0183969b916c6930628e8b0cc"
+    },
+    {
+      "index": 196,
+      "timestamp": "2026-02-20T17:51:56.704178+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "market",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "a3e3a2c32c597f80"
+        }
+      ],
+      "previous_hash": "dabc1a4ee6e2c4f28f0b042504a8b3b9e814c1a0183969b916c6930628e8b0cc",
+      "hash": "063aba3dbf3567eae1b8f6ef98304f62569977fe419a3f2903928767e579406e"
+    },
+    {
+      "index": 197,
+      "timestamp": "2026-02-20T17:51:56.704850+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "discovery",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "25586db62001cc57"
+        }
+      ],
+      "previous_hash": "063aba3dbf3567eae1b8f6ef98304f62569977fe419a3f2903928767e579406e",
+      "hash": "cd3755abbca15a9b87212c1bc5675df30d9e38492f3b0bcacf1e515d36dbc088"
+    },
+    {
+      "index": 198,
+      "timestamp": "2026-02-20T17:51:56.705160+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "consensus",
+            "state_hash": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85"
+          },
+          "tx_id": "7d961b6c28da6534"
+        }
+      ],
+      "previous_hash": "cd3755abbca15a9b87212c1bc5675df30d9e38492f3b0bcacf1e515d36dbc088",
+      "hash": "c5541d1170255f7de1b6319187264f618948484fed36396c6a2e52cc3f21cf4d"
+    },
+    {
+      "index": 199,
+      "timestamp": "2026-02-20T17:51:56.705333+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "sovereignty",
+            "state_hash": "7401332f76895955d440680a73c53547ec32e5f548bfbc5112a71900b5283eec"
+          },
+          "tx_id": "7097da9b1fea4c4e"
+        }
+      ],
+      "previous_hash": "c5541d1170255f7de1b6319187264f618948484fed36396c6a2e52cc3f21cf4d",
+      "hash": "e96f2e7b60e01691f819cc3b125fc919be839ac3a3cbce1e9e42388b94b871ce"
+    },
+    {
+      "index": 200,
+      "timestamp": "2026-02-20T17:51:57.362627+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "d2026cf01e3beaea6229f6dba6cc2dd59b972f3b4b1fe3535a620f8a4c17b52b"
+          },
+          "tx_id": "4be09d7418a33d8a"
+        }
+      ],
+      "previous_hash": "e96f2e7b60e01691f819cc3b125fc919be839ac3a3cbce1e9e42388b94b871ce",
+      "hash": "0abd3fc72de2ba91c6f57072f70c47fe439e1673d38a77ea96b674540e93438f"
+    },
+    {
+      "index": 201,
+      "timestamp": "2026-02-20T17:51:57.387385+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "cc9518a3a7bf7bffb54b4084db185a298ae4823273b256bd42b1cee10e60eef1"
+          },
+          "tx_id": "3abadf6947125ffc"
+        }
+      ],
+      "previous_hash": "0abd3fc72de2ba91c6f57072f70c47fe439e1673d38a77ea96b674540e93438f",
+      "hash": "91e5685084678bc95d0a6570ecab863e2f417efdbae8fee1546f8ebebb3cb862"
+    },
+    {
+      "index": 202,
+      "timestamp": "2026-02-20T17:51:58.917205+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "138056578d2c0b78f433a0418184d30586bbe717f769d421eb62a55b7e1f0561"
+          },
+          "tx_id": "ae806760d30dc45e"
+        }
+      ],
+      "previous_hash": "91e5685084678bc95d0a6570ecab863e2f417efdbae8fee1546f8ebebb3cb862",
+      "hash": "f2b3628a453a8f455264966e1c0b909065501f81735add27667428afaf630f55"
+    },
+    {
+      "index": 203,
+      "timestamp": "2026-02-20T17:51:58.940018+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "79ef00af31e9b6c2bd40e9f1bb13996adffc4ff38a9adebe13b02f6a74c826c0"
+          },
+          "tx_id": "1f77815dd985ecdd"
+        }
+      ],
+      "previous_hash": "f2b3628a453a8f455264966e1c0b909065501f81735add27667428afaf630f55",
+      "hash": "781ad51527d64d71726a722979c7e23abd799a3b99d0da1a096e8cfad5b34fc1"
+    },
+    {
+      "index": 204,
+      "timestamp": "2026-02-20T17:52:00.035104+00:00",
+      "transactions": [
+        {
+          "type": "STATE_ANCHOR",
+          "details": {
+            "engine": "budget_audit",
+            "state_hash": "a40b24aac8c51d61fbbe983940b6c1d50df897a033dfd106fd52505ff524b10a"
+          },
+          "tx_id": "267574d640ea77e7"
+        }
+      ],
+      "previous_hash": "781ad51527d64d71726a722979c7e23abd799a3b99d0da1a096e8cfad5b34fc1",
+      "hash": "6dd19e1d2dff446d8aded45d2ad0cd31147c7c1e7bc27584a721f739ed32a5d0"
     }
   ],
   "policies": {
@@ -2695,12 +3319,12 @@
     }
   },
   "state_roots": {
-    "budget_audit": "69fe9bc72133794134533c56577fccf1ef2a20777ac2ab01ac0edac2cc6ca3f1",
+    "budget_audit": "a40b24aac8c51d61fbbe983940b6c1d50df897a033dfd106fd52505ff524b10a",
     "economic": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85",
     "market": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85",
     "discovery": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85",
     "consensus": "03ad383db0d3b7748f2139af48261b41472312f052cb2df815d399f585057d85",
-    "sovereignty": "56e497af6d484ee71cba5645fcb7c6e7fc13cdf02dc1a3b5d9a6c5cf426a54bc"
+    "sovereignty": "7401332f76895955d440680a73c53547ec32e5f548bfbc5112a71900b5283eec"
   },
-  "latest_block_hash": "d6dfdbdd729574070c8db11a007ef113f5f647dadb2764294ef22beadeba855f"
+  "latest_block_hash": "6dd19e1d2dff446d8aded45d2ad0cd31147c7c1e7bc27584a721f739ed32a5d0"
 }

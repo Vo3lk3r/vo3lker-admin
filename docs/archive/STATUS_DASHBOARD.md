@@ -200,13 +200,13 @@ feat/stage-b0-hygiene (49e9aa4) ← PR #20
 - [PHASE_4_EXECUTION_PLAN.md](PHASE_4_EXECUTION_PLAN.md) — Week-by-week execution
 
 **Baselines**:
-- [SECURITY_BASELINE.md](SECURITY_BASELINE.md) — CVE + bandit findings
-- [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) — Test times, evaluation metrics
-- [COVERAGE_THRESHOLDS.md](COVERAGE_THRESHOLDS.md) — Coverage targets, per-module
+- [SECURITY_BASELINE.md](../SECURITY_BASELINE.md) — CVE + bandit findings
+- [PERFORMANCE_BASELINE.md](../PERFORMANCE_BASELINE.md) — Test times, evaluation metrics
+- [COVERAGE_THRESHOLDS.md](../COVERAGE_THRESHOLDS.md) — Coverage targets, per-module
 
 **Status**:
-- [README.md](README.md) — Local CI reproduction (new section)
-- [AGENTS.md](AGENTS.md) — Architecture & agent patterns
+- [README.md](../../README.md) — Local CI reproduction (new section)
+- [AGENTS.md](../../AGENTS.md) — Architecture & agent patterns
 
 ---
 
@@ -222,3 +222,4 @@ feat/stage-b0-hygiene (49e9aa4) ← PR #20
 **Last Status Update**: January 9, 2026, 11:45 UTC
 **Next Update**: After PR #20 merge
 **Status**: ✅ **ALL GATES PASSED** — Ready for Phase 4 Week 1
+
