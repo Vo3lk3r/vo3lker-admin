@@ -48,3 +48,38 @@ def test_run_once_panic_short_circuits(tmp_path: Path, monkeypatch) -> None:
 
     monkeypatch.setattr(g, "_stage_safe", fail_stage)
     assert g.cmd_run_once() == 0
+
+
+def test_run_once_unstages_on_commit_failure(tmp_path: Path, monkeypatch) -> None:
+    g = _make_repo(tmp_path)
+    g.config["autopilot_on"] = True
+
+    def fake_collect_changes() -> dict:
+        return {
+            "entries": [],
+            "allowed_candidates": ["tools/a.txt"],
+            "outside_allowlist": [],
+            "denied_matches": [],
+            "oversized": [],
+            "untracked_outside": [],
+            "secret_findings": [],
+        }
+
+    unstaged: list[list[str]] = []
+    monkeypatch.setattr(g, "_collect_changes", fake_collect_changes)
+    monkeypatch.setattr(g, "_stage_safe", lambda _: ["tools/a.txt"])
+    monkeypatch.setattr(
+        g,
+        "_post_stage_findings",
+        lambda _: {
+            "staged_denied": [],
+            "staged_outside_allowlist": [],
+            "staged_oversized": [],
+            "staged_secret_findings": [],
+        },
+    )
+    monkeypatch.setattr(g, "_run_checks", lambda: [{"name": "pytest", "ok": True}])
+    monkeypatch.setattr(g, "_commit_and_push", lambda: (False, "Commit fehlgeschlagen"))
+    monkeypatch.setattr(g, "_unstage_files", lambda paths: unstaged.append(list(paths)))
+    assert g.cmd_run_once() == 1
+    assert unstaged == [["tools/a.txt"]]

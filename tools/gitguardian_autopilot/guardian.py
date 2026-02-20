@@ -926,6 +926,8 @@ class Guardian:
                 return 1
 
             ok, msg = self._commit_and_push()
+            if not ok:
+                self._unstage_files(staged)
             payload = self._status_payload(
                 "run-once",
                 {
