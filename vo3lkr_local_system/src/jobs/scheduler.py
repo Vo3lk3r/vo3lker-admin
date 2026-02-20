@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from vo3lkr_local_system.src.jobs.content_factory import run_job_once as run_content_factory_once
 from vo3lkr_local_system.src.jobs.inbox_triage import run_job_once as run_inbox_triage_once
 from vo3lkr_local_system.src.jobs.observability import run_job_once as run_observability_once
 from vo3lkr_local_system.src.jobs.repo_health import run_job_once as run_repo_health_once
@@ -34,6 +35,8 @@ def _heartbeat(enabled_names: list[str], cycle: int) -> None:
 def _run_job(job_name: str) -> dict:
     if job_name == "inbox_triage":
         return run_inbox_triage_once()
+    if job_name == "content_factory":
+        return run_content_factory_once()
     if job_name == "repo_health":
         return run_repo_health_once()
     if job_name == "observability":
