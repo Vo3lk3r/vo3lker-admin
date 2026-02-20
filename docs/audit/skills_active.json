@@ -1,0 +1,557 @@
+﻿{
+    "generated_at":  "2026-02-20 17:17:45",
+    "skills_root":  "C:\\Users\\volke\\ai-skills-hub\\skills",
+    "active_count":  110,
+    "skills":  [
+                   {
+                       "name":  "10-skills",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\10-skills\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "15-skills",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\15-skills\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "adaptive-skill-factory",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\adaptive-skill-factory\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "agent-customization",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\agent-customization\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "agent-development",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\agent-development\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "agent-workflow-builder_ai_toolkit",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\agent-workflow-builder_ai_toolkit\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "alert-konfigurator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\alert-konfigurator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "algorithmic-art",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\algorithmic-art\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "api-design-assistent",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\api-design-assistent\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "architektur-reviewer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\architektur-reviewer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "auto-dokumentation",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\auto-dokumentation\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "auto-test-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\auto-test-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "barrierefreiheit",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\barrierefreiheit\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "brand-guidelines",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\brand-guidelines\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "bug-analyse",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\bug-analyse\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "canvas-design",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\canvas-design\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "changelog-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\changelog-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "cicd-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\cicd-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "claude-automation-recommender",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\claude-automation-recommender\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "claude-md-improver",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\claude-md-improver\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "cloud-kosten-optimierer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\cloud-kosten-optimierer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "code-erklaerer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\code-erklaerer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "code-migrations-assistent",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\code-migrations-assistent\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "code-refactoring",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\code-refactoring\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "code-review",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\code-review\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "code-scaffolding",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\code-scaffolding\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "command-development",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\command-development\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "create-plan",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\create-plan\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "create-pull-request",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\create-pull-request\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "data-quality",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\data-quality\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "daten-analyst",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\daten-analyst\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "datenschutz-pruefer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\datenschutz-pruefer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "db-migrations",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\db-migrations\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "db-schema-analyser",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\db-schema-analyser\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "dependency-analyser",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\dependency-analyser\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "dependency-upgrades",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\dependency-upgrades\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "doc-coauthoring",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\doc-coauthoring\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "docs-sync",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\docs-sync\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "docx",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\docx\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "environment-config-manager",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\environment-config-manager\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "example-skill",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\example-skill\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "feature-flag-manager",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\feature-flag-manager\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "files",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\files\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "files--1",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\files--1\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "frontend-design",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\frontend-design\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "gh-address-comments",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\gh-address-comments\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "gh-fix-ci",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\gh-fix-ci\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "git-assistent",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\git-assistent\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "hook-development",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\hook-development\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "incident-postmortem",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\incident-postmortem\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "incident-post-mortem",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\incident-post-mortem\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "infra-iac-review",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\infra-iac-review\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "internal-comms",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\internal-comms\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "kubernetes-assistent",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\kubernetes-assistent\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "linear",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\linear\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "lizenz-compliance",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\lizenz-compliance\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "load-test-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\load-test-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "log-analyser",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\log-analyser\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "lokalisierung",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\lokalisierung\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "mcp-builder",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\mcp-builder\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "mcp-integration",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\mcp-integration\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "migrations-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\migrations-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "mock-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\mock-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "notion-knowledge-capture",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\notion-knowledge-capture\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "notion-meeting-intelligence",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\notion-meeting-intelligence\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "notion-research-documentation",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\notion-research-documentation\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "notion-spec-to-implementation",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\notion-spec-to-implementation\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "onboarding-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\onboarding-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "openapi-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\openapi-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "Ordner",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\Ordner\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "pdf",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\pdf\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "performance-profiler",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\performance-profiler\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "perf-profiling",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\perf-profiling\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "playground",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\playground\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "playwright",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\playwright\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "plugin-settings",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\plugin-settings\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "plugin-structure",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\plugin-structure\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "pptx",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\pptx\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "prompt-authoring",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\prompt-authoring\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "prompt-optimierer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\prompt-optimierer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "regex-assistent",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\regex-assistent\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "release-notes",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\release-notes\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "repo-onboarding",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\repo-onboarding\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "security-best-practices",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\security-best-practices\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "security-scanner",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\security-scanner\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "security-threat-model",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\security-threat-model\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "skill-creator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\skill-creator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "skill-development",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\skill-development\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "skill-installer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\skill-installer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "skill-orchestrator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\skill-orchestrator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "skill-performance-dashboard",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\skill-performance-dashboard\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "slack-gif-creator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\slack-gif-creator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "sql-optimierer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\sql-optimierer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "stripe-best-practices",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\stripe-best-practices\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "technical-debt-tracker",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\technical-debt-tracker\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "tech-stack-berater",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\tech-stack-berater\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "terraform-generator",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\terraform-generator\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "test-fixer",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\test-fixer\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "theme-factory",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\theme-factory\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "vo3lkr-agent-dev",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\vo3lkr-agent-dev\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "vo3lkr-compliance",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\vo3lkr-compliance\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "vo3lkr-content-build",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\vo3lkr-content-build\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "vo3lkr-eval",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\vo3lkr-eval\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "vo3lkr-ops",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\vo3lkr-ops\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "vo3lkr-tracing",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\vo3lkr-tracing\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "web-artifacts-builder",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\web-artifacts-builder\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "webhook-tester",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\webhook-tester\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "workspace-drift-guard",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\workspace-drift-guard\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "writing-rules",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\writing-rules\\SKILL.md",
+                       "status":  "aktiv"
+                   },
+                   {
+                       "name":  "xlsx",
+                       "skill_file":  "C:\\Users\\volke\\ai-skills-hub\\skills\\xlsx\\SKILL.md",
+                       "status":  "aktiv"
+                   }
+               ]
+}
