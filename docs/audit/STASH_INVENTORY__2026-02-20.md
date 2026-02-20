@@ -68,3 +68,28 @@ Branch: feat/phase-8.1-8.2-evaluator-governance
 1. Niedrigrisiko-Stashes gezielt löschen.
 2. Mittel/Hoch-Risiko-Stashes nur auf separatem Branch einzeln anwenden.
 3. Nach jeder Bereinigung `guardian.py plan` ausführen.
+
+## Update 2026-02-20 21:51 (Re-Triage nach Bereinigung)
+
+### Verbleibende Stashes
+- `stash@{0}` meta-codex-drift-artifacts-only -> HOCH
+- `stash@{1}` workspace-drift-guard-20260220-192555 -> MITTEL (nur untracked Plan-/Report-Dateien)
+- `stash@{2}` meta-codex-post-skill-foreign-changes -> MITTEL
+- `stash@{3}` meta-codex-config-drift-sovereign-mesh -> HOCH
+- `stash@{4}` gitguardian-targeted-unblock-v2 -> HOCH
+- `stash@{5}` gitguardian-foreign-changes-temp -> HOCH
+- `stash@{6}` gitguardian-autopilot-hide-patches -> MITTEL/HOCH (große Patch-Löschungen)
+- `stash@{7}` gitguardian-autopilot-cleanup -> HOCH
+- `stash@{8}` WIP feat/meta-governor-workflow -> HOCH (fremder Feature-Kontext)
+- `stash@{9}` WIP feat/phase-8.3-8.4-history-dashboard -> HOCH (fremder Branch-Kontext)
+- `stash@{10}` On feat/phase4-wk1-coverage -> HOCH
+- `stash@{11}` WIP feat/phase4-wk1-coverage -> HOCH
+
+### Entscheidung
+- Keine weitere automatische Löschung ohne isolierten Nebenbranch-Review.
+- Priorität bleibt: stabiler Hauptbetrieb + saubere Autopilot-Gates.
+
+### Nächste Schritte
+1. Optional je HOCH-Risiko-Stash: `git stash branch <tmp-branch> stash@{n}` und gezielte Prüfung.
+2. Erst nach erfolgreichem Testlauf gezielt übernehmen oder löschen.
+3. Hauptbranch weiter clean halten.
