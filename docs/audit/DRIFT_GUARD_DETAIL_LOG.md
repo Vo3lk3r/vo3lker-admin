@@ -1,19 +1,12 @@
 ﻿# DRIFT_GUARD_DETAIL_LOG
 
-Datum: 2026-02-20 22:54:01
+Datum: 2026-02-20 23:09:01
 
 ## EingÃ¤nge
- M config/sovereign_mesh.json
 
 
 ## Klassifikation
-
-Path                       Class   Reason                        Status
-----                       -----   ------                        ------
-config/sovereign_mesh.json harmlos Innerhalb erwarteter Bereiche  M
-
-
-
+Keine Funde.
 
 ## Hinweise/Warnungen
 Keine
