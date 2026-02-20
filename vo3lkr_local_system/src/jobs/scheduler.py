@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from vo3lkr_local_system.src.jobs.inbox_triage import run_job_once as run_inbox_triage_once
+
 
 def load_yaml(p: Path) -> dict:
     return yaml.safe_load(p.read_text(encoding="utf-8"))
@@ -25,6 +27,12 @@ def _heartbeat(enabled_names: list[str], cycle: int) -> None:
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+
+
+def _run_job(job_name: str) -> dict:
+    if job_name == "inbox_triage":
+        return run_inbox_triage_once()
+    return {"job": job_name, "status": "skipped", "reason": "noch nicht implementiert"}
 
 
 def main() -> int:
@@ -48,7 +56,8 @@ def main() -> int:
         cycle += 1
         _heartbeat(enabled_names, cycle)
         for job in enabled_names:
-            print(f"[cycle={cycle}] job={job} status=queued")
+            result = _run_job(job)
+            print(f"[cycle={cycle}] job={job} result={json.dumps(result, ensure_ascii=False)}")
         if max_cycles > 0 and cycle >= max_cycles:
             print("Scheduler beendet (geplante Zyklen erreicht).")
             return 0
