@@ -93,3 +93,12 @@ Branch: feat/phase-8.1-8.2-evaluator-governance
 1. Optional je HOCH-Risiko-Stash: `git stash branch <tmp-branch> stash@{n}` und gezielte Prüfung.
 2. Erst nach erfolgreichem Testlauf gezielt übernehmen oder löschen.
 3. Hauptbranch weiter clean halten.
+
+## Update 2026-02-20 22:00 (weitere Bereinigung)
+- Zusätzlich entfernt:
+  - `meta-codex-post-skill-foreign-changes`
+  - `meta-codex-config-drift-sovereign-mesh` (veraltet gegenüber aktuellem Ledger-Stand in `config/sovereign_mesh.json`)
+  - `gitguardian-targeted-unblock-v2` (überholter Unblock-Zwischenstand)
+  - `gitguardian-autopilot-hide-patches` (nicht gewünschte Patch-Löschspur)
+- Verbleibende Stashes: 10
+- Hauptbranch weiterhin clean, Guardian-Plan weiterhin `ok`.
