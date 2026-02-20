@@ -220,7 +220,7 @@ Module Tests:
 
 ### Pre-Deployment Checklist
 - ✅ Code compiles (python -m compileall)
-- ✅ All imports work (test_imports.py)
+- ✅ All imports work (../../tests/test_imports.py)
 - ✅ No broken dependencies (pip check)
 - ✅ Syntax errors fixed (config.py)
 - ✅ Git history clean (4 feature commits)
@@ -254,21 +254,21 @@ Module Tests:
 ## 🔗 Files for Reference
 
 ### Documentation
-- [ERROR_HANDLING.md](ERROR_HANDLING.md) - Developer guide (520 lines)
-- [AGENTS.md](AGENTS.md) - Agent patterns section (200+ lines)
+- [ERROR_HANDLING.md](../ERROR_HANDLING.md) - Developer guide (520 lines)
+- [AGENTS.md](../../AGENTS.md) - Agent patterns section (200+ lines)
 - [P3_COMPLETION_SUMMARY.md](P3_COMPLETION_SUMMARY.md) - Phase summary
 - [FINAL_IMPLEMENTATION_REPORT.md](FINAL_IMPLEMENTATION_REPORT.md) - Deployment info
 
 ### Implementation
-- [src/errors.py](src/errors.py) - Error framework foundation
-- [src/automation.py](src/automation.py) - Denylist validation
-- [src/compliance_snapshot.py](src/compliance_snapshot.py) - Config validation
-- [src/case_pack.py](src/case_pack.py) - Case handling
-- [src/config.py](src/config.py) - Configuration management
-- [eval/evaluators/semantic_quality.py](eval/evaluators/semantic_quality.py) - Category scoring
+- [src/errors.py](../../src/errors.py) - Error framework foundation
+- [src/automation.py](../../src/automation.py) - Denylist validation
+- [src/compliance_snapshot.py](../../src/compliance_snapshot.py) - Config validation
+- [src/case_pack.py](../../src/case_pack.py) - Case handling
+- [src/config.py](../../src/config.py) - Configuration management
+- [eval/evaluators/semantic_quality.py](../../eval/evaluators/semantic_quality.py) - Category scoring
 
 ### Testing
-- [test_imports.py](test_imports.py) - Import verification script
+- [test_imports.py](../../tests/test_imports.py) - Import verification script
 
 ---
 

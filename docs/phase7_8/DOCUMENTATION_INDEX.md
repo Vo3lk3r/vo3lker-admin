@@ -32,7 +32,7 @@
 - Test Specifications
 - Integration Checklist
 
-**Für Code-Referenz**: [src/performance_metrics.py](src/performance_metrics.py)
+**Für Code-Referenz**: [src/performance_metrics.py](../../src/performance_metrics.py)
 - PerformanceMetrics dataclass
 - GovernanceTriggers implementation
 - All docstrings with examples
@@ -69,15 +69,15 @@
 
 | Dokument | Lines | Focus | Audience |
 |----------|-------|-------|----------|
-| [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) | 600+ | Complete specification of metrics, triggers, strategy | Architects, performance engineers |
-| [QUICKREF_PERFORMANCE_GOVERNANCE.md](docs/QUICKREF_PERFORMANCE_GOVERNANCE.md) | 200+ | Quick reference guide, cheat sheet | Developers, DevOps |
-| [PHASE6D_COMPLETE.md](PHASE6D_COMPLETE.md) | 350+ | Achievement summary Phase 6D | Project leads, team |
+| [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) | 600+ | Complete specification of metrics, triggers, strategy | Architects, performance engineers |
+| [QUICKREF_PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) | 200+ | Quick reference guide, cheat sheet | Developers, DevOps |
+| [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) | 350+ | Achievement summary Phase 6D | Project leads, team |
 
 ### Phase 7 Integration Documents
 
 | Dokument | Lines | Focus | Audience |
 |----------|-------|-------|----------|
-| [PHASE7_COMPLETE.md](PHASE7_COMPLETE.md) | 410+ | Pipeline integration guide | Developers, DevOps |
+| [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) | 410+ | Pipeline integration guide | Developers, DevOps |
 | [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) | 600+ | Unified summary + deployment checklist | All stakeholders |
 
 ### Phase 8 Planning Documents
@@ -93,7 +93,7 @@
 |----------|-------|-------|----------|
 | [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](IST_ZUSTAND_vs_ROADMAP_MATRIX.md) | 500+ | Detailed comparison: planned vs. achieved | Leads, architects |
 | [FINAL_MERGE_ASSESSMENT.md](FINAL_MERGE_ASSESSMENT.md) | 400+ | Executive summary + merge decision | Leads, management |
-| [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md) | 300+ | Business impact + key achievements | Management, stakeholders |
+| [EXECUTIVE_SUMMARY.md](../archive/EXECUTIVE_SUMMARY.md) | 300+ | Business impact + key achievements | Management, stakeholders |
 
 ### Quick Reference Documents
 
@@ -105,11 +105,11 @@
 
 | Datei | Lines | Focus | Audience |
 |-------|-------|-------|----------|
-| [src/performance_metrics.py](src/performance_metrics.py) | 220 | Core metrics + governance implementation | Developers, architects |
-| [tools/track_performance_history.py](tools/track_performance_history.py) | 120 | Nightly history tracking script | DevOps, developers |
-| [tools/performance_dashboard.py](tools/performance_dashboard.py) | 350 | Interactive dashboard generation | Frontend, DevOps |
-| [tests/test_performance_metrics.py](tests/test_performance_metrics.py) | 280 | Unit tests (20 tests, Phase 6D) | Developers, QA |
-| [tests/test_phase7_integration.py](tests/test_phase7_integration.py) | 290 | Integration tests (6 tests, Phase 7) | Developers, QA |
+| [src/performance_metrics.py](../../src/performance_metrics.py) | 220 | Core metrics + governance implementation | Developers, architects |
+| [tools/track_performance_history.py](../../tools/track_performance_history.py) | 120 | Nightly history tracking script | DevOps, developers |
+| [tools/performance_dashboard.py](../../tools/performance_dashboard.py) | 350 | Interactive dashboard generation | Frontend, DevOps |
+| [tests/test_performance_metrics.py](../../tests/eval/test_performance_governance.py) | 280 | Unit tests (20 tests, Phase 6D) | Developers, QA |
+| [tests/test_phase7_integration.py](../../tests/integration/test_phase7_integration.py) | 290 | Integration tests (6 tests, Phase 7) | Developers, QA |
 
 ---
 
@@ -134,7 +134,7 @@
 **Path**:
 1. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) (30 min)
    - Checklist, DoD, phase breakdown
-2. [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) (20 min)
+2. [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) (20 min)
    - Core concepts, strategy
 3. [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](IST_ZUSTAND_vs_ROADMAP_MATRIX.md) (10 min)
    - Confidence, roadmap fit
@@ -151,7 +151,7 @@
    - Immediate next steps, patterns
 2. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) (1 hour)
    - Phase 8 detailed DoD
-3. [src/performance_metrics.py](src/performance_metrics.py) (20 min)
+3. [src/performance_metrics.py](../../src/performance_metrics.py) (20 min)
    - Code walkthrough
 
 **During Phase 8**: Keep [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) open for patterns
@@ -166,7 +166,7 @@
 **Path**:
 1. [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) - Nightly Tracking section (20 min)
 2. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) - Workflow Permissions section (20 min)
-3. [tools/track_performance_history.py](tools/track_performance_history.py) walkthrough (20 min)
+3. [tools/track_performance_history.py](../../tools/track_performance_history.py) walkthrough (20 min)
 
 **Outcome**: Ready to setup nightly automation, understand permissions
 
@@ -178,7 +178,7 @@
 **Path**:
 1. [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) (20 min)
 2. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) - Test sections (40 min)
-3. [tests/test_phase7_integration.py](tests/test_phase7_integration.py) walkthrough (30 min)
+3. [tests/test_phase7_integration.py](../../tests/integration/test_phase7_integration.py) walkthrough (30 min)
 
 **Outcome**: Understand test coverage, ready to define Phase 8 test specs
 
@@ -188,27 +188,27 @@
 
 ### Performance Metrics
 
-- **What are they?** [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) - "Core Metrics" section
-- **Code definition?** [src/performance_metrics.py](src/performance_metrics.py) - `PerformanceMetrics` class
-- **Tests?** [tests/test_performance_metrics.py](tests/test_performance_metrics.py)
+- **What are they?** [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) - "Core Metrics" section
+- **Code definition?** [src/performance_metrics.py](../../src/performance_metrics.py) - `PerformanceMetrics` class
+- **Tests?** [tests/test_performance_metrics.py](../../tests/eval/test_performance_governance.py)
 
 ### Governance Triggers
 
-- **Specification?** [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) - "Objective Governance Triggers"
-- **Implementation?** [src/performance_metrics.py](src/performance_metrics.py) - `GovernanceTriggers` class
-- **Testing?** [tests/test_performance_metrics.py](tests/test_performance_metrics.py) - `TestGovernanceTriggers`
-- **Quick ref?** [QUICKREF_PERFORMANCE_GOVERNANCE.md](docs/QUICKREF_PERFORMANCE_GOVERNANCE.md) - "Triggers" section
+- **Specification?** [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) - "Objective Governance Triggers"
+- **Implementation?** [src/performance_metrics.py](../../src/performance_metrics.py) - `GovernanceTriggers` class
+- **Testing?** [tests/test_performance_metrics.py](../../tests/eval/test_performance_governance.py) - `TestGovernanceTriggers`
+- **Quick ref?** [QUICKREF_PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) - "Triggers" section
 
 ### Dashboard
 
-- **How to use?** [PHASE7_COMPLETE.md](PHASE7_COMPLETE.md) - "Dashboard Usage" section
-- **Code?** [tools/performance_dashboard.py](tools/performance_dashboard.py)
+- **How to use?** [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) - "Dashboard Usage" section
+- **Code?** [tools/performance_dashboard.py](../../tools/performance_dashboard.py)
 - **Charts explained?** [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) - "3. Team Dashboarding"
 
 ### Nightly Tracking
 
 - **Setup?** [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) - "3. Setup Nightly Tracking"
-- **Code?** [tools/track_performance_history.py](tools/track_performance_history.py)
+- **Code?** [tools/track_performance_history.py](../../tools/track_performance_history.py)
 - **GitHub Actions?** [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) - Workflow template
 
 ### Phase 8 Planning
@@ -332,7 +332,7 @@ A: See respective section in each doc (edit instructions).
 **From [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md)**
 → Links to: Code files, MERGE_READINESS, troubleshooting guides
 
-**From [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md)**
+**From [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md)**
 → Links to: Code implementation, test examples, cost-effective strategy
 
 ---

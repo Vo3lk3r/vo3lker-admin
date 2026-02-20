@@ -3,11 +3,11 @@
 ## 0) Quick Facts (SSOT)
 | Feld | Wert | Evidence |
 |---|---|---|
-| Owner | Jan Völker | [VO3LK3R_CONTEXT_PACK_v2.md](../../VO3LK3R_CONTEXT_PACK_v2.md) |
-| Zeitzone | Europe/Berlin | [VO3LK3R_CONTEXT_PACK_v2.md](../../VO3LK3R_CONTEXT_PACK_v2.md) |
+| Owner | Jan Völker | [VO3LK3R_CONTEXT_PACK_v2.md](../VO3LK3R_CONTEXT_PACK_v2.md) |
+| Zeitzone | Europe/Berlin | [VO3LK3R_CONTEXT_PACK_v2.md](../VO3LK3R_CONTEXT_PACK_v2.md) |
 | Arbeitsmodus | Laptop (Windows) | OS-Environment |
 | System-Status | Phase 83 (Active) | [AGENTS.md](../../AGENTS.md) |
-| Last Validation | 2026-01-24 | [test_all_phases.py](../../test_all_phases.py) |
+| Last Validation | 2026-01-24 | [test_all_phases.py](../../tests/test_all_phases.py) |
 
 ---
 
@@ -45,8 +45,8 @@
 ## 4) Artefakte (Outputs)
 - **Run Folder**: `output\autopilot\<RUN_ID>\`
 - **Summary**: `AUTOPILOT_SUMMARY.json` (wird in jedem Run erzeugt)
-- **Portfolio-Daten**: [PORTFOLIO_SCAN](../../../05_OUTPUT/PORTFOLIO_SCAN/)
-- **Reports**: [REPORTS](../../../05_OUTPUT/REPORTS/)
+- **Portfolio-Daten**: [PORTFOLIO_SCAN](../../reports/)
+- **Reports**: [REPORTS](../../reports/)
 
 ---
 

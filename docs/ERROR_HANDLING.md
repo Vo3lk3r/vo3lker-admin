@@ -652,11 +652,11 @@ print(result)
 
 ## References
 
-- **Source**: [src/errors.py](src/errors.py)
-- **Configuration**: [src/config.py](src/config.py)
-- **Evidence/Hashing**: [src/evidence.py](src/evidence.py)
-- **Tests**: [tests/test_errors.py](tests/test_errors.py)
-- **Evaluators**: [eval/evaluators/](eval/evaluators/)
+- **Source**: [src/errors.py](../src/errors.py)
+- **Configuration**: [src/config.py](../src/config.py)
+- **Evidence/Hashing**: [src/evidence.py](../src/evidence.py)
+- **Tests**: [tests/test_errors.py](../tests/core/test_errors_wrap_exception.py)
+- **Evaluators**: [eval/evaluators/](../eval/evaluators/)
 
 ---
 
