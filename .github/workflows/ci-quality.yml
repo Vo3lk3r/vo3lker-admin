@@ -271,7 +271,7 @@ jobs:
     needs: quality-gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: needs.quality-gate.result == 'success'
+    if: needs.quality-gate.result == 'success' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
 
     steps:
       - name: Checkout repository
