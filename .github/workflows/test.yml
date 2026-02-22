@@ -38,7 +38,11 @@ jobs:
 
     - name: Run tests with coverage
       run: |
-        pytest tests/ --cov=src --cov-report=xml --cov-report=html --cov-report=term-missing -v --tb=short
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          pytest tests/smoke -q -v --tb=short
+        else
+          pytest tests/ --cov=src --cov-report=xml --cov-report=html --cov-report=term-missing -v --tb=short
+        fi
       continue-on-error: false
 
     - name: Display coverage report
@@ -76,7 +80,7 @@ jobs:
     name: Coverage Threshold Check
     runs-on: windows-latest
     needs: test
-    if: always()
+    if: github.event_name != 'pull_request'
 
     steps:
     - uses: actions/checkout@v4

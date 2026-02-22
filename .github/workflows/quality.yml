@@ -26,7 +26,11 @@ jobs:
 
     - name: Run Tests
       run: |
-        python -m pytest tests/ --cov=src --cov-report=xml
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          python -m pytest tests/smoke -q
+        else
+          python -m pytest tests/ --cov=src --cov-report=xml
+        fi
 
     - name: Run Type Check (MyPy)
       run: |

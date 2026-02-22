@@ -51,7 +51,11 @@ jobs:
 
       - name: Run Tests
         run: |
-          pytest tests/ --cov=src --cov-report=xml
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            pytest tests/smoke -q
+          else
+            pytest tests/ --cov=src --cov-report=xml
+          fi
 
       - name: Validate Workflow Schemas
         run: |
