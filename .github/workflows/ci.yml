@@ -38,11 +38,11 @@ jobs:
 
       - name: Lint with Ruff
         run: |
-          python -m ruff check src tests
+          uvx ruff check src tests
 
       - name: Type check with mypy
         run: |
-          python -m mypy src --ignore-missing-imports
+          uvx mypy src --ignore-missing-imports
 
       - name: Run Setup Check
         run: |
@@ -66,7 +66,7 @@ jobs:
 
       - name: Dependency Audit
         run: |
-          python -m pip_audit -r requirements.txt -r requirements-dev.txt
+          uvx pip-audit -r requirements.txt -r requirements-dev.txt
 
       - name: Upload coverage
         uses: codecov/codecov-action@v4
@@ -106,7 +106,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Cache Playwright browsers
         if: ${{ steps.e2e_changes.outputs.e2e == 'true' }}
@@ -153,6 +152,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Run gitleaks
         uses: gitleaks/gitleaks-action@v2
