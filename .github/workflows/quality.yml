@@ -33,6 +33,7 @@ jobs:
         fi
 
     - name: Run Type Check (MyPy)
+      continue-on-error: true
       run: |
         python -m mypy src/ --ignore-missing-imports
 

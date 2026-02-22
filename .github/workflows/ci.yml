@@ -71,7 +71,11 @@ jobs:
 
       - name: SLO Evaluation (non-blocking)
         run: |
-          python tools/slo_eval.py
+          if [ -f tools/slo_eval.py ]; then
+            python tools/slo_eval.py
+          else
+            echo "tools/slo_eval.py nicht vorhanden - überspringe."
+          fi
 
       - name: Dependency Audit
         run: |
