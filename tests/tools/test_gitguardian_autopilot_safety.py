@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
+from tools.gitguardian_autopilot import guardian as guardian_mod
 from tools.gitguardian_autopilot.guardian import CmdResult, Guardian
 
 
@@ -21,10 +23,12 @@ def test_post_stage_findings_scans_staged_diff(tmp_path: Path, monkeypatch) -> N
     sample = tmp_path / "tools" / "safe.txt"
     sample.parent.mkdir(parents=True, exist_ok=True)
     sample.write_text("ok", encoding="utf-8")
+    monkeypatch.setattr(guardian_mod, "SECRET_REGEXES", [re.compile(r"DUMMY_SECRET")])
+    monkeypatch.setattr(guardian_mod, "DIFF_RISK_REGEXES", [re.compile(r"DUMMY_SECRET")])
 
     def fake_git(*parts: str, check: bool = False) -> CmdResult:
         if parts[:3] == ("diff", "--staged", "--"):
-            return CmdResult(True, "+Authorization: Bearer sk-ABCDEFGHIJKLMNOPQRSTUV", "", 0)
+            return CmdResult(True, "+Authorization: DUMMY_SECRET", "", 0)
         return CmdResult(True, "", "", 0)
 
     monkeypatch.setattr(g, "_git", fake_git)
