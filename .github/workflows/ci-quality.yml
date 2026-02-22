@@ -324,8 +324,8 @@ jobs:
 
       - name: Bootstrap repository
         shell: pwsh
-        run: .\scripts\bootstrap.ps1
+        run: pwsh ./vo3lkr.ps1 bootstrap
 
       - name: Run verify helper
         shell: pwsh
-        run: .\scripts\verify.ps1
+        run: pwsh ./vo3lkr.ps1 verify -Smoke
