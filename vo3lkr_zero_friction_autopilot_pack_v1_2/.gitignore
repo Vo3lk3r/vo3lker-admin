@@ -1,0 +1,17 @@
+# Runtime and generated outputs
+logs/**
+!logs/.gitkeep
+
+# Local lock/runtime state
+AUTOPILOT_LOCK
+AUTOPILOT_OFF
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local env/editor noise
+.env
+.env.*
+*.tmp
+*.bak
