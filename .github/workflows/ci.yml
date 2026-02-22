@@ -35,6 +35,7 @@ jobs:
         run: |
           uv pip install --system -r requirements.txt
           uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog
 
       - name: Lint with Ruff
         run: |

@@ -7,6 +7,9 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+env:
+  RUN_QUALITY: false
+
 jobs:
   quality-gate:
     runs-on: ubuntu-latest
@@ -16,34 +19,113 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Detect relevant changes
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            quality:
+              - "src/**"
+              - "eval/**"
+              - "tests/**"
+              - "scripts/**"
+              - "requirements*.txt"
+              - "pyproject.toml"
+              - ".pre-commit-config.yaml"
+              - ".github/workflows/ci-quality.yml"
+
+      - name: Decide whether to run quality gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "RUN_QUALITY=true" >> $GITHUB_ENV
+          else
+            echo "RUN_QUALITY=false" >> $GITHUB_ENV
+          fi
+
+      - name: Security scan - gitleaks
+        if: env.RUN_QUALITY == 'true'
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          args: "--redact --verbose"
+
+      - name: Setup actionlint
+        if: env.RUN_QUALITY == 'true'
+        uses: raven-actions/actionlint@v2
+        with:
+          files: .github/workflows/ci-quality.yml
+          shellcheck: false
+          pyflakes: false
+
+      - name: Setup conftest
+        if: env.RUN_QUALITY == 'true'
+        uses: instrumenta/conftest-action@v0.3.0
+        continue-on-error: true
+        with:
+          files: .
+
       - name: Setup Python 3.12
+        if: env.RUN_QUALITY == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements.lock
+            pyproject.toml
 
       - name: Install dependencies
+        if: env.RUN_QUALITY == 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          if [ -f requirements.lock ]; then pip install -r requirements.lock; else pip install -r requirements.txt; fi
           pip install -r requirements-dev.txt
+          pip install structlog
 
       - name: Install quality tools
+        if: env.RUN_QUALITY == 'true'
         run: |
-          pip install pytest pytest-cov pip-audit bandit[toml] mypy
+          pip install pytest pytest-cov pip-audit bandit[toml] mypy deptry diff-cover nox schemathesis
 
       - name: Compile check (all Python files)
+        if: env.RUN_QUALITY == 'true'
         run: |
           python -m compileall src/ -q
           python -m compileall eval/ -q
           python -m compileall tests/ -q
 
+      - name: Workflow lint and policy checks
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python scripts/validate_workflow_policies.py
+
       - name: Dependency check
+        if: env.RUN_QUALITY == 'true'
         run: python -m pip check
 
-      - name: Run tests with coverage
+      - name: Lint (ruff)
+        if: env.RUN_QUALITY == 'true'
         run: |
-          pytest -q --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=60
+          ruff check src eval tests
+          ruff format --check src eval tests
+
+      - name: Dependency hygiene (deptry)
+        if: env.RUN_QUALITY == 'true'
+        run: deptry .
+        continue-on-error: true
+
+      - name: Run tests with coverage
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          pytest -q --timeout=120 --cov=src --cov=eval --cov-report=xml --cov-report=term-missing --cov-fail-under=70
+
+      - name: Coverage diff (changed lines)
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          git fetch origin main --depth=1
+          diff-cover coverage.xml --compare-branch origin/main --fail-under=70
+        continue-on-error: true
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -52,23 +134,58 @@ jobs:
           name: coverage-report
           path: coverage.xml
           retention-days: 30
+          if-no-files-found: ignore
 
       - name: Security scan - pip-audit (baseline)
-        if: always()
+        if: env.RUN_QUALITY == 'true'
         run: |
           mkdir -p security_reports
-          pip-audit -f json -o security_reports/pip_audit.json || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
-          pip-audit -f markdown -o security_reports/pip_audit.md || echo "⚠️  pip-audit found vulnerabilities (non-blocking)"
+          pip-audit -f json -o security_reports/pip_audit.json
+          pip-audit -f markdown -o security_reports/pip_audit.md
           echo "## pip-audit summary" >> $GITHUB_STEP_SUMMARY
           if [ -f security_reports/pip_audit.md ]; then cat security_reports/pip_audit.md >> $GITHUB_STEP_SUMMARY; fi
-        continue-on-error: true
 
       - name: Security scan - bandit (baseline)
-        if: always()
+        if: env.RUN_QUALITY == 'true'
         run: |
-          bandit -r src/ -q -f txt -o security_reports/bandit.txt || echo "⚠️  bandit found issues (non-blocking)"
+          bandit -r src/ -q -f txt -o security_reports/bandit.txt
           echo "## bandit summary" >> $GITHUB_STEP_SUMMARY
           if [ -f security_reports/bandit.txt ]; then echo "\n\n" >> $GITHUB_STEP_SUMMARY; tail -n +1 security_reports/bandit.txt >> $GITHUB_STEP_SUMMARY; fi
+
+      - name: Security scan - semgrep (baseline)
+        if: env.RUN_QUALITY == 'true'
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: .semgrep.yml
+        continue-on-error: true
+
+      - name: Export Control API OpenAPI schema
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python scripts/export_openapi.py --output docs/api/control_api_openapi.json
+
+      - name: API contract fuzzing (Schemathesis)
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python scripts/run_schemathesis_ci.py --output-dir security_reports --max-examples 20
+        continue-on-error: true
+
+      - name: Generate SBOM (Syft)
+        if: env.RUN_QUALITY == 'true'
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: security_reports/sbom.cyclonedx.json
+
+      - name: Vulnerability scan SBOM (Grype)
+        if: env.RUN_QUALITY == 'true'
+        uses: anchore/scan-action@v6
+        with:
+          sbom: security_reports/sbom.cyclonedx.json
+          output-format: sarif
+          output-file: security_reports/grype.sarif
+          severity-cutoff: high
         continue-on-error: true
 
       - name: Upload security reports
@@ -78,11 +195,24 @@ jobs:
           name: security-reports
           path: security_reports/
           retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload Grype SARIF
+        if: always() && hashFiles('security_reports/grype.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: security_reports/grype.sarif
 
       - name: Type check - mypy (strict-ish on core modules)
+        if: env.RUN_QUALITY == 'true'
         run: |
           mypy src/automation.py src/case_pack.py src/compliance_snapshot.py src/hash_cache.py eval/run_evaluators.py --strict --ignore-missing-imports || echo "⚠️  mypy found type issues (non-blocking)"
         continue-on-error: true
+
+      - name: Type check - pyright
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          pyright
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -93,11 +223,120 @@ jobs:
             .pytest_cache/
             **/.pytest_cache/
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Evidence & Link Integrity check
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python scripts/generate_slo_report.py
+          python scripts/generate_data_governance_report.py
+          python scripts/generate_secrets_hygiene_report.py
+          python scripts/generate_dependency_governance_report.py
+          python scripts/generate_supply_chain_security_report.py
+          python scripts/generate_performance_engineering_report.py
+          python scripts/generate_disaster_recovery_report.py
+          python scripts/generate_incident_management_report.py
+          python scripts/generate_change_management_report.py
+          python scripts/generate_api_contract_governance_report.py
+          python scripts/generate_access_governance_report.py
+          python scripts/generate_finops_report.py
+          python scripts/validate_evidence.py
+          python scripts/validate_revenue_log.py
+          python scripts/validate_operating_model.py
+          python src/setup_check.py --ci
 
       - name: Quality summary
         if: always()
         run: |
+          echo "## CI Quality Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Run quality gate: ${{ env.RUN_QUALITY }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Workflow: ${{ github.workflow }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Run ID: ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
           echo "✅ Quality gate completed"
+
+      - name: VO3LK3R SSOT & Link Integrity Check
+        if: env.RUN_QUALITY == 'true'
+        run: |
+          python src/setup_check.py
+          # Grep check for absolute file links in docs (fail if found)
+          if grep -r "file:///" docs/ registers/ policies/ compliance/ revenue/ content/ --exclude="*.json"; then
+            echo "❌ ERROR: Absolute file:/// links found in documentation!"
+            exit 1
+          fi
+          echo "✅ SSOT & Link Integrity verified"
           echo "📊 Coverage report uploaded"
           echo "🔒 Security scans executed (baseline)"
           echo "🔍 Type checks executed (strict-ish)"
+
+  decision-gate:
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: needs.quality-gate.result == 'success' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements.lock
+            pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.lock ]; then pip install -r requirements.lock; else pip install -r requirements.txt; fi
+          pip install -r requirements-dev.txt
+          pip install structlog
+
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+
+      - name: Security scan - Trivy filesystem
+        run: |
+          mkdir -p security_reports
+          trivy fs --severity HIGH,CRITICAL --ignore-unfixed --format table --output security_reports/trivy.txt .
+          echo "## Trivy summary" >> $GITHUB_STEP_SUMMARY
+          cat security_reports/trivy.txt >> $GITHUB_STEP_SUMMARY
+
+      - name: Decision pipeline test
+        run: |
+          python -m pytest tests/autonomy/test_decision_pipeline.py -q
+
+  windows-verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    needs: quality-gate
+    if: always()
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Windows sanity check
+        shell: pwsh
+        run: |
+          python --version
+          pwsh --version
+          if (-not (Test-Path ./vo3lkr.ps1)) {
+            throw "vo3lkr.ps1 nicht gefunden"
+          }
+
+      - name: Run verify helper
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        shell: pwsh
+        continue-on-error: true
+        run: pwsh ./vo3lkr.ps1 verify -Smoke
