@@ -254,6 +254,7 @@ jobs:
           echo "✅ Quality gate completed"
 
       - name: VO3LK3R SSOT & Link Integrity Check
+        if: env.RUN_QUALITY == 'true'
         run: |
           python src/setup_check.py
           # Grep check for absolute file links in docs (fail if found)
