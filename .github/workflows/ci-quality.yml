@@ -10,6 +10,10 @@ on:
 env:
   RUN_QUALITY: false
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   quality-gate:
     runs-on: ubuntu-latest
@@ -23,6 +27,7 @@ jobs:
         id: changes
         uses: dorny/paths-filter@v3
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           filters: |
             quality:
               - "src/**"

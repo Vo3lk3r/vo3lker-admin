@@ -47,7 +47,7 @@ jobs:
 
       - name: Run Setup Check
         run: |
-          python src/setup_check.py
+          python -m src.setup_check
 
       - name: Run Tests
         run: |
