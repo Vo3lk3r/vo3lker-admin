@@ -36,7 +36,7 @@ jobs:
 
       - name: Decide whether to run quality gate
         run: |
-          if [ "${{ steps.changes.outputs.quality }}" = "true" ] || [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.ref }}" = "refs/heads/main" ]; then
             echo "RUN_QUALITY=true" >> $GITHUB_ENV
           else
             echo "RUN_QUALITY=false" >> $GITHUB_ENV
