@@ -1,19 +1,19 @@
 ﻿# DRIFT_GUARD_SHORT_REPORT
 
-Datum: 2026-02-20 23:24:02
+Datum: 2026-02-22 18:09:02
 
 ## Ergebnis
-- Harmlos: 0
-- Blockierend: 0
+- Harmlos: 4
+- Blockierend: 3
 - Review-Required: 0
 
 ## Aktion
-Keine QuarantÃ¤ne nÃ¶tig
+Dry-Run: QuarantÃ¤ne simuliert
 
 ## Lokale Stabilisierung
 - .git/info/exclude: Ãœbersprungen
 
 ## Healthcheck
 - Status: ok
-- Run-Once: ok
+- Run-Once: dry-run
 - Report validiert: ok
