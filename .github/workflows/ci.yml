@@ -35,7 +35,7 @@ jobs:
         run: |
           uv pip install --system -r requirements.txt
           uv pip install --system -r requirements-dev.txt
-          uv pip install --system structlog
+          uv pip install --system structlog pyyaml fastapi chromadb
 
       - name: Lint with Ruff
         run: |
