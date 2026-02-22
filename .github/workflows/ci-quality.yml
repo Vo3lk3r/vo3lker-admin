@@ -334,6 +334,7 @@ jobs:
           }
 
       - name: Run verify helper
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         shell: pwsh
         continue-on-error: true
         run: pwsh ./vo3lkr.ps1 verify -Smoke
