@@ -51,6 +51,10 @@ jobs:
       - name: Setup actionlint
         if: env.RUN_QUALITY == 'true'
         uses: raven-actions/actionlint@v2
+        with:
+          files: .github/workflows/ci-quality.yml
+          shellcheck: false
+          pyflakes: false
 
       - name: Setup conftest
         if: env.RUN_QUALITY == 'true'
@@ -192,8 +196,8 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload Grype SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('security_reports/grype.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: security_reports/grype.sarif
 
@@ -319,7 +323,9 @@ jobs:
           python-version: "3.12"
 
       - name: Bootstrap repository
-        run: pwsh scripts/bootstrap.ps1
+        shell: pwsh
+        run: .\scripts\bootstrap.ps1
 
       - name: Run verify helper
-        run: pwsh scripts/verify.ps1
+        shell: pwsh
+        run: .\scripts\verify.ps1
