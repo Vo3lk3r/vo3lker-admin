@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "risk_class": {
+      "type": "string",
+      "enum": [
+        "C"
+      ]
+    },
+    "risk_score": {
+      "type": "integer"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "decision_card_path": {
+      "type": "string"
+    },
+    "deadline_minutes": {
+      "type": "integer"
+    },
+    "default_action": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "recommended_option": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "risk_class",
+    "risk_score",
+    "topic",
+    "summary",
+    "deadline_minutes",
+    "default_action",
+    "status",
+    "recommended_option"
+  ]
+}

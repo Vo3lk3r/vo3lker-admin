@@ -1,0 +1,155 @@
+# CHANGELOG (v1.2)
+
+## 2026-02-21
+
+### Hinzugefügt
+- Task-Set für lokalen Betrieb:
+  - `VO3LK3R ZeroFriction Status v1.2`
+  - `VO3LK3R ZeroFriction Snapshot v1.2`
+  - `VO3LK3R ZeroFriction Health Summary v1.2`
+  - `VO3LK3R ZeroFriction OPS Snapshot v1.2`
+  - `VO3LK3R ZeroFriction Alert Guard v1.2`
+  - `VO3LK3R ZeroFriction Status Badge v1.2`
+  - `VO3LK3R ZeroFriction Release State v1.2`
+  - `VO3LK3R ZeroFriction Doctor v1.2`
+  - `VO3LK3R ZeroFriction Verify-All v1.2`
+  - `VO3LK3R ZeroFriction Status Board v1.2`
+- Skripte für Sammelbetrieb:
+  - `scripts/install_all_tasks.ps1`
+  - `scripts/uninstall_all_tasks.ps1`
+  - `scripts/run_all_tasks_once.ps1`
+  - `scripts/scheduler_guard.ps1` (zentraler Scheduler-Healthcheck)
+  - `scripts/doctor_scheduler.ps1` (dedizierte Scheduler-Diagnose)
+  - `scripts/build_ops_summary.ps1` (kompakte JSON-Gesamtlage)
+  - `scripts/print_ops_summary.ps1` (kompakte Einzeilen-Lage aus `ops_summary_latest.json`)
+  - `scripts/run_ops_status_line.ps1` (schreibt OPS-Einzeilen-Status nach `logs/ops_status_line.txt`)
+  - `scripts/install_ops_status_line_task.ps1` / `scripts/uninstall_ops_status_line_task.ps1`
+  - `scripts/runbook_maintenance.ps1` (lokale Log-Wartung mit Dry-Run/Apply)
+- Status-/Health-Artefakte:
+  - `logs/task_check_latest.json`
+  - `logs/overall_status.txt`
+  - `logs/verify_latest.md`
+  - `logs/verify_latest.json`
+  - `logs/ops_summary_latest.json`
+  - `logs/ops_status_line.txt`
+  - `logs/scheduler_doctor_latest.md`
+  - `logs/ops_health_snapshot_latest.md`
+  - `logs/alerts_latest.md`
+  - `logs/status_badge_latest.txt`
+  - `logs/status_board_latest.md`
+  - `logs/scheduler_matrix_latest.md`
+  - `logs/schedule_vs_runtime_latest.md`
+  - `RELEASE_STATE_DE.md` (taeglicher Snapshot)
+- 12h AutoWork-Funktion:
+  - `scripts/start_autowork_12h.ps1`
+  - `scripts/run_autowork_cycle.ps1`
+  - `scripts/stop_autowork_12h.ps1`
+  - Laufprotokoll in `logs/autowork_12h.log`
+
+### Geändert
+- `scripts/check_all_tasks.ps1`:
+  - JSON-Ausgabe erweitert (`generated_at`, `overall_scope`, `overall_status`, `tasks`)
+  - `overall_status` basiert auf `critical_tasks_only`
+  - `Alert Guard` und `Status Badge` als nicht-kritische Folge-Tasks klassifiziert
+  - erkennt Scheduler-Ausfall vor Task-Abfrage und meldet Ursache explizit
+- `scripts/run_ops_health_snapshot.ps1`:
+  - schreibt automatisch `task_check_latest.json` und `overall_status.txt`
+  - zeigt alle relevanten Task-Infos im Snapshot
+  - unterstuetzt Quiet-Modus fuer leise Sammellaeufe
+  - setzt explizit `exit 0` bei erfolgreichem Lauf (kein geerbter Native-Exitcode)
+- `scripts/run_release_state_snapshot.ps1`:
+  - schreibt `RELEASE_STATE_DE.md` aus aktuellem Task-Check
+  - enthaelt jetzt auch `scheduler_healthy` und `scheduler_reason`
+  - uebernimmt zusaetzlich Verify-Lock-/Run-Metadaten aus `verify_latest.json`
+  - taeglicher Scheduler-Task: `VO3LK3R ZeroFriction Release State v1.2` (21:30)
+- `scripts/doctor_all.ps1`:
+  - schreibt `logs/doctor_latest.md` als kompakten Gesundheitsbericht
+  - aktualisiert vor dem Report automatisch `task_check_latest.json` und `overall_status.txt`
+  - nutzt fuer den Refresh den JSON-Pfad (`-AsJson`) und vermeidet laute Tabellen-Ausgabe in Sammellaeufen
+  - unterstuetzt Quiet-Modus fuer leise Sammellaeufe
+  - taeglicher Scheduler-Task: `VO3LK3R ZeroFriction Doctor v1.2` (21:40)
+- `scripts/check_all_tasks.ps1`:
+  - erkennt Scheduler-Infrastrukturfehler explizit als `Scheduler nicht verfuegbar`
+  - JSON-Ausgabe erweitert um `scheduler_healthy` und `scheduler_reason`
+  - schreibt JSON/Status jetzt atomisch (tmp + move) gegen Race-/Korruptionsprobleme
+- `scripts/verify_all.ps1`:
+  - führt Check + Doctor + Release-State-Snapshot + Status-Board in einem Lauf aus
+  - fuehrt jetzt auch `doctor_scheduler.ps1` aus
+  - schreibt `logs/verify_latest.md` mit Schrittstatus und ExitCodes
+  - schreibt `logs/verify_latest.json` fuer maschinelle Auswertung
+  - unterscheidet erwartete vs. unerwartete Fehler bei Scheduler-Ausfall
+  - schreibt zusaetzliche Felder: `scheduler_down`, `scheduler_reason`, `unexpected_failed_steps`
+  - schreibt `logs/ops_summary_latest.json` als konsolidierte Betriebszusammenfassung
+  - aktualisiert am Ende das Status-Board erneut fuer konsistente Verify-Stempel
+  - aktualisiert am Ende auch `ops_summary_latest.json` erneut fuer konsistente Verify-Timestamps
+  - aktualisiert am Ende `RELEASE_STATE_DE.md` erneut fuer konsistentes `verify_generated_at`
+  - ruft `build_ops_summary.ps1` intern im Quiet-Modus auf (weniger Konsolenrauschen)
+  - ruft `write_status_board.ps1` intern im Quiet-Modus auf (weniger Konsolenrauschen)
+  - ruft auch `doctor_scheduler`, `doctor_all`, `run_release_state_snapshot`, `export_scheduler_matrix` und `export_schedule_vs_runtime` im Quiet-Modus auf
+  - optionaler Schalter `-IncludeOpsSnapshot` fuehrt zusaetzlich `run_ops_health_snapshot.ps1` im selben Lauf aus
+  - nutzt in Sammellaeufen `SkipRefreshTaskCheck` fuer `doctor_all`, `run_release_state_snapshot`, `write_status_board` (weniger Doppel-Refresh)
+  - robuster Step-Runner: isoliert `LASTEXITCODE` pro Schritt (keine Fehlzuordnung von Alt-Codes)
+  - bewertet Schritt-Erfolg primaer ueber `$?`/Exceptions und vermeidet False-Positives durch geerbte Native-Codes
+  - prueft Nicht-0 Exitcodes je Schritt explizit (`Assert-LastExitZero`)
+  - nutzt `logs/verify_all.lock` (mit Stale-Handling), um parallele Verify-Laeufe zu blockieren
+  - raeumt Lockfile per `try/finally` auch bei Fehlern/Abbruechen zuverlaessig auf
+  - neue Lock-Parameter: `-ForceUnlock` und `-LockMaxMinutes`
+  - `verify_latest.json` enthaelt jetzt zusaetzliche Laufmetadaten (Lock/Parameter/`planned_exit_code`)
+  - taeglicher Scheduler-Task: `VO3LK3R ZeroFriction Verify-All v1.2` (21:50)
+- `scripts/build_ops_summary.ps1`:
+  - fuegt Konsistenzinfo fuer Verify-Timestamps hinzu (`timestamp_consistent`, `timestamp_delta_seconds`)
+  - uebernimmt jetzt auch `verify.unexpected_failed_steps`
+- `scripts/write_status_board.ps1`:
+  - schreibt `logs/status_board_latest.md` als kompakte Management-Ansicht
+  - zeigt jetzt explizit den Scheduler-Zustand aus `task_check_latest.json`
+  - aktualisiert standardmaessig zuerst den Task-Check (wie `doctor_all.ps1`)
+  - zeigt zusaetzlich den Stempel von `logs/verify_latest.md`
+  - zeigt Verify-Gate und Anzahl fehlerhafter Schritte aus `verify_latest.json`
+  - zeigt zusaetzlich kompakte Verify-Lock-/Run-Metadaten aus `verify_latest.json`
+  - unterstuetzt Quiet-Modus fuer leise Automation-Laeufe
+  - taeglicher Scheduler-Task: `VO3LK3R ZeroFriction Status Board v1.2` (22:00)
+- `scripts/export_scheduler_matrix.ps1`:
+  - schreibt `logs/scheduler_matrix_latest.md` als tabellarische Scheduler-Übersicht
+  - dokumentiert jetzt auch Scheduler-Status/Grund im Reportkopf
+  - nutzt expliziten Exit-Code (`0` bei OK, `1` bei Scheduler-Ausfall)
+  - wird über `verify_all.ps1` automatisch aktualisiert
+- `scripts/export_schedule_vs_runtime.ps1`:
+  - schreibt `logs/schedule_vs_runtime_latest.md` als Plan-vs-Ist-Abgleich
+  - dokumentiert jetzt auch Scheduler-Status/Grund im Reportkopf
+  - nutzt expliziten Exit-Code (`0` bei OK, `1` bei Scheduler-Ausfall)
+  - wird über `verify_all.ps1` automatisch aktualisiert
+- `scripts/print_status_badge.ps1`:
+  - Ausgabe auf `Write-Output` umgestellt
+- `scripts/install_all_tasks.ps1`, `scripts/uninstall_all_tasks.ps1`, `scripts/run_all_tasks_once.ps1`, `scripts/start_autowork_12h.ps1`, `scripts/stop_autowork_12h.ps1`, `scripts/run_autowork_cycle.ps1`:
+  - verwenden zentralen Guard und brechen frueh mit klarer Scheduler-Fehlermeldung ab
+  - enthalten jetzt auch den OPS-Status-Line-Task
+- `scripts/check_all_tasks.ps1`, `scripts/export_scheduler_matrix.ps1`, `scripts/export_schedule_vs_runtime.ps1`:
+  - enthalten jetzt auch `VO3LK3R ZeroFriction OPS Status Line v1.2` als nicht-kritischen Task
+- `scripts/runbook_maintenance.ps1`:
+  - verschiebt alte Log-Dateien (Retention 14 Tage) nach `logs/archive/YYYY-MM/`
+  - unterstuetzt sicheren Dry-Run ohne Dateiaenderung
+- `scripts/doctor_all.ps1`:
+  - passt die Empfehlung an, wenn der Scheduler nicht verfuegbar ist (erst `doctor_scheduler.ps1`)
+- `scripts/doctor_scheduler.ps1`:
+  - liefert jetzt konkrete, musterbasierte Reparaturhinweise (`Konkrete Schritte`)
+  - zeigt zusaetzlich `schtasks`-Pfad zur Umgebungsdiagnose
+- `scripts/run_release_state_snapshot.ps1`, `scripts/export_scheduler_matrix.ps1`, `scripts/export_schedule_vs_runtime.ps1`:
+  - unterstuetzen Quiet-Modus fuer leise Sammellaeufe
+- `scripts/run_release_state_snapshot.ps1`:
+  - unterstuetzt zusaetzlich `-SkipRefreshTaskCheck` fuer orchestrierte Sammellaeufe
+- `scripts/run_health_summary.ps1`:
+  - unterstuetzt Quiet-Modus fuer leise Sammellaeufe
+  - setzt explizit `exit 0` bei erfolgreichem Lauf (kein geerbter Native-Exitcode)
+
+### Dokumentation
+- `START_HERE_DE.md` erstellt/erweitert (Schnellstart + 12h AutoWork)
+- `docs/OPERATIONS_QUICKSTART_DE.md` aktualisiert (10-Task-Betrieb + Bewertungslogik)
+- `docs/DIFF_SUMMARY_v1_1_vs_v1_2_DE.md` erstellt
+- `README_DE.md` um Einstieg/Health-Hinweise ergänzt
+- Doku-Hinweis zu Verify-Konsistenzfeldern in `ops_summary_latest.json` ergänzt
+
+### Aktueller Sollzustand
+- `overall_status.txt = GRUEN`
+- Kritische Kern-Tasks mit `LastResult = 0`
+- Gesamte Task-Landschaft (inkl. Folge-Tasks) stabil auf `LastResult = 0`
+- `doctor_latest.md` vorhanden und auf `Systemzustand: OK`

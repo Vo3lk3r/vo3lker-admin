@@ -1,0 +1,3 @@
+# Telegram/Android Commands (DE)
+OK [ID] • BUSY • BUNDLE • STATUS • STOP • RESUME • REPORT
+LEGAL/MONEY/PUBLIC/SECURITY/BUSINESS (Coach erzwingen)
