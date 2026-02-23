@@ -49,8 +49,16 @@ pwsh -File .\tools\revenue_doctor.ps1 | Out-Host
 Write-Host "[revenue-fallback] Starte Weekly-Review..."
 pwsh -File .\tools\revenue_weekly_review.ps1 | Out-Host
 
+Write-Host "[revenue-fallback] Starte Morning Brief..."
+if ($NoMirror) {
+    pwsh -File .\tools\revenue_morning_brief.ps1 -NoMirror | Out-Host
+} else {
+    pwsh -File .\tools\revenue_morning_brief.ps1 | Out-Host
+}
+
 Write-Host "Nächste Schritte:"
 Write-Host "1) Gate-/Statusreport prüfen"
 Write-Host "2) Doctor-Bericht prüfen"
 Write-Host "3) Weekly-Review prüfen"
-Write-Host "4) Offene Due-Diligence und Reviews schließen"
+Write-Host "4) Morning Brief prüfen"
+Write-Host "5) Offene Due-Diligence und Reviews schließen"

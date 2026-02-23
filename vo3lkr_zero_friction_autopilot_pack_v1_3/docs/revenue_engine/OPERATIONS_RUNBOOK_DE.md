@@ -21,6 +21,7 @@ Enthält automatisch:
 - SAFE-One-Run
 - finalen Doctor-Bericht nach Lock-Entfernung
 - Weekly-Review
+- Morning Brief
 
 Panikknopf:
 - Datei `REVENUE_OFF` im Repo-Root anlegen -> Lauf stoppt sofort.
@@ -57,6 +58,11 @@ pwsh -File .\tools\revenue_doctor.ps1
 Wochenreview erzeugen:
 ```powershell
 pwsh -File .\tools\revenue_weekly_review.ps1
+```
+
+Morning Brief erzeugen:
+```powershell
+pwsh -File .\tools\revenue_morning_brief.ps1 -NoMirror
 ```
 
 Topic -> Script Entwurf erzeugen:
