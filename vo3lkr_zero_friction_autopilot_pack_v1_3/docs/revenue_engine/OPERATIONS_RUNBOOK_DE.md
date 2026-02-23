@@ -75,6 +75,13 @@ Daily Bundle (Morning + Evening + Handover):
 ```powershell
 pwsh -File .\tools\revenue_daily_bundle.ps1 -NoMirror
 ```
+Hinweis: Bei gesperrtem Desktop-Mirror nutzt das Bundle automatisch den lokalen Fallback
+`reports/revenue_engine/mirror/`.
+
+System-Status (1 Datei) erzeugen:
+```powershell
+pwsh -File .\tools\revenue_system_status.ps1
+```
 
 Topic -> Script Entwurf erzeugen:
 ```powershell

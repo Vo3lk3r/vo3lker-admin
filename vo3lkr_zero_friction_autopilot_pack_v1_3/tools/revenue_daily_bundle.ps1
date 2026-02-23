@@ -61,7 +61,11 @@ $handover += "2. Nächsten SAFE-Lauf über revenue_manual_fallback.ps1 starten."
 $handover | Set-Content -Encoding UTF8 $handoverPath
 
 if (-not $NoMirror) {
-    $mirrorCandidates = @($MirrorPath, "C:\Users\volke\Desktop\Info fuer GPT")
+    $mirrorCandidates = @(
+        $MirrorPath,
+        "C:\Users\volke\Desktop\Info fuer GPT",
+        (Join-Path $reportRoot "mirror")
+    )
     $usedMirror = $null
     foreach ($cand in $mirrorCandidates) {
         try {
