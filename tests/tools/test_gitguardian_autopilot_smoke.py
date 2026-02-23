@@ -126,3 +126,22 @@ def test_write_daily_mirrors_status_and_report() -> None:
         assert (mirror / report_name.name).exists()
     finally:
         shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_collect_changes_ignores_runtime_paths_from_config() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        p = repo / "config" / "sovereign_mesh.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("{}", encoding="utf-8")
+        g = Guardian(repo)
+        g._parse_status = lambda: [  # type: ignore[method-assign]
+            {"x": " ", "y": "M", "path": "config/sovereign_mesh.json", "line": " M config/sovereign_mesh.json"}
+        ]
+
+        out = g._collect_changes()
+        assert "config/sovereign_mesh.json" not in out["allowed_candidates"]
+        assert "config/sovereign_mesh.json" not in out["outside_allowlist"]
+        assert "config/sovereign_mesh.json" not in out["denied_matches"]
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)

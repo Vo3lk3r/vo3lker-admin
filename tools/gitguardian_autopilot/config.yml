@@ -51,6 +51,8 @@ safety:
   panic_file: "AUTOPILOT_OFF"
   lock_file: "AUTOPILOT_LOCK"
   lock_stale_seconds: 3600
+  runtime_ignore_paths:
+    - "config/sovereign_mesh.json"
 mirror:
   enabled: true
   target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"

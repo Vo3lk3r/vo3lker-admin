@@ -119,6 +119,9 @@ class Guardian:
                 "panic_file": "AUTOPILOT_OFF",
                 "lock_file": "AUTOPILOT_LOCK",
                 "lock_stale_seconds": 3600,
+                "runtime_ignore_paths": [
+                    "config/sovereign_mesh.json",
+                ],
             },
             "mirror": {
                 "enabled": False,
@@ -300,6 +303,20 @@ class Guardian:
                 return True
         return False
 
+    def _is_runtime_ignored(self, rel_path: str) -> bool:
+        rel = self._rel(rel_path)
+        ignores = self.config.get("safety", {}).get("runtime_ignore_paths", [])
+        for item in ignores:
+            p = self._rel(str(item))
+            if not p:
+                continue
+            if p.endswith("/"):
+                if rel.startswith(p):
+                    return True
+            elif rel == p:
+                return True
+        return False
+
     def _mask(self, value: str) -> str:
         value = value.strip().replace("\n", " ")
         if len(value) <= 8:
@@ -373,6 +390,8 @@ class Guardian:
         for e in entries:
             p = e["path"]
             if p in internal_runtime_files:
+                continue
+            if self._is_runtime_ignored(p):
                 continue
             abs_path = self.repo_root / p
             if self._denied(p):
