@@ -26,6 +26,13 @@ Wenn die Datei `AUTOPILOT_OFF` im Repo-Root existiert, stoppt `run-once` sofort 
 - Tests/Checks sind fehlgeschlagen.
 - Lock-Datei verhindert parallelen Lauf.
 
+## Runtime-Drift gezielt isolieren
+- Fuer die bekannte Laufzeitdatei `config/sovereign_mesh.json` gibt es ein lokales Hilfsskript:
+  - `tools/runtime_drift_guard.ps1 -Mode status`
+  - `tools/runtime_drift_guard.ps1 -Mode quarantine`
+- `status` prueft nur den Drift-Status.
+- `quarantine` stasht ausschliesslich diese Datei (kein globales Stash).
+
 ## Automatischer Spiegel (Mirror)
 - Optional kann jeder Tagesstatus und Tagesreport automatisch in einen lokalen Spiegelordner kopiert werden.
 - Konfiguration in `tools/gitguardian_autopilot/config.yml`:
