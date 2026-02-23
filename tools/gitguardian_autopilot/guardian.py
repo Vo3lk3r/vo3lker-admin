@@ -233,11 +233,26 @@ class Guardian:
         target = Path(target_raw)
         try:
             target.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(status_path, target / status_path.name)
-            shutil.copy2(report_path, target / report_path.name)
+            self._copy_with_retry(status_path, target / status_path.name)
+            self._copy_with_retry(report_path, target / report_path.name)
             self._audit("INFO", f"Mirror geschrieben: {target}")
         except Exception as exc:
             self._audit("WARN", f"Mirror fehlgeschlagen ({target}): {exc}")
+
+    def _copy_with_retry(self, src: Path, dst: Path) -> None:
+        last_exc: Exception | None = None
+        for _ in range(3):
+            try:
+                shutil.copy2(src, dst)
+                return
+            except PermissionError as exc:
+                last_exc = exc
+                time.sleep(0.2)
+        # Fallback: timestamped filename when the canonical one is locked.
+        if last_exc:
+            stamp = dt.datetime.now().strftime("%H%M%S")
+            fallback = dst.with_name(f"{dst.stem}__{stamp}{dst.suffix}")
+            shutil.copy2(src, fallback)
 
     def _risk_from_change(self, change: dict[str, Any]) -> str:
         if change.get("secret_findings") or change.get("denied_matches"):

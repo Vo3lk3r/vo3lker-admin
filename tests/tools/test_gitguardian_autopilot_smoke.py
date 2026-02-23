@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.gitguardian_autopilot.guardian import Guardian
 
@@ -143,5 +144,29 @@ def test_collect_changes_ignores_runtime_paths_from_config() -> None:
         assert "config/sovereign_mesh.json" not in out["allowed_candidates"]
         assert "config/sovereign_mesh.json" not in out["outside_allowlist"]
         assert "config/sovereign_mesh.json" not in out["denied_matches"]
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_copy_with_retry_uses_fallback_on_permission_error() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        g = Guardian(repo)
+        src = repo / "src.txt"
+        dst = repo / "dst.txt"
+        src.write_text("ok", encoding="utf-8")
+
+        calls: list[str] = []
+
+        def fake_copy2(a: Path, b: Path) -> None:
+            calls.append(str(b))
+            if str(b).endswith("dst.txt"):
+                raise PermissionError("locked")
+            Path(b).write_text(Path(a).read_text(encoding="utf-8"), encoding="utf-8")
+
+        with patch("tools.gitguardian_autopilot.guardian.shutil.copy2", side_effect=fake_copy2):
+            g._copy_with_retry(src, dst)
+
+        assert any("__" in Path(c).stem for c in calls)
     finally:
         shutil.rmtree(repo, ignore_errors=True)
