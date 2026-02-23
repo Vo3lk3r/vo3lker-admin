@@ -46,7 +46,11 @@ finally {
 Write-Host "[revenue-fallback] Starte finale Doctor-Diagnose (nach Lock-Entfernung)..."
 pwsh -File .\tools\revenue_doctor.ps1 | Out-Host
 
+Write-Host "[revenue-fallback] Starte Weekly-Review..."
+pwsh -File .\tools\revenue_weekly_review.ps1 | Out-Host
+
 Write-Host "Nächste Schritte:"
 Write-Host "1) Gate-/Statusreport prüfen"
 Write-Host "2) Doctor-Bericht prüfen"
-Write-Host "3) Offene Due-Diligence und Reviews schließen"
+Write-Host "3) Weekly-Review prüfen"
+Write-Host "4) Offene Due-Diligence und Reviews schließen"

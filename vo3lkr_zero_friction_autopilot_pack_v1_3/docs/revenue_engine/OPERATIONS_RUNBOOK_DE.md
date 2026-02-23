@@ -20,6 +20,7 @@ pwsh -File .\tools\revenue_manual_fallback.ps1 -NoMirror
 Enthält automatisch:
 - SAFE-One-Run
 - finalen Doctor-Bericht nach Lock-Entfernung
+- Weekly-Review
 
 Panikknopf:
 - Datei `REVENUE_OFF` im Repo-Root anlegen -> Lauf stoppt sofort.
