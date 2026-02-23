@@ -71,6 +71,11 @@ Evening Wrap erzeugen:
 pwsh -File .\tools\revenue_evening_wrap.ps1 -NoMirror
 ```
 
+Daily Bundle (Morning + Evening + Handover):
+```powershell
+pwsh -File .\tools\revenue_daily_bundle.ps1 -NoMirror
+```
+
 Topic -> Script Entwurf erzeugen:
 ```powershell
 python .\tools\revenue_topic_to_script.py --topic "KI-Workflow für Einsteiger" --audience "Einsteiger"
