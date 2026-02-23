@@ -15,6 +15,7 @@ allowed_paths:
   - "dashboard/"
   - "governance/"
   - "codex/"
+  - "vo3lkr_zero_friction_autopilot_pack_v1_3/docs/revenue_engine/"
 denied_globs:
   - "**/.env"
   - "**/.env.*"
@@ -35,7 +36,10 @@ denied_globs:
   - "**/*.sqlite"
   - "**/*.db"
   - "**/*.csv"   # default block; allow via explicit override list if needed
-allowed_file_overrides: []
+allowed_file_overrides:
+  - "governance/decisions.jsonl"
+  - "governance/decisions_schema.json"
+  - "config/sovereign_mesh.json"
 max_file_mb: 3
 checks:
   run_pytest: true
