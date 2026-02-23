@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 import json
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ from contextlib import suppress
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.gitguardian_autopilot.guardian import Guardian
+from tools.gitguardian_autopilot.guardian import CmdResult, Guardian
 
 
 def _run(cmd: str) -> subprocess.CompletedProcess[str]:
@@ -195,5 +196,68 @@ def test_copy_with_retry_uses_local_fallback_when_target_and_timestamp_fail() ->
         fb = repo / "logs" / "gitguardian_autopilot" / "mirror_fallback_test"
         # Directory creation is the critical behavior we can assert with mocked copy failures.
         assert fb.exists()
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_allowlist_includes_governance_and_codex_paths() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        g = Guardian(repo)
+        assert g._allowed("governance/decisions.jsonl")
+        assert g._allowed("governance/decisions_schema.json")
+        assert g._allowed("codex/meta_ledger_note.md")
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_c_enforcement_blocks_without_fresh_ledger_entry() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        g = Guardian(repo)
+
+        def fake_git(*parts: str, check: bool = False) -> CmdResult:
+            if list(parts[:2]) == ["diff", "--staged"]:
+                return CmdResult(True, "public release and upload", "", 0)
+            return CmdResult(True, "", "", 0)
+
+        g._git = fake_git  # type: ignore[method-assign]
+        g._load_ledger_entries = lambda: []  # type: ignore[method-assign]
+
+        out = g._enforce_c_decision_logging(["src/release_notes.md"], dt.datetime.now(dt.timezone.utc))
+        assert out["required"] is True
+        assert out["blocked"] is True
+        card = repo / str(out["decision_card"])
+        assert card.exists()
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_c_enforcement_allows_with_fresh_matching_ledger_entry() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        g = Guardian(repo)
+
+        def fake_git(*parts: str, check: bool = False) -> CmdResult:
+            if list(parts[:2]) == ["diff", "--staged"]:
+                return CmdResult(True, "public release and upload", "", 0)
+            return CmdResult(True, "", "", 0)
+
+        g._git = fake_git  # type: ignore[method-assign]
+        now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+        g._load_ledger_entries = lambda: [  # type: ignore[method-assign]
+            {
+                "decision": "public release freigeben",
+                "risk_level": "MED",
+                "timestamp": now_iso,
+                "actor": "MetaCodex",
+                "tags": ["public"],
+            }
+        ]
+
+        out = g._enforce_c_decision_logging(["src/release_notes.md"], dt.datetime.now(dt.timezone.utc))
+        assert out["required"] is True
+        assert out["blocked"] is False
+        assert "ledger_entry" in out
     finally:
         shutil.rmtree(repo, ignore_errors=True)

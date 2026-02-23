@@ -13,6 +13,8 @@ allowed_paths:
   - "config/"
   - "registers/"
   - "dashboard/"
+  - "governance/"
+  - "codex/"
 denied_globs:
   - "**/.env"
   - "**/.env.*"
@@ -53,6 +55,12 @@ safety:
   lock_stale_seconds: 3600
   runtime_ignore_paths:
     - "config/sovereign_mesh.json"
+  decision_ledger:
+    enforce_for_c_class: true
+    path: "governance/decisions.jsonl"
+    busy_mode: false
+    busy_max_age_hours: 24
+    run_window_pre_minutes: 15
 mirror:
   enabled: true
   target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"

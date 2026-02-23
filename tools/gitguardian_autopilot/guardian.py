@@ -36,6 +36,14 @@ SECRET_REGEXES = [
 DIFF_RISK_REGEXES = SECRET_REGEXES + [
     re.compile(r"(?i)(api[_-]?key|secret|password|token)\s*[:=]\s*['\"]?[A-Za-z0-9_\-\.]{8,}")
 ]
+C_CLASS_REGEXES: dict[str, re.Pattern[str]] = {
+    "money": re.compile(r"\b(payment|invoice|billing|refund|bank|iban|wire|purchase|budget)\b", re.IGNORECASE),
+    "legal": re.compile(r"\b(legal|law|authority|behoerde|regulatory|contract|terms)\b", re.IGNORECASE),
+    "public": re.compile(r"\b(publish|release|public|announcement|upload|deploy)\b", re.IGNORECASE),
+    "data": re.compile(r"\b(export|share|transfer|dataset|pii|personal\s+data|customer\s+data)\b", re.IGNORECASE),
+    "secrets": re.compile(r"\b(secret|token|password|credential|api[_-]?key|private\s+key)\b", re.IGNORECASE),
+    "irreversible": re.compile(r"\b(drop\s+table|truncate|delete\s+all|irreversible|destroy)\b", re.IGNORECASE),
+}
 
 
 @dataclass
@@ -82,6 +90,8 @@ class Guardian:
                 "config/",
                 "registers/",
                 "dashboard/",
+                "governance/",
+                "codex/",
             ],
             "denied_globs": [
                 "**/.env",
@@ -122,6 +132,13 @@ class Guardian:
                 "runtime_ignore_paths": [
                     "config/sovereign_mesh.json",
                 ],
+                "decision_ledger": {
+                    "enforce_for_c_class": True,
+                    "path": "governance/decisions.jsonl",
+                    "busy_mode": False,
+                    "busy_max_age_hours": 24,
+                    "run_window_pre_minutes": 15,
+                },
             },
             "mirror": {
                 "enabled": False,
@@ -572,6 +589,167 @@ class Guardian:
             "staged_secret_findings": findings,
         }
 
+    def _decision_ledger_cfg(self) -> dict[str, Any]:
+        safety = self.config.get("safety", {})
+        dcfg = safety.get("decision_ledger", {})
+        if isinstance(dcfg, dict):
+            return dcfg
+        return {}
+
+    def _parse_iso_timestamp(self, raw: str) -> dt.datetime | None:
+        txt = (raw or "").strip()
+        if not txt:
+            return None
+        if txt.endswith("Z"):
+            txt = txt[:-1] + "+00:00"
+        try:
+            parsed = dt.datetime.fromisoformat(txt)
+        except Exception:
+            return None
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+
+    def _load_ledger_entries(self) -> list[dict[str, Any]]:
+        dcfg = self._decision_ledger_cfg()
+        ledger_rel = self._rel(str(dcfg.get("path", "governance/decisions.jsonl")))
+        ledger_path = self.repo_root / ledger_rel
+        if not ledger_path.exists():
+            return []
+        entries: list[dict[str, Any]] = []
+        for line in ledger_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+            if isinstance(obj, dict):
+                entries.append(obj)
+        return entries
+
+    def _entry_has_required_fields(self, entry: dict[str, Any]) -> bool:
+        decision = str(entry.get("decision", "")).strip()
+        actor = str(entry.get("actor", "")).strip()
+        ts = self._parse_iso_timestamp(str(entry.get("timestamp", "")))
+        risk = str(entry.get("risk_level", "")).strip().upper()
+        return bool(decision and actor and ts and risk in {"LOW", "MED", "HIGH"})
+
+    def _detect_c_class_signals(self, staged_paths: list[str]) -> dict[str, Any]:
+        text_parts: list[str] = []
+        terms: set[str] = set()
+        for rel in staged_paths:
+            text_parts.append(rel)
+            for token in re.split(r"[^a-zA-Z0-9]+", Path(rel).stem.lower()):
+                if len(token) >= 4:
+                    terms.add(token)
+            sdiff = self._git("diff", "--staged", "--", rel)
+            if sdiff.ok and sdiff.out:
+                text_parts.append(sdiff.out)
+        joined = "\n".join(text_parts)
+        categories = [name for name, rex in C_CLASS_REGEXES.items() if rex.search(joined)]
+        return {
+            "is_c_class": bool(categories),
+            "categories": sorted(categories),
+            "terms": sorted(terms),
+        }
+
+    def _entry_matches_signals(self, entry: dict[str, Any], signals: dict[str, Any]) -> bool:
+        decision_text = str(entry.get("decision", ""))
+        context_text = str(entry.get("context", ""))
+        tags = entry.get("tags", [])
+        tags_text = " ".join(tags) if isinstance(tags, list) else str(tags)
+        hay = " ".join([decision_text, context_text, tags_text]).lower()
+        for cat in signals.get("categories", []):
+            if str(cat).lower() in hay:
+                return True
+        return any(term in hay for term in signals.get("terms", [])[:25])
+
+    def _find_fresh_matching_ledger_entry(
+        self, run_started_utc: dt.datetime, signals: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        dcfg = self._decision_ledger_cfg()
+        busy_mode = bool(dcfg.get("busy_mode", False) or os.getenv("VO3LK3R_BUSY_MODE", "").lower() in {"1", "true"})
+        busy_hours = int(dcfg.get("busy_max_age_hours", 24) or 24)
+        run_pre_minutes = int(dcfg.get("run_window_pre_minutes", 15) or 15)
+        if busy_mode:
+            threshold = run_started_utc - dt.timedelta(hours=busy_hours)
+        else:
+            threshold = run_started_utc - dt.timedelta(minutes=run_pre_minutes)
+
+        entries = self._load_ledger_entries()
+        for entry in reversed(entries):
+            if not self._entry_has_required_fields(entry):
+                continue
+            ts = self._parse_iso_timestamp(str(entry.get("timestamp", "")))
+            if not ts or ts < threshold:
+                continue
+            if self._entry_matches_signals(entry, signals):
+                return entry
+        return None
+
+    def _write_decision_card(self, run_started_utc: dt.datetime, signals: dict[str, Any]) -> Path:
+        cards_dir = self.repo_root / "docs" / "runbooks" / "decision_cards"
+        cards_dir.mkdir(parents=True, exist_ok=True)
+        stamp = run_started_utc.strftime("%Y-%m-%d_%H%M%S")
+        card = cards_dir / f"{stamp}__decision_card.md"
+        categories = ", ".join(signals.get("categories", [])) or "unbekannt"
+        lines = [
+            "# Decision Card (C-Klasse)",
+            "",
+            f"- Zeit: {dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"- Betroffene Kategorie(n): {categories}",
+            "",
+            "## Was muss entschieden werden?",
+            "- C-Klasse-Aktion wurde erkannt und ist ohne frischen Ledger-Eintrag blockiert.",
+            "",
+            "## Empfohlene Option",
+            "- Entscheidung jetzt im Decision Ledger loggen und danach run-once erneut starten.",
+            "",
+            "## Risikoerklaerung",
+            "- Ohne dokumentierte Entscheidung fehlt Governance-Nachweis fuer sensible Aktion.",
+            "",
+            "## Befehl zum Loggen",
+            '- `python tools/decision_log_append.py --decision "C-Klasse-Entscheidung ..." --risk_level "MED" --reason "..." --evidence "pfad1,pfad2"`',
+            "",
+            "## Hinweis",
+            "- Keine Secrets oder personenbezogenen Daten im Ledger speichern.",
+        ]
+        card.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+        return card
+
+    def _append_incident(self, severity: str, title: str, detail: str, card_path: Path) -> None:
+        incidents = self.log_dir / "incidents.jsonl"
+        entry = {
+            "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
+            "severity": severity,
+            "title": title,
+            "detail": detail,
+            "decision_card": self._rel(card_path),
+        }
+        with incidents.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def _enforce_c_decision_logging(self, staged_paths: list[str], run_started_utc: dt.datetime) -> dict[str, Any]:
+        dcfg = self._decision_ledger_cfg()
+        if not bool(dcfg.get("enforce_for_c_class", True)):
+            return {"required": False, "blocked": False}
+        signals = self._detect_c_class_signals(staged_paths)
+        if not signals["is_c_class"]:
+            return {"required": False, "blocked": False, "signals": signals}
+        entry = self._find_fresh_matching_ledger_entry(run_started_utc, signals)
+        if entry:
+            return {"required": True, "blocked": False, "signals": signals, "ledger_entry": entry}
+        card = self._write_decision_card(run_started_utc, signals)
+        self._append_incident(
+            "MEDIUM",
+            "C-Klasse ohne frischen Ledger-Eintrag blockiert",
+            "Enforcement hat eine sensible Aktion vor Ausfuehrung gestoppt.",
+            card,
+        )
+        return {"required": True, "blocked": True, "signals": signals, "decision_card": self._rel(card)}
+
     def _run_checks(self) -> list[dict[str, Any]]:
         checks_cfg = self.config.get("checks", {})
         timeout = int(checks_cfg.get("timeout_seconds", 300))
@@ -794,6 +972,7 @@ class Guardian:
         return 0
 
     def cmd_run_once(self) -> int:  # noqa: C901
+        run_started_utc = dt.datetime.now(dt.timezone.utc)
         lock_ok, lock = self._acquire_lock()
         if not lock_ok:
             self._audit("WARN", "Run abgebrochen: Lock aktiv")
@@ -970,6 +1149,40 @@ class Guardian:
                 self._write_daily(payload, lines)
                 self._audit("WARN", f"Blockiert nach Staging: {', '.join(post_stage_blockers)}")
                 print("Blockiert nach Staging. Details im Report.")
+                return 1
+
+            c_enforce = self._enforce_c_decision_logging(staged, run_started_utc)
+            if c_enforce.get("blocked", False):
+                self._unstage_files(staged)
+                categories = ", ".join(c_enforce.get("signals", {}).get("categories", [])) or "unbekannt"
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "blockiert_c_decision_ledger",
+                        "risiko": "MEDIUM",
+                        "naechste_schritte": [
+                            "Decision Card lesen und Entscheidung im Ledger loggen.",
+                            "run-once danach erneut starten.",
+                        ],
+                        "blocker": ["C-Klasse-Aktion ohne frischen Ledger-Eintrag"],
+                        "c_enforcement": c_enforce,
+                    },
+                )
+                lines = [
+                    "# GitGuardian Lauf",
+                    "",
+                    "Blockiert: C-Klasse-Aktion ohne frischen Ledger-Eintrag.",
+                    "",
+                    f"- Kategorie(n): {categories}",
+                    f"- Decision Card: `{c_enforce.get('decision_card', 'n/a')}`",
+                    "",
+                    "## Wie weiter?",
+                    '- `python tools/decision_log_append.py --decision "..." --risk_level "MED" --reason "..." --evidence "pfad"`',
+                ]
+                self._append_next_steps(lines, payload["naechste_schritte"])
+                self._write_daily(payload, lines)
+                self._audit("WARN", "C-Klasse-Enforcement hat Ausfuehrung blockiert")
+                print("Blockiert: C-Klasse ohne frischen Ledger-Eintrag.")
                 return 1
 
             checks = self._run_checks()
