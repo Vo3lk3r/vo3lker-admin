@@ -243,14 +243,18 @@ class Guardian:
             s = s[1:]
         return s
 
+    def _normalize_status_path(self, raw_path: str) -> str:
+        p = raw_path.strip()
+        # git porcelain may wrap paths containing spaces in quotes.
+        if len(p) >= 2 and p[0] == '"' and p[-1] == '"':
+            p = p[1:-1].replace('\\"', '"')
+        return self._rel(p)
+
     def _allowed(self, rel_path: str) -> bool:
         rel = self._rel(rel_path)
         if rel in set(self.config.get("allowed_file_overrides", [])):
             return True
-        for allowed in self.config.get("allowed_paths", []):
-            if rel.startswith(self._rel(allowed)):
-                return True
-        return False
+        return any(rel.startswith(self._rel(allowed)) for allowed in self.config.get("allowed_paths", []))
 
     def _denied(self, rel_path: str) -> bool:
         rel = self._rel(rel_path)
@@ -325,7 +329,7 @@ class Guardian:
             raw_path = line[3:]
             if " -> " in raw_path:
                 raw_path = raw_path.split(" -> ", 1)[1]
-            entries.append({"x": x, "y": y, "path": self._rel(raw_path), "line": line})
+            entries.append({"x": x, "y": y, "path": self._normalize_status_path(raw_path), "line": line})
         return entries
 
     def _collect_changes(self) -> dict[str, Any]:  # noqa: C901

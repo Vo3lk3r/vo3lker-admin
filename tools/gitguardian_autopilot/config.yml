@@ -39,6 +39,7 @@ checks:
   run_pytest: true
   run_ruff: false
   run_compileall: true
+  timeout_seconds: 300
 commit:
   message_template: "chore(autopilot): safe sync {date} {short_hash}"
   max_files_per_commit: 50
@@ -49,3 +50,4 @@ safety:
   block_if_secret_scan_findings: true
   panic_file: "AUTOPILOT_OFF"
   lock_file: "AUTOPILOT_LOCK"
+  lock_stale_seconds: 3600
