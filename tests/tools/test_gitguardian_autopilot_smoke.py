@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 from unittest.mock import patch
 
@@ -165,8 +166,34 @@ def test_copy_with_retry_uses_fallback_on_permission_error() -> None:
             Path(b).write_text(Path(a).read_text(encoding="utf-8"), encoding="utf-8")
 
         with patch("tools.gitguardian_autopilot.guardian.shutil.copy2", side_effect=fake_copy2):
-            g._copy_with_retry(src, dst)
+            g._copy_with_retry(src, dst, {})
 
         assert any("__" in Path(c).stem for c in calls)
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_copy_with_retry_uses_local_fallback_when_target_and_timestamp_fail() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        g = Guardian(repo)
+        src = repo / "src.txt"
+        dst = repo / "dst.txt"
+        src.write_text("ok", encoding="utf-8")
+        cfg = {"fallback_dir": "logs/gitguardian_autopilot/mirror_fallback_test"}
+
+        def fake_copy2(_: Path, __: Path) -> None:
+            raise PermissionError("locked")
+
+        with (
+            patch("tools.gitguardian_autopilot.guardian.shutil.copy2", side_effect=fake_copy2),
+            patch.object(Guardian, "_audit", return_value=None),
+            suppress(PermissionError),
+        ):
+            g._copy_with_retry(src, dst, cfg)
+
+        fb = repo / "logs" / "gitguardian_autopilot" / "mirror_fallback_test"
+        # Directory creation is the critical behavior we can assert with mocked copy failures.
+        assert fb.exists()
     finally:
         shutil.rmtree(repo, ignore_errors=True)

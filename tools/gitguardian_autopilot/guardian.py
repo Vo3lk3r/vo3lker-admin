@@ -126,6 +126,7 @@ class Guardian:
             "mirror": {
                 "enabled": False,
                 "target_dir": r"C:\Users\volke\Desktop\Info für GPT",
+                "fallback_dir": "logs/gitguardian_autopilot/mirror_fallback",
             },
         }
 
@@ -233,13 +234,18 @@ class Guardian:
         target = Path(target_raw)
         try:
             target.mkdir(parents=True, exist_ok=True)
-            self._copy_with_retry(status_path, target / status_path.name)
-            self._copy_with_retry(report_path, target / report_path.name)
+            self._copy_with_retry(status_path, target / status_path.name, mirror_cfg)
+            self._copy_with_retry(report_path, target / report_path.name, mirror_cfg)
             self._audit("INFO", f"Mirror geschrieben: {target}")
         except Exception as exc:
             self._audit("WARN", f"Mirror fehlgeschlagen ({target}): {exc}")
 
-    def _copy_with_retry(self, src: Path, dst: Path) -> None:
+    def _mirror_fallback_dir(self, mirror_cfg: dict[str, Any]) -> Path:
+        raw = str(mirror_cfg.get("fallback_dir", "logs/gitguardian_autopilot/mirror_fallback")).strip()
+        p = Path(raw)
+        return p if p.is_absolute() else (self.repo_root / p)
+
+    def _copy_with_retry(self, src: Path, dst: Path, mirror_cfg: dict[str, Any]) -> None:
         last_exc: Exception | None = None
         for _ in range(3):
             try:
@@ -252,7 +258,18 @@ class Guardian:
         if last_exc:
             stamp = dt.datetime.now().strftime("%H%M%S")
             fallback = dst.with_name(f"{dst.stem}__{stamp}{dst.suffix}")
-            shutil.copy2(src, fallback)
+            try:
+                shutil.copy2(src, fallback)
+                return
+            except Exception as exc:
+                last_exc = exc
+        # Final fallback: local repository mirror directory.
+        fb_dir = self._mirror_fallback_dir(mirror_cfg)
+        fb_dir.mkdir(parents=True, exist_ok=True)
+        fb_file = fb_dir / f"{dst.stem}__{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}{dst.suffix}"
+        shutil.copy2(src, fb_file)
+        if last_exc:
+            self._audit("WARN", f"Mirror auf target gesperrt, fallback lokal verwendet: {fb_file} ({last_exc})")
 
     def _risk_from_change(self, change: dict[str, Any]) -> str:
         if change.get("secret_findings") or change.get("denied_matches"):

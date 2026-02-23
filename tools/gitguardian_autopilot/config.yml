@@ -56,3 +56,4 @@ safety:
 mirror:
   enabled: true
   target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"
+  fallback_dir: "logs/gitguardian_autopilot/mirror_fallback"
