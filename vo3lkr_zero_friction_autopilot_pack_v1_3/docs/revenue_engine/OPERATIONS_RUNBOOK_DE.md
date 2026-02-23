@@ -99,6 +99,16 @@ System-Status (1 Datei) erzeugen:
 pwsh -File .\tools\revenue_system_status.ps1
 ```
 
+Defaults wiederherstellen (Flags zurücksetzen):
+```powershell
+pwsh -File .\tools\revenue_restore_defaults.ps1
+```
+
+Dry-Run:
+```powershell
+pwsh -File .\tools\revenue_restore_defaults.ps1 -DryRun
+```
+
 Topic -> Script Entwurf erzeugen:
 ```powershell
 python .\tools\revenue_topic_to_script.py --topic "KI-Workflow für Einsteiger" --audience "Einsteiger"
