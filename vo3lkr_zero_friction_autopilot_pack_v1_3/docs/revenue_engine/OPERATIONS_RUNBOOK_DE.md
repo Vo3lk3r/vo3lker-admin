@@ -7,6 +7,8 @@ Tägliche Vorbereitung mit klaren Gates, ohne Veröffentlichung.
 ```powershell
 pwsh -File .\tools\revenue_safe_run_once.ps1
 ```
+Kurzstart:
+- `README_REVENUE_QUICKSTART_DE.md`
 
 ## One Command (kompletter Tageslauf)
 ```powershell
@@ -105,6 +107,16 @@ pwsh -File .\tools\install_revenue_schtask.ps1
 Task entfernen:
 ```powershell
 pwsh -File .\tools\uninstall_revenue_schtask.ps1
+```
+
+All-in-One Task installieren:
+```powershell
+pwsh -File .\tools\install_revenue_allinone_schtask.ps1
+```
+
+All-in-One Task entfernen:
+```powershell
+pwsh -File .\tools\uninstall_revenue_allinone_schtask.ps1
 ```
 
 ## Erwartete Artefakte
