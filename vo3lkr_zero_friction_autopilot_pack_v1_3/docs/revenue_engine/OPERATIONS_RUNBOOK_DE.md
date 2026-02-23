@@ -72,6 +72,11 @@ Wochenreview erzeugen:
 pwsh -File .\tools\revenue_weekly_review.ps1
 ```
 
+Monats-Rollup erzeugen:
+```powershell
+pwsh -File .\tools\revenue_monthly_rollup.ps1
+```
+
 Morning Brief erzeugen:
 ```powershell
 pwsh -File .\tools\revenue_morning_brief.ps1 -NoMirror
