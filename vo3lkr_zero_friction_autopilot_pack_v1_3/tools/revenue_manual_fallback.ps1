@@ -56,9 +56,17 @@ if ($NoMirror) {
     pwsh -File .\tools\revenue_morning_brief.ps1 | Out-Host
 }
 
+Write-Host "[revenue-fallback] Starte Evening Wrap..."
+if ($NoMirror) {
+    pwsh -File .\tools\revenue_evening_wrap.ps1 -NoMirror | Out-Host
+} else {
+    pwsh -File .\tools\revenue_evening_wrap.ps1 | Out-Host
+}
+
 Write-Host "Nächste Schritte:"
 Write-Host "1) Gate-/Statusreport prüfen"
 Write-Host "2) Doctor-Bericht prüfen"
 Write-Host "3) Weekly-Review prüfen"
 Write-Host "4) Morning Brief prüfen"
-Write-Host "5) Offene Due-Diligence und Reviews schließen"
+Write-Host "5) Evening Wrap prüfen"
+Write-Host "6) Offene Due-Diligence und Reviews schließen"
