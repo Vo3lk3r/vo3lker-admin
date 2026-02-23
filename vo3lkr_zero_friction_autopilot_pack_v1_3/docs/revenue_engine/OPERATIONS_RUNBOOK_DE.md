@@ -53,6 +53,11 @@ Diagnosebericht erzeugen:
 pwsh -File .\tools\revenue_doctor.ps1
 ```
 
+Wochenreview erzeugen:
+```powershell
+pwsh -File .\tools\revenue_weekly_review.ps1
+```
+
 Topic -> Script Entwurf erzeugen:
 ```powershell
 python .\tools\revenue_topic_to_script.py --topic "KI-Workflow für Einsteiger" --audience "Einsteiger"
