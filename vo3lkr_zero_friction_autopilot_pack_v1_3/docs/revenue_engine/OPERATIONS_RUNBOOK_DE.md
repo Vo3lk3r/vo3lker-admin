@@ -1,0 +1,70 @@
+# Operations Runbook – Revenue Engine SAFE MODE (DE)
+
+## Ziel
+Tägliche Vorbereitung mit klaren Gates, ohne Veröffentlichung.
+
+## Standardlauf (empfohlen)
+```powershell
+pwsh -File .\tools\revenue_safe_run_once.ps1
+```
+
+## Ohne Mirror-Kopie
+```powershell
+pwsh -File .\tools\revenue_safe_run_once.ps1 -NoMirror
+```
+
+## Fallback ohne Task-System (empfohlen bei schtasks-Problemen)
+```powershell
+pwsh -File .\tools\revenue_manual_fallback.ps1 -NoMirror
+```
+Panikknopf:
+- Datei `REVENUE_OFF` im Repo-Root anlegen -> Lauf stoppt sofort.
+
+Konkurrenzschutz:
+- Datei `REVENUE_LOCK` wird während des Laufs gesetzt und am Ende entfernt.
+
+## Einzelkommandos
+Gate-Check:
+```powershell
+pwsh -File .\tools\revenue_gate_check.ps1
+```
+
+Tagesstatus:
+```powershell
+pwsh -File .\tools\revenue_daily_status.ps1
+```
+
+Verlauf aktualisieren:
+```powershell
+pwsh -File .\tools\revenue_append_history.ps1
+```
+
+Task installieren (täglich):
+```powershell
+pwsh -File .\tools\install_revenue_schtask.ps1
+```
+
+Task entfernen:
+```powershell
+pwsh -File .\tools\uninstall_revenue_schtask.ps1
+```
+
+## Erwartete Artefakte
+- `reports/revenue_engine/YYYY-MM-DD__gate_check_de.md`
+- `reports/revenue_engine/YYYY-MM-DD__status_revenue_de.md`
+- `reports/revenue_engine/history/revenue_history.jsonl`
+- `reports/revenue_engine/history/weekly_summary_de.md`
+
+## Entscheidungslogik
+- Standard: NO-GO
+- GO (nur Upload-bereit) erst bei vollständig erfüllten Pflichtpunkten
+- Veröffentlichung bleibt gesperrt bis explizite Freigabe
+
+## Risiken
+- MED: manuelle Due Diligence offen
+- HIGH: aggressive Claims, fehlende Kennzeichnung, unklare Produktdaten
+
+## Nächste Schritte
+1. Due Diligence manuell komplettieren.
+2. Reviews V1/V2 final abhaken.
+3. Gate-Check erneut laufen lassen.

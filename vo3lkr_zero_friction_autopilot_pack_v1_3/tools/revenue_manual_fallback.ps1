@@ -1,0 +1,48 @@
+param(
+    [switch]$NoMirror
+)
+
+$ErrorActionPreference = "Stop"
+Set-StrictMode -Version Latest
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $repoRoot
+
+$panicFile = Join-Path $repoRoot "REVENUE_OFF"
+$lockFile = Join-Path $repoRoot "REVENUE_LOCK"
+
+if (Test-Path $panicFile) {
+    Write-Warning "[revenue-fallback] Panikdatei gefunden: REVENUE_OFF. Lauf wird beendet."
+    Write-Host "Nächste Schritte:"
+    Write-Host "1) REVENUE_OFF entfernen, wenn du fortsetzen willst"
+    Write-Host "2) Danach erneut starten"
+    exit 0
+}
+
+if (Test-Path $lockFile) {
+    Write-Warning "[revenue-fallback] Lock aktiv: REVENUE_LOCK. Doppelstart wird verhindert."
+    Write-Host "Nächste Schritte:"
+    Write-Host "1) Prüfen, ob ein Lauf noch aktiv ist"
+    Write-Host "2) Lock-Datei manuell entfernen, falls Lauf hängt"
+    exit 1
+}
+
+try {
+    Set-Content -Encoding UTF8 $lockFile ("locked_at=" + (Get-Date -Format "s"))
+    Write-Host "[revenue-fallback] Starte SAFE-One-Run..."
+    if ($NoMirror) {
+        pwsh -File .\tools\revenue_safe_run_once.ps1 -NoMirror | Out-Host
+    } else {
+        pwsh -File .\tools\revenue_safe_run_once.ps1 | Out-Host
+    }
+    Write-Host "[revenue-fallback] Lauf erfolgreich beendet."
+}
+finally {
+    if (Test-Path $lockFile) {
+        Remove-Item $lockFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Write-Host "Nächste Schritte:"
+Write-Host "1) Gate-/Statusreport prüfen"
+Write-Host "2) Offene Due-Diligence und Reviews schließen"
