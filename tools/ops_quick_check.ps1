@@ -1,6 +1,7 @@
 param(
     [string]$OutDir = "docs/audit",
-    [string]$MirrorDir = ""
+    [string]$MirrorDir = "",
+    [switch]$Strict
 )
 
 $ErrorActionPreference = "Stop"
@@ -89,3 +90,9 @@ if (-not [string]::IsNullOrWhiteSpace($MirrorDir)) {
         Write-Warning "Spiegelung fehlgeschlagen: $target"
     }
 }
+
+if ($Strict -and $guardianExit -ne 0) {
+    exit $guardianExit
+}
+
+exit 0
