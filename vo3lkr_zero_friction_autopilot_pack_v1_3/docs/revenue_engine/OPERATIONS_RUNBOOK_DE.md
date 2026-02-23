@@ -39,6 +39,11 @@ Verlauf aktualisieren:
 pwsh -File .\tools\revenue_append_history.ps1
 ```
 
+Go/No-Go aus Checklisten neu berechnen:
+```powershell
+pwsh -File .\tools\revenue_review_apply.ps1
+```
+
 Topic -> Script Entwurf erzeugen:
 ```powershell
 python .\tools\revenue_topic_to_script.py --topic "KI-Workflow für Einsteiger" --audience "Einsteiger"

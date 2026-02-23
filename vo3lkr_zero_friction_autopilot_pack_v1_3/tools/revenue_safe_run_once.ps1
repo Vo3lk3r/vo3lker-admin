@@ -24,11 +24,14 @@ pwsh -File .\tools\revenue_daily_status.ps1 `
   -Digistore "Due Diligence offen, keine Freigabe" `
   -NextStep "Due Diligence manuell abschließen und Review-Checkliste komplett abhaken." | Out-Host
 
-Write-Host "[revenue-safe] Schritt 3/4: Verlauf aktualisieren..."
+Write-Host "[revenue-safe] Schritt 3/5: Go/No-Go anwenden..."
+pwsh -File .\tools\revenue_review_apply.ps1 | Out-Host
+
+Write-Host "[revenue-safe] Schritt 4/5: Verlauf aktualisieren..."
 pwsh -File .\tools\revenue_append_history.ps1 | Out-Host
 
 if (-not $NoMirror) {
-    Write-Host "[revenue-safe] Schritt 4/4: Spiegelung versuchen..."
+    Write-Host "[revenue-safe] Schritt 5/5: Spiegelung versuchen..."
     try {
         New-Item -ItemType Directory -Force -Path $MirrorPath | Out-Null
 

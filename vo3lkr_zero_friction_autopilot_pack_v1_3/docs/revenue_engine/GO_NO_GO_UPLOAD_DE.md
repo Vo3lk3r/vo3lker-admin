@@ -17,9 +17,9 @@ Ein Wechsel auf **GO (nur Upload-bereit, nicht veröffentlichen)** ist erst erla
 
 ## Aktueller Status
 - Entscheidung: **NO-GO**
-- Begründung: SAFE MODE aktiv, manuelle Prüfungen noch offen.
+- Begründung: Review-Checkliste ist nicht vollständig abgehakt. Due-Diligence ist nicht vollständig auf GO gesetzt. Finale Freigabe-Datei REVENUE_APPROVED fehlt.
 
 ## Nächste Schritte
 1. Review-Checklisten final abhaken.
 2. Due Diligence ausfüllen und dokumentieren.
-3. Danach neue Go/No-Go Bewertung erstellen lassen.
+3. Finale Freigabe nur bewusst setzen (Datei REVENUE_APPROVED).
