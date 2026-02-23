@@ -26,6 +26,13 @@ Wenn die Datei `AUTOPILOT_OFF` im Repo-Root existiert, stoppt `run-once` sofort 
 - Tests/Checks sind fehlgeschlagen.
 - Lock-Datei verhindert parallelen Lauf.
 
+## Automatischer Spiegel (Mirror)
+- Optional kann jeder Tagesstatus und Tagesreport automatisch in einen lokalen Spiegelordner kopiert werden.
+- Konfiguration in `tools/gitguardian_autopilot/config.yml`:
+  - `mirror.enabled: true|false`
+  - `mirror.target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"`
+- Bei aktiviertem Mirror schreibt jeder Befehl mit Tagesausgabe (`status`, `scan`, `plan`, `doctor`, `run-once`) die Dateien zusätzlich dorthin.
+
 ## Sicherheitsgarantien
 - Kein `git add .`
 - Kein Force-Push

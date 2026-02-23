@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -119,6 +120,10 @@ class Guardian:
                 "lock_file": "AUTOPILOT_LOCK",
                 "lock_stale_seconds": 3600,
             },
+            "mirror": {
+                "enabled": False,
+                "target_dir": r"C:\Users\volke\Desktop\Info für GPT",
+            },
         }
 
     def _load_config(self) -> dict[str, Any]:
@@ -212,6 +217,24 @@ class Guardian:
         status_path, report_path = self._today_paths()
         status_path.write_text(json.dumps(status, indent=2, ensure_ascii=False), encoding="utf-8")
         report_path.write_text("\n".join(report_lines).rstrip() + "\n", encoding="utf-8")
+        self._mirror_outputs(status_path, report_path)
+
+    def _mirror_outputs(self, status_path: Path, report_path: Path) -> None:
+        mirror_cfg = self.config.get("mirror", {})
+        if not isinstance(mirror_cfg, dict) or not mirror_cfg.get("enabled", False):
+            return
+        target_raw = str(mirror_cfg.get("target_dir", "")).strip()
+        if not target_raw:
+            self._audit("WARN", "Mirror aktiv, aber target_dir fehlt.")
+            return
+        target = Path(target_raw)
+        try:
+            target.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(status_path, target / status_path.name)
+            shutil.copy2(report_path, target / report_path.name)
+            self._audit("INFO", f"Mirror geschrieben: {target}")
+        except Exception as exc:
+            self._audit("WARN", f"Mirror fehlgeschlagen ({target}): {exc}")
 
     def _risk_from_change(self, change: dict[str, Any]) -> str:
         if change.get("secret_findings") or change.get("denied_matches"):

@@ -51,3 +51,6 @@ safety:
   panic_file: "AUTOPILOT_OFF"
   lock_file: "AUTOPILOT_LOCK"
   lock_stale_seconds: 3600
+mirror:
+  enabled: false
+  target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"

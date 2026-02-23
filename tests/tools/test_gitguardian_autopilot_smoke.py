@@ -111,3 +111,18 @@ def test_normalize_status_path_removes_wrapping_quotes() -> None:
         assert g._normalize_status_path('"Vo3lk3r Doctor Report.html"') == "Vo3lk3r Doctor Report.html"
     finally:
         shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_write_daily_mirrors_status_and_report() -> None:
+    repo = _mk_local_repo_dir()
+    try:
+        mirror = repo / "mirror_out"
+        g = Guardian(repo)
+        g.config["mirror"] = {"enabled": True, "target_dir": str(mirror)}
+        g._write_daily({"modus": "status", "ergebnis": "ok"}, ["# Testreport", "", "- ok"])
+
+        status_name, report_name = g._today_paths()
+        assert (mirror / status_name.name).exists()
+        assert (mirror / report_name.name).exists()
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
