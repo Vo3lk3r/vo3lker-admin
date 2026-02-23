@@ -35,8 +35,6 @@ try {
     } else {
         pwsh -File .\tools\revenue_safe_run_once.ps1 | Out-Host
     }
-    Write-Host "[revenue-fallback] Starte Doctor-Diagnose..."
-    pwsh -File .\tools\revenue_doctor.ps1 | Out-Host
     Write-Host "[revenue-fallback] Lauf erfolgreich beendet."
 }
 finally {
@@ -44,6 +42,9 @@ finally {
         Remove-Item $lockFile -Force -ErrorAction SilentlyContinue
     }
 }
+
+Write-Host "[revenue-fallback] Starte finale Doctor-Diagnose (nach Lock-Entfernung)..."
+pwsh -File .\tools\revenue_doctor.ps1 | Out-Host
 
 Write-Host "Nächste Schritte:"
 Write-Host "1) Gate-/Statusreport prüfen"
