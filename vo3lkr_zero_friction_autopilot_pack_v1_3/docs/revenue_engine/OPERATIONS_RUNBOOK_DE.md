@@ -17,6 +17,10 @@ pwsh -File .\tools\revenue_safe_run_once.ps1 -NoMirror
 ```powershell
 pwsh -File .\tools\revenue_manual_fallback.ps1 -NoMirror
 ```
+Enthält automatisch:
+- SAFE-One-Run
+- anschließenden Doctor-Bericht
+
 Panikknopf:
 - Datei `REVENUE_OFF` im Repo-Root anlegen -> Lauf stoppt sofort.
 

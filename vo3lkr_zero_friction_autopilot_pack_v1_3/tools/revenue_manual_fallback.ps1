@@ -35,6 +35,8 @@ try {
     } else {
         pwsh -File .\tools\revenue_safe_run_once.ps1 | Out-Host
     }
+    Write-Host "[revenue-fallback] Starte Doctor-Diagnose..."
+    pwsh -File .\tools\revenue_doctor.ps1 | Out-Host
     Write-Host "[revenue-fallback] Lauf erfolgreich beendet."
 }
 finally {
@@ -45,4 +47,5 @@ finally {
 
 Write-Host "Nächste Schritte:"
 Write-Host "1) Gate-/Statusreport prüfen"
-Write-Host "2) Offene Due-Diligence und Reviews schließen"
+Write-Host "2) Doctor-Bericht prüfen"
+Write-Host "3) Offene Due-Diligence und Reviews schließen"
