@@ -13,6 +13,7 @@ Usage:
 
 from __future__ import annotations
 
+import os
 import socket
 from urllib.parse import urlparse
 
@@ -23,6 +24,13 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 _tracer_provider: TracerProvider | None = None
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    value = os.getenv(name, "").lower()
+    if not value:
+        return default
+    return value in ("1", "true", "yes", "on")
 
 
 def _parse_endpoint_host_port(endpoint: str) -> tuple[str | None, int | None, str | None]:
@@ -44,13 +52,24 @@ def _is_endpoint_reachable(endpoint: str, timeout: float = 0.2) -> bool:
 
 
 def _should_skip_exporter(endpoint: str) -> bool:
-    # All checks use centralized config in src/config.py
-    # For now, always attempt connection (config will control via service_name filters)
+    if os.getenv("OTEL_TRACES_EXPORTER", "").strip().lower() == "none":
+        return True
+    if _env_bool("VO3LK3R_DISABLE_OTLP", False):
+        return True
+
     host, _, _ = _parse_endpoint_host_port(endpoint)
     if host in ("localhost", "127.0.0.1", "::1"):
-        # Try to reach localhost endpoints
         return not _is_endpoint_reachable(endpoint)
     return False
+
+
+def _normalize_otlp_traces_endpoint(endpoint: str) -> str:
+    parsed = urlparse(endpoint)
+    if parsed.scheme not in ("http", "https"):
+        return endpoint
+    if not parsed.path or parsed.path == "/":
+        return endpoint.rstrip("/") + "/v1/traces"
+    return endpoint
 
 
 def setup_tracing(
@@ -82,7 +101,7 @@ def setup_tracing(
         except Exception:
             otlp_endpoint = "http://localhost:4318"
 
-    endpoint = otlp_endpoint
+    endpoint = _normalize_otlp_traces_endpoint(otlp_endpoint)
 
     # Create resource with service name
     resource = Resource.create({"service.name": service_name})
