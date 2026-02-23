@@ -35,18 +35,24 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements-dev.txt
         pip install pytest-cov coverage[toml]
+        pip install pytest-asyncio anyio structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
 
     - name: Run tests with coverage
       run: |
-        pytest tests/ --cov=src --cov-report=xml --cov-report=html --cov-report=term-missing -v --tb=short
+        if ("${{ github.event_name }}" -eq "pull_request") {
+          pytest tests/smoke -q -v --tb=short
+        } else {
+          pytest tests/ --cov=src --cov-report=xml --cov-report=html --cov-report=term-missing -v --tb=short
+        }
       continue-on-error: false
 
     - name: Display coverage report
-      if: always()
+      if: github.event_name != 'pull_request'
       run: |
         coverage report --include='src/*' --sort=cover
 
     - name: Upload coverage to Codecov
+      if: github.event_name != 'pull_request'
       uses: codecov/codecov-action@v3
       with:
         file: ./coverage.xml
@@ -56,7 +62,7 @@ jobs:
         verbose: false
 
     - name: Archive HTML coverage report
-      if: always()
+      if: github.event_name != 'pull_request'
       uses: actions/upload-artifact@v4
       with:
         name: coverage-report-py${{ matrix.python-version }}
@@ -76,7 +82,7 @@ jobs:
     name: Coverage Threshold Check
     runs-on: windows-latest
     needs: test
-    if: always()
+    if: github.event_name != 'pull_request'
 
     steps:
     - uses: actions/checkout@v4

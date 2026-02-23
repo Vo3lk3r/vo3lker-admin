@@ -1,0 +1,53 @@
+autopilot_on: false
+autocommit_on: true
+autopush_on: true
+interval_seconds: 900
+base_branch: "hauptsächlich"
+allowed_paths:
+  - ".github/"
+  - "docs/"
+  - "src/"
+  - "tests/"
+  - "tools/"
+  - "scripts/"
+  - "config/"
+  - "registers/"
+  - "dashboard/"
+denied_globs:
+  - "**/.env"
+  - "**/.env.*"
+  - "**/*.pem"
+  - "**/*.key"
+  - "**/id_rsa*"
+  - "**/*token*"
+  - "**/*secret*"
+  - "**/*credential*"
+  - "**/*password*"
+  - "**/secrets/**"
+  - "**/vault/**"
+  - "**/logs/**"
+  - "**/.hypothesis/**"
+  - "**/.pytest_cache/**"
+  - "**/__pycache__/**"
+  - "**/*.log"
+  - "**/*.sqlite"
+  - "**/*.db"
+  - "**/*.csv"   # default block; allow via explicit override list if needed
+allowed_file_overrides: []
+max_file_mb: 3
+checks:
+  run_pytest: true
+  run_ruff: false
+  run_compileall: true
+  timeout_seconds: 300
+commit:
+  message_template: "chore(autopilot): safe sync {date} {short_hash}"
+  max_files_per_commit: 50
+safety:
+  require_clean_tests: true
+  block_if_untracked_outside_allowlist: true
+  block_if_any_denied_found: true
+  block_if_secret_scan_findings: true
+  panic_file: "AUTOPILOT_OFF"
+  lock_file: "AUTOPILOT_LOCK"
+  lock_stale_seconds: 3600
