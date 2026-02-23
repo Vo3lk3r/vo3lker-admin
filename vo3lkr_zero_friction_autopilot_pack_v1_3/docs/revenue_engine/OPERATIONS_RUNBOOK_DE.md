@@ -99,6 +99,11 @@ System-Status (1 Datei) erzeugen:
 pwsh -File .\tools\revenue_system_status.ps1
 ```
 
+Befehlsliste anzeigen:
+```powershell
+pwsh -File .\tools\revenue_print_commands.ps1
+```
+
 Defaults wiederherstellen (Flags zurücksetzen):
 ```powershell
 pwsh -File .\tools\revenue_restore_defaults.ps1
