@@ -55,6 +55,10 @@ pwsh -File .\tools\uninstall_revenue_schtask.ps1
 - `reports/revenue_engine/history/revenue_history.jsonl`
 - `reports/revenue_engine/history/weekly_summary_de.md`
 
+Hinweis zur Versionierung:
+- Laufreports bleiben lokal (`reports/` ist im Repo ignoriert).
+- Versioniert werden nur Skripte, Runbooks, Vorlagen und Checklisten.
+
 ## Entscheidungslogik
 - Standard: NO-GO
 - GO (nur Upload-bereit) erst bei vollständig erfüllten Pflichtpunkten
