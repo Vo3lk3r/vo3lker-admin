@@ -1,5 +1,6 @@
 param(
-    [string]$OutDir = "docs/audit"
+    [string]$OutDir = "docs/audit",
+    [string]$MirrorDir = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -77,3 +78,14 @@ $lines += "- Naechster Schritt: Bei Abweichungen `scan` und `plan` ausfuehren."
 
 $lines -join "`n" | Set-Content -Path $outPath -Encoding UTF8
 Write-Output "Quick-Check-Bericht erstellt: $outPath"
+
+if (-not [string]::IsNullOrWhiteSpace($MirrorDir)) {
+    New-Item -ItemType Directory -Force -Path $MirrorDir | Out-Null
+    $target = Join-Path $MirrorDir (Split-Path $outPath -Leaf)
+    try {
+        Copy-Item $outPath $target -Force
+        Write-Output "Quick-Check-Bericht gespiegelt: $target"
+    } catch {
+        Write-Warning "Spiegelung fehlgeschlagen: $target"
+    }
+}

@@ -57,6 +57,9 @@ powershell -File tools/gitguardian_autopilot/ps/gitguardian.ps1 -Command scan
 
 # Ein Lauf
 powershell -File tools/gitguardian_autopilot/ps/gitguardian.ps1 -Command run-once
+
+# OPS Quick Check (inkl. optionaler Spiegelung)
+powershell -File tools/ops_quick_check.ps1 -MirrorDir "C:\Users\volke\Desktop\Info für GPT"
 ```
 
 Nächste Schritte: `doctor` ausführen und danach geplante Task installieren.
