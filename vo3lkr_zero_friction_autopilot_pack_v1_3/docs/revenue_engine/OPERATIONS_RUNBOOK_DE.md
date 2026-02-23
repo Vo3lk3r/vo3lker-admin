@@ -8,6 +8,15 @@ Tägliche Vorbereitung mit klaren Gates, ohne Veröffentlichung.
 pwsh -File .\tools\revenue_safe_run_once.ps1
 ```
 
+## One Command (kompletter Tageslauf)
+```powershell
+pwsh -File .\tools\revenue_all_in_one.ps1 -NoMirror
+```
+Enthält:
+- Fallback SAFE-Lauf
+- Daily Bundle
+- System-Status
+
 ## Ohne Mirror-Kopie
 ```powershell
 pwsh -File .\tools\revenue_safe_run_once.ps1 -NoMirror
