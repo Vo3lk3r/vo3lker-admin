@@ -1,0 +1,15 @@
+{
+  "maxFileSizeMB": 5,
+  "includeExtensions": [".txt",".md",".env",".yml",".yaml",".json",".ps1",".py",".js",".ts",".bat",".cmd",".ini",".config",".log"],
+  "excludeDirs": ["\\.git\\","\\node_modules\\","\\.venv\\","\\dist\\","\\build\\","\\__pycache__\\","\\logs\\","\\AppData\\Local\\Temp\\","\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache\\","\\tools\\security\\secrets_audit\\quarantine\\","\\tools\\security\\secrets_audit\\reports\\"],
+  "rules": [
+    {"name":"OpenAI API Key", "regex":"\\bsk-[A-Za-z0-9]{20,}\\b"},
+    {"name":"GitHub Token (classic/fine-grained)", "regex":"\\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\\b"},
+    {"name":"Google API Key", "regex":"\\bAIza[0-9A-Za-z\\-_]{35}\\b"},
+    {"name":"Slack Token", "regex":"\\bxox[baprs]-[0-9A-Za-z-]{10,}\\b"},
+    {"name":"Telegram Bot Token", "regex":"\\b\\d{6,12}:[A-Za-z0-9_-]{30,}\\b"},
+    {"name":"JWT (rough)", "regex":"\\beyJ[A-Za-z0-9_\\-]+=*\\.[A-Za-z0-9_\\-]+=*\\.[A-Za-z0-9_\\-+=/]*\\b"},
+    {"name":"Generic Bearer", "regex":"(?i)\\bAuthorization\\s*:\\s*Bearer\\s+[A-Za-z0-9._\\-+/=]{20,}\\b"},
+    {"name":"AWS Access Key (rough)", "regex":"\\bAKIA[0-9A-Z]{16}\\b"}
+  ]
+}

@@ -58,3 +58,39 @@ _artifacts_*/      # local artifacts, never commit
 # accidental boolean marker files
 /True
 /False
+
+# vo3lk3r supervisor safe ops
+config/.env.local
+config/.env
+config/.env.local.example
+config/.env.schema
+VO3LK3R_ROOT_PATCHSET/config/.env.local.example
+VO3LK3R_ROOT_PATCHSET/config/.env.schema
+VO3LK3R_ROOT_PATCHSET/config/secrets_registry.yaml
+logs/
+secrets/
+runtime/logs/*
+runtime/reports/*
+runtime/runs/*
+runtime/status/*
+!runtime/logs/.gitkeep
+!runtime/reports/.gitkeep
+!runtime/runs/.gitkeep
+!runtime/status/.gitkeep
+sandbox/patchsets/*
+sandbox/experiments/*
+sandbox/tmp/*
+!sandbox/patchsets/.gitkeep
+!sandbox/experiments/.gitkeep
+!sandbox/tmp/.gitkeep
+state/*.local.*
+
+# --- VO3LK3R secrets hygiene ---
+.env
+.env.*
+*.kdbx
+vault/
+tools/security/secrets_audit/reports/*.json
+tools/security/secrets_audit/reports/*__secrets_*.json
+tools/security/secrets_audit/reports/LATEST_SECRETS_STATUS_PATH.txt
+tools/security/secrets_audit/quarantine/
