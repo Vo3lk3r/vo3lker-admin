@@ -117,3 +117,10 @@ pwsh ./tools/security/secrets_audit/status.ps1
 - [ ] Kein Secret-Klartext in Git (`git diff --cached` geprüft).
 - [ ] Gefundene Secrets wurden zuerst rotiert/revoked.
 - [ ] Live-Test-Report geschrieben (oder bewusst wegen Netzwerk übersprungen).
+
+## Ops-Abschlussblock (3 Befehle)
+```powershell
+pwsh ./tools/security/secrets_audit/status.ps1
+pwsh ./tools/security/secrets_audit/run_daily_now.ps1 -Root "C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check" -SkipLive
+pwsh ./tools/security/secrets_audit/precommit_staged_scan.ps1
+```
