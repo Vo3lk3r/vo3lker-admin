@@ -13,9 +13,6 @@ allowed_paths:
   - "config/"
   - "registers/"
   - "dashboard/"
-  - "governance/"
-  - "codex/"
-  - "vo3lkr_zero_friction_autopilot_pack_v1_3/docs/revenue_engine/"
 denied_globs:
   - "**/.env"
   - "**/.env.*"
@@ -36,10 +33,7 @@ denied_globs:
   - "**/*.sqlite"
   - "**/*.db"
   - "**/*.csv"   # default block; allow via explicit override list if needed
-allowed_file_overrides:
-  - "governance/decisions.jsonl"
-  - "governance/decisions_schema.json"
-  - "config/sovereign_mesh.json"
+allowed_file_overrides: []
 max_file_mb: 3
 checks:
   run_pytest: true
@@ -57,15 +51,3 @@ safety:
   panic_file: "AUTOPILOT_OFF"
   lock_file: "AUTOPILOT_LOCK"
   lock_stale_seconds: 3600
-  runtime_ignore_paths:
-    - "config/sovereign_mesh.json"
-  decision_ledger:
-    enforce_for_c_class: true
-    path: "governance/decisions.jsonl"
-    busy_mode: false
-    busy_max_age_hours: 24
-    run_window_pre_minutes: 15
-mirror:
-  enabled: false
-  target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"
-  fallback_dir: "logs/gitguardian_autopilot/mirror_fallback"

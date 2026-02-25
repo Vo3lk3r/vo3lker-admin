@@ -26,20 +26,6 @@ Wenn die Datei `AUTOPILOT_OFF` im Repo-Root existiert, stoppt `run-once` sofort 
 - Tests/Checks sind fehlgeschlagen.
 - Lock-Datei verhindert parallelen Lauf.
 
-## Runtime-Drift gezielt isolieren
-- Fuer die bekannte Laufzeitdatei `config/sovereign_mesh.json` gibt es ein lokales Hilfsskript:
-  - `tools/runtime_drift_guard.ps1 -Mode status`
-  - `tools/runtime_drift_guard.ps1 -Mode quarantine`
-- `status` prueft nur den Drift-Status.
-- `quarantine` stasht ausschliesslich diese Datei (kein globales Stash).
-
-## Automatischer Spiegel (Mirror)
-- Optional kann jeder Tagesstatus und Tagesreport automatisch in einen lokalen Spiegelordner kopiert werden.
-- Konfiguration in `tools/gitguardian_autopilot/config.yml`:
-  - `mirror.enabled: true|false`
-  - `mirror.target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"`
-- Bei aktiviertem Mirror schreibt jeder Befehl mit Tagesausgabe (`status`, `scan`, `plan`, `doctor`, `run-once`) die Dateien zusätzlich dorthin.
-
 ## Sicherheitsgarantien
 - Kein `git add .`
 - Kein Force-Push
@@ -57,12 +43,6 @@ powershell -File tools/gitguardian_autopilot/ps/gitguardian.ps1 -Command scan
 
 # Ein Lauf
 powershell -File tools/gitguardian_autopilot/ps/gitguardian.ps1 -Command run-once
-
-# OPS Quick Check (inkl. optionaler Spiegelung)
-powershell -File tools/ops_quick_check.ps1 -MirrorDir "C:\Users\volke\Desktop\Info für GPT"
-
-# OPS Quick Check im Strict-Mode (liefert Fehlercode bei Guardian-Fehlern)
-powershell -File tools/ops_quick_check.ps1 -Strict
 ```
 
 Nächste Schritte: `doctor` ausführen und danach geplante Task installieren.

@@ -9,11 +9,6 @@ if (-not (Test-Path $wrapper)) {
   exit 1
 }
 
-$existing = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-if ($existing) {
-  Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop
-}
-
 $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$wrapper`" -Command run-once"
 $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
   -RepetitionInterval (New-TimeSpan -Minutes 15) `
@@ -23,10 +18,5 @@ $principal = New-ScheduledTaskPrincipal -UserId $userId -LogonType Interactive -
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
 
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-if (-not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) {
-  Write-Host "Fehler: Task konnte nicht verifiziert werden: $taskName"
-  exit 1
-}
-
 Write-Host "Task installiert: $taskName"
 Write-Host "Nächste Schritte: 1) config.yml prüfen. 2) Bei Bedarf autopilot_on auf true setzen."
