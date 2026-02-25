@@ -19,6 +19,17 @@ Ein Wechsel auf **GO (nur Upload-bereit, nicht veröffentlichen)** ist erst erla
 - Entscheidung: **NO-GO**
 - Begründung: Review-Checkliste ist nicht vollständig abgehakt. Due-Diligence ist nicht vollständig auf GO gesetzt. Finale Freigabe-Datei REVENUE_APPROVED fehlt.
 
+## Aktive Blocker (heute)
+1. Due-Diligence A/B nicht vollstaendig abgehakt.
+2. A/B-Entscheidungsmatrix noch nicht bewertet.
+3. Review-Checkliste nicht final abgeschlossen.
+4. Keine explizite Freigabe fuer externe Aktionen.
+
+## Was fuer GO mindestens fehlen darf
+- Keine offenen HIGH-Risiken im Risk Register.
+- Alle Pflichtpunkte auf Ja.
+- Manuelle Freigabe bewusst gesetzt.
+
 ## Nächste Schritte
 1. Review-Checklisten final abhaken.
 2. Due Diligence ausfüllen und dokumentieren.

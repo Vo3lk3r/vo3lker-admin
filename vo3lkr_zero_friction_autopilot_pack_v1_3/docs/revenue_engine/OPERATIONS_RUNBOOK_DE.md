@@ -42,6 +42,16 @@ Konkurrenzschutz:
 - Datei `REVENUE_LOCK` wird während des Laufs gesetzt und am Ende entfernt.
 
 ## Einzelkommandos
+Einmaliger Publish-Lauf (kontrolliert, default Dry-Run):
+```powershell
+pwsh -File .\tools\revenue_publish_once.ps1 -PackageId RQ-001 -VideoFile "C:\Pfad\video.mp4" -Title "Titel"
+```
+
+Echter Upload (nur mit expliziter Freigabe):
+```powershell
+pwsh -File .\tools\revenue_publish_once.ps1 -PackageId RQ-001 -VideoFile "C:\Pfad\video.mp4" -Title "Titel" -Execute
+```
+
 Gate-Check:
 ```powershell
 pwsh -File .\tools\revenue_gate_check.ps1
