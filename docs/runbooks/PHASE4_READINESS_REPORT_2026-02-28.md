@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 5/10
+- Erfüllte Kriterien: 6/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -23,7 +23,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
 | 8 | Flaky-Test-Quote <= 2% | NO | 50-Run-Nachweis fehlt. | Flaky-Metrik erfassen und Trendreport erzeugen. |
 | 9 | Decision-Ledger Go/No-Go-Eintrag | YES | Go/No-Go-Entscheidung ist im Ledger dokumentiert (`DEC-2026-02-28-001`). | Bei Re-Check Outcome aktualisieren (`CLOSED`). |
-|10 | Release-Readiness abgeschlossen | NO | Tag/Changelog/Rollout-Freigabe nicht final. | Release-Checklist schließen. |
+|10 | Release-Readiness abgeschlossen | YES | Release-Paket (Notes + Tag-Plan + Rollout-Kommunikation) dokumentiert. | Bei finalem GO Release-Tag setzen. |
 
 ## Freigabeentscheidung
 
@@ -66,3 +66,9 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `docs/runbooks/INCIDENT_RECOVERY_ROLLBACK_ACCEPTANCE_2026-02-28.md`
 - Operative Evidenz:
   - `output/DOCTOR_SUMMARY.json`
+
+## Evidence Update (Kriterium #10)
+
+- Release Readiness Paket:
+  - `docs/runbooks/PHASE4_RELEASE_READINESS_2026-02-28.md`
+  - `docs/RELEASE_NOTES_PHASE4_READY_2026-02-28.md`
