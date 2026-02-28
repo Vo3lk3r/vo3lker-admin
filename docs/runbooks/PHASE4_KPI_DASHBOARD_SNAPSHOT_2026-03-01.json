@@ -1,0 +1,31 @@
+{
+  "generated_at_utc": "2026-02-28T23:33:41.779618+00:00",
+  "kpis": {
+    "flaky_ci": {
+      "source": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase4\\flaky_ci_trend.jsonl",
+      "status": "unknown",
+      "flaky_pct": null,
+      "threshold_pct": 2.0
+    },
+    "recovery_drill": {
+      "source": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase4\\recovery_drills\\20260228_231905__p4_06_acceptance\\summary.json",
+      "status": "pass",
+      "fail_count": 0,
+      "dry_run": true
+    },
+    "release_preflight": {
+      "source": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\docs\\runbooks\\PHASE4_RELEASE_PREFLIGHT_2026-03-01.json",
+      "status": "pass",
+      "expected_tag": "v4.0.0-phase4-ready"
+    },
+    "traceparent_audit": {
+      "source": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase4\\traceparent_audit_2026-02-28.json",
+      "status": "pass"
+    },
+    "shared_state_contract": {
+      "source": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase4\\shared_state_contract_check.json",
+      "status": "pass"
+    }
+  },
+  "overall_status": "partial"
+}
