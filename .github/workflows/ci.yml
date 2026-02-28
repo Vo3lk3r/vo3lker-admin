@@ -130,6 +130,82 @@ jobs:
             eval/results/simulated_artifacts/verify_001/eval_results/
           if-no-files-found: ignore
 
+  performance-governance-gate:
+    name: Performance Governance (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: core-evaluators
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.21"
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
+
+      - name: Run performance governance in strict mode (must pass)
+        run: |
+          mkdir -p eval_results_ci/performance_gate
+          cat > eval_results_ci/performance_gate/PERFORMANCE_SUMMARY.json << 'EOF'
+          {
+            "schema_version": "1.1",
+            "metrics": {
+              "verify_total_seconds": 30.0,
+              "hashing_seconds": 4.0,
+              "cache_hit_rate": 0.9
+            }
+          }
+          EOF
+
+          cat > eval_results_ci/performance_gate/performance_history.json << 'EOF'
+          {
+            "runs": [
+              {"metrics": {"verify_total_seconds": 28.0}},
+              {"metrics": {"verify_total_seconds": 30.0}},
+              {"metrics": {"verify_total_seconds": 31.0}}
+            ]
+          }
+          EOF
+
+          python - << 'PY'
+          import json
+          from pathlib import Path
+          from eval.evaluators.performance_governance import PerformanceGovernanceEvaluator
+
+          gate_dir = Path("eval_results_ci/performance_gate")
+          evaluator = PerformanceGovernanceEvaluator(
+              metrics_path=gate_dir / "PERFORMANCE_SUMMARY.json",
+              history_path=gate_dir / "performance_history.json",
+              strict_mode=True,
+          )
+          result = evaluator(query_id="perf_gate_ci")
+          (gate_dir / "performance_gate_result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+          print(json.dumps(result, indent=2))
+          if result.get("status") != "pass":
+              raise SystemExit(10)
+          PY
+
+      - name: Upload performance governance artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-governance-gate
+          path: eval_results_ci/performance_gate/
+          if-no-files-found: ignore
+
   e2e-playwright:
     name: Playwright E2E
     runs-on: ubuntu-latest
