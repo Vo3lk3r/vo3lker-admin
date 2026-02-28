@@ -8,7 +8,9 @@ Why:
 
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -26,3 +28,11 @@ if SRC.is_dir() and str(SRC) not in sys.path:
 # Allow importing the promptops package (nested under promptops/).
 if PROMPTOPS.is_dir() and str(PROMPTOPS) not in sys.path:
     sys.path.insert(2, str(PROMPTOPS))
+
+# Use a repo-local, per-process temp root to avoid flaky/locked OS temp dirs on Windows.
+PYTEST_TMP_ROOT = ROOT / ".pytest_tmp_run" / f"pytest-{os.getpid()}"
+PYTEST_TMP_ROOT.mkdir(parents=True, exist_ok=True)
+os.environ["TEMP"] = str(PYTEST_TMP_ROOT)
+os.environ["TMP"] = str(PYTEST_TMP_ROOT)
+os.environ["TMPDIR"] = str(PYTEST_TMP_ROOT)
+tempfile.tempdir = str(PYTEST_TMP_ROOT)
