@@ -43,7 +43,7 @@ Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
 1. P4-01: Full-Mode-Evaluator-Passrate nachhaltig auf >=70% stabilisieren.
 2. P4-02: Shared-State-Contract-v1 als verpflichtenden CI-Check integrieren.
 3. P4-03: TRACEPARENT-Audit als Nightly-Job automatisieren.
-4. P4-04: Flaky-Report automatisieren (wöchentlich) und Trends versionieren.
+4. P4-04: Flaky-Report automatisieren (wöchentlich) und Trends versionieren. ✅ (`.github/workflows/flaky-weekly.yml`)
 5. P4-05: Performance-Governance-Schwellwerte feinjustieren (P95/Hashing/Cache).
 6. P4-06: Recovery-Drills quartalsweise planen und protokollieren.
 7. P4-07: Release-Prozess für `v4.0.0-phase4-ready` formalisieren.
