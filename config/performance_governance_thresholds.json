@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "profiles": {
+    "default": {
+      "p95_regression_multiplier": 1.5,
+      "hashing_ratio_max": 0.6,
+      "cache_hit_rate_min": 0.7
+    },
+    "phase4_strict": {
+      "p95_regression_multiplier": 1.45,
+      "hashing_ratio_max": 0.2,
+      "cache_hit_rate_min": 0.85
+    }
+  }
+}
