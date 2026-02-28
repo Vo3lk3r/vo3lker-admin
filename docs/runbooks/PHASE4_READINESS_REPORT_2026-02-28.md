@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 0/10
+- Erfüllte Kriterien: 1/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -15,7 +15,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | # | Kriterium | Status | Kurzbegründung | Nächster Schritt |
 |---|-----------|--------|----------------|------------------|
 | 1 | Eval-Pass-Rate >= 70% | NO | Baseline liegt deutlich darunter (Roadmap-Stand). | Evaluator-Optimierung + Reproduktionsläufe dokumentieren. |
-| 2 | 20 stabile Multi-Agent-Läufe | NO | Nachweisserie nicht dokumentiert. | Stabilitätsserie automatisieren und reporten. |
+| 2 | 20 stabile Multi-Agent-Läufe | YES | Serie erfolgreich: 20/20 pass. | Evidence in Report archivieren und im Gate referenzieren. |
 | 3 | Shared-State-Verträge versioniert + validiert | NO | Versionierung/Migrationsnachweis nicht finalisiert. | Schema v1 + Migrationstests fixieren. |
 | 4 | CI-Blocking-Gates für core evaluators | NO | Evaluator-Gates noch nicht durchgehend blockierend. | Blocking-Policy in CI verbindlich setzen. |
 | 5 | Performance-Governance als Gate | NO | Governance ist nicht als harter Kernpfad-Gate nachgewiesen. | Gate-Schwellwerte aktiv schalten. |
@@ -30,3 +30,11 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 - Gesamtentscheidung: `NO_GO`
 - Empfehlung: Phase 3 weiter stabilisieren und P4-READY-Backlog aus `NEXT_10_TASKS.md` abarbeiten.
 - Re-Check Termin: nach Abschluss von mindestens Kriterien 1, 2, 4, 9.
+
+## Evidence Update (Kriterium #2)
+
+- Erfolgreiche Serie:
+  - `reports/phase4/20260228_222151__phase4-multi-agent-autopilot/summary.json`
+  - `reports/phase4/20260228_222151__phase4-multi-agent-autopilot/summary.md`
+- Vorheriger Fehlversuch (staler Lock, behoben):
+  - `reports/phase4/20260228_222103__phase4-multi-agent-autopilot/summary.json`
