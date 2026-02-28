@@ -165,12 +165,12 @@ class SemanticQualityEvaluator:
                     f"Input={usage.prompt_tokens}, Output={usage.completion_tokens}, Total={usage.total_tokens}"
                 )
 
-            # Parse Claude's response
+            # Parse model response defensively (JSON, fenced JSON, or wrapped text).
             response_text = response.choices[0].message.content.strip()
-            result = json.loads(response_text)
+            result = self._parse_model_response_json(response_text)
 
-            completeness = int(result.get("completeness", 0)) / 100.0
-            clarity = int(result.get("clarity", 0)) / 100.0
+            completeness = self._clamp01(float(result.get("completeness", 0)) / 100.0)
+            clarity = self._clamp01(float(result.get("clarity", 0)) / 100.0)
 
             # Weighted score: 60% completeness + 40% clarity
             score = (completeness * 0.6) + (clarity * 0.4)
@@ -194,6 +194,43 @@ class SemanticQualityEvaluator:
         except Exception as e:
             logger.warning(f"Claude evaluation failed: {e}. Using fallback.")
             return self._score_fallback(exit_code, status, output_sample)
+
+    @staticmethod
+    def _clamp01(value: float) -> float:
+        """Clamp numeric score to [0.0, 1.0] range."""
+        return max(0.0, min(1.0, value))
+
+    def _parse_model_response_json(self, response_text: str) -> dict[str, Any]:
+        """
+        Parse model JSON response robustly.
+
+        Supports plain JSON, fenced JSON blocks, and text-wrapped JSON objects.
+        """
+        text = (response_text or "").strip()
+        if not text:
+            raise json.JSONDecodeError("empty response", response_text, 0)
+
+        if text.startswith("```"):
+            lines = text.splitlines()
+            # Drop leading/trailing fences if present
+            if lines and lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].startswith("```"):
+                lines = lines[:-1]
+            text = "\n".join(lines).strip()
+
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            start = text.find("{")
+            end = text.rfind("}")
+            if start == -1 or end == -1 or end <= start:
+                raise
+            parsed = json.loads(text[start : end + 1])
+
+        if not isinstance(parsed, dict):
+            raise json.JSONDecodeError("model response is not JSON object", response_text, 0)
+        return parsed
 
     def _build_evaluation_prompt(
         self,

@@ -8,7 +8,7 @@ Phase: 5 (ACTIVE)
 
 1. P5-01: Phase-5 Kickoff-Plan finalisieren (Scope, Owners, Milestones, Risikoannahmen).
 2. P5-02: Full-Mode-Eval-Passrate von >=70% auf >=80% steigern (stabile 20-Run-Serie). ✅ (`docs/runbooks/PHASE5_EVAL_PASSRATE_ACCEPTANCE_2026-03-01.md`)
-3. P5-03: Semantic-Quality-Robustheit erhöhen (AI/Fallback-Parität + deterministische Heuristik-Tests).
+3. P5-03: Semantic-Quality-Robustheit erhöhen (AI/Fallback-Parität + deterministische Heuristik-Tests). ✅ (`docs/runbooks/PHASE5_SEMANTIC_ROBUSTNESS_ACCEPTANCE_2026-03-01.md`)
 4. P5-04: Domain-spezifische Evaluator-Templates einführen (min. 2 neue Evaluator-Profile).
 5. P5-05: Real-time Eval-Feedback in `vo3lkr.ps1 verify` integrieren (kompakte Metrik-Ausgabe).
 6. P5-06: Distributed Tracing in Multi-Container-Szenario nachweisen (Trace-Kette + Runbook).

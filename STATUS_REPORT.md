@@ -24,6 +24,7 @@
 - `P5-01` gestartet: Phase-5 Scope, Arbeitspakete, Milestones und Governance-Checkpoints formalisiert (`docs/runbooks/PHASE5_KICKOFF_PLAN_2026-03-01.md`).
 - Phase-Backlog auf P5-Execution umgestellt (`NEXT_10_TASKS.md`).
 - `P5-02` umgesetzt: Full-Mode-Eval-Passrate in 20er-Serie mit >=80%-Threshold verifiziert (aktuell 100.0%) und als Weekly-Workflow automatisiert (`.github/workflows/phase5-eval-passrate-weekly.yml`).
+- `P5-03` umgesetzt: Semantic-Quality-Robustheit gehaertet (defensives Modell-JSON-Parsing, Score-Clamping, Determinismus-Tests, Windows-Logging-Encoding-Fix).
 
 ## Executive Summary
 
