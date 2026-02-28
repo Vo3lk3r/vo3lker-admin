@@ -1,28 +1,28 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 4)
-Datum: 2026-02-28
-Phase: 4 (ACTIVE)
+Status: Active Backlog (Phase 5 Kickoff)
+Datum: 2026-03-01
+Phase: 5 (ACTIVE)
 
-## Top 10 (Phase 4 Execution)
+## Top 10 (Phase 5 Execution)
 
-1. P3-01: Parallel Agent Execution aktivieren (Compliance + Content Build) inkl. deterministischer Reihenfolge-Absicherung.
-2. P3-02: Shared-State Contracts härten (`src/shared_state.py`) mit klaren Keys, Versionierung und Konfliktregeln.
-3. P3-03: Agent-to-Agent Übergaben standardisieren (Input/Output-Schema + Validierung).
-4. P3-04: Distributed Tracing über Agent-Grenzen erweitern (Span-Korrelation, TRACEPARENT-Ende-zu-Ende).
-5. P3-05: Evaluation-Pass-Rate verbessern (Baseline 46.4% -> Ziel >=70%).
-6. P3-06: Semantic-Quality Evaluator robustifizieren (AI + Fallback-Konsistenz, deterministische Cache-Nutzung).
-7. P3-07: Performance-Governance Schwellen verifizieren (P95, Hashing-Ratio, Cache-Hit-Rate) mit Runbook-Alarmtexten.
-8. P3-08: CI-Gates für Phase 3 konsolidieren (smoke/quality/lint/tests + klare Blocking-Regeln).
-9. P3-09: Dokumentationsabgleich (AGENTS.md, docs/EVALUATORS.md, README) auf aktuellen Code-Stand.
-10. P3-10: Release-Readiness für Phase-3-Baseline (Tag/Changelog/PR-Template/Abnahme-Checkliste).
+1. P5-01: Phase-5 Kickoff-Plan finalisieren (Scope, Owners, Milestones, Risikoannahmen).
+2. P5-02: Full-Mode-Eval-Passrate von >=70% auf >=80% steigern (stabile 20-Run-Serie).
+3. P5-03: Semantic-Quality-Robustheit erhöhen (AI/Fallback-Parität + deterministische Heuristik-Tests).
+4. P5-04: Domain-spezifische Evaluator-Templates einführen (min. 2 neue Evaluator-Profile).
+5. P5-05: Real-time Eval-Feedback in `vo3lkr.ps1 verify` integrieren (kompakte Metrik-Ausgabe).
+6. P5-06: Distributed Tracing in Multi-Container-Szenario nachweisen (Trace-Kette + Runbook).
+7. P5-07: Agent-Test-Suite ausbauen (`tests/test_agents/`) mit Workflow-Integrationstests.
+8. P5-08: Chaos-Resilience-Testpaket fuer Agent-Ausfaelle und Recovery-Pfade erstellen.
+9. P5-09: Performance-Budget pro Agent festlegen und in CI als Governance-Check spiegeln.
+10. P5-10: Phase-5 Readiness-Report + Phase-6 Entry-Gate vorbereiten (formal GO/NO_GO).
 
 ## Entry/Exit Gates
 
-- Entry Phase 3: verify grün, Orchestrator + Shared State im Repo, Integrations-Tests vorhanden. ✅
-- Exit Phase 3 (Ziel): Pass-Rate >=70%, stabile Multi-Agent-Läufe, dokumentierte Betriebs- und Recovery-Runbooks.
+- Entry Phase 5: Phase-4 Go/No-Go `GO` + Phase-5 Entry-Kriterien definiert. ✅
+- Exit Phase 5 (Ziel): Eval-Qualitaet auf neuem Niveau (>=80%), belastbare Agent-Resilience, erweiterte Tracing- und Governance-Nachweise.
 
-## Phase 4 Aktivierung (Go/No-Go)
+## Phase 4 Aktivierung (Go/No-Go) - Historie
 
 Stand: 2026-02-28
 Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
@@ -38,11 +38,11 @@ Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
 9. `YES/NO` Decision-Ledger-Eintrag vorhanden: formales Go/No-Go für Phase 4 in `governance/decisions.jsonl`.
 10. `YES/NO` Release-Readiness abgeschlossen: Changelog, Tag-Plan, Kommunikations- und Rollout-Plan bestätigt.
 
-## Next 10 in Phase 4
+## Phase 4 Abschluss (Erledigt)
 
-1. P4-01: Full-Mode-Evaluator-Passrate nachhaltig auf >=70% stabilisieren.
-2. P4-02: Shared-State-Contract-v1 als verpflichtenden CI-Check integrieren.
-3. P4-03: TRACEPARENT-Audit als Nightly-Job automatisieren.
+1. P4-01: Full-Mode-Evaluator-Passrate nachhaltig auf >=70% stabilisieren. ✅
+2. P4-02: Shared-State-Contract-v1 als verpflichtenden CI-Check integrieren. ✅
+3. P4-03: TRACEPARENT-Audit als Nightly-Job automatisieren. ✅
 4. P4-04: Flaky-Report automatisieren (wöchentlich) und Trends versionieren. ✅ (`.github/workflows/flaky-weekly.yml`)
 5. P4-05: Performance-Governance-Schwellwerte feinjustieren (P95/Hashing/Cache). ✅ (`config/performance_governance_thresholds.json`)
 6. P4-06: Recovery-Drills quartalsweise planen und protokollieren. ✅ (`.github/workflows/recovery-drill-quarterly.yml`)
