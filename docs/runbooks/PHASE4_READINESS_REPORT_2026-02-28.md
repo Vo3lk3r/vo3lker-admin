@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 6/10
+- Erfüllte Kriterien: 7/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -16,7 +16,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 |---|-----------|--------|----------------|------------------|
 | 1 | Eval-Pass-Rate >= 70% | NO | Baseline liegt deutlich darunter (Roadmap-Stand). | Evaluator-Optimierung + Reproduktionsläufe dokumentieren. |
 | 2 | 20 stabile Multi-Agent-Läufe | YES | Serie erfolgreich: 20/20 pass. | Evidence in Report archivieren und im Gate referenzieren. |
-| 3 | Shared-State-Verträge versioniert + validiert | NO | Versionierung/Migrationsnachweis nicht finalisiert. | Schema v1 + Migrationstests fixieren. |
+| 3 | Shared-State-Verträge versioniert + validiert | YES | Shared-State Contract v1 inkl. Validator und Legacy-Migration ist dokumentiert und ausgeführt. | In CI optional als Pflichtcheck ergänzen. |
 | 4 | CI-Blocking-Gates für core evaluators | YES | Blockierender CI-Job `Core Evaluators (blocking)` ist in Standard-CI aktiviert. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 5 | Performance-Governance als Gate | YES | Blockierender CI-Job `Performance Governance (blocking)` mit `strict_mode=True` aktiv. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 6 | Incident/Recovery/Rollback-Runbooks vollständig | YES | Runbook + Abnahmeprotokoll mit Dryrun-Evidenz vorhanden. | Bei Änderungen vierteljährlich revalidieren. |
@@ -72,3 +72,14 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 - Release Readiness Paket:
   - `docs/runbooks/PHASE4_RELEASE_READINESS_2026-02-28.md`
   - `docs/RELEASE_NOTES_PHASE4_READY_2026-02-28.md`
+
+## Evidence Update (Kriterium #3)
+
+- Contract + Schema:
+  - `docs/runbooks/SHARED_STATE_CONTRACT_V1_DE.md`
+  - `docs/runbooks/SHARED_STATE_CONTRACT_ACCEPTANCE_2026-02-28.md`
+  - `schemas/shared_state_v1.schema.json`
+- Validator + Lauf-Evidence:
+  - `tools/shared_state_contract_check.py`
+  - `reports/phase4/shared_state_contract_check.json`
+  - `output/shared_state.contract.v1.json`
