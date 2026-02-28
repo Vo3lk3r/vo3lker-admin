@@ -36,6 +36,17 @@ Formale, reproduzierbare Entscheidung, ob der Übergang von Phase 3 nach Phase 4
 - Konkrete Run-ID, Commit SHA oder Report-Datei.
 - Keine Freitext-Bestätigung ohne Nachweis.
 
+### Beispiel: Stabilitätsserie (Kriterium #2)
+
+```powershell
+python tools/phase4_stability_series.py --runs 20 --label phase4-multi-agent -- `
+  pwsh ./vo3lkr.ps1 verify -SkipStatepack
+```
+
+Erwartete Evidenz:
+- `reports/phase4/<timestamp>__phase4-multi-agent/summary.json`
+- `reports/phase4/<timestamp>__phase4-multi-agent/summary.md`
+
 ## Entscheidungsblock
 
 - Gesamtstatus: `GO` / `NO_GO`
