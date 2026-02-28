@@ -107,3 +107,39 @@ def test_governance_strict_mode_blocks_on_violations(tmp_path: Path):
     assert "HASHING_RATIO_HIGH" in result["violations"]
     assert result["score"] == 0.0
     assert result["severity"] == "critical"
+
+
+def test_governance_threshold_profile_from_file(tmp_path: Path):
+    """Threshold profile should be loaded from JSON file."""
+    cfg_file = tmp_path / "thresholds.json"
+    cfg_file.write_text(
+        json.dumps(
+            {
+                "profiles": {
+                    "tight": {
+                        "p95_regression_multiplier": 1.3,
+                        "hashing_ratio_max": 0.2,
+                        "cache_hit_rate_min": 0.9,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    system_metrics = {
+        "verify_total_seconds": 10.0,
+        "hashing_seconds": 3.0,  # 30%
+        "cache_hit_rate": 0.89,  # below 90%
+    }
+
+    evaluator = PerformanceGovernanceEvaluator(
+        system_metrics=system_metrics,
+        thresholds_path=cfg_file,
+        thresholds_profile="tight",
+    )
+    result = evaluator(query_id="test_007")
+
+    assert result["status"] == "partial"
+    assert "HASHING_RATIO_HIGH" in result["violations"]
+    assert "CACHE_HIT_RATE_LOW" in result["violations"]

@@ -198,13 +198,18 @@ export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
 **Purpose**: Ensures performance does not degrade over time (Phase 8).
 
 **Key Metrics**:
-- **P95 Latency Regression**: Warns if current P95 > 1.5x historical baseline (rolling 30-day window)
-- **Hashing Overhead**: Warns if SHA256 hashing > 5% of total execution time
-- **Cache Hit Rate**: Warns if < 80% (indicates inefficient caching)
+- **P95 Latency Regression**: Trigger if current verify time > `p95_regression_multiplier * historical_avg`
+- **Hashing Overhead**: Trigger if `hashing_seconds / verify_total_seconds > hashing_ratio_max`
+- **Cache Hit Rate**: Trigger if `cache_hit_rate < cache_hit_rate_min`
 
 **Configuration**:
-- **Mode**: Warn-only (status="partial" on violation, never "fail")
-- **History File**: `performance_history.json` (auto-managed)
+- **Threshold Profiles**: `config/performance_governance_thresholds.json`
+  - `default`: legacy-compatible thresholds
+  - `phase4_strict`: tighter thresholds used by CI blocking gate
+- **Mode**:
+  - warn-only by default (`status="partial"` on violations)
+  - blocking if `strict_mode=True` (`status="fail"` on violations)
+- **History File**: `performance_history.json`
 
 **Output Schema**:
 ```json

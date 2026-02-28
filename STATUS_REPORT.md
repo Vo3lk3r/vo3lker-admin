@@ -12,6 +12,7 @@
 - `P4-02` umgesetzt: Shared-State Contract v1 als blockierender CI-Job in `.github/workflows/ci.yml` aktiviert (`Shared State Contract (blocking)`).
 - `P4-03` umgesetzt: Nightly TRACEPARENT-Audit als geplanter Workflow `.github/workflows/traceparent-nightly.yml` aktiviert.
 - `P4-04` umgesetzt: Woechentlicher Flaky-Report inkl. Trend-Versionierung aktiviert (`.github/workflows/flaky-weekly.yml`, `reports/phase4/flaky_ci_trend.jsonl`).
+- `P4-05` umgesetzt: Performance-Governance-Schwellwerte zentral konfigurierbar gemacht und CI-Gate auf `phase4_strict` feinjustiert (`config/performance_governance_thresholds.json`).
 
 ## Executive Summary
 

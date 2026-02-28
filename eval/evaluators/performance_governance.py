@@ -22,6 +22,12 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_THRESHOLDS = {
+    "p95_regression_multiplier": 1.5,
+    "hashing_ratio_max": 0.60,
+    "cache_hit_rate_min": 0.70,
+}
+
 
 class PerformanceGovernanceEvaluator:
     """
@@ -39,6 +45,9 @@ class PerformanceGovernanceEvaluator:
         history_path: Path | None = None,
         system_metrics: dict[str, Any] | None = None,
         strict_mode: bool = False,
+        thresholds: dict[str, float] | None = None,
+        thresholds_path: Path | None = None,
+        thresholds_profile: str = "default",
     ):
         """
         Initialize the performance governance evaluator.
@@ -53,6 +62,11 @@ class PerformanceGovernanceEvaluator:
         self.history_path = history_path
         self.system_metrics = system_metrics
         self.strict_mode = strict_mode
+        self.thresholds = self._resolve_thresholds(
+            thresholds=thresholds,
+            thresholds_path=thresholds_path,
+            thresholds_profile=thresholds_profile,
+        )
 
     def __call__(self, **kwargs: Any) -> dict:
         """Alias for evaluate() to support Azure AI Eval SDK."""
@@ -98,21 +112,35 @@ class PerformanceGovernanceEvaluator:
             # Check Hashing Ratio
             if self._detect_hashing_high(hashing_seconds, verify_total):
                 violations.append("HASHING_RATIO_HIGH")
+                ratio_pct = (hashing_seconds / verify_total * 100.0) if verify_total > 0 else 0.0
                 recommendations.append(
-                    f"Hashing ratio > 60% (verify={verify_total}s, hash={hashing_seconds}s). Optimize denylist."
+                    (
+                        f"Hashing ratio {ratio_pct:.1f}% > "
+                        f"{self.thresholds['hashing_ratio_max'] * 100.0:.1f}% "
+                        f"(verify={verify_total}s, hash={hashing_seconds}s). Optimize denylist."
+                    )
                 )
 
             # Check Cache Hit Rate
             if self._detect_cache_low(cache_hit_rate):
                 violations.append("CACHE_HIT_RATE_LOW")
-                recommendations.append(f"Cache hit rate {cache_hit_rate}% < 70%. Check cache invalidation logic.")
+                recommendations.append(
+                    (
+                        f"Cache hit rate {cache_hit_rate * 100.0:.1f}% < "
+                        f"{self.thresholds['cache_hit_rate_min'] * 100.0:.1f}%. "
+                        "Check cache invalidation logic."
+                    )
+                )
 
             # Check P95 Regression (if history available)
             historical_avg = self._calculate_historical_avg()
             if historical_avg > 0 and self._detect_p95_regression(verify_total, historical_avg):
                 violations.append("P95_REGRESSION")
                 recommendations.append(
-                    f"Regression detected: {verify_total}s > 1.5x 7-day avg ({historical_avg:.2f}s)."
+                    (
+                        f"Regression detected: {verify_total}s > "
+                        f"{self.thresholds['p95_regression_multiplier']:.2f}x 7-day avg ({historical_avg:.2f}s)."
+                    )
                 )
 
         status = "partial" if violations else "pass"
@@ -221,7 +249,7 @@ class PerformanceGovernanceEvaluator:
         """
         if historical_avg <= 0:
             return False
-        return verify_total > (historical_avg * 1.5)
+        return verify_total > (historical_avg * self.thresholds["p95_regression_multiplier"])
 
     def _detect_hashing_high(self, hashing_seconds: float, verify_total: float) -> bool:
         """
@@ -237,7 +265,7 @@ class PerformanceGovernanceEvaluator:
         if verify_total <= 0:
             return False
         ratio = hashing_seconds / verify_total
-        return ratio > 0.60
+        return ratio > self.thresholds["hashing_ratio_max"]
 
     def _detect_cache_low(self, cache_hit_rate: float) -> bool:
         """
@@ -249,7 +277,35 @@ class PerformanceGovernanceEvaluator:
         Returns:
             True if cache hit rate is low
         """
-        return cache_hit_rate < 0.70
+        return cache_hit_rate < self.thresholds["cache_hit_rate_min"]
+
+    def _resolve_thresholds(
+        self,
+        *,
+        thresholds: dict[str, float] | None,
+        thresholds_path: Path | None,
+        thresholds_profile: str,
+    ) -> dict[str, float]:
+        """Resolve thresholds from defaults, optional profile file, and explicit overrides."""
+        resolved: dict[str, float] = dict(DEFAULT_THRESHOLDS)
+
+        if thresholds_path and thresholds_path.exists():
+            try:
+                data = json.loads(thresholds_path.read_text(encoding="utf-8"))
+                profiles = data.get("profiles", {})
+                profile_cfg = profiles.get(thresholds_profile, {})
+                for key in DEFAULT_THRESHOLDS:
+                    if key in profile_cfg:
+                        resolved[key] = float(profile_cfg[key])
+            except Exception as e:
+                logger.warning(f"Failed to load thresholds from {thresholds_path}: {e}")
+
+        if thresholds:
+            for key in DEFAULT_THRESHOLDS:
+                if key in thresholds:
+                    resolved[key] = float(thresholds[key])
+
+        return resolved
 
 
 __all__ = ["PerformanceGovernanceEvaluator"]
