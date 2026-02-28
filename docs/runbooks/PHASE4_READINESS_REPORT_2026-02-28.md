@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 1/10
+- Erfüllte Kriterien: 2/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -17,7 +17,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 1 | Eval-Pass-Rate >= 70% | NO | Baseline liegt deutlich darunter (Roadmap-Stand). | Evaluator-Optimierung + Reproduktionsläufe dokumentieren. |
 | 2 | 20 stabile Multi-Agent-Läufe | YES | Serie erfolgreich: 20/20 pass. | Evidence in Report archivieren und im Gate referenzieren. |
 | 3 | Shared-State-Verträge versioniert + validiert | NO | Versionierung/Migrationsnachweis nicht finalisiert. | Schema v1 + Migrationstests fixieren. |
-| 4 | CI-Blocking-Gates für core evaluators | NO | Evaluator-Gates noch nicht durchgehend blockierend. | Blocking-Policy in CI verbindlich setzen. |
+| 4 | CI-Blocking-Gates für core evaluators | YES | Blockierender CI-Job `Core Evaluators (blocking)` ist in Standard-CI aktiviert. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 5 | Performance-Governance als Gate | NO | Governance ist nicht als harter Kernpfad-Gate nachgewiesen. | Gate-Schwellwerte aktiv schalten. |
 | 6 | Incident/Recovery/Rollback-Runbooks vollständig | NO | Vollständige Abnahme der Runbooks fehlt. | Runbook-Dryrun + Abnahmeprotokoll. |
 | 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
@@ -38,3 +38,10 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `reports/phase4/20260228_222151__phase4-multi-agent-autopilot/summary.md`
 - Vorheriger Fehlversuch (staler Lock, behoben):
   - `reports/phase4/20260228_222103__phase4-multi-agent-autopilot/summary.json`
+
+## Evidence Update (Kriterium #4)
+
+- CI Workflow enthält blockierenden Evaluator-Job:
+  - `.github/workflows/ci.yml` (Job: `core-evaluators`, Name: `Core Evaluators (blocking)`)
+- Evaluator-Aufruf im CI:
+  - `python -m eval.run_evaluators --query verify_001 --output eval/results/simulated_artifacts/verify_001 --out-dir eval_results_ci`

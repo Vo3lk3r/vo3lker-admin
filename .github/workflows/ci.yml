@@ -87,6 +87,49 @@ jobs:
           file: ./coverage.xml
           fail_ci_if_error: false
 
+  core-evaluators:
+    name: Core Evaluators (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.21"
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
+
+      - name: Run core evaluators on stable fixture (must pass)
+        run: |
+          python -m eval.run_evaluators \
+            --query verify_001 \
+            --output eval/results/simulated_artifacts/verify_001 \
+            --out-dir eval_results_ci
+
+      - name: Upload evaluator result artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-core-results
+          path: |
+            eval_results_ci/
+            eval/results/simulated_artifacts/verify_001/eval_results/
+          if-no-files-found: ignore
+
   e2e-playwright:
     name: Playwright E2E
     runs-on: ubuntu-latest
