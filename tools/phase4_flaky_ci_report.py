@@ -5,13 +5,46 @@ import argparse
 import json
 import subprocess
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _week_start_utc_iso(now: datetime | None = None) -> str:
+    current = now or datetime.now(timezone.utc)
+    week_start = current - timedelta(days=current.weekday())
+    week_start = week_start.replace(hour=0, minute=0, second=0, microsecond=0)
+    return week_start.isoformat()
+
+
+def _append_or_replace_trend_record(trend_file: Path, record: dict[str, Any]) -> None:
+    trend_file.parent.mkdir(parents=True, exist_ok=True)
+    key = str(record.get("week_start_utc", "")).strip()
+
+    existing: list[dict[str, Any]] = []
+    if trend_file.exists():
+        for line in trend_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(item, dict):
+                existing.append(item)
+
+    if key:
+        existing = [item for item in existing if item.get("week_start_utc") != key]
+    existing.append(record)
+    existing.sort(key=lambda item: str(item.get("week_start_utc", "")))
+
+    content = "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in existing)
+    trend_file.write_text(content, encoding="utf-8")
 
 
 def _gh_api(url: str) -> dict[str, Any]:
@@ -35,6 +68,11 @@ def main() -> int:
     parser.add_argument("--threshold-pct", type=float, default=2.0)
     parser.add_argument("--out-json", default="reports/phase4/flaky_ci_report_2026-02-28.json")
     parser.add_argument("--out-md", default="reports/phase4/flaky_ci_report_2026-02-28.md")
+    parser.add_argument(
+        "--trend-file",
+        default="",
+        help="Optional JSONL trend file. If set, write/replace weekly record by week_start_utc.",
+    )
     args = parser.parse_args()
 
     # Fetch enough runs and then trim to the latest N completed.
@@ -115,6 +153,21 @@ def main() -> int:
         report["flaky_definition"],
     ]
     out_md.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+
+    if args.trend_file:
+        trend_record = {
+            "generated_at_utc": report["generated_at_utc"],
+            "week_start_utc": _week_start_utc_iso(),
+            "repo": args.repo,
+            "workflow": args.workflow,
+            "branch": args.branch,
+            "window_size": report["window_size"],
+            "threshold_pct": args.threshold_pct,
+            "flaky_runs": report["flaky_runs"],
+            "flaky_pct": report["flaky_pct"],
+            "passes_threshold": report["passes_threshold"],
+        }
+        _append_or_replace_trend_record(Path(args.trend_file), trend_record)
 
     print(json.dumps({"flaky_pct": report["flaky_pct"], "passes_threshold": passes_threshold}))
     return 0 if passes_threshold else 10

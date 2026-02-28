@@ -1,0 +1,59 @@
+name: Flaky CI Weekly Report
+
+on:
+  schedule:
+    - cron: "10 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  flaky-weekly:
+    name: Generate Weekly Flaky Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Generate flaky CI report + trend
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE_UTC="$(date -u +'%Y-%m-%d')"
+          python tools/phase4_flaky_ci_report.py \
+            --repo "${GITHUB_REPOSITORY}" \
+            --workflow ci.yml \
+            --runs 50 \
+            --threshold-pct 2.0 \
+            --out-json "reports/phase4/flaky_ci_report_${DATE_UTC}.json" \
+            --out-md "reports/phase4/flaky_ci_report_${DATE_UTC}.md" \
+            --trend-file "reports/phase4/flaky_ci_trend.jsonl"
+
+      - name: Upload weekly report artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flaky-weekly-report
+          path: |
+            reports/phase4/flaky_ci_report_*.json
+            reports/phase4/flaky_ci_report_*.md
+            reports/phase4/flaky_ci_trend.jsonl
+          if-no-files-found: ignore
+
+      - name: Commit report updates
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/phase4/flaky_ci_report_*.json reports/phase4/flaky_ci_report_*.md reports/phase4/flaky_ci_trend.jsonl
+          git commit -m "chore(phase4): weekly flaky CI report update" || echo "no changes"
+          git push
