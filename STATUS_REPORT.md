@@ -4,6 +4,8 @@
 
 **Current Phase**: **Phase 3 ACTIVE**  
 **Updated**: 2026-02-28
+**Phase 4 Gate**: [docs/runbooks/PHASE4_GO_NO_GO.md](docs/runbooks/PHASE4_GO_NO_GO.md)  
+**Phase 4 Backlog**: [NEXT_10_TASKS.md](NEXT_10_TASKS.md)
 
 ## Executive Summary
 

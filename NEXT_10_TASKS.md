@@ -21,3 +21,32 @@ Phase: 3 (ACTIVE)
 
 - Entry Phase 3: verify grün, Orchestrator + Shared State im Repo, Integrations-Tests vorhanden. ✅
 - Exit Phase 3 (Ziel): Pass-Rate >=70%, stabile Multi-Agent-Läufe, dokumentierte Betriebs- und Recovery-Runbooks.
+
+## Phase 4 Aktivierung (Go/No-Go)
+
+Stand: 2026-02-28
+Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
+
+1. `YES/NO` P3-Exit erreicht: Eval-Pass-Rate >= 70% in reproduzierbaren Runs.
+2. `YES/NO` Multi-Agent-Stabilität nachgewiesen: 20 aufeinanderfolgende Läufe ohne kritischen Fehler.
+3. `YES/NO` Shared-State-Verträge versioniert und validiert (Schema + Konfliktregeln + Migrationstest).
+4. `YES/NO` CI-Gates finalisiert: blockierende Gates für lint, tests, quality, core-evaluators aktiv.
+5. `YES/NO` Performance-Governance aktiv: P95-Regression-Check und Hashing/Cache-Grenzwerte im Gate verankert.
+6. `YES/NO` Runbooks vollständig: Incident, Recovery, Rollback und Operator-Checkliste dokumentiert.
+7. `YES/NO` Tracing-Ende-zu-Ende verifiziert: TRACEPARENT-Kette über alle Agent-Grenzen.
+8. `YES/NO` Flaky-Test-Quote unter Zielwert (<= 2% über letzte 50 CI-Runs).
+9. `YES/NO` Decision-Ledger-Eintrag vorhanden: formales Go/No-Go für Phase 4 in `governance/decisions.jsonl`.
+10. `YES/NO` Release-Readiness abgeschlossen: Changelog, Tag-Plan, Kommunikations- und Rollout-Plan bestätigt.
+
+## Next 10 bis Phase 4
+
+1. P4-READY-01: Eval-Baseline auf >=70% anheben und 3 Reproduktionsläufe protokollieren.
+2. P4-READY-02: Stabilitätsserie (20 Läufe) automatisieren und Ergebnis-Report archivieren.
+3. P4-READY-03: Shared-State-Schema-Version `v1` fixieren und Migrations-/Backwards-Tests ergänzen.
+4. P4-READY-04: CI-Blocking-Regeln für Evaluator-Core verbindlich schalten.
+5. P4-READY-05: Performance-Governance von Warn-only auf Gate für Kernpfade umstellen.
+6. P4-READY-06: Flaky-Tests identifizieren, priorisieren und auf <=2% senken.
+7. P4-READY-07: Tracing-Audit für Orchestrator + Compliance + Content Build + Eval durchführen.
+8. P4-READY-08: Incident/Recovery/Rollback-Runbooks per Dry-Run validieren.
+9. P4-READY-09: Formale Go/No-Go-Entscheidung im Decision Ledger eintragen.
+10. P4-READY-10: Phase-4-Aktivierungs-PR mit Checkliste und Abnahmeprotokoll erstellen.
