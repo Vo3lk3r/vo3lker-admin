@@ -1,10 +1,10 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 3)
+Status: Active Backlog (Phase 4)
 Datum: 2026-02-28
-Phase: 3 (ACTIVE)
+Phase: 4 (ACTIVE)
 
-## Top 10 (Phase 3 Execution)
+## Top 10 (Phase 4 Execution)
 
 1. P3-01: Parallel Agent Execution aktivieren (Compliance + Content Build) inkl. deterministischer Reihenfolge-Absicherung.
 2. P3-02: Shared-State Contracts härten (`src/shared_state.py`) mit klaren Keys, Versionierung und Konfliktregeln.
@@ -38,15 +38,15 @@ Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
 9. `YES/NO` Decision-Ledger-Eintrag vorhanden: formales Go/No-Go für Phase 4 in `governance/decisions.jsonl`.
 10. `YES/NO` Release-Readiness abgeschlossen: Changelog, Tag-Plan, Kommunikations- und Rollout-Plan bestätigt.
 
-## Next 10 bis Phase 4
+## Next 10 in Phase 4
 
-1. P4-READY-01: Eval-Baseline auf >=70% anheben und 3 Reproduktionsläufe protokollieren.
-2. P4-READY-02: Stabilitätsserie (20 Läufe) automatisieren und Ergebnis-Report archivieren.
-3. P4-READY-03: Shared-State-Schema-Version `v1` fixieren und Migrations-/Backwards-Tests ergänzen.
-4. P4-READY-04: CI-Blocking-Regeln für Evaluator-Core verbindlich schalten.
-5. P4-READY-05: Performance-Governance von Warn-only auf Gate für Kernpfade umstellen.
-6. P4-READY-06: Flaky-Tests identifizieren, priorisieren und auf <=2% senken.
-7. P4-READY-07: Tracing-Audit für Orchestrator + Compliance + Content Build + Eval durchführen.
-8. P4-READY-08: Incident/Recovery/Rollback-Runbooks per Dry-Run validieren.
-9. P4-READY-09: Formale Go/No-Go-Entscheidung im Decision Ledger eintragen.
-10. P4-READY-10: Phase-4-Aktivierungs-PR mit Checkliste und Abnahmeprotokoll erstellen.
+1. P4-01: Full-Mode-Evaluator-Passrate nachhaltig auf >=70% stabilisieren.
+2. P4-02: Shared-State-Contract-v1 als verpflichtenden CI-Check integrieren.
+3. P4-03: TRACEPARENT-Audit als Nightly-Job automatisieren.
+4. P4-04: Flaky-Report automatisieren (wöchentlich) und Trends versionieren.
+5. P4-05: Performance-Governance-Schwellwerte feinjustieren (P95/Hashing/Cache).
+6. P4-06: Recovery-Drills quartalsweise planen und protokollieren.
+7. P4-07: Release-Prozess für `v4.0.0-phase4-ready` formalisieren.
+8. P4-08: Risiko-Register für verbleibende Eval-Lücken ergänzen.
+9. P4-09: Phase-4 KPI-Dashboard für Ops etablieren.
+10. P4-10: Phase-5 Entry-Kriterien definieren und abstimmen.
