@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 8/10
+- Erfüllte Kriterien: 9/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -20,7 +20,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 4 | CI-Blocking-Gates für core evaluators | YES | Blockierender CI-Job `Core Evaluators (blocking)` ist in Standard-CI aktiviert. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 5 | Performance-Governance als Gate | YES | Blockierender CI-Job `Performance Governance (blocking)` mit `strict_mode=True` aktiv. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 6 | Incident/Recovery/Rollback-Runbooks vollständig | YES | Runbook + Abnahmeprotokoll mit Dryrun-Evidenz vorhanden. | Bei Änderungen vierteljährlich revalidieren. |
-| 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
+| 7 | End-to-End Tracing verifiziert | YES | TRACEPARENT-Audit über Agent-Grenzen erfolgreich dokumentiert. | In CI optional als Nightly-Audit ergänzen. |
 | 8 | Flaky-Test-Quote <= 2% | YES | Letzte 50 abgeschlossene CI-Runs ausgewertet; Flaky-Quote liegt bei 0.0%. | Wöchentlich neu berechnen und archivieren. |
 | 9 | Decision-Ledger Go/No-Go-Eintrag | YES | Go/No-Go-Entscheidung ist im Ledger dokumentiert (`DEC-2026-02-28-001`). | Bei Re-Check Outcome aktualisieren (`CLOSED`). |
 |10 | Release-Readiness abgeschlossen | YES | Release-Paket (Notes + Tag-Plan + Rollout-Kommunikation) dokumentiert. | Bei finalem GO Release-Tag setzen. |
@@ -91,3 +91,11 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `docs/runbooks/FLAKY_CI_ACCEPTANCE_2026-02-28.md`
   - `reports/phase4/flaky_ci_report_2026-02-28.json`
   - `reports/phase4/flaky_ci_report_2026-02-28.md`
+
+## Evidence Update (Kriterium #7)
+
+- TRACEPARENT Audit:
+  - `tools/phase4_traceparent_audit.py`
+  - `docs/runbooks/TRACEPARENT_AUDIT_ACCEPTANCE_2026-02-28.md`
+  - `reports/phase4/traceparent_audit_2026-02-28.json`
+  - `reports/phase4/traceparent_audit_2026-02-28.md`
