@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 3/10
+- Erfüllte Kriterien: 4/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -22,7 +22,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 6 | Incident/Recovery/Rollback-Runbooks vollständig | NO | Vollständige Abnahme der Runbooks fehlt. | Runbook-Dryrun + Abnahmeprotokoll. |
 | 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
 | 8 | Flaky-Test-Quote <= 2% | NO | 50-Run-Nachweis fehlt. | Flaky-Metrik erfassen und Trendreport erzeugen. |
-| 9 | Decision-Ledger Go/No-Go-Eintrag | NO | Formale Entscheidung nicht im Ledger referenziert. | Go/No-Go als DEC-Eintrag anlegen. |
+| 9 | Decision-Ledger Go/No-Go-Eintrag | YES | Go/No-Go-Entscheidung ist im Ledger dokumentiert (`DEC-2026-02-28-001`). | Bei Re-Check Outcome aktualisieren (`CLOSED`). |
 |10 | Release-Readiness abgeschlossen | NO | Tag/Changelog/Rollout-Freigabe nicht final. | Release-Checklist schließen. |
 
 ## Freigabeentscheidung
@@ -52,3 +52,8 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `.github/workflows/ci.yml` (Job: `performance-governance-gate`, Name: `Performance Governance (blocking)`)
 - Harte Governance-Prüfung:
   - `PerformanceGovernanceEvaluator(..., strict_mode=True)` in CI mit Exit `10` bei `status != pass`
+
+## Evidence Update (Kriterium #9)
+
+- Formale Go/No-Go-Entscheidung im Ledger:
+  - `governance/decisions.jsonl` (`DEC-2026-02-28-001`)
