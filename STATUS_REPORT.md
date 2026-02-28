@@ -2,11 +2,12 @@
 
 ## Phase Status
 
-**Current Phase**: **Phase 4 ACTIVE**  
-**Updated**: 2026-02-28
+**Current Phase**: **Phase 5 ACTIVE (Kickoff)**  
+**Updated**: 2026-03-01
 **Phase 4 Gate**: [docs/runbooks/PHASE4_GO_NO_GO.md](docs/runbooks/PHASE4_GO_NO_GO.md)  
-**Phase 4 Backlog**: [NEXT_10_TASKS.md](NEXT_10_TASKS.md)
+**Phase 5 Backlog**: [NEXT_10_TASKS.md](NEXT_10_TASKS.md)
 **Phase 4 Snapshot**: [docs/runbooks/PHASE4_READINESS_REPORT_2026-02-28.md](docs/runbooks/PHASE4_READINESS_REPORT_2026-02-28.md) (`GO`, 10/10)
+**Phase 5 Kickoff**: [docs/runbooks/PHASE5_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE5_KICKOFF_PLAN_2026-03-01.md)
 
 ### Phase 4 Progress Update (2026-02-28)
 - `P4-02` umgesetzt: Shared-State Contract v1 als blockierender CI-Job in `.github/workflows/ci.yml` aktiviert (`Shared State Contract (blocking)`).
@@ -18,6 +19,10 @@
 - `P4-08` umgesetzt: Risiko-Register fuer verbleibende Eval-Luecken erstellt und priorisiert (`docs/runbooks/PHASE4_EVAL_RISK_REGISTER_2026-03-01.md`).
 - `P4-09` umgesetzt: Phase-4 Ops-KPI-Dashboard etabliert (Generator + Workflow + Snapshot, `.github/workflows/phase4-kpi-dashboard.yml`).
 - `P4-10` umgesetzt: Formale Phase-5 Entry-Kriterien definiert und zur Abstimmung dokumentiert (`docs/runbooks/PHASE5_ENTRY_CRITERIA_2026-03-01.md`).
+
+### Phase 5 Kickoff Update (2026-03-01)
+- `P5-01` gestartet: Phase-5 Scope, Arbeitspakete, Milestones und Governance-Checkpoints formalisiert (`docs/runbooks/PHASE5_KICKOFF_PLAN_2026-03-01.md`).
+- Phase-Backlog auf P5-Execution umgestellt (`NEXT_10_TASKS.md`).
 
 ## Executive Summary
 
