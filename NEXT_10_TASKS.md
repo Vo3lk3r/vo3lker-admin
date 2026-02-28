@@ -47,6 +47,6 @@ Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
 5. P4-05: Performance-Governance-Schwellwerte feinjustieren (P95/Hashing/Cache). ✅ (`config/performance_governance_thresholds.json`)
 6. P4-06: Recovery-Drills quartalsweise planen und protokollieren. ✅ (`.github/workflows/recovery-drill-quarterly.yml`)
 7. P4-07: Release-Prozess für `v4.0.0-phase4-ready` formalisieren. ✅ (`.github/workflows/phase4-release-preflight.yml`)
-8. P4-08: Risiko-Register für verbleibende Eval-Lücken ergänzen.
+8. P4-08: Risiko-Register für verbleibende Eval-Lücken ergänzen. ✅ (`docs/runbooks/PHASE4_EVAL_RISK_REGISTER_2026-03-01.md`)
 9. P4-09: Phase-4 KPI-Dashboard für Ops etablieren.
 10. P4-10: Phase-5 Entry-Kriterien definieren und abstimmen.
