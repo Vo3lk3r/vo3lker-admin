@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 2/10
+- Erfüllte Kriterien: 3/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -18,7 +18,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 2 | 20 stabile Multi-Agent-Läufe | YES | Serie erfolgreich: 20/20 pass. | Evidence in Report archivieren und im Gate referenzieren. |
 | 3 | Shared-State-Verträge versioniert + validiert | NO | Versionierung/Migrationsnachweis nicht finalisiert. | Schema v1 + Migrationstests fixieren. |
 | 4 | CI-Blocking-Gates für core evaluators | YES | Blockierender CI-Job `Core Evaluators (blocking)` ist in Standard-CI aktiviert. | Erste CI-Run-ID nach Merge dokumentieren. |
-| 5 | Performance-Governance als Gate | NO | Governance ist nicht als harter Kernpfad-Gate nachgewiesen. | Gate-Schwellwerte aktiv schalten. |
+| 5 | Performance-Governance als Gate | YES | Blockierender CI-Job `Performance Governance (blocking)` mit `strict_mode=True` aktiv. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 6 | Incident/Recovery/Rollback-Runbooks vollständig | NO | Vollständige Abnahme der Runbooks fehlt. | Runbook-Dryrun + Abnahmeprotokoll. |
 | 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
 | 8 | Flaky-Test-Quote <= 2% | NO | 50-Run-Nachweis fehlt. | Flaky-Metrik erfassen und Trendreport erzeugen. |
@@ -45,3 +45,10 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `.github/workflows/ci.yml` (Job: `core-evaluators`, Name: `Core Evaluators (blocking)`)
 - Evaluator-Aufruf im CI:
   - `python -m eval.run_evaluators --query verify_001 --output eval/results/simulated_artifacts/verify_001 --out-dir eval_results_ci`
+
+## Evidence Update (Kriterium #5)
+
+- CI Workflow enthält blockierenden Performance-Governance-Job:
+  - `.github/workflows/ci.yml` (Job: `performance-governance-gate`, Name: `Performance Governance (blocking)`)
+- Harte Governance-Prüfung:
+  - `PerformanceGovernanceEvaluator(..., strict_mode=True)` in CI mit Exit `10` bei `status != pass`

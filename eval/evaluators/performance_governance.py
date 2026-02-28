@@ -38,6 +38,7 @@ class PerformanceGovernanceEvaluator:
         metrics_path: Path | None = None,
         history_path: Path | None = None,
         system_metrics: dict[str, Any] | None = None,
+        strict_mode: bool = False,
     ):
         """
         Initialize the performance governance evaluator.
@@ -51,6 +52,7 @@ class PerformanceGovernanceEvaluator:
         self.metrics_path = metrics_path
         self.history_path = history_path
         self.system_metrics = system_metrics
+        self.strict_mode = strict_mode
 
     def __call__(self, **kwargs: Any) -> dict:
         """Alias for evaluate() to support Azure AI Eval SDK."""
@@ -116,13 +118,17 @@ class PerformanceGovernanceEvaluator:
         status = "partial" if violations else "pass"
         severity = "warning" if violations else "info"
 
+        if self.strict_mode and violations:
+            status = "fail"
+            severity = "critical"
+
         return {
             "status": status,
-            "score": 1.0 if not violations else 0.5,
+            "score": 1.0 if not violations else (0.0 if self.strict_mode else 0.5),
             "violations": violations,
             "recommendations": recommendations,
             "severity": severity,
-            "notes": "Phase 8.3: Regression detection active (warn-only)",
+            "notes": "Phase 8.3: Regression detection active",
         }
 
     def _check_shared_state(self, violations: list[str], recommendations: list[str]) -> None:

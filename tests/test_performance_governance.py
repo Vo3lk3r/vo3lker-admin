@@ -90,3 +90,20 @@ def test_governance_missing_metrics(tmp_path: Path):
     # In current implementation: if metrics is None, violations list is empty -> status pass
     assert result["status"] == "pass"
     assert len(result["violations"]) == 0
+
+
+def test_governance_strict_mode_blocks_on_violations(tmp_path: Path):
+    """Strict mode should fail when governance violations are detected."""
+    system_metrics = {
+        "verify_total_seconds": 10.0,
+        "hashing_seconds": 7.0,  # 70% -> violation
+        "cache_hit_rate": 0.9,
+    }
+
+    evaluator = PerformanceGovernanceEvaluator(system_metrics=system_metrics, strict_mode=True)
+    result = evaluator(query_id="test_006")
+
+    assert result["status"] == "fail"
+    assert "HASHING_RATIO_HIGH" in result["violations"]
+    assert result["score"] == 0.0
+    assert result["severity"] == "critical"
