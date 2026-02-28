@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 7/10
+- Erfüllte Kriterien: 8/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -21,7 +21,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 5 | Performance-Governance als Gate | YES | Blockierender CI-Job `Performance Governance (blocking)` mit `strict_mode=True` aktiv. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 6 | Incident/Recovery/Rollback-Runbooks vollständig | YES | Runbook + Abnahmeprotokoll mit Dryrun-Evidenz vorhanden. | Bei Änderungen vierteljährlich revalidieren. |
 | 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
-| 8 | Flaky-Test-Quote <= 2% | NO | 50-Run-Nachweis fehlt. | Flaky-Metrik erfassen und Trendreport erzeugen. |
+| 8 | Flaky-Test-Quote <= 2% | YES | Letzte 50 abgeschlossene CI-Runs ausgewertet; Flaky-Quote liegt bei 0.0%. | Wöchentlich neu berechnen und archivieren. |
 | 9 | Decision-Ledger Go/No-Go-Eintrag | YES | Go/No-Go-Entscheidung ist im Ledger dokumentiert (`DEC-2026-02-28-001`). | Bei Re-Check Outcome aktualisieren (`CLOSED`). |
 |10 | Release-Readiness abgeschlossen | YES | Release-Paket (Notes + Tag-Plan + Rollout-Kommunikation) dokumentiert. | Bei finalem GO Release-Tag setzen. |
 
@@ -83,3 +83,11 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `tools/shared_state_contract_check.py`
   - `reports/phase4/shared_state_contract_check.json`
   - `output/shared_state.contract.v1.json`
+
+## Evidence Update (Kriterium #8)
+
+- Flaky-Report (50 completed CI runs):
+  - `tools/phase4_flaky_ci_report.py`
+  - `docs/runbooks/FLAKY_CI_ACCEPTANCE_2026-02-28.md`
+  - `reports/phase4/flaky_ci_report_2026-02-28.json`
+  - `reports/phase4/flaky_ci_report_2026-02-28.md`
