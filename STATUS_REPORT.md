@@ -10,6 +10,7 @@
 
 ### Phase 4 Progress Update (2026-02-28)
 - `P4-02` umgesetzt: Shared-State Contract v1 als blockierender CI-Job in `.github/workflows/ci.yml` aktiviert (`Shared State Contract (blocking)`).
+- `P4-03` umgesetzt: Nightly TRACEPARENT-Audit als geplanter Workflow `.github/workflows/traceparent-nightly.yml` aktiviert.
 
 ## Executive Summary
 
