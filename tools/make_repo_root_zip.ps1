@@ -8,7 +8,18 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$outAbs = Join-Path $root $OutDir
+$outAbs = [System.IO.Path]::GetFullPath((Join-Path $root $OutDir))
+
+if (-not $outAbs.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) {
+  throw "Refusing OutDir outside repo root: $OutDir"
+}
+
+$reportsRoot = [System.IO.Path]::GetFullPath((Join-Path $root "reports"))
+$allowReportsOutDir = ($env:VO3LK3R_ALLOW_REPORTS_OUTDIR -eq "1")
+if (($outAbs -eq $reportsRoot -or $outAbs.StartsWith(($reportsRoot + [System.IO.Path]::DirectorySeparatorChar), [System.StringComparison]::OrdinalIgnoreCase)) -and -not $allowReportsOutDir) {
+  throw "Refusing OutDir under reports/ to prevent recursive artifact growth: $OutDir (set VO3LK3R_ALLOW_REPORTS_OUTDIR=1 to override intentionally)"
+}
+
 New-Item -ItemType Directory -Force -Path $outAbs | Out-Null
 
 $ts = (Get-Date -Format "yyyyMMdd_HHmmss")
