@@ -1,0 +1,55 @@
+name: Phase5 Eval Passrate Weekly
+
+on:
+  schedule:
+    - cron: "20 3 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  eval-passrate-weekly:
+    name: Run Phase5 Full-Mode Eval Series
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run 20x full-mode evaluator stability series (>=80%)
+        run: |
+          python tools/phase4_stability_series.py \
+            --runs 20 \
+            --label phase5-eval-passrate-full \
+            --out-dir reports/phase5 \
+            --min-pass-rate 80 \
+            -- \
+            python -m eval.run_evaluators \
+              --query verify_001 \
+              --output eval/results/simulated_artifacts/verify_001 \
+              --out-dir .pytest_tmp_run/phase5_eval_full_metric \
+              --full
+
+      - name: Upload phase5 eval passrate artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5-eval-passrate-weekly
+          path: reports/phase5/*__phase5-eval-passrate-full/*
+          if-no-files-found: ignore
+
+      - name: Commit phase5 passrate reports
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase5/*__phase5-eval-passrate-full/summary.json reports/phase5/*__phase5-eval-passrate-full/summary.md || true
+          git commit -m "chore(phase5): weekly full-mode eval passrate update" || echo "no changes"
+          git push

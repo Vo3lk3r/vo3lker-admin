@@ -1,0 +1,191 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-02-28T23:52:34+00:00",
+  "finished_utc": "2026-02-28T23:52:38+00:00",
+  "label": "phase5-eval-passrate-full",
+  "runs_requested": 20,
+  "runs_executed": 20,
+  "pass_count": 20,
+  "fail_count": 0,
+  "pass_rate_percent": 100.0,
+  "min_pass_rate_percent": 80.0,
+  "expected_exit_code": 0,
+  "meets_threshold": true,
+  "stop_on_failure": false,
+  "cwd": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check",
+  "command": [
+    "python",
+    "-m",
+    "eval.run_evaluators",
+    "--query",
+    "verify_001",
+    "--output",
+    "eval/results/simulated_artifacts/verify_001",
+    "--out-dir",
+    ".pytest_tmp_run/phase5_eval_full_metric",
+    "--full"
+  ],
+  "run_dir": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase5\\20260228_235234__phase5-eval-passrate-full",
+  "runs": [
+    {
+      "run": 1,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.19,
+      "stdout_log": "run_001.stdout.log",
+      "stderr_log": "run_001.stderr.log"
+    },
+    {
+      "run": 2,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.193,
+      "stdout_log": "run_002.stdout.log",
+      "stderr_log": "run_002.stderr.log"
+    },
+    {
+      "run": 3,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.185,
+      "stdout_log": "run_003.stdout.log",
+      "stderr_log": "run_003.stderr.log"
+    },
+    {
+      "run": 4,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.182,
+      "stdout_log": "run_004.stdout.log",
+      "stderr_log": "run_004.stderr.log"
+    },
+    {
+      "run": 5,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.183,
+      "stdout_log": "run_005.stdout.log",
+      "stderr_log": "run_005.stderr.log"
+    },
+    {
+      "run": 6,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.185,
+      "stdout_log": "run_006.stdout.log",
+      "stderr_log": "run_006.stderr.log"
+    },
+    {
+      "run": 7,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.184,
+      "stdout_log": "run_007.stdout.log",
+      "stderr_log": "run_007.stderr.log"
+    },
+    {
+      "run": 8,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.185,
+      "stdout_log": "run_008.stdout.log",
+      "stderr_log": "run_008.stderr.log"
+    },
+    {
+      "run": 9,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.18,
+      "stdout_log": "run_009.stdout.log",
+      "stderr_log": "run_009.stderr.log"
+    },
+    {
+      "run": 10,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.179,
+      "stdout_log": "run_010.stdout.log",
+      "stderr_log": "run_010.stderr.log"
+    },
+    {
+      "run": 11,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.178,
+      "stdout_log": "run_011.stdout.log",
+      "stderr_log": "run_011.stderr.log"
+    },
+    {
+      "run": 12,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.182,
+      "stdout_log": "run_012.stdout.log",
+      "stderr_log": "run_012.stderr.log"
+    },
+    {
+      "run": 13,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.182,
+      "stdout_log": "run_013.stdout.log",
+      "stderr_log": "run_013.stderr.log"
+    },
+    {
+      "run": 14,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.184,
+      "stdout_log": "run_014.stdout.log",
+      "stderr_log": "run_014.stderr.log"
+    },
+    {
+      "run": 15,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.181,
+      "stdout_log": "run_015.stdout.log",
+      "stderr_log": "run_015.stderr.log"
+    },
+    {
+      "run": 16,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.18,
+      "stdout_log": "run_016.stdout.log",
+      "stderr_log": "run_016.stderr.log"
+    },
+    {
+      "run": 17,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.179,
+      "stdout_log": "run_017.stdout.log",
+      "stderr_log": "run_017.stderr.log"
+    },
+    {
+      "run": 18,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.18,
+      "stdout_log": "run_018.stdout.log",
+      "stderr_log": "run_018.stderr.log"
+    },
+    {
+      "run": 19,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.18,
+      "stdout_log": "run_019.stdout.log",
+      "stderr_log": "run_019.stderr.log"
+    },
+    {
+      "run": 20,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.189,
+      "stdout_log": "run_020.stdout.log",
+      "stderr_log": "run_020.stderr.log"
+    }
+  ]
+}

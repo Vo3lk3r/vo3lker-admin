@@ -25,7 +25,7 @@ def _write_text(path: Path, content: str) -> None:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run a command N times and generate a Phase-4 stability report."
+        description="Run a command N times and generate a stability report."
     )
     p.add_argument("--runs", type=int, default=20, help="Number of runs (default: 20)")
     p.add_argument(
@@ -45,6 +45,18 @@ def parse_args() -> argparse.Namespace:
         help="Working directory for command execution (default: .)",
     )
     p.add_argument(
+        "--expected-exit-code",
+        type=int,
+        default=0,
+        help="Exit code considered as pass (default: 0)",
+    )
+    p.add_argument(
+        "--min-pass-rate",
+        type=float,
+        default=100.0,
+        help="Minimum pass rate in percent required for PASS status (default: 100.0)",
+    )
+    p.add_argument(
         "command",
         nargs=argparse.REMAINDER,
         help="Command to execute; use '--' before command",
@@ -53,6 +65,8 @@ def parse_args() -> argparse.Namespace:
 
     if args.runs < 1:
         raise SystemExit("--runs must be >= 1")
+    if args.min_pass_rate < 0.0 or args.min_pass_rate > 100.0:
+        raise SystemExit("--min-pass-rate must be between 0 and 100")
     if not args.command:
         raise SystemExit("Missing command. Example: -- pwsh ./vo3lkr.ps1 verify")
     if args.command[0] == "--":
@@ -84,7 +98,7 @@ def main() -> int:
             check=False,
         )
         duration_s = round(time.perf_counter() - t0, 3)
-        status = "pass" if proc.returncode == 0 else "fail"
+        status = "pass" if proc.returncode == args.expected_exit_code else "fail"
         if status == "fail":
             fail_count += 1
 
@@ -110,7 +124,9 @@ def main() -> int:
     finished_utc = _utc_now()
     executed = len(runs)
     pass_count = executed - fail_count
-    all_pass = fail_count == 0 and executed == args.runs
+    pass_rate_percent = round((pass_count / executed) * 100.0, 2) if executed else 0.0
+    meets_threshold = pass_rate_percent >= float(args.min_pass_rate)
+    all_pass = meets_threshold and executed == args.runs
     summary = {
         "status": "PASS" if all_pass else "FAIL",
         "started_utc": started_utc,
@@ -120,6 +136,10 @@ def main() -> int:
         "runs_executed": executed,
         "pass_count": pass_count,
         "fail_count": fail_count,
+        "pass_rate_percent": pass_rate_percent,
+        "min_pass_rate_percent": float(args.min_pass_rate),
+        "expected_exit_code": int(args.expected_exit_code),
+        "meets_threshold": meets_threshold,
         "stop_on_failure": bool(args.stop_on_failure),
         "cwd": str(Path(args.cwd).resolve()),
         "command": command,
@@ -132,7 +152,7 @@ def main() -> int:
     _write_text(summary_json, json.dumps(summary, indent=2))
 
     md_lines = [
-        "# Phase 4 Stability Series Report",
+        "# Stability Series Report",
         "",
         f"- Status: **{summary['status']}**",
         f"- Label: `{args.label}`",
@@ -140,6 +160,9 @@ def main() -> int:
         f"- Executed runs: `{executed}`",
         f"- Pass: `{pass_count}`",
         f"- Fail: `{fail_count}`",
+        f"- Passrate: `{pass_rate_percent}%`",
+        f"- Threshold: `>= {float(args.min_pass_rate):.1f}%`",
+        f"- Expected exit code: `{int(args.expected_exit_code)}`",
         f"- Started (UTC): `{started_utc}`",
         f"- Finished (UTC): `{finished_utc}`",
         f"- CWD: `{summary['cwd']}`",
@@ -162,4 +185,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

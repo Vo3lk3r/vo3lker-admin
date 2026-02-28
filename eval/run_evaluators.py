@@ -202,10 +202,10 @@ def run_evaluators(
             if result.get("status") == "fail":
                 results["overall_status"] = "fail"
 
-            logger.info(f"  → {eval_name}: {result.get('status')}")
+            logger.info(f"  -> {eval_name}: {result.get('status')}")
 
         except Exception as e:
-            logger.error(f"  → {eval_name}: ERROR - {e}")
+            logger.error(f"  -> {eval_name}: ERROR - {e}")
             results["evaluators"][eval_name] = "error"
             results["overall_status"] = "fail"
 
