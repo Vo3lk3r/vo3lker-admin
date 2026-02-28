@@ -86,3 +86,9 @@ Telegram dient als sichere Control-Plane, die lokale vo3lkr-Workflows auf dem La
 - Finaler Repo-Root-Scan: `2026-02-25__082806__secrets_status.json` mit `findings=0` (PASS).
 - Hinweis:
 - Framework-Command `pre-commit run vo3lkr-secrets-staged-scan -a` kann in restriktiven Umgebungen weiterhin an Cache-/Rechte-Themen scheitern; der direkte Hook umgeht dieses Problem.
+- Post-Merge:
+- PR `#48` (Toolkit) und PR `#49` (Ops-Abschlussblock) wurden erfolgreich nach `main` gemerged.
+- Sync-Preview fuer `fix/gitguardian-clean-squash` gegen `origin/main` zeigt add/add-Konflikte in 7 GitGuardian-Dateien.
+- Resolve-Runbook erstellt: `docs/runbooks/SYNC_CONFLICT_PLAN_2026-02-25_DE.md`.
+- Stash-Archiv dokumentiert: `docs/runbooks/STASH_ARCHIVE_2026-02-25_DE.md`.
+- Finaler Cleanup: Stash-Liste ist leer (`git stash list` -> keine Eintraege).

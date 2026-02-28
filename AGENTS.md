@@ -258,6 +258,42 @@ function MyCommand {
 ## 🔐 Credentials & Configuration
 
 ### Azure OpenAI (Semantic Evaluator)
+
+---
+
+## 🧾 Decision Ledger Plugin
+
+### Zweck
+- Strategische und risikorelevante Entscheidungen werden append-only in `governance/decisions.jsonl` protokolliert.
+- Das Plugin ergänzt die Agentensteuerung, ohne deren Ausführungsautorität zu ändern.
+
+### Relevante Dateien
+- `governance/decisions.jsonl`
+- `governance/decisions_schema.json`
+- `tools/decision_log_append.py`
+- `tools/decision_outcome_update.py`
+- `codex/META_CODEX_DECISION_LEDGER_PLUGIN_EN.md`
+- `docs/decision_policy_DE.md`
+
+### Logging-Pflicht
+- Klasse-C-Entscheidungen: Geld, rechtliche Kommunikation, Publikation/Upload, Datenweitergabe, Secrets, irreversible Eingriffe.
+- Strategische Änderungen: Policies, Architektur, Agent-Hierarchie, Autopilot-Mode-Toggles, Recovery-Regeln, Mesh/Runtime-Konfig.
+
+### Kein Logging nötig
+- Routine-Commits mit geringem Risiko (Formatierung, Tippfehler, kleine Refactors mit einfachem Rollback).
+
+### Nutzung
+```powershell
+python tools/decision_log_append.py --decision "Kurzbeschreibung" --risk_level LOW --reason "Begründung"
+python tools/decision_outcome_update.py --id DEC-YYYY-MM-DD-001 --actual_outcome "Ergebnis" --status CLOSED
+```
+
+### Sicherheitsregeln
+- Keine Secrets, Tokens oder personenbezogenen Daten im Ledger.
+- Nur Pfad-basierte Evidenz referenzieren, keine sensiblen Rohinhalte eintragen.
+
+### Ausgabevorgabe
+- Nach erfolgreichem Eintrag: `Entscheidung geloggt: <ID>`.
 ```powershell
 $env:AZURE_OPENAI_ENDPOINT = "https://YOUR_ENDPOINT.openai.azure.com/"
 $env:AZURE_OPENAI_API_KEY = "YOUR_API_KEY"

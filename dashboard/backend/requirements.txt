@@ -5,3 +5,4 @@ pydantic
 PyYAML
 httpx
 prometheus-fastapi-instrumentator
+structlog

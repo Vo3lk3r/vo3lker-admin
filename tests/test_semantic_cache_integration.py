@@ -119,7 +119,7 @@ def test_caching():
     assert call_count == 2, "Should trigger new API call for new content"
 
     # Verify key generation uses truncation
-    truncated_sample = long_output[:2000] + "\n...[TRUNCATED]"
+    truncated_sample = long_output[:2000] + "... (truncated)"
     key = evaluator.cache.generate_key("verify", 0, "success", truncated_sample)
     assert evaluator.cache.get(key) is not None, "Cache should contain key for truncated output"
 

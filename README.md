@@ -30,6 +30,20 @@ vo3lkr doctor         # Run diagnostics
 
 📦 **For detailed packaging workflow**: See [PACKAGING.md](PACKAGING.md)
 
+### Task Workflow (Templates)
+Use the standardized task templates to create a new task ticket + review report folder.
+
+```powershell
+# Create a new task folder (date + slug)
+pwsh ./tools/new_task_folder.ps1 -Title "Arbeitsmodell Setup" -Root .
+```
+
+Templates live in:
+- `docs/tasks/templates/TASK_TICKET_TEMPLATE_DE.md`
+- `docs/tasks/templates/REVIEW_REPORT_TEMPLATE_DE.md`
+- `docs/tasks/templates/CODEX_TASK_PROMPT_SKELETON_EN.md`
+- `docs/tasks/templates/PLANS_MD_SKELETON_EN.md`
+
 ## 📚 Documentation
 
 ### Phases 6D-8: Performance Governance Framework
