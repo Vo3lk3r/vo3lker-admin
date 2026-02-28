@@ -1,0 +1,47 @@
+name: Recovery Drill Quarterly
+
+on:
+  schedule:
+    - cron: "20 3 1 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  recovery-drill:
+    name: Recovery Drill (Quarterly)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run quarterly recovery drill (strict)
+        shell: pwsh
+        run: |
+          python tools/phase4_recovery_drill.py --label quarterly --include-smoke --strict
+
+      - name: Upload drill artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-drill-quarterly
+          path: reports/phase4/recovery_drills/
+          if-no-files-found: ignore
+
+      - name: Commit drill reports
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/phase4/recovery_drills/
+          git commit -m "chore(phase4): quarterly recovery drill report update" || echo "no changes"
+          git push
