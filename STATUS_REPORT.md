@@ -14,6 +14,7 @@
 - `P4-04` umgesetzt: Woechentlicher Flaky-Report inkl. Trend-Versionierung aktiviert (`.github/workflows/flaky-weekly.yml`, `reports/phase4/flaky_ci_trend.jsonl`).
 - `P4-05` umgesetzt: Performance-Governance-Schwellwerte zentral konfigurierbar gemacht und CI-Gate auf `phase4_strict` feinjustiert (`config/performance_governance_thresholds.json`).
 - `P4-06` umgesetzt: Quartalsweiser Recovery-Drill mit Protokollierung automatisiert (`tools/phase4_recovery_drill.py`, `.github/workflows/recovery-drill-quarterly.yml`).
+- `P4-07` umgesetzt: Release-Prozess fuer `v4.0.0-phase4-ready` formalisiert (Preflight-Gate + Prozess-Runbook, `.github/workflows/phase4-release-preflight.yml`).
 
 ## Executive Summary
 

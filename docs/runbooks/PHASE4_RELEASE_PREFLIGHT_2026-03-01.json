@@ -1,0 +1,42 @@
+{
+  "generated_at_utc": "2026-02-28T23:24:18.694252+00:00",
+  "status": "PASS",
+  "expected_tag": "v4.0.0-phase4-ready",
+  "checks": [
+    {
+      "name": "phase4_readiness_report_exists",
+      "ok": true,
+      "details": "docs\\runbooks\\PHASE4_READINESS_REPORT_2026-02-28.md"
+    },
+    {
+      "name": "phase4_readiness_status_go",
+      "ok": true,
+      "details": "Status must contain `GO`"
+    },
+    {
+      "name": "phase4_readiness_10_of_10",
+      "ok": true,
+      "details": "Criteria count must be `10/10`"
+    },
+    {
+      "name": "release_readiness_doc_exists",
+      "ok": true,
+      "details": "docs\\runbooks\\PHASE4_RELEASE_READINESS_2026-02-28.md"
+    },
+    {
+      "name": "release_readiness_contains_expected_tag",
+      "ok": true,
+      "details": "Must reference expected tag `v4.0.0-phase4-ready`"
+    },
+    {
+      "name": "release_notes_exist",
+      "ok": true,
+      "details": "docs\\RELEASE_NOTES_PHASE4_READY_2026-02-28.md"
+    },
+    {
+      "name": "phase4_go_decision_present",
+      "ok": true,
+      "details": "Decision ledger must contain `DEC-2026-02-28-009`"
+    }
+  ]
+}

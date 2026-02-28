@@ -386,6 +386,7 @@ See [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) for monitoring.
 - ✅ Phase-4 Go/No-Go erfüllt (10/10 Kriterien)
 - ✅ CI-Governance-Gates blockierend (Core Evaluators + Performance Governance)
 - ✅ Shared-State Contract v1, TRACEPARENT-Audit und Flaky-Quote-Evidence vorhanden
+- ✅ Release-Prozess für `v4.0.0-phase4-ready` formalisiert (Preflight + Tagging-Runbook)
 
 ### Phase 3 (February 2026) - Completed
 - ✅ Multi-agent orchestration foundation (`agent_orchestrator`, `shared_state`, agent base class)
