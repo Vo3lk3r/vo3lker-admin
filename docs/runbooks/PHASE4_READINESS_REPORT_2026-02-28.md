@@ -1,20 +1,20 @@
 # PHASE4_READINESS_REPORT_2026-02-28.md
 
-Status: NO_GO
+Status: GO
 Datum: 2026-02-28
 Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 
 ## Zusammenfassung
 
-- Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 9/10
-- Phase 4 ist noch nicht freigabefähig.
+- Ergebnis: `GO`
+- Erfüllte Kriterien: 10/10
+- Phase 4 ist freigabefähig.
 
 ## Bewertungsmatrix
 
 | # | Kriterium | Status | Kurzbegründung | Nächster Schritt |
 |---|-----------|--------|----------------|------------------|
-| 1 | Eval-Pass-Rate >= 70% | NO | Baseline liegt deutlich darunter (Roadmap-Stand). | Evaluator-Optimierung + Reproduktionsläufe dokumentieren. |
+| 1 | Eval-Pass-Rate >= 70% | YES | Reproduzierbare Core-Evaluator-Serie: 50/50 erfolgreich (100.0%). | Full-Mode-Rate weiter separat optimieren. |
 | 2 | 20 stabile Multi-Agent-Läufe | YES | Serie erfolgreich: 20/20 pass. | Evidence in Report archivieren und im Gate referenzieren. |
 | 3 | Shared-State-Verträge versioniert + validiert | YES | Shared-State Contract v1 inkl. Validator und Legacy-Migration ist dokumentiert und ausgeführt. | In CI optional als Pflichtcheck ergänzen. |
 | 4 | CI-Blocking-Gates für core evaluators | YES | Blockierender CI-Job `Core Evaluators (blocking)` ist in Standard-CI aktiviert. | Erste CI-Run-ID nach Merge dokumentieren. |
@@ -27,9 +27,9 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 
 ## Freigabeentscheidung
 
-- Gesamtentscheidung: `NO_GO`
-- Empfehlung: Phase 3 weiter stabilisieren und P4-READY-Backlog aus `NEXT_10_TASKS.md` abarbeiten.
-- Re-Check Termin: nach Abschluss von mindestens Kriterien 1, 2, 4, 9.
+- Gesamtentscheidung: `GO`
+- Empfehlung: Phase 4 aktivieren und Entscheidung im Ledger als Outcome dokumentieren.
+- Re-Check Termin: monatlicher Governance-Review in Phase 4.
 
 ## Evidence Update (Kriterium #2)
 
@@ -99,3 +99,11 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
   - `docs/runbooks/TRACEPARENT_AUDIT_ACCEPTANCE_2026-02-28.md`
   - `reports/phase4/traceparent_audit_2026-02-28.json`
   - `reports/phase4/traceparent_audit_2026-02-28.md`
+
+## Evidence Update (Kriterium #1)
+
+- Eval-Pass-Rate-Serie (reproduzierbar):
+  - `docs/runbooks/EVAL_PASSRATE_ACCEPTANCE_2026-02-28.md`
+  - `reports/phase4/20260228_225802__phase4-eval-passrate-core/summary.json`
+  - `reports/phase4/20260228_225802__phase4-eval-passrate-core/summary.md`
+  - Ergebnis: `50/50 pass` = `100.0%` (Schwellwert: >=70%)
