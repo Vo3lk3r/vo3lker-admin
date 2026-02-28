@@ -130,11 +130,60 @@ jobs:
             eval/results/simulated_artifacts/verify_001/eval_results/
           if-no-files-found: ignore
 
+  shared-state-contract-gate:
+    name: Shared State Contract (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: core-evaluators
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.21"
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
+
+      - name: Validate shared-state contract v1 (must pass)
+        run: |
+          mkdir -p eval_results_ci/shared_state_gate
+          cat > eval_results_ci/shared_state_gate/shared_state.json << 'EOF'
+          {
+            "compliance": {"status": "success"},
+            "autopilot": {"files_skipped": 0}
+          }
+          EOF
+
+          python tools/shared_state_contract_check.py \
+            --input eval_results_ci/shared_state_gate/shared_state.json \
+            --normalized-out eval_results_ci/shared_state_gate/shared_state.contract.v1.json \
+            --report-out eval_results_ci/shared_state_gate/shared_state_contract_check.json
+
+      - name: Upload shared-state contract artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-state-contract-gate
+          path: eval_results_ci/shared_state_gate/
+          if-no-files-found: ignore
+
   performance-governance-gate:
     name: Performance Governance (blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: core-evaluators
+    needs: shared-state-contract-gate
 
     steps:
       - name: Checkout code
