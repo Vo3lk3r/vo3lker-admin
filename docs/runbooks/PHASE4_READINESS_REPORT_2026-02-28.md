@@ -7,7 +7,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 ## Zusammenfassung
 
 - Ergebnis: `NO_GO`
-- Erfüllte Kriterien: 4/10
+- Erfüllte Kriterien: 5/10
 - Phase 4 ist noch nicht freigabefähig.
 
 ## Bewertungsmatrix
@@ -19,7 +19,7 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 | 3 | Shared-State-Verträge versioniert + validiert | NO | Versionierung/Migrationsnachweis nicht finalisiert. | Schema v1 + Migrationstests fixieren. |
 | 4 | CI-Blocking-Gates für core evaluators | YES | Blockierender CI-Job `Core Evaluators (blocking)` ist in Standard-CI aktiviert. | Erste CI-Run-ID nach Merge dokumentieren. |
 | 5 | Performance-Governance als Gate | YES | Blockierender CI-Job `Performance Governance (blocking)` mit `strict_mode=True` aktiv. | Erste CI-Run-ID nach Merge dokumentieren. |
-| 6 | Incident/Recovery/Rollback-Runbooks vollständig | NO | Vollständige Abnahme der Runbooks fehlt. | Runbook-Dryrun + Abnahmeprotokoll. |
+| 6 | Incident/Recovery/Rollback-Runbooks vollständig | YES | Runbook + Abnahmeprotokoll mit Dryrun-Evidenz vorhanden. | Bei Änderungen vierteljährlich revalidieren. |
 | 7 | End-to-End Tracing verifiziert | NO | Vollständige TRACEPARENT-Kette nicht als Evidence hinterlegt. | E2E-Tracing-Audit durchführen. |
 | 8 | Flaky-Test-Quote <= 2% | NO | 50-Run-Nachweis fehlt. | Flaky-Metrik erfassen und Trendreport erzeugen. |
 | 9 | Decision-Ledger Go/No-Go-Eintrag | YES | Go/No-Go-Entscheidung ist im Ledger dokumentiert (`DEC-2026-02-28-001`). | Bei Re-Check Outcome aktualisieren (`CLOSED`). |
@@ -57,3 +57,12 @@ Basis: Go/No-Go-Kriterien aus `docs/runbooks/PHASE4_GO_NO_GO.md`
 
 - Formale Go/No-Go-Entscheidung im Ledger:
   - `governance/decisions.jsonl` (`DEC-2026-02-28-001`)
+
+## Evidence Update (Kriterium #6)
+
+- Runbook:
+  - `docs/runbooks/INCIDENT_RECOVERY_ROLLBACK_RUNBOOK_DE.md`
+- Abnahmeprotokoll:
+  - `docs/runbooks/INCIDENT_RECOVERY_ROLLBACK_ACCEPTANCE_2026-02-28.md`
+- Operative Evidenz:
+  - `output/DOCTOR_SUMMARY.json`
