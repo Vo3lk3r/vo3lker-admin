@@ -17,6 +17,7 @@
 - `P4-07` umgesetzt: Release-Prozess fuer `v4.0.0-phase4-ready` formalisiert (Preflight-Gate + Prozess-Runbook, `.github/workflows/phase4-release-preflight.yml`).
 - `P4-08` umgesetzt: Risiko-Register fuer verbleibende Eval-Luecken erstellt und priorisiert (`docs/runbooks/PHASE4_EVAL_RISK_REGISTER_2026-03-01.md`).
 - `P4-09` umgesetzt: Phase-4 Ops-KPI-Dashboard etabliert (Generator + Workflow + Snapshot, `.github/workflows/phase4-kpi-dashboard.yml`).
+- `P4-10` umgesetzt: Formale Phase-5 Entry-Kriterien definiert und zur Abstimmung dokumentiert (`docs/runbooks/PHASE5_ENTRY_CRITERIA_2026-03-01.md`).
 
 ## Executive Summary
 
