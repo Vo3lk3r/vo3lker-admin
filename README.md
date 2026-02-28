@@ -388,6 +388,10 @@ See [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) for monitoring.
 - ✅ Verify pipeline stabilized and passing
 - ✅ Task workflow templates + execution docs integrated
 
+### Phase 4 Preparation (Go/No-Go)
+- 📋 Activation checklist: [docs/runbooks/PHASE4_GO_NO_GO.md](docs/runbooks/PHASE4_GO_NO_GO.md)
+- 🗂️ Backlog and readiness tasks: [NEXT_10_TASKS.md](NEXT_10_TASKS.md)
+
 ### Phase 2 (January 2026)
 - ✅ Evaluator framework (4 evaluators)
 - ✅ Evaluator Runner CLI
