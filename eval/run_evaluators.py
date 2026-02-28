@@ -164,7 +164,7 @@ def run_evaluators(
 
             # Prepare arguments based on evaluator type
             eval_kwargs = {
-                "output_path": output_dir,
+                "output_dir": output_dir,
                 "query_id": query_id,
             }
 
@@ -180,6 +180,9 @@ def run_evaluators(
             elif eval_name == "completion_rate":
                 # CompletionRate might need explicit status
                 pass
+            elif eval_name == "data_integrity":
+                # Force artifact-aware validation for CI/core runs.
+                eval_kwargs["case_dir"] = output_dir
 
             # Phase 8.1: Run evaluator
             # We pass **eval_kwargs and let the evaluator ignore extra args if needed,
