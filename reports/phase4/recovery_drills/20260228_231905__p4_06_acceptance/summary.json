@@ -1,0 +1,55 @@
+{
+  "generated_at_utc": "2026-02-28T23:19:05.969358+00:00",
+  "started_at_utc": "2026-02-28T23:19:05.963349+00:00",
+  "finished_at_utc": "2026-02-28T23:19:05.969358+00:00",
+  "label": "p4_06_acceptance",
+  "strict_mode": false,
+  "dry_run": true,
+  "cwd": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check",
+  "status": "PASS",
+  "step_count": 5,
+  "fail_count": 0,
+  "steps": [
+    {
+      "step": "doctor",
+      "command": "pwsh ./vo3lkr.ps1 doctor",
+      "status": "dryrun",
+      "exit_code": 0,
+      "stdout_log": "01_doctor.stdout.log",
+      "stderr_log": "01_doctor.stderr.log"
+    },
+    {
+      "step": "automations_doctor",
+      "command": "pwsh ./vo3lkr.ps1 automations-manager:doctor",
+      "status": "dryrun",
+      "exit_code": 0,
+      "stdout_log": "02_automations_doctor.stdout.log",
+      "stderr_log": "02_automations_doctor.stderr.log"
+    },
+    {
+      "step": "paths",
+      "command": "pwsh ./vo3lkr.ps1 paths",
+      "status": "dryrun",
+      "exit_code": 0,
+      "stdout_log": "03_paths.stdout.log",
+      "stderr_log": "03_paths.stderr.log"
+    },
+    {
+      "step": "cleanup_plan",
+      "command": "pwsh ./vo3lkr.ps1 cleanup -Plan",
+      "status": "dryrun",
+      "exit_code": 0,
+      "stdout_log": "04_cleanup_plan.stdout.log",
+      "stderr_log": "04_cleanup_plan.stderr.log"
+    },
+    {
+      "step": "verify_smoke",
+      "command": "pwsh ./vo3lkr.ps1 verify -Smoke -SkipStatepack",
+      "status": "dryrun",
+      "exit_code": 0,
+      "stdout_log": "05_verify_smoke.stdout.log",
+      "stderr_log": "05_verify_smoke.stderr.log"
+    }
+  ],
+  "run_dir": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase4\\recovery_drills\\20260228_231905__p4_06_acceptance"
+}
