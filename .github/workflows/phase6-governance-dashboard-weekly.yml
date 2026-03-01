@@ -1,0 +1,50 @@
+name: Phase6 Governance Dashboard Weekly
+
+on:
+  schedule:
+    - cron: "50 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-governance-dashboard:
+    name: Build Phase6 Governance Dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Generate dashboard artifacts
+        run: |
+          python tools/phase6_governance_dashboard.py \
+            --repo-root . \
+            --out-json reports/phase6/governance_dashboard_latest.json \
+            --out-md reports/phase6/governance_dashboard_latest.md
+
+      - name: Upload dashboard artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6-governance-dashboard
+          path: |
+            reports/phase6/governance_dashboard_latest.json
+            reports/phase6/governance_dashboard_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit dashboard artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase6/governance_dashboard_latest.json reports/phase6/governance_dashboard_latest.md
+          git commit -m "chore(phase6): update governance dashboard" || echo "no changes"
+          git push
