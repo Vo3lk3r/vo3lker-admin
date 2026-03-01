@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "name": "quality-gate",
+      "required": true,
+      "description": "Unified quality entrypoint for PR validation."
+    },
+    {
+      "name": "secret-scan",
+      "required": true,
+      "description": "Secret scanning and policy checks."
+    },
+    {
+      "name": "decision-ledger-guard",
+      "required": true,
+      "description": "Enforces ledger linkage for high-risk changes."
+    },
+    {
+      "name": "docs-drift-check",
+      "required": true,
+      "description": "Ensures docs remain aligned with code changes."
+    },
+    {
+      "name": "test-impact-or-full-test",
+      "required": true,
+      "description": "Runs selected tests, falls back to full suite."
+    },
+    {
+      "name": "performance-regression-check",
+      "required": false,
+      "description": "Warn-only until baseline confidence is high."
+    }
+  ]
+}

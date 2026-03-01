@@ -1,0 +1,31 @@
+# context_manifest.yaml
+# Kommentare sind Deutsch, Keys sind bewusst "tool-freundlich" (englisch), damit Code leicht damit arbeiten kann.
+
+run_id: ""            # z.B. 2026-02-25_yt_factory_001
+objective: ""         # 1 Satz Ziel
+output:
+  formats: []         # ["pdf","zip"]
+  language: "de"      # de
+  tone: ""            # "neutral, formal"
+constraints:
+  no_upload: true
+  no_secrets: true
+  legal_risk_stop: true
+inputs:
+  files: []           # Liste von Pfaden
+  links: []           # Liste von URLs (falls erlaubt)
+retrieval:
+  enabled: true
+  sources: []         # z.B. ["repo/context/01_facts", "vector_store"]
+budget:
+  max_tokens: 0       # 0 = auto
+  allocation:
+    policy_pct: 15
+    facts_pct: 25
+    work_pct: 60
+compression:
+  enabled: true
+  strategy: "summarize_then_table"
+logging:
+  writeback: true
+  run_log_path: "context/03_runs/"

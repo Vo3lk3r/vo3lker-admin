@@ -1,0 +1,51 @@
+{
+  "Safety": {
+    "max": 25,
+    "score": 22,
+    "notes": [
+      "Harte Guardrails aktiv (Allowlist, Denylist, Secret-Scan, Size-Limit, staged Re-Check).",
+      "Panic- und Lock-Mechanismus vorhanden und wirksam.",
+      "Runtime-Drift-Datei bewusst aus Commit-Pfad ausgeklammert."
+    ]
+  },
+  "Observability": {
+    "max": 25,
+    "score": 20,
+    "notes": [
+      "Status/Report/Audit-Log konsistent vorhanden.",
+      "Scheduler-Health ist messbar (Result, Missed Runs, Next Run).",
+      "Intermittente Mirror-Locks erkannt und als Signal dokumentiert."
+    ]
+  },
+  "Recovery": {
+    "max": 20,
+    "score": 14,
+    "notes": [
+      "Mirror-Fallback greift lokal bei Permission-Locks.",
+      "Incident-Notizfluss vorhanden.",
+      "Rollback ist überwiegend manuell/prozedural."
+    ]
+  },
+  "ExecutionReliability": {
+    "max": 20,
+    "score": 17,
+    "notes": [
+      "Scheduler läuft stabil mit LastTaskResult=0 im aktuellen Zustand.",
+      "Smoke-Tests für Guardian sind grün.",
+      "Sporadische Task-Fehler wurden auf lock/contention zurückgeführt und mitigiert."
+    ]
+  },
+  "DecisionSystem": {
+    "max": 10,
+    "score": 6,
+    "notes": [
+      "Klare Rollenhierarchie vorhanden (Meta Codex/Guardian/Autopilot/Observability).",
+      "Entscheidungsnachweise vorhanden, aber noch nicht vollständig formalisiert als einheitlicher Decision Ledger."
+    ]
+  },
+  "Total": {
+    "max": 100,
+    "score": 79,
+    "class": "autonom, stabil"
+  }
+}

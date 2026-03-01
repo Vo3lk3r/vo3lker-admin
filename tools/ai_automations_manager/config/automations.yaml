@@ -1,0 +1,70 @@
+version: 1
+allowlist_bases:
+  - "C:\\Users\\volke\\Vo3lk3r"
+
+state_path: "state/state.json"
+log_dir: "logs"
+
+tasks:
+  - id: "git_guard_status"
+    enabled: true
+    schedule:
+      every_minutes: 10
+    type: "plugin_call"
+    plugin:
+      name: "git_guard"
+      action: "status"
+      args:
+        repo_path: "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check"
+    limits:
+      max_runtime_seconds: 30
+      max_failures_before_pause: 3
+    notify:
+      on_fail: true
+      on_recover: true
+
+  - id: "folder_watch_inbox"
+    enabled: true
+    schedule:
+      every_minutes: 5
+    type: "plugin_call"
+    plugin:
+      name: "file_watch"
+      action: "scan_folder"
+      args:
+        folder: "C:\\Users\\volke\\Vo3lk3r\\00_INBOX"
+        pattern: "*.zip"
+
+  - id: "starter_broker_ensure_running"
+    enabled: true
+    schedule:
+      every_minutes: 5
+    type: "plugin_call"
+    plugin:
+      name: "process_guard"
+      action: "ensure_http_service"
+      args:
+        endpoint: "http://127.0.0.1:8787/health"
+        start_script: "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\tools\\automation_starter_broker\\scripts\\start_broker.ps1"
+        port: 8787
+        timeout_seconds: 3
+    limits:
+      max_runtime_seconds: 20
+      max_failures_before_pause: 3
+
+  - id: "starter_broker_health_local"
+    enabled: true
+    schedule:
+      every_minutes: 5
+    type: "plugin_call"
+    plugin:
+      name: "http_probe"
+      action: "get_json"
+      args:
+        endpoint: "http://127.0.0.1:8787/health"
+        expect_key: "ok"
+        expect_value: true
+        timeout_seconds: 3
+    limits:
+      max_runtime_seconds: 10
+      max_failures_before_pause: 3

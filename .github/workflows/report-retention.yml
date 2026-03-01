@@ -1,0 +1,29 @@
+name: Report Retention
+
+on:
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/report_retention.py --root reports/weekly --keep-days 30
+      - name: Commit cleanup if needed
+        run: |
+          if [ -n "$(git status --porcelain reports/weekly)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add reports/weekly
+            git commit -m "chore(reports): apply weekly retention cleanup"
+            git push
+          else
+            echo "No retention changes."
+          fi

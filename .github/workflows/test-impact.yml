@@ -1,0 +1,24 @@
+name: Test Impact
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  impacted-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/test_impact.py --base origin/main --head HEAD --output reports/impacted_tests.txt
+      - name: Run impacted tests
+        run: |
+          if [ ! -f reports/impacted_tests.txt ]; then
+            echo "No impacted tests file."
+            exit 0
+          fi
+          xargs -a reports/impacted_tests.txt -r python -m pytest -q

@@ -1,0 +1,21 @@
+name: Event Emitter Smoke
+
+on:
+  pull_request:
+    paths:
+      - "tools/emit_ci_event.py"
+      - "schemas/**"
+      - "tools/validate_events.py"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema
+      - run: python tools/emit_ci_event.py --output reports/data/ci_events.jsonl
+      - run: python tools/validate_events.py --schema schemas/event_union.schema.json --input reports/data/ci_events.jsonl

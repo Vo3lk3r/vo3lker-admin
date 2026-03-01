@@ -1,0 +1,30 @@
+name: Branch Protection Policy Audit
+
+on:
+  pull_request:
+    paths:
+      - "config/branch_protection_policy.json"
+      - "tools/branch_protection_report.py"
+      - ".github/workflows/*.yml"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit baseline profile
+        run: python tools/branch_protection_report.py --policy config/branch_protection_policy.json --profile baseline --out reports/branch_protection_report_baseline.json
+      - name: Audit hardened profile
+        run: python tools/branch_protection_report.py --policy config/branch_protection_policy.json --profile hardened --out reports/branch_protection_report_hardened.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-protection-policy-audit
+          path: |
+            reports/branch_protection_report_baseline.json
+            reports/branch_protection_report_hardened.json

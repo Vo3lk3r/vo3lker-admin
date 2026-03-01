@@ -1,0 +1,53 @@
+name: phase14 Compliance Evidence Pack Quarterly
+
+on:
+  schedule:
+    - cron: "50 5 1 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase14-compliance-evidence-pack:
+    name: Build phase14 Quarterly Compliance Evidence Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Build compliance evidence pack
+        run: |
+          python tools/phase14_compliance_evidence_pack.py \
+            --repo-root . \
+            --out-zip reports/phase14/compliance_evidence_pack_latest.zip \
+            --out-json reports/phase14/compliance_evidence_pack_latest.json \
+            --out-md reports/phase14/compliance_evidence_pack_latest.md \
+            --strict
+
+      - name: Upload compliance evidence artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase14-compliance-evidence-pack
+          path: |
+            reports/phase14/compliance_evidence_pack_latest.zip
+            reports/phase14/compliance_evidence_pack_latest.json
+            reports/phase14/compliance_evidence_pack_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit evidence summaries
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase14/compliance_evidence_pack_latest.json reports/phase14/compliance_evidence_pack_latest.md
+          git commit -m "chore(phase14): update quarterly compliance evidence summary" || echo "no changes"
+          git push

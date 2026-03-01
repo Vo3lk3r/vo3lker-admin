@@ -1,0 +1,20 @@
+name: Governance Ledger Hygiene
+
+on:
+  schedule:
+    - cron: "15 7 * * 1"
+  workflow_dispatch:
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/governance_decision_tiers.py --ledger governance/decisions.jsonl --rules config/governance_decision_tiers.json --out reports/governance_decision_tiers.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: governance-ledger-hygiene
+          path: reports/governance_decision_tiers.json

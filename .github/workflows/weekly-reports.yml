@@ -1,0 +1,40 @@
+name: Weekly Reports
+
+on:
+  workflow_dispatch:
+    inputs:
+      period_start:
+        description: "YYYY-MM-DD"
+        required: true
+      period_end:
+        description: "YYYY-MM-DD"
+        required: true
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  build-weekly-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compute period
+        id: period
+        run: |
+          if [ -n "${{ github.event.inputs.period_start }}" ]; then
+            echo "start=${{ github.event.inputs.period_start }}" >> $GITHUB_OUTPUT
+            echo "end=${{ github.event.inputs.period_end }}" >> $GITHUB_OUTPUT
+          else
+            echo "start=$(date -u -d '7 days ago' +%F)" >> $GITHUB_OUTPUT
+            echo "end=$(date -u -d 'yesterday' +%F)" >> $GITHUB_OUTPUT
+          fi
+      - run: pwsh ./tools/make_weekly_reports.ps1 -PeriodStart "${{ steps.period.outputs.start }}" -PeriodEnd "${{ steps.period.outputs.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-reports
+          path: |
+            reports/kpi_snapshot_weekly.json
+            reports/weekly_scorecard.md
+            reports/leadership_weekly_update.md

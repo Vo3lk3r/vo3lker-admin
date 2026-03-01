@@ -1,0 +1,98 @@
+{
+  "required": [
+    {
+      "id": "gate-matrix",
+      "cmd": [
+        "python",
+        "tools/validate_gate_matrix.py",
+        "--matrix",
+        "config/ci_gate_matrix.json"
+      ]
+    },
+    {
+      "id": "decision-ledger-guard",
+      "cmd": [
+        "python",
+        "tools/decision_ledger_guard.py",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
+      ]
+    },
+    {
+      "id": "docs-drift-check",
+      "cmd": [
+        "python",
+        "tools/docs_drift_check.py",
+        "--map",
+        "config/docs_drift_map.json",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
+      ]
+    }
+  ],
+  "warn_only": [
+    {
+      "id": "security-smoke",
+      "cmd": [
+        "python",
+        "tools/security_e2e_smoke.py"
+      ]
+    },
+    {
+      "id": "test-impact-select",
+      "cmd": [
+        "python",
+        "tools/test_impact.py",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}",
+        "--output",
+        "reports/impacted_tests.txt"
+      ]
+    },
+    {
+      "id": "governance-ledger-hygiene",
+      "cmd": [
+        "python",
+        "tools/governance_decision_tiers.py",
+        "--ledger",
+        "governance/decisions.jsonl",
+        "--rules",
+        "config/governance_decision_tiers.json",
+        "--out",
+        "reports/governance_decision_tiers.json"
+      ]
+    },
+    {
+      "id": "duplicate-script-audit",
+      "cmd": [
+        "python",
+        "tools/duplicate_script_audit.py",
+        "--root",
+        "tools",
+        "--out",
+        "reports/duplicate_script_audit.json"
+      ]
+    },
+    {
+      "id": "release-readiness",
+      "cmd": [
+        "python",
+        "tools/release_readiness.py",
+        "--kpi",
+        "reports/kpi_snapshot_weekly.json",
+        "--governance",
+        "reports/governance_decision_tiers.json",
+        "--security",
+        "reports/security_findings_summary.json",
+        "--out",
+        "reports/release_readiness.json"
+      ]
+    }
+  ]
+}
