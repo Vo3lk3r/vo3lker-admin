@@ -7,7 +7,7 @@ Phase: 9 (ACTIVE)
 ## Top 10 (Phase 9 Execution)
 
 1. P9-01: Phase-9 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE9_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P9-02: Phase-9 KPI-Targets aus Phase-8-Baselines ableiten und freigeben.
+2. P9-02: Phase-9 KPI-Targets aus Phase-8-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE9_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
 3. P9-03: Governance-Dashboard um Phase-9 Signale und Trend-Vergleiche erweitern.
 4. P9-04: Risiko-Register-Automation um Phase-9-Exit-Indikatoren erweitern.
 5. P9-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausbauen.
