@@ -6,7 +6,7 @@ Phase: 6 (ACTIVE)
 
 ## Top 10 (Phase 6 Execution)
 
-1. P6-01: Phase-6 Kickoff-Plan mit Scope, Owners und Milestones finalisieren.
+1. P6-01: Phase-6 Kickoff-Plan mit Scope, Owners und Milestones finalisieren. ✅ (`docs/runbooks/PHASE6_KICKOFF_ACCEPTANCE_2026-03-01.md`)
 2. P6-02: Phase-6 KPI-Framework definieren (Reliability, Throughput, MTTR, Gate-Stabilitaet).
 3. P6-03: Runtime-Resilience-Drills fuer echte Recovery-Pfade automatisieren (nicht nur dry-run).
 4. P6-04: Cross-Agent Shared-State Conflict Resolution v2 designen und validatorisch absichern.
