@@ -15,7 +15,7 @@ Phase: 11 (ACTIVE)
 7. P11-07: Cross-Agent-SLO-Burnrate auf Phase-11-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE11_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
 8. P11-08: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE11_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
 9. P11-09: Phase-11 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE11_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P11-10: Phase-11 Exit- und Phase-12 Entry-Gate formal definieren.
+10. P11-10: Phase-11 Exit- und Phase-12 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE11_EXIT_PHASE12_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
 
 ## Entry/Exit Gates
 

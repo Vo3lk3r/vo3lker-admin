@@ -114,6 +114,7 @@
 - `P11-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-11-Ziele kalibriert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P11-08` umgesetzt: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P11-09` umgesetzt: Phase-11 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P11-10` umgesetzt: Phase-11 Exit-/Phase-12 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 
