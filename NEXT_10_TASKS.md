@@ -11,7 +11,7 @@ Phase: 5 (ACTIVE)
 3. P5-03: Semantic-Quality-Robustheit erhöhen (AI/Fallback-Parität + deterministische Heuristik-Tests). ✅ (`docs/runbooks/PHASE5_SEMANTIC_ROBUSTNESS_ACCEPTANCE_2026-03-01.md`)
 4. P5-04: Domain-spezifische Evaluator-Templates einführen (min. 2 neue Evaluator-Profile). ✅ (`docs/runbooks/PHASE5_EVALUATOR_PROFILE_ACCEPTANCE_2026-03-01.md`)
 5. P5-05: Real-time Eval-Feedback in `vo3lkr.ps1 verify` integrieren (kompakte Metrik-Ausgabe). ✅ (`docs/runbooks/PHASE5_VERIFY_EVAL_FEEDBACK_ACCEPTANCE_2026-03-01.md`)
-6. P5-06: Distributed Tracing in Multi-Container-Szenario nachweisen (Trace-Kette + Runbook).
+6. P5-06: Distributed Tracing in Multi-Container-Szenario nachweisen (Trace-Kette + Runbook). ✅ (`docs/runbooks/PHASE5_MULTICONTAINER_TRACE_ACCEPTANCE_2026-03-01.md`)
 7. P5-07: Agent-Test-Suite ausbauen (`tests/test_agents/`) mit Workflow-Integrationstests.
 8. P5-08: Chaos-Resilience-Testpaket fuer Agent-Ausfaelle und Recovery-Pfade erstellen.
 9. P5-09: Performance-Budget pro Agent festlegen und in CI als Governance-Check spiegeln.
