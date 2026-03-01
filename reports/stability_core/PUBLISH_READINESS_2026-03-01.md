@@ -10,6 +10,6 @@
 ## Commands
 ```powershell
 gh auth login -h github.com
-git push -u origin main
+git push -u origin chore/cleanup-quality-gate-basis
 pwsh ./scripts/finalize_cleanup_publish.ps1
 ```
