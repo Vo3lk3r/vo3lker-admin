@@ -72,6 +72,7 @@
 - `P8-04` umgesetzt: Risiko-Register-Automation mit Triage-Regeln und Aging-Alerts fuer Phase 8 eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P8-05` umgesetzt: Cross-Phase Incident-Recovery-Monatsprogramm fuer Phase7/Phase8 operationalisiert (Tool, Tests, Monthly-Workflow, Snapshot).
 - `P8-06` umgesetzt: Eval-Profil-Lifecycle-Gate fuer Phase 8 um Sunset/Archive-Regeln erweitert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
+- `P8-07` umgesetzt: Cross-Agent-SLO-Tracking um Burnrate-Signale erweitert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
