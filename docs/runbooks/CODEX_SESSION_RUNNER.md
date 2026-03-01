@@ -17,6 +17,12 @@ Erwartet ohne Freigabe:
 pwsh ./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1 -Mode minimal -ApprovalToken "APPROVED: EXECUTE"
 ```
 
+## JSON Ausgabe (maschinenlesbar)
+```powershell
+pwsh ./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1 -Mode minimal -Json
+pwsh ./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1 -Mode minimal -Json -ApprovalToken "APPROVED: EXECUTE"
+```
+
 ## Execute via Approval-Datei (Polling)
 ```powershell
 pwsh ./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1 -Mode full -WaitForApproval -ApprovalFile "reports/stability_core/CODEX_APPROVAL_TOKEN.txt"

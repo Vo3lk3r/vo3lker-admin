@@ -25,6 +25,8 @@
   `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode session-runner -RunnerMode minimal`
 - Session runner (execute mit Token):  
   `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode session-runner -RunnerMode minimal -ApprovalToken "APPROVED: EXECUTE"`
+- Session runner (JSON):  
+  `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode session-runner-json -RunnerMode minimal`
 
 ## Generated Reports
 - `reports/stability_core/PUBLISH_READINESS_2026-03-01.md`

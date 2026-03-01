@@ -5,14 +5,15 @@ param(
     [string]$ApprovalFile = "reports/stability_core/CODEX_APPROVAL_TOKEN.txt",
     [switch]$WaitForApproval,
     [int]$ApprovalTimeoutSeconds = 900,
-    [int]$PollSeconds = 5
+    [int]$PollSeconds = 5,
+    [switch]$Json
 )
 
 $ErrorActionPreference = "Stop"
 
-function Write-Info([string]$msg) { Write-Host "[INFO] $msg" }
-function Write-Warn([string]$msg) { Write-Host "[WARN] $msg" }
-function Write-Err([string]$msg) { Write-Host "[ERROR] $msg" }
+function Write-Info([string]$msg) { if (-not $Json) { Write-Host "[INFO] $msg" } }
+function Write-Warn([string]$msg) { if (-not $Json) { Write-Host "[WARN] $msg" } }
+function Write-Err([string]$msg) { if (-not $Json) { Write-Host "[ERROR] $msg" } }
 
 function Resolve-RepoRoot {
     $root = (& git rev-parse --show-toplevel 2>$null).Trim()
@@ -28,10 +29,35 @@ function Run-BatAndCheck {
         [string]$Name
     )
     Write-Info "Run: $Name"
-    & $Path
+    if ($Json) { & $Path *> $null } else { & $Path }
     if ($LASTEXITCODE -ne 0) {
         throw "$Name fehlgeschlagen (ExitCode=$LASTEXITCODE)."
     }
+}
+
+function Emit-JsonResult {
+    param(
+        [int]$ExitCode,
+        [string]$Status,
+        [string]$Phase,
+        [string]$RepoRoot,
+        [string]$Mode,
+        [string]$PreviewPath,
+        [string]$DonePath,
+        [string]$Message
+    )
+    if (-not $Json) { return }
+    $obj = [ordered]@{
+        exit_code = $ExitCode
+        status = $Status
+        phase = $Phase
+        mode = $Mode
+        repo_root = $RepoRoot
+        preview_report = $PreviewPath
+        done_report = $DonePath
+        message = $Message
+    }
+    $obj | ConvertTo-Json -Depth 4
 }
 
 function Get-ApprovalValue {
@@ -126,7 +152,7 @@ $donePath = Join-Path $repoRoot "reports/stability_core/CODEX_SESSION_RUNNER_DON
 try {
     Run-BatAndCheck -Path $stabilityBat -Name "STABILITY_CHECK_SILENT"
     Write-Info "Run: AUTOSTART_STATUS (read-only)"
-    & $statusBat
+    if ($Json) { & $statusBat *> $null } else { & $statusBat }
 
     New-PreviewReport -RepoRoot $repoRoot -OutPath $previewPath
     Write-Info "Preview report: $previewPath"
@@ -135,6 +161,7 @@ try {
     if ($approval -ne "APPROVED: EXECUTE" -and -not $WaitForApproval) {
         Write-Warn "WAITING FOR APPROVAL: EXECUTE"
         Write-Warn "Freigabe-Befehl: APPROVED: EXECUTE"
+        Emit-JsonResult -ExitCode 20 -Status "waiting_approval" -Phase "preview" -RepoRoot $repoRoot -Mode $Mode -PreviewPath $previewPath -DonePath "" -Message "WAITING FOR APPROVAL: EXECUTE"
         exit 20
     }
 
@@ -149,6 +176,7 @@ try {
 
     if ($approval -ne "APPROVED: EXECUTE") {
         Write-Warn "Approval timeout. Token nicht erhalten."
+        Emit-JsonResult -ExitCode 21 -Status "approval_timeout" -Phase "preview" -RepoRoot $repoRoot -Mode $Mode -PreviewPath $previewPath -DonePath "" -Message "Approval timeout"
         exit 21
     }
 
@@ -156,20 +184,22 @@ try {
     if ($Mode -eq "full") {
         if (Test-Path -LiteralPath $cleanupBat) {
             Write-Info "Run: REPORT_CLEANUP"
-            & $cleanupBat
+            if ($Json) { & $cleanupBat *> $null } else { & $cleanupBat }
         }
         if (Test-Path -LiteralPath $mirrorBat) {
             Write-Info "Run: COPY_REPORTS_TO_DESKTOP_ON_DEMAND (best effort)"
-            & $mirrorBat
+            if ($Json) { & $mirrorBat *> $null } else { & $mirrorBat }
         }
     }
 
     Run-BatAndCheck -Path $stabilityBat -Name "STABILITY_CHECK_SILENT (validate)"
     New-ExecutionReport -OutPath $donePath -Mode $Mode
     Write-Info "Done report: $donePath"
+    Emit-JsonResult -ExitCode 0 -Status "ok" -Phase "done" -RepoRoot $repoRoot -Mode $Mode -PreviewPath $previewPath -DonePath $donePath -Message "Session runner completed"
     exit 0
 }
 catch {
     Write-Err $_.Exception.Message
+    Emit-JsonResult -ExitCode 1 -Status "error" -Phase "preflight_or_execute" -RepoRoot $repoRoot -Mode $Mode -PreviewPath $previewPath -DonePath "" -Message $_.Exception.Message
     exit 1
 }

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report", "doctor", "doctor-json", "backup-local-state", "overview", "overview-json", "session-runner")]
+    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report", "doctor", "doctor-json", "backup-local-state", "overview", "overview-json", "session-runner", "session-runner-json")]
     [string]$Mode = "status",
     [ValidateSet("minimal", "full")]
     [string]$RunnerMode = "minimal",
@@ -55,6 +55,17 @@ switch ($Mode) {
         $args = @(
             "-Mode", $RunnerMode,
             "-ApprovalFile", $ApprovalFile
+        )
+        if ($ApprovalToken) { $args += @("-ApprovalToken", $ApprovalToken) }
+        if ($WaitForApproval) { $args += "-WaitForApproval" }
+        & pwsh ./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1 @args
+        exit $LASTEXITCODE
+    }
+    "session-runner-json" {
+        $args = @(
+            "-Mode", $RunnerMode,
+            "-ApprovalFile", $ApprovalFile,
+            "-Json"
         )
         if ($ApprovalToken) { $args += @("-ApprovalToken", $ApprovalToken) }
         if ($WaitForApproval) { $args += "-WaitForApproval" }
