@@ -2,8 +2,10 @@
 
 ## Phase Status
 
-**Current Phase**: **Phase 11 ACTIVE**  
+**Current Phase**: **Phase 12 ACTIVE**  
 **Updated**: 2026-03-01
+**Phase 12 Gate**: [docs/runbooks/PHASE12_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE12_GO_NO_GO_2026-03-01.md)  
+**Phase 12 Activation**: [docs/runbooks/PHASE12_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE12_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 11 Gate**: [docs/runbooks/PHASE11_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE11_GO_NO_GO_2026-03-01.md)  
 **Phase 11 Activation**: [docs/runbooks/PHASE11_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE11_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 10 Gate**: [docs/runbooks/PHASE10_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE10_GO_NO_GO_2026-03-01.md)  
@@ -115,6 +117,7 @@
 - `P11-08` umgesetzt: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P11-09` umgesetzt: Phase-11 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P11-10` umgesetzt: Phase-11 Exit-/Phase-12 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
+- Phase-Transition umgesetzt: Phase 12 formal aktiviert (Go/No-Go = `GO`).
 
 ## Executive Summary
 
