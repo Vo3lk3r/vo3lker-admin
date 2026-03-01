@@ -10,7 +10,7 @@ Phase: 6 (ACTIVE)
 2. P6-02: Phase-6 KPI-Framework definieren (Reliability, Throughput, MTTR, Gate-Stabilitaet). ✅ (`docs/runbooks/PHASE6_KPI_FRAMEWORK_ACCEPTANCE_2026-03-01.md`)
 3. P6-03: Runtime-Resilience-Drills fuer echte Recovery-Pfade automatisieren (nicht nur dry-run). ✅ (`docs/runbooks/PHASE6_RUNTIME_RESILIENCE_ACCEPTANCE_2026-03-01.md`)
 4. P6-04: Cross-Agent Shared-State Conflict Resolution v2 designen und validatorisch absichern. ✅ (`docs/runbooks/PHASE6_SHARED_STATE_V2_ACCEPTANCE_2026-03-01.md`)
-5. P6-05: Eval-Profil-Versionierung und Change-Impact-Analyse in CI integrieren.
+5. P6-05: Eval-Profil-Versionierung und Change-Impact-Analyse in CI integrieren. ✅ (`docs/runbooks/PHASE6_EVAL_PROFILE_IMPACT_ACCEPTANCE_2026-03-01.md`)
 6. P6-06: End-to-End Governance-Dashboard (Phase-4/5/6 Signale) konsolidieren.
 7. P6-07: Operator-Runbooks fuer Eskalation/Incident-Kommunikation auf Phase-6-Stand bringen.
 8. P6-08: Performance-Budget-Trends pro Agent historisieren und Alerting-Schwellen aktivieren.

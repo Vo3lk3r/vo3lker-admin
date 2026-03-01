@@ -42,6 +42,7 @@
 - `P6-02` umgesetzt: KPI-Framework fuer Reliability/Throughput/MTTR/Gate-Stabilitaet definiert und als Baseline versioniert.
 - `P6-03` umgesetzt: Runtime-Resilience-Drills mit realem Recovery-Pfad (Fault-Injection + Backup-Restore + Integritaetscheck) automatisiert.
 - `P6-04` umgesetzt: Shared-State Contract v2 mit expliziter Conflict-Resolution-Policy eingefuehrt, Validator + Tests + Nightly-Check aktiviert.
+- `P6-05` umgesetzt: Eval-Profil-Versionierung mit Change-Impact-Report als blockierendes CI-Gate integriert.
 
 ## Executive Summary
 
