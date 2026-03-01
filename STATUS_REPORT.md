@@ -66,6 +66,7 @@
 - `P7-09` umgesetzt: Phase-7 Midterm-Readiness mit Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P7-10` umgesetzt: Phase-7 Exit/Phase-8 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 - Phase-Transition umgesetzt: Phase 8 formal aktiviert (Go/No-Go = `GO`).
+- `P8-01` umgesetzt: Phase-8 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 
 ## Executive Summary
 
