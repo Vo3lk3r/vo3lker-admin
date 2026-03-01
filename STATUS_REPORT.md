@@ -61,6 +61,7 @@
 - `P7-06` umgesetzt: Eval-Profil-Lifecycle (Promotion/Deprecation) mit Policy-Gate abgesichert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
 - `P7-07` umgesetzt: Cross-Agent-SLO-Tracking mit Owner-Eskalationspfaden operationalisiert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P7-08` umgesetzt: Quartals-Compliance-Evidence-Pack standardisiert (Tool, Tests, Quarterly-Workflow, Snapshot).
+- `P7-09` umgesetzt: Phase-7 Midterm-Readiness mit Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
