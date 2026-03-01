@@ -91,3 +91,44 @@ def test_session_runner_json_with_approval_token():
     assert payload["mode"] == "minimal"
     assert payload["preview_report"]
     assert payload["done_report"]
+
+
+def test_session_runner_json_approval_timeout():
+    """Runner JSON mode should return approval_timeout with exit 21 when wait times out."""
+    if not shutil.which("pwsh"):
+        pytest.skip("pwsh not available")
+    if not isinstance(Path.cwd().anchor, str) or not Path.cwd().anchor:
+        pytest.skip("unexpected runtime environment")
+
+    repo = _repo_root()
+
+    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    if gate.returncode != 0:
+        pytest.skip("stability gate failed; skipping session-runner-json timeout contract test")
+
+    proc = _run(
+        [
+            "pwsh",
+            "./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1",
+            "-Mode",
+            "minimal",
+            "-Json",
+            "-WaitForApproval",
+            "-ApprovalFile",
+            "reports/stability_core/NO_APPROVAL_TOKEN.txt",
+            "-ApprovalTimeoutSeconds",
+            "2",
+            "-PollSeconds",
+            "1",
+        ],
+        cwd=repo,
+        timeout=240,
+    )
+
+    assert proc.returncode == 21, f"unexpected exit={proc.returncode}, stderr={proc.stderr}"
+    payload = json.loads(proc.stdout)
+    assert payload["exit_code"] == 21
+    assert payload["status"] == "approval_timeout"
+    assert payload["phase"] == "preview"
+    assert payload["mode"] == "minimal"
+    assert payload["preview_report"]
