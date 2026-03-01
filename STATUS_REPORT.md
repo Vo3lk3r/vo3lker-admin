@@ -29,6 +29,7 @@
 - `P5-05` umgesetzt: Kompakte Echtzeit-Eval-Metriken in `verify` integriert (Headline + pro Kernmetrik Zaehler im Step-9-Output).
 - `P5-06` umgesetzt: Multi-Container-Trace-Audit inklusive Nightly-Workflow und reproduzierbarer Snapshot-Evidenz eingefuehrt.
 - `P5-07` umgesetzt: Dedizierte Agent-Workflow-Test-Suite unter `tests/test_agents/` eingefuehrt und als blockierender CI-Job (`Agent Workflow Suite`) verankert.
+- `P5-08` umgesetzt: Chaos-Resilience-Testpaket fuer Agent-Ausfall- und Recovery-Pfade eingefuehrt (Tool + Tests + Weekly-Automation).
 
 ## Executive Summary
 
