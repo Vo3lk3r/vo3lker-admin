@@ -1,0 +1,32 @@
+{
+  "profiles": {
+    "baseline": {
+      "required": [
+        "gate-matrix",
+        "decision-ledger-guard",
+        "docs-drift-check"
+      ],
+      "warn_only": [
+        "security-smoke",
+        "test-impact-select",
+        "governance-ledger-hygiene",
+        "duplicate-script-audit",
+        "release-readiness"
+      ]
+    },
+    "hardened": {
+      "required": [
+        "gate-matrix",
+        "decision-ledger-guard",
+        "docs-drift-check",
+        "security-smoke",
+        "test-impact-select",
+        "release-readiness"
+      ],
+      "warn_only": [
+        "governance-ledger-hygiene",
+        "duplicate-script-audit"
+      ]
+    }
+  }
+}

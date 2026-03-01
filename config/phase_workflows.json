@@ -1,0 +1,14 @@
+{
+  "workflows": [
+    {
+      "name": "Phase Governance Dashboard Weekly",
+      "cron": "0 7 * * 1",
+      "script": "tools/phase7_governance_dashboard.py"
+    },
+    {
+      "name": "Phase Incident Recovery Monthly",
+      "cron": "0 8 1 * *",
+      "script": "tools/phase7_incident_recovery_monthly_program.py"
+    }
+  ]
+}

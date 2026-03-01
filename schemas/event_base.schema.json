@@ -1,0 +1,39 @@
+{
+  "$id": "https://vo3lkr.local/schemas/event_base.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EventBase",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "timestamp_utc",
+    "repo",
+    "branch",
+    "commit_sha",
+    "owner",
+    "status",
+    "source"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1 },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "pr",
+        "ci_run",
+        "incident",
+        "eval_run",
+        "security_finding",
+        "governance_check"
+      ]
+    },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "repo": { "type": "string", "minLength": 1 },
+    "branch": { "type": "string", "minLength": 1 },
+    "commit_sha": { "type": "string", "pattern": "^[a-fA-F0-9]{7,40}$" },
+    "owner": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["ok", "warn", "fail"] },
+    "source": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": true
+}

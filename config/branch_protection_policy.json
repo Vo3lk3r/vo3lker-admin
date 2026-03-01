@@ -1,0 +1,47 @@
+{
+  "profiles": {
+    "baseline": {
+      "required_checks": [
+        "Quality Gate Unified",
+        "Decision Ledger Guard",
+        "Docs Drift Check",
+        "Gate Matrix Validate"
+      ],
+      "review_rules": {
+        "required_approvals": 2,
+        "require_codeowners_review": true,
+        "dismiss_stale_reviews": true,
+        "require_conversation_resolution": true
+      },
+      "merge_rules": {
+        "require_linear_history": true,
+        "allow_squash_merge": true,
+        "allow_merge_commit": false,
+        "allow_rebase_merge": true
+      }
+    },
+    "hardened": {
+      "required_checks": [
+        "Quality Gate Unified",
+        "Decision Ledger Guard",
+        "Docs Drift Check",
+        "Gate Matrix Validate",
+        "KPI Data Contract",
+        "Security Smoke",
+        "Test Impact"
+      ],
+      "review_rules": {
+        "required_approvals": 2,
+        "require_codeowners_review": true,
+        "dismiss_stale_reviews": true,
+        "require_conversation_resolution": true
+      },
+      "merge_rules": {
+        "require_linear_history": true,
+        "allow_squash_merge": true,
+        "allow_merge_commit": false,
+        "allow_rebase_merge": true
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "rules": [
+    {
+      "match_any": ["src/", "vo3lkr.ps1"],
+      "require_any": ["README.md", "STATUS_REPORT.md"]
+    },
+    {
+      "match_any": ["eval/"],
+      "require_any": ["docs/EVALUATORS.md", "PHASE_4_5_IMPLEMENTATION.md"]
+    },
+    {
+      "match_any": ["src/tracing.py"],
+      "require_any": ["TRACING.md"]
+    },
+    {
+      "match_any": ["tools/security/", "SECURITY.md", "SECRETS_POLICY.md"],
+      "require_any": ["docs/runbooks/SECRETS_AUDIT.md", "SECURITY.md", "SECRETS_POLICY.md"]
+    },
+    {
+      "match_any": [".github/workflows/"],
+      "require_any": ["STATUS_REPORT.md", "NEXT_10_TASKS.md", "README.md"]
+    },
+    {
+      "match_any": ["governance/", "policies/"],
+      "require_any": ["docs/decision_policy_DE.md", "governance/decisions.jsonl"]
+    }
+  ]
+}

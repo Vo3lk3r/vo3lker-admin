@@ -1,0 +1,22 @@
+name: Workflow Generator Check
+
+on:
+  pull_request:
+    paths:
+      - "config/phase_workflows.json"
+      - "tools/workflow_generator.py"
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/workflow_generator.py --config config/phase_workflows.json --out-dir .github/workflows/generated
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-phase-workflows
+          path: .github/workflows/generated

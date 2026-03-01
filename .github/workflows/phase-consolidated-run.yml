@@ -1,0 +1,21 @@
+name: Phase Consolidated Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Phase number, e.g. 10"
+        required: true
+      topic:
+        description: "kpi-targets|governance-dashboard|risk-register|incident-recovery|eval-lifecycle|slo-burnrate|compliance-pack"
+        required: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/phase_consolidated_runner.py --phase "${{ github.event.inputs.phase }}" --topic "${{ github.event.inputs.topic }}"

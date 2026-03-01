@@ -1,0 +1,43 @@
+name: Quality Gate Unified
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: "Treat warn-only failures as blocking (true/false)"
+        required: false
+        default: "false"
+      profile:
+        description: "Optional rollout profile name (baseline/hardened)"
+        required: false
+        default: ""
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install jsonschema
+      - name: Apply optional rollout profile
+        if: ${{ github.event.inputs.profile != '' }}
+        run: python tools/apply_check_profile.py --profile "${{ github.event.inputs.profile }}"
+      - name: Run quality gate
+        run: |
+          STRICT_FLAG=""
+          if [ "${{ github.event.inputs.strict }}" = "true" ]; then
+            STRICT_FLAG="--strict"
+          fi
+          python tools/quality_gate.py --config config/check_rollout.json --base origin/main --head HEAD --out reports/quality_gate $STRICT_FLAG
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-gate-report
+          path: reports/quality_gate/quality_gate_result.json
