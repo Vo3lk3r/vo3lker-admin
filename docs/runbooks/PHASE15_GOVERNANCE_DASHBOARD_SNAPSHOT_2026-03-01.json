@@ -1,0 +1,84 @@
+{
+  "timestamp_utc": "2026-03-01T15:14:44.095860+00:00",
+  "schema_version": "1.0",
+  "dashboard": "phase15_governance_trend",
+  "overall_status": "partial",
+  "phases": {
+    "phase14_reference": {
+      "status": "partial"
+    },
+    "phase15": {
+      "status": "partial",
+      "signals": {
+        "entry_gate": {
+          "status": "pass",
+          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE15_ENTRY_GATE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "overall_decision": "GO"
+          }
+        },
+        "kpi_targets_approved": {
+          "status": "pass",
+          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE15_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "framework_version": "phase15_kpi_v1",
+            "kpi_count": 4
+          }
+        },
+        "kpi_delta_vs_phase14": {
+          "status": "pass",
+          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE15_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "comparisons": [
+              {
+                "kpi": "reliability_success_rate",
+                "phase14_target": 0.999,
+                "phase15_target": 0.999,
+                "delta": 0.0,
+                "stricter_or_equal": true
+              },
+              {
+                "kpi": "throughput_daily_verifies",
+                "phase14_target": 30,
+                "phase15_target": 31,
+                "delta": 1.0,
+                "stricter_or_equal": true
+              },
+              {
+                "kpi": "mttr_minutes",
+                "phase14_target_max": 16,
+                "phase15_target_max": 15,
+                "delta": -1.0,
+                "stricter_or_equal": true
+              },
+              {
+                "kpi": "gate_stability_pass_rate",
+                "phase14_target": 0.998,
+                "phase15_target": 0.998,
+                "delta": 0.0,
+                "stricter_or_equal": true
+              }
+            ],
+            "status": "pass"
+          }
+        },
+        "phase14_reference_dashboard": {
+          "status": "partial",
+          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE14_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "overall_status": "partial"
+          }
+        },
+        "phase14_midterm_reference": {
+          "status": "partial",
+          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE14_MIDTERM_READINESS_REVIEW_2026-03-01.json",
+          "details": {
+            "overall_decision": "GO_WITH_RISKS",
+            "risk_count": 2,
+            "blocking_fail_count": 0
+          }
+        }
+      }
+    }
+  }
+}
