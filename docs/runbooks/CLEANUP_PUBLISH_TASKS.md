@@ -20,3 +20,11 @@ pwsh ./scripts/uninstall_cleanup_publish_tasks.ps1
 pwsh ./scripts/cleanup_publish_status.ps1
 pwsh ./scripts/finalize_cleanup_publish.ps1
 ```
+
+## Einheitlicher Einstieg
+```powershell
+pwsh ./scripts/ops_cleanup_publish.ps1 -Mode status
+pwsh ./scripts/ops_cleanup_publish.ps1 -Mode refresh-report
+pwsh ./scripts/ops_cleanup_publish.ps1 -Mode install-tasks
+pwsh ./scripts/ops_cleanup_publish.ps1 -Mode finalize
+```

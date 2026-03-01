@@ -1,0 +1,29 @@
+param(
+    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report")]
+    [string]$Mode = "status"
+)
+
+$ErrorActionPreference = "Stop"
+
+switch ($Mode) {
+    "status" {
+        & pwsh ./scripts/cleanup_publish_status.ps1
+        exit $LASTEXITCODE
+    }
+    "finalize" {
+        & pwsh ./scripts/finalize_cleanup_publish.ps1
+        exit $LASTEXITCODE
+    }
+    "install-tasks" {
+        & pwsh ./scripts/install_cleanup_publish_tasks.ps1
+        exit $LASTEXITCODE
+    }
+    "uninstall-tasks" {
+        & pwsh ./scripts/uninstall_cleanup_publish_tasks.ps1
+        exit $LASTEXITCODE
+    }
+    "refresh-report" {
+        & pwsh ./scripts/update_publish_readiness.ps1
+        exit $LASTEXITCODE
+    }
+}
