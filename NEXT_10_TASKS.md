@@ -8,7 +8,7 @@ Phase: 14 (ACTIVE)
 
 1. P14-01: Phase-14 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
 2. P14-02: Phase-14 KPI-Targets aus Phase-13-Baselines ableiten und freigeben. ✅
-3. P14-03: Governance-Dashboard um Phase-14 Signale und Trend-Vergleiche erweitern.
+3. P14-03: Governance-Dashboard um Phase-14 Signale und Trend-Vergleiche erweitern. ✅
 4. P14-04: Risiko-Register-Automation um Phase-14-Exit-Indikatoren erweitern.
 5. P14-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase13/Phase14) ausbauen.
 6. P14-06: Eval-Lifecycle-Gate fuer Phase 14 auf Exit-Kandidaten absichern.
