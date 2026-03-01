@@ -1,0 +1,28 @@
+﻿{
+    "mode":  "preflight",
+    "generated_at":  "2026-03-01T19:02:11.7712952+01:00",
+    "timezone":  "W. Europe Standard Time",
+    "repo_detected":  false,
+    "workspace":  {
+                      "staged":  0,
+                      "unstaged":  0,
+                      "untracked":  0,
+                      "clean":  false
+                  },
+    "staged_file_count":  0,
+    "blocked":  [
+                    {
+                        "severity":  "blocked",
+                        "rule":  "git_repo_missing",
+                        "path":  ".",
+                        "message":  "Kein Git-Repository erkannt. Repo-Guardian kann staged Aenderungen nicht sicher pruefen."
+                    }
+                ],
+    "warnings":  [
+
+                 ],
+    "info":  [
+
+             ],
+    "exit_code":  2
+}
