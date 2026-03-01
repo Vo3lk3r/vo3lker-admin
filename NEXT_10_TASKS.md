@@ -14,7 +14,7 @@ Phase: 9 (ACTIVE)
 6. P9-06: Eval-Lifecycle-Gate fuer Phase 9 auf Exit-Kandidaten absichern. ✅ (`docs/runbooks/PHASE9_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
 7. P9-07: Cross-Agent-SLO-Burnrate auf Phase-9-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE9_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
 8. P9-08: Compliance-Evidence-Pack auf Phase-9 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE9_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
-9. P9-09: Phase-9 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+9. P9-09: Phase-9 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE9_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
 10. P9-10: Phase-9 Exit- und Phase-10 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
