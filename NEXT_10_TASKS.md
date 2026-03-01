@@ -15,7 +15,7 @@ Phase: 8 (ACTIVE)
 7. P8-07: Cross-Agent-SLO-Tracking um SLO-Burnrate-Signale erweitern. ✅ (`docs/runbooks/PHASE8_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
 8. P8-08: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE8_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
 9. P8-09: Phase-8 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE8_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P8-10: Phase-8 Exit- und Phase-9 Entry-Gate formal definieren.
+10. P8-10: Phase-8 Exit- und Phase-9 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE8_EXIT_PHASE9_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
 
 ## Entry/Exit Gates
 

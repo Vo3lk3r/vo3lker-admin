@@ -75,6 +75,7 @@
 - `P8-07` umgesetzt: Cross-Agent-SLO-Tracking um Burnrate-Signale erweitert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P8-08` umgesetzt: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P8-09` umgesetzt: Phase-8 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P8-10` umgesetzt: Phase-8 Exit-/Phase-9 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 
