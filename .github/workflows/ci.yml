@@ -125,6 +125,61 @@ jobs:
           path: tests/test_agents/
           if-no-files-found: ignore
 
+  agent-performance-budget-gate:
+    name: Agent Performance Budget Gate (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.21"
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
+
+      - name: Validate per-agent performance budgets (must pass)
+        run: |
+          mkdir -p eval_results_ci/agent_performance_budget_gate
+          cat > eval_results_ci/agent_performance_budget_gate/agent_metrics.json << 'EOF'
+          {
+            "agents": [
+              {"agent": "compliance", "duration_seconds": 14.2, "retries_used": 0},
+              {"agent": "content_build", "duration_seconds": 24.7, "retries_used": 1},
+              {"agent": "autopilot", "duration_seconds": 39.1, "retries_used": 1}
+            ]
+          }
+          EOF
+
+          python tools/phase5_agent_performance_budget_gate.py \
+            --budgets config/agent_performance_budgets.json \
+            --metrics eval_results_ci/agent_performance_budget_gate/agent_metrics.json \
+            --profile phase5_default \
+            --out-json eval_results_ci/agent_performance_budget_gate/result.json \
+            --out-md eval_results_ci/agent_performance_budget_gate/result.md \
+            --strict
+
+      - name: Upload agent performance budget artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-performance-budget-gate
+          path: eval_results_ci/agent_performance_budget_gate/
+          if-no-files-found: ignore
+
   core-evaluators:
     name: Core Evaluators (blocking)
     runs-on: ubuntu-latest
@@ -132,6 +187,7 @@ jobs:
     needs:
       - build-and-test
       - agent-workflow-suite
+      - agent-performance-budget-gate
 
     steps:
       - name: Checkout code

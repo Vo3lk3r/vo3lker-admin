@@ -1,0 +1,19 @@
+{
+  "agents": [
+    {
+      "agent": "compliance",
+      "duration_seconds": 13.6,
+      "retries_used": 0
+    },
+    {
+      "agent": "content_build",
+      "duration_seconds": 22.4,
+      "retries_used": 1
+    },
+    {
+      "agent": "autopilot",
+      "duration_seconds": 37.9,
+      "retries_used": 1
+    }
+  ]
+}
