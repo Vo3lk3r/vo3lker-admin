@@ -112,6 +112,7 @@
 - `P11-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase10/Phase11) ausgebaut (Tool, Tests, Monthly-Workflow, Snapshot).
 - `P11-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 11 auf Exit-Kandidaten abgesichert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
 - `P11-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-11-Ziele kalibriert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
+- `P11-08` umgesetzt: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 
 ## Executive Summary
 
