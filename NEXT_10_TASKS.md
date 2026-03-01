@@ -7,7 +7,7 @@ Phase: 10 (ACTIVE)
 ## Top 10 (Phase 10 Execution)
 
 1. P10-01: Phase-10 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE10_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P10-02: Phase-10 KPI-Targets aus Phase-9-Baselines ableiten und freigeben.
+2. P10-02: Phase-10 KPI-Targets aus Phase-9-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE10_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
 3. P10-03: Governance-Dashboard um Phase-10 Signale und Trend-Vergleiche erweitern.
 4. P10-04: Risiko-Register-Automation um Phase-10-Exit-Indikatoren erweitern.
 5. P10-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase9/Phase10) ausbauen.

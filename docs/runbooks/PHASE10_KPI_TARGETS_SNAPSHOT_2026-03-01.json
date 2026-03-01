@@ -1,0 +1,39 @@
+{
+  "generated_at_utc": "2026-03-01T04:59:27.549449+00:00",
+  "framework_version": "phase10_kpi_v1",
+  "derived_from": {
+    "framework_version": "phase9_kpi_v1",
+    "source_status": "proposed"
+  },
+  "status": "proposed",
+  "kpis": [
+    {
+      "name": "reliability_success_rate",
+      "derived_from_phase9": true,
+      "target": 0.995,
+      "warning_below": 0.99,
+      "critical_below": 0.983
+    },
+    {
+      "name": "throughput_daily_verifies",
+      "derived_from_phase9": true,
+      "target": 26,
+      "warning_below": 23,
+      "critical_below": 20
+    },
+    {
+      "name": "mttr_minutes",
+      "derived_from_phase9": true,
+      "target_max": 20,
+      "warning_above": 22,
+      "critical_above": 27
+    },
+    {
+      "name": "gate_stability_pass_rate",
+      "derived_from_phase9": true,
+      "target": 0.998,
+      "warning_below": 0.993,
+      "critical_below": 0.986
+    }
+  ]
+}
