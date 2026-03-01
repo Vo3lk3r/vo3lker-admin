@@ -1,26 +1,26 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 6 Activation)
+Status: Active Backlog (Phase 7 Activation)
 Datum: 2026-03-01
-Phase: 6 (ACTIVE)
+Phase: 7 (ACTIVE)
 
-## Top 10 (Phase 6 Execution)
+## Top 10 (Phase 7 Execution)
 
-1. P6-01: Phase-6 Kickoff-Plan mit Scope, Owners und Milestones finalisieren. ✅ (`docs/runbooks/PHASE6_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P6-02: Phase-6 KPI-Framework definieren (Reliability, Throughput, MTTR, Gate-Stabilitaet). ✅ (`docs/runbooks/PHASE6_KPI_FRAMEWORK_ACCEPTANCE_2026-03-01.md`)
-3. P6-03: Runtime-Resilience-Drills fuer echte Recovery-Pfade automatisieren (nicht nur dry-run). ✅ (`docs/runbooks/PHASE6_RUNTIME_RESILIENCE_ACCEPTANCE_2026-03-01.md`)
-4. P6-04: Cross-Agent Shared-State Conflict Resolution v2 designen und validatorisch absichern. ✅ (`docs/runbooks/PHASE6_SHARED_STATE_V2_ACCEPTANCE_2026-03-01.md`)
-5. P6-05: Eval-Profil-Versionierung und Change-Impact-Analyse in CI integrieren. ✅ (`docs/runbooks/PHASE6_EVAL_PROFILE_IMPACT_ACCEPTANCE_2026-03-01.md`)
-6. P6-06: End-to-End Governance-Dashboard (Phase-4/5/6 Signale) konsolidieren. ✅ (`docs/runbooks/PHASE6_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
-7. P6-07: Operator-Runbooks fuer Eskalation/Incident-Kommunikation auf Phase-6-Stand bringen. ✅ (`docs/runbooks/PHASE6_OPERATOR_RUNBOOKS_ACCEPTANCE_2026-03-01.md`)
-8. P6-08: Performance-Budget-Trends pro Agent historisieren und Alerting-Schwellen aktivieren. ✅ (`docs/runbooks/PHASE6_AGENT_PERFORMANCE_TREND_ALERT_ACCEPTANCE_2026-03-01.md`)
-9. P6-09: Phase-6 Midterm-Readiness-Review inkl. Risiko-Register-Update durchfuehren. ✅ (`docs/runbooks/PHASE6_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P6-10: Phase-6 Exit-Kriterien und Phase-7 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE7_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
+1. P7-01: Phase-7 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+2. P7-02: Phase-7 KPI-Targets aus Phase-6-Baselines ableiten und freigeben.
+3. P7-03: Governance-Dashboard um Phase-7-Signale und Trend-Vergleiche erweitern.
+4. P7-04: Risiko-Register-Automation (Triage-Regeln + Aging-Alerts) integrieren.
+5. P7-05: Incident-Recovery-Drills als szenariobasiertes Monatsprogramm ausbauen.
+6. P7-06: Eval-Profil-Lifecycle (Deprecation/Promotion) mit Policy-Gate absichern.
+7. P7-07: Cross-Agent-SLO-Tracking mit Owner-Eskalationspfaden operationalisieren.
+8. P7-08: Compliance-Evidence-Pack fuer Quartals-Review standardisieren.
+9. P7-09: Phase-7 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P7-10: Phase-7 Exit- und Phase-8 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
 
-- Entry Phase 6: Phase-5 Readiness `GO` + Phase-6 Go/No-Go freigegeben. ✅ (`docs/runbooks/PHASE6_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 6 (Ziel): Produktionsnahe Resilience-Nachweise, stabile Governance-Trends und formales Phase-7 Entry-Gate.
+- Entry Phase 7: Phase-6 Exit- und Phase-7 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE7_GO_NO_GO_2026-03-01.md`)
+- Exit Phase 7 (Ziel): Produktionsreife Governance-Automation, risikoarme Trendlage und formales Phase-8 Entry-Gate.
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
