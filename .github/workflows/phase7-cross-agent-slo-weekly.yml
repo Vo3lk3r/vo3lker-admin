@@ -1,0 +1,53 @@
+name: Phase7 Cross Agent SLO Weekly
+
+on:
+  schedule:
+    - cron: "35 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase7-cross-agent-slo:
+    name: Run Phase7 Cross-Agent SLO Tracking
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run cross-agent SLO tracking
+        run: |
+          python tools/phase7_cross_agent_slo_tracking.py \
+            --snapshot-json docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_SNAPSHOT_2026-03-01.json \
+            --trend-alert-json docs/runbooks/PHASE6_AGENT_PERFORMANCE_TREND_ALERT_2026-03-01.json \
+            --policy-json config/phase7_cross_agent_slo_policy.json \
+            --out-json reports/phase7/cross_agent_slo_latest.json \
+            --out-md reports/phase7/cross_agent_slo_latest.md \
+            --strict
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase7-cross-agent-slo
+          path: |
+            reports/phase7/cross_agent_slo_latest.json
+            reports/phase7/cross_agent_slo_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase7/cross_agent_slo_latest.json reports/phase7/cross_agent_slo_latest.md
+          git commit -m "chore(phase7): update cross-agent slo tracking snapshot" || echo "no changes"
+          git push
