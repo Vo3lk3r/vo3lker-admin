@@ -13,7 +13,7 @@ Phase: 14 (ACTIVE)
 5. P14-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase13/Phase14) ausbauen. ✅
 6. P14-06: Eval-Lifecycle-Gate fuer Phase 14 auf Exit-Kandidaten absichern. ✅
 7. P14-07: Cross-Agent-SLO-Burnrate auf Phase-14-SLO-Ziele nachziehen. ✅
-8. P14-08: Compliance-Evidence-Pack auf Phase-14 Release-Readiness ausrichten.
+8. P14-08: Compliance-Evidence-Pack auf Phase-14 Release-Readiness ausrichten. ✅
 9. P14-09: Phase-14 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
 10. P14-10: Phase-14 Exit- und Phase-15 Entry-Gate formal definieren.
 
