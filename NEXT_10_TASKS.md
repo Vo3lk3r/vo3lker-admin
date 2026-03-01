@@ -6,7 +6,7 @@ Phase: 11 (ACTIVE)
 
 ## Top 10 (Phase 11 Execution)
 
-1. P11-01: Phase-11 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+1. P11-01: Phase-11 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE11_KICKOFF_ACCEPTANCE_2026-03-01.md`)
 2. P11-02: Phase-11 KPI-Targets aus Phase-10-Baselines ableiten und freigeben.
 3. P11-03: Governance-Dashboard um Phase-11 Signale und Trend-Vergleiche erweitern.
 4. P11-04: Risiko-Register-Automation um Phase-11-Exit-Indikatoren erweitern.
