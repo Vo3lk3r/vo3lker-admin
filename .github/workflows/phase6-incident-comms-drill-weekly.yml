@@ -1,0 +1,55 @@
+name: Phase6 Incident Comms Drill Weekly
+
+on:
+  schedule:
+    - cron: "15 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  incident-comms-drill:
+    name: Generate Incident Comms Drill Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Generate weekly incident communication pack
+        run: |
+          python tools/phase6_incident_comms_pack.py \
+            --incident-id "DRILL-${{ github.run_id }}" \
+            --severity SEV2 \
+            --summary "Weekly communication drill for operator escalation path" \
+            --impact "No production impact (simulation only)" \
+            --eta-minutes 30 \
+            --channels "ops-bridge,leadership-updates" \
+            --out-json reports/phase6/incident_comms_drill_latest.json \
+            --out-md reports/phase6/incident_comms_drill_latest.md
+
+      - name: Upload incident comms drill artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6-incident-comms-drill
+          path: |
+            reports/phase6/incident_comms_drill_latest.json
+            reports/phase6/incident_comms_drill_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit incident drill artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase6/incident_comms_drill_latest.json reports/phase6/incident_comms_drill_latest.md
+          git commit -m "chore(phase6): update incident comms drill pack" || echo "no changes"
+          git push
