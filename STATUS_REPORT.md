@@ -4,6 +4,7 @@
 
 **Current Phase**: **Phase 13 ACTIVE**  
 **Updated**: 2026-03-01
+**Phase 14 Gate**: [docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md)  
 **Phase 13 Gate**: [docs/runbooks/PHASE13_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE13_GO_NO_GO_2026-03-01.md)  
 **Phase 13 Activation**: [docs/runbooks/PHASE13_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE13_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 12 Gate**: [docs/runbooks/PHASE12_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE12_GO_NO_GO_2026-03-01.md)  
@@ -131,6 +132,16 @@
 - `P12-09` umgesetzt: Phase-12 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
 - `P12-10` umgesetzt: Phase-12 Exit-/Phase-13 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 - Phase-Transition umgesetzt: Phase 13 formal aktiviert (Go/No-Go = `GO`).
+- `P13-01` umgesetzt: Phase-13 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
+- `P13-02` umgesetzt: Phase-13 KPI-Targets aus Phase-12-Baselines abgeleitet und freigegeben.
+- `P13-03` umgesetzt: Governance-Dashboard fuer Phase-13-Signale und KPI-Trendvergleich gegen Phase-12-Baseline eingefuehrt.
+- `P13-04` umgesetzt: Risiko-Register-Automation um Phase-13-Exit-Indikatoren erweitert.
+- `P13-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase12/Phase13) ausgebaut.
+- `P13-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 13 auf Exit-Kandidaten abgesichert.
+- `P13-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-13-Ziele kalibriert.
+- `P13-08` umgesetzt: Compliance-Evidence-Pack auf Phase-13 Release-Readiness ausgerichtet.
+- `P13-09` umgesetzt: Phase-13 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
+- `P13-10` umgesetzt: Phase-13 Exit-/Phase-14 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 

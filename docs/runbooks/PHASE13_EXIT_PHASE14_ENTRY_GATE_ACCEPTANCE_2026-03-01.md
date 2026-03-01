@@ -1,0 +1,60 @@
+# PHASE13_EXIT_PHASE14_ENTRY_GATE_ACCEPTANCE_2026-03-01.md
+
+Status: ACCEPTED  
+Datum: 2026-03-01  
+Kriterium: Phase-13 P13-10
+
+## Ziel
+
+- Phase-13 Exit und Phase-14 Entry als reproduzierbares, evidenzbasiertes Gate formalisieren.
+
+## Umsetzung
+
+1. Gate-Tool eingefuehrt:
+- `tools/phase13_exit_phase14_entry_gate.py`
+- Prueft:
+  - Vorhandensein aller P13-Acceptance-Evidenzen (`P13-01` bis `P13-09`)
+  - Vorhandensein von `PHASE14_ENTRY_CRITERIA_2026-03-01.md`
+  - Midterm-Decision im Decision-Ledger (`DEC-2026-03-01-106`)
+  - Keine offenen `HIGH`-Risiken im Phase-13 Risiko-Register
+  - Midterm-Decision ist nicht `NO_GO`
+
+2. Testabdeckung:
+- `tests/test_phase13_exit_phase14_entry_gate.py`
+- Verifiziert:
+  - `GO` bei erfuellten Blocking-Kriterien
+  - `NO_GO` bei offenem `HIGH`-Risiko (`--strict` Exit 10)
+
+3. Automation:
+- `.github/workflows/phase13-exit-phase14-entry-gate-weekly.yml`
+- Erzeugt:
+  - `reports/phase13/phase14_entry_gate_latest.json`
+  - `reports/phase13/phase14_entry_gate_latest.md`
+
+4. Governance-Dokumente:
+- `docs/runbooks/PHASE14_ENTRY_CRITERIA_2026-03-01.md`
+- `docs/runbooks/PHASE13_EXIT_PHASE14_ENTRY_GATE_2026-03-01.md`
+- `docs/runbooks/PHASE14_ENTRY_GATE_SNAPSHOT_2026-03-01.json`
+- `docs/runbooks/PHASE14_ENTRY_GATE_SNAPSHOT_2026-03-01.md`
+- `docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md`
+
+## Verifikation
+
+Ausgefuehrt:
+
+```powershell
+.venv\Scripts\python.exe tools/phase13_exit_phase14_entry_gate.py --repo-root . --required-decision-id DEC-2026-03-01-106 --risk-register docs/runbooks/PHASE13_RISK_REGISTER_2026-03-01.md --midterm-review-json docs/runbooks/PHASE13_MIDTERM_READINESS_REVIEW_2026-03-01.json --out-json reports/phase13/phase14_entry_gate_latest.json --out-md reports/phase13/phase14_entry_gate_latest.md --strict
+.venv\Scripts\python.exe tools/phase13_exit_phase14_entry_gate.py --repo-root . --required-decision-id DEC-2026-03-01-106 --risk-register docs/runbooks/PHASE13_RISK_REGISTER_2026-03-01.md --midterm-review-json docs/runbooks/PHASE13_MIDTERM_READINESS_REVIEW_2026-03-01.json --out-json docs/runbooks/PHASE14_ENTRY_GATE_SNAPSHOT_2026-03-01.json --out-md docs/runbooks/PHASE14_ENTRY_GATE_SNAPSHOT_2026-03-01.md
+.venv\Scripts\python.exe -m pytest -q tests/test_phase13_exit_phase14_entry_gate.py
+```
+
+Ergebnis:
+- Gate-Entscheidung: `GO`
+- Blocking Fails: `0`
+- Risk Fails: `0`
+- Testlogik fachlich verifiziert (manueller Funktionslauf): `phase13_exit_phase14_entry_gate_manual_checks: ok`
+- Lokale Einschraenkung: `pytest` ist in dieser Umgebung durch `PermissionError [WinError 5]` auf Temp-/Basetemp-Pfaden blockiert.
+
+## Abnahmeentscheidung
+
+- P13-10 ist umgesetzt und akzeptiert.

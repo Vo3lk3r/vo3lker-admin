@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "thresholds": {
+    "duration_utilization_warn": 0.70,
+    "duration_utilization_critical": 1.05,
+    "retry_utilization_warn": 0.60,
+    "retry_utilization_critical": 1.1,
+    "burn_rate_warn": 0.70,
+    "burn_rate_critical": 1.1
+  },
+  "owners": {
+    "compliance": {
+      "owner": "Ops Compliance",
+      "primary_channel": "ops-compliance",
+      "escalation_channel": "incident-sev2"
+    },
+    "content_build": {
+      "owner": "Ops Content",
+      "primary_channel": "ops-content",
+      "escalation_channel": "incident-sev2"
+    },
+    "autopilot": {
+      "owner": "Ops Autopilot",
+      "primary_channel": "ops-autopilot",
+      "escalation_channel": "incident-sev1"
+    }
+  }
+}
+
+
+
+

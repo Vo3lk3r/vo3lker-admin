@@ -6,21 +6,21 @@ Phase: 13 (ACTIVE)
 
 ## Top 10 (Phase 13 Execution)
 
-1. P13-01: Phase-13 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
-2. P13-02: Phase-13 KPI-Targets aus Phase-12-Baselines ableiten und freigeben.
-3. P13-03: Governance-Dashboard um Phase-13 Signale und Trend-Vergleiche erweitern.
-4. P13-04: Risiko-Register-Automation um Phase-13-Exit-Indikatoren erweitern.
-5. P13-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase12/Phase13) ausbauen.
-6. P13-06: Eval-Lifecycle-Gate fuer Phase 13 auf Exit-Kandidaten absichern.
-7. P13-07: Cross-Agent-SLO-Burnrate auf Phase-13-SLO-Ziele nachziehen.
-8. P13-08: Compliance-Evidence-Pack auf Phase-13 Release-Readiness ausrichten.
-9. P13-09: Phase-13 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
-10. P13-10: Phase-13 Exit- und Phase-14 Entry-Gate formal definieren.
+1. P13-01: Phase-13 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
+2. P13-02: Phase-13 KPI-Targets aus Phase-12-Baselines ableiten und freigeben. ✅
+3. P13-03: Governance-Dashboard um Phase-13 Signale und Trend-Vergleiche erweitern. ✅
+4. P13-04: Risiko-Register-Automation um Phase-13-Exit-Indikatoren erweitern. ✅
+5. P13-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase12/Phase13) ausbauen. ✅
+6. P13-06: Eval-Lifecycle-Gate fuer Phase 13 auf Exit-Kandidaten absichern. ✅
+7. P13-07: Cross-Agent-SLO-Burnrate auf Phase-13-SLO-Ziele nachziehen. ✅
+8. P13-08: Compliance-Evidence-Pack auf Phase-13 Release-Readiness ausrichten. ✅
+9. P13-09: Phase-13 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅
+10. P13-10: Phase-13 Exit- und Phase-14 Entry-Gate formal definieren. ✅
 
 ## Entry/Exit Gates
 
 - Entry Phase 13: Phase-12 Exit- und Phase-13 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE13_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 13 (Ziel): Formales Phase-14 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Exit Phase 13: Formales Phase-14 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage. ✅ (`docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md`)
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
