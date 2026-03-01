@@ -1,5 +1,5 @@
 param(
-    [string]$Branch = "chore/cleanup-quality-gate-basis",
+    [string]$Branch = "",
     [string]$Base = "origin/main",
     [string]$Out = "reports/stability_core/PUBLISH_READINESS_2026-03-01.md"
 )
@@ -7,6 +7,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $current = (& git branch --show-current).Trim()
+if (-not $Branch) {
+    $Branch = $current
+}
 $lrRaw = (& git rev-list --left-right --count "$Base...HEAD").Trim()
 $parts = $lrRaw -split "\s+"
 $behind = [int]$parts[0]
