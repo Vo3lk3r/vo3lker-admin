@@ -11,7 +11,7 @@ Phase: 12 (ACTIVE)
 3. P12-03: Governance-Dashboard um Phase-12 Signale und Trend-Vergleiche erweitern. ✅
 4. P12-04: Risiko-Register-Automation um Phase-12-Exit-Indikatoren erweitern. ✅
 5. P12-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase11/Phase12) ausbauen. ✅
-6. P12-06: Eval-Lifecycle-Gate fuer Phase 12 auf Exit-Kandidaten absichern.
+6. P12-06: Eval-Lifecycle-Gate fuer Phase 12 auf Exit-Kandidaten absichern. ✅
 7. P12-07: Cross-Agent-SLO-Burnrate auf Phase-12-SLO-Ziele nachziehen.
 8. P12-08: Compliance-Evidence-Pack auf Phase-12 Release-Readiness ausrichten.
 9. P12-09: Phase-12 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.

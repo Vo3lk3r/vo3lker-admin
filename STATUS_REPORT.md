@@ -123,6 +123,7 @@
 - `P12-03` umgesetzt: Governance-Dashboard fuer Phase-12-Signale und KPI-Trendvergleich gegen Phase-11-Baseline eingefuehrt.
 - `P12-04` umgesetzt: Risiko-Register-Automation um Phase-12-Exit-Indikatoren erweitert.
 - `P12-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase11/Phase12) ausgebaut.
+- `P12-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 12 auf Exit-Kandidaten abgesichert.
 
 ## Executive Summary
 
