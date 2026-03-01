@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "patterns": [
+    "SYSTEM_MAP.md",
+    "ACTION_TODAY.md",
+    "NEXT_10_TASKS.md",
+    "DIFF_SUMMARY.md"
+  ],
+  "snapshot": {
+    "ACTION_TODAY.md": "69308dc124e76bd05b2290169f154a06a43cbb0ba14c6bb1b589f7c84c48438a",
+    "DIFF_SUMMARY.md": "4f2958522686c88fe69df53bd0a6d5371205e9645ad62b1241ff029bd5c44eac",
+    "NEXT_10_TASKS.md": "82f6f064617bd67b13b2c05f6303de0384fe356d49ca8656d944eb43f8dc4d20",
+    "SYSTEM_MAP.md": "b63c7da68478d73cb69cf6752df5c8a5f85b88e4ba79b5cb3356d2859a2f4d9f"
+  }
+}
