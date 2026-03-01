@@ -1,0 +1,53 @@
+# PHASE11_CROSS_AGENT_SLO_BURNRATE_2026-03-01.md
+
+Status: ACTIVE  
+Datum: 2026-03-01  
+Scope: Phase-11 P11-07
+
+## Ziel
+
+- Cross-Agent-SLO-Burnrate auf Phase-11-SLO-Ziele nachziehen.
+
+## Signalquellen
+
+- Agent-Budget-Snapshot:
+  - `docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_SNAPSHOT_2026-03-01.json`
+- Trend-Alerts:
+  - `docs/runbooks/PHASE6_AGENT_PERFORMANCE_TREND_ALERT_2026-03-01.json`
+- Burnrate-Policy + Owner-Mapping:
+  - `config/phase11_cross_agent_slo_policy.json`
+
+## Phase-11 Kalibrierung
+
+- Strengere Warn-Schwellen gegenueber Phase 10:
+  - `duration_utilization_warn`: `0.75` (war `0.8`)
+  - `retry_utilization_warn`: `0.65` (war `0.7`)
+  - `burn_rate_warn`: `0.75` (war `0.8`)
+- Kritisch-Schwellen bleiben auf Phase-10-Niveau:
+  - `duration_utilization_critical`: `1.05`
+  - `retry_utilization_critical`: `1.1`
+  - `burn_rate_critical`: `1.1`
+
+## Artefakte
+
+- Tool:
+  - `tools/phase11_cross_agent_slo_burnrate_tracking.py`
+- Policy:
+  - `config/phase11_cross_agent_slo_policy.json`
+- Tests:
+  - `tests/test_phase11_cross_agent_slo_burnrate_tracking.py`
+- Workflow:
+  - `.github/workflows/phase11-cross-agent-slo-burnrate-weekly.yml`
+- Snapshot:
+  - `docs/runbooks/PHASE11_CROSS_AGENT_SLO_BURNRATE_SNAPSHOT_2026-03-01.json`
+- Latest Reports:
+  - `reports/phase11/cross_agent_slo_burnrate_latest.json`
+  - `reports/phase11/cross_agent_slo_burnrate_latest.md`
+
+## Ergebnis (aktueller Stand)
+
+- `status=warn`
+- `critical_count=0`
+- `warn_count=2`
+- `error_count=0`
+

@@ -12,7 +12,7 @@ Phase: 11 (ACTIVE)
 4. P11-04: Risiko-Register-Automation um Phase-11-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE11_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
 5. P11-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase10/Phase11) ausbauen. ✅ (`docs/runbooks/PHASE11_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
 6. P11-06: Eval-Lifecycle-Gate fuer Phase 11 auf Exit-Kandidaten absichern. ✅ (`docs/runbooks/PHASE11_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
-7. P11-07: Cross-Agent-SLO-Burnrate auf Phase-11-SLO-Ziele nachziehen.
+7. P11-07: Cross-Agent-SLO-Burnrate auf Phase-11-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE11_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
 8. P11-08: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausrichten.
 9. P11-09: Phase-11 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
 10. P11-10: Phase-11 Exit- und Phase-12 Entry-Gate formal definieren.
