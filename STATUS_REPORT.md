@@ -149,6 +149,7 @@
 - `P14-03` umgesetzt: Governance-Dashboard fuer Phase-14-Signale und KPI-Trendvergleich gegen Phase-13-Baseline eingefuehrt.
 - `P14-04` umgesetzt: Risiko-Register-Automation um Phase-14-Exit-Indikatoren erweitert.
 - `P14-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase13/Phase14) ausgebaut.
+- `P14-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 14 auf Exit-Kandidaten abgesichert.
 
 ## Executive Summary
 
