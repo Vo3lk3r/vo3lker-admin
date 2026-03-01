@@ -10,7 +10,7 @@ Phase: 15 (ACTIVE)
 2. P15-02: Phase-15 KPI-Targets aus Phase-14-Baselines ableiten und freigeben. ✅
 3. P15-03: Governance-Dashboard um Phase-15 Signale und Trend-Vergleiche erweitern. ✅
 4. P15-04: Risiko-Register-Automation um Phase-15-Exit-Indikatoren erweitern. ✅
-5. P15-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase14/Phase15) ausbauen.
+5. P15-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase14/Phase15) ausbauen. ✅
 6. P15-06: Eval-Lifecycle-Gate fuer Phase 15 auf Exit-Kandidaten absichern.
 7. P15-07: Cross-Agent-SLO-Burnrate auf Phase-15-SLO-Ziele nachziehen.
 8. P15-08: Compliance-Evidence-Pack auf Phase-15 Release-Readiness ausrichten.
@@ -50,6 +50,7 @@ Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
 8. P4-08: Risiko-Register für verbleibende Eval-Lücken ergänzen. ✅ (`docs/runbooks/PHASE4_EVAL_RISK_REGISTER_2026-03-01.md`)
 9. P4-09: Phase-4 KPI-Dashboard für Ops etablieren. ✅ (`.github/workflows/phase4-kpi-dashboard.yml`)
 10. P4-10: Phase-5 Entry-Kriterien definieren und abstimmen. ✅ (`docs/runbooks/PHASE5_ENTRY_CRITERIA_2026-03-01.md`)
+
 
 
 

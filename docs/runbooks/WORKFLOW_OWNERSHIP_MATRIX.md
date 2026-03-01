@@ -27,5 +27,6 @@ Neue Quality-/Governance-Workflows in `.github/workflows/`.
 | `phase14-midterm-readiness-weekly.yml` | Governance/Ops | Woechentlicher Midterm-Readiness-Review inkl. Risiko-Rebaseline | Workflow deaktivieren |
 | `phase14-exit-phase15-entry-gate-weekly.yml` | Governance/Ops | Woechentliches Exit/Entry-Gate fuer Phase14->Phase15 | Workflow deaktivieren |
 | `phase15-governance-dashboard-weekly.yml` | Governance/Ops | Woechentliches Governance-Dashboard fuer Phase 15 | Workflow deaktivieren |
-| phase15-risk-register-automation-weekly.yml | Governance/Ops | Woechentliche Risiko-Register-Automation fuer Phase 15 | Workflow deaktivieren |
+| `phase15-risk-register-automation-weekly.yml` | Governance/Ops | Woechentliche Risiko-Register-Automation fuer Phase 15 | Workflow deaktivieren |
+| phase15-incident-recovery-monthly.yml | Governance/Ops | Monatliches Cross-Phase Incident-Recovery-Programm fuer Phase14/Phase15 | Workflow deaktivieren |
 
