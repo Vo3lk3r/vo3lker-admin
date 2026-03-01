@@ -54,3 +54,40 @@ def test_session_runner_json_waiting_approval():
     assert payload["phase"] == "preview"
     assert payload["mode"] == "minimal"
     assert payload["preview_report"]
+
+
+def test_session_runner_json_with_approval_token():
+    """Runner JSON mode should return ok with exit 0 when approval token is provided."""
+    if not shutil.which("pwsh"):
+        pytest.skip("pwsh not available")
+    if not isinstance(Path.cwd().anchor, str) or not Path.cwd().anchor:
+        pytest.skip("unexpected runtime environment")
+
+    repo = _repo_root()
+
+    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    if gate.returncode != 0:
+        pytest.skip("stability gate failed; skipping session-runner-json contract test")
+
+    proc = _run(
+        [
+            "pwsh",
+            "./scripts/ops_cleanup_publish.ps1",
+            "-Mode",
+            "session-runner-json",
+            "-RunnerMode",
+            "minimal",
+            "-ApprovalToken",
+            "APPROVED: EXECUTE",
+        ],
+        cwd=repo,
+    )
+
+    assert proc.returncode == 0, f"unexpected exit={proc.returncode}, stderr={proc.stderr}"
+    payload = json.loads(proc.stdout)
+    assert payload["exit_code"] == 0
+    assert payload["status"] == "ok"
+    assert payload["phase"] == "done"
+    assert payload["mode"] == "minimal"
+    assert payload["preview_report"]
+    assert payload["done_report"]
