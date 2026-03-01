@@ -42,3 +42,21 @@ APPROVED: EXECUTE
 - `1` = Fehler
 - `20` = waiting for approval
 - `21` = approval timeout
+
+## JSON Contract
+Pflichtfelder im JSON-Output:
+- `exit_code`
+- `status`
+- `phase`
+- `mode`
+- `repo_root`
+- `preview_report`
+- `done_report`
+- `message`
+
+| status | exit_code | phase | Trigger | done_report |
+|---|---:|---|---|---|
+| `waiting_approval` | 20 | `preview` | Kein Token / kein Wait-Mode | leer |
+| `approval_timeout` | 21 | `preview` | Wait-Mode ohne Token bis Timeout | leer |
+| `ok` | 0 | `done` | Token vorhanden oder im Wait-Mode rechtzeitig erkannt | gesetzt |
+| `error` | 1 | `preflight_or_execute` | Preflight-/Runner-Fehler | leer |
