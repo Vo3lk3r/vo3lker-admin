@@ -9,7 +9,7 @@ Phase: 8 (ACTIVE)
 1. P8-01: Phase-8 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE8_KICKOFF_ACCEPTANCE_2026-03-01.md`)
 2. P8-02: Phase-8 KPI-Targets aus Phase-7-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE8_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
 3. P8-03: Governance-Dashboard um Phase-8 Signale und Trend-Vergleiche erweitern. ✅ (`docs/runbooks/PHASE8_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
-4. P8-04: Risiko-Register-Automation um Phase-8-Exit-Indikatoren erweitern.
+4. P8-04: Risiko-Register-Automation um Phase-8-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE8_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
 5. P8-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien ausbauen.
 6. P8-06: Eval-Lifecycle-Gate um Sunset/Archive-Regeln erweitern.
 7. P8-07: Cross-Agent-SLO-Tracking um SLO-Burnrate-Signale erweitern.
