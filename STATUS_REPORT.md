@@ -7,6 +7,7 @@
 **Phase 7 Gate**: [docs/runbooks/PHASE7_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE7_GO_NO_GO_2026-03-01.md)  
 **Phase 7 Activation**: [docs/runbooks/PHASE7_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE7_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 7 Kickoff**: [docs/runbooks/PHASE7_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE7_KICKOFF_PLAN_2026-03-01.md)
+**Phase 7 KPI Targets**: [docs/runbooks/PHASE7_KPI_TARGETS_2026-03-01.md](docs/runbooks/PHASE7_KPI_TARGETS_2026-03-01.md)
 **Phase 6 Gate**: [docs/runbooks/PHASE6_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE6_GO_NO_GO_2026-03-01.md)  
 **Phase 6 Backlog**: [NEXT_10_TASKS.md](NEXT_10_TASKS.md)
 **Phase 4 Snapshot**: [docs/runbooks/PHASE4_READINESS_REPORT_2026-02-28.md](docs/runbooks/PHASE4_READINESS_REPORT_2026-02-28.md) (`GO`, 10/10)
@@ -53,6 +54,7 @@
 - `P6-10` umgesetzt: Phase-6 Exit-/Phase-7 Entry-Gate formalisiert (Kriterien, Gate-Tool, Tests, Weekly-Gate-Snapshot; aktueller Gate-Stand `GO`).
 - Phase-Transition umgesetzt: Phase 7 formal aktiviert (Go/No-Go = `GO`).
 - `P7-01` umgesetzt: Phase-7 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
+- `P7-02` umgesetzt: Phase-7 KPI-Targets aus Phase-6-Baselines abgeleitet, versioniert und freigegeben.
 
 ## Executive Summary
 

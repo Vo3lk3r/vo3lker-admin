@@ -7,7 +7,7 @@ Phase: 7 (ACTIVE)
 ## Top 10 (Phase 7 Execution)
 
 1. P7-01: Phase-7 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE7_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P7-02: Phase-7 KPI-Targets aus Phase-6-Baselines ableiten und freigeben.
+2. P7-02: Phase-7 KPI-Targets aus Phase-6-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE7_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
 3. P7-03: Governance-Dashboard um Phase-7-Signale und Trend-Vergleiche erweitern.
 4. P7-04: Risiko-Register-Automation (Triage-Regeln + Aging-Alerts) integrieren.
 5. P7-05: Incident-Recovery-Drills als szenariobasiertes Monatsprogramm ausbauen.
