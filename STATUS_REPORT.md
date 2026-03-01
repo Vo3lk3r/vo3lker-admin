@@ -8,6 +8,7 @@
 **Phase 5 Backlog**: [NEXT_10_TASKS.md](NEXT_10_TASKS.md)
 **Phase 4 Snapshot**: [docs/runbooks/PHASE4_READINESS_REPORT_2026-02-28.md](docs/runbooks/PHASE4_READINESS_REPORT_2026-02-28.md) (`GO`, 10/10)
 **Phase 5 Kickoff**: [docs/runbooks/PHASE5_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE5_KICKOFF_PLAN_2026-03-01.md)
+**Phase 5 Readiness**: [docs/runbooks/PHASE5_READINESS_REPORT_2026-03-01.md](docs/runbooks/PHASE5_READINESS_REPORT_2026-03-01.md) (`GO`, 10/10)
 
 ### Phase 4 Progress Update (2026-02-28)
 - `P4-02` umgesetzt: Shared-State Contract v1 als blockierender CI-Job in `.github/workflows/ci.yml` aktiviert (`Shared State Contract (blocking)`).
@@ -31,6 +32,7 @@
 - `P5-07` umgesetzt: Dedizierte Agent-Workflow-Test-Suite unter `tests/test_agents/` eingefuehrt und als blockierender CI-Job (`Agent Workflow Suite`) verankert.
 - `P5-08` umgesetzt: Chaos-Resilience-Testpaket fuer Agent-Ausfall- und Recovery-Pfade eingefuehrt (Tool + Tests + Weekly-Automation).
 - `P5-09` umgesetzt: Agent-spezifische Performance-Budgets definiert und als blockierender CI-Governance-Check (`Agent Performance Budget Gate`) aktiviert.
+- `P5-10` umgesetzt: Phase-5 Readiness-Report abgeschlossen (`GO`) und Phase-6 Entry-Gate formal vorbereitet.
 
 ## Executive Summary
 

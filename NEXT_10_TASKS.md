@@ -15,12 +15,12 @@ Phase: 5 (ACTIVE)
 7. P5-07: Agent-Test-Suite ausbauen (`tests/test_agents/`) mit Workflow-Integrationstests. ✅ (`docs/runbooks/PHASE5_AGENT_TEST_SUITE_ACCEPTANCE_2026-03-01.md`)
 8. P5-08: Chaos-Resilience-Testpaket fuer Agent-Ausfaelle und Recovery-Pfade erstellen. ✅ (`docs/runbooks/PHASE5_CHAOS_RESILIENCE_ACCEPTANCE_2026-03-01.md`)
 9. P5-09: Performance-Budget pro Agent festlegen und in CI als Governance-Check spiegeln. ✅ (`docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_ACCEPTANCE_2026-03-01.md`)
-10. P5-10: Phase-5 Readiness-Report + Phase-6 Entry-Gate vorbereiten (formal GO/NO_GO).
+10. P5-10: Phase-5 Readiness-Report + Phase-6 Entry-Gate vorbereiten (formal GO/NO_GO). ✅ (`docs/runbooks/PHASE5_READINESS_PHASE6_GATE_ACCEPTANCE_2026-03-01.md`)
 
 ## Entry/Exit Gates
 
 - Entry Phase 5: Phase-4 Go/No-Go `GO` + Phase-5 Entry-Kriterien definiert. ✅
-- Exit Phase 5 (Ziel): Eval-Qualitaet auf neuem Niveau (>=80%), belastbare Agent-Resilience, erweiterte Tracing- und Governance-Nachweise.
+- Exit Phase 5 (Ziel): Eval-Qualitaet auf neuem Niveau (>=80%), belastbare Agent-Resilience, erweiterte Tracing- und Governance-Nachweise. ✅ (Readiness Report: `docs/runbooks/PHASE5_READINESS_REPORT_2026-03-01.md`)
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
