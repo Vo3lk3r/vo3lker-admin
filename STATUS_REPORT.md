@@ -30,6 +30,7 @@
 - `P5-06` umgesetzt: Multi-Container-Trace-Audit inklusive Nightly-Workflow und reproduzierbarer Snapshot-Evidenz eingefuehrt.
 - `P5-07` umgesetzt: Dedizierte Agent-Workflow-Test-Suite unter `tests/test_agents/` eingefuehrt und als blockierender CI-Job (`Agent Workflow Suite`) verankert.
 - `P5-08` umgesetzt: Chaos-Resilience-Testpaket fuer Agent-Ausfall- und Recovery-Pfade eingefuehrt (Tool + Tests + Weekly-Automation).
+- `P5-09` umgesetzt: Agent-spezifische Performance-Budgets definiert und als blockierender CI-Governance-Check (`Agent Performance Budget Gate`) aktiviert.
 
 ## Executive Summary
 

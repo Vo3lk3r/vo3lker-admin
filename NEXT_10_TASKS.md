@@ -14,7 +14,7 @@ Phase: 5 (ACTIVE)
 6. P5-06: Distributed Tracing in Multi-Container-Szenario nachweisen (Trace-Kette + Runbook). ✅ (`docs/runbooks/PHASE5_MULTICONTAINER_TRACE_ACCEPTANCE_2026-03-01.md`)
 7. P5-07: Agent-Test-Suite ausbauen (`tests/test_agents/`) mit Workflow-Integrationstests. ✅ (`docs/runbooks/PHASE5_AGENT_TEST_SUITE_ACCEPTANCE_2026-03-01.md`)
 8. P5-08: Chaos-Resilience-Testpaket fuer Agent-Ausfaelle und Recovery-Pfade erstellen. ✅ (`docs/runbooks/PHASE5_CHAOS_RESILIENCE_ACCEPTANCE_2026-03-01.md`)
-9. P5-09: Performance-Budget pro Agent festlegen und in CI als Governance-Check spiegeln.
+9. P5-09: Performance-Budget pro Agent festlegen und in CI als Governance-Check spiegeln. ✅ (`docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_ACCEPTANCE_2026-03-01.md`)
 10. P5-10: Phase-5 Readiness-Report + Phase-6 Entry-Gate vorbereiten (formal GO/NO_GO).
 
 ## Entry/Exit Gates
