@@ -1,6 +1,11 @@
 param(
-    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report", "doctor", "doctor-json", "backup-local-state", "overview", "overview-json")]
-    [string]$Mode = "status"
+    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report", "doctor", "doctor-json", "backup-local-state", "overview", "overview-json", "session-runner")]
+    [string]$Mode = "status",
+    [ValidateSet("minimal", "full")]
+    [string]$RunnerMode = "minimal",
+    [string]$ApprovalToken = "",
+    [string]$ApprovalFile = "reports/stability_core/CODEX_APPROVAL_TOKEN.txt",
+    [switch]$WaitForApproval
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,6 +49,16 @@ switch ($Mode) {
     }
     "overview-json" {
         & pwsh ./scripts/overview_cleanup_publish.ps1 -Json
+        exit $LASTEXITCODE
+    }
+    "session-runner" {
+        $args = @(
+            "-Mode", $RunnerMode,
+            "-ApprovalFile", $ApprovalFile
+        )
+        if ($ApprovalToken) { $args += @("-ApprovalToken", $ApprovalToken) }
+        if ($WaitForApproval) { $args += "-WaitForApproval" }
+        & pwsh ./tools/stability_core/run/CODEX_SESSION_RUNNER.ps1 @args
         exit $LASTEXITCODE
     }
 }
