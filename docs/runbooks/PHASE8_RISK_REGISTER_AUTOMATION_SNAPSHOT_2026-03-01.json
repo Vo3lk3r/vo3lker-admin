@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-03-01T03:01:02.260237+00:00",
+  "schema_version": "1.0",
+  "gate": "phase8_risk_register_automation",
+  "source_risk_register": "docs/runbooks/PHASE7_RISK_REGISTER_2026-03-01.md",
+  "today": "2026-03-01",
+  "overall_status": "pass",
+  "signals": {
+    "risk_table_parsing": {
+      "status": "pass",
+      "details": {
+        "risk_count": 2
+      }
+    },
+    "triage_consistency": {
+      "status": "pass",
+      "details": {
+        "mismatch_count": 0,
+        "mismatches": []
+      }
+    },
+    "aging_alerts": {
+      "status": "pass",
+      "details": {
+        "warn_count": 0,
+        "critical_count": 0,
+        "alerts": []
+      }
+    }
+  },
+  "normalized_risks": [
+    {
+      "id": "R-P7-MID-001",
+      "impact": "Medium",
+      "likelihood": "Medium",
+      "actual_priority": "MED",
+      "expected_priority": "MED",
+      "status": "Open",
+      "target_date": "2026-03-15",
+      "due_in_days": 14
+    },
+    {
+      "id": "R-P7-MID-002",
+      "impact": "Medium",
+      "likelihood": "High",
+      "actual_priority": "MED",
+      "expected_priority": "MED",
+      "status": "Open",
+      "target_date": "2026-03-11",
+      "due_in_days": 10
+    }
+  ]
+}

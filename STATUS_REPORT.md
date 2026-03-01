@@ -69,6 +69,7 @@
 - `P8-01` umgesetzt: Phase-8 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P8-02` umgesetzt: Phase-8 KPI-Targets aus Phase-7-Baselines abgeleitet, versioniert und freigegeben.
 - `P8-03` umgesetzt: Governance-Dashboard fuer Phase-8-Signale und KPI-Trendvergleich gegen Phase-7-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P8-04` umgesetzt: Risiko-Register-Automation mit Triage-Regeln und Aging-Alerts fuer Phase 8 eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
