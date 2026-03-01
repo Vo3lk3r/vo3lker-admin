@@ -59,6 +59,7 @@
 - `P7-04` umgesetzt: Risiko-Register-Automation mit Triage-Regeln und Aging-Alerts eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P7-05` umgesetzt: Szenariobasiertes Incident-Recovery-Monatsprogramm eingefuehrt (Tool, Tests, Monthly-Workflow, Snapshot).
 - `P7-06` umgesetzt: Eval-Profil-Lifecycle (Promotion/Deprecation) mit Policy-Gate abgesichert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
+- `P7-07` umgesetzt: Cross-Agent-SLO-Tracking mit Owner-Eskalationspfaden operationalisiert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
