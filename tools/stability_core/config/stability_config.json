@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "repo_root_default": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check",
+  "desktop_copy_dest": "C:\\Users\\volke\\Desktop\\Info für GPT",
+  "ssot_files": [
+    "SYSTEM_MAP.md",
+    "ACTION_TODAY.md",
+    "NEXT_10_TASKS.md",
+    "DIFF_SUMMARY.md"
+  ],
+  "freeze_list_file": "FREEZE_LIST.md",
+  "freeze_state_file": "state/freeze_hashes.json",
+  "regression_checks": {
+    "local_24x7_exists": true,
+    "local_24x7_paths": [
+      "tools/local_24x7/run/START_SUPERVISOR.bat",
+      "tools/local_24x7/run/STOP_SUPERVISOR.bat",
+      "tools/local_24x7/scripts/loop_supervisor.py"
+    ],
+    "reports_dir": "reports/local_24x7",
+    "must_copy_to_desktop": true
+  }
+}

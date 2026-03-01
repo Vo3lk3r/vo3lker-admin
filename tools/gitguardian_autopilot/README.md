@@ -33,6 +33,19 @@ Wenn die Datei `AUTOPILOT_OFF` im Repo-Root existiert, stoppt `run-once` sofort 
 - Re-Scan nach Staging vor Commit
 - Detaillierte deutsche Logs unter `logs/gitguardian_autopilot/`
 
+## Repo Boundary Model (Zonen)
+- Stable (write-protected): `governance/`, `policies/`, `config/`, `tools/`, `docs/core/`
+- Runtime (allowed writes): `runtime/logs/`, `runtime/reports/`, `runtime/runs/`, `runtime/status/`
+- Sandbox (drift-ignored): `sandbox/patchsets/`, `sandbox/experiments/`, `sandbox/tmp/`
+- Secrets (deny publish): `secrets/` sowie `.env`/`token`/`secret`-Muster per Deny-Globs
+
+### Sandbox Fork Mode
+- STABLE-Änderungen werden nicht direkt gestaged/committed.
+- Guardian erzeugt stattdessen einen Proposal-Fork in `sandbox/patchsets/YYYY-MM-DD_<CHANGE-ID>/`.
+- Pflichtartefakte: `proposed_changes.diff`, `rationale_DE.md`, `risk_assessment_DE.md`, `test_results_DE.md`.
+- Review-Queue-Eintrag wird unter `runtime/runs/REVIEW_QUEUE_PATCH_PROPOSALS_DE.md` ergänzt.
+- STABLE-Übernahme erst nach expliziter Freigabe.
+
 ## Schnellstart
 ```powershell
 # Status

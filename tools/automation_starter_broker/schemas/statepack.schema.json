@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vo3lk3r Statepack",
+  "type": "object",
+  "required": [
+    "meta",
+    "focus",
+    "automations",
+    "blockers",
+    "next_actions"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "date",
+        "mode",
+        "device"
+      ],
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "analysis",
+            "umsetzung"
+          ]
+        },
+        "device": {
+          "type": "string",
+          "enum": [
+            "laptop",
+            "handy"
+          ]
+        },
+        "repo_path": {
+          "type": "string"
+        },
+        "git_head": {
+          "type": "string"
+        }
+      }
+    },
+    "focus": {
+      "type": "string"
+    },
+    "automations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "trigger",
+          "enabled",
+          "last_run",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_run": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "fail",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

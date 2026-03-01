@@ -6,15 +6,37 @@ base_branch: "hauptsächlich"
 allowed_paths:
   - ".github/"
   - "docs/"
+  - "docs/runbooks/"
   - "src/"
   - "tests/"
   - "tools/"
   - "scripts/"
+  - "runtime/"
+  - "policies/"
+  - "state/"
+  - "taskscheduler/"
+  - "VO3LK3R_ROOT_PATCHSET/"
   - "config/"
   - "registers/"
   - "dashboard/"
+  - "governance/"
+  - "codex/"
+  - "vo3lkr_zero_friction_autopilot_pack_v1_3/docs/revenue_engine/"
+write_protected_paths:
+  - "governance/"
+  - "policies/"
+  - "config/"
+  - "tools/"
+  - "docs/core/"
+write_protected_overrides:
+  - "governance/decisions.jsonl"
+  - "governance/decisions_schema.json"
+  - "config/sovereign_mesh.json"
+  - "tools/gitguardian_autopilot/config.yml"
+  - "tools/gitguardian_autopilot/config.example.yml"
 denied_globs:
   - "**/.env"
+  - "**/.env*"
   - "**/.env.*"
   - "**/*.pem"
   - "**/*.key"
@@ -23,6 +45,7 @@ denied_globs:
   - "**/*secret*"
   - "**/*credential*"
   - "**/*password*"
+  - "secrets/**"
   - "**/secrets/**"
   - "**/vault/**"
   - "**/logs/**"
@@ -33,12 +56,17 @@ denied_globs:
   - "**/*.sqlite"
   - "**/*.db"
   - "**/*.csv"   # default block; allow via explicit override list if needed
-allowed_file_overrides: []
+allowed_file_overrides:
+  - ".gitignore"
+  - "governance/decisions.jsonl"
+  - "governance/decisions_schema.json"
+  - "config/sovereign_mesh.json"
 max_file_mb: 3
 checks:
   run_pytest: true
   run_ruff: false
   run_compileall: true
+  timeout_seconds: 300
 commit:
   message_template: "chore(autopilot): safe sync {date} {short_hash}"
   max_files_per_commit: 50
@@ -47,5 +75,24 @@ safety:
   block_if_untracked_outside_allowlist: true
   block_if_any_denied_found: true
   block_if_secret_scan_findings: true
+  block_if_write_protected_changes: false
   panic_file: "AUTOPILOT_OFF"
   lock_file: "AUTOPILOT_LOCK"
+  lock_stale_seconds: 3600
+  runtime_ignore_paths:
+    - "config/sovereign_mesh.json"
+    - "sandbox/"
+  decision_ledger:
+    enforce_for_c_class: true
+    path: "governance/decisions.jsonl"
+    busy_mode: false
+    busy_max_age_hours: 24
+    run_window_pre_minutes: 15
+fork_mode:
+  enabled: true
+  patchsets_dir: "sandbox/patchsets"
+  review_queue_path: "runtime/runs/REVIEW_QUEUE_PATCH_PROPOSALS_DE.md"
+mirror:
+  enabled: true
+  target_dir: "C:\\Users\\volke\\Desktop\\Info für GPT"
+  fallback_dir: "logs/gitguardian_autopilot/mirror_fallback"

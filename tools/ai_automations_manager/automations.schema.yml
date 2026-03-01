@@ -1,0 +1,22 @@
+# automations.schema.yml (human-readable schema)
+version: 1
+allowlist_bases: [ "C:\\Users\\...\\Vo3lk3r" ]
+tasks:
+  - id: "string"
+    enabled: true
+    schedule:
+      every_minutes: 5
+    type: "plugin_call|shell_command"
+    plugin:
+      name: "git_guard|file_watch|..."
+      action: "status|scan|..."
+      args: {}
+    shell:
+      command: "string"
+      allow_shell: false
+    limits:
+      max_runtime_seconds: 60
+      max_failures_before_pause: 3
+    notify:
+      on_fail: true
+      on_recover: true

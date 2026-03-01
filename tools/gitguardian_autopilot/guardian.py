@@ -4,10 +4,12 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fnmatch
+import hashlib
 import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -35,6 +37,14 @@ SECRET_REGEXES = [
 DIFF_RISK_REGEXES = SECRET_REGEXES + [
     re.compile(r"(?i)(api[_-]?key|secret|password|token)\s*[:=]\s*['\"]?[A-Za-z0-9_\-\.]{8,}")
 ]
+C_CLASS_REGEXES: dict[str, re.Pattern[str]] = {
+    "money": re.compile(r"\b(payment|invoice|billing|refund|bank|iban|wire|purchase|budget)\b", re.IGNORECASE),
+    "legal": re.compile(r"\b(legal|law|authority|behoerde|regulatory|contract|terms)\b", re.IGNORECASE),
+    "public": re.compile(r"\b(publish|release|public|announcement|upload|deploy)\b", re.IGNORECASE),
+    "data": re.compile(r"\b(export|share|transfer|dataset|pii|personal\s+data|customer\s+data)\b", re.IGNORECASE),
+    "secrets": re.compile(r"\b(secret|token|password|credential|api[_-]?key|private\s+key)\b", re.IGNORECASE),
+    "irreversible": re.compile(r"\b(drop\s+table|truncate|delete\s+all|irreversible|destroy)\b", re.IGNORECASE),
+}
 
 
 @dataclass
@@ -78,12 +88,31 @@ class Guardian:
                 "tests/",
                 "tools/",
                 "scripts/",
+                "runtime/",
+                "policies/",
                 "config/",
                 "registers/",
                 "dashboard/",
+                "governance/",
+                "codex/",
+            ],
+            "write_protected_paths": [
+                "governance/",
+                "policies/",
+                "config/",
+                "tools/",
+                "docs/core/",
+            ],
+            "write_protected_overrides": [
+                "governance/decisions.jsonl",
+                "governance/decisions_schema.json",
+                "config/sovereign_mesh.json",
+                "tools/gitguardian_autopilot/config.yml",
+                "tools/gitguardian_autopilot/config.example.yml",
             ],
             "denied_globs": [
                 "**/.env",
+                "**/.env*",
                 "**/.env.*",
                 "**/*.pem",
                 "**/*.key",
@@ -115,9 +144,31 @@ class Guardian:
                 "block_if_untracked_outside_allowlist": True,
                 "block_if_any_denied_found": True,
                 "block_if_secret_scan_findings": True,
+                "block_if_write_protected_changes": False,
                 "panic_file": "AUTOPILOT_OFF",
                 "lock_file": "AUTOPILOT_LOCK",
                 "lock_stale_seconds": 3600,
+                "runtime_ignore_paths": [
+                    "config/sovereign_mesh.json",
+                    "sandbox/",
+                ],
+                "decision_ledger": {
+                    "enforce_for_c_class": True,
+                    "path": "governance/decisions.jsonl",
+                    "busy_mode": False,
+                    "busy_max_age_hours": 24,
+                    "run_window_pre_minutes": 15,
+                },
+            },
+            "fork_mode": {
+                "enabled": True,
+                "patchsets_dir": "sandbox/patchsets",
+                "review_queue_path": "runtime/runs/REVIEW_QUEUE_PATCH_PROPOSALS_DE.md",
+            },
+            "mirror": {
+                "enabled": False,
+                "target_dir": r"C:\Users\volke\Desktop\Info für GPT",
+                "fallback_dir": "logs/gitguardian_autopilot/mirror_fallback",
             },
         }
 
@@ -212,11 +263,65 @@ class Guardian:
         status_path, report_path = self._today_paths()
         status_path.write_text(json.dumps(status, indent=2, ensure_ascii=False), encoding="utf-8")
         report_path.write_text("\n".join(report_lines).rstrip() + "\n", encoding="utf-8")
+        self._mirror_outputs(status_path, report_path)
+
+    def _mirror_outputs(self, status_path: Path, report_path: Path) -> None:
+        mirror_cfg = self.config.get("mirror", {})
+        if not isinstance(mirror_cfg, dict) or not mirror_cfg.get("enabled", False):
+            return
+        target_raw = str(mirror_cfg.get("target_dir", "")).strip()
+        if not target_raw:
+            self._audit("WARN", "Mirror aktiv, aber target_dir fehlt.")
+            return
+        target = Path(target_raw)
+        try:
+            target.mkdir(parents=True, exist_ok=True)
+            self._copy_with_retry(status_path, target / status_path.name, mirror_cfg)
+            self._copy_with_retry(report_path, target / report_path.name, mirror_cfg)
+            self._audit("INFO", f"Mirror geschrieben: {target}")
+        except Exception as exc:
+            self._audit("WARN", f"Mirror fehlgeschlagen ({target}): {exc}")
+
+    def _mirror_fallback_dir(self, mirror_cfg: dict[str, Any]) -> Path:
+        raw = str(mirror_cfg.get("fallback_dir", "logs/gitguardian_autopilot/mirror_fallback")).strip()
+        p = Path(raw)
+        return p if p.is_absolute() else (self.repo_root / p)
+
+    def _copy_with_retry(self, src: Path, dst: Path, mirror_cfg: dict[str, Any]) -> None:
+        last_exc: Exception | None = None
+        for _ in range(3):
+            try:
+                shutil.copy2(src, dst)
+                return
+            except PermissionError as exc:
+                last_exc = exc
+                time.sleep(0.2)
+        # Fallback: timestamped filename when the canonical one is locked.
+        if last_exc:
+            stamp = dt.datetime.now().strftime("%H%M%S")
+            fallback = dst.with_name(f"{dst.stem}__{stamp}{dst.suffix}")
+            try:
+                shutil.copy2(src, fallback)
+                return
+            except Exception as exc:
+                last_exc = exc
+        # Final fallback: local repository mirror directory.
+        fb_dir = self._mirror_fallback_dir(mirror_cfg)
+        fb_dir.mkdir(parents=True, exist_ok=True)
+        fb_file = fb_dir / f"{dst.stem}__{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}{dst.suffix}"
+        shutil.copy2(src, fb_file)
+        if last_exc:
+            self._audit("WARN", f"Mirror auf target gesperrt, fallback lokal verwendet: {fb_file} ({last_exc})")
 
     def _risk_from_change(self, change: dict[str, Any]) -> str:
         if change.get("secret_findings") or change.get("denied_matches"):
             return "HIGH"
-        if change.get("outside_allowlist") or change.get("oversized") or change.get("untracked_outside"):
+        if (
+            change.get("outside_allowlist")
+            or change.get("oversized")
+            or change.get("untracked_outside")
+            or change.get("write_protected_changes")
+        ):
             return "MEDIUM"
         return "LOW"
 
@@ -243,14 +348,18 @@ class Guardian:
             s = s[1:]
         return s
 
+    def _normalize_status_path(self, raw_path: str) -> str:
+        p = raw_path.strip()
+        # git porcelain may wrap paths containing spaces in quotes.
+        if len(p) >= 2 and p[0] == '"' and p[-1] == '"':
+            p = p[1:-1].replace('\\"', '"')
+        return self._rel(p)
+
     def _allowed(self, rel_path: str) -> bool:
         rel = self._rel(rel_path)
         if rel in set(self.config.get("allowed_file_overrides", [])):
             return True
-        for allowed in self.config.get("allowed_paths", []):
-            if rel.startswith(self._rel(allowed)):
-                return True
-        return False
+        return any(rel.startswith(self._rel(allowed)) for allowed in self.config.get("allowed_paths", []))
 
     def _denied(self, rel_path: str) -> bool:
         rel = self._rel(rel_path)
@@ -272,6 +381,125 @@ class Guardian:
             if fnmatch.fnmatch(rel, tail):
                 return True
         return False
+
+    def _is_runtime_ignored(self, rel_path: str) -> bool:
+        rel = self._rel(rel_path)
+        ignores = self.config.get("safety", {}).get("runtime_ignore_paths", [])
+        for item in ignores:
+            p = self._rel(str(item))
+            if not p:
+                continue
+            if p.endswith("/"):
+                if rel.startswith(p):
+                    return True
+            elif rel == p:
+                return True
+        return False
+
+    def _is_write_protected(self, rel_path: str) -> bool:
+        rel = self._rel(rel_path)
+        overrides = {self._rel(x) for x in self.config.get("write_protected_overrides", [])}
+        if rel in overrides:
+            return False
+        for item in self.config.get("write_protected_paths", []):
+            p = self._rel(str(item))
+            if not p:
+                continue
+            if p.endswith("/"):
+                if rel.startswith(p):
+                    return True
+            elif rel == p:
+                return True
+        return False
+
+    def _fork_mode_enabled(self) -> bool:
+        cfg = self.config.get("fork_mode", {})
+        return bool(isinstance(cfg, dict) and cfg.get("enabled", False))
+
+    def _proposal_ident(self, write_protected_changes: list[str]) -> tuple[str, str]:
+        today = dt.date.today().isoformat()
+        digest_src = "|".join(sorted(write_protected_changes)).encode("utf-8", errors="ignore")
+        short = hashlib.sha256(digest_src).hexdigest()[:8].upper()
+        change_id = f"CHG-{today.replace('-', '')}-{short}"
+        return today, change_id
+
+    def _proposal_paths(self, write_protected_changes: list[str]) -> tuple[Path, str]:
+        cfg = self.config.get("fork_mode", {})
+        patchsets_dir = self._rel(cfg.get("patchsets_dir", "sandbox/patchsets"))
+        today, change_id = self._proposal_ident(write_protected_changes)
+        proposal_dir = self.repo_root / patchsets_dir / f"{today}_{change_id}"
+        return proposal_dir, change_id
+
+    def _build_stable_diff(self, files: list[str]) -> str:
+        if not files:
+            return ""
+        res = self._git("diff", "--", *files)
+        if res.ok and res.out:
+            return res.out
+        lines = ["# patch.md", "", "Kein klassischer Diff verfuegbar.", "", "## Betroffene Dateien"]
+        lines.extend([f"- `{p}`" for p in files])
+        return "\n".join(lines) + "\n"
+
+    def _append_review_queue(self, *, change_id: str, proposal_rel: str) -> str:
+        cfg = self.config.get("fork_mode", {})
+        queue_rel = self._rel(cfg.get("review_queue_path", "runtime/runs/REVIEW_QUEUE_PATCH_PROPOSALS_DE.md"))
+        queue_path = self.repo_root / queue_rel
+        queue_path.parent.mkdir(parents=True, exist_ok=True)
+        title = f"PATCH PROPOSAL {change_id}"
+        existing = queue_path.read_text(encoding="utf-8", errors="ignore") if queue_path.exists() else ""
+        if title in existing:
+            return queue_rel
+        if not queue_path.exists():
+            queue_path.write_text("# Review Queue Patch Proposals (DE)\n\n", encoding="utf-8")
+        now = dt.datetime.now().isoformat(timespec="seconds")
+        block = [
+            f"## {title}",
+            f"- Zeit: {now}",
+            "- Nutzen: STABLE bleibt write-protected; Änderung als SANDBOX-Patch proposal vorgelegt.",
+            "- Risiko: Ungeprüfte STABLE-Eingriffe werden verhindert; Freigabe bleibt manuell.",
+            "- Tests: Diff/Dateien prüfen, relevante Checks ausführen, dann explizit freigeben.",
+            f"- Proposal-Pfad: `{proposal_rel}`",
+            "- Freigabe: AUSSTEHEND",
+            "",
+        ]
+        with queue_path.open("a", encoding="utf-8") as fh:
+            fh.write("\n".join(block))
+        return queue_rel
+
+    def _create_patch_proposal(self, write_protected_changes: list[str]) -> dict[str, Any] | None:
+        if not self._fork_mode_enabled() or not write_protected_changes:
+            return None
+        proposal_dir, change_id = self._proposal_paths(write_protected_changes)
+        proposal_dir.mkdir(parents=True, exist_ok=True)
+        proposal_rel = self._rel(proposal_dir.relative_to(self.repo_root))
+        (proposal_dir / "proposed_changes.diff").write_text(
+            self._build_stable_diff(write_protected_changes),
+            encoding="utf-8",
+        )
+        (proposal_dir / "rationale_DE.md").write_text(
+            "# Rationale (DE)\n\n"
+            "Write-protected STABLE-Zonen wurden geändert. Daher wird nur ein SANDBOX-Patch-Vorschlag erzeugt.\n\n"
+            "## Betroffene STABLE-Dateien\n"
+            + "\n".join([f"- `{p}`" for p in sorted(write_protected_changes)])
+            + "\n",
+            encoding="utf-8",
+        )
+        (proposal_dir / "risk_assessment_DE.md").write_text(
+            "# Risk Assessment (DE)\n\n"
+            "- Risiko-Level: MEDIUM\n"
+            "- Kontrollmaßnahme: Keine direkte STABLE-Änderung; nur Proposal im SANDBOX-Bereich.\n"
+            "- Freigabe erforderlich: JA (explizit).\n",
+            encoding="utf-8",
+        )
+        (proposal_dir / "test_results_DE.md").write_text(
+            "# Test Results (DE)\n\n"
+            "- Proposal automatisch erzeugt.\n"
+            "- STABLE bleibt unverändert (kein staging von write-protected Dateien).\n"
+            "- Fachreview offen.\n",
+            encoding="utf-8",
+        )
+        queue_rel = self._append_review_queue(change_id=change_id, proposal_rel=proposal_rel)
+        return {"change_id": change_id, "proposal_dir": proposal_rel, "review_queue_path": queue_rel}
 
     def _mask(self, value: str) -> str:
         value = value.strip().replace("\n", " ")
@@ -325,7 +553,7 @@ class Guardian:
             raw_path = line[3:]
             if " -> " in raw_path:
                 raw_path = raw_path.split(" -> ", 1)[1]
-            entries.append({"x": x, "y": y, "path": self._rel(raw_path), "line": line})
+            entries.append({"x": x, "y": y, "path": self._normalize_status_path(raw_path), "line": line})
         return entries
 
     def _collect_changes(self) -> dict[str, Any]:  # noqa: C901
@@ -340,6 +568,7 @@ class Guardian:
         denied: list[str] = []
         oversized: list[str] = []
         untracked_outside: list[str] = []
+        write_protected: list[str] = []
         filename_hits: list[dict[str, str]] = []
         content_hits: list[dict[str, str]] = []
 
@@ -347,9 +576,15 @@ class Guardian:
             p = e["path"]
             if p in internal_runtime_files:
                 continue
-            abs_path = self.repo_root / p
+            if self._is_runtime_ignored(p):
+                continue
             if self._denied(p):
                 denied.append(p)
+                continue
+            if self._is_write_protected(p):
+                write_protected.append(p)
+                continue
+            abs_path = self.repo_root / p
             if not self._allowed(p):
                 outside.append(p)
                 if e["x"] == "?" or e["y"] == "?":
@@ -383,6 +618,7 @@ class Guardian:
             "denied_matches": sorted(set(denied)),
             "oversized": sorted(set(oversized)),
             "untracked_outside": sorted(set(untracked_outside)),
+            "write_protected_changes": sorted(set(write_protected)),
             "secret_findings": filename_hits + content_hits,
         }
 
@@ -494,6 +730,167 @@ class Guardian:
             "staged_secret_findings": findings,
         }
 
+    def _decision_ledger_cfg(self) -> dict[str, Any]:
+        safety = self.config.get("safety", {})
+        dcfg = safety.get("decision_ledger", {})
+        if isinstance(dcfg, dict):
+            return dcfg
+        return {}
+
+    def _parse_iso_timestamp(self, raw: str) -> dt.datetime | None:
+        txt = (raw or "").strip()
+        if not txt:
+            return None
+        if txt.endswith("Z"):
+            txt = txt[:-1] + "+00:00"
+        try:
+            parsed = dt.datetime.fromisoformat(txt)
+        except Exception:
+            return None
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+
+    def _load_ledger_entries(self) -> list[dict[str, Any]]:
+        dcfg = self._decision_ledger_cfg()
+        ledger_rel = self._rel(str(dcfg.get("path", "governance/decisions.jsonl")))
+        ledger_path = self.repo_root / ledger_rel
+        if not ledger_path.exists():
+            return []
+        entries: list[dict[str, Any]] = []
+        for line in ledger_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+            if isinstance(obj, dict):
+                entries.append(obj)
+        return entries
+
+    def _entry_has_required_fields(self, entry: dict[str, Any]) -> bool:
+        decision = str(entry.get("decision", "")).strip()
+        actor = str(entry.get("actor", "")).strip()
+        ts = self._parse_iso_timestamp(str(entry.get("timestamp", "")))
+        risk = str(entry.get("risk_level", "")).strip().upper()
+        return bool(decision and actor and ts and risk in {"LOW", "MED", "HIGH"})
+
+    def _detect_c_class_signals(self, staged_paths: list[str]) -> dict[str, Any]:
+        text_parts: list[str] = []
+        terms: set[str] = set()
+        for rel in staged_paths:
+            text_parts.append(rel)
+            for token in re.split(r"[^a-zA-Z0-9]+", Path(rel).stem.lower()):
+                if len(token) >= 4:
+                    terms.add(token)
+            sdiff = self._git("diff", "--staged", "--", rel)
+            if sdiff.ok and sdiff.out:
+                text_parts.append(sdiff.out)
+        joined = "\n".join(text_parts)
+        categories = [name for name, rex in C_CLASS_REGEXES.items() if rex.search(joined)]
+        return {
+            "is_c_class": bool(categories),
+            "categories": sorted(categories),
+            "terms": sorted(terms),
+        }
+
+    def _entry_matches_signals(self, entry: dict[str, Any], signals: dict[str, Any]) -> bool:
+        decision_text = str(entry.get("decision", ""))
+        context_text = str(entry.get("context", ""))
+        tags = entry.get("tags", [])
+        tags_text = " ".join(tags) if isinstance(tags, list) else str(tags)
+        hay = " ".join([decision_text, context_text, tags_text]).lower()
+        for cat in signals.get("categories", []):
+            if str(cat).lower() in hay:
+                return True
+        return any(term in hay for term in signals.get("terms", [])[:25])
+
+    def _find_fresh_matching_ledger_entry(
+        self, run_started_utc: dt.datetime, signals: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        dcfg = self._decision_ledger_cfg()
+        busy_mode = bool(dcfg.get("busy_mode", False) or os.getenv("VO3LK3R_BUSY_MODE", "").lower() in {"1", "true"})
+        busy_hours = int(dcfg.get("busy_max_age_hours", 24) or 24)
+        run_pre_minutes = int(dcfg.get("run_window_pre_minutes", 15) or 15)
+        if busy_mode:
+            threshold = run_started_utc - dt.timedelta(hours=busy_hours)
+        else:
+            threshold = run_started_utc - dt.timedelta(minutes=run_pre_minutes)
+
+        entries = self._load_ledger_entries()
+        for entry in reversed(entries):
+            if not self._entry_has_required_fields(entry):
+                continue
+            ts = self._parse_iso_timestamp(str(entry.get("timestamp", "")))
+            if not ts or ts < threshold:
+                continue
+            if self._entry_matches_signals(entry, signals):
+                return entry
+        return None
+
+    def _write_decision_card(self, run_started_utc: dt.datetime, signals: dict[str, Any]) -> Path:
+        cards_dir = self.repo_root / "docs" / "runbooks" / "decision_cards"
+        cards_dir.mkdir(parents=True, exist_ok=True)
+        stamp = run_started_utc.strftime("%Y-%m-%d_%H%M%S")
+        card = cards_dir / f"{stamp}__decision_card.md"
+        categories = ", ".join(signals.get("categories", [])) or "unbekannt"
+        lines = [
+            "# Decision Card (C-Klasse)",
+            "",
+            f"- Zeit: {dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"- Betroffene Kategorie(n): {categories}",
+            "",
+            "## Was muss entschieden werden?",
+            "- C-Klasse-Aktion wurde erkannt und ist ohne frischen Ledger-Eintrag blockiert.",
+            "",
+            "## Empfohlene Option",
+            "- Entscheidung jetzt im Decision Ledger loggen und danach run-once erneut starten.",
+            "",
+            "## Risikoerklaerung",
+            "- Ohne dokumentierte Entscheidung fehlt Governance-Nachweis fuer sensible Aktion.",
+            "",
+            "## Befehl zum Loggen",
+            '- `python tools/decision_log_append.py --decision "C-Klasse-Entscheidung ..." --risk_level "MED" --reason "..." --evidence "pfad1,pfad2"`',
+            "",
+            "## Hinweis",
+            "- Keine Secrets oder personenbezogenen Daten im Ledger speichern.",
+        ]
+        card.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+        return card
+
+    def _append_incident(self, severity: str, title: str, detail: str, card_path: Path) -> None:
+        incidents = self.log_dir / "incidents.jsonl"
+        entry = {
+            "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
+            "severity": severity,
+            "title": title,
+            "detail": detail,
+            "decision_card": self._rel(card_path),
+        }
+        with incidents.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def _enforce_c_decision_logging(self, staged_paths: list[str], run_started_utc: dt.datetime) -> dict[str, Any]:
+        dcfg = self._decision_ledger_cfg()
+        if not bool(dcfg.get("enforce_for_c_class", True)):
+            return {"required": False, "blocked": False}
+        signals = self._detect_c_class_signals(staged_paths)
+        if not signals["is_c_class"]:
+            return {"required": False, "blocked": False, "signals": signals}
+        entry = self._find_fresh_matching_ledger_entry(run_started_utc, signals)
+        if entry:
+            return {"required": True, "blocked": False, "signals": signals, "ledger_entry": entry}
+        card = self._write_decision_card(run_started_utc, signals)
+        self._append_incident(
+            "MEDIUM",
+            "C-Klasse ohne frischen Ledger-Eintrag blockiert",
+            "Enforcement hat eine sensible Aktion vor Ausfuehrung gestoppt.",
+            card,
+        )
+        return {"required": True, "blocked": True, "signals": signals, "decision_card": self._rel(card)}
+
     def _run_checks(self) -> list[dict[str, Any]]:
         checks_cfg = self.config.get("checks", {})
         timeout = int(checks_cfg.get("timeout_seconds", 300))
@@ -576,12 +973,14 @@ class Guardian:
 
     def cmd_status(self) -> int:
         change = self._collect_changes()
+        proposal = self._create_patch_proposal(change["write_protected_changes"])
         payload = self._status_payload(
             "status",
             {
                 "ergebnis": "ok",
                 "risiko": self._risk_from_change(change),
                 "naechste_schritte": self._next_steps_default(False),
+                "patch_proposal": proposal,
                 **change,
             },
         )
@@ -596,6 +995,7 @@ class Guardian:
             f"- Außerhalb Allowlist: {len(change['outside_allowlist'])}",
             f"- Denied-Treffer: {len(change['denied_matches'])}",
             f"- Secret-Findings: {len(change['secret_findings'])}",
+            f"- Write-Protected Änderungen: {len(change['write_protected_changes'])}",
         ]
         self._append_next_steps(lines, payload["naechste_schritte"])
         self._write_daily(payload, lines)
@@ -605,6 +1005,7 @@ class Guardian:
 
     def cmd_scan(self) -> int:
         change = self._collect_changes()
+        proposal = self._create_patch_proposal(change["write_protected_changes"])
         findings = change["secret_findings"]
         blocked = bool(findings)
         payload = self._status_payload(
@@ -613,6 +1014,7 @@ class Guardian:
                 "ergebnis": "blockiert" if blocked else "ok",
                 "risiko": "HIGH" if blocked else self._risk_from_change(change),
                 "naechste_schritte": self._next_steps_default(blocked),
+                "patch_proposal": proposal,
                 **change,
             },
         )
@@ -631,6 +1033,7 @@ class Guardian:
 
     def cmd_plan(self) -> int:
         change = self._collect_changes()
+        proposal = self._create_patch_proposal(change["write_protected_changes"])
         reasons: list[str] = []
         safe = list(change["allowed_candidates"])
         if change["outside_allowlist"]:
@@ -646,7 +1049,6 @@ class Guardian:
             and change["untracked_outside"]
         ):
             reasons.append("Untracked außerhalb Allowlist vorhanden")
-
         blocked = bool(reasons)
         payload = self._status_payload(
             "plan",
@@ -655,10 +1057,21 @@ class Guardian:
                 "risiko": "HIGH" if blocked else self._risk_from_change(change),
                 "naechste_schritte": self._next_steps_default(blocked),
                 "planung": {"safe_candidates": safe, "blocker": reasons},
+                "patch_proposal": proposal,
                 **change,
             },
         )
         lines = ["# GitGuardian Plan", "", "## Geplante Dateien", *[f"- `{p}`" for p in safe[:200]]]
+        if proposal:
+            lines.extend(
+                [
+                    "",
+                    "## Patch Proposal",
+                    f"- Change-ID: `{proposal['change_id']}`",
+                    f"- Proposal-Pfad: `{proposal['proposal_dir']}`",
+                    f"- Review-Queue: `{proposal['review_queue_path']}`",
+                ]
+            )
         if reasons:
             lines.extend(["", "## Blocker", *[f"- {r}" for r in reasons]])
         else:
@@ -716,6 +1129,7 @@ class Guardian:
         return 0
 
     def cmd_run_once(self) -> int:  # noqa: C901
+        run_started_utc = dt.datetime.now(dt.timezone.utc)
         lock_ok, lock = self._acquire_lock()
         if not lock_ok:
             self._audit("WARN", "Run abgebrochen: Lock aktiv")
@@ -776,6 +1190,7 @@ class Guardian:
                 return 0
 
             change = self._collect_changes()
+            proposal = self._create_patch_proposal(change["write_protected_changes"])
             blockers: list[str] = []
             if change["outside_allowlist"]:
                 blockers.append("Dateien außerhalb der Allowlist")
@@ -790,7 +1205,6 @@ class Guardian:
                 and change["untracked_outside"]
             ):
                 blockers.append("Untracked außerhalb Allowlist")
-
             safe_candidates = [
                 p for p in change["allowed_candidates"] if p not in set(change["denied_matches"] + change["oversized"])
             ]
@@ -803,6 +1217,7 @@ class Guardian:
                         "risiko": "HIGH",
                         "naechste_schritte": self._next_steps_default(True),
                         "blocker": blockers,
+                        "patch_proposal": proposal,
                         **change,
                     },
                 )
@@ -830,15 +1245,36 @@ class Guardian:
 
             staged = self._stage_safe(safe_candidates)
             if not staged:
+                if proposal:
+                    next_steps = [
+                        "PATCH PROPOSAL in sandbox/patchsets prüfen.",
+                        "Review-Queue-Eintrag prüfen und explizit freigeben/ablehnen.",
+                        "STABLE erst nach Freigabe manuell aktualisieren.",
+                    ]
+                    result = "proposal_pending"
+                else:
+                    next_steps = self._next_steps_default(False)
+                    result = "nichts_zu_tun"
                 payload = self._status_payload(
                     "run-once",
                     {
-                        "ergebnis": "nichts_zu_tun",
-                        "risiko": "LOW",
-                        "naechste_schritte": self._next_steps_default(False),
+                        "ergebnis": result,
+                        "risiko": self._risk_from_change(change),
+                        "naechste_schritte": next_steps,
+                        "patch_proposal": proposal,
                     },
                 )
                 lines = ["# GitGuardian Lauf", "", "Keine sicheren Änderungen zum Commit gefunden."]
+                if proposal:
+                    lines.extend(
+                        [
+                            "",
+                            "## Patch Proposal",
+                            f"- Change-ID: `{proposal['change_id']}`",
+                            f"- Proposal-Pfad: `{proposal['proposal_dir']}`",
+                            f"- Review-Queue: `{proposal['review_queue_path']}`",
+                        ]
+                    )
                 self._append_next_steps(lines, payload["naechste_schritte"])
                 self._write_daily(payload, lines)
                 self._audit("INFO", "Keine Änderungen zum Commit")
@@ -892,6 +1328,40 @@ class Guardian:
                 self._write_daily(payload, lines)
                 self._audit("WARN", f"Blockiert nach Staging: {', '.join(post_stage_blockers)}")
                 print("Blockiert nach Staging. Details im Report.")
+                return 1
+
+            c_enforce = self._enforce_c_decision_logging(staged, run_started_utc)
+            if c_enforce.get("blocked", False):
+                self._unstage_files(staged)
+                categories = ", ".join(c_enforce.get("signals", {}).get("categories", [])) or "unbekannt"
+                payload = self._status_payload(
+                    "run-once",
+                    {
+                        "ergebnis": "blockiert_c_decision_ledger",
+                        "risiko": "MEDIUM",
+                        "naechste_schritte": [
+                            "Decision Card lesen und Entscheidung im Ledger loggen.",
+                            "run-once danach erneut starten.",
+                        ],
+                        "blocker": ["C-Klasse-Aktion ohne frischen Ledger-Eintrag"],
+                        "c_enforcement": c_enforce,
+                    },
+                )
+                lines = [
+                    "# GitGuardian Lauf",
+                    "",
+                    "Blockiert: C-Klasse-Aktion ohne frischen Ledger-Eintrag.",
+                    "",
+                    f"- Kategorie(n): {categories}",
+                    f"- Decision Card: `{c_enforce.get('decision_card', 'n/a')}`",
+                    "",
+                    "## Wie weiter?",
+                    '- `python tools/decision_log_append.py --decision "..." --risk_level "MED" --reason "..." --evidence "pfad"`',
+                ]
+                self._append_next_steps(lines, payload["naechste_schritte"])
+                self._write_daily(payload, lines)
+                self._audit("WARN", "C-Klasse-Enforcement hat Ausfuehrung blockiert")
+                print("Blockiert: C-Klasse ohne frischen Ledger-Eintrag.")
                 return 1
 
             checks = self._run_checks()
