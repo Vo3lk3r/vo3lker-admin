@@ -46,6 +46,7 @@
 - `P6-06` umgesetzt: End-to-End Governance-Dashboard fuer Phase 4/5/6 konsolidiert (Tool + Weekly-Workflow + Snapshot-Evidenz).
 - `P6-07` umgesetzt: Phase-6 Operator-Runbook fuer Eskalation/Incident-Kommunikation inkl. Comms-Pack-Tool, Tests und Weekly-Drill eingefuehrt.
 - `P6-08` umgesetzt: Agent-Performance-Budget-Trends historisiert und Alerting-Schwellen (warn/critical) mit Weekly-Automation aktiviert.
+- `P6-09` umgesetzt: Midterm-Readiness-Review durchgefuehrt und Phase-6 Risiko-Register mit offenen Risiken aktualisiert (`GO_WITH_RISKS`).
 
 ## Executive Summary
 
