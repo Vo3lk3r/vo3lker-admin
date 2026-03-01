@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version')]
+  [ValidateSet('audit', 'bootstrap', 'verify', 'autopilot', 'automations-manager-once', 'automations-manager:install', 'automations-manager:install-safe', 'automations-manager:install-active', 'automations-manager:up-safe', 'automations-manager:up-active', 'automations-manager:down', 'automations-manager:uninstall', 'automations-manager:status', 'automations-manager:status-admin', 'automations-manager:status-json', 'automations-manager:status-prometheus', 'automations-manager:snapshot', 'automations-manager:gate', 'automations-manager:doctor', 'automations-manager:run-now', 'automations-manager:pause', 'automations-manager:resume', 'automations-manager:broker-start', 'automations-manager:broker-stop', 'automations-manager:broker-status', 'automations-manager:broker-status-prometheus', 'automations-manager:broker-smoke', 'paths', 'cleanup', 'help', 'doctor', 'doctor:install', 'meta:governor', 'version')]
   [string]$Command = 'help',
 
   [switch]$Overwrite,
@@ -1271,7 +1271,8 @@ function Invoke-Verify {
     @{ Name = 'Patches size guard (patches/ <= limit)'; Skip = $false },
     @{ Name = 'Governance audit (vo3lkr.ps1 audit)'; Skip = [bool]$SkipAudit },
     @{ Name = 'Build statepack (git archive)'; Skip = [bool]$SkipStatepack },
-    @{ Name = 'Evaluation metrics (eval/evaluation.py)'; Skip = $false }
+    @{ Name = 'Evaluation metrics (eval/evaluation.py)'; Skip = $false },
+    @{ Name = 'Automations manager gate'; Skip = $false }
   )
 
   $startedAt = Get-Date
@@ -1280,6 +1281,15 @@ function Invoke-Verify {
   $qualityGateStrict = $false
   $qualityGateExit = $null
   $qualityGateStatus = $null
+  $automationsGateStrict = $null
+  $automationsGateExit = $null
+  $automationsGateStatus = $null
+  $automationsGatePass = $null
+  $automationsGateReasons = @()
+  $automationsGateSeconds = $null
+  $automationsGateMode = $null
+  $automationsGateMaxStale = $null
+  $automationsGateSourceStatusFile = $null
 
   $inputAbs = if ([System.IO.Path]::IsPathRooted($InputPath)) {
     [System.IO.Path]::GetFullPath($InputPath)
@@ -1334,6 +1344,60 @@ function Invoke-Verify {
         exit_code = $ExitCode
         message   = $Message
       }) | Out-Null
+  }
+
+  function Write-EvalCompactFeedback {
+    param(
+      [Parameter(Mandatory = $true)][psobject]$SummaryData,
+      [Parameter(Mandatory = $true)][int]$EvalExitCode
+    )
+
+    $overallPct = $null
+    if ($null -ne $SummaryData.overall_pass_rate_percent) {
+      $overallPct = [double]$SummaryData.overall_pass_rate_percent
+    }
+    elseif ($null -ne $SummaryData.overall_pass_rate) {
+      $overallPct = [Math]::Round(([double]$SummaryData.overall_pass_rate) * 100, 1)
+    }
+
+    $corePct = $null
+    if ($null -ne $SummaryData.core_overall_pass_rate) {
+      $corePct = [Math]::Round(([double]$SummaryData.core_overall_pass_rate) * 100, 1)
+    }
+
+    $govPct = $null
+    if ($null -ne $SummaryData.governance_overall_pass_rate) {
+      $govPct = [Math]::Round(([double]$SummaryData.governance_overall_pass_rate) * 100, 1)
+    }
+
+    $semanticMode = if ($SummaryData.semantic_mode) { [string]$SummaryData.semantic_mode } else { 'unknown' }
+    $datasetType = if ($SummaryData.dataset_type) { [string]$SummaryData.dataset_type } else { 'unknown' }
+    $totalEvaluated = if ($null -ne $SummaryData.total_evaluated) { [int]$SummaryData.total_evaluated } else { 0 }
+
+    $headline = "[EVAL] exit={0} mode={1} dataset={2} total={3}" -f $EvalExitCode, $semanticMode, $datasetType, $totalEvaluated
+    if ($null -ne $overallPct) { $headline += (" overall={0}%" -f $overallPct) }
+    if ($null -ne $corePct) { $headline += (" core={0}%" -f $corePct) }
+    if ($null -ne $govPct) { $headline += (" governance={0}%" -f $govPct) }
+    Write-Host $headline -ForegroundColor Cyan
+
+    $metricOrder = @('step_accuracy', 'data_integrity', 'completion_rate', 'semantic_quality')
+    foreach ($metricName in $metricOrder) {
+      $m = $SummaryData.metrics.$metricName
+      if ($null -eq $m) { continue }
+
+      $p = [int]($m.pass ?? 0)
+      $pa = [int]($m.partial ?? 0)
+      $f = [int]($m.fail ?? 0)
+      $s = [int]($m.skipped ?? 0)
+      $n = if ($null -ne $m.counted) { [int]$m.counted } else { ($p + $pa + $f) }
+      $line = "[EVAL] {0}: p={1} pa={2} f={3} s={4} n={5}" -f $metricName, $p, $pa, $f, $s, $n
+      $color = if ($f -gt 0) { 'Yellow' } elseif ($pa -gt 0) { 'DarkYellow' } else { 'DarkCyan' }
+      Write-Host $line -ForegroundColor $color
+    }
+
+    if ($null -ne $overallPct -and $overallPct -lt 30) {
+      Write-Host "[WARN] Pass-rate below 30% threshold. Review evaluation results." -ForegroundColor Yellow
+    }
   }
 
   function Run-Step {
@@ -1504,20 +1568,52 @@ function Invoke-Verify {
         $global:LASTEXITCODE = 0
       }
 
-      # Extract pass-rate from summary if available
+      # Extract compact realtime metrics from summary if available
       if (Test-Path -LiteralPath $evalSummary) {
         try {
           $summaryData = Get-Content -LiteralPath $evalSummary -Raw | ConvertFrom-Json
-          $passRate = $summaryData.overall_pass_rate_percent
-          if ($null -ne $passRate) {
-            Write-Host "[INFO] Overall pass-rate: $passRate%" -ForegroundColor Cyan
-            if ($passRate -lt 30) {
-              Write-Host "[WARN] Pass-rate below 30% threshold. Review evaluation results." -ForegroundColor Yellow
-            }
-          }
+          Write-EvalCompactFeedback -SummaryData $summaryData -EvalExitCode $evalExit
         }
         catch {
           # Silently ignore parse errors
+        }
+      }
+    }
+
+    # Step 10: automations manager gate (non-blocking by default; strict in CI/StrictGate=true)
+    $gateStrict = $false
+    if ($strictGateBool -eq $true -or $CI) {
+      $gateStrict = $true
+    }
+    $automationsGateStrict = $gateStrict
+    $gateModeLabel = if ($gateStrict) { 'strict' } else { 'non-blocking' }
+    $step10Name = "{0} ({1})" -f $steps[9].Name, $gateModeLabel
+    $step10Cmd = "pwsh ./vo3lkr.ps1 automations-manager:snapshot ($gateModeLabel)"
+    Run-Step -Index 10 -Total $total -Name $step10Name -Skip $steps[9].Skip -CommandDisplay $step10Cmd -Action {
+      & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'vo3lkr.ps1') 'automations-manager:snapshot'
+      $gateExit = if ($LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
+
+      $gateSummaryPath = Join-Path $RepoRoot 'output\AUTOMATIONS_MANAGER_GATE.json'
+      if (Test-Path -LiteralPath $gateSummaryPath) {
+        try {
+          $gateSummary = Get-Content -LiteralPath $gateSummaryPath -Raw | ConvertFrom-Json
+          $automationsGatePass = $gateSummary.pass
+          $automationsGateReasons = @($gateSummary.reasons)
+          $automationsGateSeconds = $gateSummary.seconds_since_last_run
+          $automationsGateMode = $gateSummary.mode
+        }
+        catch {
+          # keep gate summary fields nullable if parsing fails
+        }
+      }
+
+      if ($gateExit -ne 0) {
+        if ($gateStrict) {
+          throw "Automations manager snapshot/gate failed with exit code $gateExit (strict mode)"
+        }
+        else {
+          Write-Host "[WARN] Automations manager snapshot/gate failed with exit code $gateExit (non-critical)" -ForegroundColor Yellow
+          $global:LASTEXITCODE = 0
         }
       }
     }
@@ -1552,6 +1648,26 @@ function Invoke-Verify {
       $qualityGateStatus = $qualityGateStep.status
       if ($null -eq $qualityGateExit) { $qualityGateExit = $qualityGateStep.exit_code }
     }
+    $automationsGateStep = $stepsOut | Where-Object { $_.name -like 'Automations manager gate*' } | Select-Object -First 1
+    if ($automationsGateStep) {
+      $automationsGateStatus = $automationsGateStep.status
+      if ($null -eq $automationsGateExit) { $automationsGateExit = $automationsGateStep.exit_code }
+    }
+    $gateSummaryPathFinal = Join-Path $RepoRoot 'output\AUTOMATIONS_MANAGER_GATE.json'
+    if (Test-Path -LiteralPath $gateSummaryPathFinal) {
+      try {
+        $gateSummaryFinal = Get-Content -LiteralPath $gateSummaryPathFinal -Raw | ConvertFrom-Json
+        $automationsGatePass = $gateSummaryFinal.pass
+        $automationsGateReasons = @($gateSummaryFinal.reasons)
+        $automationsGateSeconds = $gateSummaryFinal.seconds_since_last_run
+        $automationsGateMode = $gateSummaryFinal.mode
+        $automationsGateMaxStale = $gateSummaryFinal.max_stale_seconds
+        $automationsGateSourceStatusFile = $gateSummaryFinal.source_status_file
+      }
+      catch {
+        # keep nullable on parse failure
+      }
+    }
 
     $summary = [pscustomobject]@{
       verify_version = 1
@@ -1573,6 +1689,17 @@ function Invoke-Verify {
         exit_code = $qualityGateExit
         status    = $qualityGateStatus
       }
+      automations_gate = [pscustomobject]@{
+        strict                 = [bool]$automationsGateStrict
+        exit_code              = $automationsGateExit
+        status                 = $automationsGateStatus
+        pass                   = $automationsGatePass
+        reasons                = $automationsGateReasons
+        max_stale_seconds      = $automationsGateMaxStale
+        seconds_since_last_run = $automationsGateSeconds
+        mode                   = $automationsGateMode
+        source_status_file     = $automationsGateSourceStatusFile
+      }
       steps          = $stepsOut
       failure        = $failureMessage
     }
@@ -1589,6 +1716,800 @@ function Invoke-Verify {
   if ($failure) {
     throw $failure
   }
+}
+
+function Invoke-AutomationsManagerOnce {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $managerRoot = Join-Path $RepoRoot 'tools/ai_automations_manager'
+  if (-not (Test-Path -LiteralPath $managerRoot)) {
+    throw "Automations manager not found: $managerRoot"
+  }
+
+  $venvPython = Get-VenvPythonPath -RepoRoot $RepoRoot
+  if (-not (Test-Path -LiteralPath $venvPython)) {
+    throw "Repo-local venv python not found at '$venvPython'. Run: pwsh ./vo3lkr.ps1 verify (or bootstrap)"
+  }
+
+  $configPath = Join-Path $managerRoot 'config/automations.yaml'
+  if (-not (Test-Path -LiteralPath $configPath)) {
+    throw "Automations manager config not found: $configPath"
+  }
+
+  Write-Host "[RUN] Automations Manager (once)" -ForegroundColor Cyan
+  Write-Host "      root:   $managerRoot" -ForegroundColor DarkGray
+  Write-Host "      config: $configPath" -ForegroundColor DarkGray
+
+  Push-Location $managerRoot
+  try {
+    & $venvPython '-m' 'src.automation_manager.main' '--once' '--config' 'config/automations.yaml'
+    if ($LASTEXITCODE -ne 0) {
+      throw "Automations manager returned exit code $LASTEXITCODE"
+    }
+  }
+  finally {
+    Pop-Location
+  }
+
+  Write-Host "[OK] Automations Manager one-shot completed." -ForegroundColor Green
+}
+
+function Invoke-AutomationsManagerInstall {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [switch]$EnableActiveRun
+  )
+
+  $installer = Join-Path $RepoRoot 'tools/ai_automations_manager/scripts/install_schtask.ps1'
+  if (-not (Test-Path -LiteralPath $installer)) {
+    throw "Install script not found: $installer"
+  }
+
+  Write-Host "[RUN] Install Automations Manager scheduled task" -ForegroundColor Cyan
+  $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $installer)
+  if ($EnableActiveRun) {
+    $args += '-EnableActiveRun'
+  }
+  & pwsh @args
+  if ($LASTEXITCODE -ne 0) {
+    throw "Install script exited with code $LASTEXITCODE"
+  }
+}
+
+function Invoke-AutomationsManagerStatus {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  $logPath = Join-Path $RepoRoot 'tools/ai_automations_manager/logs/manager.log'
+
+  Write-Host "=== Automations Manager Status ===" -ForegroundColor Cyan
+  Write-Host "Task: $taskName" -ForegroundColor Cyan
+
+  try {
+    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
+    $taskInfo = Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction Stop
+    $action = $task.Actions | Select-Object -First 1
+
+    Write-Host ("State:        {0}" -f $task.State) -ForegroundColor Cyan
+    Write-Host ("LastRunTime:  {0}" -f $taskInfo.LastRunTime) -ForegroundColor Cyan
+    Write-Host ("LastResult:   {0}" -f $taskInfo.LastTaskResult) -ForegroundColor Cyan
+    Write-Host ("NextRunTime:  {0}" -f $taskInfo.NextRunTime) -ForegroundColor Cyan
+    if ($action) {
+      Write-Host ("Execute:      {0}" -f $action.Execute) -ForegroundColor DarkGray
+      Write-Host ("Arguments:    {0}" -f $action.Arguments) -ForegroundColor DarkGray
+      if ($action.WorkingDirectory) {
+        Write-Host ("WorkingDir:   {0}" -f $action.WorkingDirectory) -ForegroundColor DarkGray
+      }
+    }
+
+  }
+  catch {
+    Write-Host ("State:        limited ({0})" -f $_.Exception.Message) -ForegroundColor Yellow
+    try {
+      $raw = & schtasks /Query /TN $taskName /V /FO LIST 2>$null
+      if ($LASTEXITCODE -eq 0 -and $raw) {
+        $interesting = $raw | Where-Object {
+          $_ -match '^(Status|Letzte Laufzeit|Letztes Ergebnis|Nächste Laufzeit|Auszuführende Aufgabe|Starten in):'
+        }
+        foreach ($line in $interesting) { Write-Host $line -ForegroundColor DarkGray }
+      }
+    }
+    catch {
+      # no-op; logs section below still gives useful signal
+    }
+  }
+
+  Write-Host ""
+  Write-Host "Recent Logs:" -ForegroundColor Cyan
+  if (Test-Path -LiteralPath $logPath) {
+    Get-Content -LiteralPath $logPath | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+  }
+  else {
+    Write-Host "  (no manager.log yet)" -ForegroundColor DarkGray
+  }
+}
+
+function Invoke-AutomationsManagerStatusAdmin {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  $logPath = Join-Path $RepoRoot 'tools/ai_automations_manager/logs/manager.log'
+
+  Write-Host "=== Automations Manager Status (schtasks) ===" -ForegroundColor Cyan
+  Write-Host "Task: $taskName" -ForegroundColor Cyan
+
+  try {
+    $taskObj = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+    if ($taskObj) {
+      Write-Host ("Enabled:      {0}" -f $taskObj.Settings.Enabled) -ForegroundColor DarkGray
+      Write-Host ("State:        {0}" -f $taskObj.State) -ForegroundColor DarkGray
+      $action0 = $taskObj.Actions | Select-Object -First 1
+      if ($action0 -and $action0.Arguments) {
+        $mode = if ($action0.Arguments -match '(?i)\s-AutopilotOff(\s|$)') { 'SAFE' } else { 'ACTIVE' }
+        Write-Host ("Mode:         {0}" -f $mode) -ForegroundColor DarkGray
+      }
+    }
+    else {
+      Write-Host "Task:         not installed" -ForegroundColor Yellow
+      $raw = $null
+    }
+
+    if ($taskObj) {
+      $raw = & schtasks /Query /TN $taskName /V /FO LIST 2>$null
+    }
+    if ($LASTEXITCODE -ne 0) {
+      throw "schtasks returned exit code $LASTEXITCODE"
+    }
+    if ($raw) {
+      $interesting = $raw | Where-Object {
+        $_ -match '^(Status|Letzte Laufzeit|Letztes Ergebnis|Nächste Laufzeit|Auszuführende Aufgabe|Starten in):'
+      }
+      foreach ($line in $interesting) { Write-Host $line -ForegroundColor DarkGray }
+    }
+  }
+  catch {
+    Write-Host ("Task query failed: {0}" -f $_.Exception.Message) -ForegroundColor Yellow
+  }
+
+  Write-Host ""
+  Write-Host "Recent Logs:" -ForegroundColor Cyan
+  if (Test-Path -LiteralPath $logPath) {
+    Get-Content -LiteralPath $logPath | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+  }
+  else {
+    Write-Host "  (no manager.log yet)" -ForegroundColor DarkGray
+  }
+}
+
+function Invoke-AutomationsManagerRunNow {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  $before = $null
+  try { $before = Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction Stop } catch { $before = $null }
+
+  Write-Host "[RUN] Trigger scheduled task now: $taskName" -ForegroundColor Cyan
+  & schtasks /Run /TN $taskName
+  if ($LASTEXITCODE -ne 0) {
+    throw "schtasks /Run failed with exit code $LASTEXITCODE"
+  }
+
+  Start-Sleep -Seconds 2
+  $after = $null
+  try { $after = Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction Stop } catch { $after = $null }
+
+  $schedulerRan = $false
+  if ($after) {
+    if ($before) {
+      $schedulerRan = ($after.LastRunTime -gt $before.LastRunTime)
+    }
+    else {
+      $schedulerRan = ($after.LastRunTime.Year -gt 2000)
+    }
+  }
+
+  if (-not $schedulerRan) {
+    Write-Host "[WARN] Scheduler trigger did not advance LastRunTime; using direct fallback run." -ForegroundColor Yellow
+    Invoke-AutomationsManagerOnce -RepoRoot $RepoRoot
+  }
+}
+
+function Invoke-AutomationsManagerPause {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  Write-Host "[RUN] Pause scheduled task: $taskName" -ForegroundColor Cyan
+  try {
+    Disable-ScheduledTask -TaskName $taskName -ErrorAction Stop | Out-Null
+  }
+  catch {
+    & schtasks /Change /TN $taskName /DISABLE | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      throw "Failed to disable scheduled task '$taskName' (exit $LASTEXITCODE)"
+    }
+  }
+  Write-Host "[OK] Task paused." -ForegroundColor Green
+}
+
+function Invoke-AutomationsManagerResume {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  Write-Host "[RUN] Resume scheduled task: $taskName" -ForegroundColor Cyan
+  try {
+    Enable-ScheduledTask -TaskName $taskName -ErrorAction Stop | Out-Null
+  }
+  catch {
+    & schtasks /Change /TN $taskName /ENABLE | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      throw "Failed to enable scheduled task '$taskName' (exit $LASTEXITCODE)"
+    }
+  }
+  Write-Host "[OK] Task resumed." -ForegroundColor Green
+}
+
+function Invoke-AutomationsManagerBrokerStart {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $startScript = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/start_broker_bg.ps1'
+  $statusScript = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/status_broker.ps1'
+  $stderrLog = Join-Path $RepoRoot 'tools/automation_starter_broker/runtime/broker.stderr.log'
+
+  if (-not (Test-Path -LiteralPath $startScript)) {
+    throw "Broker start script not found: $startScript"
+  }
+  if (-not (Test-Path -LiteralPath $statusScript)) {
+    throw "Broker status script not found: $statusScript"
+  }
+
+  Write-Host "[RUN] Broker start (background)" -ForegroundColor Cyan
+
+  $attempt = 0
+  while ($attempt -lt 2) {
+    $attempt += 1
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $startScript
+    if ($LASTEXITCODE -ne 0) {
+      throw "Broker start script exited with code $LASTEXITCODE"
+    }
+
+    Start-Sleep -Milliseconds 900
+    $statusRaw = & pwsh -NoProfile -ExecutionPolicy Bypass -File $statusScript
+    if ($LASTEXITCODE -eq 0 -and $statusRaw) {
+      try {
+        $status = (($statusRaw -join "`n") | ConvertFrom-Json)
+        if ($status.pid_running -and $status.health_ok) {
+          Write-Host "[OK] Broker start verified." -ForegroundColor Green
+          return
+        }
+      }
+      catch {
+        # continue to retry / fail with diagnostics
+      }
+    }
+
+    if ($attempt -lt 2) {
+      Write-Host "[WARN] Broker not healthy after start attempt; retrying once..." -ForegroundColor Yellow
+      Start-Sleep -Milliseconds 900
+    }
+  }
+
+  $logTail = ''
+  if (Test-Path -LiteralPath $stderrLog) {
+    $logTail = (Get-Content -LiteralPath $stderrLog | Select-Object -Last 20) -join "`n"
+  }
+  throw "Broker start verification failed after retry. stderr tail:`n$logTail"
+}
+
+function Invoke-AutomationsManagerBrokerStop {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $scriptPath = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/stop_broker.ps1'
+  if (-not (Test-Path -LiteralPath $scriptPath)) {
+    throw "Broker stop script not found: $scriptPath"
+  }
+  Write-Host "[RUN] Broker stop" -ForegroundColor Cyan
+  & pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath
+  if ($LASTEXITCODE -ne 0) {
+    throw "Broker stop script exited with code $LASTEXITCODE"
+  }
+}
+
+function Invoke-AutomationsManagerBrokerStatus {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $scriptPath = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/status_broker.ps1'
+  if (-not (Test-Path -LiteralPath $scriptPath)) {
+    throw "Broker status script not found: $scriptPath"
+  }
+  & pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath
+  if ($LASTEXITCODE -ne 0) {
+    throw "Broker status script exited with code $LASTEXITCODE"
+  }
+}
+
+function Invoke-AutomationsManagerBrokerStatusJson {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $scriptPath = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/status_broker.ps1'
+  $outDir = Join-Path $RepoRoot 'output'
+  New-DirectoryIfMissing -Path $outDir
+  $outPath = Join-Path $outDir 'AUTOMATIONS_MANAGER_BROKER_STATUS.json'
+
+  $payload = [ordered]@{
+    timestamp = (Get-Date).ToString('o')
+    repo_root = $RepoRoot
+    script_exists = (Test-Path -LiteralPath $scriptPath)
+    ok = $false
+    broker = $null
+    error = $null
+  }
+
+  if ($payload.script_exists) {
+    try {
+      $lines = & pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath
+      if ($LASTEXITCODE -eq 0 -and $lines) {
+        $raw = ($lines -join "`n")
+        try {
+          $payload.broker = ($raw | ConvertFrom-Json)
+          $payload.ok = $true
+        }
+        catch {
+          $payload.error = "Broker status output was not valid JSON"
+        }
+      }
+      else {
+        $payload.error = "Broker status script failed with exit code $LASTEXITCODE"
+      }
+    }
+    catch {
+      $payload.error = $_.Exception.Message
+    }
+  }
+  else {
+    $payload.error = "Broker status script not found: $scriptPath"
+  }
+
+  $json = $payload | ConvertTo-Json -Depth 10
+  Set-Content -LiteralPath $outPath -Value $json -Encoding utf8
+  Write-Output $json
+}
+
+function Invoke-AutomationsManagerBrokerStatusPrometheus {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $jsonRaw = Invoke-AutomationsManagerBrokerStatusJson -RepoRoot $RepoRoot
+  $status = $jsonRaw | ConvertFrom-Json
+  $outDir = Join-Path $RepoRoot 'output'
+  New-DirectoryIfMissing -Path $outDir
+  $outPath = Join-Path $outDir 'AUTOMATIONS_MANAGER_BROKER_STATUS.prom'
+
+  $scriptExists = if ($status.script_exists) { 1 } else { 0 }
+  $ok = if ($status.ok) { 1 } else { 0 }
+  $pidFileExists = if ($status.broker -and $status.broker.pid_file_exists) { 1 } else { 0 }
+  $pidRunning = if ($status.broker -and $status.broker.pid_running) { 1 } else { 0 }
+  $healthOk = if ($status.broker -and $status.broker.health_ok) { 1 } else { 0 }
+  $observedLive = if ($status.broker -and $status.broker.observed_live) { 1 } else { 0 }
+  $managedLive = if ($status.broker -and $status.broker.managed_live) { 1 } else { 0 }
+  $consistent = if ($status.broker -and $status.broker.consistent) { 1 } else { 0 }
+
+  $lines = @(
+    '# HELP vo3lkr_automations_broker_script_exists Whether broker status script exists.',
+    '# TYPE vo3lkr_automations_broker_script_exists gauge',
+    "vo3lkr_automations_broker_script_exists $scriptExists",
+    '# HELP vo3lkr_automations_broker_status_ok Whether broker status JSON collection was successful.',
+    '# TYPE vo3lkr_automations_broker_status_ok gauge',
+    "vo3lkr_automations_broker_status_ok $ok",
+    '# HELP vo3lkr_automations_broker_pid_file_exists Whether broker PID file exists.',
+    '# TYPE vo3lkr_automations_broker_pid_file_exists gauge',
+    "vo3lkr_automations_broker_pid_file_exists $pidFileExists",
+    '# HELP vo3lkr_automations_broker_pid_running Whether broker PID is currently running.',
+    '# TYPE vo3lkr_automations_broker_pid_running gauge',
+    "vo3lkr_automations_broker_pid_running $pidRunning",
+    '# HELP vo3lkr_automations_broker_health_ok Whether broker health endpoint reports ok=true.',
+    '# TYPE vo3lkr_automations_broker_health_ok gauge',
+    "vo3lkr_automations_broker_health_ok $healthOk",
+    '# HELP vo3lkr_automations_broker_observed_live Whether broker endpoint is currently reachable and healthy.',
+    '# TYPE vo3lkr_automations_broker_observed_live gauge',
+    "vo3lkr_automations_broker_observed_live $observedLive",
+    '# HELP vo3lkr_automations_broker_managed_live Whether broker is both healthy and tracked by a running managed PID.',
+    '# TYPE vo3lkr_automations_broker_managed_live gauge',
+    "vo3lkr_automations_broker_managed_live $managedLive",
+    '# HELP vo3lkr_automations_broker_consistent Whether broker status is internally consistent.',
+    '# TYPE vo3lkr_automations_broker_consistent gauge',
+    "vo3lkr_automations_broker_consistent $consistent"
+  )
+
+  Set-Content -LiteralPath $outPath -Value ($lines -join "`n") -Encoding utf8
+  Write-Output ($lines -join "`n")
+}
+
+function Invoke-AutomationsManagerBrokerSmoke {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $scriptPath = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/smoke_broker.ps1'
+  if (-not (Test-Path -LiteralPath $scriptPath)) {
+    throw "Broker smoke script not found: $scriptPath"
+  }
+  Write-Host "[RUN] Broker smoke test" -ForegroundColor Cyan
+  & pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath
+  if ($LASTEXITCODE -ne 0) {
+    throw "Broker smoke test failed with exit code $LASTEXITCODE"
+  }
+}
+
+function Invoke-AutomationsManagerUninstall {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  Write-Host "[RUN] Uninstall scheduled task: $taskName" -ForegroundColor Cyan
+
+  try {
+    Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop
+    Write-Host "[OK] Task uninstalled." -ForegroundColor Green
+  }
+  catch {
+    & schtasks /Delete /TN $taskName /F | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      throw "Failed to uninstall scheduled task '$taskName' (exit $LASTEXITCODE)"
+    }
+    Write-Host "[OK] Task uninstalled (schtasks fallback)." -ForegroundColor Green
+  }
+}
+
+function Invoke-AutomationsManagerUpActive {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  Invoke-AutomationsManagerInstall -RepoRoot $RepoRoot -EnableActiveRun
+  Invoke-AutomationsManagerRunNow -RepoRoot $RepoRoot
+  Invoke-AutomationsManagerStatusAdmin -RepoRoot $RepoRoot
+}
+
+function Invoke-AutomationsManagerUpSafe {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  Invoke-AutomationsManagerInstall -RepoRoot $RepoRoot
+  Invoke-AutomationsManagerRunNow -RepoRoot $RepoRoot
+  Invoke-AutomationsManagerStatusAdmin -RepoRoot $RepoRoot
+}
+
+function Invoke-AutomationsManagerDown {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  Invoke-AutomationsManagerPause -RepoRoot $RepoRoot
+  Invoke-AutomationsManagerStatusAdmin -RepoRoot $RepoRoot
+}
+
+function Invoke-AutomationsManagerDoctor {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [switch]$NoExit,
+    [switch]$Quiet
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  $managerRoot = Join-Path $RepoRoot 'tools/ai_automations_manager'
+  $configPath = Join-Path $managerRoot 'config/automations.yaml'
+  $logPath = Join-Path $managerRoot 'logs/manager.log'
+  $status = 'ok'
+
+  function Write-AMCheck {
+    param([string]$Name, [string]$State, [string]$Message)
+    if (-not $Quiet) {
+      $color = if ($State -eq 'ok') { 'Green' } elseif ($State -eq 'warn') { 'Yellow' } else { 'Red' }
+      Write-Host ("[{0}] {1}: {2}" -f $State.ToUpper(), $Name, $Message) -ForegroundColor $color
+    }
+    if ($State -eq 'fail') { $script:status = 'fail' }
+    elseif ($State -eq 'warn' -and $script:status -ne 'fail') { $script:status = 'warn' }
+  }
+
+  if (-not $Quiet) {
+    Write-Host "=== Automations Manager Doctor ===" -ForegroundColor Cyan
+  }
+  Write-AMCheck 'manager_root' $(if (Test-Path -LiteralPath $managerRoot) { 'ok' } else { 'fail' }) $managerRoot
+  Write-AMCheck 'config' $(if (Test-Path -LiteralPath $configPath) { 'ok' } else { 'fail' }) $configPath
+
+  try {
+    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
+    $info = Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction Stop
+    $action = $task.Actions | Select-Object -First 1
+    $mode = if ($action -and $action.Arguments -match '(?i)\s-AutopilotOff(\s|$)') { 'SAFE' } else { 'ACTIVE' }
+    Write-AMCheck 'task_enabled' $(if ($task.Settings.Enabled) { 'ok' } else { 'warn' }) ("enabled={0}, state={1}" -f $task.Settings.Enabled, $task.State)
+    Write-AMCheck 'task_mode' 'ok' $mode
+    Write-AMCheck 'task_last_result' $(if ($info.LastTaskResult -eq 0) { 'ok' } else { 'warn' }) ("last_result={0}" -f $info.LastTaskResult)
+    if ($info.LastRunTime.Year -gt 2000) {
+      $age = (Get-Date) - $info.LastRunTime
+      $state = if ($age.TotalMinutes -le 20) { 'ok' } else { 'warn' }
+      Write-AMCheck 'task_last_run_age' $state ("{0:N1} min" -f $age.TotalMinutes)
+    }
+    else {
+      Write-AMCheck 'task_last_run_age' 'warn' 'never run'
+    }
+  }
+  catch {
+    Write-AMCheck 'task' 'warn' ("not accessible/installed: {0}" -f $_.Exception.Message)
+  }
+
+  if (Test-Path -LiteralPath $logPath) {
+    $logItem = Get-Item -LiteralPath $logPath
+    $age = (Get-Date) - $logItem.LastWriteTime
+    $state = if ($age.TotalMinutes -le 30) { 'ok' } else { 'warn' }
+    Write-AMCheck 'log_freshness' $state ("{0:N1} min (last write)" -f $age.TotalMinutes)
+  }
+  else {
+    Write-AMCheck 'log_freshness' 'warn' 'manager.log missing'
+  }
+
+  if (-not $Quiet) {
+    Write-Host ("Doctor status: {0}" -f $status.ToUpper()) -ForegroundColor Cyan
+  }
+  if ($NoExit) { return $status }
+  if ($status -eq 'fail') { exit 2 }
+}
+
+function Invoke-AutomationsManagerStatusJson {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
+  $managerRoot = Join-Path $RepoRoot 'tools/ai_automations_manager'
+  $configPath = Join-Path $managerRoot 'config/automations.yaml'
+  $logPath = Join-Path $managerRoot 'logs/manager.log'
+  $outDir = Join-Path $RepoRoot 'output'
+  New-DirectoryIfMissing -Path $outDir
+  $outPath = Join-Path $outDir 'AUTOMATIONS_MANAGER_STATUS.json'
+
+  $taskInstalled = $false
+  $enabled = $null
+  $state = $null
+  $mode = $null
+  $lastRun = $null
+  $nextRun = $null
+  $lastResult = $null
+
+  try {
+    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
+    $info = Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction Stop
+    $taskInstalled = $true
+    $enabled = [bool]$task.Settings.Enabled
+    $state = [string]$task.State
+    $lastRun = $info.LastRunTime
+    $nextRun = $info.NextRunTime
+    $lastResult = $info.LastTaskResult
+    $action = $task.Actions | Select-Object -First 1
+    if ($action -and $action.Arguments) {
+      $mode = if ($action.Arguments -match '(?i)\s-AutopilotOff(\s|$)') { 'SAFE' } else { 'ACTIVE' }
+    }
+  }
+  catch {
+    $taskInstalled = $false
+  }
+
+  $logExists = Test-Path -LiteralPath $logPath
+  $logLastWrite = $null
+  $logTail = @()
+  if ($logExists) {
+    $logItem = Get-Item -LiteralPath $logPath
+    $logLastWrite = $logItem.LastWriteTime
+    $logTail = @(Get-Content -LiteralPath $logPath | Select-Object -Last 10)
+  }
+
+  $payload = [pscustomobject]@{
+    timestamp       = (Get-Date).ToString('o')
+    repo_root       = $RepoRoot
+    task_name       = $taskName
+    task_installed  = $taskInstalled
+    enabled         = $enabled
+    state           = $state
+    mode            = $mode
+    last_run_time   = $(if ($lastRun) { $lastRun.ToString('o') } else { $null })
+    next_run_time   = $(if ($nextRun) { $nextRun.ToString('o') } else { $null })
+    last_result     = $lastResult
+    manager_root    = $managerRoot
+    config_exists   = (Test-Path -LiteralPath $configPath)
+    log_exists      = $logExists
+    log_last_write  = $(if ($logLastWrite) { $logLastWrite.ToString('o') } else { $null })
+    log_tail        = $logTail
+  }
+
+  $json = $payload | ConvertTo-Json -Depth 10
+  Set-Content -LiteralPath $outPath -Value $json -Encoding utf8
+  Write-Output $json
+}
+
+function Invoke-AutomationsManagerStatusPrometheus {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $jsonRaw = Invoke-AutomationsManagerStatusJson -RepoRoot $RepoRoot
+  $status = $jsonRaw | ConvertFrom-Json
+  $outDir = Join-Path $RepoRoot 'output'
+  New-DirectoryIfMissing -Path $outDir
+  $outPath = Join-Path $outDir 'AUTOMATIONS_MANAGER_STATUS.prom'
+
+  $installed = if ($status.task_installed) { 1 } else { 0 }
+  $enabled = if ($status.enabled) { 1 } else { 0 }
+  $ready = if ($status.state -eq 'Ready') { 1 } else { 0 }
+  $safe = if ($status.mode -eq 'SAFE') { 1 } else { 0 }
+  $active = if ($status.mode -eq 'ACTIVE') { 1 } else { 0 }
+  $resultOk = if ($status.last_result -eq 0) { 1 } else { 0 }
+  $logExists = if ($status.log_exists) { 1 } else { 0 }
+
+  $nowEpoch = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+  $lastRunEpoch = 0
+  if ($status.last_run_time) {
+    $rawLastRun = [string]$status.last_run_time
+    try {
+      $dt = [DateTimeOffset]::ParseExact($rawLastRun, 'o', [Globalization.CultureInfo]::InvariantCulture)
+      $lastRunEpoch = $dt.ToUnixTimeSeconds()
+    }
+    catch {
+      try {
+        $tmp = [DateTimeOffset]::MinValue
+        if ([DateTimeOffset]::TryParse($rawLastRun, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$tmp)) {
+          $lastRunEpoch = $tmp.ToUnixTimeSeconds()
+        }
+      }
+      catch { $lastRunEpoch = 0 }
+    }
+  }
+  $secondsSinceLastRun = if ($lastRunEpoch -gt 0) { [Math]::Max(0, $nowEpoch - $lastRunEpoch) } else { -1 }
+
+  $lines = @(
+    '# HELP vo3lkr_automations_manager_task_installed Whether the scheduled task is installed.',
+    '# TYPE vo3lkr_automations_manager_task_installed gauge',
+    "vo3lkr_automations_manager_task_installed $installed",
+    '# HELP vo3lkr_automations_manager_task_enabled Whether the scheduled task is enabled.',
+    '# TYPE vo3lkr_automations_manager_task_enabled gauge',
+    "vo3lkr_automations_manager_task_enabled $enabled",
+    '# HELP vo3lkr_automations_manager_task_ready Whether task scheduler state is Ready.',
+    '# TYPE vo3lkr_automations_manager_task_ready gauge',
+    "vo3lkr_automations_manager_task_ready $ready",
+    '# HELP vo3lkr_automations_manager_mode_safe Whether manager mode is SAFE.',
+    '# TYPE vo3lkr_automations_manager_mode_safe gauge',
+    "vo3lkr_automations_manager_mode_safe $safe",
+    '# HELP vo3lkr_automations_manager_mode_active Whether manager mode is ACTIVE.',
+    '# TYPE vo3lkr_automations_manager_mode_active gauge',
+    "vo3lkr_automations_manager_mode_active $active",
+    '# HELP vo3lkr_automations_manager_last_result_ok Whether last task result equals 0.',
+    '# TYPE vo3lkr_automations_manager_last_result_ok gauge',
+    "vo3lkr_automations_manager_last_result_ok $resultOk",
+    '# HELP vo3lkr_automations_manager_log_exists Whether manager.log exists.',
+    '# TYPE vo3lkr_automations_manager_log_exists gauge',
+    "vo3lkr_automations_manager_log_exists $logExists",
+    '# HELP vo3lkr_automations_manager_seconds_since_last_run Seconds since last run (-1 if unknown).',
+    '# TYPE vo3lkr_automations_manager_seconds_since_last_run gauge',
+    "vo3lkr_automations_manager_seconds_since_last_run $secondsSinceLastRun"
+  )
+
+  Set-Content -LiteralPath $outPath -Value ($lines -join "`n") -Encoding utf8
+  Write-Output ($lines -join "`n")
+}
+
+function Invoke-AutomationsManagerSnapshot {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  Write-Host "=== Automations Manager Snapshot ===" -ForegroundColor Cyan
+  $null = Invoke-AutomationsManagerStatusJson -RepoRoot $RepoRoot
+  $null = Invoke-AutomationsManagerStatusPrometheus -RepoRoot $RepoRoot
+  $null = Invoke-AutomationsManagerBrokerStatusJson -RepoRoot $RepoRoot
+  $null = Invoke-AutomationsManagerBrokerStatusPrometheus -RepoRoot $RepoRoot
+  Invoke-AutomationsManagerGate -RepoRoot $RepoRoot
+  Write-Host "[OK] Snapshot artifacts written:" -ForegroundColor Green
+  Write-Host ("      {0}" -f (Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_STATUS.json')) -ForegroundColor DarkGray
+  Write-Host ("      {0}" -f (Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_STATUS.prom')) -ForegroundColor DarkGray
+  Write-Host ("      {0}" -f (Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_BROKER_STATUS.json')) -ForegroundColor DarkGray
+  Write-Host ("      {0}" -f (Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_BROKER_STATUS.prom')) -ForegroundColor DarkGray
+  Write-Host ("      {0}" -f (Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_GATE.json')) -ForegroundColor DarkGray
+}
+
+function Invoke-AutomationsManagerGate {
+  param(
+    [Parameter(Mandatory = $true)][string]$RepoRoot
+  )
+
+  $jsonRaw = Invoke-AutomationsManagerStatusJson -RepoRoot $RepoRoot
+  $status = $jsonRaw | ConvertFrom-Json
+  $reasons = @()
+  $maxStaleSeconds = 1200
+  $rawStale = ($env:VO3LKR_AUTOMATIONS_GATE_MAX_STALE_SECONDS ?? '').Trim()
+  if ($rawStale) {
+    $parsedStale = 0
+    if ([int]::TryParse($rawStale, [ref]$parsedStale) -and $parsedStale -ge 60) {
+      $maxStaleSeconds = $parsedStale
+    }
+  }
+
+  if (-not $status.task_installed) { $reasons += 'task_not_installed' }
+  if (-not $status.enabled) { $reasons += 'task_disabled' }
+  if ($status.state -ne 'Ready') { $reasons += ("task_state_{0}" -f ($status.state ?? 'unknown')) }
+  if ($status.last_result -ne 0) { $reasons += ("last_result_{0}" -f ($status.last_result ?? 'unknown')) }
+
+  $secondsSinceLastRun = -1
+  if ($status.last_run_time) {
+    $rawLastRun = [string]$status.last_run_time
+    try {
+      $last = [DateTimeOffset]::ParseExact($rawLastRun, 'o', [Globalization.CultureInfo]::InvariantCulture)
+      $secondsSinceLastRun = [Math]::Max(0, [DateTimeOffset]::Now.ToUnixTimeSeconds() - $last.ToUnixTimeSeconds())
+    }
+    catch {
+      try {
+        $tmp = [DateTimeOffset]::MinValue
+        if ([DateTimeOffset]::TryParse($rawLastRun, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$tmp)) {
+          $secondsSinceLastRun = [Math]::Max(0, [DateTimeOffset]::Now.ToUnixTimeSeconds() - $tmp.ToUnixTimeSeconds())
+        }
+      }
+      catch { $secondsSinceLastRun = -1 }
+    }
+  }
+  if ($secondsSinceLastRun -lt 0) {
+    $reasons += 'last_run_unknown'
+  }
+  elseif ($secondsSinceLastRun -gt $maxStaleSeconds) {
+    $reasons += ("last_run_stale_{0}s" -f $secondsSinceLastRun)
+  }
+
+  if (-not $status.log_exists) { $reasons += 'log_missing' }
+
+  $pass = ($reasons.Count -eq 0)
+  $gate = [pscustomobject]@{
+    timestamp = (Get-Date).ToString('o')
+    pass = $pass
+    reasons = $reasons
+    max_stale_seconds = $maxStaleSeconds
+    seconds_since_last_run = $secondsSinceLastRun
+    mode = $status.mode
+    source_status_file = (Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_STATUS.json')
+  }
+
+  $outPath = Join-Path $RepoRoot 'output/AUTOMATIONS_MANAGER_GATE.json'
+  $gateJson = $gate | ConvertTo-Json -Depth 8
+  Set-Content -LiteralPath $outPath -Value $gateJson -Encoding utf8
+
+  if ($pass) {
+    Write-Host "[OK] Automations manager gate passed." -ForegroundColor Green
+    Write-Host ("      mode={0} seconds_since_last_run={1} threshold={2}" -f $status.mode, $secondsSinceLastRun, $maxStaleSeconds) -ForegroundColor DarkGray
+    return
+  }
+
+  Write-Host "[FAIL] Automations manager gate failed." -ForegroundColor Red
+  Write-Host ("       reasons: {0}" -f ($reasons -join ', ')) -ForegroundColor Red
+  exit 2
 }
 
 function Resolve-AutopilotHome {
@@ -2970,6 +3891,75 @@ counts:
     }
     exit 0
   }
+  'automations-manager-once' {
+    Invoke-AutomationsManagerOnce -RepoRoot $RepoRoot
+  }
+  'automations-manager:install' {
+    Invoke-AutomationsManagerInstall -RepoRoot $RepoRoot
+  }
+  'automations-manager:install-safe' {
+    Invoke-AutomationsManagerInstall -RepoRoot $RepoRoot
+  }
+  'automations-manager:install-active' {
+    Invoke-AutomationsManagerInstall -RepoRoot $RepoRoot -EnableActiveRun
+  }
+  'automations-manager:up-safe' {
+    Invoke-AutomationsManagerUpSafe -RepoRoot $RepoRoot
+  }
+  'automations-manager:up-active' {
+    Invoke-AutomationsManagerUpActive -RepoRoot $RepoRoot
+  }
+  'automations-manager:down' {
+    Invoke-AutomationsManagerDown -RepoRoot $RepoRoot
+  }
+  'automations-manager:uninstall' {
+    Invoke-AutomationsManagerUninstall -RepoRoot $RepoRoot
+  }
+  'automations-manager:status' {
+    Invoke-AutomationsManagerStatus -RepoRoot $RepoRoot
+  }
+  'automations-manager:status-admin' {
+    Invoke-AutomationsManagerStatusAdmin -RepoRoot $RepoRoot
+  }
+  'automations-manager:status-json' {
+    Invoke-AutomationsManagerStatusJson -RepoRoot $RepoRoot
+  }
+  'automations-manager:status-prometheus' {
+    Invoke-AutomationsManagerStatusPrometheus -RepoRoot $RepoRoot
+  }
+  'automations-manager:snapshot' {
+    Invoke-AutomationsManagerSnapshot -RepoRoot $RepoRoot
+  }
+  'automations-manager:gate' {
+    Invoke-AutomationsManagerGate -RepoRoot $RepoRoot
+  }
+  'automations-manager:doctor' {
+    Invoke-AutomationsManagerDoctor -RepoRoot $RepoRoot
+  }
+  'automations-manager:run-now' {
+    Invoke-AutomationsManagerRunNow -RepoRoot $RepoRoot
+  }
+  'automations-manager:pause' {
+    Invoke-AutomationsManagerPause -RepoRoot $RepoRoot
+  }
+  'automations-manager:resume' {
+    Invoke-AutomationsManagerResume -RepoRoot $RepoRoot
+  }
+  'automations-manager:broker-start' {
+    Invoke-AutomationsManagerBrokerStart -RepoRoot $RepoRoot
+  }
+  'automations-manager:broker-stop' {
+    Invoke-AutomationsManagerBrokerStop -RepoRoot $RepoRoot
+  }
+  'automations-manager:broker-status' {
+    Invoke-AutomationsManagerBrokerStatus -RepoRoot $RepoRoot
+  }
+  'automations-manager:broker-status-prometheus' {
+    Invoke-AutomationsManagerBrokerStatusPrometheus -RepoRoot $RepoRoot
+  }
+  'automations-manager:broker-smoke' {
+    Invoke-AutomationsManagerBrokerSmoke -RepoRoot $RepoRoot
+  }
   'paths' {
     Write-Host "=== VO3LK3R PATHS ===" -ForegroundColor Cyan
     Write-Host "RepoRoot:   $RepoRoot" -ForegroundColor Cyan
@@ -2999,6 +3989,29 @@ counts:
     Write-Host "  pwsh ./vo3lkr.ps1 bootstrap [-Overwrite]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 verify [-CI] [-StrictGate] [-SkipVenv|-SkipDeps|-SkipCompile|-SkipTests|-SkipAudit|-SkipStatepack] [-Input data/input.txt] [-Out output] [-StatepackOut exports] [-StatepackPrefix VO3LK3R_STATEPACK]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 autopilot [-Verify] [-SkipVerify] [-SkipDaily] [-Statepack] [-SkipStatepack] [-Date YYYY-MM-DD] [-Config <path>] [-SsoTRoot <path>] [-Out <path>] [-Reprocess] [-Limit <n>] [-Only <msg_id>] [-NoDigest] [-Json]" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager-once" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:install" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:install-safe" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:install-active" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:up-safe" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:up-active" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:down" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:uninstall" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status-admin" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status-json" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status-prometheus" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:snapshot" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:gate" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:doctor" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:run-now" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:pause" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:resume" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:broker-start" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:broker-stop" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:broker-status" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:broker-status-prometheus" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:broker-smoke" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 paths" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 cleanup [-Plan] [-IUnderstand] [-IncludeOutput] [-IncludeReports] [-IncludeVenv] [-IncludeNodeModules]" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 doctor" -ForegroundColor Cyan
@@ -3178,6 +4191,91 @@ counts:
       else {
         Add-DoctorCheck "inbox_$dirName" 'ok' "Exists: $path"
       }
+    }
+
+    # g) automations manager pilot health
+    $managerRoot = Join-Path $RepoRoot 'tools/ai_automations_manager'
+    $managerConfig = Join-Path $managerRoot 'config/automations.yaml'
+    if (-not (Test-Path -LiteralPath $managerRoot)) {
+      Add-DoctorCheck 'automations_manager_root' 'warn' "Optional pilot not installed: $managerRoot"
+    }
+    else {
+      Add-DoctorCheck 'automations_manager_root' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $managerRoot -DebugPaths:$debugPaths)
+      if (-not (Test-Path -LiteralPath $managerConfig)) {
+        Add-DoctorCheck 'automations_manager_config' 'fail' "Missing config: $managerConfig"
+      }
+      else {
+        Add-DoctorCheck 'automations_manager_config' 'ok' (Mask-PathForSummary -RepoRoot $RepoRoot -Path $managerConfig -DebugPaths:$debugPaths)
+      }
+
+      if (Test-Path -LiteralPath $venvPy) {
+        Push-Location $managerRoot
+        try {
+          & $venvPy '-m' 'src.automation_manager.main' '--help' *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Add-DoctorCheck 'automations_manager_cli' 'ok' 'CLI entrypoint is runnable'
+          }
+          else {
+            Add-DoctorCheck 'automations_manager_cli' 'fail' "CLI healthcheck failed (exit $LASTEXITCODE)"
+          }
+        }
+        catch {
+          Add-DoctorCheck 'automations_manager_cli' 'fail' ("CLI healthcheck exception: {0}" -f $_.Exception.Message)
+        }
+        finally {
+          Pop-Location
+        }
+      }
+      else {
+        Add-DoctorCheck 'automations_manager_cli' 'fail' "venv python missing for CLI check: $venvPy"
+      }
+    }
+
+    # h) broker status (warn-only by default) + optional smoke
+    $brokerStatusScript = Join-Path $RepoRoot 'tools/automation_starter_broker/scripts/status_broker.ps1'
+    $brokerSmokeRequested = ($env:VO3LKR_DOCTOR_BROKER_SMOKE ?? '').Trim() -in @('1', 'true', 'TRUE', 'on', 'ON')
+    if (Test-Path -LiteralPath $brokerStatusScript) {
+      try {
+        $brokerStatusRaw = & pwsh -NoProfile -ExecutionPolicy Bypass -File $brokerStatusScript
+        if ($LASTEXITCODE -eq 0 -and $brokerStatusRaw) {
+          $brokerStatusObj = (($brokerStatusRaw -join "`n") | ConvertFrom-Json)
+          $brokerHealthy = [bool]($brokerStatusObj.health_ok -and $brokerStatusObj.pid_running)
+          $brokerMsg = ("pid_running={0}, health_ok={1}" -f $brokerStatusObj.pid_running, $brokerStatusObj.health_ok)
+          Add-DoctorCheck 'broker_status' $(if ($brokerHealthy) { 'ok' } else { 'warn' }) $brokerMsg
+        }
+        else {
+          Add-DoctorCheck 'broker_status' 'warn' ("status script exit={0}" -f $LASTEXITCODE)
+        }
+      }
+      catch {
+        Add-DoctorCheck 'broker_status' 'warn' ("status check exception: {0}" -f $_.Exception.Message)
+      }
+    }
+    else {
+      Add-DoctorCheck 'broker_status' 'warn' "Broker status script missing: $brokerStatusScript"
+    }
+
+    if ($brokerSmokeRequested) {
+      try {
+        Invoke-AutomationsManagerBrokerSmoke -RepoRoot $RepoRoot
+        Add-DoctorCheck 'broker_smoke' 'ok' 'broker smoke passed'
+      }
+      catch {
+        Add-DoctorCheck 'broker_smoke' 'fail' ("broker smoke failed: {0}" -f $_.Exception.Message)
+      }
+    }
+    else {
+      Add-DoctorCheck 'broker_smoke' 'ok' 'skipped (set VO3LKR_DOCTOR_BROKER_SMOKE=1 to enable)'
+    }
+
+    # i) full automations manager doctor aggregate
+    try {
+      $amDoctorStatus = Invoke-AutomationsManagerDoctor -RepoRoot $RepoRoot -NoExit -Quiet
+      $amState = if ($amDoctorStatus -eq 'fail') { 'fail' } elseif ($amDoctorStatus -eq 'warn') { 'warn' } else { 'ok' }
+      Add-DoctorCheck 'automations_manager_doctor' $amState ("status={0}" -f $amDoctorStatus)
+    }
+    catch {
+      Add-DoctorCheck 'automations_manager_doctor' 'fail' ("execution error: {0}" -f $_.Exception.Message)
     }
 
     $doctorSummary = [pscustomobject]@{

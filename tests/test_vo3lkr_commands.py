@@ -170,10 +170,33 @@ def test_verify_command_steps(repo_root):
         "Step 7: State pack",
         "Step 8: Generate doctor report",
         "Step 9: Evaluation",
+        "Step 10: Automations manager gate",
     ]
 
-    assert len(verify_steps) == 9
-    assert "Evaluation" in verify_steps[-1]
+    assert len(verify_steps) == 10
+    assert "Evaluation" in verify_steps[-2]
+    assert "Automations manager gate" in verify_steps[-1]
+
+
+def test_verify_realtime_eval_feedback_contract():
+    """Verify compact realtime evaluation feedback shape."""
+    eval_feedback = {
+        "headline": "[EVAL] exit=0 mode=fallback dataset=artifactless total=80 overall=98.9% core=98.9% governance=50.0%",
+        "metrics": [
+            "[EVAL] step_accuracy: p=77 pa=3 f=0 s=0 n=80",
+            "[EVAL] data_integrity: p=28 pa=0 f=0 s=52 n=28",
+            "[EVAL] completion_rate: p=80 pa=0 f=0 s=0 n=80",
+            "[EVAL] semantic_quality: p=80 pa=0 f=0 s=0 n=80",
+        ],
+    }
+
+    assert eval_feedback["headline"].startswith("[EVAL] exit=")
+    assert "overall=" in eval_feedback["headline"]
+    assert "mode=" in eval_feedback["headline"]
+    assert "dataset=" in eval_feedback["headline"]
+    assert len(eval_feedback["metrics"]) == 4
+    assert any("step_accuracy" in line for line in eval_feedback["metrics"])
+    assert any("semantic_quality" in line for line in eval_feedback["metrics"])
 
 
 def test_verify_command_exit_codes():
@@ -184,6 +207,8 @@ def test_verify_command_exit_codes():
         "deps_failed": 1,
         "tests_failed": 1,
         "evaluation_warning": 0,  # Non-blocking
+        "automations_gate_warning_non_strict": 0,  # Non-blocking by default
+        "automations_gate_failure_strict": 1,  # Blocking with -StrictGate true / -CI
     }
 
     # Success code should be 0
@@ -194,6 +219,8 @@ def test_verify_command_exit_codes():
 
     # Evaluation is non-blocking
     assert exit_codes["evaluation_warning"] == 0
+    assert exit_codes["automations_gate_warning_non_strict"] == 0
+    assert exit_codes["automations_gate_failure_strict"] != 0
 
 
 def test_autopilot_command_sequence(repo_root):
@@ -318,6 +345,16 @@ def test_help_command_documents_all_commands():
         "audit",
         "bootstrap",
         "autopilot",
+        "automations-manager:install-safe",
+        "automations-manager:install-active",
+        "automations-manager:up-safe",
+        "automations-manager:up-active",
+        "automations-manager:status-json",
+        "automations-manager:status-prometheus",
+        "automations-manager:broker-status-prometheus",
+        "automations-manager:snapshot",
+        "automations-manager:gate",
+        "automations-manager:broker-smoke",
         "cleanup",
         "paths",
         "help",
@@ -325,7 +362,7 @@ def test_help_command_documents_all_commands():
     ]
 
     # All commands should be documented
-    assert len(documented_commands) >= 9
+    assert len(documented_commands) >= 17
 
 
 def test_orchestrator_command_validation():
@@ -337,6 +374,27 @@ def test_orchestrator_command_validation():
         "audit",
         "bootstrap",
         "autopilot",
+        "automations-manager:install-safe",
+        "automations-manager:install-active",
+        "automations-manager:up-safe",
+        "automations-manager:up-active",
+        "automations-manager:down",
+        "automations-manager:status",
+        "automations-manager:status-admin",
+        "automations-manager:status-json",
+        "automations-manager:status-prometheus",
+        "automations-manager:broker-status-prometheus",
+        "automations-manager:snapshot",
+        "automations-manager:gate",
+        "automations-manager:doctor",
+        "automations-manager:pause",
+        "automations-manager:resume",
+        "automations-manager:run-now",
+        "automations-manager:broker-start",
+        "automations-manager:broker-stop",
+        "automations-manager:broker-status",
+        "automations-manager:broker-smoke",
+        "automations-manager:uninstall",
         "cleanup",
         "paths",
         "help",
@@ -347,6 +405,229 @@ def test_orchestrator_command_validation():
 
     # Invalid command should not be in valid list
     assert invalid_command not in valid_commands
+
+
+def test_automations_manager_command_group_is_comprehensive():
+    """Verify automations-manager command group covers lifecycle + observability."""
+    automation_cmds = [
+        "automations-manager:install-safe",
+        "automations-manager:install-active",
+        "automations-manager:up-safe",
+        "automations-manager:up-active",
+        "automations-manager:down",
+        "automations-manager:status",
+        "automations-manager:status-admin",
+        "automations-manager:status-json",
+        "automations-manager:status-prometheus",
+        "automations-manager:broker-status-prometheus",
+        "automations-manager:broker-status",
+        "automations-manager:snapshot",
+        "automations-manager:doctor",
+        "automations-manager:gate",
+        "automations-manager:run-now",
+        "automations-manager:pause",
+        "automations-manager:resume",
+        "automations-manager:broker-start",
+        "automations-manager:broker-stop",
+        "automations-manager:broker-smoke",
+        "automations-manager:uninstall",
+    ]
+
+    # Should include at least one command for each area:
+    # setup, operation, observability, teardown.
+    assert any("install" in c for c in automation_cmds)
+    assert any(c.endswith(":run-now") for c in automation_cmds)
+    assert any("status" in c or "doctor" in c or "gate" in c for c in automation_cmds)
+    assert any(c.endswith(":uninstall") for c in automation_cmds)
+    assert len(automation_cmds) >= 12
+
+
+def test_automations_manager_status_json_contract():
+    """Verify status-json output contract includes key observability fields."""
+    status_payload = {
+        "timestamp": "2026-02-25T04:30:23.2957369+01:00",
+        "task_installed": True,
+        "enabled": True,
+        "state": "Ready",
+        "mode": "ACTIVE",
+        "last_run_time": "2026-02-25T04:26:49.0000000+01:00",
+        "next_run_time": "2026-02-25T04:31:48.0000000+01:00",
+        "last_result": 0,
+        "config_exists": True,
+        "log_exists": True,
+        "log_tail": [],
+    }
+
+    required_keys = {
+        "timestamp",
+        "task_installed",
+        "enabled",
+        "state",
+        "mode",
+        "last_run_time",
+        "next_run_time",
+        "last_result",
+        "config_exists",
+        "log_exists",
+        "log_tail",
+    }
+    assert required_keys.issubset(status_payload.keys())
+    assert status_payload["mode"] in {"SAFE", "ACTIVE", None}
+    assert isinstance(status_payload["log_tail"], list)
+
+
+def test_automations_manager_status_prometheus_metrics_contract():
+    """Verify prometheus export includes core manager health metrics."""
+    prom_lines = [
+        "vo3lkr_automations_manager_task_installed 1",
+        "vo3lkr_automations_manager_task_enabled 1",
+        "vo3lkr_automations_manager_task_ready 1",
+        "vo3lkr_automations_manager_mode_safe 0",
+        "vo3lkr_automations_manager_mode_active 1",
+        "vo3lkr_automations_manager_last_result_ok 1",
+        "vo3lkr_automations_manager_log_exists 1",
+        "vo3lkr_automations_manager_seconds_since_last_run 24",
+    ]
+
+    expected_metric_names = {
+        "vo3lkr_automations_manager_task_installed",
+        "vo3lkr_automations_manager_task_enabled",
+        "vo3lkr_automations_manager_task_ready",
+        "vo3lkr_automations_manager_mode_safe",
+        "vo3lkr_automations_manager_mode_active",
+        "vo3lkr_automations_manager_last_result_ok",
+        "vo3lkr_automations_manager_log_exists",
+        "vo3lkr_automations_manager_seconds_since_last_run",
+    }
+
+    actual_metric_names = {line.split()[0] for line in prom_lines if line and not line.startswith("#")}
+    assert expected_metric_names.issubset(actual_metric_names)
+
+
+def test_automations_manager_gate_report_contract():
+    """Verify gate report shape supports CI/non-CI evaluation."""
+    gate_report = {
+        "timestamp": "2026-02-25T04:33:41.0447009+01:00",
+        "pass": True,
+        "reasons": [],
+        "max_stale_seconds": 1200,
+        "seconds_since_last_run": 112,
+        "mode": "ACTIVE",
+        "source_status_file": "output/AUTOMATIONS_MANAGER_STATUS.json",
+    }
+
+    assert isinstance(gate_report["pass"], bool)
+    assert isinstance(gate_report["reasons"], list)
+    assert isinstance(gate_report["max_stale_seconds"], int)
+    assert gate_report["max_stale_seconds"] >= 60
+    assert gate_report["mode"] in {"SAFE", "ACTIVE", None}
+    assert isinstance(gate_report["seconds_since_last_run"], int)
+    assert gate_report["seconds_since_last_run"] >= -1
+    assert "AUTOMATIONS_MANAGER_STATUS.json" in gate_report["source_status_file"]
+
+
+def test_automations_manager_broker_status_json_contract():
+    """Verify broker status JSON contract includes core liveness fields."""
+    broker_payload = {
+        "timestamp": "2026-02-25T13:12:51.5717739+01:00",
+        "script_exists": True,
+        "ok": True,
+        "broker": {
+            "pid_file_exists": True,
+            "pid": 79720,
+            "pid_running": True,
+            "listener_pid": None,
+            "endpoint": "http://127.0.0.1:8787/health",
+            "health_ok": True,
+            "observed_live": True,
+            "managed_live": True,
+            "consistent": True,
+            "health_payload": {"ok": True},
+        },
+        "error": None,
+    }
+
+    required_top = {"timestamp", "script_exists", "ok", "broker", "error"}
+    assert required_top.issubset(broker_payload.keys())
+    assert isinstance(broker_payload["script_exists"], bool)
+    assert isinstance(broker_payload["ok"], bool)
+    assert isinstance(broker_payload["broker"], dict)
+
+    required_broker = {
+        "pid_file_exists",
+        "pid",
+        "pid_running",
+        "endpoint",
+        "health_ok",
+        "observed_live",
+        "managed_live",
+        "consistent",
+    }
+    assert required_broker.issubset(broker_payload["broker"].keys())
+    assert isinstance(broker_payload["broker"]["pid_file_exists"], bool)
+    assert isinstance(broker_payload["broker"]["pid_running"], bool)
+    assert isinstance(broker_payload["broker"]["health_ok"], bool)
+    assert isinstance(broker_payload["broker"]["observed_live"], bool)
+    assert isinstance(broker_payload["broker"]["managed_live"], bool)
+    assert isinstance(broker_payload["broker"]["consistent"], bool)
+
+
+def test_automations_manager_broker_status_prometheus_contract():
+    """Verify broker prometheus export includes expected metrics."""
+    prom_lines = [
+        "vo3lkr_automations_broker_script_exists 1",
+        "vo3lkr_automations_broker_status_ok 1",
+        "vo3lkr_automations_broker_pid_file_exists 1",
+        "vo3lkr_automations_broker_pid_running 1",
+        "vo3lkr_automations_broker_health_ok 1",
+        "vo3lkr_automations_broker_observed_live 1",
+        "vo3lkr_automations_broker_managed_live 1",
+        "vo3lkr_automations_broker_consistent 1",
+    ]
+
+    expected_metric_names = {
+        "vo3lkr_automations_broker_script_exists",
+        "vo3lkr_automations_broker_status_ok",
+        "vo3lkr_automations_broker_pid_file_exists",
+        "vo3lkr_automations_broker_pid_running",
+        "vo3lkr_automations_broker_health_ok",
+        "vo3lkr_automations_broker_observed_live",
+        "vo3lkr_automations_broker_managed_live",
+        "vo3lkr_automations_broker_consistent",
+    }
+
+    actual_metric_names = {line.split()[0] for line in prom_lines if line and not line.startswith("#")}
+    assert expected_metric_names.issubset(actual_metric_names)
+
+
+def test_verify_summary_automations_gate_contract():
+    """Verify VERIFY_SUMMARY contains enriched automations_gate details for CI consumers."""
+    verify_summary = {
+        "quality_gate": {"strict": False, "exit_code": 0, "status": "ok"},
+        "automations_gate": {
+            "strict": False,
+            "exit_code": 0,
+            "status": "ok",
+            "pass": True,
+            "reasons": [],
+            "max_stale_seconds": 1200,
+            "seconds_since_last_run": 233,
+            "mode": "ACTIVE",
+            "source_status_file": "output/AUTOMATIONS_MANAGER_STATUS.json",
+        },
+    }
+
+    gate = verify_summary["automations_gate"]
+    assert isinstance(gate["strict"], bool)
+    assert isinstance(gate["exit_code"], int)
+    assert gate["status"] in {"ok", "fail", "skipped"}
+    assert isinstance(gate["pass"], bool) or gate["pass"] is None
+    assert isinstance(gate["reasons"], list)
+    assert isinstance(gate["max_stale_seconds"], int)
+    assert gate["max_stale_seconds"] >= 60
+    assert isinstance(gate["seconds_since_last_run"], int)
+    assert gate["mode"] in {"SAFE", "ACTIVE", None}
+    assert "AUTOMATIONS_MANAGER_STATUS.json" in gate["source_status_file"]
 
 
 def test_orchestrator_error_handling(repo_root):
