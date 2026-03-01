@@ -1,26 +1,26 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 8 Activation)
+Status: Active Backlog (Phase 9 Activation)
 Datum: 2026-03-01
-Phase: 8 (ACTIVE)
+Phase: 9 (ACTIVE)
 
-## Top 10 (Phase 8 Execution)
+## Top 10 (Phase 9 Execution)
 
-1. P8-01: Phase-8 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE8_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P8-02: Phase-8 KPI-Targets aus Phase-7-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE8_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
-3. P8-03: Governance-Dashboard um Phase-8 Signale und Trend-Vergleiche erweitern. ✅ (`docs/runbooks/PHASE8_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
-4. P8-04: Risiko-Register-Automation um Phase-8-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE8_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
-5. P8-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien ausbauen. ✅ (`docs/runbooks/PHASE8_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
-6. P8-06: Eval-Lifecycle-Gate um Sunset/Archive-Regeln erweitern. ✅ (`docs/runbooks/PHASE8_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
-7. P8-07: Cross-Agent-SLO-Tracking um SLO-Burnrate-Signale erweitern. ✅ (`docs/runbooks/PHASE8_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
-8. P8-08: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE8_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
-9. P8-09: Phase-8 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE8_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P8-10: Phase-8 Exit- und Phase-9 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE8_EXIT_PHASE9_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
+1. P9-01: Phase-9 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+2. P9-02: Phase-9 KPI-Targets aus Phase-8-Baselines ableiten und freigeben.
+3. P9-03: Governance-Dashboard um Phase-9 Signale und Trend-Vergleiche erweitern.
+4. P9-04: Risiko-Register-Automation um Phase-9-Exit-Indikatoren erweitern.
+5. P9-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausbauen.
+6. P9-06: Eval-Lifecycle-Gate fuer Phase 9 auf Exit-Kandidaten absichern.
+7. P9-07: Cross-Agent-SLO-Burnrate auf Phase-9-SLO-Ziele nachziehen.
+8. P9-08: Compliance-Evidence-Pack auf Phase-9 Release-Readiness ausrichten.
+9. P9-09: Phase-9 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P9-10: Phase-9 Exit- und Phase-10 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
 
-- Entry Phase 8: Phase-7 Exit- und Phase-8 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE8_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 8 (Ziel): Formales Phase-9 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Entry Phase 9: Phase-8 Exit- und Phase-9 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE9_GO_NO_GO_2026-03-01.md`)
+- Exit Phase 9 (Ziel): Formales Phase-10 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
