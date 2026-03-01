@@ -1,0 +1,41 @@
+# PHASE11_KPI_TARGETS_ACCEPTANCE_2026-03-01.md
+
+Status: ACCEPTED  
+Datum: 2026-03-01  
+Kriterium: Phase-11 P11-02
+
+## Ziel
+
+- Phase-11 KPI-Targets aus Phase-10-Baselines ableiten und als freigegebenen Snapshot versionieren.
+
+## Umsetzung
+
+1. Ableitungs-Tool eingefuehrt:
+- `tools/phase11_kpi_target_derivation.py`
+
+2. Testabdeckung:
+- `tests/test_phase11_kpi_target_derivation.py`
+
+3. Ergebnis-Snapshots erzeugt:
+- `docs/runbooks/PHASE11_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
+- `docs/runbooks/PHASE11_KPI_TARGETS_SNAPSHOT_2026-03-01.md`
+
+4. Freigabe-Dokument:
+- `docs/runbooks/PHASE11_KPI_TARGETS_2026-03-01.md`
+
+## Verifikation
+
+Ausgefuehrt:
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q tests/test_phase11_kpi_target_derivation.py
+.venv\Scripts\python.exe tools/phase11_kpi_target_derivation.py --phase10-snapshot docs/runbooks/PHASE10_KPI_TARGETS_SNAPSHOT_2026-03-01.json --out-json docs/runbooks/PHASE11_KPI_TARGETS_SNAPSHOT_2026-03-01.json --out-md docs/runbooks/PHASE11_KPI_TARGETS_SNAPSHOT_2026-03-01.md
+```
+
+Ergebnis:
+- Teststatus: `1 passed`
+- Snapshot: `framework_version=phase11_kpi_v1`, `kpi_count=4`
+
+## Abnahmeentscheidung
+
+- P11-02 ist umgesetzt und akzeptiert.
