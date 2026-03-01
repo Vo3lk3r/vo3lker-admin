@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report", "doctor", "backup-local-state", "overview")]
+    [ValidateSet("status", "finalize", "install-tasks", "uninstall-tasks", "refresh-report", "doctor", "doctor-json", "backup-local-state", "overview", "overview-json")]
     [string]$Mode = "status"
 )
 
@@ -30,12 +30,20 @@ switch ($Mode) {
         & pwsh ./scripts/doctor_cleanup_publish.ps1
         exit $LASTEXITCODE
     }
+    "doctor-json" {
+        & pwsh ./scripts/doctor_cleanup_publish.ps1 -Json
+        exit $LASTEXITCODE
+    }
     "backup-local-state" {
         & pwsh ./scripts/backup_local_state.ps1
         exit $LASTEXITCODE
     }
     "overview" {
         & pwsh ./scripts/overview_cleanup_publish.ps1
+        exit $LASTEXITCODE
+    }
+    "overview-json" {
+        & pwsh ./scripts/overview_cleanup_publish.ps1 -Json
         exit $LASTEXITCODE
     }
 }
