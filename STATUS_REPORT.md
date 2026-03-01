@@ -152,6 +152,7 @@
 - `P14-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 14 auf Exit-Kandidaten abgesichert.
 - `P14-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-14-SLO-Ziele nachgezogen.
 - `P14-08` umgesetzt: Compliance-Evidence-Pack auf Phase-14 Release-Readiness ausgerichtet.
+- `P14-09` umgesetzt: Phase-14 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
 
 ## Executive Summary
 

@@ -24,3 +24,4 @@ Neue Quality-/Governance-Workflows in `.github/workflows/`.
 | `quality-gate-activate-hardened-strict.yml` | Platform/Ops | Hardened Profil aktivieren | Workflow deaktivieren |
 | `branch-protection-policy-audit.yml` | Security/Platform | Branch-Policy Audit | Workflow deaktivieren |
 | `phase14-compliance-evidence-pack-quarterly.yml` | Compliance | Quartalsweiser Evidence Pack | Workflow deaktivieren |
+| `phase14-midterm-readiness-weekly.yml` | Governance/Ops | Woechentlicher Midterm-Readiness-Review inkl. Risiko-Rebaseline | Workflow deaktivieren |
