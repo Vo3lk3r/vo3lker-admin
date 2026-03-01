@@ -44,6 +44,7 @@
 - `P6-04` umgesetzt: Shared-State Contract v2 mit expliziter Conflict-Resolution-Policy eingefuehrt, Validator + Tests + Nightly-Check aktiviert.
 - `P6-05` umgesetzt: Eval-Profil-Versionierung mit Change-Impact-Report als blockierendes CI-Gate integriert.
 - `P6-06` umgesetzt: End-to-End Governance-Dashboard fuer Phase 4/5/6 konsolidiert (Tool + Weekly-Workflow + Snapshot-Evidenz).
+- `P6-07` umgesetzt: Phase-6 Operator-Runbook fuer Eskalation/Incident-Kommunikation inkl. Comms-Pack-Tool, Tests und Weekly-Drill eingefuehrt.
 
 ## Executive Summary
 

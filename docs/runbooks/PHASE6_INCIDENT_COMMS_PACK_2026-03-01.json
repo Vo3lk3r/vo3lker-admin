@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-03-01T01:29:24.498149+00:00",
+  "incident": {
+    "incident_id": "INC-2026-03-01-P6-07",
+    "severity": "SEV2",
+    "summary": "Phase-6 operator escalation communication dry-run",
+    "impact": "No production impact (acceptance drill)",
+    "eta_minutes": 30,
+    "channels": [
+      "ops-bridge",
+      "leadership-updates"
+    ],
+    "status": "INVESTIGATING"
+  },
+  "messages": {
+    "ops_initial": "[INC-2026-03-01-P6-07] SEV2 INVESTIGATING - Phase-6 operator escalation communication dry-run. Impact: No production impact (acceptance drill). ETA update in 30 min. Channels: ops-bridge, leadership-updates.",
+    "stakeholder_initial": "Incident INC-2026-03-01-P6-07 (SEV2) detected. We are investigating impact: No production impact (acceptance drill). Next update in 30 minutes.",
+    "stakeholder_recovery": "Incident INC-2026-03-01-P6-07 is RECOVERING. Mitigations are active and service stability is improving.",
+    "closure": "Incident INC-2026-03-01-P6-07 RESOLVED. Post-incident review and action items will follow in the runbook."
+  }
+}
