@@ -1,26 +1,26 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 7 Activation)
+Status: Active Backlog (Phase 8 Activation)
 Datum: 2026-03-01
-Phase: 7 (ACTIVE)
+Phase: 8 (ACTIVE)
 
-## Top 10 (Phase 7 Execution)
+## Top 10 (Phase 8 Execution)
 
-1. P7-01: Phase-7 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE7_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P7-02: Phase-7 KPI-Targets aus Phase-6-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE7_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
-3. P7-03: Governance-Dashboard um Phase-7-Signale und Trend-Vergleiche erweitern. ✅ (`docs/runbooks/PHASE7_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
-4. P7-04: Risiko-Register-Automation (Triage-Regeln + Aging-Alerts) integrieren. ✅ (`docs/runbooks/PHASE7_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
-5. P7-05: Incident-Recovery-Drills als szenariobasiertes Monatsprogramm ausbauen. ✅ (`docs/runbooks/PHASE7_INCIDENT_RECOVERY_MONTHLY_PROGRAM_ACCEPTANCE_2026-03-01.md`)
-6. P7-06: Eval-Profil-Lifecycle (Deprecation/Promotion) mit Policy-Gate absichern. ✅ (`docs/runbooks/PHASE7_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
-7. P7-07: Cross-Agent-SLO-Tracking mit Owner-Eskalationspfaden operationalisieren. ✅ (`docs/runbooks/PHASE7_CROSS_AGENT_SLO_TRACKING_ACCEPTANCE_2026-03-01.md`)
-8. P7-08: Compliance-Evidence-Pack fuer Quartals-Review standardisieren. ✅ (`docs/runbooks/PHASE7_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
-9. P7-09: Phase-7 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE7_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P7-10: Phase-7 Exit- und Phase-8 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE7_EXIT_PHASE8_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
+1. P8-01: Phase-8 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+2. P8-02: Phase-8 KPI-Targets aus Phase-7-Baselines ableiten und freigeben.
+3. P8-03: Governance-Dashboard um Phase-8 Signale und Trend-Vergleiche erweitern.
+4. P8-04: Risiko-Register-Automation um Phase-8-Exit-Indikatoren erweitern.
+5. P8-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien ausbauen.
+6. P8-06: Eval-Lifecycle-Gate um Sunset/Archive-Regeln erweitern.
+7. P8-07: Cross-Agent-SLO-Tracking um SLO-Burnrate-Signale erweitern.
+8. P8-08: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausrichten.
+9. P8-09: Phase-8 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P8-10: Phase-8 Exit- und Phase-9 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
 
-- Entry Phase 7: Phase-6 Exit- und Phase-7 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE7_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 7 (Ziel): Produktionsreife Governance-Automation, risikoarme Trendlage und formales Phase-8 Entry-Gate.
+- Entry Phase 8: Phase-7 Exit- und Phase-8 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE8_GO_NO_GO_2026-03-01.md`)
+- Exit Phase 8 (Ziel): Formales Phase-9 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
