@@ -15,12 +15,12 @@ Phase: 12 (ACTIVE)
 7. P12-07: Cross-Agent-SLO-Burnrate auf Phase-12-SLO-Ziele nachziehen. ✅
 8. P12-08: Compliance-Evidence-Pack auf Phase-12 Release-Readiness ausrichten. ✅
 9. P12-09: Phase-12 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅
-10. P12-10: Phase-12 Exit- und Phase-13 Entry-Gate formal definieren.
+10. P12-10: Phase-12 Exit- und Phase-13 Entry-Gate formal definieren. ✅
 
 ## Entry/Exit Gates
 
 - Entry Phase 12: Phase-11 Exit- und Phase-12 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE12_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 12 (Ziel): Formales Phase-13 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Exit Phase 12: Formales Phase-13 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage. ✅ (`docs/runbooks/PHASE13_GO_NO_GO_2026-03-01.md`)
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 

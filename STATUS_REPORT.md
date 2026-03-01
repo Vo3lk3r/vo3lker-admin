@@ -127,6 +127,7 @@
 - `P12-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-12-Ziele kalibriert.
 - `P12-08` umgesetzt: Compliance-Evidence-Pack auf Phase-12 Release-Readiness ausgerichtet.
 - `P12-09` umgesetzt: Phase-12 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
+- `P12-10` umgesetzt: Phase-12 Exit-/Phase-13 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 
