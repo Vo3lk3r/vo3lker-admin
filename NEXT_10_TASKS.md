@@ -1,26 +1,26 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 14 Activation)
+Status: Active Backlog (Phase 15 Activation)
 Datum: 2026-03-01
-Phase: 14 (ACTIVE)
+Phase: 15 (ACTIVE)
 
-## Top 10 (Phase 14 Execution)
+## Top 10 (Phase 15 Execution)
 
-1. P14-01: Phase-14 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
-2. P14-02: Phase-14 KPI-Targets aus Phase-13-Baselines ableiten und freigeben. ✅
-3. P14-03: Governance-Dashboard um Phase-14 Signale und Trend-Vergleiche erweitern. ✅
-4. P14-04: Risiko-Register-Automation um Phase-14-Exit-Indikatoren erweitern. ✅
-5. P14-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase13/Phase14) ausbauen. ✅
-6. P14-06: Eval-Lifecycle-Gate fuer Phase 14 auf Exit-Kandidaten absichern. ✅
-7. P14-07: Cross-Agent-SLO-Burnrate auf Phase-14-SLO-Ziele nachziehen. ✅
-8. P14-08: Compliance-Evidence-Pack auf Phase-14 Release-Readiness ausrichten. ✅
-9. P14-09: Phase-14 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅
-10. P14-10: Phase-14 Exit- und Phase-15 Entry-Gate formal definieren. ✅
+1. P15-01: Phase-15 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
+2. P15-02: Phase-15 KPI-Targets aus Phase-14-Baselines ableiten und freigeben.
+3. P15-03: Governance-Dashboard um Phase-15 Signale und Trend-Vergleiche erweitern.
+4. P15-04: Risiko-Register-Automation um Phase-15-Exit-Indikatoren erweitern.
+5. P15-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase14/Phase15) ausbauen.
+6. P15-06: Eval-Lifecycle-Gate fuer Phase 15 auf Exit-Kandidaten absichern.
+7. P15-07: Cross-Agent-SLO-Burnrate auf Phase-15-SLO-Ziele nachziehen.
+8. P15-08: Compliance-Evidence-Pack auf Phase-15 Release-Readiness ausrichten.
+9. P15-09: Phase-15 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P15-10: Phase-15 Exit- und Phase-16 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
 
-- Entry Phase 14: Phase-13 Exit- und Phase-14 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 14: Formales Phase-15 Entry-Gate liegt mit `GO` vor. ✅ (`docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md`)
+- Entry Phase 15: Phase-14 Exit- und Phase-15 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md`)
+- Exit Phase 15 (Ziel): Formales Phase-16 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 

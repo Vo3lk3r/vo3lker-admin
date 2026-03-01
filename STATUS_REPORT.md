@@ -2,8 +2,11 @@
 
 ## Phase Status
 
-**Current Phase**: **Phase 14 ACTIVE**  
+**Current Phase**: **Phase 15 ACTIVE**  
 **Updated**: 2026-03-01
+**Phase 15 Activation**: [docs/runbooks/PHASE15_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE15_ACTIVATION_ACCEPTANCE_2026-03-01.md)
+**Phase 15 Gate**: [docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md)  
+**Phase 15 Kickoff**: [docs/runbooks/PHASE15_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE15_KICKOFF_PLAN_2026-03-01.md)
 **Phase 14 Activation**: [docs/runbooks/PHASE14_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE14_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 14 Gate**: [docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md)  
 **Phase 13 Gate**: [docs/runbooks/PHASE13_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE13_GO_NO_GO_2026-03-01.md)  
@@ -154,6 +157,8 @@
 - `P14-08` umgesetzt: Compliance-Evidence-Pack auf Phase-14 Release-Readiness ausgerichtet.
 - `P14-09` umgesetzt: Phase-14 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
 - `P14-10` umgesetzt: Phase-14 Exit- und Phase-15 Entry-Gate formal definiert.
+- Phase-Transition umgesetzt: Phase 15 formal aktiviert (Go/No-Go = `GO`).
+- `P15-01` umgesetzt: Phase-15 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 
 ## Executive Summary
 
