@@ -4,6 +4,7 @@
 Lokale Task-Scheduler-Installation fuer:
 1. Temp-Artefakt-Cleanup
 2. Taeglichen Publish-Status-Check
+3. Taegliches Local-State-Backup
 
 ## Install
 ```powershell
