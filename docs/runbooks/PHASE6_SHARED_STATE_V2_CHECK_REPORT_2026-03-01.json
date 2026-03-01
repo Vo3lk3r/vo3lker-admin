@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-03-01T01:16:02.301014+00:00",
+  "input_path": "docs/runbooks/PHASE6_SHARED_STATE_V2_SAMPLE_2026-03-01.json",
+  "normalized_path": "docs/runbooks/PHASE6_SHARED_STATE_V2_NORMALIZED_2026-03-01.json",
+  "schema_version": "2.0",
+  "detected_format": "v2",
+  "migrated": false,
+  "valid": true,
+  "errors": []
+}

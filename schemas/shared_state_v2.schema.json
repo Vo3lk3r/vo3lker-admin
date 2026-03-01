@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vo3lkr.local/schemas/shared_state_v2.schema.json",
+  "title": "Shared State Contract v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "state_version",
+    "state",
+    "conflict_resolution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "state_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "type": "object"
+    },
+    "conflict_resolution": {
+      "type": "object",
+      "required": [
+        "policy",
+        "conflicts",
+        "resolved_count"
+      ],
+      "properties": {
+        "policy": {
+          "type": "string",
+          "enum": [
+            "last_writer_wins"
+          ]
+        },
+        "resolved_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "winner",
+              "loser",
+              "reason",
+              "resolved_at_utc"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "winner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "loser": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resolved_at_utc": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}
