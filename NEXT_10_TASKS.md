@@ -12,7 +12,7 @@ Phase: 9 (ACTIVE)
 4. P9-04: Risiko-Register-Automation um Phase-9-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE9_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
 5. P9-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausbauen. ✅ (`docs/runbooks/PHASE9_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
 6. P9-06: Eval-Lifecycle-Gate fuer Phase 9 auf Exit-Kandidaten absichern. ✅ (`docs/runbooks/PHASE9_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
-7. P9-07: Cross-Agent-SLO-Burnrate auf Phase-9-SLO-Ziele nachziehen.
+7. P9-07: Cross-Agent-SLO-Burnrate auf Phase-9-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE9_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
 8. P9-08: Compliance-Evidence-Pack auf Phase-9 Release-Readiness ausrichten.
 9. P9-09: Phase-9 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
 10. P9-10: Phase-9 Exit- und Phase-10 Entry-Gate formal definieren.
