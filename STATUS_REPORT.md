@@ -147,6 +147,7 @@
 - `P14-01` umgesetzt: Phase-14 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P14-02` umgesetzt: Phase-14 KPI-Targets aus Phase-13-Baselines abgeleitet und freigegeben.
 - `P14-03` umgesetzt: Governance-Dashboard fuer Phase-14-Signale und KPI-Trendvergleich gegen Phase-13-Baseline eingefuehrt.
+- `P14-04` umgesetzt: Risiko-Register-Automation um Phase-14-Exit-Indikatoren erweitert.
 
 ## Executive Summary
 
