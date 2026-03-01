@@ -161,6 +161,7 @@
 - `P15-01` umgesetzt: Phase-15 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P15-02` umgesetzt: Phase-15 KPI-Targets aus Phase-14-Baselines abgeleitet und freigegeben.
 - P15-03 umgesetzt: Governance-Dashboard um Phase-15 Signale und Trend-Vergleiche erweitert.
+- P15-04 umgesetzt: Risiko-Register-Automation um Phase-15-Exit-Indikatoren erweitert.
 
 ## Executive Summary
 
@@ -515,5 +516,6 @@ For questions about:
 *Document Generated: January 2026*
 *Project: vo3lkr-setup-check*
 *Repository: https://github.com/Vo3lk3r/vo3lker-admin*
+
 
 
