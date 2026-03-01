@@ -99,6 +99,7 @@
 - `P10-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase9/Phase10) ausgebaut (Tool, Tests, Monthly-Workflow, Snapshot).
 - `P10-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 10 auf Exit-Kandidaten abgesichert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
 - `P10-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-10-Ziele kalibriert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
+- `P10-08` umgesetzt: Compliance-Evidence-Pack auf Phase-10 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 
 ## Executive Summary
 

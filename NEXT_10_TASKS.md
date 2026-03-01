@@ -13,7 +13,7 @@ Phase: 10 (ACTIVE)
 5. P10-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase9/Phase10) ausbauen. ✅ (`docs/runbooks/PHASE10_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
 6. P10-06: Eval-Lifecycle-Gate fuer Phase 10 auf Exit-Kandidaten absichern. ✅ (`docs/runbooks/PHASE10_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
 7. P10-07: Cross-Agent-SLO-Burnrate auf Phase-10-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE10_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
-8. P10-08: Compliance-Evidence-Pack auf Phase-10 Release-Readiness ausrichten.
+8. P10-08: Compliance-Evidence-Pack auf Phase-10 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE10_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
 9. P10-09: Phase-10 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
 10. P10-10: Phase-10 Exit- und Phase-11 Entry-Gate formal definieren.
 
