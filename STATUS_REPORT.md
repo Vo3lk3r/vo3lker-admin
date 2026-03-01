@@ -108,6 +108,7 @@
 - `P11-01` umgesetzt: Phase-11 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P11-02` umgesetzt: Phase-11 KPI-Targets aus Phase-10-Baselines abgeleitet, versioniert und freigegeben.
 - `P11-03` umgesetzt: Governance-Dashboard fuer Phase-11-Signale und KPI-Trendvergleich gegen Phase-10-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P11-04` umgesetzt: Risiko-Register-Automation um Phase-11-Exit-Indikatoren erweitert (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
