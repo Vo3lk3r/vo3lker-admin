@@ -166,6 +166,8 @@
 - P15-06 umgesetzt: Eval-Lifecycle-Gate fuer Phase 15 auf Exit-Kandidaten abgesichert.
 - P15-07 umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-15-SLO-Ziele nachgezogen.
 - P15-08 umgesetzt: Compliance-Evidence-Pack auf Phase-15 Release-Readiness ausgerichtet.
+- P15-09 umgesetzt: Phase-15 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
+- P15-10 umgesetzt: Phase-15 Exit-/Phase-16 Entry-Gate formalisiert (aktueller Gate-Stand: GO).
 
 ## Executive Summary
 
@@ -520,6 +522,8 @@ For questions about:
 *Document Generated: January 2026*
 *Project: vo3lkr-setup-check*
 *Repository: https://github.com/Vo3lk3r/vo3lker-admin*
+
+
 
 
 
