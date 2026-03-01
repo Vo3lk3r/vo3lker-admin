@@ -1,26 +1,26 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 10 Activation)
+Status: Active Backlog (Phase 11 Activation)
 Datum: 2026-03-01
-Phase: 10 (ACTIVE)
+Phase: 11 (ACTIVE)
 
-## Top 10 (Phase 10 Execution)
+## Top 10 (Phase 11 Execution)
 
-1. P10-01: Phase-10 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE10_KICKOFF_ACCEPTANCE_2026-03-01.md`)
-2. P10-02: Phase-10 KPI-Targets aus Phase-9-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE10_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
-3. P10-03: Governance-Dashboard um Phase-10 Signale und Trend-Vergleiche erweitern. ✅ (`docs/runbooks/PHASE10_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
-4. P10-04: Risiko-Register-Automation um Phase-10-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE10_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
-5. P10-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase9/Phase10) ausbauen. ✅ (`docs/runbooks/PHASE10_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
-6. P10-06: Eval-Lifecycle-Gate fuer Phase 10 auf Exit-Kandidaten absichern. ✅ (`docs/runbooks/PHASE10_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
-7. P10-07: Cross-Agent-SLO-Burnrate auf Phase-10-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE10_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
-8. P10-08: Compliance-Evidence-Pack auf Phase-10 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE10_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
-9. P10-09: Phase-10 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE10_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P10-10: Phase-10 Exit- und Phase-11 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE10_EXIT_PHASE11_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
+1. P11-01: Phase-11 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+2. P11-02: Phase-11 KPI-Targets aus Phase-10-Baselines ableiten und freigeben.
+3. P11-03: Governance-Dashboard um Phase-11 Signale und Trend-Vergleiche erweitern.
+4. P11-04: Risiko-Register-Automation um Phase-11-Exit-Indikatoren erweitern.
+5. P11-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase10/Phase11) ausbauen.
+6. P11-06: Eval-Lifecycle-Gate fuer Phase 11 auf Exit-Kandidaten absichern.
+7. P11-07: Cross-Agent-SLO-Burnrate auf Phase-11-SLO-Ziele nachziehen.
+8. P11-08: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausrichten.
+9. P11-09: Phase-11 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P11-10: Phase-11 Exit- und Phase-12 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
 
-- Entry Phase 10: Phase-9 Exit- und Phase-10 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE10_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 10: Formales Phase-11 Entry-Gate vorhanden (`GO`). ✅ (`docs/runbooks/PHASE11_GO_NO_GO_2026-03-01.md`)
+- Entry Phase 11: Phase-10 Exit- und Phase-11 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE11_GO_NO_GO_2026-03-01.md`)
+- Exit Phase 11 (Ziel): Formales Phase-12 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
