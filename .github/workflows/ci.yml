@@ -287,11 +287,11 @@ jobs:
 
       - name: Validate eval profile lifecycle policy (must pass)
         run: |
-          python tools/phase7_eval_profile_lifecycle_gate.py \
+          python tools/phase8_eval_profile_lifecycle_gate.py \
             --changed-files eval_results_ci/eval_profile_lifecycle/changed_files.txt \
             --base-ref "${BASE_REF}" \
-            --policy-path config/eval_profile_lifecycle_policy.json \
-            --registry-path eval/profiles/lifecycle_registry.json \
+            --policy-path config/phase8_eval_profile_lifecycle_policy.json \
+            --registry-path eval/profiles/phase8_lifecycle_registry.json \
             --out-json eval_results_ci/eval_profile_lifecycle/report.json \
             --out-md eval_results_ci/eval_profile_lifecycle/report.md \
             --strict
