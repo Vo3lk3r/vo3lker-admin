@@ -13,7 +13,7 @@ Phase: 8 (ACTIVE)
 5. P8-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien ausbauen. ✅ (`docs/runbooks/PHASE8_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
 6. P8-06: Eval-Lifecycle-Gate um Sunset/Archive-Regeln erweitern. ✅ (`docs/runbooks/PHASE8_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
 7. P8-07: Cross-Agent-SLO-Tracking um SLO-Burnrate-Signale erweitern. ✅ (`docs/runbooks/PHASE8_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
-8. P8-08: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausrichten.
+8. P8-08: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE8_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
 9. P8-09: Phase-8 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
 10. P8-10: Phase-8 Exit- und Phase-9 Entry-Gate formal definieren.
 
