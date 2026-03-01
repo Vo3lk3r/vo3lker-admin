@@ -2,8 +2,10 @@
 
 ## Phase Status
 
-**Current Phase**: **Phase 7 ACTIVE**  
+**Current Phase**: **Phase 8 ACTIVE**  
 **Updated**: 2026-03-01
+**Phase 8 Gate**: [docs/runbooks/PHASE8_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE8_GO_NO_GO_2026-03-01.md)  
+**Phase 8 Activation**: [docs/runbooks/PHASE8_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE8_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 7 Gate**: [docs/runbooks/PHASE7_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE7_GO_NO_GO_2026-03-01.md)  
 **Phase 7 Activation**: [docs/runbooks/PHASE7_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE7_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 7 Kickoff**: [docs/runbooks/PHASE7_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE7_KICKOFF_PLAN_2026-03-01.md)
@@ -63,6 +65,7 @@
 - `P7-08` umgesetzt: Quartals-Compliance-Evidence-Pack standardisiert (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P7-09` umgesetzt: Phase-7 Midterm-Readiness mit Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P7-10` umgesetzt: Phase-7 Exit/Phase-8 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
+- Phase-Transition umgesetzt: Phase 8 formal aktiviert (Go/No-Go = `GO`).
 
 ## Executive Summary
 
