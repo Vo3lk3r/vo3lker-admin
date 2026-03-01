@@ -1,12 +1,13 @@
 # Cleanup Delivery Manifest (2026-03-01)
 
-- Generated: 2026-03-01 14:45:19
+- Generated: 2026-03-01 14:46:09
 - Branch: chore/cleanup-quality-gate-basis
-- Ahead: 15
+- Ahead: 16
 - Behind: 0
 
 ## Recent Commits
 ```text
+5a828ab9 docs: add automated cleanup delivery manifest generation
 76e062e2 chore: add unified ops entrypoint for cleanup publish flow
 e707f067 chore: add scheduler install/uninstall for cleanup publish workflow
 f4d40130 chore: add consolidated cleanup publish status command
@@ -26,7 +27,6 @@ a4d6ce97 feat(phase14): align cross-agent SLO burnrate p14-07
 e571a0dc feat(phase14): secure eval lifecycle gate p14-06
 b90ecf04 feat(phase14): add cross-phase incident recovery program p14-05
 0c1cb975 feat(phase14): automate risk register exit indicators p14-04
-1e2e134d feat(phase14): add governance dashboard trend view p14-03
 ```
 
 ## Key Artifacts
