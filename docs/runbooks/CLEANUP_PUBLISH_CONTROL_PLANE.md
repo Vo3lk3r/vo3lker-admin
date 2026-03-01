@@ -11,6 +11,8 @@
   `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode uninstall-tasks`
 - Refresh reports only:  
   `pwsh ./scripts/refresh_cleanup_control_plane.ps1`
+- Doctor diagnostics:  
+  `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode doctor`
 
 ## Generated Reports
 - `reports/stability_core/PUBLISH_READINESS_2026-03-01.md`
