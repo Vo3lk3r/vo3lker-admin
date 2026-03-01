@@ -92,6 +92,7 @@
 - `P9-09` umgesetzt: Phase-9 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P9-10` umgesetzt: Phase-9 Exit-/Phase-10 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 - Phase-Transition umgesetzt: Phase 10 formal aktiviert (Go/No-Go = `GO`).
+- `P10-01` umgesetzt: Phase-10 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 
 ## Executive Summary
 
