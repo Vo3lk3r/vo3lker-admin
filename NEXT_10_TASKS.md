@@ -13,7 +13,7 @@ Phase: 7 (ACTIVE)
 5. P7-05: Incident-Recovery-Drills als szenariobasiertes Monatsprogramm ausbauen. ✅ (`docs/runbooks/PHASE7_INCIDENT_RECOVERY_MONTHLY_PROGRAM_ACCEPTANCE_2026-03-01.md`)
 6. P7-06: Eval-Profil-Lifecycle (Deprecation/Promotion) mit Policy-Gate absichern. ✅ (`docs/runbooks/PHASE7_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md`)
 7. P7-07: Cross-Agent-SLO-Tracking mit Owner-Eskalationspfaden operationalisieren. ✅ (`docs/runbooks/PHASE7_CROSS_AGENT_SLO_TRACKING_ACCEPTANCE_2026-03-01.md`)
-8. P7-08: Compliance-Evidence-Pack fuer Quartals-Review standardisieren.
+8. P7-08: Compliance-Evidence-Pack fuer Quartals-Review standardisieren. ✅ (`docs/runbooks/PHASE7_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
 9. P7-09: Phase-7 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
 10. P7-10: Phase-7 Exit- und Phase-8 Entry-Gate formal definieren.
 
