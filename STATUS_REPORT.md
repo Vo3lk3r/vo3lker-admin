@@ -96,6 +96,7 @@
 - `P10-02` umgesetzt: Phase-10 KPI-Targets aus Phase-9-Baselines abgeleitet, versioniert und freigegeben.
 - `P10-03` umgesetzt: Governance-Dashboard fuer Phase-10-Signale und KPI-Trendvergleich gegen Phase-9-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P10-04` umgesetzt: Risiko-Register-Automation um Phase-10-Exit-Indikatoren erweitert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P10-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase9/Phase10) ausgebaut (Tool, Tests, Monthly-Workflow, Snapshot).
 
 ## Executive Summary
 
