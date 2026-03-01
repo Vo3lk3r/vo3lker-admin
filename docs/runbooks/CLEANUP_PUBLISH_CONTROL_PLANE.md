@@ -13,6 +13,8 @@
   `pwsh ./scripts/refresh_cleanup_control_plane.ps1`
 - Doctor diagnostics:  
   `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode doctor`
+- Backup local state snapshot:  
+  `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode backup-local-state`
 
 ## Generated Reports
 - `reports/stability_core/PUBLISH_READINESS_2026-03-01.md`
