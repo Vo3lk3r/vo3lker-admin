@@ -57,6 +57,7 @@
 - `P7-02` umgesetzt: Phase-7 KPI-Targets aus Phase-6-Baselines abgeleitet, versioniert und freigegeben.
 - `P7-03` umgesetzt: Governance-Dashboard fuer Phase-7-Signale und KPI-Trendvergleich gegen Phase-6-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P7-04` umgesetzt: Risiko-Register-Automation mit Triage-Regeln und Aging-Alerts eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P7-05` umgesetzt: Szenariobasiertes Incident-Recovery-Monatsprogramm eingefuehrt (Tool, Tests, Monthly-Workflow, Snapshot).
 
 ## Executive Summary
 

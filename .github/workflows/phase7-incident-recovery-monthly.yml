@@ -1,0 +1,50 @@
+name: Phase7 Incident Recovery Monthly
+
+on:
+  schedule:
+    - cron: "15 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase7-incident-recovery:
+    name: Run Phase7 Incident Recovery Monthly Program
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run monthly scenario drill
+        run: |
+          python tools/phase7_incident_recovery_monthly_program.py \
+            --out-json reports/phase7/incident_recovery_monthly_latest.json \
+            --out-md reports/phase7/incident_recovery_monthly_latest.md \
+            --strict
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase7-incident-recovery-monthly
+          path: |
+            reports/phase7/incident_recovery_monthly_latest.json
+            reports/phase7/incident_recovery_monthly_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase7/incident_recovery_monthly_latest.json reports/phase7/incident_recovery_monthly_latest.md
+          git commit -m "chore(phase7): update monthly incident recovery drill snapshot" || echo "no changes"
+          git push
