@@ -80,6 +80,7 @@
 - `P8-10` umgesetzt: Phase-8 Exit-/Phase-9 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 - Phase-Transition umgesetzt: Phase 9 formal aktiviert (Go/No-Go = `GO`).
 - `P9-01` umgesetzt: Phase-9 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
+- `P9-02` umgesetzt: Phase-9 KPI-Targets aus Phase-8-Baselines abgeleitet, versioniert und freigegeben.
 
 ## Executive Summary
 
