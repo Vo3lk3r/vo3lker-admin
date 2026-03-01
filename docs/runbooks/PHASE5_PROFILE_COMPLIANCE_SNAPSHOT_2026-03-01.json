@@ -1,0 +1,71 @@
+{
+  "query_id": "verify_001",
+  "timestamp": "2026-03-01T01:08:26.855498",
+  "evaluators": {
+    "data_integrity": {
+      "query_id": "verify_001",
+      "format_compliance": true,
+      "manifest_integrity": true,
+      "pdf_compliance": {
+        "valid": 0,
+        "invalid": 0,
+        "invalid_files": [],
+        "status": true
+      },
+      "invalid_json": [],
+      "missing_manifest_fields": {},
+      "json_files_checked": 4,
+      "manifest_files_checked": 0,
+      "pdf_files_checked": 0,
+      "status": "pass",
+      "reason": "JSON: True, Manifests: True, PDF: True",
+      "counted": true
+    },
+    "completion_rate": {
+      "query_id": "verify_001",
+      "completion_rate": 1.0,
+      "missing_outputs": [],
+      "present_outputs": [
+        "VERIFY_SUMMARY.json",
+        "quality_gate_result.json",
+        "AUDIT_SUMMARY.json"
+      ],
+      "status": "pass",
+      "reason": "Completion rate: 100.0% (threshold: 70%)"
+    },
+    "step_accuracy": {
+      "query_id": "verify_001",
+      "exit_code_match": true,
+      "exit_code_accuracy": 1.0,
+      "expected_exit_code": 0,
+      "actual_exit_code": 0,
+      "steps_match_rate": 0.0,
+      "step_details": {},
+      "overall_accuracy": 0.6,
+      "status": "partial"
+    },
+    "semantic_quality": {
+      "status": "partial",
+      "score": 0.56,
+      "completeness": 0.6,
+      "clarity": 0.5,
+      "reason": "Fallback scoring (Claude unavailable)",
+      "error_category": "none"
+    }
+  },
+  "overall_status": "pass",
+  "profile": {
+    "name": "compliance_gate_v1",
+    "path": "eval\\profiles\\compliance_gate_v1.json"
+  },
+  "profile_policy": {
+    "required_status": {
+      "data_integrity": "pass",
+      "completion_rate": "pass",
+      "step_accuracy": "pass_or_partial",
+      "semantic_quality": "pass_or_partial"
+    },
+    "violations": [],
+    "ok": true
+  }
+}

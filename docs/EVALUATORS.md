@@ -244,7 +244,23 @@ python -m eval.run_evaluators --query autopilot_002 --output output/ --out-dir e
 
 # Verbose logging
 python -m eval.run_evaluators --query verify_001 --output output/ -v
+
+# Domain profile (resolved from eval/profiles/*.json)
+python -m eval.run_evaluators --query verify_001 --output output/ --profile compliance_gate_v1
+
+# Domain profile by direct path
+python -m eval.run_evaluators --query verify_001 --output output/ --profile eval/profiles/release_readiness_v1.json
 ```
+
+**Domain Profiles (Phase 5)**:
+- `eval/profiles/compliance_gate_v1.json`
+- `eval/profiles/release_readiness_v1.json`
+
+Profile behavior:
+- `include_evaluators`: explicit evaluator set for the domain.
+- `force_full_mode`: enables full-mode evaluator set automatically.
+- `required_status`: per-evaluator status policy (`pass`, `pass_or_partial`, `present`).
+- Runner output includes `profile` and `profile_policy` (violations force `overall_status = fail`).
 
 **Exit Codes**:
 - `0`: All evaluators passed
