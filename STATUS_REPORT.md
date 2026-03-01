@@ -163,6 +163,7 @@
 - P15-03 umgesetzt: Governance-Dashboard um Phase-15 Signale und Trend-Vergleiche erweitert.
 - P15-04 umgesetzt: Risiko-Register-Automation um Phase-15-Exit-Indikatoren erweitert.
 - P15-05 umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase14/Phase15) ausgebaut.
+- P15-06 umgesetzt: Eval-Lifecycle-Gate fuer Phase 15 auf Exit-Kandidaten abgesichert.
 
 ## Executive Summary
 
@@ -517,6 +518,7 @@ For questions about:
 *Document Generated: January 2026*
 *Project: vo3lkr-setup-check*
 *Repository: https://github.com/Vo3lk3r/vo3lker-admin*
+
 
 
 
