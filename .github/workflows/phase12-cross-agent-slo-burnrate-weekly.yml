@@ -1,0 +1,56 @@
+name: Phase12 Cross Agent SLO Burnrate Weekly
+
+on:
+  schedule:
+    - cron: "40 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase12-cross-agent-slo-burnrate:
+    name: Run Phase12 Cross-Agent SLO Burnrate Tracking
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run cross-agent SLO burnrate tracking
+        run: |
+          python tools/phase12_cross_agent_slo_burnrate_tracking.py \
+            --snapshot-json docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_SNAPSHOT_2026-03-01.json \
+            --trend-alert-json docs/runbooks/PHASE6_AGENT_PERFORMANCE_TREND_ALERT_2026-03-01.json \
+            --policy-json config/phase12_cross_agent_slo_policy.json \
+            --out-json reports/phase12/cross_agent_slo_burnrate_latest.json \
+            --out-md reports/phase12/cross_agent_slo_burnrate_latest.md \
+            --strict
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase12-cross-agent-slo-burnrate
+          path: |
+            reports/phase12/cross_agent_slo_burnrate_latest.json
+            reports/phase12/cross_agent_slo_burnrate_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase12/cross_agent_slo_burnrate_latest.json reports/phase12/cross_agent_slo_burnrate_latest.md
+          git commit -m "chore(phase12): update cross-agent slo burnrate snapshot" || echo "no changes"
+          git push
+
+
+

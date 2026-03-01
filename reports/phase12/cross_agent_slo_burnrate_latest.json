@@ -1,0 +1,84 @@
+{
+  "generated_at_utc": "2026-03-01T06:29:33.835305+00:00",
+  "schema_version": "1.0",
+  "gate": "phase12_cross_agent_slo_burnrate_tracking",
+  "status": "warn",
+  "agent_count": 3,
+  "critical_count": 0,
+  "warn_count": 2,
+  "error_count": 0,
+  "findings": [],
+  "agents": [
+    {
+      "agent": "compliance",
+      "owner": "Ops Compliance",
+      "duration_utilization": 0.6799999999999999,
+      "retry_utilization": 0.0,
+      "duration_level": "ok",
+      "retry_level": "ok",
+      "trend_level": "ok",
+      "burn_rate": 0.6799999999999999,
+      "burn_rate_source": "utilization_proxy_plus_trend",
+      "burn_level": "ok",
+      "overall_level": "ok",
+      "primary_channel": "ops-compliance",
+      "escalation_channel": "incident-sev2"
+    },
+    {
+      "agent": "content_build",
+      "owner": "Ops Content",
+      "duration_utilization": 0.7466666666666666,
+      "retry_utilization": 1.0,
+      "duration_level": "warn",
+      "retry_level": "warn",
+      "trend_level": "warn",
+      "burn_rate": 1.0,
+      "burn_rate_source": "utilization_proxy_plus_trend",
+      "burn_level": "warn",
+      "overall_level": "warn",
+      "primary_channel": "ops-content",
+      "escalation_channel": "incident-sev2"
+    },
+    {
+      "agent": "autopilot",
+      "owner": "Ops Autopilot",
+      "duration_utilization": 0.8422222222222222,
+      "retry_utilization": 0.5,
+      "duration_level": "warn",
+      "retry_level": "ok",
+      "trend_level": "ok",
+      "burn_rate": 0.8422222222222222,
+      "burn_rate_source": "utilization_proxy_plus_trend",
+      "burn_level": "warn",
+      "overall_level": "warn",
+      "primary_channel": "ops-autopilot",
+      "escalation_channel": "incident-sev1"
+    }
+  ],
+  "escalations": [
+    {
+      "agent": "content_build",
+      "owner": "Ops Content",
+      "level": "warn",
+      "route": "ops-content",
+      "reason": [
+        "duration=warn",
+        "retry=warn",
+        "trend=warn",
+        "burn=warn"
+      ]
+    },
+    {
+      "agent": "autopilot",
+      "owner": "Ops Autopilot",
+      "level": "warn",
+      "route": "ops-autopilot",
+      "reason": [
+        "duration=warn",
+        "retry=ok",
+        "trend=ok",
+        "burn=warn"
+      ]
+    }
+  ]
+}
