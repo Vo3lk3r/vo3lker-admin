@@ -68,6 +68,7 @@
 - Phase-Transition umgesetzt: Phase 8 formal aktiviert (Go/No-Go = `GO`).
 - `P8-01` umgesetzt: Phase-8 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P8-02` umgesetzt: Phase-8 KPI-Targets aus Phase-7-Baselines abgeleitet, versioniert und freigegeben.
+- `P8-03` umgesetzt: Governance-Dashboard fuer Phase-8-Signale und KPI-Trendvergleich gegen Phase-7-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
