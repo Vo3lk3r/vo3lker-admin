@@ -94,6 +94,7 @@
 - Phase-Transition umgesetzt: Phase 10 formal aktiviert (Go/No-Go = `GO`).
 - `P10-01` umgesetzt: Phase-10 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P10-02` umgesetzt: Phase-10 KPI-Targets aus Phase-9-Baselines abgeleitet, versioniert und freigegeben.
+- `P10-03` umgesetzt: Governance-Dashboard fuer Phase-10-Signale und KPI-Trendvergleich gegen Phase-9-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
