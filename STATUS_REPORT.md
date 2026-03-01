@@ -118,6 +118,7 @@
 - `P11-09` umgesetzt: Phase-11 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P11-10` umgesetzt: Phase-11 Exit-/Phase-12 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 - Phase-Transition umgesetzt: Phase 12 formal aktiviert (Go/No-Go = `GO`).
+- `P12-01` umgesetzt: Phase-12 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 
 ## Executive Summary
 

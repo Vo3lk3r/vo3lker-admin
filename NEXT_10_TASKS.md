@@ -6,7 +6,7 @@ Phase: 12 (ACTIVE)
 
 ## Top 10 (Phase 12 Execution)
 
-1. P12-01: Phase-12 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+1. P12-01: Phase-12 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
 2. P12-02: Phase-12 KPI-Targets aus Phase-11-Baselines ableiten und freigeben.
 3. P12-03: Governance-Dashboard um Phase-12 Signale und Trend-Vergleiche erweitern.
 4. P12-04: Risiko-Register-Automation um Phase-12-Exit-Indikatoren erweitern.
