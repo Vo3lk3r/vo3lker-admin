@@ -30,5 +30,6 @@ Neue Quality-/Governance-Workflows in `.github/workflows/`.
 | `phase15-risk-register-automation-weekly.yml` | Governance/Ops | Woechentliche Risiko-Register-Automation fuer Phase 15 | Workflow deaktivieren |
 | `phase15-incident-recovery-monthly.yml` | Governance/Ops | Monatliches Cross-Phase Incident-Recovery-Programm fuer Phase14/Phase15 | Workflow deaktivieren |
 | `phase15-eval-profile-lifecycle-weekly.yml` | Governance/Ops | Woechentliches Eval-Lifecycle-Gate fuer Phase 15 | Workflow deaktivieren |
-| phase15-cross-agent-slo-burnrate-weekly.yml | Governance/Ops | Woechentliches Cross-Agent-SLO-Burnrate-Tracking fuer Phase 15 | Workflow deaktivieren |
+| `phase15-cross-agent-slo-burnrate-weekly.yml` | Governance/Ops | Woechentliches Cross-Agent-SLO-Burnrate-Tracking fuer Phase 15 | Workflow deaktivieren |
+| phase15-compliance-evidence-pack-quarterly.yml | Compliance | Quartalsweiser Compliance-Evidence-Pack fuer Phase 15 | Workflow deaktivieren |
 
