@@ -126,6 +126,7 @@
 - `P12-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 12 auf Exit-Kandidaten abgesichert.
 - `P12-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-12-Ziele kalibriert.
 - `P12-08` umgesetzt: Compliance-Evidence-Pack auf Phase-12 Release-Readiness ausgerichtet.
+- `P12-09` umgesetzt: Phase-12 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
 
 ## Executive Summary
 
