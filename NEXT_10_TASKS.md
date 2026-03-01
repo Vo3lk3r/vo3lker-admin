@@ -6,7 +6,7 @@ Phase: 8 (ACTIVE)
 
 ## Top 10 (Phase 8 Execution)
 
-1. P8-01: Phase-8 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+1. P8-01: Phase-8 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`docs/runbooks/PHASE8_KICKOFF_ACCEPTANCE_2026-03-01.md`)
 2. P8-02: Phase-8 KPI-Targets aus Phase-7-Baselines ableiten und freigeben.
 3. P8-03: Governance-Dashboard um Phase-8 Signale und Trend-Vergleiche erweitern.
 4. P8-04: Risiko-Register-Automation um Phase-8-Exit-Indikatoren erweitern.
