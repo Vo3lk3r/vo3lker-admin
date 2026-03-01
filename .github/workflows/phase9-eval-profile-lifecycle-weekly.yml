@@ -1,0 +1,59 @@
+name: Phase9 Eval Profile Lifecycle Weekly
+
+on:
+  schedule:
+    - cron: "35 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase9-eval-profile-lifecycle:
+    name: Run Phase9 Eval Profile Lifecycle Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run lifecycle gate (strict)
+        run: |
+          mkdir -p reports/phase9
+          printf "eval/profiles/phase9_lifecycle_registry.json\n" > reports/phase9/phase9_eval_profile_lifecycle_changed_files.txt
+
+          python tools/phase9_eval_profile_lifecycle_gate.py \
+            --changed-files reports/phase9/phase9_eval_profile_lifecycle_changed_files.txt \
+            --base-ref HEAD~1 \
+            --policy-path config/phase9_eval_profile_lifecycle_policy.json \
+            --registry-path eval/profiles/phase9_lifecycle_registry.json \
+            --out-json reports/phase9/eval_profile_lifecycle_latest.json \
+            --out-md reports/phase9/eval_profile_lifecycle_latest.md \
+            --strict
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase9-eval-profile-lifecycle
+          path: |
+            reports/phase9/eval_profile_lifecycle_latest.json
+            reports/phase9/eval_profile_lifecycle_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase9/eval_profile_lifecycle_latest.json reports/phase9/eval_profile_lifecycle_latest.md
+          git commit -m "chore(phase9): update eval profile lifecycle snapshot" || echo "no changes"
+          git push
