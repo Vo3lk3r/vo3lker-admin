@@ -1,26 +1,26 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 5 Kickoff)
+Status: Active Backlog (Phase 6 Activation)
 Datum: 2026-03-01
-Phase: 5 (ACTIVE)
+Phase: 6 (ACTIVE)
 
-## Top 10 (Phase 5 Execution)
+## Top 10 (Phase 6 Execution)
 
-1. P5-01: Phase-5 Kickoff-Plan finalisieren (Scope, Owners, Milestones, Risikoannahmen).
-2. P5-02: Full-Mode-Eval-Passrate von >=70% auf >=80% steigern (stabile 20-Run-Serie). ✅ (`docs/runbooks/PHASE5_EVAL_PASSRATE_ACCEPTANCE_2026-03-01.md`)
-3. P5-03: Semantic-Quality-Robustheit erhöhen (AI/Fallback-Parität + deterministische Heuristik-Tests). ✅ (`docs/runbooks/PHASE5_SEMANTIC_ROBUSTNESS_ACCEPTANCE_2026-03-01.md`)
-4. P5-04: Domain-spezifische Evaluator-Templates einführen (min. 2 neue Evaluator-Profile). ✅ (`docs/runbooks/PHASE5_EVALUATOR_PROFILE_ACCEPTANCE_2026-03-01.md`)
-5. P5-05: Real-time Eval-Feedback in `vo3lkr.ps1 verify` integrieren (kompakte Metrik-Ausgabe). ✅ (`docs/runbooks/PHASE5_VERIFY_EVAL_FEEDBACK_ACCEPTANCE_2026-03-01.md`)
-6. P5-06: Distributed Tracing in Multi-Container-Szenario nachweisen (Trace-Kette + Runbook). ✅ (`docs/runbooks/PHASE5_MULTICONTAINER_TRACE_ACCEPTANCE_2026-03-01.md`)
-7. P5-07: Agent-Test-Suite ausbauen (`tests/test_agents/`) mit Workflow-Integrationstests. ✅ (`docs/runbooks/PHASE5_AGENT_TEST_SUITE_ACCEPTANCE_2026-03-01.md`)
-8. P5-08: Chaos-Resilience-Testpaket fuer Agent-Ausfaelle und Recovery-Pfade erstellen. ✅ (`docs/runbooks/PHASE5_CHAOS_RESILIENCE_ACCEPTANCE_2026-03-01.md`)
-9. P5-09: Performance-Budget pro Agent festlegen und in CI als Governance-Check spiegeln. ✅ (`docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_ACCEPTANCE_2026-03-01.md`)
-10. P5-10: Phase-5 Readiness-Report + Phase-6 Entry-Gate vorbereiten (formal GO/NO_GO). ✅ (`docs/runbooks/PHASE5_READINESS_PHASE6_GATE_ACCEPTANCE_2026-03-01.md`)
+1. P6-01: Phase-6 Kickoff-Plan mit Scope, Owners und Milestones finalisieren.
+2. P6-02: Phase-6 KPI-Framework definieren (Reliability, Throughput, MTTR, Gate-Stabilitaet).
+3. P6-03: Runtime-Resilience-Drills fuer echte Recovery-Pfade automatisieren (nicht nur dry-run).
+4. P6-04: Cross-Agent Shared-State Conflict Resolution v2 designen und validatorisch absichern.
+5. P6-05: Eval-Profil-Versionierung und Change-Impact-Analyse in CI integrieren.
+6. P6-06: End-to-End Governance-Dashboard (Phase-4/5/6 Signale) konsolidieren.
+7. P6-07: Operator-Runbooks fuer Eskalation/Incident-Kommunikation auf Phase-6-Stand bringen.
+8. P6-08: Performance-Budget-Trends pro Agent historisieren und Alerting-Schwellen aktivieren.
+9. P6-09: Phase-6 Midterm-Readiness-Review inkl. Risiko-Register-Update durchfuehren.
+10. P6-10: Phase-6 Exit-Kriterien und Phase-7 Entry-Gate formal definieren.
 
 ## Entry/Exit Gates
 
-- Entry Phase 5: Phase-4 Go/No-Go `GO` + Phase-5 Entry-Kriterien definiert. ✅
-- Exit Phase 5 (Ziel): Eval-Qualitaet auf neuem Niveau (>=80%), belastbare Agent-Resilience, erweiterte Tracing- und Governance-Nachweise. ✅ (Readiness Report: `docs/runbooks/PHASE5_READINESS_REPORT_2026-03-01.md`)
+- Entry Phase 6: Phase-5 Readiness `GO` + Phase-6 Go/No-Go freigegeben. ✅ (`docs/runbooks/PHASE6_GO_NO_GO_2026-03-01.md`)
+- Exit Phase 6 (Ziel): Produktionsnahe Resilience-Nachweise, stabile Governance-Trends und formales Phase-7 Entry-Gate.
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
