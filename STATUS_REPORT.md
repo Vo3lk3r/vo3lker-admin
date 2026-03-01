@@ -62,6 +62,7 @@
 - `P7-07` umgesetzt: Cross-Agent-SLO-Tracking mit Owner-Eskalationspfaden operationalisiert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P7-08` umgesetzt: Quartals-Compliance-Evidence-Pack standardisiert (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P7-09` umgesetzt: Phase-7 Midterm-Readiness mit Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P7-10` umgesetzt: Phase-7 Exit/Phase-8 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 
