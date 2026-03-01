@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "session_runner_result.schema.json",
+  "title": "SessionRunnerResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exit_code",
+    "status",
+    "phase",
+    "mode",
+    "repo_root",
+    "preview_report",
+    "done_report",
+    "message"
+  ],
+  "properties": {
+    "exit_code": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        20,
+        21
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "error",
+        "waiting_approval",
+        "approval_timeout"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "done",
+        "preview",
+        "preflight_or_execute"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "full"
+      ]
+    },
+    "repo_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview_report": {
+      "type": "string"
+    },
+    "done_report": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 0
+          },
+          "phase": {
+            "const": "done"
+          },
+          "done_report": {
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "waiting_approval"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 20
+          },
+          "phase": {
+            "const": "preview"
+          },
+          "done_report": {
+            "const": ""
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approval_timeout"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 21
+          },
+          "phase": {
+            "const": "preview"
+          },
+          "done_report": {
+            "const": ""
+          }
+        }
+      }
+    }
+  ]
+}

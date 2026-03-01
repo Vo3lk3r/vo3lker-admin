@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
 
 def _repo_root() -> Path:
@@ -19,6 +20,11 @@ def _run(cmd: list[str], cwd: Path, timeout: int = 180) -> subprocess.CompletedP
         timeout=timeout,
         check=False,
     )
+
+
+def _load_schema(repo: Path) -> dict:
+    schema_path = repo / "schemas" / "session_runner_result.schema.json"
+    return json.loads(schema_path.read_text(encoding="utf-8"))
 
 
 def test_session_runner_json_waiting_approval():
@@ -49,6 +55,8 @@ def test_session_runner_json_waiting_approval():
 
     assert proc.returncode == 20, f"unexpected exit={proc.returncode}, stderr={proc.stderr}"
     payload = json.loads(proc.stdout)
+    schema = _load_schema(repo)
+    Draft202012Validator(schema).validate(payload)
     assert payload["exit_code"] == 20
     assert payload["status"] == "waiting_approval"
     assert payload["phase"] == "preview"
@@ -85,6 +93,8 @@ def test_session_runner_json_with_approval_token():
 
     assert proc.returncode == 0, f"unexpected exit={proc.returncode}, stderr={proc.stderr}"
     payload = json.loads(proc.stdout)
+    schema = _load_schema(repo)
+    Draft202012Validator(schema).validate(payload)
     assert payload["exit_code"] == 0
     assert payload["status"] == "ok"
     assert payload["phase"] == "done"
@@ -127,6 +137,8 @@ def test_session_runner_json_approval_timeout():
 
     assert proc.returncode == 21, f"unexpected exit={proc.returncode}, stderr={proc.stderr}"
     payload = json.loads(proc.stdout)
+    schema = _load_schema(repo)
+    Draft202012Validator(schema).validate(payload)
     assert payload["exit_code"] == 21
     assert payload["status"] == "approval_timeout"
     assert payload["phase"] == "preview"
