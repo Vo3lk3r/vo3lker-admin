@@ -121,6 +121,7 @@
 - `P12-01` umgesetzt: Phase-12 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P12-02` umgesetzt: Phase-12 KPI-Targets aus Phase-11-Baselines abgeleitet und freigegeben.
 - `P12-03` umgesetzt: Governance-Dashboard fuer Phase-12-Signale und KPI-Trendvergleich gegen Phase-11-Baseline eingefuehrt.
+- `P12-04` umgesetzt: Risiko-Register-Automation um Phase-12-Exit-Indikatoren erweitert.
 
 ## Executive Summary
 
