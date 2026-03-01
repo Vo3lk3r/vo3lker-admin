@@ -122,6 +122,7 @@
 - `P12-02` umgesetzt: Phase-12 KPI-Targets aus Phase-11-Baselines abgeleitet und freigegeben.
 - `P12-03` umgesetzt: Governance-Dashboard fuer Phase-12-Signale und KPI-Trendvergleich gegen Phase-11-Baseline eingefuehrt.
 - `P12-04` umgesetzt: Risiko-Register-Automation um Phase-12-Exit-Indikatoren erweitert.
+- `P12-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase11/Phase12) ausgebaut.
 
 ## Executive Summary
 
