@@ -145,6 +145,7 @@
 - `P13-10` umgesetzt: Phase-13 Exit-/Phase-14 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 - Phase-Transition umgesetzt: Phase 14 formal aktiviert (Go/No-Go = `GO`).
 - `P14-01` umgesetzt: Phase-14 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
+- `P14-02` umgesetzt: Phase-14 KPI-Targets aus Phase-13-Baselines abgeleitet und freigegeben.
 
 ## Executive Summary
 
