@@ -120,6 +120,7 @@
 - Phase-Transition umgesetzt: Phase 12 formal aktiviert (Go/No-Go = `GO`).
 - `P12-01` umgesetzt: Phase-12 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P12-02` umgesetzt: Phase-12 KPI-Targets aus Phase-11-Baselines abgeleitet und freigegeben.
+- `P12-03` umgesetzt: Governance-Dashboard fuer Phase-12-Signale und KPI-Trendvergleich gegen Phase-11-Baseline eingefuehrt.
 
 ## Executive Summary
 

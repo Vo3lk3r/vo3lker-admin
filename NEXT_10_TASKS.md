@@ -8,7 +8,7 @@ Phase: 12 (ACTIVE)
 
 1. P12-01: Phase-12 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
 2. P12-02: Phase-12 KPI-Targets aus Phase-11-Baselines ableiten und freigeben. ✅
-3. P12-03: Governance-Dashboard um Phase-12 Signale und Trend-Vergleiche erweitern.
+3. P12-03: Governance-Dashboard um Phase-12 Signale und Trend-Vergleiche erweitern. ✅
 4. P12-04: Risiko-Register-Automation um Phase-12-Exit-Indikatoren erweitern.
 5. P12-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase11/Phase12) ausbauen.
 6. P12-06: Eval-Lifecycle-Gate fuer Phase 12 auf Exit-Kandidaten absichern.
