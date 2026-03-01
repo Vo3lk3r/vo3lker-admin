@@ -180,6 +180,67 @@ jobs:
           path: eval_results_ci/agent_performance_budget_gate/
           if-no-files-found: ignore
 
+  eval-profile-impact-gate:
+    name: Eval Profile Impact Gate (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.21"
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
+
+      - name: Compute changed files and base ref
+        run: |
+          mkdir -p eval_results_ci/eval_profile_impact
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1
+            echo "BASE_REF=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
+            git diff --name-only "origin/${{ github.base_ref }}"...HEAD > eval_results_ci/eval_profile_impact/changed_files.txt
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            echo "BASE_REF=${{ github.event.before }}" >> "$GITHUB_ENV"
+            git diff --name-only "${{ github.event.before }}"...${{ github.sha }} > eval_results_ci/eval_profile_impact/changed_files.txt
+          else
+            echo "BASE_REF=HEAD~1" >> "$GITHUB_ENV"
+            git diff --name-only HEAD~1...HEAD > eval_results_ci/eval_profile_impact/changed_files.txt || true
+          fi
+
+      - name: Validate eval profile versioning and impact (must pass)
+        run: |
+          python tools/phase6_eval_profile_impact_gate.py \
+            --changed-files eval_results_ci/eval_profile_impact/changed_files.txt \
+            --base-ref "${BASE_REF}" \
+            --out-json eval_results_ci/eval_profile_impact/report.json \
+            --out-md eval_results_ci/eval_profile_impact/report.md \
+            --strict
+
+      - name: Upload eval profile impact artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-profile-impact-gate
+          path: eval_results_ci/eval_profile_impact/
+          if-no-files-found: ignore
+
   core-evaluators:
     name: Core Evaluators (blocking)
     runs-on: ubuntu-latest
@@ -188,6 +249,7 @@ jobs:
       - build-and-test
       - agent-workflow-suite
       - agent-performance-budget-gate
+      - eval-profile-impact-gate
 
     steps:
       - name: Checkout code
