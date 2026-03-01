@@ -87,11 +87,51 @@ jobs:
           file: ./coverage.xml
           fail_ci_if_error: false
 
+  agent-workflow-suite:
+    name: Agent Workflow Suite (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.21"
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system -r requirements.txt
+          uv pip install --system -r requirements-dev.txt
+          uv pip install --system structlog pyyaml fastapi chromadb mcp prometheus-fastapi-instrumentator sqlalchemy
+
+      - name: Run Phase-5 agent workflow integration suite (must pass)
+        run: |
+          pytest tests/test_agents -q
+
+      - name: Upload agent workflow suite artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-workflow-suite
+          path: tests/test_agents/
+          if-no-files-found: ignore
+
   core-evaluators:
     name: Core Evaluators (blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: build-and-test
+    needs:
+      - build-and-test
+      - agent-workflow-suite
 
     steps:
       - name: Checkout code

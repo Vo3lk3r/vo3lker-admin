@@ -28,6 +28,7 @@
 - `P5-04` umgesetzt: Domain-spezifische Evaluator-Profile eingefuehrt (`compliance_gate_v1`, `release_readiness_v1`) inkl. profilgesteuerter Policy-Checks im Runner.
 - `P5-05` umgesetzt: Kompakte Echtzeit-Eval-Metriken in `verify` integriert (Headline + pro Kernmetrik Zaehler im Step-9-Output).
 - `P5-06` umgesetzt: Multi-Container-Trace-Audit inklusive Nightly-Workflow und reproduzierbarer Snapshot-Evidenz eingefuehrt.
+- `P5-07` umgesetzt: Dedizierte Agent-Workflow-Test-Suite unter `tests/test_agents/` eingefuehrt und als blockierender CI-Job (`Agent Workflow Suite`) verankert.
 
 ## Executive Summary
 
