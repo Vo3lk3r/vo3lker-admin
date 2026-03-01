@@ -71,6 +71,7 @@
 - `P8-03` umgesetzt: Governance-Dashboard fuer Phase-8-Signale und KPI-Trendvergleich gegen Phase-7-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P8-04` umgesetzt: Risiko-Register-Automation mit Triage-Regeln und Aging-Alerts fuer Phase 8 eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P8-05` umgesetzt: Cross-Phase Incident-Recovery-Monatsprogramm fuer Phase7/Phase8 operationalisiert (Tool, Tests, Monthly-Workflow, Snapshot).
+- `P8-06` umgesetzt: Eval-Profil-Lifecycle-Gate fuer Phase 8 um Sunset/Archive-Regeln erweitert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
