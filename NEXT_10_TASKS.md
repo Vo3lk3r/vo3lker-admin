@@ -15,12 +15,12 @@ Phase: 14 (ACTIVE)
 7. P14-07: Cross-Agent-SLO-Burnrate auf Phase-14-SLO-Ziele nachziehen. ✅
 8. P14-08: Compliance-Evidence-Pack auf Phase-14 Release-Readiness ausrichten. ✅
 9. P14-09: Phase-14 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅
-10. P14-10: Phase-14 Exit- und Phase-15 Entry-Gate formal definieren.
+10. P14-10: Phase-14 Exit- und Phase-15 Entry-Gate formal definieren. ✅
 
 ## Entry/Exit Gates
 
 - Entry Phase 14: Phase-13 Exit- und Phase-14 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 14 (Ziel): Formales Phase-15 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Exit Phase 14: Formales Phase-15 Entry-Gate liegt mit `GO` vor. ✅ (`docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md`)
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
@@ -50,3 +50,4 @@ Regel: Phase 4 darf nur gestartet werden, wenn alle Punkte auf `YES` stehen.
 8. P4-08: Risiko-Register für verbleibende Eval-Lücken ergänzen. ✅ (`docs/runbooks/PHASE4_EVAL_RISK_REGISTER_2026-03-01.md`)
 9. P4-09: Phase-4 KPI-Dashboard für Ops etablieren. ✅ (`.github/workflows/phase4-kpi-dashboard.yml`)
 10. P4-10: Phase-5 Entry-Kriterien definieren und abstimmen. ✅ (`docs/runbooks/PHASE5_ENTRY_CRITERIA_2026-03-01.md`)
+

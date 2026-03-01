@@ -1,0 +1,58 @@
+name: Phase14 Exit / Phase15 Entry Gate Weekly
+
+on:
+  schedule:
+    - cron: "59 5 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase15-entry-gate:
+    name: Evaluate Phase15 Entry Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run phase14 exit / phase15 entry gate
+        run: |
+          python tools/phase14_exit_phase15_entry_gate.py \
+            --repo-root . \
+            --required-decision-id DEC-2026-03-01-116 \
+            --risk-register docs/runbooks/PHASE14_RISK_REGISTER_2026-03-01.md \
+            --midterm-review-json docs/runbooks/PHASE14_MIDTERM_READINESS_REVIEW_2026-03-01.json \
+            --out-json reports/phase14/phase15_entry_gate_latest.json \
+            --out-md reports/phase14/phase15_entry_gate_latest.md \
+            --strict
+
+      - name: Upload gate artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase15-entry-gate
+          path: |
+            reports/phase14/phase15_entry_gate_latest.json
+            reports/phase14/phase15_entry_gate_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit gate artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase14/phase15_entry_gate_latest.json reports/phase14/phase15_entry_gate_latest.md
+          git commit -m "chore(phase14): update phase15 entry gate snapshot" || echo "no changes"
+          git push
+
+
+
+

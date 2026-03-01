@@ -25,3 +25,5 @@ Neue Quality-/Governance-Workflows in `.github/workflows/`.
 | `branch-protection-policy-audit.yml` | Security/Platform | Branch-Policy Audit | Workflow deaktivieren |
 | `phase14-compliance-evidence-pack-quarterly.yml` | Compliance | Quartalsweiser Evidence Pack | Workflow deaktivieren |
 | `phase14-midterm-readiness-weekly.yml` | Governance/Ops | Woechentlicher Midterm-Readiness-Review inkl. Risiko-Rebaseline | Workflow deaktivieren |
+| `phase14-exit-phase15-entry-gate-weekly.yml` | Governance/Ops | Woechentliches Exit/Entry-Gate fuer Phase14->Phase15 | Workflow deaktivieren |
+
