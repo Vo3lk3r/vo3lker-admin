@@ -1,0 +1,34 @@
+name: Phase5 Readiness Gate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readiness-gate:
+    name: Phase5 Readiness Gate (strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run readiness gate
+        run: |
+          python tools/phase5_readiness_gate.py --strict
+
+      - name: Upload readiness artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5-readiness-gate
+          path: reports/phase5/readiness_gate_latest.*
+          if-no-files-found: ignore
