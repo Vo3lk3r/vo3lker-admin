@@ -1,0 +1,55 @@
+name: Phase6 Shared State v2 Nightly
+
+on:
+  schedule:
+    - cron: "10 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared-state-v2:
+    name: Shared State Contract v2 (strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Validate sample shared state v2
+        run: |
+          mkdir -p reports/phase6
+          cat > reports/phase6/shared_state_v2_sample.json << 'EOF'
+          {
+            "schema_version": "2.0",
+            "state_version": 1,
+            "state": {
+              "compliance": {"status": "success"}
+            },
+            "conflict_resolution": {
+              "policy": "last_writer_wins",
+              "conflicts": [],
+              "resolved_count": 0
+            }
+          }
+          EOF
+
+          python tools/phase6_shared_state_conflict_v2_check.py \
+            --input reports/phase6/shared_state_v2_sample.json \
+            --normalized-out reports/phase6/shared_state_v2_normalized.json \
+            --report-out reports/phase6/shared_state_v2_check_report.json
+
+      - name: Upload shared state v2 artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6-shared-state-v2
+          path: reports/phase6/shared_state_v2_*.json
+          if-no-files-found: ignore
