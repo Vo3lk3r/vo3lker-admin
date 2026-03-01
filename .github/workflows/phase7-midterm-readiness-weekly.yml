@@ -1,0 +1,59 @@
+name: Phase7 Midterm Readiness Weekly
+
+on:
+  schedule:
+    - cron: "45 5 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  midterm-readiness:
+    name: Run Phase7 Midterm Readiness Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Execute midterm readiness review
+        run: |
+          python tools/phase7_midterm_readiness_review.py \
+            --governance-json docs/runbooks/PHASE7_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json \
+            --risk-automation-json docs/runbooks/PHASE7_RISK_REGISTER_AUTOMATION_SNAPSHOT_2026-03-01.json \
+            --incident-monthly-json docs/runbooks/PHASE7_INCIDENT_RECOVERY_MONTHLY_PROGRAM_SNAPSHOT_2026-03-01.json \
+            --lifecycle-json docs/runbooks/PHASE7_EVAL_PROFILE_LIFECYCLE_SNAPSHOT_2026-03-01.json \
+            --cross-agent-slo-json docs/runbooks/PHASE7_CROSS_AGENT_SLO_SNAPSHOT_2026-03-01.json \
+            --decision-ledger governance/decisions.jsonl \
+            --required-decision-id DEC-2026-03-01-038 \
+            --out-review-json reports/phase7/midterm_readiness_review_latest.json \
+            --out-review-md reports/phase7/midterm_readiness_review_latest.md \
+            --out-risk-md reports/phase7/risk_register_midterm_latest.md \
+            --strict
+
+      - name: Upload midterm readiness artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase7-midterm-readiness
+          path: |
+            reports/phase7/midterm_readiness_review_latest.json
+            reports/phase7/midterm_readiness_review_latest.md
+            reports/phase7/risk_register_midterm_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit midterm readiness artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase7/midterm_readiness_review_latest.json reports/phase7/midterm_readiness_review_latest.md reports/phase7/risk_register_midterm_latest.md
+          git commit -m "chore(phase7): update midterm readiness review artifacts" || echo "no changes"
+          git push
