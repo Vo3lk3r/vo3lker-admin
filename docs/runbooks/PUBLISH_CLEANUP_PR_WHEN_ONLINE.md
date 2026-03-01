@@ -12,6 +12,11 @@ Sobald GitHub erreichbar ist, Branch pushen und PR automatisch erstellen.
 pwsh ./scripts/publish_cleanup_pr_when_online.ps1
 ```
 
+## Vollautomatisch (Preflight + Publish)
+```powershell
+pwsh ./scripts/finalize_cleanup_publish.ps1
+```
+
 ## Optional
 ```powershell
 pwsh ./scripts/publish_cleanup_pr_when_online.ps1 `
