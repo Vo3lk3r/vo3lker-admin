@@ -81,6 +81,7 @@
 - Phase-Transition umgesetzt: Phase 9 formal aktiviert (Go/No-Go = `GO`).
 - `P9-01` umgesetzt: Phase-9 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
 - `P9-02` umgesetzt: Phase-9 KPI-Targets aus Phase-8-Baselines abgeleitet, versioniert und freigegeben.
+- `P9-03` umgesetzt: Governance-Dashboard fuer Phase-9-Signale und KPI-Trendvergleich gegen Phase-8-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
