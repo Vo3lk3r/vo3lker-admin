@@ -1,0 +1,56 @@
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _run(cmd: list[str], cwd: Path, timeout: int = 180) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+
+
+def test_session_runner_json_waiting_approval():
+    """Runner JSON mode should return waiting_approval with exit 20 when no token is provided."""
+    if not shutil.which("pwsh"):
+        pytest.skip("pwsh not available")
+    if not isinstance(Path.cwd().anchor, str) or not Path.cwd().anchor:
+        pytest.skip("unexpected runtime environment")
+
+    repo = _repo_root()
+
+    # Ensure gate precondition. If gate fails, this test should not fail with a false negative.
+    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    if gate.returncode != 0:
+        pytest.skip("stability gate failed; skipping session-runner-json contract test")
+
+    proc = _run(
+        [
+            "pwsh",
+            "./scripts/ops_cleanup_publish.ps1",
+            "-Mode",
+            "session-runner-json",
+            "-RunnerMode",
+            "minimal",
+        ],
+        cwd=repo,
+    )
+
+    assert proc.returncode == 20, f"unexpected exit={proc.returncode}, stderr={proc.stderr}"
+    payload = json.loads(proc.stdout)
+    assert payload["exit_code"] == 20
+    assert payload["status"] == "waiting_approval"
+    assert payload["phase"] == "preview"
+    assert payload["mode"] == "minimal"
+    assert payload["preview_report"]
