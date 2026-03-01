@@ -88,6 +88,7 @@
 - `P9-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-9-Ziele kalibriert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P9-08` umgesetzt: Compliance-Evidence-Pack auf Phase-9 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P9-09` umgesetzt: Phase-9 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P9-10` umgesetzt: Phase-9 Exit-/Phase-10 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 
