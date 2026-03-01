@@ -11,6 +11,7 @@
 **Phase 5 Readiness**: [docs/runbooks/PHASE5_READINESS_REPORT_2026-03-01.md](docs/runbooks/PHASE5_READINESS_REPORT_2026-03-01.md) (`GO`, 10/10)
 **Phase 6 Activation**: [docs/runbooks/PHASE6_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE6_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 6 Kickoff**: [docs/runbooks/PHASE6_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE6_KICKOFF_PLAN_2026-03-01.md)
+**Phase 6 KPI Framework**: [docs/runbooks/PHASE6_KPI_FRAMEWORK_2026-03-01.md](docs/runbooks/PHASE6_KPI_FRAMEWORK_2026-03-01.md)
 
 ### Phase 4 Progress Update (2026-02-28)
 - `P4-02` umgesetzt: Shared-State Contract v1 als blockierender CI-Job in `.github/workflows/ci.yml` aktiviert (`Shared State Contract (blocking)`).
@@ -37,6 +38,7 @@
 - `P5-10` umgesetzt: Phase-5 Readiness-Report abgeschlossen (`GO`) und Phase-6 Entry-Gate formal vorbereitet.
 - Phase-Transition umgesetzt: Phase 6 formal aktiviert (Go/No-Go = `GO`).
 - `P6-01` umgesetzt: Phase-6 Kickoff-Plan (Scope, Owners, Milestones, Risiken) formalisiert.
+- `P6-02` umgesetzt: KPI-Framework fuer Reliability/Throughput/MTTR/Gate-Stabilitaet definiert und als Baseline versioniert.
 
 ## Executive Summary
 
