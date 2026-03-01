@@ -15,6 +15,8 @@
   `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode doctor`
 - Backup local state snapshot:  
   `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode backup-local-state`
+- One-shot overview:  
+  `pwsh ./scripts/ops_cleanup_publish.ps1 -Mode overview`
 
 ## Generated Reports
 - `reports/stability_core/PUBLISH_READINESS_2026-03-01.md`
