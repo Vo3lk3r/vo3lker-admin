@@ -1,0 +1,22 @@
+{
+  "name": "release_readiness_v1",
+  "description": "Domain profile for pre-release quality and governance verification.",
+  "force_full_mode": true,
+  "include_evaluators": [
+    "data_integrity",
+    "completion_rate",
+    "step_accuracy",
+    "semantic_quality",
+    "performance_governance",
+    "cost_governance"
+  ],
+  "required_status": {
+    "data_integrity": "pass",
+    "completion_rate": "pass",
+    "step_accuracy": "pass_or_partial",
+    "semantic_quality": "pass_or_partial",
+    "performance_governance": "pass_or_partial",
+    "cost_governance": "pass_or_partial"
+  }
+}
+

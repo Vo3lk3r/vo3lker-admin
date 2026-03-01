@@ -41,6 +41,81 @@ EXIT_RUNTIME_ERR = 2
 logger = get_logger(__name__)
 
 
+def _load_profile(profile_ref: str | None, profile_dir: Path) -> dict[str, Any] | None:
+    """
+    Load evaluator profile by name or file path.
+
+    Resolution order:
+    1. If profile_ref points to an existing file, load it.
+    2. Otherwise load <profile_dir>/<profile_ref>.json
+    """
+    if not profile_ref:
+        return None
+
+    candidate = Path(profile_ref)
+    if candidate.exists():
+        profile_path = candidate
+    else:
+        profile_path = profile_dir / f"{profile_ref}.json"
+
+    if not profile_path.exists():
+        raise FileNotFoundError(f"Profile not found: {profile_ref} (resolved: {profile_path})")
+
+    data = json.loads(profile_path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid profile format in {profile_path}: expected JSON object")
+    if "name" not in data:
+        data["name"] = profile_path.stem
+    data["_profile_path"] = str(profile_path)
+    return data
+
+
+def _check_required_status(actual_status: str, required_status: str) -> bool:
+    """Evaluate status against requirement policy."""
+    actual = str(actual_status or "").strip().lower()
+    required = str(required_status or "").strip().lower()
+
+    if required == "pass":
+        return actual == "pass"
+    if required in ("pass_or_partial", "partial_or_pass"):
+        return actual in ("pass", "partial")
+    if required == "present":
+        return bool(actual)
+
+    # Unknown requirement -> strict fail
+    return False
+
+
+def _apply_profile_policy(results: dict[str, Any], profile: dict[str, Any] | None) -> None:
+    """Apply profile-required status checks to aggregated evaluator results."""
+    if not profile:
+        return
+
+    required = profile.get("required_status", {}) or {}
+    if not isinstance(required, dict):
+        required = {}
+
+    violations: list[dict[str, str]] = []
+    for eval_name, expected in required.items():
+        actual = str((results.get("evaluators", {}).get(eval_name) or {}).get("status", "missing"))
+        if not _check_required_status(actual, str(expected)):
+            violations.append(
+                {
+                    "evaluator": str(eval_name),
+                    "expected": str(expected),
+                    "actual": actual,
+                }
+            )
+
+    results["profile_policy"] = {
+        "required_status": required,
+        "violations": violations,
+        "ok": len(violations) == 0,
+    }
+    if violations:
+        results["overall_status"] = "fail"
+
+
 def _setup_logging(verbose: bool = False) -> None:
     """Configure logging."""
     level = logging.DEBUG if verbose else logging.INFO
@@ -88,6 +163,7 @@ def run_evaluators(
     query_id: str,
     output_dir: Path,
     full: bool = False,
+    profile: dict[str, Any] | None = None,
     **kwargs,
 ) -> dict[str, Any]:
     """
@@ -108,32 +184,45 @@ def run_evaluators(
         "evaluators": {},
         "overall_status": "pass",
     }
+    if profile:
+        results["profile"] = {
+            "name": profile.get("name", "unknown"),
+            "path": profile.get("_profile_path", ""),
+        }
 
-    # Core evaluators (always run)
-    evaluators = [
-        ("data_integrity", DataIntegrityEvaluator()),
-        ("completion_rate", CompletionRateEvaluator()),
-    ]
+    metrics_path = output_dir / "PERFORMANCE_SUMMARY.json"
+    system_metrics = _parse_autopilot_metrics(output_dir)
+    evaluator_registry = {
+        "data_integrity": lambda: DataIntegrityEvaluator(),
+        "completion_rate": lambda: CompletionRateEvaluator(),
+        "step_accuracy": lambda: StepAccuracyEvaluator(),
+        "semantic_quality": lambda: SemanticQualityEvaluator(),
+        "performance_governance": lambda: PerformanceGovernanceEvaluator(
+            metrics_path=metrics_path, system_metrics=system_metrics
+        ),
+        "cost_governance": lambda: CostGovernanceEvaluator(),
+    }
 
-    # Extended evaluators (run with --full)
-    if full:
-        # Resolve metrics path relative to output directory
-        metrics_path = output_dir / "PERFORMANCE_SUMMARY.json"
-
-        # Phase 8.2: Parse system metrics from AUTOPILOT_SUMMARY.json
-        system_metrics = _parse_autopilot_metrics(output_dir)
-
-        evaluators.extend(
-            [
-                ("step_accuracy", StepAccuracyEvaluator()),
-                ("semantic_quality", SemanticQualityEvaluator()),
-                (
+    selected_names: list[str]
+    if profile and profile.get("include_evaluators"):
+        selected_names = [str(x) for x in profile.get("include_evaluators", [])]
+    else:
+        selected_names = ["data_integrity", "completion_rate"]
+        if full:
+            selected_names.extend(
+                [
+                    "step_accuracy",
+                    "semantic_quality",
                     "performance_governance",
-                    PerformanceGovernanceEvaluator(metrics_path=metrics_path, system_metrics=system_metrics),
-                ),
-                ("cost_governance", CostGovernanceEvaluator()),
-            ]
-        )
+                    "cost_governance",
+                ]
+            )
+
+    evaluators = []
+    for eval_name in selected_names:
+        if eval_name not in evaluator_registry:
+            raise ValueError(f"Unknown evaluator in selection/profile: {eval_name}")
+        evaluators.append((eval_name, evaluator_registry[eval_name]()))
 
     # Run each evaluator
     evaluator_durations = {}
@@ -209,6 +298,8 @@ def run_evaluators(
             results["evaluators"][eval_name] = "error"
             results["overall_status"] = "fail"
 
+    _apply_profile_policy(results, profile)
+
     # Write results
     output_path = output_dir / f"eval_results/eval_result_{query_id}.json"
     _write_json(output_path, results)
@@ -245,6 +336,16 @@ def main() -> int:
     parser.add_argument(
         "--full", action="store_true", help="Run all evaluators (including step_accuracy + semantic_quality)"
     )
+    parser.add_argument(
+        "--profile",
+        default=None,
+        help="Evaluator profile name or JSON path (resolved via --profile-dir when name is used)",
+    )
+    parser.add_argument(
+        "--profile-dir",
+        default="eval/profiles",
+        help="Directory for named evaluator profiles (default: eval/profiles)",
+    )
     parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
 
     args = parser.parse_args()
@@ -257,11 +358,17 @@ def main() -> int:
             logger.error(f"Output directory not found: {output_dir}")
             return EXIT_RUNTIME_ERR
 
+        profile = _load_profile(args.profile, Path(args.profile_dir))
+
+        # Profile may force full mode explicitly.
+        full_mode = bool(args.full or (profile and profile.get("force_full_mode")))
+
         # Run evaluators
         results = run_evaluators(
             query_id=args.query,
             output_dir=output_dir,
-            full=args.full,
+            full=full_mode,
+            profile=profile,
         )
 
         # Write results

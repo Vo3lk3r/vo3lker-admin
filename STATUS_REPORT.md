@@ -25,6 +25,7 @@
 - Phase-Backlog auf P5-Execution umgestellt (`NEXT_10_TASKS.md`).
 - `P5-02` umgesetzt: Full-Mode-Eval-Passrate in 20er-Serie mit >=80%-Threshold verifiziert (aktuell 100.0%) und als Weekly-Workflow automatisiert (`.github/workflows/phase5-eval-passrate-weekly.yml`).
 - `P5-03` umgesetzt: Semantic-Quality-Robustheit gehaertet (defensives Modell-JSON-Parsing, Score-Clamping, Determinismus-Tests, Windows-Logging-Encoding-Fix).
+- `P5-04` umgesetzt: Domain-spezifische Evaluator-Profile eingefuehrt (`compliance_gate_v1`, `release_readiness_v1`) inkl. profilgesteuerter Policy-Checks im Runner.
 
 ## Executive Summary
 
