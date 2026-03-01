@@ -1,0 +1,467 @@
+diff --git a/docs/API_REFERENCE.md b/docs/API_REFERENCE.md
+index 993dc564..33121354 100644
+--- a/docs/API_REFERENCE.md
++++ b/docs/API_REFERENCE.md
+@@ -1,6 +1,12 @@
+ # Dashboard API Reference
+ 
+-Base URL: `http://localhost:8000`
++Base URL: `http://localhost:8001`
++
++## 🔐 Authentication
++The API uses **Basic Authentication**.
++- **User/Pass**: Configured via `VO3LKR_DASHBOARD_USER` and `VO3LKR_DASHBOARD_PASSWORD`.
++- **Default**: `admin` / `admin` (Change in production!)
++- **Exclusion**: The `/health` endpoint is publicly accessible.
+ 
+ ## 🏥 Health Check
+ **GET** `/health`
+@@ -15,39 +21,110 @@ Returns the system status.
+ 
+ ## 🤖 Agents
+ **GET** `/agents/`
+-Returns a list of all configured agents and their current status.
++Returns a list of all configured agents and their current status (idle, active, etc.) based on recent activity.
+ 
+ **Response:**
+ ```json
+ [
+   {
+     "name": "LegalNavigator",
+-    "type": "legal",
+     "status": "idle",
+-    "capabilities": ["case_analysis", "deadline_tracking"]
++    "last_active": "2026-01-22T09:45:00"
+   },
+   {
+-    "name": "FinanceBot",
+-    "type": "finance",
++    "name": "FinanceController",
+     "status": "active",
+-    "capabilities": ["budget_check"]
++    "last_active": "2026-01-22T10:05:00"
++  }
++]
++```
++
++## 📊 Metrics & Monitoring
++**GET** `/system/status`
++Returns real-time system resource usage (CPU, RAM, Network).
++```json
++{
++  "cpu_percent": 45.2,
++  "ram_percent": 60.1,
++  "net_mbps": 120.5,
++  "uptime_seconds": 345600,
++  "active_terminals": 3
++}
++```
++
++**GET** `/system/logs`
++Returns the last 50 log entries from `STARTUP_LOG.txt` and `vo3lkr.log`.
++```json
++[
++  "[2026-01-22T10:00:01] [INFO] Server started",
++  "[2026-01-22T10:00:02] [WARNING] Config missing, using defaults"
++]
++```
++
++**GET** `/compliance/alerts`
++Returns active compliance alerts from `output/alert_history.json`.
++```json
++[
++  {
++    "id": "alert-1769072400",
++    "rule_id": "patch_size_limit",
++    "severity": "high",
++    "description": "Patch file exceeds 25MB limit",
++    "timestamp": "2026-01-22T10:00:00"
+   }
+ ]
+ ```
+ 
+-## 📋 Tasks (Future)
++**GET** `/metrics/eval`
++Returns current evaluation metrics (pass rate, mean duration, etc.).
++```json
++{
++  "pass_rate": 85.5,
++  "trend_pct": 0.0,
++  "mean_duration_ms": 120.5,
++  "p95_latency_ms": 0.0
++}
++```
++
++**GET** `/traces/recent`
++Returns the last 50 operation traces from `logs/traces.jsonl`.
++```json
++[
++  {
++    "span_id": "a1b2c3d4",
++    "name": "run_agent",
++    "duration_ms": 150,
++    "status": "ok"
++  }
++]
++```
++
++## 📋 Tasks
+ **GET** `/tasks/`
+-Returns a list of active tasks.
++Returns a list of tasks.
++- **Parameters**: `skip` (int, default 0), `limit` (int, default 100)
+ 
+ **POST** `/tasks/`
+-Create a new task for an agent.
++Create a new task.
+ ```json
+ {
+   "title": "Analyze Case 123",
+-  "agent_id": "legal_1",
+-  "payload": { ... }
++  "priority": "high",
++  "status": "pending"
+ }
+ ```
+ 
++**GET** `/tasks/{task_id}`
++Get details of a specific task.
++
++**PUT** `/tasks/{task_id}`
++Update a task.
++
++**DELETE** `/tasks/{task_id}`
++Delete a task.
++
++**POST** `/tasks/{task_id}/approve`
++Approve a task (sets status to "open").
++
+ ---
+ *For full interactive documentation, visit `/docs` (Swagger UI) when the backend is running.*
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index f5977b42..aead5667 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -1,97 +1,33 @@
+-# Vo3lk3r Setup Check - System Architecture
++# ARCHITECTURE.md (Facts & Data Flows)
+ 
+ ## 1. System Overview
+-
+-**Vo3lk3r Setup Check** (also known as the Meta Governor) is an autonomous governance and verification system designed to ensure project compliance, environment integrity, and operational readiness. It acts as a "Meta Governor" that oversees other agents and systems, ensuring they adhere to defined standards.
+-
+-## 2. High-Level Architecture
+-
+-The system follows a modular, agent-based architecture centered around a Model Context Protocol (MCP) server.
+-
+-```mermaid
+-graph TD
+-    Client[MCP Client / User] -->|Request| MCPServer[MCP Server (FastAPI)]
+-    MCPServer -->|Dispatch| Orchestrator[Agent Orchestrator]
+-    Orchestrator -->|Delegates| Supervisor[Supervisor Agent]
+-    Supervisor -->|Manages| Workers[Worker Agents]
+-    Workers -->|Read/Write| SharedState[Shared State (In-Memory/File)]
+-    Workers -->|Execute| Tools[System Tools]
+-
+-    subgraph "Observability Layer"
+-        Logs[Structlog]
+-        Traces[OpenTelemetry]
+-    end
+-
+-    Workers -.-> Logs
+-    MCPServer -.-> Traces
+-```
+-
+-## 3. Core Components
+-
+-### 3.1 Meta Governor MCP Server (`src/mcp_server.py`)
+-- **Role**: The primary entry point for external interaction.
+-- **Protocol**: Model Context Protocol (MCP) over SSE (Server-Sent Events) or Stdio.
+-- **Functionality**:
+-    - Exposes tools and resources to MCP clients (e.g., IDEs, other agents).
+-    - Handles context injection (`meta_config`) for dynamic configuration.
+-    - Validates inputs using Pydantic models.
+-
+-### 3.2 Agent System (`src/agents/`)
+-- **Orchestrator** (`src/agent_orchestrator.py`): Manages the lifecycle of agent workflows. It initializes the shared state and dispatches tasks to the appropriate agents.
+-- **Base Agent** (`src/agents/base.py`): Abstract base class defining the agent interface (lifecycle, message handling, error recovery).
+-- **Implementations** (`src/agents/implementations.py`): Concrete agent implementations (e.g., `SupervisorAgent`, `WorkerAgent`).
+-- **Supervisor Pattern**: A hierarchical structure where a Supervisor agent breaks down complex tasks and delegates them to specialized Worker agents.
+-
+-### 3.3 Shared State (`src/shared_state.py`)
+-- **Role**: Maintains the single source of truth for the system during execution.
+-- **Features**:
+-    - Thread-safe state management.
+-    - Versioning of state changes.
+-    - Event-based notification system for state updates.
+-
+-### 3.4 CLI Tools
+-- **Setup Check** (`src/setup_check.py`): A standalone script to verify the development environment (Python version, dependencies, config validity).
+-- **Compliance Snapshot** (`src/compliance_snapshot.py`): Generates a point-in-time report of system compliance.
+-- **Diagnostics** (`src/diagnostics.py`): Runs deep diagnostic checks on system components.
+-
+-## 4. Cross-Cutting Concerns
+-
+-### 4.1 Configuration
+-- **Centralized Config**: `src/config.py` uses `pydantic-settings` to load configuration from environment variables and `.env` files.
+-- **Meta Config**: `meta_governor_config.yaml` provides dynamic, runtime configuration for the Meta Governor logic.
+-
+-### 4.2 Observability
+-- **Structured Logging**: `src/logging_config.py` configures `structlog` for JSON-formatted logs in production and pretty-printed console logs in development.
+-- **Tracing**: OpenTelemetry integration allows for distributed tracing, with trace IDs injected into logs for correlation.
+-- **Metrics**: The MCP server exposes endpoints for health and status monitoring.
+-
+-### 4.3 Security
+-- **Input Validation**: All inputs are validated via Pydantic models.
+-- **Dependency Auditing**: `pip-audit` runs in CI/CD to detect vulnerable dependencies.
+-- **SAST**: `bandit` checks for common security issues in the codebase.
+-
+-## 5. Directory Structure
+-
+-```
+-c:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/
+-├── dashboard/              # Metrics dashboard (Frontend/Backend)
+-├── docs/                   # Documentation
+-├── src/                    # Core Source Code
+-│   ├── agents/             # Agent definitions and logic
+-│   ├── agent_orchestrator.py
+-│   ├── config.py           # Pydantic configuration
+-│   ├── logging_config.py   # Structlog setup
+-│   ├── mcp_server.py       # MCP Server implementation
+-│   ├── setup_check.py      # Environment verification tool
+-│   └── shared_state.py     # State management
+-├── tests/                  # Pytest suite
+-├── tools/                  # Utility scripts
+-├── meta_governor_config.yaml # Runtime configuration
+-├── pyproject.toml          # Project metadata and dependencies
+-└── requirements.txt        # Production dependencies
+-```
+-
+-## 6. Future Roadmap
+-- **Containerization**: Docker support for consistent deployment (Pending DEPLOY-01).
+-- **Advanced Metrics**: Prometheus integration for real-time monitoring.
+-- **Agent Memory**: Long-term memory persistence (Vector DB integration).
++VO3LK3R is an autonomous governance and verification system. It utilizes a modular, agent-based architecture centered around an MCP (Model Context Protocol) server for tool exposure and a Shared State Manager for consistency.
++
++## 2. Core Modules & Data Flow
++
++### 2.1 Data Flow: Module → Data → Control
++1.  **Orchestrator** (Control) initiates a workflow based on a DAG.
++2.  **Agents** (Processing) read/write to the **SharedStateManager** (Data).
++3.  **Governance Layers** (BudgetAuditor, OmegaInterlock) monitor and intercept actions based on real-time metrics.
++4.  **Tracing Layer** (OpenTelemetry) captures the entire execution path.
++
++### 2.2 Shared State Management
++- **Implementation**: `src/shared_state.py`
++- **Concurrency**: Thread-safe via `asyncio.Lock`.
++- **Integrity**: "Write-then-Move" atomic persistence pattern.
++- **Versioning**: Each state change increments a version and is stored in history.
++
++### 2.3 Memory Architecture
++- **Ephemeral**: In-memory state during execution.
++- **Persistent**: ChromaDB-based RAG (Phase 14).
++- **Holographic**: Hierarchical RAG with de-duplication and decay (Phases 112, 139).
++
++## 3. Dependencies & Interfaces
++- **MCP**: Primary interface for external tool calls.
++- **OTLP**: Export format for distributed tracing (Phase 15).
++- **Redis (Optional)**: Support for cross-repo state synchronization (Phase 104+).
++
++## 4. State/Locks/Concurrency Rules
++- **Exclusive Access**: Only one agent can write to a specific state key at a time.
++- **Stale Lock Detection**: PIDs are checked to clean up orphaned lock files.
++- **Atomic Rollback**: If a workflow fails, the state can be rolled back to the last valid checkpoint.
+diff --git a/docs/USER_GUIDE.md b/docs/USER_GUIDE.md
+index bb436715..bea978f2 100644
+--- a/docs/USER_GUIDE.md
++++ b/docs/USER_GUIDE.md
+@@ -15,9 +15,9 @@ This guide provides instructions on how to use the newly implemented Agent Syste
+ The backend provides the API for the dashboard and manages agent state.
+ 
+ ```powershell
+-uvicorn dashboard.backend.main:app --reload --port 8000
++uvicorn dashboard.backend.main:app --reload --port 8001
+ ```
+-*Access API Docs at: http://localhost:8000/docs*
++*Access API Docs at: http://localhost:8001/docs*
+ 
+ #### 2. Start the Dashboard Frontend
+ The frontend visualizes agent status and tasks.
+diff --git a/docs/phase7_8/DOCUMENTATION_INDEX.md b/docs/phase7_8/DOCUMENTATION_INDEX.md
+index 1868beed..418841e8 100644
+--- a/docs/phase7_8/DOCUMENTATION_INDEX.md
++++ b/docs/phase7_8/DOCUMENTATION_INDEX.md
+@@ -32,7 +32,7 @@
+ - Test Specifications
+ - Integration Checklist
+ 
+-**Für Code-Referenz**: [src/performance_metrics.py](src/performance_metrics.py)
++**Für Code-Referenz**: [src/performance_metrics.py](../../src/performance_metrics.py)
+ - PerformanceMetrics dataclass
+ - GovernanceTriggers implementation
+ - All docstrings with examples
+@@ -69,15 +69,15 @@
+ 
+ | Dokument | Lines | Focus | Audience |
+ |----------|-------|-------|----------|
+-| [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) | 600+ | Complete specification of metrics, triggers, strategy | Architects, performance engineers |
+-| [QUICKREF_PERFORMANCE_GOVERNANCE.md](docs/QUICKREF_PERFORMANCE_GOVERNANCE.md) | 200+ | Quick reference guide, cheat sheet | Developers, DevOps |
+-| [PHASE6D_COMPLETE.md](PHASE6D_COMPLETE.md) | 350+ | Achievement summary Phase 6D | Project leads, team |
++| [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) | 600+ | Complete specification of metrics, triggers, strategy | Architects, performance engineers |
++| [QUICKREF_PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) | 200+ | Quick reference guide, cheat sheet | Developers, DevOps |
++| [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) | 350+ | Achievement summary Phase 6D | Project leads, team |
+ 
+ ### Phase 7 Integration Documents
+ 
+ | Dokument | Lines | Focus | Audience |
+ |----------|-------|-------|----------|
+-| [PHASE7_COMPLETE.md](PHASE7_COMPLETE.md) | 410+ | Pipeline integration guide | Developers, DevOps |
++| [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) | 410+ | Pipeline integration guide | Developers, DevOps |
+ | [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) | 600+ | Unified summary + deployment checklist | All stakeholders |
+ 
+ ### Phase 8 Planning Documents
+@@ -93,7 +93,7 @@
+ |----------|-------|-------|----------|
+ | [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](IST_ZUSTAND_vs_ROADMAP_MATRIX.md) | 500+ | Detailed comparison: planned vs. achieved | Leads, architects |
+ | [FINAL_MERGE_ASSESSMENT.md](FINAL_MERGE_ASSESSMENT.md) | 400+ | Executive summary + merge decision | Leads, management |
+-| [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md) | 300+ | Business impact + key achievements | Management, stakeholders |
++| [EXECUTIVE_SUMMARY.md](../archive/EXECUTIVE_SUMMARY.md) | 300+ | Business impact + key achievements | Management, stakeholders |
+ 
+ ### Quick Reference Documents
+ 
+@@ -105,11 +105,11 @@
+ 
+ | Datei | Lines | Focus | Audience |
+ |-------|-------|-------|----------|
+-| [src/performance_metrics.py](src/performance_metrics.py) | 220 | Core metrics + governance implementation | Developers, architects |
+-| [tools/track_performance_history.py](tools/track_performance_history.py) | 120 | Nightly history tracking script | DevOps, developers |
+-| [tools/performance_dashboard.py](tools/performance_dashboard.py) | 350 | Interactive dashboard generation | Frontend, DevOps |
+-| [tests/test_performance_metrics.py](tests/test_performance_metrics.py) | 280 | Unit tests (20 tests, Phase 6D) | Developers, QA |
+-| [tests/test_phase7_integration.py](tests/test_phase7_integration.py) | 290 | Integration tests (6 tests, Phase 7) | Developers, QA |
++| [src/performance_metrics.py](../../src/performance_metrics.py) | 220 | Core metrics + governance implementation | Developers, architects |
++| [tools/track_performance_history.py](../../tools/track_performance_history.py) | 120 | Nightly history tracking script | DevOps, developers |
++| [tools/performance_dashboard.py](../../tools/performance_dashboard.py) | 350 | Interactive dashboard generation | Frontend, DevOps |
++| [tests/test_performance_metrics.py](../../tests/eval/test_performance_governance.py) | 280 | Unit tests (20 tests, Phase 6D) | Developers, QA |
++| [tests/test_phase7_integration.py](../../tests/integration/test_phase7_integration.py) | 290 | Integration tests (6 tests, Phase 7) | Developers, QA |
+ 
+ ---
+ 
+@@ -134,7 +134,7 @@
+ **Path**:
+ 1. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) (30 min)
+    - Checklist, DoD, phase breakdown
+-2. [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) (20 min)
++2. [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) (20 min)
+    - Core concepts, strategy
+ 3. [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](IST_ZUSTAND_vs_ROADMAP_MATRIX.md) (10 min)
+    - Confidence, roadmap fit
+@@ -151,7 +151,7 @@
+    - Immediate next steps, patterns
+ 2. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) (1 hour)
+    - Phase 8 detailed DoD
+-3. [src/performance_metrics.py](src/performance_metrics.py) (20 min)
++3. [src/performance_metrics.py](../../src/performance_metrics.py) (20 min)
+    - Code walkthrough
+ 
+ **During Phase 8**: Keep [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) open for patterns
+@@ -166,7 +166,7 @@
+ **Path**:
+ 1. [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) - Nightly Tracking section (20 min)
+ 2. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) - Workflow Permissions section (20 min)
+-3. [tools/track_performance_history.py](tools/track_performance_history.py) walkthrough (20 min)
++3. [tools/track_performance_history.py](../../tools/track_performance_history.py) walkthrough (20 min)
+ 
+ **Outcome**: Ready to setup nightly automation, understand permissions
+ 
+@@ -178,7 +178,7 @@
+ **Path**:
+ 1. [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) (20 min)
+ 2. [MERGE_READINESS_&_PHASE_8_PLAN.md](MERGE_READINESS_&_PHASE_8_PLAN.md) - Test sections (40 min)
+-3. [tests/test_phase7_integration.py](tests/test_phase7_integration.py) walkthrough (30 min)
++3. [tests/test_phase7_integration.py](../../tests/integration/test_phase7_integration.py) walkthrough (30 min)
+ 
+ **Outcome**: Understand test coverage, ready to define Phase 8 test specs
+ 
+@@ -188,27 +188,27 @@
+ 
+ ### Performance Metrics
+ 
+-- **What are they?** [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) - "Core Metrics" section
+-- **Code definition?** [src/performance_metrics.py](src/performance_metrics.py) - `PerformanceMetrics` class
+-- **Tests?** [tests/test_performance_metrics.py](tests/test_performance_metrics.py)
++- **What are they?** [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) - "Core Metrics" section
++- **Code definition?** [src/performance_metrics.py](../../src/performance_metrics.py) - `PerformanceMetrics` class
++- **Tests?** [tests/test_performance_metrics.py](../../tests/eval/test_performance_governance.py)
+ 
+ ### Governance Triggers
+ 
+-- **Specification?** [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md) - "Objective Governance Triggers"
+-- **Implementation?** [src/performance_metrics.py](src/performance_metrics.py) - `GovernanceTriggers` class
+-- **Testing?** [tests/test_performance_metrics.py](tests/test_performance_metrics.py) - `TestGovernanceTriggers`
+-- **Quick ref?** [QUICKREF_PERFORMANCE_GOVERNANCE.md](docs/QUICKREF_PERFORMANCE_GOVERNANCE.md) - "Triggers" section
++- **Specification?** [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) - "Objective Governance Triggers"
++- **Implementation?** [src/performance_metrics.py](../../src/performance_metrics.py) - `GovernanceTriggers` class
++- **Testing?** [tests/test_performance_metrics.py](../../tests/eval/test_performance_governance.py) - `TestGovernanceTriggers`
++- **Quick ref?** [QUICKREF_PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md) - "Triggers" section
+ 
+ ### Dashboard
+ 
+-- **How to use?** [PHASE7_COMPLETE.md](PHASE7_COMPLETE.md) - "Dashboard Usage" section
+-- **Code?** [tools/performance_dashboard.py](tools/performance_dashboard.py)
++- **How to use?** [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) - "Dashboard Usage" section
++- **Code?** [tools/performance_dashboard.py](../../tools/performance_dashboard.py)
+ - **Charts explained?** [PHASES_6D_7_COMPLETE.md](PHASES_6D_7_COMPLETE.md) - "3. Team Dashboarding"
+ 
+ ### Nightly Tracking
+ 
+ - **Setup?** [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) - "3. Setup Nightly Tracking"
+-- **Code?** [tools/track_performance_history.py](tools/track_performance_history.py)
++- **Code?** [tools/track_performance_history.py](../../tools/track_performance_history.py)
+ - **GitHub Actions?** [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md) - Workflow template
+ 
+ ### Phase 8 Planning
+@@ -332,7 +332,7 @@ A: See respective section in each doc (edit instructions).
+ **From [QUICK_REFERENCE_Phase7_Phase8.md](QUICK_REFERENCE_Phase7_Phase8.md)**
+ → Links to: Code files, MERGE_READINESS, troubleshooting guides
+ 
+-**From [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md)**
++**From [PERFORMANCE_GOVERNANCE.md](../PERFORMANCE_GOVERNANCE.md)**
+ → Links to: Code implementation, test examples, cost-effective strategy
+ 
+ ---
+diff --git a/ops/README.md b/ops/README.md
+index 7fc5dee9..c45872c0 100644
+--- a/ops/README.md
++++ b/ops/README.md
+@@ -1,5 +1,12 @@
+ # Ops Utilities
+ 
++## Runbooks
++- `ops/runbook_start_stop.md`
++- `ops/runbook_backup_restore.md`
++- `ops/runbook_key_rotation.md`
++- `ops/runbook_incidents.md`
++- `ops/runbook_rollback.md`
++
+ ## repo_hygiene.ps1
+ 
+ Purpose:
+@@ -21,3 +28,18 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\ops\repo_hygiene.ps1 -Execute -D
+ ### Notes
+ - Default archive location: %USERPROFILE%\Vo3lk3r\_ARCHIVE\vo3lkr-setup-check
+ - The script refuses to archive into the repo root.
++
++## SLO Evaluation
++
++Generate a quick SLO status report:
++
++python tools/slo_eval.py
++
++Output: output/slo_eval.json
++
++Use --strict to fail on violations:
++python tools/slo_eval.py --strict
++
++## SLO <-> Alert Mapping
++
++See `ops/slo_alerts_map.yml` for the current mapping between SLOs and alerts.

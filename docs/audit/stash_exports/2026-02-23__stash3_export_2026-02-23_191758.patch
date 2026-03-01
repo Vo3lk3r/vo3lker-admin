@@ -1,0 +1,1019 @@
+diff --git a/.github/workflows/eval-nightly.yml b/.github/workflows/eval-nightly.yml
+index 8ad5d54c..a57a940b 100644
+--- a/.github/workflows/eval-nightly.yml
++++ b/.github/workflows/eval-nightly.yml
+@@ -60,6 +60,28 @@ jobs:
+           python eval/runner.py --output "$output_dir"
+           echo "OUTPUT_DIR=$output_dir" >> $GITHUB_ENV
+ 
++      - name: '[DASHBOARD] Generate Dashboards'
++        if: always()
++        run: |
++          python eval/dashboard.py --results "$OUTPUT_DIR"
++          python tools/performance_dashboard.py --history output/performance_history.json
++
++      - name: '[ALERT] Performance Governance Alerts'
++        if: always()
++        env:
++          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
++        run: |
++          python tools/performance_alerts.py --history output/performance_history.json
++
++      - name: '[PERSIST] Update Performance History'
++        if: github.event_name != 'pull_request' && always()
++        run: |
++          git config --global user.name "vo3lkr-bot"
++          git config --global user.email "bot@vo3lkr.ai"
++          git add output/performance_history.json
++          git commit -m "chore: update performance history [skip ci]" || echo "No changes to commit"
++          git push origin main || echo "Failed to push history"
++
+       - name: '[UPLOAD] Evaluation Results'
+         if: always()
+         uses: actions/upload-artifact@v4
+@@ -72,11 +94,14 @@ jobs:
+         if: always()
+         run: |
+           echo "## Nightly Evaluation Results (Rich Semantic Mode)" >> $GITHUB_STEP_SUMMARY
+-          if [ -f "${{ env.OUTPUT_DIR }}/evaluation_summary.json" ]; then
++          if [ -f "$OUTPUT_DIR/evaluation_summary.json" ]; then
+             echo "" >> $GITHUB_STEP_SUMMARY
+             python3 << 'EOF'
+           import json
+-          with open("${{ env.OUTPUT_DIR }}/evaluation_summary.json") as f:
++          import os
++          output_dir = os.environ.get('OUTPUT_DIR', '.')
++          summary_path = os.path.join(output_dir, 'evaluation_summary.json')
++          with open(summary_path) as f:
+               summary = json.load(f)
+ 
+           print(f"- **Semantic Mode**: {summary.get('semantic_mode', 'unknown')}")
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index fa16a6c4..d80f970a 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -22,6 +22,17 @@ jobs:
+           pip install -r requirements.txt
+           pip install build
+ 
++      - name: Production security gate
++        env:
++          VO3LK3R_ENV: prod
++          VO3LK3R_RUN_ID: ${{ github.run_id }}
++          VO3LK3R_DASHBOARD_PASSWORD: ${{ secrets.VO3LK3R_DASHBOARD_PASSWORD }}
++          VO3LK3R_ADMIN_OVERRIDE_TOKEN: ${{ secrets.VO3LK3R_ADMIN_OVERRIDE_TOKEN }}
++          VO3LK3R_QUANTUM_SECRET: ${{ secrets.VO3LK3R_QUANTUM_SECRET }}
++          VO3LK3R_QUANTUM_SALT: ${{ secrets.VO3LK3R_QUANTUM_SALT }}
++        run: |
++          python src/setup_check.py --json
++
+       - name: Run Quality Gate
+         run: |
+           # Ensure tests pass before release
+diff --git a/scripts/quality_check.ps1 b/scripts/quality_check.ps1
+index 78a2fae5..b38a7f3b 100644
+--- a/scripts/quality_check.ps1
++++ b/scripts/quality_check.ps1
+@@ -1,28 +1,41 @@
+ # Quality Check Script for Local Development
+ # Runs Tests and Type Checking
+ 
+-Write-Host "🚀 Starting Quality Check..." -ForegroundColor Cyan
++Write-Host "Starting Quality Check..." -ForegroundColor Cyan
++
++# 0. Run Setup Check (Environment & Dependencies)
++Write-Host "[1/3] Running Setup Check..." -ForegroundColor Yellow
++python src/setup_check.py
++if ($LASTEXITCODE -ne 0) {
++    Write-Host "Setup Check Failed!" -ForegroundColor Red
++    exit 1
++}
++else {
++    Write-Host "Setup Check Passed!" -ForegroundColor Green
++}
+ 
+ # 1. Run Tests
+-Write-Host "`n🧪 Running Tests..." -ForegroundColor Yellow
+-$testResult = python -m pytest tests/
++Write-Host "`n[2/3] Running Tests..." -ForegroundColor Yellow
++pytest tests/
+ if ($LASTEXITCODE -ne 0) {
+-    Write-Host "❌ Tests Failed!" -ForegroundColor Red
++    Write-Host "Tests Failed!" -ForegroundColor Red
+     exit 1
+-} else {
+-    Write-Host "✅ Tests Passed!" -ForegroundColor Green
++}
++else {
++    Write-Host "Tests Passed!" -ForegroundColor Green
+ }
+ 
+ # 2. Run MyPy (Type Check)
+-Write-Host "`ntyping Running Type Check..." -ForegroundColor Yellow
++Write-Host "`n[3/3] Running Type Check..." -ForegroundColor Yellow
+ # Using --ignore-missing-imports as a baseline; can be stricter later
+-$typeResult = python -m mypy src/ --ignore-missing-imports
++python -m mypy src/ --ignore-missing-imports
+ if ($LASTEXITCODE -ne 0) {
+-    Write-Host "❌ Type Check Failed!" -ForegroundColor Red
++    Write-Host "Type Check Failed!" -ForegroundColor Red
+     exit 1
+-} else {
+-    Write-Host "✅ Type Check Passed!" -ForegroundColor Green
++}
++else {
++    Write-Host "Type Check Passed!" -ForegroundColor Green
+ }
+ 
+-Write-Host "`n🎉 Quality Check Complete: ALL GREEN" -ForegroundColor Green
++Write-Host "`n[DONE] Quality Check Complete: ALL GREEN" -ForegroundColor Green
+ exit 0
+diff --git a/tools/make_repo_root_zip.ps1 b/tools/make_repo_root_zip.ps1
+index ba61ace6..212ca591 100644
+--- a/tools/make_repo_root_zip.ps1
++++ b/tools/make_repo_root_zip.ps1
+@@ -42,4 +42,4 @@ foreach ($name in @("README.md", "VERSION.txt", "requirements.txt")) {
+ Compress-Archive -Force -Path (Join-Path $tmp "*") -DestinationPath $zipPath
+ Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+ 
+-Write-Host "STATEPACK_PATH=$zipPath"
++Write-Output "STATEPACK_PATH=$zipPath"
+diff --git a/tools/modules/AuditModule.psm1 b/tools/modules/AuditModule.psm1
+index ebfbbee5..c37bb21f 100644
+--- a/tools/modules/AuditModule.psm1
++++ b/tools/modules/AuditModule.psm1
+@@ -38,9 +38,9 @@ function Invoke-Audit {
+     }
+     $checks += $ssotCheck
+ 
+-    # 2. Check Python Environment
++    # 2. Check Python Environment & Run Setup Check
+     $pythonCheck = @{
+-        name    = "check_python"
++        name    = "check_python_setup"
+         status  = "ok"
+         details = ""
+     }
+@@ -49,12 +49,27 @@ function Invoke-Audit {
+         $pythonExe = Get-VenvPythonPath -RepoRoot $RepoRoot
+         $pyVer = & $pythonExe --version 2>&1
+         Write-Host "[AUDIT] [OK] Python available: $pyVer" -ForegroundColor Green
+-        $pythonCheck.details = $pyVer
++
++        Write-Host "[AUDIT] Running src/setup_check.py..." -ForegroundColor Cyan
++        & $pythonExe (Join-Path $RepoRoot "src/setup_check.py")
++        $exitCode = $LASTEXITCODE
++
++        if ($exitCode -eq 0) {
++            Write-Host "[AUDIT] [OK] Setup check passed." -ForegroundColor Green
++            $pythonCheck.details = "Python $pyVer - Setup Check OK"
++        }
++        else {
++            Write-Warning "[AUDIT] Setup check failed with exit code $exitCode."
++            $pythonCheck.status = "fail"
++            $pythonCheck.details = "Setup check failed (exit $exitCode)"
++            $auditSuccess = $false
++        }
+     }
+     catch {
+-        Write-Warning "[AUDIT] Python not found or invalid: $_"
+-        $pythonCheck.status = "warn"
+-        $pythonCheck.details = "Python executable not found or failed: $_"
++        Write-Warning "[AUDIT] Python setup check failed: $_"
++        $pythonCheck.status = "fail"
++        $pythonCheck.details = "Error: $_"
++        $auditSuccess = $false
+     }
+     $checks += $pythonCheck
+ 
+@@ -87,6 +102,88 @@ function Invoke-Audit {
+     }
+ 
+     Write-Host "[AUDIT] Governance audit completed successfully." -ForegroundColor Green
++
++    # 3. Check SSOT Registers
++    try {
++        Assert-SsotRegistersStrict -SsotRoot (Join-Path $RepoRoot '01_SYSTEM') -Label 'repo' -FolderSpec $FolderSpec
++        Write-Host "[AUDIT] [OK] Repo SSOT registers valid." -ForegroundColor Green
++    }
++    catch {
++        Write-Warning "[AUDIT] Repo SSOT register validation failed: $_"
++        $ssotRepoCheck.status = "fail"
++        $ssotRepoCheck.details = $_.ToString()
++        $auditSuccess = $false
++    }
++    $checks += $ssotRepoCheck
++
++    # 4. Foundation Check (Folders & Docs)
++    $foundationCheck = @{
++        name    = "foundation_check"
++        status  = "ok"
++        details = "System folders and docs found"
++    }
++    try {
++        # Root Folders
++        foreach ($name in $FolderSpec.RootFolders) {
++            $p = Join-Path $Vo3lkrRoot $name
++            if (-not (Test-Path $p)) {
++                throw "Missing root folder: $p"
++            }
++        }
++        # System Subfolders
++        foreach ($rel in $FolderSpec.SystemSubfolders) {
++            $p = Join-Path $Vo3lkrRoot $rel
++            if (-not (Test-Path $p)) {
++                throw "Missing system subfolder: $p"
++            }
++        }
++        # Base Docs
++        $baseDir = Join-Path $Vo3lkrRoot '01_SYSTEM\base'
++        foreach ($doc in $FolderSpec.BaseDocs) {
++            $p = Join-Path $baseDir $doc
++            if (-not (Test-Path $p)) {
++                throw "Missing base doc: $p"
++            }
++        }
++        Write-Host "[AUDIT] [OK] System foundation check passed." -ForegroundColor Green
++    }
++    catch {
++        Write-Warning "[AUDIT] Foundation check failed: $_"
++        $foundationCheck.status = "fail"
++        $foundationCheck.details = $_.ToString()
++        $auditSuccess = $false
++    }
++    $checks += $foundationCheck
++
++    # Generate Summary
++    $statusStr = "fail"
++    if ($auditSuccess) { $statusStr = "pass" }
++
++    $summary = @{
++        timestamp = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss")
++        checks    = $checks
++        status    = $statusStr
++    }
++
++    # Write Summary
++    $outAbs = ""
++    if ([System.IO.Path]::IsPathRooted($Out)) {
++        $outAbs = $Out
++    }
++    else {
++        $outAbs = Join-Path $RepoRoot $Out
++    }
++
++    if (-not (Test-Path $outAbs)) { New-Item -ItemType Directory -Path $outAbs -Force | Out-Null }
++
++    $summaryPath = Join-Path $outAbs "AUDIT_SUMMARY.json"
++    $summary | ConvertTo-Json -Depth 4 | Set-Content -Path $summaryPath -Force
++
++    if (-not $auditSuccess) {
++        throw "Audit failed: Compliance checks did not pass."
++    }
++
++    Write-Host "[AUDIT] Governance audit completed successfully." -ForegroundColor Green
+ }
+ 
+ Export-ModuleMember -Function Invoke-Audit
+diff --git a/tools/modules/AutopilotModule.psm1 b/tools/modules/AutopilotModule.psm1
+index 9f98521f..ae2bd942 100644
+--- a/tools/modules/AutopilotModule.psm1
++++ b/tools/modules/AutopilotModule.psm1
+@@ -148,7 +148,7 @@ function Resolve-AutopilotPaths {
+   }
+ }
+ 
+-function Ensure-AutopilotConfig {
++function Confirm-AutopilotConfig {
+   param(
+     [Parameter(Mandatory = $true)][string]$ConfigPath,
+     [Parameter(Mandatory = $true)][string]$TemplatePath,
+@@ -377,7 +377,7 @@ function Invoke-Autopilot {
+     New-DirectoryIfMissing -Path $paths.statepack_out_abs
+   }
+ 
+-  $cfgEnsure = Ensure-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs -DryRun:$DryRun
++  $cfgEnsure = Confirm-AutopilotConfig -ConfigPath $paths.config_abs -TemplatePath $paths.template_abs -DryRun:$DryRun
+ 
+   $venvPython = [System.IO.Path]::GetFullPath((Get-VenvPythonPath -RepoRoot $RepoRoot))
+   if (-not (Test-Path -LiteralPath $venvPython)) {
+@@ -441,7 +441,6 @@ function Invoke-Autopilot {
+       RawArgs = $dailyArgs
+       IsDaily = $true
+     }
+-    $dailyRan = $true
+ 
+     # 2. Secondary Tasks (Compliance, Content)
+     if ($ComplianceSnapshot) {
+diff --git a/tools/modules/Vo3lkrCore.psm1 b/tools/modules/Vo3lkrCore.psm1
+index 523239c8..098b7a43 100644
+--- a/tools/modules/Vo3lkrCore.psm1
++++ b/tools/modules/Vo3lkrCore.psm1
+@@ -1,76 +1,249 @@
+ 
+ function Get-RepoRoot {
+-    param([string]$ScriptRoot)
+-    # Assuming vo3lkr.ps1 is in root
+-    return $ScriptRoot
++  param([string]$ScriptRoot)
++  # Assuming vo3lkr.ps1 is in root
++  return $ScriptRoot
+ }
+ 
+ function Resolve-Vo3lkrRoot {
+-    param([string]$RepoRoot)
+-    return $RepoRoot
++  param([string]$RepoRoot)
++  return $RepoRoot
+ }
+ 
+ function Assert-Vo3lkrRootOrExplain {
+-    param($RepoRoot, $DetectedVo3lkrRoot)
+-    # No-op for now
++  param($RepoRoot, $DetectedVo3lkrRoot)
++  # No-op for now
+ }
+ 
+ function New-DirectoryIfMissing {
+-    param([string]$Path)
+-    if (-not (Test-Path $Path)) {
+-        New-Item -ItemType Directory -Path $Path -Force | Out-Null
+-    }
++  param([string]$Path)
++  if (-not (Test-Path $Path)) {
++    New-Item -ItemType Directory -Path $Path -Force | Out-Null
++  }
+ }
+ 
+-function Mask-PathForSummary {
+-    param($Path)
+-    return $Path
++function Format-PathSummary {
++  param($Path)
++  return $Path
+ }
+ 
+ function Invoke-ExternalOrThrow {
+-    param($Command, $Args)
+-    & $Command @Args
+-    if ($LASTEXITCODE -ne 0) {
+-        throw "Command failed: $Command $Args"
+-    }
++  param($Command, $ExeArgs)
++  & $Command @ExeArgs
++  if ($LASTEXITCODE -ne 0) {
++    throw "Command failed: $Command $ExeArgs"
++  }
+ }
+ 
+ function Assert-PatchesSizeGuard {
+-    param($RepoRoot)
+-    # No-op
++  param(
++    [Parameter(Mandatory = $true)][string]$RepoRoot
++  )
++
++  $patchesDir = Join-Path $RepoRoot 'patches'
++  if (-not (Test-Path -LiteralPath $patchesDir)) {
++    return
++  }
++
++  $maxMb = 25
++  $raw = ($env:VO3LK3R_PATCH_MAX_MB ?? '').Trim()
++  if ($raw) {
++    $parsed = 0
++    if (-not [int]::TryParse($raw, [ref]$parsed)) {
++      throw "VO3LK3R_PATCH_MAX_MB must be an integer. Given: '$raw'"
++    }
++    if ($parsed -lt 1) {
++      throw "VO3LK3R_PATCH_MAX_MB must be >= 1. Given: '$raw'"
++    }
++    $maxMb = $parsed
++  }
++
++  [int64]$maxBytes = [int64]$maxMb * 1MB
++
++  $bad = @(
++    Get-ChildItem -LiteralPath $patchesDir -Recurse -File -Force -ErrorAction SilentlyContinue |
++    Where-Object { $_.Length -gt $maxBytes } |
++    Sort-Object @(
++      @{ Expression = 'Length'; Descending = $true },
++      @{ Expression = 'FullName'; Descending = $false }
++    )
++  )
++
++  if ($bad.Count -gt 0) {
++    $bad |
++    Select-Object FullName, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } |
++    Format-Table -AutoSize |
++    Out-String |
++    Write-Host
++
++    throw 'Oversized file(s) in patches/ detected; move to archive/exports and rerun.'
++  }
++
++  Write-Host "[OK] patches size guard ($maxMb MB)" -ForegroundColor Green
++}
++
++function Assert-SsotRegistersStrict {
++  param(
++    [Parameter(Mandatory = $true)][string]$SsotRoot,
++    [Parameter(Mandatory = $true)][string]$Label,
++    [Parameter(Mandatory = $true)][object]$FolderSpec
++  )
++
++  $registersDir = Join-Path $SsotRoot 'registers'
++  $schemasDir = Join-Path $SsotRoot 'schemas'
++
++  $errors = New-Object System.Collections.Generic.List[string]
++
++  if (-not (Test-Path -LiteralPath $registersDir)) {
++    $errors.Add("Missing registers directory ($Label): $registersDir (run: $($FolderSpec.BootstrapHint))")
++  }
++  if (-not (Test-Path -LiteralPath $schemasDir)) {
++    $errors.Add("Missing schemas directory ($Label): $schemasDir (run: $($FolderSpec.BootstrapHint))")
++  }
++
++  foreach ($reg in $FolderSpec.Registers) {
++    $csvPath = Join-Path $registersDir ("{0}.csv" -f $reg.Name)
++    $schemaPath = Join-Path $schemasDir ("{0}.schema.json" -f $reg.Name)
++
++    if (-not (Test-Path -LiteralPath $csvPath)) {
++      $errors.Add("Missing register CSV ($Label): $csvPath (run: $($FolderSpec.BootstrapHint))")
++      continue
++    }
++    if (-not (Test-Path -LiteralPath $schemaPath)) {
++      $errors.Add("Missing schema JSON ($Label): $schemaPath (run: $($FolderSpec.BootstrapHint))")
++      continue
++    }
++
++    $header = ''
++    try {
++      $header = (Get-Content -LiteralPath $csvPath -TotalCount 1 -ErrorAction Stop) -join ''
++      $header = $header.Trim()
++    }
++    catch {
++      $header = ''
++    }
++
++    if (-not $header) {
++      $errors.Add("Invalid CSV header (empty) ($Label): $csvPath")
++      continue
++    }
++
++    $headerCols = @($header -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
++    if (-not $headerCols -or $headerCols.Count -eq 0) {
++      $errors.Add("Invalid CSV header (no columns) ($Label): $csvPath")
++      continue
++    }
++
++    $schema = $null
++    try {
++      $schema = (Get-Content -LiteralPath $schemaPath -Raw -ErrorAction Stop | ConvertFrom-Json)
++    }
++    catch {
++      $errors.Add("Invalid schema JSON (cannot parse) ($Label): $schemaPath")
++      continue
++    }
++
++    $required = @()
++    try {
++      if ($schema.required) {
++        $required = @($schema.required | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
++      }
++    }
++    catch {
++      $required = @()
++    }
++
++    if (-not $required -or $required.Count -eq 0) {
++      $errors.Add("Schema has no required fields ($Label): $schemaPath")
++      continue
++    }
++
++    if ($headerCols.Count -ne $required.Count) {
++      $errors.Add("Header/schema length mismatch ($Label) for '$($reg.Name)': $csvPath (header=$($headerCols.Count)) vs $schemaPath (required=$($required.Count))")
++      continue
++    }
++
++    $orderMismatch = $false
++    for ($i = 0; $i -lt $required.Count; $i++) {
++      if ($headerCols[$i] -ne $required[$i]) {
++        $orderMismatch = $true
++        break
++      }
++    }
++
++    if ($orderMismatch) {
++      $errors.Add("Header/schema order mismatch ($Label) for '$($reg.Name)': header must equal schema.required in exact order")
++      continue
++    }
++
++    Write-Host "[OK] $Label/$($reg.Name) -> header matches schema.required (strict order)" -ForegroundColor Green
++  }
++
++  if ($errors.Count -gt 0) {
++    foreach ($e in $errors) {
++      Write-Host "[FAIL] $e" -ForegroundColor Red
++    }
++    throw "SSOT / Registers validation failed ($Label). Run: $($FolderSpec.BootstrapHint)"
++  }
+ }
+ 
+ function Write-TextFileWithBackup {
+-    param($Path, $Content)
+-    $Content | Set-Content -Path $Path
++  param($Path, $Content)
++  $Content | Set-Content -Path $Path
+ }
+ 
+ function Write-TextFile {
+-    param($Path, $Content)
+-    $Content | Set-Content -Path $Path
++  param($Path, $Content)
++  $Content | Set-Content -Path $Path
+ }
+ 
+ function New-SupportPack {
+-    param($RepoRoot, $Out)
+-    Write-Host "Support pack creation stubbed."
++  param($RepoRoot, $Out)
++  Write-Host "Support pack creation stubbed."
+ }
+ 
+ function Get-VenvPythonPath {
+-    param($RepoRoot)
+-    # Try to find python
+-    if (Get-Command python -ErrorAction SilentlyContinue) {
+-        return "python"
+-    }
+-    $venvPath = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+-    if (Test-Path $venvPath) {
+-        return $venvPath
+-    }
+-    throw "Python not found."
++  param($RepoRoot)
++  # Try to find python
++  if (Get-Command python -ErrorAction SilentlyContinue) {
++    return "python"
++  }
++  $venvPath = Join-Path $RepoRoot ".venv\Scripts\python.exe"
++  if (Test-Path $venvPath) {
++    return $venvPath
++  }
++  throw "Python not found."
+ }
+ 
+-function New-RepoVenvIfMissing {
+-    param($RepoRoot)
+-    # No-op
++function Sync-SsotBaselineIfMissing {
++  param(
++    [Parameter(Mandatory = $true)][string]$RepoRoot,
++    [Parameter(Mandatory = $true)][string]$SsotRoot,
++    [Parameter(Mandatory = $true)][object]$FolderSpec
++  )
++
++  $repoSsotRoot = Join-Path $RepoRoot '01_SYSTEM'
++  $repoRegisters = Join-Path $repoSsotRoot 'registers'
++  $repoSchemas = Join-Path $repoSsotRoot 'schemas'
++
++  $targetRegisters = Join-Path $SsotRoot 'registers'
++  $targetSchemas = Join-Path $SsotRoot 'schemas'
++  New-DirectoryIfMissing -Path $targetRegisters
++  New-DirectoryIfMissing -Path $targetSchemas
++
++  foreach ($reg in $FolderSpec.Registers) {
++    $srcCsv = Join-Path $repoRegisters ("{0}.csv" -f $reg.Name)
++    $srcSchema = Join-Path $repoSchemas ("{0}.schema.json" -f $reg.Name)
++    $dstCsv = Join-Path $targetRegisters ("{0}.csv" -f $reg.Name)
++    $dstSchema = Join-Path $targetSchemas ("{0}.schema.json" -f $reg.Name)
++
++    if ((Test-Path -LiteralPath $srcCsv) -and (-not (Test-Path -LiteralPath $dstCsv))) {
++      Copy-Item -LiteralPath $srcCsv -Destination $dstCsv -Force
++    }
++    if ((Test-Path -LiteralPath $srcSchema) -and (-not (Test-Path -LiteralPath $dstSchema))) {
++      Copy-Item -LiteralPath $srcSchema -Destination $dstSchema -Force
++    }
++  }
+ }
+ 
+ Export-ModuleMember -Function *
+diff --git a/tools/performance_dashboard.py b/tools/performance_dashboard.py
+index 41c8eda7..71a6994e 100644
+--- a/tools/performance_dashboard.py
++++ b/tools/performance_dashboard.py
+@@ -21,6 +21,11 @@ import sys
+ from datetime import datetime
+ from pathlib import Path
+ 
++# Ensure repo root on sys.path when run as a script from /tools
++REPO_ROOT = Path(__file__).resolve().parent.parent
++if str(REPO_ROOT) not in sys.path:
++    sys.path.insert(0, str(REPO_ROOT))
++
+ 
+ def load_performance_history(history_path: Path, days: int = 30) -> list[dict]:
+     """Load performance history from JSON file."""
+@@ -106,6 +111,20 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+         eval_pass_rates.append(run.get("eval_pass_rate", 0.0))
+ 
+     # Calculate statistics
++    last_forecast = {}
++    [len(run.get("governance_violations", [])) for run in history]
++    healing_actions = [run.get("healing_actions", []) for run in history]
++
++    # Flatten healing actions for summary
++    all_healing = []
++    for run_actions in healing_actions:
++        all_healing.extend(run_actions)
++
++    if history:
++        last_run = history[-1]
++        gov = last_run.get("governance", {})
++        last_forecast = gov.get("forecast", {})
++
+     if verify_times:
+         avg_verify = sum(verify_times) / len(verify_times)
+         last_verify = verify_times[-1]
+@@ -132,19 +151,19 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+                 "severity": "high",
+             }
+         )
+-    if last_hashing > 60.0:
++    if last_hashing > 5.0:
+         alerts.append(
+             {
+                 "type": "Hashing Ratio",
+-                "message": f"Hashing takes {last_hashing:.1f}% of verify time (warning: >60%)",
++                "message": f"Hashing takes {last_hashing:.1f}% of verify time (warning: >5%)",
+                 "severity": "medium",
+             }
+         )
+-    if 0 < last_cache < 70.0:
++    if 0 < last_cache < 80.0:
+         alerts.append(
+             {
+                 "type": "Cache Hit Rate",
+-                "message": f"Cache hit rate {last_cache:.1f}% below 70% target",
++                "message": f"Cache hit rate {last_cache:.1f}% below 80% target",
+                 "severity": "medium",
+             }
+         )
+@@ -154,6 +173,25 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+     js_verify_times = json.dumps(verify_times)
+     js_hashing_ratios = json.dumps(hashing_ratios)
+     js_cache_hit_rates = json.dumps(cache_hit_rates)
++    js_forecast = json.dumps(last_forecast)
++
++    # Phase 13.2: Z-Score data for anomaly detection chart
++    z_scores = []
++    if len(verify_times) >= 2:
++        try:
++            from src.performance_metrics import calculate_z_scores
++
++            z_scores = calculate_z_scores(verify_times)
++        except Exception:
++            mean = sum(verify_times) / len(verify_times)
++            # Fallback std dev if src isn't importable
++            variance = sum((v - mean) ** 2 for v in verify_times) / max(len(verify_times) - 1, 1)
++            stdev = variance**0.5
++            if stdev == 0:
++                z_scores = [0.0 for _ in verify_times]
++            else:
++                z_scores = [(v - mean) / stdev for v in verify_times]
++    js_z_scores = json.dumps([round(z, 2) for z in z_scores])
+ 
+     # Phase 8.3: Evaluator Breakdown Data
+     evaluator_traces = []
+@@ -194,6 +232,27 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+ 
+     # Build alerts HTML (escape user-controlled values)
+     alerts_html = ""
++    if last_forecast.get("slope", 0) > 0:
++        slope = last_forecast["slope"]
++        r2 = last_forecast.get("r_squared", 0)
++        color = "#dc3545" if slope > 0.1 else "#fd7e14"
++        alerts_html += f"""
++        <div class="alert" style="border-left: 4px solid {color}">
++            <strong>Trend Analysis</strong>: Performance is changing by <b>{slope:+.3f}s/run</b> (R²={r2:.2f})
++        </div>
++        """
++
++    if last_forecast.get("z_score") is not None:
++        z = last_forecast["z_score"]
++        if abs(z) > 2.0:
++            color = "#dc3545" if abs(z) > 2.5 else "#ffc107"
++            direction = "high" if z > 0 else "low"
++            alerts_html += f"""
++            <div class="alert" style="border-left: 4px solid {color}">
++                <strong>Anomaly Detected (Phase 13)</strong>: Current run is <b>{abs(z):.2f}σ</b> {direction}er than mean.
++            </div>
++            """
++
+     if alerts:
+         for alert in alerts:
+             severity_color = {"high": "#dc3545", "medium": "#ffc107", "low": "#17a2b8"}.get(
+@@ -225,6 +284,21 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+             """
+         violations_log_html += "</div>"
+ 
++    # Phase 12: Healing Actions Log
++    healing_log_html = ""
++    if all_healing:
++        healing_log_html = """
++        <div class="chart-container">
++            <h2>🛠️ Self-Healing Actions (Phase 12)</h2>
++            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Automated corrective actions taken by the governance system</p>
++            <div style="max-height: 200px; overflow-y: auto;">
++        """
++        # Show last 10 actions
++        for action in reversed(all_healing[-10:]):
++            healing_log_html += f'<div style="padding: 8px; border-bottom: 1px solid #edf2f7; font-size: 14px;"><strong>Action:</strong> {html.escape(action)}</div>'
++
++        healing_log_html += "</div></div>"
++
+     # Generate HTML
+     # Escape dashboard metadata for header
+     safe_run_count = html.escape(str(len(history)))
+@@ -333,6 +407,9 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+                 • Generated: {safe_generated}
+             </div>
+         </div>
++        <div id="plotly-warning" class="alert" style="display: none;">
++            <strong>Plotly not loaded.</strong> Charts may be unavailable (offline or CDN blocked).
++        </div>
+         <div class=\"stats-grid\">
+             <div class=\"stat-card\">
+                 <div class=\"label\">Current Verify Time</div>
+@@ -366,9 +443,16 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+             <h2>Hashing Ratio Trend</h2>
+             <div id=\"hashing-chart\"></div>
+         </div>
+-        <div class=\"chart-container\">
++        <div class="chart-container">
+             <h2>Cache Hit Rate Trend</h2>
+-            <div id=\"cache-chart\"></div>
++            <div id="cache-chart"></div>
++        </div>
++        <div class="chart-container">
++            <h2>Statistical Anomaly Detection (Z-Score)</h2>
++            <div id="zscore-chart"></div>
++            <p style="font-size: 12px; color: #718096; margin-top: 10px;">
++                Identifies outliers. Values outside [-2.0, 2.0] are flagged as significant anomalies.
++            </p>
+         </div>
+         <!-- Phase 8.3-8.4: New Evaluation Charts -->
+         <div class=\"chart-container\" id=\"eval-chart\" style=\"display: none;\">
+@@ -385,12 +469,17 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+         </div>
+ 
+         {violations_log_html}
++        {healing_log_html}
+ 
+         <div class="footer">
+             vo3lkr performance governance • Measure → Trigger → Optimize
+         </div>
+     </div>
+     <script>
++        if (!window.Plotly) {{
++            const warning = document.getElementById("plotly-warning");
++            if (warning) warning.style.display = "block";
++        }}
+         // Verify runtime chart
+         const verifyData = [
+             {{
+@@ -427,6 +516,22 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+             margin: {{ t: 30, b: 50, l: 60, r: 30 }}
+         }};
+ 
++        const forecast = {js_forecast};
++        if (forecast.slope && verifyData[0].y.length > 1) {{
++            const lastY = verifyData[0].y[verifyData[0].y.length - 1];
++            const slope = forecast.slope;
++            const trendY = verifyData[0].y.map((_, i) => lastY - (verifyData[0].y.length - 1 - i) * slope);
++
++            verifyData.push({{
++                x: {js_timestamps},
++                y: trendY,
++                type: 'scatter',
++                mode: 'lines',
++                name: 'Trend Line',
++                line: {{ color: 'rgba(118, 75, 162, 0.4)', width: 3, dash: 'dot' }}
++            }});
++        }}
++
+         Plotly.newPlot('verify-chart', verifyData, verifyLayout, {{responsive: true}});
+ 
+         // Hashing ratio chart
+@@ -499,6 +604,44 @@ def generate_performance_dashboard(history: list[dict], output_path: Path) -> No
+ 
+         Plotly.newPlot('cache-chart', cacheData, cacheLayout, {{responsive: true}});
+ 
++        // Phase 13.2: Z-Score chart
++        const zScoreData = [
++            {{
++                x: {js_timestamps},
++                y: {js_z_scores},
++                type: 'bar',
++                name: 'Z-Score',
++                marker: {{
++                    color: {js_z_scores}.map(z => Math.abs(z) > 2.0 ? '#dc3545' : (Math.abs(z) > 1.5 ? '#ffc107' : '#17a2b8'))
++                }}
++            }},
++            {{
++                x: {js_timestamps},
++                y: Array({len(timestamps)}).fill(2.0),
++                type: 'scatter',
++                mode: 'lines',
++                name: 'Upper Bound (2.0σ)',
++                line: {{color: '#dc3545', width: 1, dash: 'dash' }}
++            }},
++            {{
++                x: {js_timestamps},
++                y: Array({len(timestamps)}).fill(-2.0),
++                type: 'scatter',
++                mode: 'lines',
++                name: 'Lower Bound (-2.0σ)',
++                line: {{color: '#dc3545', width: 1, dash: 'dash' }}
++            }}
++        ];
++
++        const zScoreLayout = {{
++            yaxis: {{title: 'Standard Deviations (σ)', range: [-5, 5] }},
++            showlegend: true,
++            legend: {{x: 0, y: 1.1, orientation: 'h' }},
++            margin: {{t: 30, b: 50, l: 60, r: 30 }}
++        }};
++
++        Plotly.newPlot('zscore-chart', zScoreData, zScoreLayout, {{responsive: true}});
++
+         // Phase 8.3-8.4: Evaluator Durations Trend Chart (if data present)
+         const evalTraces = {js_evaluator_traces};
+         const evalTotalSeconds = {json.dumps(eval_total_seconds_list)};
+@@ -669,7 +812,7 @@ def main() -> int:
+     # Generate dashboard
+     try:
+         generate_performance_dashboard(history, args.output)
+-        print(f"✅ Performance dashboard generated: {args.output}")
++        print(f"Performance dashboard generated: {args.output}")
+         if args.verbose:
+             print(f"[INFO] Open in browser: file://{args.output.resolve()}")
+         return 0
+diff --git a/tools/quality_gate.py b/tools/quality_gate.py
+index 0e311ab4..88718225 100644
+--- a/tools/quality_gate.py
++++ b/tools/quality_gate.py
+@@ -1,44 +1,140 @@
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import json
++import os
+ import sys
+ import time
+ from pathlib import Path
+ 
+ 
+ def _parse_args(argv: list[str]) -> argparse.Namespace:
+-    p = argparse.ArgumentParser(description="Quality gate shim (minimal).")
++    p = argparse.ArgumentParser(description="Quality gate checks.")
+     p.add_argument("--out", default=None, help="Optional output directory for a JSON report.")
+-    p.add_argument("--strict", action="store_true", help="If set, still returns 0 in this shim.")
++    p.add_argument("--strict", action="store_true", help="Fail on any check error or warning.")
+     ns, _ = p.parse_known_args(argv)
+     return ns
+ 
+ 
++def _check_patches_size(repo_root: Path) -> tuple[bool, str]:
++    patch_dir = repo_root / "patches"
++    if not patch_dir.exists():
++        return True, "patches/ not present"
++
++    max_mb = int(os.getenv("VO3LK3R_PATCH_MAX_MB", "25"))
++    total_bytes = 0
++    for path in patch_dir.rglob("*"):
++        if path.is_file():
++            total_bytes += path.stat().st_size
++
++    limit_bytes = max_mb * 1024 * 1024
++    if total_bytes > limit_bytes:
++        return False, f"patches/ size {total_bytes} exceeds {limit_bytes} bytes"
++
++    return True, f"patches/ size OK ({total_bytes} bytes)"
++
++
++def _check_absolute_links(repo_root: Path) -> tuple[bool, str]:
++    roots = [
++        repo_root / "docs",
++        repo_root / "registers",
++        repo_root / "policies",
++        repo_root / "compliance",
++        repo_root / "revenue",
++        repo_root / "content",
++    ]
++    hits = []
++    for root in roots:
++        if not root.exists():
++            continue
++        for path in root.rglob("*"):
++            if not path.is_file():
++                continue
++            if path.suffix.lower() == ".json":
++                continue
++            try:
++                text = path.read_text(encoding="utf-8", errors="ignore")
++            except OSError:
++                continue
++            if "file:///" in text:
++                hits.append(str(path.relative_to(repo_root)))
++
++    if hits:
++        return False, f"Absolute file:/// links found: {', '.join(sorted(hits)[:10])}"
++    return True, "No absolute file:/// links"
++
++
++def _check_evidence_manifest(repo_root: Path) -> tuple[bool, str]:
++    try:
++        from scripts.validate_evidence import validate_evidence
++
++        ok = validate_evidence()
++        return ok, "Evidence manifest validation OK" if ok else "Evidence manifest validation failed"
++    except Exception as exc:
++        return False, f"Evidence validation error: {exc}"
++
++
++def _check_requirements_lock(repo_root: Path) -> tuple[bool, str]:
++    lock_path = repo_root / "requirements.lock"
++    hash_path = repo_root / "requirements.lock.sha256"
++    require_lock = os.getenv("VO3LK3R_REQUIRE_LOCK", "").lower() in ("1", "true", "yes")
++    require_lock = require_lock or os.getenv("CI", "").lower() in ("1", "true", "yes")
++
++    if not lock_path.exists():
++        return (False, "requirements.lock missing") if require_lock else (True, "requirements.lock missing (optional)")
++
++    digest = hashlib.sha256(lock_path.read_bytes()).hexdigest()
++    if not hash_path.exists():
++        return (False, "requirements.lock.sha256 missing") if require_lock else (True, "requirements.lock present")
++
++    stored = hash_path.read_text(encoding="utf-8").strip().split()[0]
++    if stored != digest:
++        return False, "requirements.lock hash mismatch"
++    return True, "requirements.lock hash OK"
++
++
+ def main(argv: list[str]) -> int:
+     ns = _parse_args(argv)
+     t0 = time.time()
++    repo_root = Path(__file__).resolve().parent.parent
++    if str(repo_root) not in sys.path:
++        sys.path.insert(0, str(repo_root))
++
++    checks = {
++        "patches_size": _check_patches_size,
++        "absolute_links": _check_absolute_links,
++        "evidence_manifest": _check_evidence_manifest,
++        "requirements_lock": _check_requirements_lock,
++    }
++
++    results: dict[str, dict[str, str | bool]] = {}
++    failed = False
++
++    for name, fn in checks.items():
++        ok, detail = fn(repo_root)
++        results[name] = {"ok": ok, "detail": detail}
++        if not ok:
++            failed = True
++
++    status = "pass" if not failed else "fail"
++    exit_code = 0 if status == "pass" or not ns.strict else 1
+ 
+     report = {
+         "tool": "quality_gate",
+-        "status": "pass",
+-        "exit_code": 0,
+-        "duration_s": 0.0,
+-        "notes": [
+-            "Shim implementation: no checks executed.",
+-            "Replace with real quality gate rules when available.",
+-        ],
++        "status": status,
++        "exit_code": exit_code,
++        "duration_s": round(time.time() - t0, 3),
++        "checks": results,
+     }
+ 
+     if ns.out:
+         out_dir = Path(ns.out)
+         out_dir.mkdir(parents=True, exist_ok=True)
+-        report["duration_s"] = round(time.time() - t0, 3)
+-        # Write report
+         (out_dir / "quality_gate_result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+         print(f"Quality gate report written to {out_dir / 'quality_gate_result.json'}")
+ 
+-    return 0
++    return exit_code
+ 
+ 
+ if __name__ == "__main__":

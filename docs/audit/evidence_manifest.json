@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-02-23T17:52:00",
+  "scope": "Deep Audit Full Autonomy Readiness",
+  "evidence": {
+    "gitguardian_status_json": {
+      "path": "logs/gitguardian_autopilot/status/2026-02-23__status.json",
+      "observed_mode": "scan",
+      "observed_result": "ok",
+      "observed_risk": "LOW"
+    },
+    "gitguardian_report_md": {
+      "path": "logs/gitguardian_autopilot/reports/2026-02-23__report.md"
+    },
+    "scheduler_health": {
+      "task_name": "Vo3lk3r GitGuardian Autopilot",
+      "last_task_result": 0,
+      "number_of_missed_runs": 0
+    },
+    "git_health": {
+      "branch": "fix/gitguardian-clean-squash",
+      "head": "d29816a42676279a705ba0e7cba86c8de1aa4583",
+      "dirty_files": [
+        "config/sovereign_mesh.json",
+        "vo3lkr_deep_audit_pack_v1/"
+      ]
+    },
+    "policy_and_safety_files": [
+      "tools/gitguardian_autopilot/config.yml",
+      "tools/gitguardian_autopilot/guardian.py",
+      "tools/gitguardian_autopilot/README.md"
+    ],
+    "drift_incident_signals": [
+      "docs/audit/OBS_INCIDENT_2026-02-23_1731.md",
+      "logs/gitguardian_autopilot/audit.log",
+      "logs/gitguardian_autopilot/mirror_fallback/"
+    ]
+  }
+}

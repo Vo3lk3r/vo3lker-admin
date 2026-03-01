@@ -1,0 +1,111 @@
+{
+  "generated_at_utc": "2026-03-01T07:51:12.590578+00:00",
+  "schema_version": "1.0",
+  "pack_type": "phase14_release_readiness_compliance_evidence",
+  "required_count": 11,
+  "optional_count": 5,
+  "copied_count": 16,
+  "missing_required": [],
+  "missing_optional": [],
+  "files": [
+    {
+      "path": "docs/runbooks/PHASE14_GO_NO_GO_2026-03-01.md",
+      "bytes": 634,
+      "sha256": "b74a371df64bb0ba61f9a00fdd94cdaa0d1b323eab0fe4f752e57b551b320672",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_ENTRY_GATE_SNAPSHOT_2026-03-01.json",
+      "bytes": 3087,
+      "sha256": "2e47558f1a6601d8527f26cb78ae43c0b9b930f8fab7cccf3ef54c09f1a76914",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+      "bytes": 952,
+      "sha256": "0118cdb9861593b4be84a22cb817f46ec8f0fa5a84d578fbffcdc5c74ef1233a",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json",
+      "bytes": 2920,
+      "sha256": "646baed99479ffe68bcc5552b276cf652fbd9006f3273de2fb9c0d850d42430b",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_RISK_REGISTER_AUTOMATION_SNAPSHOT_2026-03-01.json",
+      "bytes": 1732,
+      "sha256": "9fc459ab79b6df820bb2b5c266fb94075de8a67a9c6ba7656834087414f2ce23",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_INCIDENT_RECOVERY_CROSSPHASE_SNAPSHOT_2026-03-01.json",
+      "bytes": 1837,
+      "sha256": "18750526ae200df599ac9844d734b3ae77fff47a3f2069ae17b96fd1508ad85e",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_EVAL_PROFILE_LIFECYCLE_SNAPSHOT_2026-03-01.json",
+      "bytes": 490,
+      "sha256": "2a8597fd3c55de0523146a6fb302053445a1ea42586dc95f62589cf5afda2d80",
+      "required": true
+    },
+    {
+      "path": "docs/runbooks/PHASE14_CROSS_AGENT_SLO_BURNRATE_SNAPSHOT_2026-03-01.json",
+      "bytes": 2305,
+      "sha256": "4174a52712049d66ddf7ff354fc9d7aca80da94f7172bd543b1074d86c1adad0",
+      "required": true
+    },
+    {
+      "path": "governance/decisions.jsonl",
+      "bytes": 152648,
+      "sha256": "a4c14d58d445483d2286e3e0ff8f494d0f0b499d9bbc992a67cdaaedbf7bd435",
+      "required": true
+    },
+    {
+      "path": "NEXT_10_TASKS.md",
+      "bytes": 3465,
+      "sha256": "131af02b7d3a09151cd93cb80616374d4549d098805805742bbc82eda370f6ad",
+      "required": true
+    },
+    {
+      "path": "STATUS_REPORT.md",
+      "bytes": 28448,
+      "sha256": "f413d4fcba992c769acfaa01929b39e4984a664c70bc3b68bca5ced916a58d62",
+      "required": true
+    },
+    {
+      "path": "reports/phase14/governance_dashboard_latest.json",
+      "bytes": 2920,
+      "sha256": "887cb416cddb950505f2a656e7b199deadc8f8dadd09b718c84d7f994d6d5b71",
+      "required": false
+    },
+    {
+      "path": "reports/phase14/risk_register_automation_latest.json",
+      "bytes": 1732,
+      "sha256": "f0e6bda1b0308584c41874658f33420045c2b7a3a3b3a089ef735561cabf8938",
+      "required": false
+    },
+    {
+      "path": "reports/phase14/incident_recovery_crossphase_latest.json",
+      "bytes": 1837,
+      "sha256": "031c210b044b362e6a521d44600f7a2c63b4d331264e7492377abf9a2137b196",
+      "required": false
+    },
+    {
+      "path": "reports/phase14/eval_profile_lifecycle_latest.json",
+      "bytes": 490,
+      "sha256": "482156db34f7395e59bbd3d9e9d7fc3303d39dac11721d62e73423a557eccd69",
+      "required": false
+    },
+    {
+      "path": "reports/phase14/cross_agent_slo_burnrate_latest.json",
+      "bytes": 2305,
+      "sha256": "92885777e17f0ef4b686b2d8c4f0c8d4e614e69337950f672518cd89ca8974a5",
+      "required": false
+    }
+  ],
+  "zip_sha256": "d328174dd237e8320633a99f1d67fde15653af02f8e517f7daf6f8d30a5e5e12",
+  "zip_bytes": 40632,
+  "status": "PASS"
+}
