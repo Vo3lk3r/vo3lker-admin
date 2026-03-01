@@ -86,6 +86,7 @@
 - `P9-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausgebaut (Tool, Tests, Monthly-Workflow, Snapshot).
 - `P9-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 9 auf Exit-Kandidaten abgesichert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
 - `P9-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-9-Ziele kalibriert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
+- `P9-08` umgesetzt: Compliance-Evidence-Pack auf Phase-9 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 
 ## Executive Summary
 
