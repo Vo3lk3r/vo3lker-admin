@@ -15,12 +15,12 @@ Phase: 10 (ACTIVE)
 7. P10-07: Cross-Agent-SLO-Burnrate auf Phase-10-SLO-Ziele nachziehen. ✅ (`docs/runbooks/PHASE10_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md`)
 8. P10-08: Compliance-Evidence-Pack auf Phase-10 Release-Readiness ausrichten. ✅ (`docs/runbooks/PHASE10_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md`)
 9. P10-09: Phase-10 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`docs/runbooks/PHASE10_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md`)
-10. P10-10: Phase-10 Exit- und Phase-11 Entry-Gate formal definieren.
+10. P10-10: Phase-10 Exit- und Phase-11 Entry-Gate formal definieren. ✅ (`docs/runbooks/PHASE10_EXIT_PHASE11_ENTRY_GATE_ACCEPTANCE_2026-03-01.md`)
 
 ## Entry/Exit Gates
 
 - Entry Phase 10: Phase-9 Exit- und Phase-10 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE10_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 10 (Ziel): Formales Phase-11 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Exit Phase 10: Formales Phase-11 Entry-Gate vorhanden (`GO`). ✅ (`docs/runbooks/PHASE11_GO_NO_GO_2026-03-01.md`)
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 

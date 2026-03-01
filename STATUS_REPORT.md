@@ -101,6 +101,7 @@
 - `P10-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-10-Ziele kalibriert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P10-08` umgesetzt: Compliance-Evidence-Pack auf Phase-10 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
 - `P10-09` umgesetzt: Phase-10 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P10-10` umgesetzt: Phase-10 Exit-/Phase-11 Entry-Gate formalisiert (Gate-Tool, Tests, Weekly-Workflow, Snapshot, Entry-Kriterien).
 
 ## Executive Summary
 
