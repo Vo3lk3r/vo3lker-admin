@@ -1,0 +1,36 @@
+name: Phase6 Runtime Resilience Weekly
+
+on:
+  schedule:
+    - cron: "55 3 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-resilience:
+    name: Runtime Resilience Drill (strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run runtime resilience drill
+        run: |
+          python tools/phase6_runtime_resilience_drill.py --strict
+
+      - name: Upload runtime resilience artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6-runtime-resilience
+          path: reports/phase6/runtime_resilience_latest.*
+          if-no-files-found: ignore

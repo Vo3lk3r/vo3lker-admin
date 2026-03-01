@@ -1,0 +1,42 @@
+{
+  "generated_at_utc": "2026-03-01T01:10:18.118830+00:00",
+  "status": "PASS",
+  "fail_count": 0,
+  "steps": [
+    {
+      "step": "prepare_state",
+      "status": "ok",
+      "details": {
+        "state_file": "reports\\phase6\\runtime_resilience_workdir\\runtime_state.json",
+        "backup_hash": "9b96ff59d69bec24129a462f948fc27fa1b37047db158b00b4323bc2b15e2507"
+      }
+    },
+    {
+      "step": "inject_fault",
+      "status": "ok",
+      "details": {
+        "corruption": "invalid_json"
+      }
+    },
+    {
+      "step": "detect_fault",
+      "status": "ok",
+      "details": {
+        "detected": true
+      }
+    },
+    {
+      "step": "recover_from_backup",
+      "status": "ok",
+      "details": {}
+    },
+    {
+      "step": "verify_recovered_state",
+      "status": "ok",
+      "details": {
+        "state_version": 1
+      }
+    }
+  ],
+  "work_dir": "C:\\Users\\volke\\Vo3lk3r\\02_PROJECTS\\vo3lkr-setup-check\\reports\\phase6\\runtime_resilience_workdir"
+}
