@@ -74,6 +74,7 @@
 - `P8-06` umgesetzt: Eval-Profil-Lifecycle-Gate fuer Phase 8 um Sunset/Archive-Regeln erweitert (Tool, Policy/Registry, blockierender CI-Job, Weekly-Workflow, Snapshot).
 - `P8-07` umgesetzt: Cross-Agent-SLO-Tracking um Burnrate-Signale erweitert (Tool, Policy, Tests, Weekly-Workflow, Snapshot).
 - `P8-08` umgesetzt: Compliance-Evidence-Pack auf Phase-8 Release-Readiness ausgerichtet (Tool, Tests, Quarterly-Workflow, Snapshot).
+- `P8-09` umgesetzt: Phase-8 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert (Tool, Tests, Weekly-Workflow, Snapshot).
 
 ## Executive Summary
 
