@@ -10,7 +10,7 @@ Phase: 9 (ACTIVE)
 2. P9-02: Phase-9 KPI-Targets aus Phase-8-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE9_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
 3. P9-03: Governance-Dashboard um Phase-9 Signale und Trend-Vergleiche erweitern. ✅ (`docs/runbooks/PHASE9_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
 4. P9-04: Risiko-Register-Automation um Phase-9-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE9_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
-5. P9-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausbauen.
+5. P9-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausbauen. ✅ (`docs/runbooks/PHASE9_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
 6. P9-06: Eval-Lifecycle-Gate fuer Phase 9 auf Exit-Kandidaten absichern.
 7. P9-07: Cross-Agent-SLO-Burnrate auf Phase-9-SLO-Ziele nachziehen.
 8. P9-08: Compliance-Evidence-Pack auf Phase-9 Release-Readiness ausrichten.

@@ -1,0 +1,50 @@
+name: Phase9 Incident Recovery Monthly
+
+on:
+  schedule:
+    - cron: "30 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase9-incident-recovery:
+    name: Run Phase9 Incident Recovery Cross-Phase Program
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run monthly cross-phase scenario drill
+        run: |
+          python tools/phase9_incident_recovery_crossphase_program.py \
+            --out-json reports/phase9/incident_recovery_crossphase_latest.json \
+            --out-md reports/phase9/incident_recovery_crossphase_latest.md \
+            --strict
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase9-incident-recovery-monthly
+          path: |
+            reports/phase9/incident_recovery_crossphase_latest.json
+            reports/phase9/incident_recovery_crossphase_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase9/incident_recovery_crossphase_latest.json reports/phase9/incident_recovery_crossphase_latest.md
+          git commit -m "chore(phase9): update monthly cross-phase incident recovery snapshot" || echo "no changes"
+          git push

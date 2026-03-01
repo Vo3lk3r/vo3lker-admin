@@ -83,6 +83,7 @@
 - `P9-02` umgesetzt: Phase-9 KPI-Targets aus Phase-8-Baselines abgeleitet, versioniert und freigegeben.
 - `P9-03` umgesetzt: Governance-Dashboard fuer Phase-9-Signale und KPI-Trendvergleich gegen Phase-8-Baseline eingefuehrt (Tool, Tests, Weekly-Workflow, Snapshot).
 - `P9-04` umgesetzt: Risiko-Register-Automation um Phase-9-Exit-Indikatoren erweitert (Tool, Tests, Weekly-Workflow, Snapshot).
+- `P9-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase8/Phase9) ausgebaut (Tool, Tests, Monthly-Workflow, Snapshot).
 
 ## Executive Summary
 
