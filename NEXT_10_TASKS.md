@@ -10,7 +10,7 @@ Phase: 11 (ACTIVE)
 2. P11-02: Phase-11 KPI-Targets aus Phase-10-Baselines ableiten und freigeben. ✅ (`docs/runbooks/PHASE11_KPI_TARGETS_ACCEPTANCE_2026-03-01.md`)
 3. P11-03: Governance-Dashboard um Phase-11 Signale und Trend-Vergleiche erweitern. ✅ (`docs/runbooks/PHASE11_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md`)
 4. P11-04: Risiko-Register-Automation um Phase-11-Exit-Indikatoren erweitern. ✅ (`docs/runbooks/PHASE11_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md`)
-5. P11-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase10/Phase11) ausbauen.
+5. P11-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase10/Phase11) ausbauen. ✅ (`docs/runbooks/PHASE11_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md`)
 6. P11-06: Eval-Lifecycle-Gate fuer Phase 11 auf Exit-Kandidaten absichern.
 7. P11-07: Cross-Agent-SLO-Burnrate auf Phase-11-SLO-Ziele nachziehen.
 8. P11-08: Compliance-Evidence-Pack auf Phase-11 Release-Readiness ausrichten.
