@@ -159,6 +159,7 @@
 - `P14-10` umgesetzt: Phase-14 Exit- und Phase-15 Entry-Gate formal definiert.
 - Phase-Transition umgesetzt: Phase 15 formal aktiviert (Go/No-Go = `GO`).
 - `P15-01` umgesetzt: Phase-15 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
+- `P15-02` umgesetzt: Phase-15 KPI-Targets aus Phase-14-Baselines abgeleitet und freigegeben.
 
 ## Executive Summary
 

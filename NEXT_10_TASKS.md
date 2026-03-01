@@ -7,7 +7,7 @@ Phase: 15 (ACTIVE)
 ## Top 10 (Phase 15 Execution)
 
 1. P15-01: Phase-15 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
-2. P15-02: Phase-15 KPI-Targets aus Phase-14-Baselines ableiten und freigeben.
+2. P15-02: Phase-15 KPI-Targets aus Phase-14-Baselines ableiten und freigeben. ✅
 3. P15-03: Governance-Dashboard um Phase-15 Signale und Trend-Vergleiche erweitern.
 4. P15-04: Risiko-Register-Automation um Phase-15-Exit-Indikatoren erweitern.
 5. P15-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase14/Phase15) ausbauen.
