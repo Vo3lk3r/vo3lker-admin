@@ -285,13 +285,13 @@ jobs:
             git diff --name-only HEAD~1...HEAD > eval_results_ci/eval_profile_lifecycle/changed_files.txt || true
           fi
 
-      - name: Validate eval profile lifecycle policy for phase10 exit candidates (must pass)
+      - name: Validate eval profile lifecycle policy for phase11 exit candidates (must pass)
         run: |
-          python tools/phase10_eval_profile_lifecycle_gate.py \
+          python tools/phase11_eval_profile_lifecycle_gate.py \
             --changed-files eval_results_ci/eval_profile_lifecycle/changed_files.txt \
             --base-ref "${BASE_REF}" \
-            --policy-path config/phase10_eval_profile_lifecycle_policy.json \
-            --registry-path eval/profiles/phase10_lifecycle_registry.json \
+            --policy-path config/phase11_eval_profile_lifecycle_policy.json \
+            --registry-path eval/profiles/phase11_lifecycle_registry.json \
             --out-json eval_results_ci/eval_profile_lifecycle/report.json \
             --out-md eval_results_ci/eval_profile_lifecycle/report.md \
             --strict
