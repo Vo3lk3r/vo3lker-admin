@@ -43,15 +43,17 @@ def verify_task(task: dict, execution: dict) -> dict:
     if task_type == "repo_guardian_preflight":
         report_json = ROOT / "tools" / "repo_guardian" / "out" / "repo_guardian_preflight_latest.json"
         report_txt = ROOT / "tools" / "repo_guardian" / "out" / "repo_guardian_preflight_latest.txt"
+        rj_exists = report_json.exists()
+        rt_exists = report_txt.exists()
         return {
-            "ok": exit_code in (0, 1) and report_json.exists() and report_txt.exists(),
+            "ok": exit_code in (0, 1) and rj_exists and rt_exists,
             "mode": "repo_guardian_report",
             "exit_code": exit_code,
             "report_status": "warn" if exit_code == 1 else "pass",
             "report_json": str(report_json),
             "report_txt": str(report_txt),
-            "report_json_exists": report_json.exists(),
-            "report_txt_exists": report_txt.exists(),
+            "report_json_exists": rj_exists,
+            "report_txt_exists": rt_exists,
         }
 
     if task_type == "dashboard_start":
@@ -90,12 +92,13 @@ def verify_task(task: dict, execution: dict) -> dict:
         }
 
     if task_type == "system_scan":
+        state_exists = STATE_ENGINE_CURRENT.exists()
         return {
-            "ok": exit_code == 0 and STATE_ENGINE_CURRENT.exists(),
+            "ok": exit_code == 0 and state_exists,
             "mode": "state_engine_report",
             "exit_code": exit_code,
             "current_state": str(STATE_ENGINE_CURRENT),
-            "current_state_exists": STATE_ENGINE_CURRENT.exists(),
+            "current_state_exists": state_exists,
         }
 
     if task_type == "status_snapshot":

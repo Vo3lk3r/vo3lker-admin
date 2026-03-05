@@ -9,6 +9,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON_CORE = ROOT.parent / "AppData" / "Local" / "Python" / "pythoncore-3.14-64" / "python.exe"
+_PYTHON_CORE_EXISTS = PYTHON_CORE.exists()
 RUNNERS_FILE = ROOT / "01_CORE" / "runners" / "runners.json"
 TICKETS_FILE = ROOT / "01_CORE" / "civilization" / "tickets" / "tickets.json"
 WORKFLOWS_FILE = ROOT / "01_CORE" / "civilization" / "workflows" / "workflows.json"
@@ -158,12 +159,13 @@ def _run_internal_handler(handler: str, task: dict[str, Any]) -> dict[str, Any]:
     nested_task = payload.get("task", {}) if isinstance(payload.get("task", {}), dict) else {}
 
     if handler == "status_snapshot":
-        result = {
+        state_exists = STATE_ENGINE_CURRENT.exists()
+        result: dict[str, Any] = {
             "ok": True,
             "status_file": str(STATE_ENGINE_CURRENT),
-            "status_file_exists": STATE_ENGINE_CURRENT.exists(),
+            "status_file_exists": state_exists,
         }
-        if STATE_ENGINE_CURRENT.exists():
+        if state_exists:
             result["status"] = _read_json(STATE_ENGINE_CURRENT, {})
         return result
 
@@ -229,21 +231,22 @@ def execute_task(task: dict[str, Any], runners_path: Path | None = None) -> dict
     env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
     env["VO3LKR_AUTOPILOT_TASK_ID"] = str(task.get("task_id", ""))
     env["VO3LKR_ROOT"] = str(ROOT)
-    if PYTHON_CORE.exists():
+    if _PYTHON_CORE_EXISTS:
         env["VO3LKR_PYTHON"] = str(PYTHON_CORE)
 
     runner_id = str(spec["runner_id"])
     _update_runner_state(runner_id, "running", f"task={task.get('task_id', '')}", runners_file)
     if "handler" in spec:
         internal = _run_internal_handler(str(spec["handler"]), task)
-        last_result = f"done:{task.get('task_id', '')}" if internal.get("ok", False) else f"failed:{task.get('task_id', '')}"
+        ok = bool(internal.get("ok", False))
+        last_result = f"done:{task.get('task_id', '')}" if ok else f"failed:{task.get('task_id', '')}"
         _update_runner_state(runner_id, "idle", last_result, runners_file)
         return {
-            "ok": bool(internal.get("ok", False)),
+            "ok": ok,
             "runner_id": runner_id,
             "command": ["internal_handler", str(spec["handler"])],
             "cwd": str(ROOT),
-            "exit_code": 0 if internal.get("ok", False) else 1,
+            "exit_code": 0 if ok else 1,
             "expected_exit_codes": [0],
             "stdout": json.dumps(internal, ensure_ascii=True),
             "stderr": "",
