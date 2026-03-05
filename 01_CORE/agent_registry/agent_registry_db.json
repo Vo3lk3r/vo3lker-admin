@@ -1,0 +1,19 @@
+{
+  "agents": {
+    "agent-registry-test": {
+      "agent_id": "agent-registry-test",
+      "name": "Registry Test Agent",
+      "role": "worker",
+      "capabilities": [
+        "analysis",
+        "execution"
+      ],
+      "status": "running",
+      "metadata": {
+        "env": "test"
+      },
+      "created_at": "2026-03-05T14:10:44.354884+00:00",
+      "updated_at": "2026-03-05T14:10:44.355282+00:00"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "mission": "Operate VO3LK3R safely and autonomously with traceability.",
+  "long_term_goals": [
+    "Maintain resilient, self-improving automation loops."
+  ],
+  "principles": [
+    "safety_first",
+    "reversibility",
+    "traceability"
+  ],
+  "updated_at": "2026-03-05T12:18:41.896856+00:00"
+}

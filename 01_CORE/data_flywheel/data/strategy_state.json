@@ -1,0 +1,6 @@
+{
+  "mode": "balanced",
+  "automation_level": 0.46,
+  "focus": "quality",
+  "model_refresh_interval_minutes": 32
+}

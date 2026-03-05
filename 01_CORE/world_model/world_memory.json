@@ -1,0 +1,29 @@
+{
+  "system_history": [
+    {
+      "at": "2026-03-04T23:50:02+01:00",
+      "queue_size": 7,
+      "trust_score": 1.0,
+      "findings_count": 0
+    },
+    {
+      "at": "2026-03-04T23:50:17+01:00",
+      "queue_size": 7,
+      "trust_score": 1.0,
+      "findings_count": 0
+    }
+  ],
+  "project_history": [
+    {
+      "at": "2026-03-04T23:50:02+01:00",
+      "project_count": 1,
+      "average_progress": 0.68
+    },
+    {
+      "at": "2026-03-04T23:50:17+01:00",
+      "project_count": 1,
+      "average_progress": 0.68
+    }
+  ],
+  "financial_events": []
+}

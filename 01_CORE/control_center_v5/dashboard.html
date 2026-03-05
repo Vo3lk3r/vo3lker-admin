@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VO3LK3R Control Center v5</title>
+  <style>
+    body { background:#07110c; color:#c8ffd6; font-family:Consolas,monospace; margin:0; }
+    header { padding:16px; border-bottom:1px solid #24593c; }
+    main { padding:16px; display:grid; gap:14px; }
+    .card { border:1px solid #24593c; border-radius:8px; padding:12px; background:#0c1b14; }
+    h1,h2 { margin:0 0 8px 0; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { border:1px solid #24593c; padding:6px; text-align:left; font-size:12px; }
+    .muted { color:#8ed3a6; }
+    .ok { color:#62ff96; }
+    .bad { color:#ff7f7f; }
+    code { color:#9dffb9; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VO3LK3R AI Control Center v5</h1>
+    <div id="meta" class="muted">Lade Daten...</div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Uebersicht</h2>
+      <div id="summary"></div>
+    </section>
+    <section class="card">
+      <h2>Top-Aktionen</h2>
+      <table><thead><tr><th>Aktion</th><th>Anzahl</th></tr></thead><tbody id="top-actions"></tbody></table>
+    </section>
+    <section class="card">
+      <h2>Letzte 50 Runs</h2>
+      <table><thead><tr><th>Zeit</th><th>Typ</th><th>OK</th><th>Grund</th><th>Datei</th></tr></thead><tbody id="runs"></tbody></table>
+    </section>
+    <section class="card">
+      <h2>Hinweise</h2>
+      <p class="muted">Offline-Modus: Wenn Browser-<code>fetch</code> bei <code>file://</code> blockiert, nutzt das Dashboard die eingebetteten Daten aus dem letzten Build.</p>
+      <p class="muted">Erneuern: <code>pwsh -NoProfile -ExecutionPolicy Bypass -File .\\01_CORE\\control_center_v5\\build_dashboard.ps1</code></p>
+    </section>
+  </main>
+
+  <script id="embedded-dashboard" type="application/json">{
+  "generated_at": "2026-03-04T22:31:48.5790624+01:00",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "logs_scanned": 16,
+  "blocked_rate_percent": 0.0,
+  "snapshots": {
+    "count": 23,
+    "last_snapshot_time": "2026-03-04T22:04:28.4917625+01:00"
+  },
+  "top_actions": [
+    {
+      "action": "preflight",
+      "count": 6
+    },
+    {
+      "action": "snapshot",
+      "count": 4
+    },
+    {
+      "action": "backup",
+      "count": 4
+    },
+    {
+      "action": "task",
+      "count": 1
+    },
+    {
+      "action": "restore",
+      "count": 1
+    }
+  ],
+  "trust": {
+    "trust_score": 1.0,
+    "successful_runs": 0,
+    "failed_runs": 0,
+    "policy_violations": 0,
+    "last_update": ""
+  },
+  "trust_trend": []
+}</script>
+  <script id="embedded-runs" type="application/json">[
+  {
+    "timestamp": "03/04/2026 22:31:39",
+    "type": "preflight",
+    "file": "preflight_20260304_223139.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:09:41",
+    "type": "preflight",
+    "file": "preflight_20260304_220941.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:04:28",
+    "type": "snapshot",
+    "file": "snapshot_20260304_220422.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:04:21",
+    "type": "preflight",
+    "file": "preflight_20260304_220421.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T22:04:13.8048644+01:00",
+    "type": "backup",
+    "file": "backup_rotate_20260304_220413.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:03:27",
+    "type": "task",
+    "file": "task_scheduler_backup.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:59:26",
+    "type": "backup",
+    "file": "backup_daily_20260304_215932.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T21:59:32.8118291+01:00",
+    "type": "backup",
+    "file": "backup_rotate_20260304_215932.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:59:32",
+    "type": "snapshot",
+    "file": "snapshot_20260304_215926.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:59:26",
+    "type": "preflight",
+    "file": "preflight_20260304_215926.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:57:31",
+    "type": "snapshot",
+    "file": "snapshot_20260304_215725.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:57:25",
+    "type": "preflight",
+    "file": "preflight_20260304_215725.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T21:54:27.6538102+01:00",
+    "type": "restore",
+    "file": "restore_test_20260304_215427.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T21:52:56.1490351+01:00",
+    "type": "backup",
+    "file": "backup_rotate_20260304_215256.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:17:34",
+    "type": "snapshot",
+    "file": "snapshot_20260304_211734.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:17:34",
+    "type": "preflight",
+    "file": "preflight_20260304_211734.json",
+    "ok": true,
+    "reason": ""
+  }
+]</script>
+  <script>
+    async function loadJson(path, fallbackId) {
+      try {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch {
+        const node = document.getElementById(fallbackId);
+        return JSON.parse(node.textContent || '{}');
+      }
+    }
+
+    function render(summary, runs) {
+      document.getElementById('meta').textContent = 'Generiert: ' + (summary.generated_at || '-') + ' | Logs: ' + (summary.logs_scanned || 0);
+
+      const s = summary.snapshots || {};
+      const t = summary.trust || {};
+      document.getElementById('summary').innerHTML =
+        '<p>Blocked-Rate: <strong>' + (summary.blocked_rate_percent || 0) + '%</strong></p>' +
+        '<p>Snapshots: <strong>' + (s.count || 0) + '</strong> | Letzter Snapshot: <strong>' + (s.last_snapshot_time || '-') + '</strong></p>' +
+        '<p>Trust-Score: <strong>' + (t.trust_score ?? '-') + '</strong> | Erfolgreich: <strong>' + (t.successful_runs ?? 0) + '</strong> | Fehler: <strong>' + (t.failed_runs ?? 0) + '</strong> | Policy-Verstoesse: <strong>' + (t.policy_violations ?? 0) + '</strong></p>';
+
+      const topBody = document.getElementById('top-actions');
+      topBody.innerHTML = '';
+      (summary.top_actions || []).forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + row.action + '</td><td>' + row.count + '</td>';
+        topBody.appendChild(tr);
+      });
+
+      const runsBody = document.getElementById('runs');
+      runsBody.innerHTML = '';
+      (runs || []).forEach(r => {
+        const tr = document.createElement('tr');
+        const cls = r.ok ? 'ok' : 'bad';
+        tr.innerHTML =
+          '<td>' + (r.timestamp || '-') + '</td>' +
+          '<td>' + (r.type || '-') + '</td>' +
+          '<td class="' + cls + '">' + (r.ok ? 'ja' : 'nein') + '</td>' +
+          '<td>' + (r.reason || '') + '</td>' +
+          '<td>' + (r.file || '') + '</td>';
+        runsBody.appendChild(tr);
+      });
+    }
+
+    Promise.all([
+      loadJson('./data/dashboard.json', 'embedded-dashboard'),
+      loadJson('./data/runs_last_50.json', 'embedded-runs')
+    ]).then(([summary, runs]) => render(summary, runs));
+  </script>
+</body>
+</html>

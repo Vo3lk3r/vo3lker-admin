@@ -1,0 +1,12 @@
+{
+  "sandbox_root_only": true,
+  "network_off": true,
+  "destructive_blocked": true,
+  "allowlist_actions": true,
+  "safe_actions": [
+    "healthcheck",
+    "log_rotate",
+    "backup",
+    "system_map_refresh"
+  ]
+}

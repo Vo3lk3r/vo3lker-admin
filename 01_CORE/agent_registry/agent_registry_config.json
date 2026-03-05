@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "data_root": "01_CORE\\agent_registry\\data",
+  "history_file": "registry_history.jsonl",
+  "sources": {
+    "runtime_agents_dir": "01_CORE\\agents",
+    "runtime_agents_index": "01_CORE\\agents\\agents.json",
+    "template_agents_dir": "01_CORE\\agent_templates",
+    "runner_index": "01_CORE\\runners\\runners.json",
+    "runner_scripts_dir": "01_CORE\\runners",
+    "pack_agents_dir": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents",
+    "factory_registry": "01_CORE\\agent_factory\\registry\\agents_registry.json"
+  }
+}

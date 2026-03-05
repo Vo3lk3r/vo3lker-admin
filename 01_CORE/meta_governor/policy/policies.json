@@ -1,0 +1,30 @@
+{
+  "rules": [
+    {
+      "rule_id": "rule_sandbox_root",
+      "type": "path",
+      "condition": "inside_workspace_root",
+      "action": "require"
+    },
+    {
+      "rule_id": "rule_no_secrets",
+      "type": "data",
+      "condition": "no_secret_patterns",
+      "action": "require"
+    },
+    {
+      "rule_id": "rule_no_destructive",
+      "type": "command",
+      "condition": "no_dangerous_commands",
+      "action": "require_or_approve"
+    },
+    {
+      "rule_id": "rule_2066dd06d4",
+      "type": "approval",
+      "condition": "sandbox_requires_token",
+      "action": "enforce",
+      "created_at": "2026-03-05T12:21:18.094095+00:00"
+    }
+  ],
+  "updated_at": "2026-03-05T12:21:18.094100+00:00"
+}

@@ -1,0 +1,34 @@
+{
+  "series_builder": {
+    "script": "05_SCRIPTS\\vo3lkr_series_plan.ps1",
+    "python": "01_CORE\\planning\\series_builder.py"
+  },
+  "pipeline": {
+    "script": "05_SCRIPTS\\vo3lkr_pipeline_run.ps1",
+    "python": "01_CORE\\pipelines\\revenue_v1\\pipeline_engine.py"
+  },
+  "publish_pack": {
+    "script": "05_SCRIPTS\\vo3lkr_publish_pack.ps1",
+    "python": "01_CORE\\publishing\\pack_builder.py"
+  },
+  "shorts_pack": {
+    "script": "05_SCRIPTS\\vo3lkr_shorts_pack.ps1",
+    "python": "01_CORE\\publishing\\shorts_pack_builder.py"
+  },
+  "ab_pack": {
+    "script": "05_SCRIPTS\\vo3lkr_ab_pack.ps1",
+    "python": "01_CORE\\publishing\\ab_pack_builder.py"
+  },
+  "title_scorer": {
+    "script": "05_SCRIPTS\\vo3lkr_score_titles.ps1",
+    "python": "01_CORE\\scoring\\title_scorer.py"
+  },
+  "hook_generator": {
+    "script": "05_SCRIPTS\\vo3lkr_generate_hooks.ps1",
+    "python": "01_CORE\\writing\\hook_generator.py"
+  },
+  "caption_styler": {
+    "script": "05_SCRIPTS\\vo3lkr_style_captions.ps1",
+    "python": "01_CORE\\writing\\caption_styler.py"
+  }
+}

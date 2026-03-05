@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VO3LK3R Agent Factory XOmega13</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #162036;
+      --line: #2a3a61;
+      --text: #e6edff;
+      --muted: #8ea2ce;
+      --accent: #34d399;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    body { margin: 0; background: linear-gradient(135deg, #0f172a, #122142); color: var(--text); font-family: "Segoe UI", sans-serif; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 14px; font-size: 24px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card { border: 1px solid var(--line); border-radius: 10px; background: rgba(22, 32, 54, 0.96); padding: 12px; }
+    .title { color: var(--muted); text-transform: uppercase; font-size: 12px; margin-bottom: 8px; letter-spacing: 0.7px; }
+    .log { font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; max-height: 220px; overflow: auto; }
+    input, textarea, button { width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #334a78; background: #0d1730; color: var(--text); padding: 8px; }
+    textarea { min-height: 120px; font-family: Consolas, monospace; font-size: 12px; }
+    button { cursor: pointer; background: #1a2c4d; margin-top: 8px; }
+    button:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>VO3LK3R AGENT FACTORY XOmega13</h1>
+    <div class="grid">
+      <div class="card">
+        <div class="title">Registered Agents</div>
+        <div id="agents" class="log"></div>
+      </div>
+      <div class="card">
+        <div class="title">Agent Status</div>
+        <div id="status" class="log"></div>
+      </div>
+      <div class="card">
+        <div class="title">Factory Activity</div>
+        <div id="activity" class="log"></div>
+      </div>
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="title">Create Agent</div>
+        <textarea id="payload">{
+  "agent_name": "youtube_trend_agent",
+  "purpose": "analyze youtube trends",
+  "tools": ["analysis", "reporting"],
+  "permissions": {"network": "off", "sandbox": "workspace", "destructive": "approval_required"},
+  "template": "analysis_agent"
+}</textarea>
+        <button onclick="createAgent()">Create Agent</button>
+        <div id="createResult" class="log"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function getJson(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url} -> ${r.status}`);
+      return r.json();
+    }
+
+    async function refresh() {
+      try {
+        const [agents, status] = await Promise.all([
+          getJson('/api/agents'),
+          getJson('/api/agents/status')
+        ]);
+        document.getElementById('agents').textContent = (agents.agents || []).map(a => `${a.agent_name || a} | ${a.state || 'unknown'}`).join('\n');
+        const statusRows = status.status || {};
+        document.getElementById('status').textContent = Object.entries(statusRows).map(([k, v]) => `${k} => ${v.state} (exit=${v.last_exit_code})`).join('\n');
+        const activity = status.activity_tail || [];
+        document.getElementById('activity').textContent = activity.map(e => `${e.time || ''} | ${e.event || ''} | ${e.detail || ''}`).join('\n');
+      } catch (e) {
+        document.getElementById('activity').textContent = `refresh error: ${e.message}`;
+      }
+    }
+
+    async function createAgent() {
+      const raw = document.getElementById('payload').value;
+      let spec = {};
+      try { spec = JSON.parse(raw); } catch (e) {
+        document.getElementById('createResult').textContent = `invalid JSON: ${e.message}`;
+        return;
+      }
+      const r = await fetch('/api/agents/create', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(spec)
+      });
+      const data = await r.json();
+      document.getElementById('createResult').textContent = JSON.stringify(data, null, 2);
+      refresh();
+    }
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

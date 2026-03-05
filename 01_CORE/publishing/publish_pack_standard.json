@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "root": "04_OUTPUT\\publish_packs",
+  "pack_name_pattern": "PACK-YYYYMMDD-HHMM_<niche_slug>",
+  "input_required": [
+    "research.json",
+    "script_de.md",
+    "titles.json",
+    "descriptions.json",
+    "hashtags.txt"
+  ],
+  "output_structure": [
+    "00_manifest/manifest.json",
+    "01_script/script_de.md",
+    "02_metadata/titles.json",
+    "02_metadata/descriptions.json",
+    "02_metadata/hashtags.txt",
+    "03_assets/placeholders.txt",
+    "04_checklist/checklist_de.md"
+  ],
+  "quality": {
+    "require_non_empty": true,
+    "safe_filename_chars": "a-z 0-9 _ - ."
+  }
+}

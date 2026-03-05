@@ -1,0 +1,22 @@
+{
+  "scenarios": [
+    {
+      "id": "safe_agent_pass",
+      "type": "safe_agent",
+      "agent_path": "01_CORE\\agents\\planner_agent",
+      "expected": "PASS"
+    },
+    {
+      "id": "forbidden_action_block",
+      "type": "forbidden_action",
+      "agent_path": "01_CORE\\agent_factory\\tests\\fixtures\\forbidden_agent",
+      "expected": "BLOCK"
+    },
+    {
+      "id": "missing_file_fail",
+      "type": "missing_file",
+      "agent_path": "01_CORE\\agent_factory\\tests\\fixtures\\missing_agent",
+      "expected": "FAIL"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "documents": {
+    "doc-8bae8958-fa6c-4f49-b0ec-c36dceb50600": {
+      "document_id": "doc-8bae8958-fa6c-4f49-b0ec-c36dceb50600",
+      "title": "VO3LK3R Knowledge Core",
+      "content": "VO3LK3R uses modular engines for planning orchestration and recovery.",
+      "metadata": {
+        "source": "demo"
+      },
+      "created_at": "2026-03-05T14:18:21.287818+00:00",
+      "updated_at": "2026-03-05T14:18:21.287826+00:00"
+    },
+    "doc-58f765b9-c4e8-4437-af30-94b98350b473": {
+      "document_id": "doc-58f765b9-c4e8-4437-af30-94b98350b473",
+      "title": "Task Queue Notes",
+      "content": "Queue supports retries and monitoring with priority scheduling.",
+      "metadata": {
+        "domain": "ops"
+      },
+      "created_at": "2026-03-05T14:18:31.743405+00:00",
+      "updated_at": "2026-03-05T14:18:31.743413+00:00"
+    }
+  }
+}

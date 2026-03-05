@@ -1,0 +1,8 @@
+{
+  "language": "de",
+  "episodes_per_run": 3,
+  "output_root": "04_OUTPUT\\content_factory_runs",
+  "include_shorts": true,
+  "include_ab": true,
+  "title_scoring": true
+}

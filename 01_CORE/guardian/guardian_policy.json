@@ -1,0 +1,30 @@
+{
+  "sandbox_root": "C:\\Users\\volke\\Vo3lk3r",
+  "network_default": "off",
+  "destructive_default": "blocked",
+  "approval_token": "APPROVE_DESTRUCTIVE_STEP",
+  "deny_patterns": [
+    "rm ",
+    "del ",
+    "rmdir",
+    "format",
+    "cipher /w",
+    "diskpart",
+    "bcdedit"
+  ],
+  "max_write_mb": 25,
+  "protected_paths": [
+    "01_SYSTEM\\SECRETS",
+    ".git",
+    ".env",
+    "id_rsa",
+    "*.pem"
+  ],
+  "quarantine_enabled": true,
+  "quarantine_allowlist": [
+    "healthcheck",
+    "backup",
+    "trust_report"
+  ],
+  "quarantine_reason": "stability_first"
+}

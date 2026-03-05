@@ -1,0 +1,85 @@
+{
+  "metrics": {
+    "cpu_count": 24,
+    "python_files": 555,
+    "log_files": 335,
+    "core_module_count": 83
+  },
+  "workflow_trace": {
+    "workflow_components": 3,
+    "workflow_python_files": 43
+  },
+  "agent_monitor": {
+    "agent_modules_detected": 3,
+    "paths": [
+      "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents",
+      "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_runtime",
+      "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_factory"
+    ]
+  },
+  "trace_state": {
+    "count": 3,
+    "traces": [
+      {
+        "trace_id": "wf_trace_1",
+        "status": "captured"
+      },
+      {
+        "trace_id": "wf_trace_2",
+        "status": "captured"
+      },
+      {
+        "trace_id": "wf_trace_3",
+        "status": "captured"
+      }
+    ]
+  },
+  "anomalies": {
+    "count": 0,
+    "items": []
+  },
+  "health": {
+    "status": "healthy",
+    "checks": {
+      "cpu_detected": true,
+      "anomalies_clear": true
+    }
+  },
+  "alerts": {
+    "count": 0,
+    "alerts": []
+  },
+  "root_cause": {
+    "status": "clear",
+    "root_causes": []
+  },
+  "dashboard": {
+    "generated_at": "2026-03-05T16:28:46.308423+00:00",
+    "metrics": {
+      "cpu_count": 24,
+      "python_files": 555,
+      "log_files": 335,
+      "core_module_count": 83
+    },
+    "health": {
+      "status": "healthy",
+      "checks": {
+        "cpu_detected": true,
+        "anomalies_clear": true
+      }
+    },
+    "anomalies": {
+      "count": 0,
+      "items": []
+    },
+    "alerts": {
+      "count": 0,
+      "alerts": []
+    },
+    "root_cause": {
+      "status": "clear",
+      "root_causes": []
+    }
+  },
+  "generated_at": "2026-03-05T16:28:46.308433+00:00"
+}

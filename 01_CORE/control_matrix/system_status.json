@@ -1,0 +1,21 @@
+{
+  "time": "2026-03-04T23:58:09+01:00",
+  "cpu_percent": 10.4,
+  "ram_percent": 68.0,
+  "disk_percent": 24.9,
+  "queue_size": 7,
+  "trust_score": 1.0,
+  "runner_status": {
+    "codex_runner": "idle",
+    "automation_runner": "idle",
+    "patch_engine_runner": "idle",
+    "repo_guardian_runner": "idle"
+  },
+  "agent_status": {
+    "meta_governor": "ready",
+    "codex_runner": "ready",
+    "automation_runner": "ready",
+    "patch_engine_runner": "ready",
+    "repo_guardian_runner": "ready"
+  }
+}

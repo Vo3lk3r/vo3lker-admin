@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-03-04T23:52:41+01:00",
+  "findings": [
+    {
+      "id": "revenue_gap",
+      "detail": "Revenue gap: 10000.00",
+      "severity": "high"
+    },
+    {
+      "id": "project_velocity_low",
+      "detail": "2 projects below 50% progress.",
+      "severity": "warn"
+    }
+  ],
+  "recommendations": [
+    {
+      "action": "launch_new_automation",
+      "reason": "Revenue below monthly target.",
+      "impact": 9,
+      "effort": 6,
+      "risk": 4,
+      "target": "Autopilot Engine"
+    },
+    {
+      "action": "focus_execution_sprint",
+      "reason": "Raise project completion velocity.",
+      "impact": 8,
+      "effort": 5,
+      "risk": 3,
+      "target": "System Brain"
+    }
+  ]
+}

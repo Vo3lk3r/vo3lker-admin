@@ -1,0 +1,19 @@
+{
+  "streams": [
+    "affiliate",
+    "youtube",
+    "digital_products",
+    "shopify"
+  ],
+  "platforms": [
+    "YouTube",
+    "Shopify",
+    "Telegram"
+  ],
+  "products": [
+    "automation_templates",
+    "pdf_playbooks",
+    "monitoring_services"
+  ],
+  "updated_at": ""
+}

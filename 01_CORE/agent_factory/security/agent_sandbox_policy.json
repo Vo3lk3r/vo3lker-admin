@@ -1,0 +1,22 @@
+{
+  "default_allow_write": [
+    "04_OUTPUT\\agents"
+  ],
+  "agents": {
+    "research_agent": {
+      "allow_write": [
+        "04_OUTPUT\\research"
+      ]
+    },
+    "content_agent": {
+      "allow_write": [
+        "04_OUTPUT\\content"
+      ]
+    },
+    "revenue_agent": {
+      "allow_write": [
+        "04_OUTPUT\\revenue"
+      ]
+    }
+  }
+}

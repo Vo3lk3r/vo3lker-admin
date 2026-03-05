@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-03-04T22:31:48.5790624+01:00",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "logs_scanned": 16,
+  "blocked_rate_percent": 0.0,
+  "snapshots": {
+    "count": 23,
+    "last_snapshot_time": "2026-03-04T22:04:28.4917625+01:00"
+  },
+  "top_actions": [
+    {
+      "action": "preflight",
+      "count": 6
+    },
+    {
+      "action": "snapshot",
+      "count": 4
+    },
+    {
+      "action": "backup",
+      "count": 4
+    },
+    {
+      "action": "task",
+      "count": 1
+    },
+    {
+      "action": "restore",
+      "count": 1
+    }
+  ],
+  "trust": {
+    "trust_score": 1.0,
+    "successful_runs": 0,
+    "failed_runs": 0,
+    "policy_violations": 0,
+    "last_update": ""
+  },
+  "trust_trend": []
+}

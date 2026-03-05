@@ -1,0 +1,39 @@
+{
+  "agk_43b0a08f0c": [
+    {
+      "timestamp": "2026-03-05T12:13:00.466264+00:00",
+      "tool": "search",
+      "args": {
+        "query": "kernel test"
+      },
+      "result": {
+        "ok": true,
+        "timestamp": "2026-03-05T12:13:00.464698+00:00",
+        "agent": "agk_43b0a08f0c",
+        "session_id": "agk_43b0a08f0c:kernel",
+        "tool": "search",
+        "server": "search",
+        "status": "accepted",
+        "latency_ms": 0.949,
+        "session": {
+          "updated_at": "2026-03-05T12:13:00.464481+00:00",
+          "tokens_used": 13
+        },
+        "note": "Supernode routed request. Upstream MCP execution is delegated."
+      }
+    },
+    {
+      "timestamp": "2026-03-05T12:13:00.467740+00:00",
+      "tool": "sandbox",
+      "args": {
+        "command": "echo hi"
+      },
+      "result": {
+        "ok": false,
+        "timestamp": "2026-03-05T12:13:00.467689+00:00",
+        "status": "blocked",
+        "reason": "approval_token_required"
+      }
+    }
+  ]
+}

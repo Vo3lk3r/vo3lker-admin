@@ -1,0 +1,182 @@
+{
+  "channels": {
+    "channels": [
+      {
+        "name": "blog",
+        "enabled": true,
+        "priority": 1
+      },
+      {
+        "name": "linkedin",
+        "enabled": true,
+        "priority": 2
+      },
+      {
+        "name": "x",
+        "enabled": true,
+        "priority": 3
+      },
+      {
+        "name": "newsletter",
+        "enabled": true,
+        "priority": 2
+      }
+    ],
+    "active_count": 4
+  },
+  "schedule": {
+    "count": 4,
+    "slots": [
+      {
+        "channel": "blog",
+        "scheduled_at": "2026-03-05T16:24:31.976911+00:00"
+      },
+      {
+        "channel": "linkedin",
+        "scheduled_at": "2026-03-05T16:39:31.976911+00:00"
+      },
+      {
+        "channel": "newsletter",
+        "scheduled_at": "2026-03-05T16:54:31.976911+00:00"
+      },
+      {
+        "channel": "x",
+        "scheduled_at": "2026-03-05T17:09:31.976911+00:00"
+      }
+    ]
+  },
+  "uploads": {
+    "queued_uploads": 4,
+    "uploads": [
+      {
+        "channel": "blog",
+        "scheduled_at": "2026-03-05T16:24:31.976911+00:00",
+        "status": "queued",
+        "payload_size": 145,
+        "seo_slug": "vo3lk3r-ai-os-weekly-update"
+      },
+      {
+        "channel": "linkedin",
+        "scheduled_at": "2026-03-05T16:39:31.976911+00:00",
+        "status": "queued",
+        "payload_size": 174,
+        "seo_slug": "vo3lk3r-ai-os-weekly-update"
+      },
+      {
+        "channel": "newsletter",
+        "scheduled_at": "2026-03-05T16:54:31.976911+00:00",
+        "status": "queued",
+        "payload_size": 145,
+        "seo_slug": "vo3lk3r-ai-os-weekly-update"
+      },
+      {
+        "channel": "x",
+        "scheduled_at": "2026-03-05T17:09:31.976911+00:00",
+        "status": "queued",
+        "payload_size": 174,
+        "seo_slug": "vo3lk3r-ai-os-weekly-update"
+      }
+    ]
+  },
+  "cross_posts": {
+    "cross_posts": [
+      {
+        "origin": "blog",
+        "targets": [
+          "linkedin",
+          "x"
+        ],
+        "status": "ready"
+      },
+      {
+        "origin": "linkedin",
+        "targets": [
+          "blog"
+        ],
+        "status": "ready"
+      },
+      {
+        "origin": "newsletter",
+        "targets": [
+          "blog"
+        ],
+        "status": "ready"
+      },
+      {
+        "origin": "x",
+        "targets": [
+          "blog"
+        ],
+        "status": "ready"
+      }
+    ],
+    "count": 4
+  },
+  "amplification": {
+    "amplification_actions": 5,
+    "plays": [
+      {
+        "channel": "linkedin",
+        "action": "boost",
+        "origin": "blog"
+      },
+      {
+        "channel": "x",
+        "action": "boost",
+        "origin": "blog"
+      },
+      {
+        "channel": "blog",
+        "action": "boost",
+        "origin": "linkedin"
+      },
+      {
+        "channel": "blog",
+        "action": "boost",
+        "origin": "newsletter"
+      },
+      {
+        "channel": "blog",
+        "action": "boost",
+        "origin": "x"
+      }
+    ]
+  },
+  "routing": {
+    "routes": [
+      {
+        "channel": "linkedin",
+        "funnel": "acquisition_funnel",
+        "status": "routed"
+      },
+      {
+        "channel": "x",
+        "funnel": "acquisition_funnel",
+        "status": "routed"
+      },
+      {
+        "channel": "blog",
+        "funnel": "education_funnel",
+        "status": "routed"
+      },
+      {
+        "channel": "blog",
+        "funnel": "education_funnel",
+        "status": "routed"
+      },
+      {
+        "channel": "blog",
+        "funnel": "education_funnel",
+        "status": "routed"
+      }
+    ],
+    "count": 5
+  },
+  "analytics": {
+    "queued_uploads": 4,
+    "routed_actions": 5,
+    "boost_actions": 5,
+    "throughput_score": 4.6,
+    "health": "good"
+  }
+}

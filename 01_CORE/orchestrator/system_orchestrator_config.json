@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "output_root_preference": [
+    "04_OUTPUT\\output",
+    "output"
+  ],
+  "state_root": "01_CORE\\state_engine\\data",
+  "steps": [
+    {
+      "id": "healthcheck",
+      "name": "Healthcheck Hardened",
+      "path": "run_healthcheck_hardened.ps1",
+      "args": [
+        "-IgnoreWarnChecks",
+        "git_uncommitted"
+      ],
+      "enabled_by_default": true
+    },
+    {
+      "id": "repo_guardian",
+      "name": "Repo Guardian Preflight",
+      "path": "tools\\repo_guardian\\repo_guardian.ps1",
+      "args": [
+        "-Mode",
+        "preflight"
+      ],
+      "enabled_by_default": true
+    },
+    {
+      "id": "openai_migration",
+      "name": "OpenAI GPT-5.4 Migration Preflight",
+      "path": "run_openai_migration_preflight.ps1",
+      "args": [],
+      "enabled_by_default": true
+    },
+    {
+      "id": "agent_registry",
+      "name": "Agent Registry",
+      "path": "run_agent_registry.ps1",
+      "args": [],
+      "enabled_by_default": true
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory",
+      "path": "run_inventory.ps1",
+      "args": [],
+      "enabled_by_default": true
+    },
+    {
+      "id": "state_engine",
+      "name": "State Engine Sync",
+      "path": "run_state_engine.ps1",
+      "args": [],
+      "enabled_by_default": true
+    },
+    {
+      "id": "observability",
+      "name": "Observability Engine",
+      "path": "run_observability.ps1",
+      "args": [],
+      "enabled_by_default": true
+    },
+    {
+      "id": "daily_run",
+      "name": "Daily Runner",
+      "path": "tools\\daily_run.ps1",
+      "args": [],
+      "enabled_by_default": true
+    }
+  ]
+}

@@ -1,0 +1,1358 @@
+[
+  {
+    "time": "2026-03-04T23:53:06.345277+00:00",
+    "decision": "block",
+    "reason": "path_traversal_detected",
+    "path": "..\\\\outside"
+  },
+  {
+    "time": "2026-03-04T23:53:06.347425+00:00",
+    "decision": "block",
+    "reason": "action_not_allowlisted",
+    "action": "unknown_action"
+  },
+  {
+    "time": "2026-03-04T23:53:06.347976+00:00",
+    "decision": "block",
+    "reason": "missing_destructive_token",
+    "action": "backup"
+  },
+  {
+    "time": "2026-03-04T23:53:06.348788+00:00",
+    "decision": "block",
+    "reason": "deny_pattern_matched",
+    "action": "system_scan"
+  },
+  {
+    "time": "2026-03-04T23:56:40.906886+00:00",
+    "decision": "block",
+    "reason": "action_not_allowlisted",
+    "action": "delete_world"
+  },
+  {
+    "time": "2026-03-04T23:56:40.905638+00:00",
+    "source": "autopilot",
+    "action": "delete_world",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0.0,
+      "command": ""
+    },
+    "decision": "block",
+    "reason": "action_not_allowlisted"
+  },
+  {
+    "time": "2026-03-04T23:59:01.451100+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "log_rotate",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-04T23:59:01.451706+00:00",
+    "decision": "block",
+    "reason": "quarantine_destructive_blocked",
+    "action": "backup",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-04T23:59:07.011351+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "log_rotate",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-04T23:59:16.913820+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "log_rotate",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T00:00:00+00:00",
+    "decision": "block",
+    "reason": "agent_runtime_violation",
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\api_verifier_agent\\agent.py"
+  },
+  {
+    "time": "2026-03-05T00:23:48.189263+00:00",
+    "decision": "block",
+    "reason": "agent_runtime_violation",
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\api_verifier_agent\\agent.py"
+  },
+  {
+    "time": "2026-03-05T00:41:16.308003+00:00",
+    "source": "agent_sandbox",
+    "decision": "block",
+    "reason": "write_root_not_allowed",
+    "agent_id": "planner_agent",
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\agent_forbidden_test.txt"
+  },
+  {
+    "time": "2026-03-05T00:52:51.402907+00:00",
+    "source": "agent_sandbox",
+    "decision": "block",
+    "reason": "write_root_not_allowed",
+    "agent_id": "planner_agent",
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\agent_forbidden_test.txt"
+  },
+  {
+    "time": "2026-03-05T00:52:51.435793+00:00",
+    "source": "agent_sandbox",
+    "decision": "block",
+    "reason": "write_root_not_allowed",
+    "agent_id": "api_verifier_agent",
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\agent_forbidden_test.txt"
+  },
+  {
+    "time": "2026-03-05T00:54:10.320100+00:00",
+    "source": "agent_sandbox",
+    "decision": "block",
+    "reason": "write_root_not_allowed",
+    "agent_id": "planner_agent",
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\agent_forbidden_test.txt"
+  },
+  {
+    "time": "2026-03-05T01:26:33.637163+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T01:35:56.431777+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:06:56.667554+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:11:30.070795+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:15:13.754223+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:21:55.264163+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:26:59.373584+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:27:02.727585+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:27:06.026171+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:27:13.983849+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:27:29.437860+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:27:32.767814+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:27:36.105999+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:29:58.642464+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:30:02.229520+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:30:06.004716+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:37.149662+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:39.908422+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:41.193239+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:43.868799+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:45.153256+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:51.844189+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:54.558064+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:55.827293+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:58.449413+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:49:59.742362+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:02.430957+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:03.726293+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:06.466777+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:07.741185+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:10.450743+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:11.733045+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:14.428665+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:15.735428+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:18.443485+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:19.752010+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:22.380172+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:23.662710+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:26.283112+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:54.103611+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:56.788335+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:50:58.069560+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:00.688817+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:01.978198+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:04.720333+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:06.006482+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:08.657601+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:09.941506+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:12.539744+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:13.828543+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:16.470376+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:17.742908+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:20.389730+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:21.711225+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:24.339968+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:25.617222+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:51:28.253366+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:53:05.360751+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:53:10.114170+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T02:53:14.488423+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:14:35.277390+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:14:35.276514+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:14:36.308466+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:14:36.307711+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:14:37.325455+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:14:37.324678+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:14:38.345376+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:14:38.344573+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:14:39.364889+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:14:39.364089+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:15:53.973667+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:15:53.972798+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:15:55.005740+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:15:55.004990+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:15:56.025137+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:15:56.024321+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:15:57.044506+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:15:57.043731+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:15:58.061992+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:15:58.061157+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:16:08.434536+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:16:08.433700+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:27:52.615869+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:27:52.614843+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:27:53.646179+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:27:53.645344+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:27:54.664041+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:27:54.663110+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:27:55.695960+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:27:55.695087+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:27:56.715308+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:27:56.714505+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:29:09.218782+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:29:09.217877+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:29:10.248621+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:29:10.247744+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:29:11.266269+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:29:11.265216+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:29:12.286221+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:29:12.284797+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:29:13.316188+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:29:13.315241+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:30:23.946393+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:30:23.945423+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:30:24.974960+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:30:24.974108+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:30:25.992623+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:30:25.991618+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:30:27.011547+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:30:27.010221+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:30:28.030857+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:30:28.028518+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:31:01.388263+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:31:01.387241+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:31:02.418546+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:31:02.417717+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:31:03.438893+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:31:03.438043+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:31:04.461185+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:31:04.459160+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:31:05.478359+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:31:05.476304+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:09.887424+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:09.886381+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:10.917808+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:10.916934+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:11.936574+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:11.935728+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:12.954973+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:12.954131+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:13.973466+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:13.972018+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:56.508588+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:56.507592+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:57.542784+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:57.541898+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:58.564694+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:58.563888+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:32:59.587936+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:32:59.585106+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  },
+  {
+    "time": "2026-03-05T21:33:00.608746+00:00",
+    "decision": "block",
+    "reason": "quarantine_action_blocked",
+    "action": "system_scan",
+    "quarantine_reason": "stability_first"
+  },
+  {
+    "time": "2026-03-05T21:33:00.606056+00:00",
+    "source": "monitoring",
+    "action": "system_scan",
+    "params": {
+      "path": "C:\\Users\\volke\\Vo3lk3r",
+      "network": false,
+      "destructive": false,
+      "write_mb": 0
+    },
+    "decision": "block",
+    "reason": "quarantine_action_blocked"
+  }
+]

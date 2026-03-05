@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-03-05T21:06:03.2886304Z",
+  "workspace": "C:\\Users\\volke\\Vo3lk3r",
+  "output_base": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output",
+  "run_dir": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\run_20260305_210545",
+  "overall_status": "warn",
+  "summary": {
+    "pass": 7,
+    "warn": 1,
+    "fail": 0,
+    "skipped": 0,
+    "total": 8
+  },
+  "steps": [
+    {
+      "id": "healthcheck",
+      "name": "Healthcheck Hardened",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_healthcheck_hardened.ps1",
+      "args": [
+        "-IgnoreWarnChecks",
+        "git_uncommitted"
+      ],
+      "started_at_utc": "2026-03-05T21:05:45.8205806Z",
+      "finished_at_utc": "2026-03-05T21:05:48.8824685Z",
+      "duration_ms": 3062.0,
+      "message": "step completed; output=RUN_DIR=C:\\Users\\volke\\Vo3lk3r\\output\\task_logs\\healthcheck\\healthcheck_20260305_220546 | REPORT_JSON=C:\\Users\\volke\\Vo3lk3r\\output\\task_logs\\healthcheck\\healthcheck_20260305_220546\\report.json | REPORT_TXT=C:\\Users\\volke\\Vo3lk3r\\output\\task_logs\\healthcheck\\healthcheck_20260305_220546\\report.txt | REPORT_MD=C:\\Users\\volke\\Vo3lk3r\\output\\task_logs\\healthcheck\\healthcheck_20260305_220546\\report.md | DIFF_JSON=C:\\Users\\volke\\Vo3lk3r\\output\\task_logs\\healthcheck\\healthcheck_20260305_220546\\diff_summary.json"
+    },
+    {
+      "id": "repo_guardian",
+      "name": "Repo Guardian Preflight",
+      "status": "warn",
+      "exit_code": 1,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\tools\\repo_guardian\\repo_guardian.ps1",
+      "args": [
+        "-Mode",
+        "preflight"
+      ],
+      "started_at_utc": "2026-03-05T21:05:48.9086322Z",
+      "finished_at_utc": "2026-03-05T21:05:49.5113858Z",
+      "duration_ms": 603.0,
+      "message": "step completed with warnings; output=Repo-Guardian mode=preflight exit_code=1 | Report: C:\\Users\\volke\\Vo3lk3r\\tools\\repo_guardian\\out\\repo_guardian_preflight_latest.txt | Report JSON: C:\\Users\\volke\\Vo3lk3r\\tools\\repo_guardian\\out\\repo_guardian_preflight_latest.json"
+    },
+    {
+      "id": "openai_migration",
+      "name": "OpenAI GPT-5.4 Migration Preflight",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_openai_migration_preflight.ps1",
+      "args": [],
+      "started_at_utc": "2026-03-05T21:05:49.5142858Z",
+      "finished_at_utc": "2026-03-05T21:05:50.0138941Z",
+      "duration_ms": 500.0,
+      "message": "step completed; output={ | \"run_dir\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\task_logs\\\\openai_migration\\\\openai_migration_20260305_210549\", | \"report_json\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\task_logs\\\\openai_migration\\\\openai_migration_20260305_210549\\\\report.json\", | \"report_md\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\task_logs\\\\openai_migration\\\\openai_migration_20260305_210549\\\\report.md\", | \"latest\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\task_logs\\\\openai_migration\\\\latest.json\""
+    },
+    {
+      "id": "agent_registry",
+      "name": "Agent Registry",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_agent_registry.ps1",
+      "args": [],
+      "started_at_utc": "2026-03-05T21:05:50.0159042Z",
+      "finished_at_utc": "2026-03-05T21:05:50.6157004Z",
+      "duration_ms": 600.0,
+      "message": "step completed"
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_inventory.ps1",
+      "args": [],
+      "started_at_utc": "2026-03-05T21:05:50.6172551Z",
+      "finished_at_utc": "2026-03-05T21:05:55.4780646Z",
+      "duration_ms": 4861.0,
+      "message": "step completed; output={ | \"inventory_root\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\inventory\", | \"run_dir\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\inventory\\\\runs\\\\run_20260305_210550\", | \"aggregate_report\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\inventory\\\\runs\\\\run_20260305_210550\\\\logging\\\\inventory_aggregate.json\", | \"summary_markdown\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\output\\\\inventory\\\\runs\\\\run_20260305_210550\\\\inventory_summary.md\","
+    },
+    {
+      "id": "state_engine",
+      "name": "State Engine Sync",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_state_engine.ps1",
+      "args": [],
+      "started_at_utc": "2026-03-05T21:05:55.4802967Z",
+      "finished_at_utc": "2026-03-05T21:05:55.8022199Z",
+      "duration_ms": 322.0,
+      "message": "step completed; output={ | \"current_state\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\01_CORE\\\\state_engine\\\\data\\\\current_state.json\", | \"state_history\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\01_CORE\\\\state_engine\\\\data\\\\state_history.jsonl\", | \"latest\": \"C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\01_CORE\\\\state_engine\\\\data\\\\latest.json\", | \"overall_status\": \"warn\","
+    },
+    {
+      "id": "observability",
+      "name": "Observability Engine",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_observability.ps1",
+      "args": [],
+      "started_at_utc": "2026-03-05T21:05:55.8042248Z",
+      "finished_at_utc": "2026-03-05T21:05:56.5776420Z",
+      "duration_ms": 773.0,
+      "message": "step completed"
+    },
+    {
+      "id": "daily_run",
+      "name": "Daily Runner",
+      "status": "pass",
+      "exit_code": 0,
+      "path": "C:\\Users\\volke\\Vo3lk3r\\tools\\daily_run.ps1",
+      "args": [],
+      "started_at_utc": "2026-03-05T21:05:56.5790225Z",
+      "finished_at_utc": "2026-03-05T21:06:03.2663067Z",
+      "duration_ms": 6687.0,
+      "message": "step completed; output=VO3LK3R Daily Run | Repo: C:\\Users\\volke\\Vo3lk3r | DryRun: False | IncludeNewTask: False | RunTaskPath:"
+    }
+  ],
+  "module_context": {
+    "agent_metadata_count": 3,
+    "registry_agent_count": 18,
+    "agent_registry_latest": "agent_registry_20260305_210550",
+    "observability_latest": "obs_20260305_210556",
+    "inventory_latest": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\inventory\\runs\\run_20260305_210550",
+    "openai_preflight_latest": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\task_logs\\openai_migration\\openai_migration_20260305_210600"
+  }
+}

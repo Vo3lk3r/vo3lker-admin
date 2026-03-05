@@ -1,0 +1,51 @@
+{
+  "tasks": {
+    "task-f30f3923-54a0-49e5-a5de-b558ce9917a2": {
+      "task_id": "task-f30f3923-54a0-49e5-a5de-b558ce9917a2",
+      "task_type": "default",
+      "priority": 3,
+      "payload": {
+        "task_type": "default",
+        "value": "low"
+      },
+      "status": "completed",
+      "created_at": "2026-03-05T14:12:44.529113+00:00",
+      "updated_at": "2026-03-05T14:12:44.535436+00:00",
+      "result": {
+        "task_id": "task-f30f3923-54a0-49e5-a5de-b558ce9917a2",
+        "processed": true,
+        "value": "low"
+      }
+    },
+    "task-2a6d70b4-1c5b-4c03-92c3-65797bc9c5e1": {
+      "task_id": "task-2a6d70b4-1c5b-4c03-92c3-65797bc9c5e1",
+      "task_type": "default",
+      "priority": 9,
+      "payload": {
+        "task_type": "default",
+        "value": "high"
+      },
+      "status": "completed",
+      "created_at": "2026-03-05T14:12:44.529532+00:00",
+      "updated_at": "2026-03-05T14:12:44.531335+00:00",
+      "result": {
+        "task_id": "task-2a6d70b4-1c5b-4c03-92c3-65797bc9c5e1",
+        "processed": true,
+        "value": "high"
+      }
+    },
+    "task-8587a217-16b5-43a8-936c-fda12f23ddc5": {
+      "task_id": "task-8587a217-16b5-43a8-936c-fda12f23ddc5",
+      "task_type": "default",
+      "priority": 7,
+      "payload": {
+        "task_type": "default",
+        "force_fail": true
+      },
+      "status": "failed",
+      "created_at": "2026-03-05T14:12:44.529931+00:00",
+      "updated_at": "2026-03-05T14:12:44.534687+00:00",
+      "error": "forced failure"
+    }
+  }
+}

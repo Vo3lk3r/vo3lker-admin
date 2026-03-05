@@ -1,0 +1,8 @@
+[
+  {
+    "timestamp": "2026-03-05T12:21:18.099424+00:00",
+    "type": "stop_agent",
+    "agent_id": "agent_alpha",
+    "reason": "critical_risk_detected"
+  }
+]

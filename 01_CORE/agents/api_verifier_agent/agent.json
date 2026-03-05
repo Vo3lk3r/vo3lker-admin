@@ -1,0 +1,14 @@
+{
+  "agent_id": "api_verifier_agent",
+  "name": "api_verifier_agent",
+  "role": "verifier",
+  "purpose": "API flow build+deploy test",
+  "allowed_actions": [
+    "healthcheck",
+    "backup"
+  ],
+  "risk_ceiling": "low",
+  "entrypoint": "agent.py",
+  "version": "1.0",
+  "generated_at": "2026-03-05T00:21:02.886868+00:00"
+}

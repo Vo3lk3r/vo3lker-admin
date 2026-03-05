@@ -1,0 +1,13 @@
+[
+  {
+    "timestamp": "2026-03-05T12:18:41.897395+00:00",
+    "decision": "adapt",
+    "reason": "Inefficiencies detected; strategy adaptation required.",
+    "signals": {
+      "queued": 0,
+      "failed": 0,
+      "inefficiencies": 2,
+      "errors": 2
+    }
+  }
+]

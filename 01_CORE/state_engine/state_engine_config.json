@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "data_root": "01_CORE\\state_engine\\data",
+  "output_root_preference": [
+    "04_OUTPUT\\output",
+    "output"
+  ],
+  "files": {
+    "system_state": "system_state.json",
+    "last_runs": "last_runs.json",
+    "module_status": "module_status.json",
+    "current_state": "current_state.json",
+    "state_history": "state_history.jsonl",
+    "latest": "latest.json"
+  }
+}

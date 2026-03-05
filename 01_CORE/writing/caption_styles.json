@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "max_words_per_caption": 8,
+  "seconds_per_caption": 2,
+  "emphasis_words": [
+    "wichtig",
+    "jetzt",
+    "klar",
+    "fokus",
+    "system",
+    "ergebnis",
+    "schnell"
+  ],
+  "emoji_enabled": false,
+  "emoji_pool": ["🔥", "✅", "⚡"]
+}

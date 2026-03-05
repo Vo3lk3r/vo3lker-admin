@@ -1,0 +1,24 @@
+{
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "paths": {
+    "port_file": "01_CORE\\monitoring\\logs\\port.txt",
+    "runners_file": "01_CORE\\runners\\runners.json",
+    "queue_file": "01_CORE\\queue\\queue.json",
+    "log_server": "01_CORE\\monitoring\\logs\\server.log",
+    "log_runner": "01_CORE\\monitoring\\logs\\runner.log",
+    "log_self_heal": "01_CORE\\monitoring\\logs\\self_heal.log",
+    "script_start_dashboard": "01_CORE\\monitoring\\scripts\\start_dashboard.ps1",
+    "script_stop_dashboard": "01_CORE\\monitoring\\scripts\\stop_dashboard.ps1",
+    "script_healthcheck": "01_CORE\\monitoring\\scripts\\healthcheck.ps1",
+    "doctor_log": "01_CORE\\monitoring\\logs\\doctor.log",
+    "report_json": "01_CORE\\doctor\\doctor_report.json",
+    "report_md": "01_CORE\\doctor\\doctor_report.md"
+  },
+  "api_paths": [
+    "/api/status",
+    "/api/actions"
+  ],
+  "timeouts": {
+    "http_seconds": 5
+  }
+}

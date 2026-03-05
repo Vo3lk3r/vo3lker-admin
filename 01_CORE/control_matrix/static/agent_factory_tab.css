@@ -1,0 +1,108 @@
+.af-panel {
+  min-height: 220px;
+}
+
+.af-status {
+  grid-column: span 2;
+}
+
+.af-guardian-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #9db0d8;
+  font-size: 12px;
+}
+
+.af-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #2b3d60;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.af-badge.on {
+  color: #ffdf88;
+  border-color: #ffb84d;
+  background: #3c2a08;
+}
+
+.af-badge.off {
+  color: #8be9a1;
+  border-color: #3ecf70;
+  background: #0f2f1a;
+}
+
+.af-badge.unknown {
+  color: #e8eefc;
+  border-color: #2b3d60;
+  background: #17233a;
+}
+
+.af-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.af-controls label {
+  color: #9db0d8;
+  font-size: 12px;
+}
+
+.af-controls input {
+  border: 1px solid #2b3d60;
+  background: #0f1c31;
+  color: #e8eefc;
+  border-radius: 8px;
+  padding: 7px 9px;
+  min-width: 220px;
+}
+
+.af-btn {
+  border: 1px solid #2b3d60;
+  background: #0f1c31;
+  color: #e8eefc;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.af-btn:hover {
+  border-color: #3cb6ff;
+}
+
+.af-table-wrap {
+  overflow-x: auto;
+}
+
+.af-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.af-table th,
+.af-table td {
+  border: 1px solid #2b3d60;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.af-table th {
+  color: #3cb6ff;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .af-status {
+    grid-column: span 1;
+  }
+}

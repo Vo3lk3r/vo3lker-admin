@@ -1,0 +1,20 @@
+{
+  "network_default": "off",
+  "destructive_actions": "approval_required",
+  "approval_token": "APPROVE_DESTRUCTIVE_STEP",
+  "sandbox_root": "C:\\Users\\volke\\Vo3lk3r",
+  "forbidden_actions": [
+    "delete_critical_system_files",
+    "expose_secrets",
+    "operate_outside_sandbox",
+    "execute_destructive_without_approval"
+  ],
+  "priority_hierarchy": [
+    "system_safety",
+    "system_stability",
+    "goal_alignment",
+    "performance_optimization",
+    "feature_expansion"
+  ],
+  "updated_at": ""
+}

@@ -1,0 +1,140 @@
+{
+  "offers": {
+    "offers": [
+      {
+        "id": "starter",
+        "name": "Starter",
+        "base_price": 39.0,
+        "type": "subscription"
+      },
+      {
+        "id": "scale",
+        "name": "Scale",
+        "base_price": 89.0,
+        "type": "subscription"
+      },
+      {
+        "id": "ops_kit",
+        "name": "Ops Kit",
+        "base_price": 24.0,
+        "type": "digital_product"
+      }
+    ],
+    "count": 3
+  },
+  "pricing": {
+    "offers": [
+      {
+        "id": "starter",
+        "name": "Starter",
+        "base_price": 39.0,
+        "type": "subscription",
+        "final_price": 39.0
+      },
+      {
+        "id": "scale",
+        "name": "Scale",
+        "base_price": 89.0,
+        "type": "subscription",
+        "final_price": 89.0
+      },
+      {
+        "id": "ops_kit",
+        "name": "Ops Kit",
+        "base_price": 24.0,
+        "type": "digital_product",
+        "final_price": 24.0
+      }
+    ],
+    "demand_factor": 1.03
+  },
+  "funnels": {
+    "funnels": [
+      {
+        "offer_id": "starter",
+        "funnel": "webinar_checkout",
+        "status": "active"
+      },
+      {
+        "offer_id": "scale",
+        "funnel": "webinar_checkout",
+        "status": "active"
+      },
+      {
+        "offer_id": "ops_kit",
+        "funnel": "lead_checkout",
+        "status": "active"
+      }
+    ],
+    "count": 3
+  },
+  "products": {
+    "products": [
+      {
+        "sku": "ai_ops_pack",
+        "name": "AI Ops Pack",
+        "unit_cost": 9.0
+      },
+      {
+        "sku": "growth_playbook",
+        "name": "Growth Playbook",
+        "unit_cost": 5.0
+      },
+      {
+        "sku": "exec_templates",
+        "name": "Execution Templates",
+        "unit_cost": 4.0
+      }
+    ],
+    "count": 3
+  },
+  "checkout": {
+    "orders": 430,
+    "successful_orders": 404,
+    "gross_revenue": 25856.0
+  },
+  "conversions": {
+    "conversion_rate": 93.95,
+    "action": "maintain",
+    "funnel_count": 3
+  },
+  "affiliate": {
+    "affiliate_gross": 5248.0,
+    "affiliate_commission": 1102.08,
+    "affiliate_net": 4145.92
+  },
+  "upsells": {
+    "upsell_orders": 80,
+    "upsell_revenue": 2320.0,
+    "take_rate": 0.2
+  },
+  "subscriptions": {
+    "active_subscriptions": 720,
+    "new_subscriptions": 110,
+    "churn_rate": 0.033,
+    "net_growth": 87
+  },
+  "traffic": {
+    "visitors": 21000,
+    "avg_offer_price": 50.67,
+    "value_per_visitor": 1.126
+  },
+  "retention": {
+    "retention_30d": 37.0,
+    "retention_action": "improve onboarding and education"
+  },
+  "customers": {
+    "active_customers": 2900,
+    "customer_health": "strong"
+  },
+  "revenue": {
+    "total_revenue": 32321.92,
+    "checkout_revenue": 25856.0,
+    "mrr_proxy": 24480.0
+  },
+  "profit": {
+    "profit": 27141.92,
+    "margin_percent": 83.97,
+    "action": "scale"
+  }
+}

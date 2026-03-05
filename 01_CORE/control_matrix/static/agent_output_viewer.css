@@ -1,0 +1,77 @@
+.aov-panel {
+  min-height: 220px;
+}
+
+.aov-controls {
+  grid-column: span 2;
+}
+
+.aov-preview {
+  grid-column: span 2;
+}
+
+.aov-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.aov-row label {
+  color: #9db0d8;
+  font-size: 12px;
+}
+
+.aov-row select,
+.aov-row input {
+  border: 1px solid #2b3d60;
+  background: #0f1c31;
+  color: #e8eefc;
+  border-radius: 8px;
+  padding: 7px 9px;
+  min-width: 170px;
+}
+
+.aov-btn {
+  border: 1px solid #2b3d60;
+  background: #0f1c31;
+  color: #e8eefc;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.aov-btn:hover {
+  border-color: #3cb6ff;
+}
+
+.aov-file-list {
+  display: grid;
+  gap: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.aov-file-item {
+  text-align: left;
+  border: 1px solid #2b3d60;
+  background: #0f1c31;
+  color: #e8eefc;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.aov-file-item:hover {
+  border-color: #3cb6ff;
+}
+
+@media (max-width: 900px) {
+  .aov-controls,
+  .aov-preview {
+    grid-column: span 1;
+  }
+}

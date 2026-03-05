@@ -1,0 +1,442 @@
+[
+  {
+    "id": "msg_20260304_230625_1",
+    "time": "2026-03-04T23:06:25+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230625_2",
+    "time": "2026-03-04T23:06:25+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230625_3",
+    "time": "2026-03-04T23:06:25+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230625_4",
+    "time": "2026-03-04T23:06:25+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230625_5",
+    "time": "2026-03-04T23:06:25+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230644_1",
+    "time": "2026-03-04T23:06:44+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230644_2",
+    "time": "2026-03-04T23:06:44+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230644_3",
+    "time": "2026-03-04T23:06:44+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230644_4",
+    "time": "2026-03-04T23:06:44+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_230644_5",
+    "time": "2026-03-04T23:06:44+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231008_1",
+    "time": "2026-03-04T23:10:08+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231008_2",
+    "time": "2026-03-04T23:10:08+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231008_3",
+    "time": "2026-03-04T23:10:08+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231008_4",
+    "time": "2026-03-04T23:10:08+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231008_5",
+    "time": "2026-03-04T23:10:08+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231212_1",
+    "time": "2026-03-04T23:12:12+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231212_2",
+    "time": "2026-03-04T23:12:12+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231212_3",
+    "time": "2026-03-04T23:12:12+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231212_4",
+    "time": "2026-03-04T23:12:12+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231212_5",
+    "time": "2026-03-04T23:12:12+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231955_1",
+    "time": "2026-03-04T23:19:55+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231955_2",
+    "time": "2026-03-04T23:19:55+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231955_3",
+    "time": "2026-03-04T23:19:55+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231955_4",
+    "time": "2026-03-04T23:19:55+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_231955_5",
+    "time": "2026-03-04T23:19:55+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_232308_1",
+    "time": "2026-03-04T23:23:08+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_232308_2",
+    "time": "2026-03-04T23:23:08+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_232308_3",
+    "time": "2026-03-04T23:23:08+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_232308_4",
+    "time": "2026-03-04T23:23:08+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_232308_5",
+    "time": "2026-03-04T23:23:08+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233828_1",
+    "time": "2026-03-04T23:38:28+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233828_2",
+    "time": "2026-03-04T23:38:28+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233828_3",
+    "time": "2026-03-04T23:38:28+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233828_4",
+    "time": "2026-03-04T23:38:28+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233828_5",
+    "time": "2026-03-04T23:38:28+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233927_1",
+    "time": "2026-03-04T23:39:27+01:00",
+    "sender": "planner",
+    "target": "executor",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233927_2",
+    "time": "2026-03-04T23:39:27+01:00",
+    "sender": "executor",
+    "target": "verifier",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233927_3",
+    "time": "2026-03-04T23:39:27+01:00",
+    "sender": "verifier",
+    "target": "repair",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233927_4",
+    "time": "2026-03-04T23:39:27+01:00",
+    "sender": "repair",
+    "target": "architect",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  },
+  {
+    "id": "msg_20260304_233927_5",
+    "time": "2026-03-04T23:39:27+01:00",
+    "sender": "architect",
+    "target": "planner",
+    "type": "architecture_cycle",
+    "payload": {
+      "improvement_count": 1,
+      "status": "ok"
+    }
+  }
+]

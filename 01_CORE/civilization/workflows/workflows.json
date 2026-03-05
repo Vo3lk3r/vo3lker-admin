@@ -1,0 +1,20 @@
+{
+  "states": [
+    "draft",
+    "queued",
+    "running",
+    "blocked",
+    "done",
+    "failed"
+  ],
+  "workflows": [
+    {
+      "id": "WF-SYSTEM-HEALTH",
+      "steps": [
+        {"id": "healthcheck"},
+        {"id": "log_rotate"},
+        {"id": "backup"}
+      ]
+    }
+  ]
+}

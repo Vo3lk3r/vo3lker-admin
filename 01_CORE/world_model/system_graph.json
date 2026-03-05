@@ -1,0 +1,36 @@
+{
+  "modules": [
+    "Meta Governor",
+    "System Map Engine",
+    "Autopilot Task Generator",
+    "Self Repair Engine",
+    "Runner System",
+    "Cluster Manager",
+    "Trust Engine",
+    "Prompt Engine",
+    "System Brain XO7",
+    "World Model XO8"
+  ],
+  "agents": [
+    "planner_agent",
+    "executor_agent",
+    "verifier_agent",
+    "repair_agent",
+    "architect_agent"
+  ],
+  "runners": [
+    "codex_runner",
+    "automation_runner",
+    "patch_engine_runner",
+    "repo_guardian_runner"
+  ],
+  "apis": [
+    "/api/status",
+    "/api/brain/status",
+    "/api/brain/decisions",
+    "/api/world/state",
+    "/api/world/graph",
+    "/api/world/projects",
+    "/api/world/business"
+  ]
+}

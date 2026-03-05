@@ -1,0 +1,16 @@
+[
+  {
+    "id": "doc_20260305_160245_300851",
+    "title": "VO3LK3R Mission",
+    "source": "seed",
+    "content": "VO3LK3R AI OS prioritizes reliability, traceability, and safe automation across operations modules.",
+    "created_at": "2026-03-05T16:02:45.300873+00:00"
+  },
+  {
+    "id": "doc_20260305_160245_301611",
+    "title": "Agent Factory Status",
+    "source": "seed",
+    "content": "Agent factory now supports blueprint generation, code generation, deployment, and evolution pipeline.",
+    "created_at": "2026-03-05T16:02:45.301620+00:00"
+  }
+]

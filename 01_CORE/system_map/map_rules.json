@@ -1,0 +1,44 @@
+{
+  "scope_folders": [
+    "01_CORE",
+    "02_PROJECTS",
+    "ops",
+    "patchsets",
+    "tools",
+    "05_SCRIPTS"
+  ],
+  "extensions": [
+    ".ps1",
+    ".py",
+    ".md",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".cmd",
+    ".bat",
+    ".html"
+  ],
+  "endpoint_patterns": [
+    "app.get(",
+    "app.post(",
+    "@app.get",
+    "@app.post",
+    "http://127.0.0.1:PORT/"
+  ],
+  "port_patterns": [
+    "--port",
+    ":8787",
+    "127.0.0.1"
+  ],
+  "scheduled_task_patterns": [
+    "Register-ScheduledTask",
+    "schtasks",
+    "TaskName"
+  ],
+  "log_patterns": [
+    "\\logs\\",
+    "*.log",
+    "port.txt",
+    "*.pid"
+  ]
+}

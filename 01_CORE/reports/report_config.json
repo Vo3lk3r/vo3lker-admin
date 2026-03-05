@@ -1,0 +1,17 @@
+{
+  "timezone": "UTC",
+  "window_hours": 24,
+  "output_dir": "04_OUTPUT\\reports",
+  "sources": {
+    "governor_log": "01_CORE\\monitoring\\logs\\governor.log",
+    "guardian_log": "01_CORE\\guardian\\logs\\guardian.log",
+    "guardian_violations": "01_CORE\\guardian\\violations.json",
+    "guardian_policy": "01_CORE\\guardian\\guardian_policy.json",
+    "agent_registry": "01_CORE\\agent_factory\\registry\\agents_registry.json",
+    "agent_logs_dir": "01_CORE\\monitoring\\logs\\agents",
+    "backup_log": "01_CORE\\monitoring\\logs\\backup.log",
+    "incident_log": "01_CORE\\monitoring\\logs\\incident.log",
+    "autokill_log": "01_CORE\\monitoring\\logs\\agent_autokill.log",
+    "daily_report_log": "01_CORE\\monitoring\\logs\\daily_report.log"
+  }
+}

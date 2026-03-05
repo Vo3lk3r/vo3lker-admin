@@ -1,0 +1,16 @@
+{
+  "name": "n8n_mcp",
+  "category": "automation",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "n8n-mcp"
+  ],
+  "port": 7441,
+  "network_required": true,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

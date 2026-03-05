@@ -1,0 +1,8 @@
+{
+  "name": "module_creation_prompt",
+  "purpose": "Create missing modules safely in sandbox.",
+  "input": {
+    "missing_modules": []
+  },
+  "template": "Create module {module_name} under 01_CORE with logging and rollback-safe defaults."
+}

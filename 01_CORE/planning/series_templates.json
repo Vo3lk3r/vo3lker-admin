@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "total_episodes": 30,
+  "phases": [
+    {"name": "Fundament", "from": 1, "to": 6, "pattern": "Grundlagen und Kontext"},
+    {"name": "Setup", "from": 7, "to": 12, "pattern": "Tools und Struktur"},
+    {"name": "Execution", "from": 13, "to": 20, "pattern": "Umsetzung Schritt fuer Schritt"},
+    {"name": "Optimization", "from": 21, "to": 26, "pattern": "Metriken, Fehlerbehebung, Skalierung"},
+    {"name": "Scale", "from": 27, "to": 30, "pattern": "Systematisierung und langfristige Routinen"}
+  ],
+  "curiosity_starters": [
+    "Warum scheitern die meisten bei",
+    "Der Fehler, der bei",
+    "Was passiert, wenn du",
+    "Die 3-Minuten-Pruefung fuer",
+    "So erkennst du sofort, ob"
+  ],
+  "explanation_starters": [
+    "So baust du",
+    "Schritt-fuer-Schritt zu",
+    "Praxisguide:",
+    "Von null zu",
+    "Klar erklaert:"
+  ],
+  "themes": [
+    "Grundlagen",
+    "Positionierung",
+    "Workflow",
+    "Produktion",
+    "Qualitaet",
+    "Distribution",
+    "Optimierung",
+    "Skalierung"
+  ]
+}

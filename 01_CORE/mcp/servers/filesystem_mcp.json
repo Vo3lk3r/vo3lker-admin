@@ -1,0 +1,17 @@
+{
+  "name": "filesystem_mcp",
+  "category": "core",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "@modelcontextprotocol/server-filesystem",
+    "C:\\Users\\volke\\Vo3lk3r"
+  ],
+  "port": 7401,
+  "network_required": false,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

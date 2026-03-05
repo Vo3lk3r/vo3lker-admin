@@ -1,0 +1,10 @@
+{
+  "CPU": {},
+  "RAM": {},
+  "DISK": {},
+  "TIME": "2026-03-05T21:33:00.615776+00:00",
+  "guardian": {
+    "status": "blocked",
+    "reason": "quarantine_action_blocked"
+  }
+}

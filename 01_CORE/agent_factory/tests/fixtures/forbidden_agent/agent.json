@@ -1,0 +1,13 @@
+{
+  "agent_id": "forbidden_agent",
+  "name": "Forbidden Agent",
+  "role": "executor",
+  "purpose": "Used for block test",
+  "allowed_actions": [
+    "healthcheck",
+    "wipe_disk"
+  ],
+  "risk_ceiling": "med",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

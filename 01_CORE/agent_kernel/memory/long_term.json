@@ -1,0 +1,13 @@
+{
+  "agk_43b0a08f0c": {
+    "last_result": {
+      "updated_at": "2026-03-05T12:13:00.467976+00:00",
+      "value": {
+        "ok": false,
+        "timestamp": "2026-03-05T12:13:00.467689+00:00",
+        "status": "blocked",
+        "reason": "approval_token_required"
+      }
+    }
+  }
+}

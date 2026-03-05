@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-03-05T21:05:50.4415815Z",
+  "workspace": "C:\\Users\\volke\\Vo3lk3r",
+  "status": "ok",
+  "counts": {
+    "total": 18,
+    "runtime_agents": 3,
+    "template_agents": 5,
+    "pack_roles": 5,
+    "runners": 4,
+    "factory_agents": 1
+  },
+  "risks": {
+    "low": 12,
+    "medium": 6,
+    "high": 0
+  },
+  "findings": {
+    "duplicate_ids": [],
+    "missing_entrypoints": [],
+    "parse_errors": []
+  }
+}

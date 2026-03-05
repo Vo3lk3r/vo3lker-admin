@@ -1,0 +1,15 @@
+{
+  "violation_threshold": 3,
+  "window_minutes": 10,
+  "agent_autostop": {
+    "enabled": true,
+    "violation_threshold": 3,
+    "window_minutes": 10,
+    "quarantine_on_burst": true
+  },
+  "actions": [
+    "enable_quarantine",
+    "create_incident_ticket",
+    "write_alert_log"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "policy_version": "2026-03-04",
+  "root": {
+    "allowed_root": "C:\\Users\\volke\\Vo3lk3r",
+    "deny_outside_root": true
+  },
+  "secrets": {
+    "deny_read_paths": [
+      "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\SECRETS\\*"
+    ],
+    "deny_copy_paths": [
+      "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\SECRETS\\*"
+    ],
+    "deny_zip_paths": [
+      "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\SECRETS\\*"
+    ],
+    "deny_commit_patterns": [
+      "*.env*",
+      "*token*",
+      "*secret*",
+      "id_rsa*",
+      "*.pem",
+      "*.pfx"
+    ]
+  },
+  "network": {
+    "default": "OFF",
+    "allow_only_with_explicit_token": true,
+    "token_pattern": "NETWORK_OK:<task_id>"
+  },
+  "destructive": {
+    "default": "BLOCK",
+    "allow_only_with_explicit_allowlist_and_token": true,
+    "token_pattern": "APPROVE_DESTRUCTIVE:<task_id>"
+  },
+  "snapshot": {
+    "excludes": [
+      "01_SYSTEM\\SECRETS\\*",
+      "05_BACKUP\\*",
+      "04_OUTPUT\\logs\\*"
+    ],
+    "behavior": {
+      "copy_fail": "stop_hard_except_excluded",
+      "always_log_to": "04_OUTPUT\\logs\\"
+    }
+  },
+  "quality_gates": [
+    "No secrets in output",
+    "No outside-root paths",
+    "Provide reversible steps"
+  ]
+}

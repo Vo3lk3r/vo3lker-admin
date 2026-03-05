@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Civilization Workflow",
+  "type": "object",
+  "required": ["id", "name", "owner_role", "risk", "steps"],
+  "properties": {
+    "id": {"type": "string", "minLength": 2},
+    "name": {"type": "string", "minLength": 2},
+    "owner_role": {"type": "string", "minLength": 2},
+    "risk": {"type": "string", "enum": ["low", "medium", "high", "critical"]},
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "action", "module"],
+        "properties": {
+          "id": {"type": "string"},
+          "module": {"type": "string"},
+          "action": {"type": "string"},
+          "destructive": {"type": "boolean"},
+          "network": {"type": "boolean"},
+          "target_path": {"type": "string"},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}

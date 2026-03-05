@@ -1,0 +1,595 @@
+{
+  "updated_at": "2026-03-05T01:38:08.673219+00:00",
+  "snapshot": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\prompts_snapshot\\20260305_013808",
+  "entries": [
+    {
+      "id": "PROMPT-B1E7C5014BAD",
+      "path": "01_CORE\\agent_factory\\port.txt",
+      "sha256": "b8f2538fd49391fd751c04202878a809c7b7789b42ca577e583598688e1e525d",
+      "updated_at": "2026-03-05T01:38:08.571860+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-EB10B61C416A",
+      "path": "01_CORE\\agent_factory\\README_DE.md",
+      "sha256": "e8a08b5cbe41339f391353fa9f1e60efe7084c14cb711cb59624fdb909883323",
+      "updated_at": "2026-03-05T01:38:08.573405+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-65E5D5C2ADCF",
+      "path": "01_CORE\\civilization\\marketplace\\README.md",
+      "sha256": "6dfb5c5b6cfc3e0ef197df12729913fe05cebf12ecbe631781f01c13f3a4ff81",
+      "updated_at": "2026-03-05T01:38:08.575100+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-78926321AE7A",
+      "path": "01_CORE\\civilization\\README_DE.md",
+      "sha256": "d016ef583b231a10fe7e9750f872380d87964e671693f6dea4a66eb9aa3a25e1",
+      "updated_at": "2026-03-05T01:38:08.576674+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-6CB21A599253",
+      "path": "01_CORE\\civilization\\training\\playbooks\\ceo\\playbook.md",
+      "sha256": "2f9f80b94766cbb092f1cea7f5cb9f52486b0f78fc054935e3ef53a21f536a85",
+      "updated_at": "2026-03-05T01:38:08.578378+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-A3C55D2D5328",
+      "path": "01_CORE\\civilization\\training\\playbooks\\cfo\\playbook.md",
+      "sha256": "b6fa36ee9f938aece32e7794f1710319fcb17b316b8ae92dfc6dc21ee842e403",
+      "updated_at": "2026-03-05T01:38:08.579880+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-A74CC288649B",
+      "path": "01_CORE\\civilization\\training\\playbooks\\ciso\\playbook.md",
+      "sha256": "d549f0b7bf1d3a1e371f07f171ab21a81c67d6dd1500051e3848921f54535d71",
+      "updated_at": "2026-03-05T01:38:08.581312+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-4C1EAC060C59",
+      "path": "01_CORE\\civilization\\training\\playbooks\\content_lead\\playbook.md",
+      "sha256": "bb1e4a702b45fc9880ea66099af9a65ebf6b033030d23c9dc74984cb5f29a011",
+      "updated_at": "2026-03-05T01:38:08.582668+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-31FDE16DD1E4",
+      "path": "01_CORE\\civilization\\training\\playbooks\\coo\\playbook.md",
+      "sha256": "1788e1b99ab2be769c266da8ddb44dd2b3f38fe0dccfdb0ce25e8ead2364f4d5",
+      "updated_at": "2026-03-05T01:38:08.584312+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-593B8630A930",
+      "path": "01_CORE\\civilization\\training\\playbooks\\cto\\playbook.md",
+      "sha256": "25d42066e0ebd9e828aab0df8a24ac11c11f22ee43bdbc66ab86c76b3fc17687",
+      "updated_at": "2026-03-05T01:38:08.585710+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-57A37382E85E",
+      "path": "01_CORE\\civilization\\training\\playbooks\\growth_lead\\playbook.md",
+      "sha256": "3f7a6e11401a6d5cf52d843a44bfc9b997d7af7c3d9949a889555ba350966729",
+      "updated_at": "2026-03-05T01:38:08.587303+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-EBCF56135543",
+      "path": "01_CORE\\civilization\\training\\playbooks\\legal_officer\\playbook.md",
+      "sha256": "2528528eb85d294018cb44a2315d4b501dafad32d852a788b48961809a5591dd",
+      "updated_at": "2026-03-05T01:38:08.588812+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-610BA1E8961E",
+      "path": "01_CORE\\civilization\\training\\README_DE.md",
+      "sha256": "42d8a1bfae85758587fb7564809236b693481c13fa597c429e2b8dcc8c5c45b1",
+      "updated_at": "2026-03-05T01:38:08.590129+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-C090414907E9",
+      "path": "01_CORE\\command_language\\help.md",
+      "sha256": "f0945c891d8f755b2234e8c93f1c1ab2ebe50dde89fbbf4aa55341fabf465a41",
+      "updated_at": "2026-03-05T01:38:08.591777+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-9BD6843783C0",
+      "path": "01_CORE\\control_center_v5\\README_DE.md",
+      "sha256": "d406a4c3d7dd0ca189c2e271c10088ce26c54f7f1872c5d25391880753ce7486",
+      "updated_at": "2026-03-05T01:38:08.593417+00:00",
+      "tags": [
+        "core",
+        "control"
+      ]
+    },
+    {
+      "id": "PROMPT-42080091F535",
+      "path": "01_CORE\\governor\\README.md",
+      "sha256": "c7637ec8b3f8554dd798321fface9e477c09695005f7f465e4f23e27bb59d845",
+      "updated_at": "2026-03-05T01:38:08.594876+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-16A7B487614B",
+      "path": "01_CORE\\guardian\\hardening\\README_DE.md",
+      "sha256": "a9f12b1e6a7b8366c44d91d49fcdaa0cf14f2e8ae096013bd3153417988546fa",
+      "updated_at": "2026-03-05T01:38:08.596489+00:00",
+      "tags": [
+        "core",
+        "guardian"
+      ]
+    },
+    {
+      "id": "PROMPT-6BFA8888B04E",
+      "path": "01_CORE\\guardian\\integration\\integration_readme_DE.md",
+      "sha256": "f147530fc20c23ad8ae4535a2042d5be4b9ec942a16343edc41b26ca7d53b994",
+      "updated_at": "2026-03-05T01:38:08.598103+00:00",
+      "tags": [
+        "core",
+        "guardian"
+      ]
+    },
+    {
+      "id": "PROMPT-DA2FED5676AA",
+      "path": "01_CORE\\guardian\\README_DE.md",
+      "sha256": "2d2e1a6a1d232bd2a06af965212f5589032cbf82f9a283352bdad0268757ca78",
+      "updated_at": "2026-03-05T01:38:08.599441+00:00",
+      "tags": [
+        "core",
+        "guardian"
+      ]
+    },
+    {
+      "id": "PROMPT-6D0E368CBDB3",
+      "path": "01_CORE\\monitoring\\logs\\port.txt",
+      "sha256": "ef6b3304ee64fd8ab2de76720666c63abe04527fffb760991cf71d4faf5e31f8",
+      "updated_at": "2026-03-05T01:38:08.601075+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-9D8C29F28D60",
+      "path": "01_CORE\\monitoring\\README.md",
+      "sha256": "8aea28a3d06a02be00280399febadb718545e494eee9bc74ee77c0606dbda778",
+      "updated_at": "2026-03-05T01:38:08.602632+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-FD3EA56F3AF2",
+      "path": "01_CORE\\monitoring\\SECURITY.md",
+      "sha256": "853fe808842bb494a9387955ba4c926daa0073ef57c4ade30606ef7683a7bc38",
+      "updated_at": "2026-03-05T01:38:08.604105+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-3BBAB344D642",
+      "path": "01_CORE\\patchsets\\2026-03-04_v5_control_center\\changes\\01_CORE\\control_center_v5\\README_DE.md",
+      "sha256": "d406a4c3d7dd0ca189c2e271c10088ce26c54f7f1872c5d25391880753ce7486",
+      "updated_at": "2026-03-05T01:38:08.606192+00:00",
+      "tags": [
+        "core",
+        "control"
+      ]
+    },
+    {
+      "id": "PROMPT-E71B11CEF4DA",
+      "path": "01_CORE\\patchsets\\2026-03-04_v5_control_center\\changes\\03_DOCS\\CONTROL_CENTER_V5_OPERATIONS_DE.md",
+      "sha256": "3e5fcd69ee9b060f7cd4b422a3ad9b7878b0cfb308e3b14bf28699fa54b4e236",
+      "updated_at": "2026-03-05T01:38:08.607690+00:00",
+      "tags": [
+        "core",
+        "control"
+      ]
+    },
+    {
+      "id": "PROMPT-B13C86138646",
+      "path": "01_CORE\\patchsets\\2026-03-04_v7_meta_governor_v2\\backup\\01_CORE\\monitoring\\README.md",
+      "sha256": "88f2e5becfa91b40db7e0c4bd0746522d95d6a00a5ec601b9959aff3c0aeeff7",
+      "updated_at": "2026-03-05T01:38:08.609742+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-C26CDC0B70CC",
+      "path": "01_CORE\\patchsets\\2026-03-04_v7_meta_governor_v2\\changes\\01_CORE\\monitoring\\README.md",
+      "sha256": "88f2e5becfa91b40db7e0c4bd0746522d95d6a00a5ec601b9959aff3c0aeeff7",
+      "updated_at": "2026-03-05T01:38:08.611581+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-CC9FEE60A1D0",
+      "path": "01_CORE\\queue\\README.md",
+      "sha256": "39b243ae2502fbacb36179428d734ea4cac23f725e47f53fa78a9948a9bf0ead",
+      "updated_at": "2026-03-05T01:38:08.613035+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-DAEA66AC6635",
+      "path": "01_CORE\\release\\README_DE.md",
+      "sha256": "d6d8137b3d3bf6b2b09141a3fead5b59f32723f55d3d02872c0ee0cf682ca1c1",
+      "updated_at": "2026-03-05T01:38:08.614499+00:00",
+      "tags": [
+        "core",
+        "release"
+      ]
+    },
+    {
+      "id": "PROMPT-77554454449D",
+      "path": "01_CORE\\runners\\README.md",
+      "sha256": "4ae54b91f3a6cf13e6962cce2b1bba1fa512b5842a770bb560af1c7995e699a7",
+      "updated_at": "2026-03-05T01:38:08.615952+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-E35B0246981D",
+      "path": "01_CORE\\trust\\README.md",
+      "sha256": "5b61f38ac832aeca07b3a7c1177876f30e566fe0b48bdb2ebd6edf5270404815",
+      "updated_at": "2026-03-05T01:38:08.617504+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-CB3A3129E575",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\exec_agent.txt",
+      "sha256": "3ea5f5bb94bbd348765a2240aa05f27a6b0d57dc314f267b19017ecec561a724",
+      "updated_at": "2026-03-05T01:38:08.619519+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-2438D2D97E6F",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\guard_agent.txt",
+      "sha256": "d083884ed8c246d9bda1d630bbfab5461c207aaad79a352a0e1160218f6999aa",
+      "updated_at": "2026-03-05T01:38:08.621096+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-C297A1F09E2E",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\plan_agent.txt",
+      "sha256": "967ddbbe48f2a78a9983bcb70ed932165ab7df145b5f18f663d91559e0297ba3",
+      "updated_at": "2026-03-05T01:38:08.623201+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-A3202AB1A1F4",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\telemetry_agent.txt",
+      "sha256": "430e4ececf9d796864577f9e7929b12f645e6c5aaeefed6a3443064f38c39d87",
+      "updated_at": "2026-03-05T01:38:08.624895+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-0570CCE7F0DA",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\trust_agent.txt",
+      "sha256": "fbc20971d760b132eb38ec61de1e3b3024908ba6b59af3055a8785b9fd0c046f",
+      "updated_at": "2026-03-05T01:38:08.626882+00:00",
+      "tags": [
+        "core",
+        "agent"
+      ]
+    },
+    {
+      "id": "PROMPT-996EF3A2B3AD",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\06_runbooks\\runbook_overview.md",
+      "sha256": "5f2da7c884bd474ceaa085467efd6c106c11b303a1a29590004e6b8c5ced6255",
+      "updated_at": "2026-03-05T01:38:08.628716+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-34D815917A74",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\approvals\\approval_token.txt",
+      "sha256": "ea8b7a8ca26f804a4bb77149dff35636010b5d7dcdd6f76fb7e1050e530162cf",
+      "updated_at": "2026-03-05T01:38:08.630577+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-D827FF97160D",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\codex\\MASTERPROMPT_EN.md",
+      "sha256": "086801951f829bc62c2ddf5fdbb62918181e2d29abc0e00379ec1cf48c8050a7",
+      "updated_at": "2026-03-05T01:38:08.632036+00:00",
+      "tags": [
+        "core",
+        "prompt"
+      ]
+    },
+    {
+      "id": "PROMPT-F482C01B8CCC",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\codex\\MASTERPROMPT_EN_APPEND_TG.md",
+      "sha256": "cfc5227604217a6a5a5093602e3787829895f871f7c31b3c587846583bd124ba",
+      "updated_at": "2026-03-05T01:38:08.633679+00:00",
+      "tags": [
+        "core",
+        "prompt"
+      ]
+    },
+    {
+      "id": "PROMPT-565FF25B8E00",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\codex\\USAGE_DE.md",
+      "sha256": "3312619fc859c5cbf9e180300e7278554e4f19007e6b1c09ff9c86433ec6d77e",
+      "updated_at": "2026-03-05T01:38:08.635196+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-6FBAECD3F74F",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\docs\\DE\\SECURITY.md",
+      "sha256": "b5437349a8327666b9d057734a9bcfbb6cd0236188a7fb094d82598a683aac41",
+      "updated_at": "2026-03-05T01:38:08.637229+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-94F5B414647E",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\docs\\DE\\TASK_FORMAT.md",
+      "sha256": "96a653527c32a4e4495ae37b59e057b0752fec0ce69491b0f36ff94bb00d258c",
+      "updated_at": "2026-03-05T01:38:08.639503+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-1DD7CCBA68AB",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260302_231419-hello.txt",
+      "sha256": "703b3c232d3b759f92448acf0db19d5bd1d45714e768b3d92e769c549fc4c5d8",
+      "updated_at": "2026-03-05T01:38:08.641051+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-7C693ACE98C0",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260302_231708-hello.txt",
+      "sha256": "740f7d430cb1b91e4b410e2176483f654415fb7ddf2f0a212fe10c8bffa03cc5",
+      "updated_at": "2026-03-05T01:38:08.642394+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-1743ADFA5815",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260302_232712-hello2.txt",
+      "sha256": "550ebc94e9bdec33f3adb44107df244b40443a59d21eeb7a7beaa370f0de7061",
+      "updated_at": "2026-03-05T01:38:08.644138+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-E1B9C00C99D9",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260302_233805-dein_name.txt",
+      "sha256": "3191a356befcefbeaab7a50c736fdd6397833e0023f44a16378eb3d8dee13bdd",
+      "updated_at": "2026-03-05T01:38:08.645519+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-ABD25EAA0BAC",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260303_000842-xyz.txt",
+      "sha256": "b0d291972ef64020b404d66ff1d05fbf3c5814e173cf9e7b578f9961b854695e",
+      "updated_at": "2026-03-05T01:38:08.646904+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-3CE2722EBAD3",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260303_002411-next.txt",
+      "sha256": "ae5c3c829710665e37f61f94305fe4044e8cb76ab7f8fc8fcea956ac1d118a3f",
+      "updated_at": "2026-03-05T01:38:08.648277+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-73C0667C0979",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\20260303_003246-job1.txt",
+      "sha256": "8da815ebfb82135283c0d1dadd82b0697bba4cceb280e57a8a1fe900fd377493",
+      "updated_at": "2026-03-05T01:38:08.649642+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-DFDD4EF7581A",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\output\\inbox_demo\\hello.txt",
+      "sha256": "bde2718fcd8f63f31c8a2d5941a642526ef78944dcc1ab86a4c7219fc7b0072b",
+      "updated_at": "2026-03-05T01:38:08.651132+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-5C827C41DE4F",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\patchsets\\20260303_0341_ssot_policy_cleanup\\APPLY_BACKUP_20260303_133359\\README_DE.md",
+      "sha256": "43f98f83168ea258aa12725d16a00a0d4cdc2d0513609a99575fb45a3a914de2",
+      "updated_at": "2026-03-05T01:38:08.653187+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-C17BA871C5BC",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\patchsets\\20260303_0341_ssot_policy_cleanup\\files\\README_DE.md",
+      "sha256": "43f98f83168ea258aa12725d16a00a0d4cdc2d0513609a99575fb45a3a914de2",
+      "updated_at": "2026-03-05T01:38:08.654783+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-44A13D446A6F",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\patchsets\\20260303_0341_ssot_policy_cleanup\\POLICY_DIFF.txt",
+      "sha256": "e46eb1442cb876e482a43d389cccf8232f8af394bb25fd25760d66b5c2e48c5e",
+      "updated_at": "2026-03-05T01:38:08.656751+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-531950164606",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\patchsets\\20260303_0341_ssot_policy_cleanup\\REPORT_DE.md",
+      "sha256": "a2f79b0ffe8096183324300c22b4d32630993dc1db5fb22bd9613baa813dfc31",
+      "updated_at": "2026-03-05T01:38:08.658457+00:00",
+      "tags": [
+        "core",
+        "report"
+      ]
+    },
+    {
+      "id": "PROMPT-E6E0582A3895",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\prompts\\EN\\GUARD_AGENT.md",
+      "sha256": "2435d9a6f4700a00a9a796887cabe7225da329ccb1677e183988656accba4736",
+      "updated_at": "2026-03-05T01:38:08.660558+00:00",
+      "tags": [
+        "core",
+        "agent",
+        "prompt"
+      ]
+    },
+    {
+      "id": "PROMPT-76518FE8F621",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\prompts\\EN\\RUNNER_AGENT.md",
+      "sha256": "5556ff229a576c7d42bb767f24686f75ccaa9dda4f314011ff900e67aadcfbbe",
+      "updated_at": "2026-03-05T01:38:08.662356+00:00",
+      "tags": [
+        "core",
+        "agent",
+        "prompt"
+      ]
+    },
+    {
+      "id": "PROMPT-BDD7FD141837",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\README.md",
+      "sha256": "e1f8724f1270225ea244c273a084d458366f5ca00504c015ae2f2610d331d3ed",
+      "updated_at": "2026-03-05T01:38:08.664170+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-B52081D92B2D",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\README_DE.md",
+      "sha256": "43f98f83168ea258aa12725d16a00a0d4cdc2d0513609a99575fb45a3a914de2",
+      "updated_at": "2026-03-05T01:38:08.665583+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-46B330BCFE79",
+      "path": "01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\tasks\\inbox\\README_DE.md",
+      "sha256": "4ced8133b34d7478754666104c10a01cc61f66d28b158a41bcb254ca07df0b09",
+      "updated_at": "2026-03-05T01:38:08.667176+00:00",
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "id": "PROMPT-ED00A89F6511",
+      "path": "docs\\BOOTSTRAP_BASELINE.md",
+      "sha256": "470e07631f1f2bca4ab1835e673ab3babf903ac47504e437f3eec6c24d3b3462",
+      "updated_at": "2026-03-05T01:38:08.668539+00:00",
+      "tags": [
+        "docs"
+      ]
+    },
+    {
+      "id": "PROMPT-A064A30EE657",
+      "path": "docs\\HEALTHCHECK.md",
+      "sha256": "add13b3b90a462677eb692d83fa98846b85ff5723c9b663144a21a638ed49ac7",
+      "updated_at": "2026-03-05T01:38:08.669827+00:00",
+      "tags": [
+        "docs"
+      ]
+    },
+    {
+      "id": "PROMPT-99BF0BB38B73",
+      "path": "docs\\repo_guardian.md",
+      "sha256": "c918c7cea0d1380e9c879035da96a29395efa3e2a9878de543f56eed6d800a95",
+      "updated_at": "2026-03-05T01:38:08.671594+00:00",
+      "tags": [
+        "docs",
+        "guardian"
+      ]
+    },
+    {
+      "id": "PROMPT-F19CC6135152",
+      "path": "docs\\VO3LK3R_AUTOPILOT_DE.md",
+      "sha256": "cc7c0602703e903224ac92b9de1a0957f9060a07f7646cfce4d7a80312a10ef2",
+      "updated_at": "2026-03-05T01:38:08.673212+00:00",
+      "tags": [
+        "docs"
+      ]
+    }
+  ]
+}

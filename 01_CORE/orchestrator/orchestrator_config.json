@@ -1,0 +1,22 @@
+{
+  "topics": [
+    "AI BUSINESS LAB",
+    "DIGITAL MONEY MAP",
+    "HIDDEN HISTORY"
+  ],
+  "output_root": "04_OUTPUT\\topic_runs",
+  "content_factory_runs_root": "04_OUTPUT\\content_factory_runs",
+  "prefer_one_command_ops": true,
+  "factory_fallback": {
+    "episodes": 3,
+    "mode": "full"
+  },
+  "auto_publish_pack": true,
+  "auto_shorts_pack": true,
+  "auto_ab_pack": true,
+  "auto_title_score": true,
+  "required_scripts": [
+    "05_SCRIPTS\\vo3lkr.ps1",
+    "05_SCRIPTS\\vo3lkr_content_factory.ps1"
+  ]
+}

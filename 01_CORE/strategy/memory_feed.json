@@ -1,0 +1,74 @@
+{
+  "memory_counts": {
+    "knowledge": 2,
+    "experiences": 3
+  },
+  "update": {
+    "updated": true,
+    "topic": "orchestration",
+    "knowledge_count": 2
+  },
+  "clean": {
+    "removed_experiences": 0,
+    "remaining_experiences": 3
+  },
+  "index": {
+    "by_topic": {
+      "orchestration": 1,
+      "observability": 1
+    },
+    "by_agent": {
+      "agent_planner": 1,
+      "agent_verifier": 1,
+      "agent_executor": 1
+    }
+  },
+  "retrieval": {
+    "query": "orchestrator",
+    "count": 2,
+    "results": [
+      {
+        "type": "knowledge",
+        "item": {
+          "type": "knowledge",
+          "topic": "orchestration",
+          "content": "Orchestrator now supports parse/decompose/route/execute loops.",
+          "source": "internal",
+          "updated_at": "2026-03-05T16:30:54.113079+00:00"
+        }
+      },
+      {
+        "type": "experience",
+        "item": {
+          "type": "experience",
+          "task": "run orchestrator smoke test",
+          "outcome": "passed with 4 executed steps",
+          "agent_id": "agent_executor",
+          "created_at": "2026-03-05T16:30:54.111703+00:00"
+        }
+      }
+    ]
+  },
+  "summary": {
+    "count": 3,
+    "summary": "- Create central orchestrator and validate execution pipeline.\n- Build observability with anomaly detection and dashboard.\n- Integrate memory sharing across agents."
+  },
+  "shared": {
+    "shared_agents": 3,
+    "distribution": {
+      "agent_planner": {
+        "knowledge_count": 2,
+        "experience_count": 3
+      },
+      "agent_executor": {
+        "knowledge_count": 2,
+        "experience_count": 3
+      },
+      "agent_verifier": {
+        "knowledge_count": 2,
+        "experience_count": 3
+      }
+    }
+  },
+  "generated_at": "2026-03-05T16:30:54.113587+00:00"
+}

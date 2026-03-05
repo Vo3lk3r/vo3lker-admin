@@ -1,0 +1,6 @@
+{
+  "agent_name": "planner_agent",
+  "purpose": "plan tasks with safety-first sequencing",
+  "tools": ["analysis", "task_planning"],
+  "permissions": {"network": "off", "sandbox": "workspace", "destructive": "approval_required"}
+}

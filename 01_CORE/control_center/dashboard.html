@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VO3LK3R AI OS Dashboard</title>
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>VO3LK3R AI OS Dashboard</h1>
+    <div id="status">Connecting...</div>
+  </header>
+
+  <section class="cards">
+    <article class="card"><h2>CPU</h2><p id="cpuCount">-</p></article>
+    <article class="card"><h2>Memory</h2><p id="memUsage">-</p></article>
+    <article class="card"><h2>Disk</h2><p id="diskUsage">-</p></article>
+    <article class="card"><h2>Task Queue</h2><p id="queueCount">-</p></article>
+    <article class="card"><h2>Tool Usage</h2><p id="toolUsage">-</p></article>
+    <article class="card"><h2>LLM Usage</h2><p id="llmUsage">-</p></article>
+    <article class="card"><h2>Economy</h2><p id="economyScore">-</p></article>
+    <article class="card"><h2>Strategies</h2><p id="strategyCount">-</p></article>
+  </section>
+
+  <main class="layout">
+    <section class="panel">
+      <h3>Agents</h3>
+      <table>
+        <thead>
+          <tr><th>Agent</th><th>State</th><th>Source</th><th>Last Update</th></tr>
+        </thead>
+        <tbody id="agentRows"><tr><td colspan="4">No data</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3>Workflows</h3>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Status</th><th>Last Update</th></tr>
+        </thead>
+        <tbody id="workflowRows"><tr><td colspan="3">No data</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3>Task Queue</h3>
+      <table>
+        <thead>
+          <tr><th>Task</th><th>State</th><th>Last Update</th></tr>
+        </thead>
+        <tbody id="queueRows"><tr><td colspan="3">No data</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3>Economy Metrics</h3>
+      <pre id="economyBlock">No data</pre>
+    </section>
+
+    <section class="panel">
+      <h3>Strategy</h3>
+      <pre id="strategyBlock">No data</pre>
+    </section>
+
+    <section class="panel">
+      <h3>Errors And Logs</h3>
+      <div class="errorCount">Errors: <span id="errorCount">0</span></div>
+      <pre id="logBlock">No logs</pre>
+    </section>
+  </main>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>

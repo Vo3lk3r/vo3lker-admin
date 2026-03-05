@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at_utc", "services", "ports", "windows_capabilities"],
+  "properties": {
+    "generated_at_utc": { "type": "string" },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "required", "expected_status", "status", "ok"],
+        "properties": {
+          "name": { "type": "string" },
+          "required": { "type": "boolean" },
+          "expected_status": { "type": ["string", "null"] },
+          "status": { "type": "string" },
+          "ok": { "type": "boolean" }
+        }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["port", "listening", "listener_count"],
+        "properties": {
+          "port": { "type": "integer" },
+          "listening": { "type": "boolean" },
+          "listener_count": { "type": "integer" }
+        }
+      }
+    },
+    "windows_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["Name", "State"],
+        "properties": {
+          "Name": { "type": "string" },
+          "State": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

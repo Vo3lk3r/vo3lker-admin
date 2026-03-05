@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "output_root": "04_OUTPUT\\assets_plans",
+  "plans": {
+    "thumbnail_plan": {
+      "file": "thumbnail_plan.json",
+      "fields": ["run_id", "niche", "title_candidates", "text_overlay", "composition_notes"]
+    },
+    "tts_plan": {
+      "file": "tts_plan.json",
+      "fields": ["run_id", "language", "voice", "pace_wpm", "tone", "notes"]
+    },
+    "broll_plan": {
+      "file": "broll_plan.json",
+      "fields": ["run_id", "niche", "shot_list", "transition_notes"]
+    },
+    "captions_plan": {
+      "file": "captions_plan.json",
+      "fields": ["run_id", "style", "line_rules", "highlight_words"]
+    }
+  }
+}

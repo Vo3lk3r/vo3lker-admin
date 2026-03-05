@@ -1,0 +1,16 @@
+{
+  "name": "supabase_mcp",
+  "category": "data",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "supabase-mcp"
+  ],
+  "port": 7422,
+  "network_required": true,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

@@ -1,0 +1,15 @@
+{
+  "name": "runner_improvement_prompt",
+  "purpose": "Improve runner orchestration and scheduling quality.",
+  "input": {
+    "runners": [
+      "CODEX_SESSION_RUNNER",
+      "automation_runner",
+      "bootstrap_runner",
+      "codex_runner",
+      "patch_engine_runner",
+      "repo_guardian_runner"
+    ]
+  },
+  "template": "Optimize runner assignment, queue balancing, and failure handling for {runner_id}."
+}

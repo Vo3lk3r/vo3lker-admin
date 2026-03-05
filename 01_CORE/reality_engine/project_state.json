@@ -1,0 +1,33 @@
+{
+  "projects": [
+    {
+      "id": "vo3lk3r_ai_os",
+      "progress": 0.68,
+      "automation_status": "active",
+      "dependencies": [
+        "runner_system",
+        "trust_engine",
+        "monitoring_dashboard"
+      ]
+    },
+    {
+      "id": "youtube_automation",
+      "progress": 0.35,
+      "automation_status": "planned",
+      "dependencies": [
+        "prompt_engine",
+        "content_pipeline"
+      ]
+    },
+    {
+      "id": "pdf_products",
+      "progress": 0.42,
+      "automation_status": "active",
+      "dependencies": [
+        "template_engine",
+        "distribution_channel"
+      ]
+    }
+  ],
+  "updated_at": ""
+}

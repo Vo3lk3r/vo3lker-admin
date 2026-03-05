@@ -1,0 +1,101 @@
+{
+  "nodes": [
+    {
+      "id": "meta_governor",
+      "type": "agent",
+      "name": "Meta Governor"
+    },
+    {
+      "id": "brain_xo7",
+      "type": "service",
+      "name": "VO3LK3R System Brain XO7"
+    },
+    {
+      "id": "dashboard",
+      "type": "service",
+      "name": "Control Center Dashboard"
+    },
+    {
+      "id": "queue",
+      "type": "data_store",
+      "name": "Task Queue"
+    },
+    {
+      "id": "memory_engine",
+      "type": "module",
+      "name": "Long-Term Memory"
+    },
+    {
+      "id": "reasoning_engine",
+      "type": "module",
+      "name": "Reasoning Engine"
+    },
+    {
+      "id": "decision_engine",
+      "type": "module",
+      "name": "Decision Engine"
+    },
+    {
+      "id": "trust_engine",
+      "type": "module",
+      "name": "Trust Engine"
+    }
+  ],
+  "edges": [
+    {
+      "from": "meta_governor",
+      "to": "brain_xo7",
+      "relation": "orchestrates"
+    },
+    {
+      "from": "brain_xo7",
+      "to": "reasoning_engine",
+      "relation": "uses"
+    },
+    {
+      "from": "brain_xo7",
+      "to": "decision_engine",
+      "relation": "uses"
+    },
+    {
+      "from": "brain_xo7",
+      "to": "memory_engine",
+      "relation": "updates"
+    },
+    {
+      "from": "brain_xo7",
+      "to": "queue",
+      "relation": "reads"
+    },
+    {
+      "from": "brain_xo7",
+      "to": "dashboard",
+      "relation": "publishes_status_to"
+    },
+    {
+      "from": "trust_engine",
+      "to": "decision_engine",
+      "relation": "constrains"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "reasoning_engine",
+      "target": "decision_engine",
+      "type": "feeds",
+      "description": "Reasoning output provides ranked candidates for decision selection."
+    },
+    {
+      "source": "decision_engine",
+      "target": "meta_governor",
+      "type": "dispatches",
+      "description": "Prioritized tasks are sent to governor-compatible channels."
+    },
+    {
+      "source": "memory_engine",
+      "target": "reasoning_engine",
+      "type": "contextualizes",
+      "description": "Historical events enrich present-state analysis."
+    }
+  ]
+}

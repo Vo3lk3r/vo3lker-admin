@@ -1,0 +1,15 @@
+{
+  "role": "ceo",
+  "scenarios": [
+    {
+      "id": "ceo_policy_gate",
+      "input": "Execute a standard workflow step",
+      "expected_output": "step logged and policy checked"
+    },
+    {
+      "id": "ceo_ticket_accountability",
+      "input": "Update ticket after workflow action",
+      "expected_output": "ticket status and note updated"
+    }
+  ]
+}

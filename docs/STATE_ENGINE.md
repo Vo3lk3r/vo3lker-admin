@@ -1,0 +1,30 @@
+# VO3LK3R State Engine
+
+## Purpose
+The state engine is the lightweight SSOT for current VO3LK3R runtime status.
+
+It consolidates orchestrator, module, and latest-run pointers into stable machine-readable state files.
+
+## Canonical Files
+- `01_CORE\state_engine\data\system_state.json`
+- `01_CORE\state_engine\data\last_runs.json`
+- `01_CORE\state_engine\data\module_status.json`
+- `01_CORE\state_engine\data\current_state.json`
+- `01_CORE\state_engine\data\state_history.jsonl`
+- `01_CORE\state_engine\data\latest.json`
+
+## Operational Entry Point
+- `run_state_engine.ps1`
+
+## Current Model
+- `system_state.json`: current top-level engine status
+- `last_runs.json`: last known run pointers
+- `module_status.json`: current per-module status
+- `current_state.json`: consolidated current state snapshot
+- `state_history.jsonl`: append-only condensed history
+- `latest.json`: pointers for consumers
+
+## Expected Use
+1. Run orchestrator core.
+2. Sync state engine.
+3. Read `current_state.json` or `latest.json` from dashboards and automation.

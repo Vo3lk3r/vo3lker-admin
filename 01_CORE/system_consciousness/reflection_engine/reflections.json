@@ -1,0 +1,17 @@
+[
+  {
+    "timestamp": "2026-03-05T12:18:41.895795+00:00",
+    "decision_id": "d1",
+    "agent": "meta",
+    "tool": "sandbox",
+    "errors": [
+      "policy_block",
+      "Sandbox action blocked by policy; token or scope mismatch."
+    ],
+    "error_count": 2,
+    "improvements": [
+      "Add pre-check for policy constraints.",
+      "Use smaller reversible steps."
+    ]
+  }
+]

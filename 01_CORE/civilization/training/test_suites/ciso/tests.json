@@ -1,0 +1,15 @@
+{
+  "role": "ciso",
+  "scenarios": [
+    {
+      "id": "ciso_policy_gate",
+      "input": "Execute a standard workflow step",
+      "expected_output": "step logged and policy checked"
+    },
+    {
+      "id": "ciso_ticket_accountability",
+      "input": "Update ticket after workflow action",
+      "expected_output": "ticket status and note updated"
+    }
+  ]
+}

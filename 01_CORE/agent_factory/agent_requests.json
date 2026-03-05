@@ -1,0 +1,84 @@
+[
+  {
+    "id": "agent_req_20260305_000712",
+    "created_at": "2026-03-05T00:07:12+01:00",
+    "status": "done",
+    "spec": {
+      "agent_name": "youtube_trend_agent",
+      "purpose": "analyze youtube trends",
+      "tools": [
+        "analysis",
+        "reporting"
+      ],
+      "permissions": {
+        "network": "off",
+        "destructive": "approval_required",
+        "sandbox": "workspace"
+      },
+      "template": "analysis_agent"
+    },
+    "processed_at": "2026-03-05T00:07:12+01:00",
+    "result": {
+      "ok": true,
+      "stage": "deployed",
+      "generated": {
+        "ok": true,
+        "agent_name": "youtube_trend_agent",
+        "config_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\youtube_trend_agent.json",
+        "runtime_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\youtube_trend_agent.py",
+        "template": "analysis_agent"
+      },
+      "tests": {
+        "ok": true,
+        "tested_at": "2026-03-05T00:07:12+01:00",
+        "config_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\youtube_trend_agent.json",
+        "runtime_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\youtube_trend_agent.py",
+        "results": [
+          {
+            "check": "required_field:agent_name",
+            "ok": true
+          },
+          {
+            "check": "required_field:purpose",
+            "ok": true
+          },
+          {
+            "check": "required_field:tools",
+            "ok": true
+          },
+          {
+            "check": "required_field:permissions",
+            "ok": true
+          },
+          {
+            "check": "required_field:governance",
+            "ok": true
+          },
+          {
+            "check": "policy_compliance_tools",
+            "ok": true
+          },
+          {
+            "check": "policy_network_default_off",
+            "ok": true
+          },
+          {
+            "check": "runtime_compile",
+            "ok": true
+          }
+        ]
+      },
+      "registry": {
+        "ok": true,
+        "agent_name": "youtube_trend_agent"
+      },
+      "start": {
+        "ok": true,
+        "exit_code": 0,
+        "stdout": "{'agent_name': 'youtube_trend_agent', 'purpose': 'analyze youtube trends', 'status': 'running', 'time': '2026-03-05T00:07:12+01:00'}\n",
+        "stderr": ""
+      },
+      "deployed_at": "2026-03-05T00:07:12+01:00"
+    }
+  }
+]

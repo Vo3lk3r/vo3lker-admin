@@ -1,0 +1,9 @@
+[
+  "healthcheck",
+  "repo_guardian_preflight",
+  "repo_guardian_staged",
+  "backup_snapshot",
+  "dashboard_stop",
+  "dashboard_start",
+  "patch_apply"
+]

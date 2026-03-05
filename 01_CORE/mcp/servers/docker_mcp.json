@@ -1,0 +1,16 @@
+{
+  "name": "docker_mcp",
+  "category": "execution",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "docker-mcp"
+  ],
+  "port": 7432,
+  "network_required": false,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

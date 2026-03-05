@@ -1,0 +1,136 @@
+{
+  "engagement": {
+    "average_engagement_score": 1.0,
+    "per_item_scores": [
+      1,
+      1
+    ]
+  },
+  "topics": {
+    "topics": [
+      {
+        "topic": "fallback",
+        "count": 2
+      },
+      {
+        "topic": "content",
+        "count": 2
+      },
+      {
+        "topic": "urlopen",
+        "count": 2
+      },
+      {
+        "topic": "error",
+        "count": 2
+      },
+      {
+        "topic": "winerror",
+        "count": 2
+      },
+      {
+        "topic": "zugriff",
+        "count": 2
+      },
+      {
+        "topic": "einen",
+        "count": 2
+      },
+      {
+        "topic": "socket",
+        "count": 2
+      },
+      {
+        "topic": "aufgrund",
+        "count": 2
+      },
+      {
+        "topic": "zugriffsrechte",
+        "count": 2
+      },
+      {
+        "topic": "sockets",
+        "count": 2
+      },
+      {
+        "topic": "unzul",
+        "count": 2
+      }
+    ]
+  },
+  "trends": {
+    "direction": "flat",
+    "rising_topics": [
+      "fallback",
+      "content",
+      "urlopen",
+      "error",
+      "winerror"
+    ],
+    "momentum": 1.0
+  },
+  "formats": {
+    "formats": {
+      "long_form": 0,
+      "short_form": 2,
+      "listicle_like": 0
+    },
+    "dominant_format": "short_form"
+  },
+  "hooks": {
+    "hook_score_average": 4.0,
+    "per_item_hook_scores": [
+      4,
+      4
+    ]
+  },
+  "audiences": {
+    "primary_audience": "operators",
+    "topic_focus": [
+      "fallback",
+      "content",
+      "urlopen"
+    ]
+  },
+  "gaps": {
+    "gap_count": 6,
+    "missing_topics": [
+      "agents",
+      "automation",
+      "reliability",
+      "security",
+      "strategy",
+      "telemetry"
+    ]
+  },
+  "briefs": {
+    "generated_at": "2026-03-05T16:07:54.550839+00:00",
+    "briefs": [
+      {
+        "title": "Agents Playbook For operators",
+        "hook": "What breaks first when agents is ignored?",
+        "format": "short_form"
+      },
+      {
+        "title": "Automation Playbook For operators",
+        "hook": "What breaks first when automation is ignored?",
+        "format": "short_form"
+      },
+      {
+        "title": "Reliability Playbook For operators",
+        "hook": "What breaks first when reliability is ignored?",
+        "format": "short_form"
+      },
+      {
+        "title": "Security Playbook For operators",
+        "hook": "What breaks first when security is ignored?",
+        "format": "short_form"
+      },
+      {
+        "title": "Strategy Playbook For operators",
+        "hook": "What breaks first when strategy is ignored?",
+        "format": "short_form"
+      }
+    ]
+  }
+}

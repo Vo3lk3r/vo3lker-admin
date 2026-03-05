@@ -1,0 +1,147 @@
+{
+  "objective": "run autonomous system optimization",
+  "autonomy_level": 0.72,
+  "goals": {
+    "objective": "run autonomous system optimization",
+    "autonomy_level": 0.72,
+    "goals": [
+      {
+        "id": "g1",
+        "name": "run autonomous system optimization",
+        "priority": 1
+      },
+      {
+        "id": "g2",
+        "name": "validate safety and trust checks",
+        "priority": 1
+      },
+      {
+        "id": "g3",
+        "name": "report execution outcome",
+        "priority": 2
+      }
+    ],
+    "created_at": "2026-03-05T16:33:06.993202+00:00"
+  },
+  "tasks": {
+    "tasks": [
+      {
+        "task_id": "t_g1",
+        "goal_id": "g1",
+        "name": "execute::run autonomous system optimization",
+        "priority": 1,
+        "status": "pending"
+      },
+      {
+        "task_id": "t_g2",
+        "goal_id": "g2",
+        "name": "execute::validate safety and trust checks",
+        "priority": 1,
+        "status": "pending"
+      },
+      {
+        "task_id": "t_g3",
+        "goal_id": "g3",
+        "name": "execute::report execution outcome",
+        "priority": 2,
+        "status": "pending"
+      }
+    ],
+    "count": 3
+  },
+  "workflow": {
+    "steps": [
+      {
+        "step_id": "s_t_g1",
+        "task_id": "t_g1",
+        "name": "execute::run autonomous system optimization",
+        "status": "planned"
+      },
+      {
+        "step_id": "s_t_g2",
+        "task_id": "t_g2",
+        "name": "execute::validate safety and trust checks",
+        "status": "planned"
+      },
+      {
+        "step_id": "s_t_g3",
+        "task_id": "t_g3",
+        "name": "execute::report execution outcome",
+        "status": "planned"
+      }
+    ],
+    "count": 3
+  },
+  "queue": {
+    "queued": true,
+    "queue_size": 1
+  },
+  "dispatched": {
+    "steps": [
+      {
+        "step_id": "s_t_g1",
+        "task_id": "t_g1",
+        "name": "execute::run autonomous system optimization",
+        "status": "planned",
+        "agent": "agent_executor",
+        "dispatch_status": "assigned"
+      },
+      {
+        "step_id": "s_t_g2",
+        "task_id": "t_g2",
+        "name": "execute::validate safety and trust checks",
+        "status": "planned",
+        "agent": "agent_verifier",
+        "dispatch_status": "assigned"
+      },
+      {
+        "step_id": "s_t_g3",
+        "task_id": "t_g3",
+        "name": "execute::report execution outcome",
+        "status": "planned",
+        "agent": "agent_planner",
+        "dispatch_status": "assigned"
+      }
+    ],
+    "count": 3
+  },
+  "execution": {
+    "results": [
+      {
+        "step_id": "s_t_g1",
+        "agent": "agent_executor",
+        "status": "success",
+        "executed_at": "2026-03-05T16:33:06.993973+00:00"
+      },
+      {
+        "step_id": "s_t_g2",
+        "agent": "agent_verifier",
+        "status": "success",
+        "executed_at": "2026-03-05T16:33:06.993978+00:00"
+      },
+      {
+        "step_id": "s_t_g3",
+        "agent": "agent_planner",
+        "status": "success",
+        "executed_at": "2026-03-05T16:33:06.993980+00:00"
+      }
+    ],
+    "count": 3
+  },
+  "evaluation": {
+    "success_count": 3,
+    "failed_count": 0,
+    "score": 100.0,
+    "failed": []
+  },
+  "retries": {
+    "retries": [],
+    "count": 0
+  },
+  "learning": {
+    "lesson": "increase autonomy safely",
+    "score": 100.0,
+    "retry_count": 0
+  },
+  "generated_at": "2026-03-05T16:33:06.993998+00:00"
+}

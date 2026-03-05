@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "weights": {
+    "clarity": 25,
+    "curiosity_gap": 20,
+    "specificity": 20,
+    "length_sweet_spot": 20,
+    "language_german": 15
+  },
+  "length": {
+    "ideal_min": 30,
+    "ideal_max": 70,
+    "hard_min": 18,
+    "hard_max": 100
+  },
+  "banned_patterns": [
+    "1000%",
+    "garantiert reich",
+    "schock",
+    "unglaublich!!!",
+    "klick jetzt sofort",
+    "du wirst es nicht glauben"
+  ],
+  "curiosity_markers": [
+    "?",
+    "vs",
+    "aber",
+    "statt",
+    "warum",
+    "wie"
+  ],
+  "specificity_patterns": [
+    "\\b\\d+\\b",
+    "schritte",
+    "minuten",
+    "tage",
+    "checkliste",
+    "plan"
+  ],
+  "keyword_candidates": [
+    "workflow",
+    "automatisierung",
+    "revenue",
+    "content",
+    "system",
+    "lokal",
+    "pipeline",
+    "shorts"
+  ]
+}

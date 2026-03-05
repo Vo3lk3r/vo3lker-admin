@@ -1,0 +1,15 @@
+{
+  "commands": {
+    "up": "Start core services and available watcher scripts.",
+    "status": "Show system status, key module states, and guardian quarantine state.",
+    "report": "Run daily report generation immediately.",
+    "release": "Build a release pack immediately.",
+    "pipeline run": "Run revenue pipeline via 05_SCRIPTS\\vo3lkr_pipeline_run.ps1.",
+    "publish pack <RUN_PATH>": "Build publish pack via 05_SCRIPTS\\vo3lkr_publish_pack.ps1 using optional RUN path.",
+    "kpi pipeline": "Print pipeline KPI from local API endpoint or fallback state file.",
+    "factory run <TOPIC>": "Run content factory via 05_SCRIPTS\\vo3lkr_content_factory.ps1.",
+    "factory kpi": "Show content factory KPI from API or local kpi.json.",
+    "factory last": "Show last content factory run summary from API or local manifest.",
+    "help": "Show command usage."
+  }
+}

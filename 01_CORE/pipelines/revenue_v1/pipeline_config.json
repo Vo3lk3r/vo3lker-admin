@@ -1,0 +1,16 @@
+{
+  "output_root": "04_OUTPUT\\pipeline_runs",
+  "niche": "auto",
+  "language": "de",
+  "assets": [
+    "script",
+    "titles",
+    "descriptions",
+    "hashtags"
+  ],
+  "package_formats": [
+    "md",
+    "json"
+  ],
+  "generate_asset_plans": false
+}

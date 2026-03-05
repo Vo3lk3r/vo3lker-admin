@@ -1,0 +1,16 @@
+{
+  "name": "github_mcp",
+  "category": "core",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "@modelcontextprotocol/server-github"
+  ],
+  "port": 7402,
+  "network_required": true,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

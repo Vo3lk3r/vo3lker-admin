@@ -1,0 +1,8 @@
+{
+  "hooks": [
+    {"id": "thumbnail_plan", "enabled": true, "description": "Generate thumbnail planning notes"},
+    {"id": "tts_plan", "enabled": true, "description": "Generate text-to-speech settings plan"},
+    {"id": "broll_plan", "enabled": true, "description": "Generate b-roll shot list plan"},
+    {"id": "captions_plan", "enabled": true, "description": "Generate captions style plan"}
+  ]
+}

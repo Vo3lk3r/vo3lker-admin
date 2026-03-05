@@ -1,0 +1,7 @@
+{
+  "agent": "ops_coordinator",
+  "skills": [
+    "vo3lkr-control-center-ops",
+    "vo3lkr-trust-guard"
+  ]
+}

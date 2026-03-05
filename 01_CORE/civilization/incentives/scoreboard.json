@@ -1,0 +1,9 @@
+{
+  "updated_at": "2026-03-05T00:20:31+01:00",
+  "runs_total": 1,
+  "workflow_success_rate": 1.0,
+  "mean_time_to_recover_minutes": 0.0,
+  "patch_success_rate": 0.0,
+  "policy_violations_rate": 0.0,
+  "failed_runs": 0
+}

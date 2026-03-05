@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "variant_b": {
+    "title_prefixes": [
+      "Statt Chaos:",
+      "Warum viele scheitern bei",
+      "So klappt es mit"
+    ],
+    "title_suffixes": [
+      "in 3 Schritten",
+      "ohne Cloud",
+      "mit klarer Checkliste"
+    ],
+    "hook_prefixes": [
+      "Stop scrolling:",
+      "Kurz und direkt:",
+      "Wenn du Resultate willst:"
+    ],
+    "hook_cta": "Teste Variante B fuer 7 Tage und vergleiche CTR."
+  }
+}

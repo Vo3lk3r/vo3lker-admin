@@ -1,0 +1,24 @@
+{
+  "agt_c4ccf15836": [
+    {
+      "timestamp": "2026-03-05T12:10:23.959830+00:00",
+      "task_id": "tsk_946858941d86",
+      "tool": "search",
+      "result": {
+        "ok": true,
+        "timestamp": "2026-03-05T12:10:23.958128+00:00",
+        "agent": "agt_c4ccf15836",
+        "session_id": "agt_c4ccf15836:runtime",
+        "tool": "search",
+        "server": "search",
+        "status": "accepted",
+        "latency_ms": 0.79,
+        "session": {
+          "updated_at": "2026-03-05T12:10:23.957946+00:00",
+          "tokens_used": 13
+        },
+        "note": "Supernode routed request. Upstream MCP execution is delegated."
+      }
+    }
+  ]
+}

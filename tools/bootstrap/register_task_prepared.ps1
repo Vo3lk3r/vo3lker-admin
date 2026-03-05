@@ -1,0 +1,5 @@
+$taskName = "Vo3lk3r-Bootstrap"
+$xmlPath = Join-Path $PSScriptRoot "scheduled_task_template.xml"
+Write-Output "Template only. Registration disabled by default."
+Write-Output "Manual command if approved:"
+Write-Output "Register-ScheduledTask -TaskName $taskName -Xml (Get-Content -LiteralPath $xmlPath -Raw)"

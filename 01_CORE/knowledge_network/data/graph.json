@@ -1,0 +1,156 @@
+{
+  "nodes": [
+    {
+      "id": "doc:doc_20260305_160245_300851"
+    },
+    {
+      "id": "doc:doc_20260305_160245_301611"
+    },
+    {
+      "id": "term:across"
+    },
+    {
+      "id": "term:agent"
+    },
+    {
+      "id": "term:and"
+    },
+    {
+      "id": "term:automation"
+    },
+    {
+      "id": "term:blueprint"
+    },
+    {
+      "id": "term:code"
+    },
+    {
+      "id": "term:deployment"
+    },
+    {
+      "id": "term:evolution"
+    },
+    {
+      "id": "term:factory"
+    },
+    {
+      "id": "term:generation"
+    },
+    {
+      "id": "term:modules"
+    },
+    {
+      "id": "term:now"
+    },
+    {
+      "id": "term:operations"
+    },
+    {
+      "id": "term:pipeline"
+    },
+    {
+      "id": "term:prioritizes"
+    },
+    {
+      "id": "term:reliability"
+    },
+    {
+      "id": "term:safe"
+    },
+    {
+      "id": "term:supports"
+    },
+    {
+      "id": "term:traceability"
+    },
+    {
+      "id": "term:vo3lk3r"
+    }
+  ],
+  "edges": [
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:across"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:and"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:automation"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:modules"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:operations"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:prioritizes"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:reliability"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:safe"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:traceability"
+    },
+    {
+      "from": "doc:doc_20260305_160245_300851",
+      "to": "term:vo3lk3r"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:agent"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:and"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:blueprint"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:code"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:deployment"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:evolution"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:factory"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:generation"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:now"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:pipeline"
+    },
+    {
+      "from": "doc:doc_20260305_160245_301611",
+      "to": "term:supports"
+    }
+  ]
+}

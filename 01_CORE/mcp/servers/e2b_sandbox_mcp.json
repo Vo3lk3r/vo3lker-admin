@@ -1,0 +1,16 @@
+{
+  "name": "e2b_sandbox_mcp",
+  "category": "execution",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "e2b-mcp"
+  ],
+  "port": 7431,
+  "network_required": true,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

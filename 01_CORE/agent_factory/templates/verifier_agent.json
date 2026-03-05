@@ -1,0 +1,10 @@
+{
+  "agent_id": "verifier_agent",
+  "name": "Verifier Agent",
+  "role": "verifier",
+  "purpose": "Verify outputs and compliance",
+  "allowed_actions": ["healthcheck", "backup", "system_scan", "trust_report"],
+  "risk_ceiling": "low",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

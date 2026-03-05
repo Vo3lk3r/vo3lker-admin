@@ -1,0 +1,130 @@
+{
+  "sandbox": {
+    "allowed": true,
+    "permission": {
+      "allowed": true,
+      "role": "executor",
+      "action": "execute",
+      "allowed_actions": [
+        "execute",
+        "read",
+        "write"
+      ]
+    },
+    "command": {
+      "allowed": true,
+      "reason": "allowed",
+      "command": "python -m pytest"
+    },
+    "filesystem": {
+      "allowed": true,
+      "reason": "allowed",
+      "target": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\orchestrator\\master_orchestrator.py",
+      "mode": "execute"
+    },
+    "network": {
+      "allowed": true,
+      "reason": "allowed",
+      "url": "https://example.com/resource",
+      "host": "example.com"
+    }
+  },
+  "filesystem": {
+    "allowed": true,
+    "reason": "allowed",
+    "target": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\orchestrator\\master_orchestrator.py",
+    "mode": "read"
+  },
+  "command": {
+    "allowed": true,
+    "reason": "allowed",
+    "command": "python -m pytest"
+  },
+  "network": {
+    "allowed": true,
+    "reason": "allowed",
+    "url": "https://example.com/resource",
+    "host": "example.com"
+  },
+  "permission": {
+    "allowed": true,
+    "role": "executor",
+    "action": "execute",
+    "allowed_actions": [
+      "execute",
+      "read",
+      "write"
+    ]
+  },
+  "secret_store": {
+    "stored": true,
+    "key": "sandbox_token"
+  },
+  "secret_reveal_check": true,
+  "rollback": {
+    "restored": true,
+    "snapshot": {
+      "sandbox_eval": {
+        "allowed": true,
+        "permission": {
+          "allowed": true,
+          "role": "executor",
+          "action": "execute",
+          "allowed_actions": [
+            "execute",
+            "read",
+            "write"
+          ]
+        },
+        "command": {
+          "allowed": true,
+          "reason": "allowed",
+          "command": "python -m pytest"
+        },
+        "filesystem": {
+          "allowed": true,
+          "reason": "allowed",
+          "target": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\orchestrator\\master_orchestrator.py",
+          "mode": "execute"
+        },
+        "network": {
+          "allowed": true,
+          "reason": "allowed",
+          "url": "https://example.com/resource",
+          "host": "example.com"
+        }
+      },
+      "filesystem": {
+        "allowed": true,
+        "reason": "allowed",
+        "target": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\orchestrator\\master_orchestrator.py",
+        "mode": "read"
+      },
+      "command": {
+        "allowed": true,
+        "reason": "allowed",
+        "command": "python -m pytest"
+      },
+      "network": {
+        "allowed": true,
+        "reason": "allowed",
+        "url": "https://example.com/resource",
+        "host": "example.com"
+      },
+      "permission": {
+        "allowed": true,
+        "role": "executor",
+        "action": "execute",
+        "allowed_actions": [
+          "execute",
+          "read",
+          "write"
+        ]
+      },
+      "secret_stored": {
+        "stored": true,
+        "key": "sandbox_token"
+      }
+    }
+  }
+}

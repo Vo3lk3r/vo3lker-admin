@@ -1,0 +1,31 @@
+{
+  "nodes": [
+    {"id": "vo3lkr_ai_os", "type": "system", "name": "VO3LK3R AI Operating System"},
+    {"id": "meta_governor", "type": "agent", "name": "Meta Governor"},
+    {"id": "brain_xo7", "type": "agent", "name": "System Brain XO7"},
+    {"id": "autopilot_engine", "type": "module", "name": "Autopilot Task Generator"},
+    {"id": "runner_system", "type": "module", "name": "Runner System"},
+    {"id": "trust_engine", "type": "module", "name": "Trust Engine"},
+    {"id": "prompt_engine", "type": "module", "name": "Prompt Engine"},
+    {"id": "youtube_business", "type": "business", "name": "YouTube"},
+    {"id": "pdf_products", "type": "business", "name": "PDF Products"},
+    {"id": "shopify_store", "type": "business", "name": "Shopify"}
+  ],
+  "edges": [
+    {"from": "vo3lkr_ai_os", "to": "meta_governor", "relation": "uses"},
+    {"from": "vo3lkr_ai_os", "to": "brain_xo7", "relation": "uses"},
+    {"from": "vo3lkr_ai_os", "to": "autopilot_engine", "relation": "uses"},
+    {"from": "vo3lkr_ai_os", "to": "runner_system", "relation": "uses"},
+    {"from": "vo3lkr_ai_os", "to": "trust_engine", "relation": "depends_on"},
+    {"from": "meta_governor", "to": "runner_system", "relation": "coordinates"},
+    {"from": "brain_xo7", "to": "meta_governor", "relation": "reports_to"},
+    {"from": "youtube_business", "to": "prompt_engine", "relation": "depends_on"},
+    {"from": "pdf_products", "to": "prompt_engine", "relation": "depends_on"},
+    {"from": "shopify_store", "to": "prompt_engine", "relation": "depends_on"}
+  ],
+  "properties": {
+    "version": "xo8",
+    "updated_by": "world_model_xo8",
+    "status": "active"
+  }
+}

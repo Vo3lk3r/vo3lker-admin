@@ -1,0 +1,19 @@
+{
+  "policy": [
+    "prioritize_automation_projects",
+    "prioritize_scalable_systems",
+    "prioritize_reusable_infrastructure"
+  ],
+  "decision_framework": [
+    "goal_alignment_check",
+    "risk_evaluation",
+    "impact_evaluation",
+    "execution_approval"
+  ],
+  "governance_targets": [
+    "Meta Governor",
+    "System Brain",
+    "Reality Engine"
+  ],
+  "updated_at": ""
+}

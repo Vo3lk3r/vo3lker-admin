@@ -1,0 +1,8 @@
+{
+  "default_min_interval_seconds": 60,
+  "agents": {
+    "research_agent": 60,
+    "content_agent": 90,
+    "revenue_agent": 120
+  }
+}

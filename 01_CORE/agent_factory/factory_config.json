@@ -1,0 +1,9 @@
+{
+  "sandbox_root": "C:\\Users\\volke\\Vo3lk3r",
+  "templates_dir": "01_CORE/agent_factory/templates",
+  "agents_root": "01_CORE/agents",
+  "default_allowed_actions": ["healthcheck", "backup", "system_scan", "trust_report"],
+  "roles": ["planner", "executor", "verifier", "repair"],
+  "log_file": "01_CORE/agent_factory/logs/agent_factory.log",
+  "version": "1.0"
+}

@@ -1,0 +1,6 @@
+{
+  "agent_name": "analysis_agent",
+  "purpose": "analyze system and business signals",
+  "tools": ["analysis", "reporting"],
+  "permissions": {"network": "off", "sandbox": "workspace", "destructive": "approval_required"}
+}

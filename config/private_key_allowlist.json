@@ -1,0 +1,4 @@
+{
+  "allowed_private_key_name_patterns": ["id_rsa", "id_ed25519", "id_ecdsa", "*.pem", "*.p12", "*.key"],
+  "allowed_locations": [".ssh"]
+}

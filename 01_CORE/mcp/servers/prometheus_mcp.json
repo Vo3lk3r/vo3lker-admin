@@ -1,0 +1,16 @@
+{
+  "name": "prometheus_mcp",
+  "category": "monitoring",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "prometheus-mcp"
+  ],
+  "port": 7451,
+  "network_required": false,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

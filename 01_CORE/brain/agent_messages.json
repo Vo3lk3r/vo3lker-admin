@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-03-04T23:45:34+01:00",
+  "messages": [
+    {
+      "id": "msg_1772664334396_0",
+      "recipient": "repair_agent",
+      "recipient_name": "Repair Agent",
+      "type": "task_decision",
+      "payload": {
+        "task": "restart_dashboard",
+        "priority": 1,
+        "reason": "dashboard offline",
+        "selected_runner": "repair_agent",
+        "approved": true,
+        "created_at": "2026-03-04T23:45:34+01:00"
+      },
+      "created_at": "2026-03-04T23:45:34+01:00"
+    },
+    {
+      "id": "msg_1772664334396_1",
+      "recipient": "executor_agent",
+      "recipient_name": "Executor Agent",
+      "type": "task_decision",
+      "payload": {
+        "task": "dispatch_pending_tasks",
+        "priority": 4,
+        "reason": "Queue has pending tasks to process.",
+        "selected_runner": "executor_agent",
+        "approved": true,
+        "confidence": 0.8,
+        "created_at": "2026-03-04T23:45:34+01:00"
+      },
+      "created_at": "2026-03-04T23:45:34+01:00"
+    }
+  ]
+}

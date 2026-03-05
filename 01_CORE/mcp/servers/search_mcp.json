@@ -1,0 +1,16 @@
+{
+  "name": "search_mcp",
+  "category": "web",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "search-mcp"
+  ],
+  "port": 7411,
+  "network_required": true,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

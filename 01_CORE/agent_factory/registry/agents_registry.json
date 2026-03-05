@@ -1,0 +1,53 @@
+[
+  {
+    "blueprint": {
+      "agent_id": "ops_coordinator_20260305_160034",
+      "name": "ops_coordinator",
+      "role": "orchestrator",
+      "goals": [
+        "generate blueprints",
+        "deploy safely",
+        "improve continuously"
+      ],
+      "created_at": "2026-03-05T16:00:34.590322+00:00",
+      "version": 2,
+      "improvement": "stability tuning applied"
+    },
+    "prompt": "You are ops_coordinator.\nRole: orchestrator.\nOperational requirements:\n- Stay within workspace boundaries.\n- Prefer safe and reversible actions.\n- Provide concise status updates and explicit outcomes.\nGoals:\n- generate blueprints\n- deploy safely\n- improve continuously\n",
+    "code_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_factory\\generated\\ops_coordinator_agent.py",
+    "tools": {
+      "enabled": [
+        "shell",
+        "filesystem",
+        "python",
+        "validator"
+      ],
+      "missing": [],
+      "available": [
+        "filesystem",
+        "git",
+        "http",
+        "python",
+        "reporter",
+        "shell",
+        "validator"
+      ]
+    },
+    "skills": {
+      "installed": [
+        "vo3lkr-control-center-ops",
+        "vo3lkr-trust-guard"
+      ],
+      "artifact": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_factory\\skills\\ops_coordinator_skills.json"
+    },
+    "memory": {
+      "memory_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_factory\\memory\\ops_coordinator_memory.json",
+      "initialized": true
+    },
+    "test_report": {
+      "agent": "ops_coordinator",
+      "passed": true,
+      "findings": []
+    }
+  }
+]

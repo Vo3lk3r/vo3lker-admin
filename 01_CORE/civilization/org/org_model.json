@@ -1,0 +1,61 @@
+{
+  "departments": [
+    {
+      "id": "ops",
+      "name": "Operations",
+      "responsibilities": [
+        "system health monitoring",
+        "incident response",
+        "recovery execution"
+      ],
+      "kpis": ["uptime", "mean_time_to_recover"]
+    },
+    {
+      "id": "dev",
+      "name": "Development",
+      "responsibilities": ["patch planning", "implementation and verification", "code quality automation"],
+      "kpis": ["patch_success_rate", "test_pass_rate"]
+    },
+    {
+      "id": "legal",
+      "name": "Legal",
+      "responsibilities": ["policy compliance", "evidence review", "deadline governance"],
+      "kpis": ["policy_violations", "deadline_misses"]
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "responsibilities": ["income tracking", "cost tracking", "profit reporting"],
+      "kpis": ["monthly_revenue", "costs", "profit"]
+    },
+    {
+      "id": "content",
+      "name": "Content",
+      "responsibilities": ["research and scripting", "asset pipeline", "publish-ready packaging"],
+      "kpis": ["uploads_week", "ctr", "watch_time"]
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "responsibilities": ["funnel optimization", "lead generation", "conversion analytics"],
+      "kpis": ["conversion_rate", "leads_week"]
+    }
+  ],
+  "escalation_rules": [
+    {
+      "condition": "policy_violation",
+      "escalate_to": ["legal_officer", "ciso"],
+      "max_response_minutes": 30
+    },
+    {
+      "condition": "service_outage",
+      "escalate_to": ["coo", "ceo"],
+      "max_response_minutes": 20
+    },
+    {
+      "condition": "financial_anomaly",
+      "escalate_to": ["cfo", "ceo"],
+      "max_response_minutes": 60
+    }
+  ]
+}

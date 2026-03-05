@@ -1,0 +1,20 @@
+[
+  {
+    "task_id": "tsk_946858941d86",
+    "task_type": "tool_call",
+    "payload": {
+      "tool": "search",
+      "args": {
+        "query": "vo3lkr runtime"
+      }
+    },
+    "preferred_agent": "",
+    "status": "done",
+    "retries": 0,
+    "max_retries": 2,
+    "created_at": "2026-03-05T12:10:23.913083+00:00",
+    "updated_at": "2026-03-05T12:10:23.960869+00:00",
+    "assigned_agent": "agt_c4ccf15836",
+    "last_error": ""
+  }
+]

@@ -1,0 +1,86 @@
+{
+  "traffic": {
+    "total_sessions": 4200,
+    "sources": {
+      "organic": 2100,
+      "paid": 1400,
+      "direct": 700
+    },
+    "bounce_rate": 49.5,
+    "traffic_quality": "medium"
+  },
+  "conversions": {
+    "signups": 250,
+    "purchases": 70,
+    "signup_rate": 5.95,
+    "purchase_rate": 1.67
+  },
+  "funnel": {
+    "top_source": "organic",
+    "bottleneck": "activation",
+    "funnel_health": "watch"
+  },
+  "experiments": {
+    "count": 2,
+    "experiments": [
+      "onboarding sequence test",
+      "activation checklist test"
+    ]
+  },
+  "viral": {
+    "k_factor": 0.138,
+    "loop_state": "active"
+  },
+  "retention": {
+    "retention_30d": 33.0,
+    "retention_action": "optimize onboarding milestones"
+  },
+  "monetization": {
+    "arpu": 42.5,
+    "monetization_move": "hold"
+  },
+  "audiences": {
+    "segments": [
+      "seo_intent_users",
+      "high_intent_signups",
+      "checkout_dropoff_users"
+    ],
+    "count": 3
+  },
+  "campaigns": {
+    "campaigns": [
+      {
+        "segment": "seo_intent_users",
+        "campaign": "seo_intent_users_campaign",
+        "linked_experiment": "onboarding sequence test"
+      },
+      {
+        "segment": "high_intent_signups",
+        "campaign": "high_intent_signups_campaign",
+        "linked_experiment": "onboarding sequence test"
+      },
+      {
+        "segment": "checkout_dropoff_users",
+        "campaign": "checkout_dropoff_users_campaign",
+        "linked_experiment": "onboarding sequence test"
+      }
+    ],
+    "count": 3
+  },
+  "analytics": {
+    "growth_score": 72.8,
+    "arpu": 42.5,
+    "traffic_quality": "medium",
+    "retention_30d": 33.0
+  },
+  "optimizer": {
+    "priority": "normal",
+    "actions": [
+      "address_activation",
+      "onboarding sequence test",
+      "activation checklist test",
+      "optimize onboarding milestones",
+      "hold"
+    ]
+  }
+}

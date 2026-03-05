@@ -1,0 +1,13 @@
+[
+  {
+    "goal_id": "sc_goal_6c29900bb2",
+    "title": "Stabilize AI OS",
+    "description": "Reduce task failures and raise reliability",
+    "target_metric": "failure_rate",
+    "target_value": 0.05,
+    "progress": 35.0,
+    "status": "active",
+    "created_at": "2026-03-05T12:18:41.893370+00:00",
+    "updated_at": "2026-03-05T12:18:41.893724+00:00"
+  }
+]

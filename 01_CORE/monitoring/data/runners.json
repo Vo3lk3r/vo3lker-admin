@@ -1,0 +1,37 @@
+[
+  {
+    "id": "dashboard",
+    "state": "running",
+    "last_heartbeat": "2026-03-04T21:31:44+01:00",
+    "last_result": "heartbeat",
+    "pid": 215732
+  },
+  {
+    "id": "codex_worker",
+    "state": "idle",
+    "last_heartbeat": "2026-03-04T19:25:54+01:00",
+    "last_result": "unknown",
+    "pid": null
+  },
+  {
+    "id": "automation_worker",
+    "state": "idle",
+    "last_heartbeat": "2026-03-04T19:31:32+01:00",
+    "last_result": "backup_snapshot:exit=0",
+    "pid": 202916
+  },
+  {
+    "id": "repo_guardian",
+    "state": "idle",
+    "last_heartbeat": "2026-03-04T19:25:54+01:00",
+    "last_result": "unknown",
+    "pid": null
+  },
+  {
+    "id": "patch_engine",
+    "state": "idle",
+    "last_heartbeat": "2026-03-04T19:25:54+01:00",
+    "last_result": "unknown",
+    "pid": null
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "name": "qdrant_mcp",
+  "category": "data",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "qdrant-mcp"
+  ],
+  "port": 7421,
+  "network_required": false,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

@@ -1,0 +1,10 @@
+{
+  "status": {
+    "youtube_trend_agent": {
+      "state": "running",
+      "updated_at": "2026-03-05T00:07:12+01:00",
+      "last_exit_code": 0
+    }
+  },
+  "updated_at": "2026-03-05T00:07:12+01:00"
+}

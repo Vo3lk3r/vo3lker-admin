@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "patterns": {
+    "curiosity": [
+      "Was fast alle bei {topic} falsch verstehen",
+      "Der kleine Hebel, der bei {topic} den Unterschied macht"
+    ],
+    "myth_vs_truth": [
+      "Mythos: {topic} ist kompliziert. Wahrheit: Mit 3 Regeln geht es klar.",
+      "Viele glauben X ueber {topic} - die Praxis zeigt Y."
+    ],
+    "problem_reveal": [
+      "Wenn {topic} nicht funktioniert, liegt es oft an diesem einen Schritt.",
+      "Das eigentliche Problem bei {topic} ist nicht das Tool, sondern der Ablauf."
+    ],
+    "surprising_fact": [
+      "Ueberraschend: Weniger Schritte liefern bei {topic} oft bessere Ergebnisse.",
+      "Ein kurzer Check spart bei {topic} mehr Zeit als neue Tools."
+    ],
+    "fast_tutorial": [
+      "{topic} in 60 Sekunden: 1 Fokus, 1 Prozess, 1 Ergebnis.",
+      "Schnellstart fuer {topic}: Heute planen, morgen messbar verbessern."
+    ]
+  },
+  "banned_terms": [
+    "1000%",
+    "unglaublich!!!",
+    "du wirst es nicht glauben",
+    "garantiert reich",
+    "klick jetzt sofort"
+  ]
+}

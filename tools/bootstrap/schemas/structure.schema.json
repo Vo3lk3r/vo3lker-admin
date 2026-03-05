@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at_utc", "depth_limit", "core_directories", "missing_core_directories", "tree"],
+  "properties": {
+    "generated_at_utc": { "type": "string" },
+    "depth_limit": { "type": "integer" },
+    "core_directories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "exists"],
+        "properties": {
+          "path": { "type": "string" },
+          "exists": { "type": "boolean" }
+        }
+      }
+    },
+    "missing_core_directories": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "tree": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relative_path", "depth", "type"],
+        "properties": {
+          "relative_path": { "type": "string" },
+          "depth": { "type": "integer" },
+          "type": { "type": "string", "enum": ["Directory", "File"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at_utc",
+    "workspace",
+    "output_base",
+    "inventory_root",
+    "run_dir",
+    "previous_run_dir",
+    "summary",
+    "section_status",
+    "warning_levels",
+    "schema_validation",
+    "agent_metrics",
+    "diff_compact"
+  ],
+  "properties": {
+    "generated_at_utc": { "type": "string" },
+    "workspace": { "type": "string" },
+    "output_base": { "type": "string" },
+    "inventory_root": { "type": "string" },
+    "run_dir": { "type": "string" },
+    "previous_run_dir": { "type": ["string", "null"] },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "services",
+        "listening_ports",
+        "listening_ports_count",
+        "missing_core_directories",
+        "missing_core_directories_count",
+        "private_key_candidate_count",
+        "env_file_count",
+        "process_count",
+        "inventory_source"
+      ],
+      "properties": {
+        "services": { "type": "array", "items": { "type": "string" } },
+        "listening_ports": { "type": "array", "items": { "type": "integer" } },
+        "listening_ports_count": { "type": "integer" },
+        "missing_core_directories": { "type": "array", "items": { "type": "string" } },
+        "missing_core_directories_count": { "type": "integer" },
+        "private_key_candidate_count": { "type": "integer" },
+        "env_file_count": { "type": "integer" },
+        "process_count": { "type": "integer" },
+        "inventory_source": { "type": "string" }
+      }
+    },
+    "section_status": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section", "status", "reason", "report", "schema", "schema_valid"],
+        "properties": {
+          "section": { "type": "string", "enum": ["system_health", "structure", "security", "inventory"] },
+          "status": { "type": "string", "enum": ["ok", "warn", "fail"] },
+          "reason": { "type": "string" },
+          "report": { "type": "string" },
+          "schema": { "type": "string" },
+          "schema_valid": { "type": "boolean" }
+        }
+      }
+    },
+    "warning_levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "source", "message"],
+        "properties": {
+          "level": { "type": "string" },
+          "source": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "schema_validation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["report", "valid", "error", "report_path", "schema_path"],
+        "properties": {
+          "report": { "type": "string" },
+          "valid": { "type": "boolean" },
+          "error": { "type": ["string", "null"] },
+          "report_path": { "type": "string" },
+          "schema_path": { "type": "string" }
+        }
+      }
+    },
+    "agent_metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "status", "duration_ms"],
+        "properties": {
+          "agent": { "type": "string" },
+          "status": { "type": "string" },
+          "duration_ms": { "type": "number" }
+        }
+      }
+    },
+    "diff_compact": { "type": "array", "items": { "type": "string" } }
+  }
+}

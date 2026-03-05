@@ -1,0 +1,6 @@
+{
+  "agent_name": "executor_agent",
+  "purpose": "execute approved tasks safely",
+  "tools": ["execution", "file_ops"],
+  "permissions": {"network": "off", "sandbox": "workspace", "destructive": "approval_required"}
+}

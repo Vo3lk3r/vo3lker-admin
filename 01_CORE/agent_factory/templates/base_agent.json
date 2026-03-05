@@ -1,0 +1,10 @@
+{
+  "agent_id": "base_agent",
+  "name": "Base Agent",
+  "role": "planner",
+  "purpose": "General safe task coordination",
+  "allowed_actions": ["healthcheck", "backup", "system_scan", "trust_report"],
+  "risk_ceiling": "low",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

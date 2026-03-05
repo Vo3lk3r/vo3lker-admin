@@ -1,0 +1,27 @@
+{
+  "commands": [
+    "status",
+    "run",
+    "stop",
+    "restart",
+    "analyze",
+    "repair",
+    "optimize",
+    "help"
+  ],
+  "targets": [
+    "autopilot",
+    "dashboard",
+    "runner",
+    "system",
+    "business",
+    "repair",
+    "brain",
+    "reality"
+  ],
+  "destructive_commands": [
+    "stop",
+    "restart"
+  ],
+  "approval_token": "APPROVE_DESTRUCTIVE_STEP"
+}

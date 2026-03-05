@@ -1,0 +1,41 @@
+[
+  {
+    "doc_id": "doc_20260305_160245_300851",
+    "vector": {
+      "vo3lk3r": 1,
+      "ai": 1,
+      "os": 1,
+      "prioritizes": 1,
+      "reliability": 1,
+      "traceability": 1,
+      "and": 1,
+      "safe": 1,
+      "automation": 1,
+      "across": 1,
+      "operations": 1,
+      "modules": 1
+    },
+    "metadata": {
+      "source": "seed"
+    }
+  },
+  {
+    "doc_id": "doc_20260305_160245_301611",
+    "vector": {
+      "agent": 1,
+      "factory": 1,
+      "now": 1,
+      "supports": 1,
+      "blueprint": 1,
+      "generation": 2,
+      "code": 1,
+      "deployment": 1,
+      "and": 1,
+      "evolution": 1,
+      "pipeline": 1
+    },
+    "metadata": {
+      "source": "seed"
+    }
+  }
+]

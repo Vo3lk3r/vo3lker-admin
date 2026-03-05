@@ -1,0 +1,29 @@
+{
+  "agents": [
+    {
+      "agent_id": "agent_planner",
+      "skills": [
+        "planning",
+        "analysis"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "agent_id": "agent_executor",
+      "skills": [
+        "execution",
+        "automation"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "agent_id": "agent_verifier",
+      "skills": [
+        "validation",
+        "testing"
+      ],
+      "version": "1.0.0"
+    }
+  ],
+  "count": 3
+}

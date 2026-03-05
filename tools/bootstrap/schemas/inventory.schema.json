@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at_utc", "inventory_source", "winget_error", "installed_apps_count", "installed_apps", "running_processes", "ci_safe"],
+  "properties": {
+    "generated_at_utc": { "type": "string" },
+    "inventory_source": { "type": "string", "enum": ["none", "winget", "registry_fallback"] },
+    "winget_error": { "type": ["string", "null"] },
+    "installed_apps_count": { "type": "integer" },
+    "installed_apps": {
+      "type": "array",
+      "items": {}
+    },
+    "running_processes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "items"],
+      "properties": {
+        "count": { "type": "integer" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["ProcessName", "Id"],
+            "properties": {
+              "ProcessName": { "type": "string" },
+              "Id": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "ci_safe": { "type": "boolean" }
+  }
+}

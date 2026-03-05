@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-03-04T23:39:27+01:00",
+  "prompts": [
+    {
+      "name": "module_creation_prompt",
+      "purpose": "Create missing modules safely in sandbox.",
+      "input": {
+        "missing_modules": []
+      },
+      "template": "Create module {module_name} under 01_CORE with logging and rollback-safe defaults."
+    },
+    {
+      "name": "runner_improvement_prompt",
+      "purpose": "Improve runner orchestration and scheduling quality.",
+      "input": {
+        "runners": [
+          "CODEX_SESSION_RUNNER",
+          "automation_runner",
+          "bootstrap_runner",
+          "codex_runner",
+          "patch_engine_runner",
+          "repo_guardian_runner"
+        ]
+      },
+      "template": "Optimize runner assignment, queue balancing, and failure handling for {runner_id}."
+    },
+    {
+      "name": "automation_task_prompt",
+      "purpose": "Generate safe automation tasks with policy-aware payload.",
+      "input": {
+        "queue_size": 7
+      },
+      "template": "Generate a low-risk task for system stability with network=false and destructive=false."
+    },
+    {
+      "name": "patch_generation_prompt",
+      "purpose": "Generate reversible patchset with manifest/apply/rollback.",
+      "input": {
+        "audit_status": "ok"
+      },
+      "template": "Create patchset {patch_id} with manifest, apply.ps1, rollback.ps1, and action logging."
+    }
+  ]
+}

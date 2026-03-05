@@ -1,0 +1,12 @@
+{
+  "agent_id": "missing_agent",
+  "name": "Missing Agent",
+  "role": "verifier",
+  "purpose": "Used for missing file test",
+  "allowed_actions": [
+    "healthcheck"
+  ],
+  "risk_ceiling": "low",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

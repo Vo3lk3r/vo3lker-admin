@@ -1,0 +1,73 @@
+{
+  "requests": [
+    {
+      "request_id": "REQ-20260305-0001",
+      "agent_name": "planner_agent",
+      "role": "planner",
+      "purpose": "Plan and prioritize safe operations",
+      "allowed_actions": [
+        "healthcheck",
+        "backup",
+        "system_scan",
+        "trust_report"
+      ],
+      "risk_ceiling": "low",
+      "status": "queued"
+    },
+    {
+      "request_id": "REQ-20260305-0002",
+      "agent_name": "api_verifier_agent",
+      "role": "verifier",
+      "purpose": "API flow build+deploy test",
+      "allowed_actions": [
+        "healthcheck",
+        "backup"
+      ],
+      "risk_ceiling": "low",
+      "status": "built"
+    },
+    {
+      "request_id": "REQ-20260305-0001",
+      "agent_name": "research_agent",
+      "role": "planner",
+      "purpose": "Find niches, keywords, trends; output structured research briefs for revenue decisions.",
+      "allowed_actions": [
+        "system_scan",
+        "trust_report",
+        "healthcheck"
+      ],
+      "risk_ceiling": "low",
+      "status": "queued",
+      "notes": "Income automation research scope only; produce structured local briefs and no external execution."
+    },
+    {
+      "request_id": "REQ-20260305-0002",
+      "agent_name": "content_agent",
+      "role": "executor",
+      "purpose": "Generate content pipeline artifacts (scripts, titles, descriptions) as local files under 04_OUTPUT\\content.",
+      "allowed_actions": [
+        "system_scan",
+        "backup",
+        "healthcheck"
+      ],
+      "risk_ceiling": "low",
+      "status": "queued",
+      "notes": "Write scope constrained to 04_OUTPUT\\content only; never write outside this path."
+    },
+    {
+      "request_id": "REQ-20260305-0003",
+      "agent_name": "revenue_agent",
+      "role": "verifier",
+      "purpose": "Validate monetization steps, check compliance, generate actionable revenue tasks without executing payments.",
+      "allowed_actions": [
+        "trust_report",
+        "system_scan",
+        "healthcheck",
+        "backup"
+      ],
+      "risk_ceiling": "med",
+      "status": "queued",
+      "notes": "Validation-only revenue workflow; no payment execution or external transaction actions."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "updated_at": "2026-03-05T12:13:00.463588+00:00",
+  "tools": {
+    "read_file": {
+      "server": "filesystem",
+      "category": "core"
+    },
+    "list_files": {
+      "server": "filesystem",
+      "category": "core"
+    },
+    "write_file": {
+      "server": "filesystem",
+      "category": "core"
+    },
+    "github_repo": {
+      "server": "github",
+      "category": "core"
+    },
+    "github_issue": {
+      "server": "github",
+      "category": "core"
+    },
+    "github_pr": {
+      "server": "github",
+      "category": "core"
+    },
+    "search": {
+      "server": "search",
+      "category": "web"
+    },
+    "web_search": {
+      "server": "search",
+      "category": "web"
+    },
+    "browser": {
+      "server": "playwright",
+      "category": "web"
+    },
+    "navigate": {
+      "server": "playwright",
+      "category": "web"
+    },
+    "screenshot": {
+      "server": "playwright",
+      "category": "web"
+    },
+    "vector_query": {
+      "server": "qdrant",
+      "category": "data"
+    },
+    "vector_upsert": {
+      "server": "qdrant",
+      "category": "data"
+    },
+    "db_query": {
+      "server": "supabase",
+      "category": "data"
+    },
+    "storage": {
+      "server": "supabase",
+      "category": "data"
+    },
+    "auth": {
+      "server": "supabase",
+      "category": "data"
+    },
+    "run_code": {
+      "server": "sandbox",
+      "category": "execution"
+    },
+    "sandbox_exec": {
+      "server": "sandbox",
+      "category": "execution"
+    }
+  },
+  "servers": {
+    "filesystem": {
+      "category": "core",
+      "status": "enabled",
+      "tools": [
+        "read_file",
+        "list_files",
+        "write_file"
+      ]
+    },
+    "github": {
+      "category": "core",
+      "status": "enabled",
+      "tools": [
+        "github_repo",
+        "github_issue",
+        "github_pr"
+      ]
+    },
+    "search": {
+      "category": "web",
+      "status": "enabled",
+      "tools": [
+        "search",
+        "web_search"
+      ]
+    },
+    "playwright": {
+      "category": "web",
+      "status": "enabled",
+      "tools": [
+        "browser",
+        "navigate",
+        "screenshot"
+      ]
+    },
+    "qdrant": {
+      "category": "data",
+      "status": "enabled",
+      "tools": [
+        "vector_query",
+        "vector_upsert"
+      ]
+    },
+    "supabase": {
+      "category": "data",
+      "status": "enabled",
+      "tools": [
+        "db_query",
+        "storage",
+        "auth"
+      ]
+    },
+    "sandbox": {
+      "category": "execution",
+      "status": "enabled",
+      "tools": [
+        "run_code",
+        "sandbox_exec"
+      ]
+    }
+  }
+}

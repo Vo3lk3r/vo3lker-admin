@@ -1,0 +1,10 @@
+{
+  "agent_id": "planner_agent",
+  "name": "Planner Agent",
+  "role": "planner",
+  "purpose": "Plan and prioritize safe operations",
+  "allowed_actions": ["healthcheck", "backup", "system_scan", "trust_report"],
+  "risk_ceiling": "low",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

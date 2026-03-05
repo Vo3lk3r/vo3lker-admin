@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VO3LK3R AI OS Builder v7</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>VO3LK3R AI OS BUILDER v7</h1>
+    <p id="meta">Lade...</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="system">SYSTEM</button>
+    <button class="tab" data-tab="queue">QUEUE</button>
+    <button class="tab" data-tab="runners">RUNNERS</button>
+    <button class="tab" data-tab="patches">PATCHES</button>
+    <button class="tab" data-tab="trust">TRUST</button>
+    <button class="tab" data-tab="agents">AGENTS</button>
+  </nav>
+
+  <main>
+    <section id="tab-system" class="panel active">
+      <h2>SYSTEM</h2>
+      <div class="tiles">
+        <article class="tile"><h3>CPU</h3><p id="cpu">-</p></article>
+        <article class="tile"><h3>RAM</h3><p id="ram">-</p></article>
+        <article class="tile"><h3>DISK</h3><p id="disk">-</p></article>
+        <article class="tile"><h3>QUEUE</h3><p id="queue-size">-</p></article>
+      </div>
+      <div class="controls">
+        <button id="refresh-system" class="btn">Refresh</button>
+        <button id="action-queue-worker" class="btn">Run Queue Worker</button>
+        <button id="action-healthcheck" class="btn">Run Healthcheck</button>
+      </div>
+      <pre id="system-output" class="logbox">Systemausgabe...</pre>
+    </section>
+
+    <section id="tab-queue" class="panel">
+      <h2>QUEUE</h2>
+      <div class="controls">
+        <label>Type
+          <select id="task-type">
+            <option value="automation">automation</option>
+            <option value="codex">codex</option>
+            <option value="patch_engine">patch_engine</option>
+            <option value="repo_guardian">repo_guardian</option>
+          </select>
+        </label>
+        <label>Title
+          <input id="task-title" type="text" value="Neue Aufgabe" />
+        </label>
+        <button id="create-task" class="btn">Create Task</button>
+        <button id="refresh-queue" class="btn">Refresh Queue</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Type</th><th>Status</th><th>Created</th><th>Result</th></tr></thead>
+        <tbody id="queue-body"><tr><td colspan="5">Keine Daten.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-runners" class="panel">
+      <h2>RUNNERS</h2>
+      <button id="refresh-runners" class="btn">Refresh Runners</button>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>State</th><th>Last Update</th><th>Last Result</th></tr></thead>
+        <tbody id="runners-body"><tr><td colspan="4">Keine Daten.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-patches" class="panel">
+      <h2>PATCHES</h2>
+      <button id="refresh-patches" class="btn">Refresh Patches</button>
+      <pre id="patches-output" class="logbox">Noch keine Daten.</pre>
+    </section>
+
+    <section id="tab-trust" class="panel">
+      <h2>TRUST</h2>
+      <button id="refresh-trust" class="btn">Refresh Trust</button>
+      <pre id="trust-output" class="logbox">Noch keine Daten.</pre>
+    </section>
+
+    <section id="tab-agents" class="panel">
+      <h2>AGENTS</h2>
+      <button id="refresh-agents" class="btn">Refresh Agents</button>
+      <pre id="agents-output" class="logbox">Noch keine Daten.</pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

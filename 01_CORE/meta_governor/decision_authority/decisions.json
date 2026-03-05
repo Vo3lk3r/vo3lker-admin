@@ -1,0 +1,28 @@
+[
+  {
+    "timestamp": "2026-03-05T12:21:18.098239+00:00",
+    "agent_id": "agent_alpha",
+    "task_id": "tsk_meta_01",
+    "decision": "review",
+    "reason": "high_risk",
+    "risk": {
+      "timestamp": "2026-03-05T12:21:18.097504+00:00",
+      "task_id": "tsk_meta_01",
+      "tool": "sandbox",
+      "risk_score": 0.95,
+      "risk_level": "critical",
+      "reasons": [
+        "dangerous_token_detected",
+        "high_power_tool"
+      ]
+    },
+    "compliance": {
+      "timestamp": "2026-03-05T12:21:18.097859+00:00",
+      "task_id": "tsk_meta_01",
+      "tool": "sandbox",
+      "status": "pass",
+      "violations": []
+    },
+    "trust_score": 0.55
+  }
+]

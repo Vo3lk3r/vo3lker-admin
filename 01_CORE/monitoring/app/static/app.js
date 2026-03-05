@@ -1,0 +1,153 @@
+const state = {
+  refreshMs: 2000,
+};
+
+async function fetchJson(url, options = {}) {
+  const resp = await fetch(url, options);
+  if (!resp.ok) {
+    throw new Error(`${resp.status} ${resp.statusText}`);
+  }
+  return resp.json();
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function activateTab(tab) {
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('main .panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
+}
+
+async function loadStatus() {
+  try {
+    const s = await fetchJson('/api/status');
+    setText('meta', `${s.hostname} | ${s.time} | Port ${s.port}`);
+    setText('cpu', `${s.cpu_percent}%`);
+    setText('ram', `${s.ram_percent}%`);
+    setText('disk', `${s.disk_percent}%`);
+    setText('queue-size', `${s.queue_size}`);
+  } catch (e) {
+    setText('meta', `Statusfehler: ${e.message}`);
+  }
+}
+
+async function loadQueue() {
+  const body = document.getElementById('queue-body');
+  try {
+    const rows = await fetchJson('/api/queue');
+    body.innerHTML = '';
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="5">Keine Daten.</td></tr>';
+      return;
+    }
+    rows.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${row.id ?? '-'}</td><td>${row.type ?? '-'}</td><td>${row.status ?? '-'}</td><td>${row.created_at ?? '-'}</td><td>${row.result ?? '-'}</td>`;
+      body.appendChild(tr);
+    });
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="5">Fehler: ${e.message}</td></tr>`;
+  }
+}
+
+async function loadRunners() {
+  const body = document.getElementById('runners-body');
+  try {
+    const rows = await fetchJson('/api/runners');
+    body.innerHTML = '';
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="4">Keine Daten.</td></tr>';
+      return;
+    }
+    rows.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${row.id ?? '-'}</td><td>${row.state ?? '-'}</td><td>${row.last_update ?? '-'}</td><td>${row.last_result ?? '-'}</td>`;
+      body.appendChild(tr);
+    });
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="4">Fehler: ${e.message}</td></tr>`;
+  }
+}
+
+async function loadTrust() {
+  const out = document.getElementById('trust-output');
+  try {
+    const t = await fetchJson('/api/trust');
+    out.textContent = JSON.stringify(t, null, 2);
+  } catch (e) {
+    out.textContent = `Fehler: ${e.message}`;
+  }
+}
+
+async function loadAgents() {
+  const out = document.getElementById('agents-output');
+  try {
+    const a = await fetchJson('/api/agents');
+    out.textContent = JSON.stringify(a, null, 2);
+  } catch (e) {
+    out.textContent = `Fehler: ${e.message}`;
+  }
+}
+
+async function loadPatches() {
+  const out = document.getElementById('patches-output');
+  try {
+    const p = await fetchJson('/api/patches');
+    out.textContent = JSON.stringify(p, null, 2);
+  } catch (e) {
+    out.textContent = `Fehler: ${e.message}`;
+  }
+}
+
+async function createTask() {
+  const type = document.getElementById('task-type').value;
+  const title = document.getElementById('task-title').value || 'Neue Aufgabe';
+  try {
+    const result = await fetchJson('/api/task', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, title, payload: {} }),
+    });
+    document.getElementById('system-output').textContent = JSON.stringify(result, null, 2);
+    await loadQueue();
+  } catch (e) {
+    document.getElementById('system-output').textContent = `Taskfehler: ${e.message}`;
+  }
+}
+
+async function runAction(actionId) {
+  try {
+    const result = await fetchJson('/api/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: actionId, args: {}, approval_token: '' }),
+    });
+    document.getElementById('system-output').textContent = JSON.stringify(result, null, 2);
+    await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadTrust()]);
+  } catch (e) {
+    document.getElementById('system-output').textContent = `Actionfehler: ${e.message}`;
+  }
+}
+
+function wireUi() {
+  document.querySelectorAll('.tab').forEach((btn) => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+  document.getElementById('refresh-system').addEventListener('click', loadStatus);
+  document.getElementById('refresh-queue').addEventListener('click', loadQueue);
+  document.getElementById('refresh-runners').addEventListener('click', loadRunners);
+  document.getElementById('refresh-patches').addEventListener('click', loadPatches);
+  document.getElementById('refresh-trust').addEventListener('click', loadTrust);
+  document.getElementById('refresh-agents').addEventListener('click', loadAgents);
+  document.getElementById('create-task').addEventListener('click', createTask);
+  document.getElementById('action-queue-worker').addEventListener('click', () => runAction('queue_worker_once'));
+  document.getElementById('action-healthcheck').addEventListener('click', () => runAction('healthcheck'));
+}
+
+async function init() {
+  wireUi();
+  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents()]);
+  setInterval(loadStatus, state.refreshMs);
+}
+
+init();

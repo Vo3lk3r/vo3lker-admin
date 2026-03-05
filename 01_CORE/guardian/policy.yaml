@@ -1,0 +1,6 @@
+sandbox_root: C:\Users\volke\Vo3lk3r
+network_default: off
+destructive_token_required: true
+manual_approval_trust_threshold: 0.5
+autopilot_trust_threshold: 0.7
+allowed_runners: [codex_runner, automation_runner, patch_engine_runner, repo_guardian_runner]

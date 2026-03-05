@@ -1,0 +1,24 @@
+[
+  {
+    "timestamp": "2026-03-05T12:21:18.094811+00:00",
+    "task_id": "tsk_meta_01",
+    "tool": "sandbox",
+    "risk_score": 0.95,
+    "risk_level": "critical",
+    "reasons": [
+      "dangerous_token_detected",
+      "high_power_tool"
+    ]
+  },
+  {
+    "timestamp": "2026-03-05T12:21:18.097504+00:00",
+    "task_id": "tsk_meta_01",
+    "tool": "sandbox",
+    "risk_score": 0.95,
+    "risk_level": "critical",
+    "reasons": [
+      "dangerous_token_detected",
+      "high_power_tool"
+    ]
+  }
+]

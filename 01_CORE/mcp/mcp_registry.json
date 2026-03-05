@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-03-05T00:00:00Z",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "network_policy": {
+    "default": "disabled",
+    "allow_explicit": true
+  },
+  "servers": [
+    {
+      "name": "filesystem_mcp",
+      "category": "core",
+      "status": "enabled",
+      "tool_prefixes": ["fs", "file", "filesystem"],
+      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\volke\\Vo3lk3r"],
+      "port": 7401,
+      "network_required": false
+    },
+    {
+      "name": "github_mcp",
+      "category": "core",
+      "status": "enabled",
+      "tool_prefixes": ["gh", "github", "repo"],
+      "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
+      "port": 7402,
+      "network_required": true
+    },
+    {
+      "name": "sequential_thinking_mcp",
+      "category": "core",
+      "status": "enabled",
+      "tool_prefixes": ["think", "plan", "reason"],
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "port": 7403,
+      "network_required": false
+    },
+    {
+      "name": "search_mcp",
+      "category": "web",
+      "status": "enabled",
+      "tool_prefixes": ["search", "web_search", "query"],
+      "command": ["npx", "-y", "search-mcp"],
+      "port": 7411,
+      "network_required": true
+    },
+    {
+      "name": "playwright_mcp",
+      "category": "web",
+      "status": "enabled",
+      "tool_prefixes": ["browser", "playwright", "web"],
+      "command": ["npx", "-y", "playwright-mcp"],
+      "port": 7412,
+      "network_required": true
+    },
+    {
+      "name": "firecrawl_mcp",
+      "category": "web",
+      "status": "enabled",
+      "tool_prefixes": ["crawl", "scrape", "firecrawl"],
+      "command": ["npx", "-y", "firecrawl-mcp"],
+      "port": 7413,
+      "network_required": true
+    },
+    {
+      "name": "qdrant_mcp",
+      "category": "data",
+      "status": "enabled",
+      "tool_prefixes": ["vector", "embed", "qdrant"],
+      "command": ["npx", "-y", "qdrant-mcp"],
+      "port": 7421,
+      "network_required": false
+    },
+    {
+      "name": "supabase_mcp",
+      "category": "data",
+      "status": "enabled",
+      "tool_prefixes": ["supabase", "db", "auth", "storage"],
+      "command": ["npx", "-y", "supabase-mcp"],
+      "port": 7422,
+      "network_required": true
+    },
+    {
+      "name": "e2b_sandbox_mcp",
+      "category": "execution",
+      "status": "enabled",
+      "tool_prefixes": ["sandbox", "e2b", "execute"],
+      "command": ["npx", "-y", "e2b-mcp"],
+      "port": 7431,
+      "network_required": true
+    },
+    {
+      "name": "docker_mcp",
+      "category": "execution",
+      "status": "enabled",
+      "tool_prefixes": ["docker", "container", "image"],
+      "command": ["npx", "-y", "docker-mcp"],
+      "port": 7432,
+      "network_required": false
+    },
+    {
+      "name": "n8n_mcp",
+      "category": "automation",
+      "status": "enabled",
+      "tool_prefixes": ["workflow", "automation", "n8n"],
+      "command": ["npx", "-y", "n8n-mcp"],
+      "port": 7441,
+      "network_required": true
+    },
+    {
+      "name": "prometheus_mcp",
+      "category": "monitoring",
+      "status": "enabled",
+      "tool_prefixes": ["metrics", "monitor", "prometheus"],
+      "command": ["npx", "-y", "prometheus-mcp"],
+      "port": 7451,
+      "network_required": false
+    }
+  ]
+}

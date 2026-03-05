@@ -1,0 +1,5 @@
+{
+  "routing_mode": "prefix",
+  "fallback": "sequential_thinking_mcp",
+  "strict": false
+}

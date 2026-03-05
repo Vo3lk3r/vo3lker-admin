@@ -1,0 +1,14 @@
+{
+  "include": [
+    "01_CORE\\guardian",
+    "01_CORE\\agent_factory",
+    "01_CORE\\control_matrix",
+    "01_CORE\\backup",
+    "05_SCRIPTS"
+  ],
+  "exclude": [
+    "**\\node_modules\\**",
+    "**\\03_ARCHIVE\\**",
+    "**\\*.tmp"
+  ]
+}

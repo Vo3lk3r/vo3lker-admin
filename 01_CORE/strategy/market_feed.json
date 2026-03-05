@@ -1,0 +1,39 @@
+{
+  "raw": {
+    "timestamp": "2026-03-05T16:06:06.449656+00:00",
+    "market_volume_index": 62,
+    "competition_index": 41,
+    "demand_proxy_index": 35,
+    "price_pressure_index": 47
+  },
+  "trends": {
+    "trend": "stable",
+    "momentum_score": 28.05
+  },
+  "demand": {
+    "demand_index": 35,
+    "demand_tier": "low"
+  },
+  "pricing": {
+    "price_pressure_index": 47,
+    "pricing_action": "decrease"
+  },
+  "signal": {
+    "composite_score": 25.05,
+    "signal": "bearish"
+  },
+  "opportunities": {
+    "count": 1,
+    "items": [
+      "maintain baseline optimization"
+    ]
+  },
+  "insights": {
+    "generated_at": "2026-03-05T16:06:06.450576+00:00",
+    "narrative": "Trend=stable, demand=low, competition=low, pricing=decrease, signal=bearish.",
+    "opportunities": [
+      "maintain baseline optimization"
+    ],
+    "priority": "normal"
+  }
+}

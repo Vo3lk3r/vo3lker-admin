@@ -1,0 +1,656 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-03-05T21:05:50.4415815Z",
+  "registry_status": "ok",
+  "summary": {
+    "schema_version": "1.0.0",
+    "generated_at_utc": "2026-03-05T21:05:50.4415815Z",
+    "workspace": "C:\\Users\\volke\\Vo3lk3r",
+    "status": "ok",
+    "counts": {
+      "total": 18,
+      "runtime_agents": 3,
+      "template_agents": 5,
+      "pack_roles": 5,
+      "runners": 4,
+      "factory_agents": 1
+    },
+    "risks": {
+      "low": 12,
+      "medium": 6,
+      "high": 0
+    },
+    "findings": {
+      "duplicate_ids": [],
+      "missing_entrypoints": [],
+      "parse_errors": []
+    }
+  },
+  "entries": [
+    {
+      "id": "ops_coordinator_20260305_160034",
+      "name": "ops_coordinator",
+      "kind": "factory_agent",
+      "role": "orchestrator",
+      "purpose": "generate blueprints; deploy safely; improve continuously",
+      "status": "generated",
+      "risk_level": "medium",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_factory\\registry\\agents_registry.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_factory\\generated\\ops_coordinator_agent.py",
+      "capabilities": [
+        "generate blueprints",
+        "deploy safely",
+        "improve continuously"
+      ],
+      "allowed_tools": [
+        "shell",
+        "filesystem",
+        "python",
+        "validator"
+      ],
+      "allowed_actions": [
+        "generate",
+        "deploy",
+        "improve"
+      ],
+      "input_contract": "factory blueprint and deployment request",
+      "output_contract": "generated agent code, memory, and test report",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "agent_factory",
+        "orchestrator_core"
+      ],
+      "metadata": {
+        "created_at": "2026-03-05T17:00:34.590322+01:00",
+        "test_passed": true,
+        "version": 2,
+        "installed_skills": [
+          "vo3lkr-control-center-ops",
+          "vo3lkr-trust-guard"
+        ]
+      }
+    },
+    {
+      "id": "exec_agent",
+      "name": "exec_agent",
+      "kind": "pack_role",
+      "role": "exec",
+      "purpose": "internal runner role prompt",
+      "status": "available",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\exec_agent.txt",
+      "entrypoint": "",
+      "capabilities": [
+        "exec"
+      ],
+      "allowed_tools": [
+        "runner_pack"
+      ],
+      "allowed_actions": [
+        "plan",
+        "guard",
+        "execute",
+        "telemetry",
+        "trust"
+      ],
+      "input_contract": "task plan or runner prompt context",
+      "output_contract": "prompt-guided role behavior in runner pack",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "autopilot_engine",
+        "vo3lkr_runner_pack"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "guard_agent",
+      "name": "guard_agent",
+      "kind": "pack_role",
+      "role": "guard",
+      "purpose": "internal runner role prompt",
+      "status": "available",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\guard_agent.txt",
+      "entrypoint": "",
+      "capabilities": [
+        "guard"
+      ],
+      "allowed_tools": [
+        "runner_pack"
+      ],
+      "allowed_actions": [
+        "plan",
+        "guard",
+        "execute",
+        "telemetry",
+        "trust"
+      ],
+      "input_contract": "task plan or runner prompt context",
+      "output_contract": "prompt-guided role behavior in runner pack",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "autopilot_engine",
+        "vo3lkr_runner_pack"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "plan_agent",
+      "name": "plan_agent",
+      "kind": "pack_role",
+      "role": "plan",
+      "purpose": "internal runner role prompt",
+      "status": "available",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\plan_agent.txt",
+      "entrypoint": "",
+      "capabilities": [
+        "plan"
+      ],
+      "allowed_tools": [
+        "runner_pack"
+      ],
+      "allowed_actions": [
+        "plan",
+        "guard",
+        "execute",
+        "telemetry",
+        "trust"
+      ],
+      "input_contract": "task plan or runner prompt context",
+      "output_contract": "prompt-guided role behavior in runner pack",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "autopilot_engine",
+        "vo3lkr_runner_pack"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "telemetry_agent",
+      "name": "telemetry_agent",
+      "kind": "pack_role",
+      "role": "telemetry",
+      "purpose": "internal runner role prompt",
+      "status": "available",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\telemetry_agent.txt",
+      "entrypoint": "",
+      "capabilities": [
+        "telemetry"
+      ],
+      "allowed_tools": [
+        "runner_pack"
+      ],
+      "allowed_actions": [
+        "plan",
+        "guard",
+        "execute",
+        "telemetry",
+        "trust"
+      ],
+      "input_contract": "task plan or runner prompt context",
+      "output_contract": "prompt-guided role behavior in runner pack",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "autopilot_engine",
+        "vo3lkr_runner_pack"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "trust_agent",
+      "name": "trust_agent",
+      "kind": "pack_role",
+      "role": "trust",
+      "purpose": "internal runner role prompt",
+      "status": "available",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\vo3lkr_runner_pack_BC_telemetry_trust_v1\\05_agents\\trust_agent.txt",
+      "entrypoint": "",
+      "capabilities": [
+        "trust"
+      ],
+      "allowed_tools": [
+        "runner_pack"
+      ],
+      "allowed_actions": [
+        "plan",
+        "guard",
+        "execute",
+        "telemetry",
+        "trust"
+      ],
+      "input_contract": "task plan or runner prompt context",
+      "output_contract": "prompt-guided role behavior in runner pack",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "autopilot_engine",
+        "vo3lkr_runner_pack"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "automation_runner",
+      "name": "automation_runner",
+      "kind": "runner",
+      "role": "runner",
+      "purpose": "system runner endpoint",
+      "status": "idle",
+      "risk_level": "medium",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\runners.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\automation_runner.ps1",
+      "capabilities": [
+        "runner"
+      ],
+      "allowed_tools": [
+        "powershell"
+      ],
+      "allowed_actions": [
+        "runner"
+      ],
+      "input_contract": "runner invocation from orchestrator or operator",
+      "output_contract": "runner execution result and logs",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core",
+        "daily_run"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "codex_runner",
+      "name": "codex_runner",
+      "kind": "runner",
+      "role": "runner",
+      "purpose": "system runner endpoint",
+      "status": "idle",
+      "risk_level": "medium",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\runners.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\codex_runner.ps1",
+      "capabilities": [
+        "runner"
+      ],
+      "allowed_tools": [
+        "powershell"
+      ],
+      "allowed_actions": [
+        "runner"
+      ],
+      "input_contract": "runner invocation from orchestrator or operator",
+      "output_contract": "runner execution result and logs",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core",
+        "daily_run"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "patch_engine_runner",
+      "name": "patch_engine_runner",
+      "kind": "runner",
+      "role": "runner",
+      "purpose": "system runner endpoint",
+      "status": "idle",
+      "risk_level": "medium",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\runners.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\patch_engine_runner.ps1",
+      "capabilities": [
+        "runner"
+      ],
+      "allowed_tools": [
+        "powershell"
+      ],
+      "allowed_actions": [
+        "runner"
+      ],
+      "input_contract": "runner invocation from orchestrator or operator",
+      "output_contract": "runner execution result and logs",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core",
+        "daily_run"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "repo_guardian_runner",
+      "name": "repo_guardian_runner",
+      "kind": "runner",
+      "role": "runner",
+      "purpose": "system runner endpoint",
+      "status": "idle",
+      "risk_level": "medium",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\runners.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\runners\\repo_guardian_runner.ps1",
+      "capabilities": [
+        "runner"
+      ],
+      "allowed_tools": [
+        "powershell"
+      ],
+      "allowed_actions": [
+        "runner"
+      ],
+      "input_contract": "runner invocation from orchestrator or operator",
+      "output_contract": "runner execution result and logs",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core",
+        "daily_run"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "api_verifier_agent",
+      "name": "api_verifier_agent",
+      "kind": "runtime_agent",
+      "role": "verifier",
+      "purpose": "API flow build+deploy test",
+      "status": "registered",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\api_verifier_agent\\agent.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\api_verifier_agent\\agent.py",
+      "capabilities": [
+        "healthcheck",
+        "backup"
+      ],
+      "allowed_tools": [],
+      "allowed_actions": [
+        "healthcheck",
+        "backup"
+      ],
+      "input_contract": "task payload via orchestrator or direct runtime invocation",
+      "output_contract": "agent result, logs, and status update",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core",
+        "state_engine",
+        "monitoring"
+      ],
+      "metadata": {
+        "generated_at": "2026-03-05T01:21:02.886868+01:00",
+        "version": "1.0"
+      }
+    },
+    {
+      "id": "planner_agent",
+      "name": "Planner Agent",
+      "kind": "runtime_agent",
+      "role": "planner",
+      "purpose": "Plan and prioritize safe operations",
+      "status": "registered",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\planner_agent\\agent.json",
+      "entrypoint": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\planner_agent\\agent.py",
+      "capabilities": [
+        "healthcheck",
+        "backup",
+        "system_scan",
+        "trust_report"
+      ],
+      "allowed_tools": [],
+      "allowed_actions": [
+        "healthcheck",
+        "backup",
+        "system_scan",
+        "trust_report"
+      ],
+      "input_contract": "task payload via orchestrator or direct runtime invocation",
+      "output_contract": "agent result, logs, and status update",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core",
+        "state_engine",
+        "monitoring"
+      ],
+      "metadata": {
+        "generated_at": "2026-03-05T01:16:23.043376+01:00",
+        "version": "1.0"
+      }
+    },
+    {
+      "id": "youtube_trend_agent",
+      "name": "youtube_trend_agent",
+      "kind": "runtime_agent",
+      "role": "specialist",
+      "purpose": "analyze youtube trends",
+      "status": "generated",
+      "risk_level": "medium",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agents\\youtube_trend_agent.json",
+      "entrypoint": "",
+      "capabilities": [],
+      "allowed_tools": [
+        "analysis",
+        "reporting"
+      ],
+      "allowed_actions": [],
+      "input_contract": "domain-specific input payload",
+      "output_contract": "domain-specific artifact or report",
+      "execution_policy": {
+        "network": "off_by_default",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "orchestrator_core"
+      ],
+      "metadata": {
+        "raw_keys": [
+          "agent_name",
+          "purpose",
+          "tools",
+          "permissions",
+          "template",
+          "generated_at",
+          "governance",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": "template/analysis_agent",
+      "name": "analysis_agent",
+      "kind": "template_agent",
+      "role": "template",
+      "purpose": "analyze system and business signals",
+      "status": "template",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_templates\\analysis_agent.json",
+      "entrypoint": "",
+      "capabilities": [
+        "analysis",
+        "reporting"
+      ],
+      "allowed_tools": [
+        "analysis",
+        "reporting"
+      ],
+      "allowed_actions": [],
+      "input_contract": "blueprint request or agent generation request",
+      "output_contract": "agent template or prompt artifact",
+      "execution_policy": {
+        "network": "off",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "agent_factory"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "template/executor_agent",
+      "name": "executor_agent",
+      "kind": "template_agent",
+      "role": "template",
+      "purpose": "execute approved tasks safely",
+      "status": "template",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_templates\\executor_agent.json",
+      "entrypoint": "",
+      "capabilities": [
+        "execution",
+        "file_ops"
+      ],
+      "allowed_tools": [
+        "execution",
+        "file_ops"
+      ],
+      "allowed_actions": [],
+      "input_contract": "blueprint request or agent generation request",
+      "output_contract": "agent template or prompt artifact",
+      "execution_policy": {
+        "network": "off",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "agent_factory"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "template/planner_agent",
+      "name": "planner_agent",
+      "kind": "template_agent",
+      "role": "template",
+      "purpose": "plan tasks with safety-first sequencing",
+      "status": "template",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_templates\\planner_agent.json",
+      "entrypoint": "",
+      "capabilities": [
+        "analysis",
+        "task_planning"
+      ],
+      "allowed_tools": [
+        "analysis",
+        "task_planning"
+      ],
+      "allowed_actions": [],
+      "input_contract": "blueprint request or agent generation request",
+      "output_contract": "agent template or prompt artifact",
+      "execution_policy": {
+        "network": "off",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "agent_factory"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "template/repair_agent",
+      "name": "repair_agent",
+      "kind": "template_agent",
+      "role": "template",
+      "purpose": "detect and repair safe system failures",
+      "status": "template",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_templates\\repair_agent.json",
+      "entrypoint": "",
+      "capabilities": [
+        "repair",
+        "analysis"
+      ],
+      "allowed_tools": [
+        "repair",
+        "analysis"
+      ],
+      "allowed_actions": [],
+      "input_contract": "blueprint request or agent generation request",
+      "output_contract": "agent template or prompt artifact",
+      "execution_policy": {
+        "network": "off",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "agent_factory"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "template/verifier_agent",
+      "name": "verifier_agent",
+      "kind": "template_agent",
+      "role": "template",
+      "purpose": "verify outputs and policy compliance",
+      "status": "template",
+      "risk_level": "low",
+      "source_path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_templates\\verifier_agent.json",
+      "entrypoint": "",
+      "capabilities": [
+        "analysis",
+        "validation"
+      ],
+      "allowed_tools": [
+        "analysis",
+        "validation"
+      ],
+      "allowed_actions": [],
+      "input_contract": "blueprint request or agent generation request",
+      "output_contract": "agent template or prompt artifact",
+      "execution_policy": {
+        "network": "off",
+        "sandbox": "workspace",
+        "destructive": "approval_required"
+      },
+      "integrated_with": [
+        "agent_factory"
+      ],
+      "metadata": {}
+    }
+  ]
+}

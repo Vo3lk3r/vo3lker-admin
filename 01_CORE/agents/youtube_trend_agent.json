@@ -1,0 +1,21 @@
+{
+  "agent_name": "youtube_trend_agent",
+  "purpose": "analyze youtube trends",
+  "tools": [
+    "analysis",
+    "reporting"
+  ],
+  "permissions": {
+    "network": "off",
+    "destructive": "approval_required",
+    "sandbox": "workspace"
+  },
+  "template": "analysis_agent",
+  "generated_at": "2026-03-05T00:07:12+01:00",
+  "governance": [
+    "prime_directive",
+    "reality_engine",
+    "meta_governor"
+  ],
+  "status": "generated"
+}

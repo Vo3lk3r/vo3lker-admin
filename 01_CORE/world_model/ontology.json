@@ -1,0 +1,47 @@
+{
+  "entity_types": [
+    {
+      "id": "system",
+      "description": "Top-level platform or operating system."
+    },
+    {
+      "id": "agent",
+      "description": "Autonomous or semi-autonomous software actor."
+    },
+    {
+      "id": "module",
+      "description": "Internal software module with bounded responsibilities."
+    },
+    {
+      "id": "project",
+      "description": "Initiative with scope, goals, and task dependencies."
+    },
+    {
+      "id": "business",
+      "description": "Commercial entity, stream, or model."
+    },
+    {
+      "id": "task",
+      "description": "Execution unit in queues, automations, or workflows."
+    },
+    {
+      "id": "document",
+      "description": "Specification, runbook, policy, or report artifact."
+    },
+    {
+      "id": "user",
+      "description": "Human operator or stakeholder."
+    }
+  ],
+  "relationships": [
+    "uses",
+    "depends_on",
+    "controls",
+    "coordinates",
+    "produces",
+    "monitors",
+    "executes",
+    "owns",
+    "reports_to"
+  ]
+}

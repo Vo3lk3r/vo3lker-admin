@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from threading import RLock
+from typing import Any, Callable
+from uuid import uuid4
+
+
+def _utc_now_iso() -> str:
+  return datetime.now(timezone.utc).isoformat()
+
+
+TaskHandler = Callable[[str, dict[str, Any]], dict[str, Any]]
+
+
+@dataclass(slots=True)
+class WorkerResult:
+  run_id: str
+  task_id: str
+  status: str
+  result: dict[str, Any] = field(default_factory=dict)
+  error: str | None = None
+  started_at: str = field(default_factory=_utc_now_iso)
+  finished_at: str | None = None
+
+
+class TaskWorker:
+  def __init__(self, max_workers: int = 4) -> None:
+    self._lock = RLock()
+    self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="vo3lkr-queue")
+    self._handlers: dict[str, TaskHandler] = {}
+
+  def register_handler(self, task_type: str, handler: TaskHandler) -> None:
+    if not task_type.strip():
+      raise ValueError("task_type is required.")
+    with self._lock:
+      self._handlers[task_type] = handler
+
+  def worker(self, task_id: str, payload: dict[str, Any]) -> Future[WorkerResult]:
+    task_type = str(payload.get("task_type", "default"))
+    with self._lock:
+      handler = self._handlers.get(task_type)
+      if handler is None:
+        raise KeyError(f"No handler registered for task_type={task_type}")
+      return self._executor.submit(self._execute, task_id, dict(payload), handler)
+
+  def shutdown(self) -> None:
+    self._executor.shutdown(wait=True)
+
+  def _execute(self, task_id: str, payload: dict[str, Any], handler: TaskHandler) -> WorkerResult:
+    result = WorkerResult(run_id=f"run-{uuid4()}", task_id=task_id, status="running")
+    try:
+      output = handler(task_id, payload)
+      result.status = "completed"
+      result.result = dict(output or {})
+      result.finished_at = _utc_now_iso()
+      return result
+    except Exception as exc:
+      result.status = "failed"
+      result.error = str(exc)
+      result.finished_at = _utc_now_iso()
+      return result

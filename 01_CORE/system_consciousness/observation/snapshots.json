@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-03-05T12:18:41.892559+00:00",
+    "agents": {
+      "total": 1,
+      "running": 1
+    },
+    "tasks": {
+      "total": 1,
+      "queued": 0,
+      "failed": 0
+    },
+    "tools": {
+      "mcp_total_servers": 12,
+      "mcp_healthy": 0
+    },
+    "system_status": {
+      "brain_entities": 1,
+      "brain_relations": 1
+    }
+  }
+]

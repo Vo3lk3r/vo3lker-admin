@@ -1,0 +1,5 @@
+{
+  "allowlist": ["pwsh", "powershell", "sshd", "tailscaled"],
+  "denylist": [],
+  "ci_safe_process_limit": 25
+}

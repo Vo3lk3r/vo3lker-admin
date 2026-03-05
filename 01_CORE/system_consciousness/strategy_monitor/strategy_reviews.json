@@ -1,0 +1,16 @@
+[
+  {
+    "timestamp": "2026-03-05T12:18:41.895134+00:00",
+    "plan_id": "plan_sc_01",
+    "completion_percent": 33.333,
+    "inefficiencies": [
+      "High retry rate detected.",
+      "Step latency exceeds threshold."
+    ],
+    "metrics": {
+      "retry_rate": 0.25,
+      "avg_step_latency_ms": 6200
+    },
+    "recommendation": "optimize"
+  }
+]

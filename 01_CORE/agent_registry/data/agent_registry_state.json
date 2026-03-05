@@ -1,0 +1,140 @@
+{
+  "catalog": {
+    "agents": [
+      {
+        "agent_id": "agent_planner",
+        "skills": [
+          "planning",
+          "analysis"
+        ],
+        "version": "1.0.0"
+      },
+      {
+        "agent_id": "agent_executor",
+        "skills": [
+          "execution",
+          "automation"
+        ],
+        "version": "1.0.0"
+      },
+      {
+        "agent_id": "agent_verifier",
+        "skills": [
+          "validation",
+          "testing"
+        ],
+        "version": "1.0.0"
+      }
+    ],
+    "count": 3
+  },
+  "capability": {
+    "capability_index": {
+      "planning": [
+        "agent_planner"
+      ],
+      "analysis": [
+        "agent_planner"
+      ],
+      "execution": [
+        "agent_executor"
+      ],
+      "automation": [
+        "agent_executor"
+      ],
+      "validation": [
+        "agent_verifier"
+      ],
+      "testing": [
+        "agent_verifier"
+      ]
+    },
+    "capability_count": 6
+  },
+  "lifecycle": {
+    "lifecycle": [
+      {
+        "agent_id": "agent_planner",
+        "state": "active",
+        "last_transition": "2026-03-05T16:35:02.521805+00:00"
+      },
+      {
+        "agent_id": "agent_executor",
+        "state": "active",
+        "last_transition": "2026-03-05T16:35:02.521808+00:00"
+      },
+      {
+        "agent_id": "agent_verifier",
+        "state": "active",
+        "last_transition": "2026-03-05T16:35:02.521809+00:00"
+      }
+    ],
+    "count": 3
+  },
+  "health": {
+    "statuses": [
+      {
+        "agent_id": "agent_planner",
+        "health": "healthy",
+        "state": "active"
+      },
+      {
+        "agent_id": "agent_executor",
+        "health": "healthy",
+        "state": "active"
+      },
+      {
+        "agent_id": "agent_verifier",
+        "health": "healthy",
+        "state": "active"
+      }
+    ],
+    "healthy_count": 3
+  },
+  "permissions": {
+    "permissions": {
+      "agent_planner": [
+        "read",
+        "plan"
+      ],
+      "agent_executor": [
+        "read",
+        "write",
+        "execute"
+      ],
+      "agent_verifier": [
+        "read",
+        "validate"
+      ]
+    },
+    "count": 3
+  },
+  "versions": {
+    "versions": {
+      "agent_planner": "1.0.0",
+      "agent_executor": "1.0.0",
+      "agent_verifier": "1.0.0"
+    },
+    "latest_version": "1.0.0"
+  },
+  "discovery": {
+    "skill": "execution",
+    "agents": [
+      "agent_executor"
+    ],
+    "count": 1
+  },
+  "routing": {
+    "skill_request": "execution",
+    "candidates": [
+      "agent_executor"
+    ],
+    "selected_agent": "agent_executor"
+  },
+  "metadata_store": {
+    "stored": true,
+    "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_registry\\agent_metadata.json",
+    "count": 3
+  },
+  "generated_at": "2026-03-05T16:35:02.522151+00:00"
+}

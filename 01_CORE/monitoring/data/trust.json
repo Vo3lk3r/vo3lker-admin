@@ -1,0 +1,16 @@
+{
+  "trust_score": 1.0,
+  "thresholds": {
+    "autopilot_min": 0.7,
+    "network_min": 0.85,
+    "destructive_min": 0.95
+  },
+  "signals": {
+    "last_run_ok": true,
+    "policy_violations_30d": 0,
+    "failed_runs_7d": 0,
+    "unapproved_attempts_30d": 0,
+    "repo_guardian_clean": true
+  },
+  "updated_at": "2026-03-04T19:30:28+01:00"
+}

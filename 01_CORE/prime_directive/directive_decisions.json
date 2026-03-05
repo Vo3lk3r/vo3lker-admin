@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-03-04T23:54:53+01:00",
+  "approved": [
+    {
+      "source": "reality_engine",
+      "action": "launch_new_automation",
+      "reason": "Revenue below monthly target.",
+      "destructive": false,
+      "approval_token": "",
+      "validated": true,
+      "validated_at": "2026-03-04T23:54:53+01:00",
+      "validation_framework": [
+        "goal_alignment_check",
+        "risk_evaluation",
+        "impact_evaluation",
+        "execution_approval"
+      ],
+      "notes": "Revenue below monthly target."
+    }
+  ],
+  "blocked": [
+    {
+      "decision": {
+        "source": "reality_engine",
+        "action": "focus_execution_sprint",
+        "reason": "Raise project completion velocity.",
+        "destructive": false,
+        "approval_token": ""
+      },
+      "block_reason": "goal_alignment_failed",
+      "blocked_at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "decision": {
+        "source": "world_model",
+        "action": "sync_world_context",
+        "reason": "Refresh Brain context from latest world model.",
+        "destructive": false,
+        "approval_token": ""
+      },
+      "block_reason": "goal_alignment_failed",
+      "blocked_at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "decision": {
+        "source": "system_brain",
+        "action": "restart_dashboard",
+        "reason": "dashboard offline",
+        "destructive": false,
+        "approval_token": ""
+      },
+      "block_reason": "goal_alignment_failed",
+      "blocked_at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "decision": {
+        "source": "system_brain",
+        "action": "dispatch_pending_tasks",
+        "reason": "Queue has pending tasks to process.",
+        "destructive": false,
+        "approval_token": ""
+      },
+      "block_reason": "goal_alignment_failed",
+      "blocked_at": "2026-03-04T23:54:53+01:00"
+    }
+  ],
+  "events": [
+    {
+      "type": "approved",
+      "action": "launch_new_automation",
+      "reason": "directive_compliant",
+      "at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "type": "blocked",
+      "action": "focus_execution_sprint",
+      "reason": "goal_mismatch",
+      "at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "type": "blocked",
+      "action": "sync_world_context",
+      "reason": "goal_mismatch",
+      "at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "type": "blocked",
+      "action": "restart_dashboard",
+      "reason": "goal_mismatch",
+      "at": "2026-03-04T23:54:53+01:00"
+    },
+    {
+      "type": "blocked",
+      "action": "dispatch_pending_tasks",
+      "reason": "goal_mismatch",
+      "at": "2026-03-04T23:54:53+01:00"
+    }
+  ],
+  "summary": {
+    "approved_count": 1,
+    "blocked_count": 4
+  }
+}

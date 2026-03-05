@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "root": "04_OUTPUT\\publish_packs\\shorts",
+  "name_pattern": "SHORTS-YYYYMMDD-HHMM_<niche_slug>",
+  "script_target_max_words": 160,
+  "required_outputs": [
+    "00_manifest/manifest.json",
+    "01_script/script_60s_de.md",
+    "02_hook/hookline.txt",
+    "03_captions/captions.srt",
+    "04_metadata/title.json",
+    "04_metadata/hashtags.txt",
+    "05_checklist/checklist_shorts_de.md"
+  ]
+}

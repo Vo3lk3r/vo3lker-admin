@@ -1,0 +1,8 @@
+{
+  "default_network": "disabled",
+  "allowed_hosts": [
+    "127.0.0.1",
+    "localhost"
+  ],
+  "allow_remote_on_explicit_opt_in": true
+}

@@ -1,0 +1,184 @@
+{
+  "request": "build and execute optimized autonomous workflow",
+  "parsed": {
+    "raw": "build and execute optimized autonomous workflow",
+    "intent": "build",
+    "tokens": [
+      "build",
+      "and",
+      "execute",
+      "optimized",
+      "autonomous",
+      "workflow"
+    ],
+    "parsed_at": "2026-03-05T16:22:17.397292+00:00"
+  },
+  "decomposed": {
+    "intent": "build",
+    "tasks": [
+      {
+        "id": "t1",
+        "name": "collect_context",
+        "priority": 1
+      },
+      {
+        "id": "t2",
+        "name": "plan_actions",
+        "priority": 2
+      },
+      {
+        "id": "t3",
+        "name": "implement_changes",
+        "priority": 1
+      },
+      {
+        "id": "t4",
+        "name": "validate_output",
+        "priority": 1
+      }
+    ],
+    "count": 4
+  },
+  "selected": {
+    "tasks": [
+      {
+        "id": "t1",
+        "name": "collect_context",
+        "priority": 1,
+        "agent": "planner"
+      },
+      {
+        "id": "t2",
+        "name": "plan_actions",
+        "priority": 2,
+        "agent": "planner"
+      },
+      {
+        "id": "t3",
+        "name": "implement_changes",
+        "priority": 1,
+        "agent": "executor"
+      },
+      {
+        "id": "t4",
+        "name": "validate_output",
+        "priority": 1,
+        "agent": "verifier"
+      }
+    ],
+    "count": 4
+  },
+  "workflow": {
+    "steps": [
+      {
+        "step_id": "s_t1",
+        "name": "collect_context",
+        "agent": "planner",
+        "status": "pending",
+        "priority": 1,
+        "tool": "filesystem"
+      },
+      {
+        "step_id": "s_t3",
+        "name": "implement_changes",
+        "agent": "executor",
+        "status": "pending",
+        "priority": 1,
+        "tool": "shell"
+      },
+      {
+        "step_id": "s_t4",
+        "name": "validate_output",
+        "agent": "verifier",
+        "status": "pending",
+        "priority": 1,
+        "tool": "validator"
+      },
+      {
+        "step_id": "s_t2",
+        "name": "plan_actions",
+        "agent": "planner",
+        "status": "pending",
+        "priority": 2,
+        "tool": "planner"
+      }
+    ],
+    "count": 4
+  },
+  "queue": {
+    "queued": true,
+    "queue_length": 1
+  },
+  "context": {
+    "request_intent": "build",
+    "workspace_root": "C:\\Users\\volke\\Vo3lk3r",
+    "core_module_count": 83,
+    "sample_modules": [
+      "acp_protocol",
+      "agent_brain",
+      "agent_deploy",
+      "agent_factory",
+      "agent_kernel",
+      "agent_registry",
+      "agent_runtime",
+      "agent_templates",
+      "agent_tests",
+      "agents",
+      "ai_company",
+      "aos"
+    ]
+  },
+  "execution": {
+    "status": "ok",
+    "executed_steps": [
+      {
+        "step_id": "s_t1",
+        "name": "collect_context",
+        "agent": "planner",
+        "tool": "filesystem",
+        "status": "done",
+        "executed_at": "2026-03-05T16:22:17.399167+00:00"
+      },
+      {
+        "step_id": "s_t3",
+        "name": "implement_changes",
+        "agent": "executor",
+        "tool": "shell",
+        "status": "done",
+        "executed_at": "2026-03-05T16:22:17.399174+00:00"
+      },
+      {
+        "step_id": "s_t4",
+        "name": "validate_output",
+        "agent": "verifier",
+        "tool": "validator",
+        "status": "done",
+        "executed_at": "2026-03-05T16:22:17.399176+00:00"
+      },
+      {
+        "step_id": "s_t2",
+        "name": "plan_actions",
+        "agent": "planner",
+        "tool": "planner",
+        "status": "done",
+        "executed_at": "2026-03-05T16:22:17.399178+00:00"
+      }
+    ],
+    "count": 4,
+    "intent": "build"
+  },
+  "monitoring": {
+    "health": "good",
+    "executed_steps": 4,
+    "queue_length": 1
+  },
+  "errors": {
+    "has_errors": false,
+    "count": 0,
+    "actions": []
+  },
+  "optimization": {
+    "throughput_score": 8.0,
+    "suggestion": "maintain current profile"
+  }
+}

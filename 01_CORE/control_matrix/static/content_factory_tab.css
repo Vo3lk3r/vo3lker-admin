@@ -1,0 +1,31 @@
+.cf-panel {
+  border: 1px solid #2b3d60;
+  border-radius: 10px;
+  background: #17233a;
+}
+
+.cf-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+#cfTopicInput {
+  flex: 1;
+  min-width: 160px;
+  background: #0f1b30;
+  color: #e8eefc;
+  border: 1px solid #2b3d60;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.cf-btn {
+  border: 1px solid #2b3d60;
+  border-radius: 6px;
+  background: #0f1b30;
+  color: #e8eefc;
+  padding: 6px 10px;
+  cursor: pointer;
+}

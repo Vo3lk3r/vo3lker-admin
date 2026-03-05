@@ -1,0 +1,12 @@
+{
+  "roles": [
+    {"id": "ceo", "title": "CEO", "allowed_modules": ["*"], "allowed_actions": ["*"], "risk_ceiling": "critical"},
+    {"id": "coo", "title": "COO", "allowed_modules": ["workflows", "tickets", "simulation", "audits"], "allowed_actions": ["create", "read", "update", "run", "assign", "approve_non_destructive"], "risk_ceiling": "high"},
+    {"id": "cto", "title": "CTO", "allowed_modules": ["workflows", "tickets", "simulation", "training", "hiring"], "allowed_actions": ["create", "read", "update", "run", "verify", "rollback"], "risk_ceiling": "high"},
+    {"id": "ciso", "title": "CISO", "allowed_modules": ["governance", "audits", "arbitration", "tickets", "workflows"], "allowed_actions": ["read", "block", "approve", "investigate", "run"], "risk_ceiling": "critical"},
+    {"id": "cfo", "title": "CFO", "allowed_modules": ["finance", "workflows", "tickets", "incentives", "audits"], "allowed_actions": ["create", "read", "update", "run", "report"], "risk_ceiling": "medium"},
+    {"id": "legal_officer", "title": "Legal Officer", "allowed_modules": ["governance", "tickets", "audits", "compliance"], "allowed_actions": ["read", "investigate", "report", "approve"], "risk_ceiling": "high"},
+    {"id": "content_lead", "title": "Content Lead", "allowed_modules": ["workflows", "tickets", "training"], "allowed_actions": ["create", "read", "update", "run", "publish_ready"], "risk_ceiling": "medium"},
+    {"id": "growth_lead", "title": "Growth Lead", "allowed_modules": ["workflows", "tickets", "incentives", "training"], "allowed_actions": ["create", "read", "update", "run", "analyze"], "risk_ceiling": "medium"}
+  ]
+}

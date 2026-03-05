@@ -1,0 +1,172 @@
+{
+  "registry": {
+    "tools": {
+      "shell": {
+        "handler": "command_runner",
+        "requires": [
+          "command"
+        ]
+      },
+      "filesystem": {
+        "handler": "filesystem_tool",
+        "requires": [
+          "action",
+          "path"
+        ]
+      },
+      "browser": {
+        "handler": "browser_tool",
+        "requires": [
+          "url"
+        ]
+      },
+      "api": {
+        "handler": "api_connector",
+        "requires": [
+          "url"
+        ]
+      },
+      "code": {
+        "handler": "code_execution_engine",
+        "requires": [
+          "language",
+          "code"
+        ]
+      }
+    },
+    "count": 5
+  },
+  "executions": [
+    {
+      "tool": "shell",
+      "ok": true,
+      "stage": "execution",
+      "result": {
+        "ok": true,
+        "returncode": 0,
+        "stdout": "VO3LK3R\n",
+        "stderr": ""
+      }
+    },
+    {
+      "tool": "filesystem",
+      "ok": true,
+      "stage": "execution",
+      "result": {
+        "ok": true,
+        "entries": [
+          "acp_protocol",
+          "agent_brain",
+          "agent_deploy",
+          "agent_factory",
+          "agent_kernel",
+          "agent_registry",
+          "agent_runtime",
+          "agent_templates",
+          "agent_tests",
+          "agents",
+          "ai_company",
+          "aos",
+          "assets",
+          "autonomy",
+          "autopilot",
+          "backup",
+          "brain",
+          "business_os",
+          "civilization",
+          "cluster",
+          "command_language",
+          "content_factory",
+          "content_intelligence",
+          "context",
+          "control_center",
+          "control_center_v5",
+          "control_matrix",
+          "data_flywheel",
+          "decisions",
+          "distribution",
+          "doctor",
+          "economy",
+          "governor",
+          "growth_engine",
+          "guardian",
+          "incident",
+          "knowledge",
+          "knowledge_graph",
+          "knowledge_network",
+          "learning",
+          "market_intelligence",
+          "mcp",
+          "mcp_gateway",
+          "mcp_supernode",
+          "memory",
+          "meta_governor",
+          "model_router",
+          "money_system",
+          "monitoring",
+          "observability",
+          "ops",
+          "orchestrator",
+          "patchsets",
+          "pipelines",
+          "planner",
+          "planning",
+          "prime_directive",
+          "prompt_registry",
+          "prompts",
+          "publishing",
+          "queue",
+          "reality_engine",
+          "reasoning",
+          "recovery",
+          "release",
+          "repair",
+          "reports",
+          "revenue_engine",
+          "runners",
+          "sandbox",
+          "scoring",
+          "scripts",
+          "security",
+          "strategy",
+          "system_consciousness",
+          "system_map",
+          "task_queue",
+          "tool_execution",
+          "tools",
+          "trust",
+          "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+          "workflow",
+          "world_model",
+          "writing"
+        ]
+      }
+    },
+    {
+      "tool": "api",
+      "ok": true,
+      "stage": "execution",
+      "result": {
+        "ok": true,
+        "mock": true,
+        "url": "mock://status",
+        "method": "GET",
+        "payload": {}
+      }
+    },
+    {
+      "tool": "code",
+      "ok": true,
+      "stage": "execution",
+      "result": {
+        "ok": true,
+        "returncode": 0,
+        "stdout": "tool layer ok\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "success_count": 4,
+  "failure_count": 0,
+  "generated_at": "2026-03-05T16:37:36.071906+00:00"
+}

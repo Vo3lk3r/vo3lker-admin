@@ -1,0 +1,6 @@
+{
+  "services": [
+    {"name": "sshd", "expected_status": "Running", "required": true},
+    {"name": "tailscale", "expected_status": "Running", "required": false}
+  ]
+}

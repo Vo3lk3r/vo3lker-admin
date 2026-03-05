@@ -1,0 +1,152 @@
+{
+  "generated_at": "2026-03-05T11:54:43.088618+00:00",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "total_servers": 12,
+  "healthy_servers": 0,
+  "servers": [
+    {
+      "name": "filesystem_mcp",
+      "category": "core",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7401,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": false
+    },
+    {
+      "name": "github_mcp",
+      "category": "core",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7402,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "sequential_thinking_mcp",
+      "category": "core",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7403,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": false
+    },
+    {
+      "name": "search_mcp",
+      "category": "web",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7411,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "playwright_mcp",
+      "category": "web",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7412,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "firecrawl_mcp",
+      "category": "web",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7413,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "qdrant_mcp",
+      "category": "data",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7421,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": false
+    },
+    {
+      "name": "supabase_mcp",
+      "category": "data",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7422,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "e2b_sandbox_mcp",
+      "category": "execution",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7431,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "docker_mcp",
+      "category": "execution",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7432,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": false
+    },
+    {
+      "name": "n8n_mcp",
+      "category": "automation",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7441,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": true
+    },
+    {
+      "name": "prometheus_mcp",
+      "category": "monitoring",
+      "status": "enabled",
+      "server_running": false,
+      "port": 7451,
+      "port_active": false,
+      "tool_response": false,
+      "tool_response_reason": "probe_failed",
+      "healthy": false,
+      "network_required": false
+    }
+  ]
+}

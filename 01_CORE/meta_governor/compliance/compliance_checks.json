@@ -1,0 +1,16 @@
+[
+  {
+    "timestamp": "2026-03-05T12:21:18.096195+00:00",
+    "task_id": "tsk_meta_01",
+    "tool": "sandbox",
+    "status": "pass",
+    "violations": []
+  },
+  {
+    "timestamp": "2026-03-05T12:21:18.097859+00:00",
+    "task_id": "tsk_meta_01",
+    "tool": "sandbox",
+    "status": "pass",
+    "violations": []
+  }
+]

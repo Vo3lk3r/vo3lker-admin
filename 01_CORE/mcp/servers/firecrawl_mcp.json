@@ -1,0 +1,16 @@
+{
+  "name": "firecrawl_mcp",
+  "category": "web",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "firecrawl-mcp"
+  ],
+  "port": 7413,
+  "network_required": true,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

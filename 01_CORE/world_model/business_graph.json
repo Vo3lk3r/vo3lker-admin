@@ -1,0 +1,25 @@
+{
+  "revenue_streams": [
+    {"id": "affiliate", "status": "planned"},
+    {"id": "youtube", "status": "active"},
+    {"id": "pdf_products", "status": "active"},
+    {"id": "shopify", "status": "planned"}
+  ],
+  "products": [
+    "automation templates",
+    "digital playbooks",
+    "monitoring dashboards"
+  ],
+  "platforms": [
+    "YouTube",
+    "Shopify",
+    "Telegram"
+  ],
+  "customers": {
+    "segments": [
+      "operators",
+      "builders",
+      "small teams"
+    ]
+  }
+}

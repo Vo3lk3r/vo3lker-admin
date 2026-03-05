@@ -1,0 +1,42 @@
+[
+  {
+    "id": "TCK-0001",
+    "title": "CLI created ticket",
+    "owner_role": "ops",
+    "priority": 1,
+    "risk": "low",
+    "workflow_id": "WF-SYSTEM-HEALTH",
+    "status": "new",
+    "created_at": "2026-03-04T23:40:36.169506+00:00"
+  },
+  {
+    "id": "TCK-0002",
+    "title": "CLI run WF-SYSTEM-HEALTH",
+    "owner_role": "ops",
+    "priority": 1,
+    "risk": "low",
+    "workflow_id": "WF-SYSTEM-HEALTH",
+    "status": "done",
+    "created_at": "2026-03-04T23:41:05.179152+00:00"
+  },
+  {
+    "id": "TCK-0003",
+    "title": "CLI run WF-SYSTEM-HEALTH",
+    "owner_role": "ops",
+    "priority": 1,
+    "risk": "low",
+    "workflow_id": "WF-SYSTEM-HEALTH",
+    "status": "done",
+    "created_at": "2026-03-04T23:57:05.410460+00:00"
+  },
+  {
+    "id": "TCK-0004",
+    "title": "Incident detected: 6 violations in 10m",
+    "owner_role": "ops",
+    "priority": 1,
+    "risk": "high",
+    "workflow_id": "WF-SYSTEM-HEALTH",
+    "status": "new",
+    "created_at": "2026-03-05T00:06:32.182013+00:00"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "A",
+      "hook_style": "curiosity",
+      "title_style": "clear"
+    },
+    {
+      "id": "B",
+      "hook_style": "myth_vs_truth",
+      "title_style": "numbers"
+    },
+    {
+      "id": "C",
+      "hook_style": "problem_reveal",
+      "title_style": "question"
+    }
+  ]
+}

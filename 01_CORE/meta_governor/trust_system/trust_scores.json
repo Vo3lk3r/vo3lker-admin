@@ -1,0 +1,9 @@
+{
+  "agent_alpha": {
+    "trust_score": 0.55,
+    "successful_runs": 0,
+    "failed_runs": 1,
+    "policy_violations": 1,
+    "updated_at": "2026-03-05T12:21:18.095582+00:00"
+  }
+}

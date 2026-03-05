@@ -1,0 +1,6 @@
+{
+  "agent_name": "repair_agent",
+  "purpose": "detect and repair safe system failures",
+  "tools": ["repair", "analysis"],
+  "permissions": {"network": "off", "sandbox": "workspace", "destructive": "approval_required"}
+}

@@ -1,0 +1,3396 @@
+{
+  "scan": {
+    "modules": [
+      {
+        "name": "acp_protocol",
+        "path": "01_CORE/acp_protocol",
+        "file_count": 11,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/acp_protocol/capability_registry",
+          "01_CORE/acp_protocol/communication",
+          "01_CORE/acp_protocol/economy",
+          "01_CORE/acp_protocol/governance",
+          "01_CORE/acp_protocol/identity",
+          "01_CORE/acp_protocol/learning",
+          "01_CORE/acp_protocol/logs",
+          "01_CORE/acp_protocol/reputation",
+          "01_CORE/acp_protocol/resource_manager",
+          "01_CORE/acp_protocol/strategy",
+          "01_CORE/acp_protocol/task_contract"
+        ],
+        "tags": []
+      },
+      {
+        "name": "agent_brain",
+        "path": "01_CORE/agent_brain",
+        "file_count": 27,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agent_brain/__pycache__",
+          "01_CORE/agent_brain/agent_coordination",
+          "01_CORE/agent_brain/brain_logs",
+          "01_CORE/agent_brain/goal_engine",
+          "01_CORE/agent_brain/logs",
+          "01_CORE/agent_brain/memory_system",
+          "01_CORE/agent_brain/planning_engine",
+          "01_CORE/agent_brain/reasoning_engine",
+          "01_CORE/agent_brain/reflection_engine",
+          "01_CORE/agent_brain/tool_intelligence",
+          "01_CORE/agent_brain/world_model"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_deploy",
+        "path": "01_CORE/agent_deploy",
+        "file_count": 2,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agent_deploy/__pycache__"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_factory",
+        "path": "01_CORE/agent_factory",
+        "file_count": 77,
+        "python_files": 27,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agent_factory/__pycache__",
+          "01_CORE/agent_factory/api",
+          "01_CORE/agent_factory/deploy",
+          "01_CORE/agent_factory/generated",
+          "01_CORE/agent_factory/logs",
+          "01_CORE/agent_factory/memory",
+          "01_CORE/agent_factory/registry",
+          "01_CORE/agent_factory/requests",
+          "01_CORE/agent_factory/security",
+          "01_CORE/agent_factory/skills",
+          "01_CORE/agent_factory/telemetry",
+          "01_CORE/agent_factory/templates",
+          "01_CORE/agent_factory/tests"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_kernel",
+        "path": "01_CORE/agent_kernel",
+        "file_count": 22,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agent_kernel/__pycache__",
+          "01_CORE/agent_kernel/core",
+          "01_CORE/agent_kernel/event_loop",
+          "01_CORE/agent_kernel/lifecycle",
+          "01_CORE/agent_kernel/logs",
+          "01_CORE/agent_kernel/memory",
+          "01_CORE/agent_kernel/observability",
+          "01_CORE/agent_kernel/policy",
+          "01_CORE/agent_kernel/security",
+          "01_CORE/agent_kernel/tools"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_registry",
+        "path": "01_CORE/agent_registry",
+        "file_count": 9,
+        "python_files": 5,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_runtime",
+        "path": "01_CORE/agent_runtime",
+        "file_count": 42,
+        "python_files": 17,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agent_runtime/__pycache__",
+          "01_CORE/agent_runtime/agent_manager",
+          "01_CORE/agent_runtime/communication",
+          "01_CORE/agent_runtime/event_loop",
+          "01_CORE/agent_runtime/logs",
+          "01_CORE/agent_runtime/memory_engine",
+          "01_CORE/agent_runtime/runtime_logs",
+          "01_CORE/agent_runtime/safety",
+          "01_CORE/agent_runtime/task_scheduler",
+          "01_CORE/agent_runtime/tool_executor"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_templates",
+        "path": "01_CORE/agent_templates",
+        "file_count": 5,
+        "python_files": 0,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agent_tests",
+        "path": "01_CORE/agent_tests",
+        "file_count": 2,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agent_tests/__pycache__"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "agents",
+        "path": "01_CORE/agents",
+        "file_count": 10,
+        "python_files": 3,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/agents/__pycache__",
+          "01_CORE/agents/api_verifier_agent",
+          "01_CORE/agents/planner_agent"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
+        "name": "ai_company",
+        "path": "01_CORE/ai_company",
+        "file_count": 23,
+        "python_files": 11,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/ai_company/__pycache__",
+          "01_CORE/ai_company/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "aos",
+        "path": "01_CORE/aos",
+        "file_count": 11,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/aos/communication",
+          "01_CORE/aos/context",
+          "01_CORE/aos/logs",
+          "01_CORE/aos/memory_controller",
+          "01_CORE/aos/observability",
+          "01_CORE/aos/resource_manager",
+          "01_CORE/aos/runtime",
+          "01_CORE/aos/scheduler",
+          "01_CORE/aos/security",
+          "01_CORE/aos/state_manager",
+          "01_CORE/aos/tool_execution"
+        ],
+        "tags": []
+      },
+      {
+        "name": "assets",
+        "path": "01_CORE/assets",
+        "file_count": 4,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/assets/hooks"
+        ],
+        "tags": []
+      },
+      {
+        "name": "autonomy",
+        "path": "01_CORE/autonomy",
+        "file_count": 11,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "autopilot",
+        "path": "01_CORE/autopilot",
+        "file_count": 28,
+        "python_files": 12,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/autopilot/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "backup",
+        "path": "01_CORE/backup",
+        "file_count": 7,
+        "python_files": 3,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/backup/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "brain",
+        "path": "01_CORE/brain",
+        "file_count": 5,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/brain/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "business_os",
+        "path": "01_CORE/business_os",
+        "file_count": 25,
+        "python_files": 12,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/business_os/__pycache__",
+          "01_CORE/business_os/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "civilization",
+        "path": "01_CORE/civilization",
+        "file_count": 76,
+        "python_files": 24,
+        "powershell_files": 3,
+        "submodules": [
+          "01_CORE/civilization/__pycache__",
+          "01_CORE/civilization/arbitration",
+          "01_CORE/civilization/audits",
+          "01_CORE/civilization/governance",
+          "01_CORE/civilization/hiring",
+          "01_CORE/civilization/incentives",
+          "01_CORE/civilization/marketplace",
+          "01_CORE/civilization/org",
+          "01_CORE/civilization/roles",
+          "01_CORE/civilization/scripts",
+          "01_CORE/civilization/simulation",
+          "01_CORE/civilization/tickets",
+          "01_CORE/civilization/training",
+          "01_CORE/civilization/workflows"
+        ],
+        "tags": []
+      },
+      {
+        "name": "cluster",
+        "path": "01_CORE/cluster",
+        "file_count": 2,
+        "python_files": 0,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "command_language",
+        "path": "01_CORE/command_language",
+        "file_count": 18,
+        "python_files": 6,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/command_language/__pycache__",
+          "01_CORE/command_language/cli",
+          "01_CORE/command_language/commands",
+          "01_CORE/command_language/logs",
+          "01_CORE/command_language/parser",
+          "01_CORE/command_language/schemas",
+          "01_CORE/command_language/state"
+        ],
+        "tags": []
+      },
+      {
+        "name": "content_factory",
+        "path": "01_CORE/content_factory",
+        "file_count": 12,
+        "python_files": 4,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/content_factory/__pycache__",
+          "01_CORE/content_factory/logs"
+        ],
+        "tags": []
+      },
+      {
+        "name": "content_intelligence",
+        "path": "01_CORE/content_intelligence",
+        "file_count": 21,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/content_intelligence/__pycache__",
+          "01_CORE/content_intelligence/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "context",
+        "path": "01_CORE/context",
+        "file_count": 3,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/context/__pycache__"
+        ],
+        "tags": [
+          "memory"
+        ]
+      },
+      {
+        "name": "control_center",
+        "path": "01_CORE/control_center",
+        "file_count": 19,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/control_center/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "control_center_v5",
+        "path": "01_CORE/control_center_v5",
+        "file_count": 5,
+        "python_files": 0,
+        "powershell_files": 1,
+        "submodules": [
+          "01_CORE/control_center_v5/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "control_matrix",
+        "path": "01_CORE/control_matrix",
+        "file_count": 36,
+        "python_files": 3,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/control_matrix/__pycache__",
+          "01_CORE/control_matrix/activity_stream",
+          "01_CORE/control_matrix/dashboards",
+          "01_CORE/control_matrix/monitoring",
+          "01_CORE/control_matrix/static",
+          "01_CORE/control_matrix/system_map",
+          "01_CORE/control_matrix/telemetry"
+        ],
+        "tags": []
+      },
+      {
+        "name": "data_flywheel",
+        "path": "01_CORE/data_flywheel",
+        "file_count": 25,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/data_flywheel/__pycache__",
+          "01_CORE/data_flywheel/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "decisions",
+        "path": "01_CORE/decisions",
+        "file_count": 2,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/decisions/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "distribution",
+        "path": "01_CORE/distribution",
+        "file_count": 21,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/distribution/__pycache__",
+          "01_CORE/distribution/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "doctor",
+        "path": "01_CORE/doctor",
+        "file_count": 5,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/doctor/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "economy",
+        "path": "01_CORE/economy",
+        "file_count": 11,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "governor",
+        "path": "01_CORE/governor",
+        "file_count": 45,
+        "python_files": 18,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/governor/__pycache__"
+        ],
+        "tags": [
+          "governance"
+        ]
+      },
+      {
+        "name": "growth_engine",
+        "path": "01_CORE/growth_engine",
+        "file_count": 25,
+        "python_files": 12,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/growth_engine/__pycache__",
+          "01_CORE/growth_engine/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "guardian",
+        "path": "01_CORE/guardian",
+        "file_count": 23,
+        "python_files": 5,
+        "powershell_files": 4,
+        "submodules": [
+          "01_CORE/guardian/__pycache__",
+          "01_CORE/guardian/hardening",
+          "01_CORE/guardian/integration",
+          "01_CORE/guardian/logs"
+        ],
+        "tags": [
+          "governance"
+        ]
+      },
+      {
+        "name": "incident",
+        "path": "01_CORE/incident",
+        "file_count": 3,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "knowledge",
+        "path": "01_CORE/knowledge",
+        "file_count": 9,
+        "python_files": 7,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "knowledge_graph",
+        "path": "01_CORE/knowledge_graph",
+        "file_count": 1,
+        "python_files": 0,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "knowledge_network",
+        "path": "01_CORE/knowledge_network",
+        "file_count": 26,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/knowledge_network/__pycache__",
+          "01_CORE/knowledge_network/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "learning",
+        "path": "01_CORE/learning",
+        "file_count": 9,
+        "python_files": 7,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "market_intelligence",
+        "path": "01_CORE/market_intelligence",
+        "file_count": 22,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/market_intelligence/__pycache__",
+          "01_CORE/market_intelligence/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "mcp",
+        "path": "01_CORE/mcp",
+        "file_count": 22,
+        "python_files": 2,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/mcp/__pycache__",
+          "01_CORE/mcp/configs",
+          "01_CORE/mcp/logs",
+          "01_CORE/mcp/servers"
+        ],
+        "tags": []
+      },
+      {
+        "name": "mcp_gateway",
+        "path": "01_CORE/mcp_gateway",
+        "file_count": 8,
+        "python_files": 2,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/mcp_gateway/__pycache__",
+          "01_CORE/mcp_gateway/gateway_logs"
+        ],
+        "tags": []
+      },
+      {
+        "name": "mcp_supernode",
+        "path": "01_CORE/mcp_supernode",
+        "file_count": 17,
+        "python_files": 6,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/mcp_supernode/__pycache__",
+          "01_CORE/mcp_supernode/cache",
+          "01_CORE/mcp_supernode/gateway",
+          "01_CORE/mcp_supernode/logs",
+          "01_CORE/mcp_supernode/registry",
+          "01_CORE/mcp_supernode/router",
+          "01_CORE/mcp_supernode/security",
+          "01_CORE/mcp_supernode/sessions",
+          "01_CORE/mcp_supernode/telemetry"
+        ],
+        "tags": []
+      },
+      {
+        "name": "memory",
+        "path": "01_CORE/memory",
+        "file_count": 27,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/memory/__pycache__"
+        ],
+        "tags": [
+          "memory"
+        ]
+      },
+      {
+        "name": "meta_governor",
+        "path": "01_CORE/meta_governor",
+        "file_count": 25,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/meta_governor/__pycache__",
+          "01_CORE/meta_governor/audit",
+          "01_CORE/meta_governor/compliance",
+          "01_CORE/meta_governor/decision_authority",
+          "01_CORE/meta_governor/intervention",
+          "01_CORE/meta_governor/logs",
+          "01_CORE/meta_governor/policy",
+          "01_CORE/meta_governor/risk_engine",
+          "01_CORE/meta_governor/strategy",
+          "01_CORE/meta_governor/trust_system"
+        ],
+        "tags": [
+          "governance"
+        ]
+      },
+      {
+        "name": "model_router",
+        "path": "01_CORE/model_router",
+        "file_count": 10,
+        "python_files": 9,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "money_system",
+        "path": "01_CORE/money_system",
+        "file_count": 31,
+        "python_files": 15,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/money_system/__pycache__",
+          "01_CORE/money_system/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "monitoring",
+        "path": "01_CORE/monitoring",
+        "file_count": 133,
+        "python_files": 2,
+        "powershell_files": 18,
+        "submodules": [
+          "01_CORE/monitoring/__pycache__",
+          "01_CORE/monitoring/app",
+          "01_CORE/monitoring/data",
+          "01_CORE/monitoring/logs",
+          "01_CORE/monitoring/scripts"
+        ],
+        "tags": [
+          "observability"
+        ]
+      },
+      {
+        "name": "observability",
+        "path": "01_CORE/observability",
+        "file_count": 9,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "ops",
+        "path": "01_CORE/ops",
+        "file_count": 14,
+        "python_files": 0,
+        "powershell_files": 12,
+        "submodules": [
+          "01_CORE/ops/bin",
+          "01_CORE/ops/modules"
+        ],
+        "tags": []
+      },
+      {
+        "name": "orchestrator",
+        "path": "01_CORE/orchestrator",
+        "file_count": 67,
+        "python_files": 30,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/orchestrator/__pycache__",
+          "01_CORE/orchestrator/agent_selector",
+          "01_CORE/orchestrator/context_router",
+          "01_CORE/orchestrator/data",
+          "01_CORE/orchestrator/execution_manager",
+          "01_CORE/orchestrator/logs",
+          "01_CORE/orchestrator/planner",
+          "01_CORE/orchestrator/recovery",
+          "01_CORE/orchestrator/result_aggregator",
+          "01_CORE/orchestrator/task_graph",
+          "01_CORE/orchestrator/workflow"
+        ],
+        "tags": [
+          "orchestration"
+        ]
+      },
+      {
+        "name": "patchsets",
+        "path": "01_CORE/patchsets",
+        "file_count": 144,
+        "python_files": 7,
+        "powershell_files": 55,
+        "submodules": [
+          "01_CORE/patchsets/2026-03-04_230058_architect_xo3_improvements",
+          "01_CORE/patchsets/2026-03-04_230120_architect_xo3_improvements",
+          "01_CORE/patchsets/2026-03-04_230625_god_prompt_xo4",
+          "01_CORE/patchsets/2026-03-04_230644_god_prompt_xo4",
+          "01_CORE/patchsets/2026-03-04_231008_singularity_xo5",
+          "01_CORE/patchsets/2026-03-04_231212_singularity_xo5",
+          "01_CORE/patchsets/2026-03-04_231955_singularity_xo5",
+          "01_CORE/patchsets/2026-03-04_232308_singularity_xo5",
+          "01_CORE/patchsets/2026-03-04_233828_singularity_xo5",
+          "01_CORE/patchsets/2026-03-04_233927_singularity_xo5",
+          "01_CORE/patchsets/2026-03-04_v4_dashboard_probe_once",
+          "01_CORE/patchsets/2026-03-04_v4_example",
+          "01_CORE/patchsets/2026-03-04_v5_control_center",
+          "01_CORE/patchsets/2026-03-04_v7_ai_os_upgrade",
+          "01_CORE/patchsets/2026-03-04_v7_backup_daily_orchestrator",
+          "01_CORE/patchsets/2026-03-04_v7_backup_rotate_hardened",
+          "01_CORE/patchsets/2026-03-04_v7_backup_task_scheduler",
+          "01_CORE/patchsets/2026-03-04_v7_meta_governor_v2",
+          "01_CORE/patchsets/2026-03-04_v7_restore_test_hardened"
+        ],
+        "tags": []
+      },
+      {
+        "name": "pipelines",
+        "path": "01_CORE/pipelines",
+        "file_count": 12,
+        "python_files": 5,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/pipelines/revenue_v1"
+        ],
+        "tags": []
+      },
+      {
+        "name": "planner",
+        "path": "01_CORE/planner",
+        "file_count": 8,
+        "python_files": 7,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "planning",
+        "path": "01_CORE/planning",
+        "file_count": 3,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/planning/__pycache__"
+        ],
+        "tags": [
+          "orchestration"
+        ]
+      },
+      {
+        "name": "prime_directive",
+        "path": "01_CORE/prime_directive",
+        "file_count": 10,
+        "python_files": 2,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/prime_directive/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "prompt_registry",
+        "path": "01_CORE/prompt_registry",
+        "file_count": 66,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/prompt_registry/__pycache__",
+          "01_CORE/prompt_registry/versions"
+        ],
+        "tags": []
+      },
+      {
+        "name": "prompts",
+        "path": "01_CORE/prompts",
+        "file_count": 5,
+        "python_files": 0,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/prompts/prompt_library"
+        ],
+        "tags": []
+      },
+      {
+        "name": "publishing",
+        "path": "01_CORE/publishing",
+        "file_count": 12,
+        "python_files": 3,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/publishing/__pycache__",
+          "01_CORE/publishing/compliance_checklists"
+        ],
+        "tags": []
+      },
+      {
+        "name": "queue",
+        "path": "01_CORE/queue",
+        "file_count": 4,
+        "python_files": 0,
+        "powershell_files": 1,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "reality_engine",
+        "path": "01_CORE/reality_engine",
+        "file_count": 14,
+        "python_files": 3,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/reality_engine/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "reasoning",
+        "path": "01_CORE/reasoning",
+        "file_count": 2,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/reasoning/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "recovery",
+        "path": "01_CORE/recovery",
+        "file_count": 3,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/recovery/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "release",
+        "path": "01_CORE/release",
+        "file_count": 7,
+        "python_files": 2,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/release/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "repair",
+        "path": "01_CORE/repair",
+        "file_count": 2,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/repair/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "reports",
+        "path": "01_CORE/reports",
+        "file_count": 3,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/reports/__pycache__"
+        ],
+        "tags": [
+          "observability"
+        ]
+      },
+      {
+        "name": "revenue_engine",
+        "path": "01_CORE/revenue_engine",
+        "file_count": 25,
+        "python_files": 12,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/revenue_engine/__pycache__",
+          "01_CORE/revenue_engine/data"
+        ],
+        "tags": []
+      },
+      {
+        "name": "runners",
+        "path": "01_CORE/runners",
+        "file_count": 7,
+        "python_files": 0,
+        "powershell_files": 4,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "sandbox",
+        "path": "01_CORE/sandbox",
+        "file_count": 5,
+        "python_files": 0,
+        "powershell_files": 3,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "scoring",
+        "path": "01_CORE/scoring",
+        "file_count": 4,
+        "python_files": 1,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/scoring/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "scripts",
+        "path": "01_CORE/scripts",
+        "file_count": 4,
+        "python_files": 0,
+        "powershell_files": 4,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "security",
+        "path": "01_CORE/security",
+        "file_count": 9,
+        "python_files": 8,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": [
+          "governance"
+        ]
+      },
+      {
+        "name": "strategy",
+        "path": "01_CORE/strategy",
+        "file_count": 20,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "system_consciousness",
+        "path": "01_CORE/system_consciousness",
+        "file_count": 19,
+        "python_files": 6,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/system_consciousness/__pycache__",
+          "01_CORE/system_consciousness/goal_awareness",
+          "01_CORE/system_consciousness/identity_memory",
+          "01_CORE/system_consciousness/logs",
+          "01_CORE/system_consciousness/meta_decision",
+          "01_CORE/system_consciousness/observation",
+          "01_CORE/system_consciousness/reflection_engine",
+          "01_CORE/system_consciousness/strategy_monitor"
+        ],
+        "tags": []
+      },
+      {
+        "name": "system_map",
+        "path": "01_CORE/system_map",
+        "file_count": 40,
+        "python_files": 15,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/system_map/__pycache__",
+          "01_CORE/system_map/out",
+          "01_CORE/system_map/templates"
+        ],
+        "tags": []
+      },
+      {
+        "name": "task_queue",
+        "path": "01_CORE/task_queue",
+        "file_count": 8,
+        "python_files": 6,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "tools",
+        "path": "01_CORE/tools",
+        "file_count": 11,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "trust",
+        "path": "01_CORE/trust",
+        "file_count": 3,
+        "python_files": 0,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": [
+          "governance"
+        ]
+      },
+      {
+        "name": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "path": "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "file_count": 350,
+        "python_files": 28,
+        "powershell_files": 21,
+        "submodules": [
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/.venv",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/01_core",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/02_configs",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/03_runner",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/04_scripts",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/05_agents",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/06_runbooks",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/approvals",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/codex",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/config",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/dashboard",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/docs",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/integrations",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/output",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/patchsets",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/policy",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/prompts",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/scripts",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/tasks",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/telemetry",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/tools",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/trust",
+          "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/vo3lkr_runner"
+        ],
+        "tags": [
+          "observability",
+          "governance"
+        ]
+      },
+      {
+        "name": "workflow",
+        "path": "01_CORE/workflow",
+        "file_count": 8,
+        "python_files": 7,
+        "powershell_files": 0,
+        "submodules": [],
+        "tags": [
+          "orchestration"
+        ]
+      },
+      {
+        "name": "world_model",
+        "path": "01_CORE/world_model",
+        "file_count": 34,
+        "python_files": 12,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/world_model/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "writing",
+        "path": "01_CORE/writing",
+        "file_count": 6,
+        "python_files": 2,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/writing/__pycache__"
+        ],
+        "tags": []
+      }
+    ],
+    "count": 83
+  },
+  "dependencies": {
+    "dependencies": [
+      {
+        "from": "acp_protocol",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_brain",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_brain",
+        "to": "brain",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_brain",
+        "to": "reasoning",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_brain",
+        "to": "world_model",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_deploy",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "security",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "orchestrator",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "sandbox",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_factory",
+        "to": "agent_tests",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_kernel",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_kernel",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_kernel",
+        "to": "tools",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_registry",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "context",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "tools",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "task_queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "agent_tests",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "agents",
+        "to": "agent_factory",
+        "type": "import_hint"
+      },
+      {
+        "from": "agents",
+        "to": "security",
+        "type": "import_hint"
+      },
+      {
+        "from": "ai_company",
+        "to": "economy",
+        "type": "import_hint"
+      },
+      {
+        "from": "ai_company",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
+        "from": "aos",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "aos",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "aos",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "aos",
+        "to": "context",
+        "type": "import_hint"
+      },
+      {
+        "from": "aos",
+        "to": "tools",
+        "type": "import_hint"
+      },
+      {
+        "from": "assets",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "autonomy",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
+        "from": "autonomy",
+        "to": "ops",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "planner",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "recovery",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "task_queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "brain",
+        "to": "decisions",
+        "type": "import_hint"
+      },
+      {
+        "from": "brain",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "brain",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "brain",
+        "to": "system_map",
+        "type": "import_hint"
+      },
+      {
+        "from": "business_os",
+        "to": "decisions",
+        "type": "import_hint"
+      },
+      {
+        "from": "civilization",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "civilization",
+        "to": "workflow",
+        "type": "import_hint"
+      },
+      {
+        "from": "civilization",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "command_language",
+        "to": "scripts",
+        "type": "import_hint"
+      },
+      {
+        "from": "command_language",
+        "to": "system_map",
+        "type": "import_hint"
+      },
+      {
+        "from": "command_language",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "content_factory",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "content_factory",
+        "to": "orchestrator",
+        "type": "import_hint"
+      },
+      {
+        "from": "control_matrix",
+        "to": "scripts",
+        "type": "import_hint"
+      },
+      {
+        "from": "control_matrix",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "control_matrix",
+        "to": "brain",
+        "type": "import_hint"
+      },
+      {
+        "from": "control_matrix",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "control_matrix",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "control_matrix",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "data_flywheel",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
+        "from": "doctor",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "scripts",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "orchestrator",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "prompts",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "sandbox",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "task_queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "autonomy",
+        "type": "import_hint"
+      },
+      {
+        "from": "governor",
+        "to": "system_map",
+        "type": "import_hint"
+      },
+      {
+        "from": "incident",
+        "to": "civilization",
+        "type": "import_hint"
+      },
+      {
+        "from": "incident",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "knowledge",
+        "to": "knowledge_graph",
+        "type": "import_hint"
+      },
+      {
+        "from": "knowledge",
+        "to": "recovery",
+        "type": "import_hint"
+      },
+      {
+        "from": "knowledge_network",
+        "to": "knowledge",
+        "type": "import_hint"
+      },
+      {
+        "from": "learning",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "mcp_supernode",
+        "to": "context",
+        "type": "import_hint"
+      },
+      {
+        "from": "meta_governor",
+        "to": "governor",
+        "type": "import_hint"
+      },
+      {
+        "from": "meta_governor",
+        "to": "decisions",
+        "type": "import_hint"
+      },
+      {
+        "from": "meta_governor",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "model_router",
+        "to": "backup",
+        "type": "import_hint"
+      },
+      {
+        "from": "model_router",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "agent_factory",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "backup",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "content_factory",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "control_matrix",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "governor",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "orchestrator",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "pipelines",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "recovery",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "security",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "workflow",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "agent_deploy",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "agent_tests",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "autopilot",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "civilization",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "cluster",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "decisions",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "repair",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "sandbox",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "system_map",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "context",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "workflow",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "task_queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "monitoring",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "control_matrix",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "planner",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "recovery",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "tools",
+        "type": "import_hint"
+      },
+      {
+        "from": "orchestrator",
+        "to": "content_factory",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "governor",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "scripts",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "patchsets",
+        "to": "sandbox",
+        "type": "import_hint"
+      },
+      {
+        "from": "pipelines",
+        "to": "assets",
+        "type": "import_hint"
+      },
+      {
+        "from": "pipelines",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "prime_directive",
+        "to": "decisions",
+        "type": "import_hint"
+      },
+      {
+        "from": "publishing",
+        "to": "assets",
+        "type": "import_hint"
+      },
+      {
+        "from": "publishing",
+        "to": "scoring",
+        "type": "import_hint"
+      },
+      {
+        "from": "reality_engine",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "reality_engine",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
+        "from": "reality_engine",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "reasoning",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "reasoning",
+        "to": "system_map",
+        "type": "import_hint"
+      },
+      {
+        "from": "release",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "repair",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "repair",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "repair",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "repair",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "reports",
+        "to": "backup",
+        "type": "import_hint"
+      },
+      {
+        "from": "reports",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "decisions",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "task_queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "world_model",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_map",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_map",
+        "to": "control_center",
+        "type": "import_hint"
+      },
+      {
+        "from": "system_map",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "task_queue",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "sandbox",
+        "type": "import_hint"
+      },
+      {
+        "from": "workflow",
+        "to": "recovery",
+        "type": "import_hint"
+      },
+      {
+        "from": "workflow",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "world_model",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "world_model",
+        "to": "reasoning",
+        "type": "import_hint"
+      },
+      {
+        "from": "world_model",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "world_model",
+        "to": "system_map",
+        "type": "import_hint"
+      },
+      {
+        "from": "world_model",
+        "to": "trust",
+        "type": "import_hint"
+      }
+    ],
+    "count": 163
+  },
+  "architecture": {
+    "layers": {
+      "core": [
+        "business_os",
+        "control_center",
+        "control_center_v5",
+        "orchestrator"
+      ],
+      "intelligence": [
+        "content_factory",
+        "content_intelligence",
+        "knowledge",
+        "knowledge_graph",
+        "knowledge_network",
+        "market_intelligence",
+        "system_map"
+      ],
+      "growth_revenue": [
+        "distribution",
+        "growth_engine",
+        "money_system",
+        "revenue_engine"
+      ],
+      "governance": [
+        "governor",
+        "guardian",
+        "meta_governor",
+        "security",
+        "trust",
+        "vo3lkr_runner_pack_BC_telemetry_trust_v1"
+      ],
+      "other": [
+        "acp_protocol",
+        "agent_brain",
+        "agent_deploy",
+        "agent_factory",
+        "agent_kernel",
+        "agent_registry",
+        "agent_runtime",
+        "agent_templates",
+        "agent_tests",
+        "agents",
+        "ai_company",
+        "aos",
+        "assets",
+        "autonomy",
+        "autopilot",
+        "backup",
+        "brain",
+        "civilization",
+        "cluster",
+        "command_language",
+        "context",
+        "control_matrix",
+        "data_flywheel",
+        "decisions",
+        "doctor",
+        "economy",
+        "incident",
+        "learning",
+        "mcp",
+        "mcp_gateway",
+        "mcp_supernode",
+        "memory",
+        "model_router",
+        "monitoring",
+        "observability",
+        "ops",
+        "patchsets",
+        "pipelines",
+        "planner",
+        "planning",
+        "prime_directive",
+        "prompt_registry",
+        "prompts",
+        "publishing",
+        "queue",
+        "reality_engine",
+        "reasoning",
+        "recovery",
+        "release",
+        "repair",
+        "reports",
+        "runners",
+        "sandbox",
+        "scoring",
+        "scripts",
+        "strategy",
+        "system_consciousness",
+        "task_queue",
+        "tools",
+        "workflow",
+        "world_model",
+        "writing"
+      ]
+    },
+    "dependency_count": 163
+  },
+  "workflows": {
+    "nodes": [
+      "growth_engine",
+      "orchestrator",
+      "planner",
+      "queue",
+      "reality_engine",
+      "revenue_engine",
+      "task_queue",
+      "workflow"
+    ],
+    "edges": [
+      {
+        "from": "growth_engine",
+        "to": "orchestrator",
+        "type": "sequence"
+      },
+      {
+        "from": "orchestrator",
+        "to": "planner",
+        "type": "sequence"
+      },
+      {
+        "from": "planner",
+        "to": "queue",
+        "type": "sequence"
+      },
+      {
+        "from": "queue",
+        "to": "reality_engine",
+        "type": "sequence"
+      },
+      {
+        "from": "reality_engine",
+        "to": "revenue_engine",
+        "type": "sequence"
+      },
+      {
+        "from": "revenue_engine",
+        "to": "task_queue",
+        "type": "sequence"
+      },
+      {
+        "from": "task_queue",
+        "to": "workflow",
+        "type": "sequence"
+      }
+    ]
+  },
+  "agents": {
+    "agents": [
+      {
+        "module": "agent_brain",
+        "path": "01_CORE/agent_brain"
+      },
+      {
+        "module": "agent_deploy",
+        "path": "01_CORE/agent_deploy"
+      },
+      {
+        "module": "agent_factory",
+        "path": "01_CORE/agent_factory"
+      },
+      {
+        "module": "agent_kernel",
+        "path": "01_CORE/agent_kernel"
+      },
+      {
+        "module": "agent_registry",
+        "path": "01_CORE/agent_registry"
+      },
+      {
+        "module": "agent_runtime",
+        "path": "01_CORE/agent_runtime"
+      },
+      {
+        "module": "agent_templates",
+        "path": "01_CORE/agent_templates"
+      },
+      {
+        "module": "agent_tests",
+        "path": "01_CORE/agent_tests"
+      },
+      {
+        "module": "agents",
+        "path": "01_CORE/agents"
+      }
+    ],
+    "count": 9
+  },
+  "data_flows": {
+    "flows": [
+      {
+        "from": "business_os",
+        "to": "content_factory",
+        "payload": "context"
+      },
+      {
+        "from": "content_factory",
+        "to": "distribution",
+        "payload": "insights"
+      },
+      {
+        "from": "growth_engine",
+        "to": "orchestrator",
+        "payload": "workflow_step"
+      },
+      {
+        "from": "orchestrator",
+        "to": "planner",
+        "payload": "workflow_step"
+      },
+      {
+        "from": "planner",
+        "to": "queue",
+        "payload": "workflow_step"
+      },
+      {
+        "from": "queue",
+        "to": "reality_engine",
+        "payload": "workflow_step"
+      },
+      {
+        "from": "reality_engine",
+        "to": "revenue_engine",
+        "payload": "workflow_step"
+      }
+    ],
+    "count": 7
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "acp_protocol",
+        "type": "module"
+      },
+      {
+        "id": "agent_brain",
+        "type": "module"
+      },
+      {
+        "id": "agent_deploy",
+        "type": "module"
+      },
+      {
+        "id": "agent_factory",
+        "type": "module"
+      },
+      {
+        "id": "agent_kernel",
+        "type": "module"
+      },
+      {
+        "id": "agent_registry",
+        "type": "module"
+      },
+      {
+        "id": "agent_runtime",
+        "type": "module"
+      },
+      {
+        "id": "agent_templates",
+        "type": "module"
+      },
+      {
+        "id": "agent_tests",
+        "type": "module"
+      },
+      {
+        "id": "agents",
+        "type": "module"
+      },
+      {
+        "id": "ai_company",
+        "type": "module"
+      },
+      {
+        "id": "aos",
+        "type": "module"
+      },
+      {
+        "id": "assets",
+        "type": "module"
+      },
+      {
+        "id": "autonomy",
+        "type": "module"
+      },
+      {
+        "id": "autopilot",
+        "type": "module"
+      },
+      {
+        "id": "backup",
+        "type": "module"
+      },
+      {
+        "id": "brain",
+        "type": "module"
+      },
+      {
+        "id": "business_os",
+        "type": "module"
+      },
+      {
+        "id": "civilization",
+        "type": "module"
+      },
+      {
+        "id": "cluster",
+        "type": "module"
+      },
+      {
+        "id": "command_language",
+        "type": "module"
+      },
+      {
+        "id": "content_factory",
+        "type": "module"
+      },
+      {
+        "id": "content_intelligence",
+        "type": "module"
+      },
+      {
+        "id": "context",
+        "type": "module"
+      },
+      {
+        "id": "control_center",
+        "type": "module"
+      },
+      {
+        "id": "control_center_v5",
+        "type": "module"
+      },
+      {
+        "id": "control_matrix",
+        "type": "module"
+      },
+      {
+        "id": "data_flywheel",
+        "type": "module"
+      },
+      {
+        "id": "decisions",
+        "type": "module"
+      },
+      {
+        "id": "distribution",
+        "type": "module"
+      },
+      {
+        "id": "doctor",
+        "type": "module"
+      },
+      {
+        "id": "economy",
+        "type": "module"
+      },
+      {
+        "id": "governor",
+        "type": "module"
+      },
+      {
+        "id": "growth_engine",
+        "type": "module"
+      },
+      {
+        "id": "guardian",
+        "type": "module"
+      },
+      {
+        "id": "incident",
+        "type": "module"
+      },
+      {
+        "id": "knowledge",
+        "type": "module"
+      },
+      {
+        "id": "knowledge_graph",
+        "type": "module"
+      },
+      {
+        "id": "knowledge_network",
+        "type": "module"
+      },
+      {
+        "id": "learning",
+        "type": "module"
+      },
+      {
+        "id": "market_intelligence",
+        "type": "module"
+      },
+      {
+        "id": "mcp",
+        "type": "module"
+      },
+      {
+        "id": "mcp_gateway",
+        "type": "module"
+      },
+      {
+        "id": "mcp_supernode",
+        "type": "module"
+      },
+      {
+        "id": "memory",
+        "type": "module"
+      },
+      {
+        "id": "meta_governor",
+        "type": "module"
+      },
+      {
+        "id": "model_router",
+        "type": "module"
+      },
+      {
+        "id": "money_system",
+        "type": "module"
+      },
+      {
+        "id": "monitoring",
+        "type": "module"
+      },
+      {
+        "id": "observability",
+        "type": "module"
+      },
+      {
+        "id": "ops",
+        "type": "module"
+      },
+      {
+        "id": "orchestrator",
+        "type": "module"
+      },
+      {
+        "id": "patchsets",
+        "type": "module"
+      },
+      {
+        "id": "pipelines",
+        "type": "module"
+      },
+      {
+        "id": "planner",
+        "type": "module"
+      },
+      {
+        "id": "planning",
+        "type": "module"
+      },
+      {
+        "id": "prime_directive",
+        "type": "module"
+      },
+      {
+        "id": "prompt_registry",
+        "type": "module"
+      },
+      {
+        "id": "prompts",
+        "type": "module"
+      },
+      {
+        "id": "publishing",
+        "type": "module"
+      },
+      {
+        "id": "queue",
+        "type": "module"
+      },
+      {
+        "id": "reality_engine",
+        "type": "module"
+      },
+      {
+        "id": "reasoning",
+        "type": "module"
+      },
+      {
+        "id": "recovery",
+        "type": "module"
+      },
+      {
+        "id": "release",
+        "type": "module"
+      },
+      {
+        "id": "repair",
+        "type": "module"
+      },
+      {
+        "id": "reports",
+        "type": "module"
+      },
+      {
+        "id": "revenue_engine",
+        "type": "module"
+      },
+      {
+        "id": "runners",
+        "type": "module"
+      },
+      {
+        "id": "sandbox",
+        "type": "module"
+      },
+      {
+        "id": "scoring",
+        "type": "module"
+      },
+      {
+        "id": "scripts",
+        "type": "module"
+      },
+      {
+        "id": "security",
+        "type": "module"
+      },
+      {
+        "id": "strategy",
+        "type": "module"
+      },
+      {
+        "id": "system_consciousness",
+        "type": "module"
+      },
+      {
+        "id": "system_map",
+        "type": "module"
+      },
+      {
+        "id": "task_queue",
+        "type": "module"
+      },
+      {
+        "id": "tools",
+        "type": "module"
+      },
+      {
+        "id": "trust",
+        "type": "module"
+      },
+      {
+        "id": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "type": "module"
+      },
+      {
+        "id": "workflow",
+        "type": "module"
+      },
+      {
+        "id": "world_model",
+        "type": "module"
+      },
+      {
+        "id": "writing",
+        "type": "module"
+      }
+    ],
+    "edges": [
+      {
+        "from": "acp_protocol",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_brain",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_brain",
+        "to": "brain",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_brain",
+        "to": "reasoning",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_brain",
+        "to": "world_model",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_deploy",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "security",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "orchestrator",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "sandbox",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_factory",
+        "to": "agent_tests",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_kernel",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_kernel",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_kernel",
+        "to": "tools",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_registry",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "context",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "tools",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_runtime",
+        "to": "task_queue",
+        "type": "dependency"
+      },
+      {
+        "from": "agent_tests",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "agents",
+        "to": "agent_factory",
+        "type": "dependency"
+      },
+      {
+        "from": "agents",
+        "to": "security",
+        "type": "dependency"
+      },
+      {
+        "from": "ai_company",
+        "to": "economy",
+        "type": "dependency"
+      },
+      {
+        "from": "ai_company",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
+        "from": "aos",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "aos",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "aos",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "aos",
+        "to": "context",
+        "type": "dependency"
+      },
+      {
+        "from": "aos",
+        "to": "tools",
+        "type": "dependency"
+      },
+      {
+        "from": "assets",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "autonomy",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
+        "from": "autonomy",
+        "to": "ops",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "planner",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "recovery",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "task_queue",
+        "type": "dependency"
+      },
+      {
+        "from": "brain",
+        "to": "decisions",
+        "type": "dependency"
+      },
+      {
+        "from": "brain",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "brain",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "brain",
+        "to": "system_map",
+        "type": "dependency"
+      },
+      {
+        "from": "business_os",
+        "to": "decisions",
+        "type": "dependency"
+      },
+      {
+        "from": "civilization",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "civilization",
+        "to": "workflow",
+        "type": "dependency"
+      },
+      {
+        "from": "civilization",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "command_language",
+        "to": "scripts",
+        "type": "dependency"
+      },
+      {
+        "from": "command_language",
+        "to": "system_map",
+        "type": "dependency"
+      },
+      {
+        "from": "command_language",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "content_factory",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "content_factory",
+        "to": "orchestrator",
+        "type": "dependency"
+      },
+      {
+        "from": "control_matrix",
+        "to": "scripts",
+        "type": "dependency"
+      },
+      {
+        "from": "control_matrix",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "control_matrix",
+        "to": "brain",
+        "type": "dependency"
+      },
+      {
+        "from": "control_matrix",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "control_matrix",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "control_matrix",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "data_flywheel",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
+        "from": "doctor",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "scripts",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "orchestrator",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "prompts",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "sandbox",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "task_queue",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "autonomy",
+        "type": "dependency"
+      },
+      {
+        "from": "governor",
+        "to": "system_map",
+        "type": "dependency"
+      },
+      {
+        "from": "incident",
+        "to": "civilization",
+        "type": "dependency"
+      },
+      {
+        "from": "incident",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "knowledge",
+        "to": "knowledge_graph",
+        "type": "dependency"
+      },
+      {
+        "from": "knowledge",
+        "to": "recovery",
+        "type": "dependency"
+      },
+      {
+        "from": "knowledge_network",
+        "to": "knowledge",
+        "type": "dependency"
+      },
+      {
+        "from": "learning",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "mcp_supernode",
+        "to": "context",
+        "type": "dependency"
+      },
+      {
+        "from": "meta_governor",
+        "to": "governor",
+        "type": "dependency"
+      },
+      {
+        "from": "meta_governor",
+        "to": "decisions",
+        "type": "dependency"
+      },
+      {
+        "from": "meta_governor",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "model_router",
+        "to": "backup",
+        "type": "dependency"
+      },
+      {
+        "from": "model_router",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "agent_factory",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "backup",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "content_factory",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "control_matrix",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "governor",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "orchestrator",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "pipelines",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "recovery",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "security",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "workflow",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "agent_deploy",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "agent_tests",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "autopilot",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "civilization",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "cluster",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "decisions",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "repair",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "sandbox",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "system_map",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "context",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "workflow",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "task_queue",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "monitoring",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "control_matrix",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "planner",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "recovery",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "tools",
+        "type": "dependency"
+      },
+      {
+        "from": "orchestrator",
+        "to": "content_factory",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "governor",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "scripts",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "patchsets",
+        "to": "sandbox",
+        "type": "dependency"
+      },
+      {
+        "from": "pipelines",
+        "to": "assets",
+        "type": "dependency"
+      },
+      {
+        "from": "pipelines",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "prime_directive",
+        "to": "decisions",
+        "type": "dependency"
+      },
+      {
+        "from": "publishing",
+        "to": "assets",
+        "type": "dependency"
+      },
+      {
+        "from": "publishing",
+        "to": "scoring",
+        "type": "dependency"
+      },
+      {
+        "from": "reality_engine",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "reality_engine",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
+        "from": "reality_engine",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "reasoning",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "reasoning",
+        "to": "system_map",
+        "type": "dependency"
+      },
+      {
+        "from": "release",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "repair",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "repair",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "repair",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "repair",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "reports",
+        "to": "backup",
+        "type": "dependency"
+      },
+      {
+        "from": "reports",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "decisions",
+        "type": "dependency"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "task_queue",
+        "type": "dependency"
+      },
+      {
+        "from": "system_consciousness",
+        "to": "world_model",
+        "type": "dependency"
+      },
+      {
+        "from": "system_map",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "system_map",
+        "to": "control_center",
+        "type": "dependency"
+      },
+      {
+        "from": "system_map",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "task_queue",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "sandbox",
+        "type": "dependency"
+      },
+      {
+        "from": "workflow",
+        "to": "recovery",
+        "type": "dependency"
+      },
+      {
+        "from": "workflow",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "world_model",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "world_model",
+        "to": "reasoning",
+        "type": "dependency"
+      },
+      {
+        "from": "world_model",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "world_model",
+        "to": "system_map",
+        "type": "dependency"
+      },
+      {
+        "from": "world_model",
+        "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "growth_engine",
+        "to": "orchestrator",
+        "type": "workflow"
+      },
+      {
+        "from": "orchestrator",
+        "to": "planner",
+        "type": "workflow"
+      },
+      {
+        "from": "planner",
+        "to": "queue",
+        "type": "workflow"
+      },
+      {
+        "from": "queue",
+        "to": "reality_engine",
+        "type": "workflow"
+      },
+      {
+        "from": "reality_engine",
+        "to": "revenue_engine",
+        "type": "workflow"
+      },
+      {
+        "from": "revenue_engine",
+        "to": "task_queue",
+        "type": "workflow"
+      },
+      {
+        "from": "task_queue",
+        "to": "workflow",
+        "type": "workflow"
+      },
+      {
+        "from": "business_os",
+        "to": "content_factory",
+        "type": "data:context"
+      },
+      {
+        "from": "content_factory",
+        "to": "distribution",
+        "type": "data:insights"
+      },
+      {
+        "from": "growth_engine",
+        "to": "orchestrator",
+        "type": "data:workflow_step"
+      },
+      {
+        "from": "orchestrator",
+        "to": "planner",
+        "type": "data:workflow_step"
+      },
+      {
+        "from": "planner",
+        "to": "queue",
+        "type": "data:workflow_step"
+      },
+      {
+        "from": "queue",
+        "to": "reality_engine",
+        "type": "data:workflow_step"
+      },
+      {
+        "from": "reality_engine",
+        "to": "revenue_engine",
+        "type": "data:workflow_step"
+      }
+    ],
+    "node_count": 83,
+    "edge_count": 177
+  },
+  "analysis": {
+    "module_count": 83,
+    "dependency_count": 163,
+    "graph_edges": 177,
+    "agent_modules": 9,
+    "dependency_density": 1.96,
+    "complexity": "medium"
+  },
+  "exports": {
+    "graph_json": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_GRAPH.json",
+    "graph_mmd": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_GRAPH.mmd",
+    "architecture_json": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_ARCHITECTURE.json"
+  },
+  "generated_at": "2026-03-05T16:24:32.394728+00:00"
+}

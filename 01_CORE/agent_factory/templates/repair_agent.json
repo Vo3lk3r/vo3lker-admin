@@ -1,0 +1,10 @@
+{
+  "agent_id": "repair_agent",
+  "name": "Repair Agent",
+  "role": "repair",
+  "purpose": "Safely perform remediation tasks",
+  "allowed_actions": ["healthcheck", "backup", "system_scan", "trust_report"],
+  "risk_ceiling": "med",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

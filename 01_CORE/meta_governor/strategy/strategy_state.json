@@ -1,0 +1,9 @@
+{
+  "system_goals": [
+    "safety",
+    "compliance",
+    "stability"
+  ],
+  "current_strategy": "lockdown_review_mode",
+  "last_adjustment": "2026-03-05T12:21:18.100137+00:00"
+}

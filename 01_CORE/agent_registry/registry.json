@@ -1,0 +1,9 @@
+{
+  "agents": [
+    "autopilot",
+    "meta_governor",
+    "repair_agent",
+    "system_brain",
+    "youtube_trend_agent"
+  ]
+}

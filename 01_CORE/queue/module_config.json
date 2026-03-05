@@ -1,0 +1,9 @@
+{
+  "module": "queue",
+  "enabled": true,
+  "sandbox_root": "C:\\Users\\volke\\Vo3lk3r",
+  "network_default": "off",
+  "log_file": "01_CORE/monitoring/logs/system.log",
+  "updated_at": "2026-03-04T23:37:45.5916888Z"
+}
+

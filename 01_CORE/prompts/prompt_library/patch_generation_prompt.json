@@ -1,0 +1,8 @@
+{
+  "name": "patch_generation_prompt",
+  "purpose": "Generate reversible patchset with manifest/apply/rollback.",
+  "input": {
+    "audit_status": "ok"
+  },
+  "template": "Create patchset {patch_id} with manifest, apply.ps1, rollback.ps1, and action logging."
+}

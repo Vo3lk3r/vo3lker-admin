@@ -1,0 +1,10 @@
+[
+  {
+    "id": "4dea80e2b2673e18",
+    "agent_id": "agt_c4ccf15836",
+    "text": "task=tsk_946858941d86 tool=search status=accepted",
+    "metadata": {},
+    "vector_hint": "bf1cdfbdfeb4becbdc1b489c414f00c6",
+    "created_at": "2026-03-05T12:10:23.960611+00:00"
+  }
+]

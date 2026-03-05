@@ -1,0 +1,14 @@
+{
+  "active_tasks": [
+    "autopilot_log_cleanup_20260304_223857",
+    "autopilot_runner_test_20260304_223857",
+    "autopilot_system_scan_20260304_223857",
+    "autopilot_backup_20260304_225246"
+  ],
+  "environment": {
+    "root": "C:\\Users\\volke\\Vo3lk3r",
+    "sandbox": "workspace-write",
+    "network": "off_by_default"
+  },
+  "updated_at": "2026-03-04T23:45:33+01:00"
+}

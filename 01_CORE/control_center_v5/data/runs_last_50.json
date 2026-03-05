@@ -1,0 +1,114 @@
+[
+  {
+    "timestamp": "03/04/2026 22:31:39",
+    "type": "preflight",
+    "file": "preflight_20260304_223139.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:09:41",
+    "type": "preflight",
+    "file": "preflight_20260304_220941.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:04:28",
+    "type": "snapshot",
+    "file": "snapshot_20260304_220422.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:04:21",
+    "type": "preflight",
+    "file": "preflight_20260304_220421.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T22:04:13.8048644+01:00",
+    "type": "backup",
+    "file": "backup_rotate_20260304_220413.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 22:03:27",
+    "type": "task",
+    "file": "task_scheduler_backup.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:59:26",
+    "type": "backup",
+    "file": "backup_daily_20260304_215932.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T21:59:32.8118291+01:00",
+    "type": "backup",
+    "file": "backup_rotate_20260304_215932.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:59:32",
+    "type": "snapshot",
+    "file": "snapshot_20260304_215926.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:59:26",
+    "type": "preflight",
+    "file": "preflight_20260304_215926.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:57:31",
+    "type": "snapshot",
+    "file": "snapshot_20260304_215725.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:57:25",
+    "type": "preflight",
+    "file": "preflight_20260304_215725.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T21:54:27.6538102+01:00",
+    "type": "restore",
+    "file": "restore_test_20260304_215427.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "2026-03-04T21:52:56.1490351+01:00",
+    "type": "backup",
+    "file": "backup_rotate_20260304_215256.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:17:34",
+    "type": "snapshot",
+    "file": "snapshot_20260304_211734.json",
+    "ok": true,
+    "reason": ""
+  },
+  {
+    "timestamp": "03/04/2026 21:17:34",
+    "type": "preflight",
+    "file": "preflight_20260304_211734.json",
+    "ok": true,
+    "reason": ""
+  }
+]

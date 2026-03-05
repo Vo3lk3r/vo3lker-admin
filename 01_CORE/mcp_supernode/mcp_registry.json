@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-03-05T00:00:00Z",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "servers": [
+    {
+      "name": "filesystem",
+      "status": "enabled",
+      "category": "core",
+      "tools": ["read_file", "list_files", "write_file"]
+    },
+    {
+      "name": "github",
+      "status": "enabled",
+      "category": "core",
+      "tools": ["github_repo", "github_issue", "github_pr"]
+    },
+    {
+      "name": "search",
+      "status": "enabled",
+      "category": "web",
+      "tools": ["search", "web_search"]
+    },
+    {
+      "name": "playwright",
+      "status": "enabled",
+      "category": "web",
+      "tools": ["browser", "navigate", "screenshot"]
+    },
+    {
+      "name": "qdrant",
+      "status": "enabled",
+      "category": "data",
+      "tools": ["vector_query", "vector_upsert"]
+    },
+    {
+      "name": "supabase",
+      "status": "enabled",
+      "category": "data",
+      "tools": ["db_query", "storage", "auth"]
+    },
+    {
+      "name": "sandbox",
+      "status": "enabled",
+      "category": "execution",
+      "tools": ["run_code", "sandbox_exec"]
+    }
+  ],
+  "tool_routes": {
+    "search": "search",
+    "read_file": "filesystem",
+    "browser": "playwright",
+    "vector_query": "qdrant"
+  }
+}

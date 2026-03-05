@@ -1,0 +1,16 @@
+{
+  "name": "sequential_thinking_mcp",
+  "category": "core",
+  "status": "enabled",
+  "command": [
+    "npx",
+    "-y",
+    "@modelcontextprotocol/server-sequential-thinking"
+  ],
+  "port": 7403,
+  "network_required": false,
+  "env_required": [],
+  "secret_env": [],
+  "notes": "Populate env vars externally; do not commit secrets."
+}
+

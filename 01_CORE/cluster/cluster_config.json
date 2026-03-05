@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "id": "control",
+      "role": "governor",
+      "host": "127.0.0.1"
+    },
+    {
+      "id": "worker1",
+      "role": "runner",
+      "host": "127.0.0.1"
+    },
+    {
+      "id": "worker2",
+      "role": "runner",
+      "host": "127.0.0.1"
+    }
+  ]
+}

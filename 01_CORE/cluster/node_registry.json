@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {
+      "id": "control",
+      "role": "governor",
+      "status": "online",
+      "last_heartbeat": ""
+    },
+    {
+      "id": "worker1",
+      "role": "runner",
+      "status": "online",
+      "last_heartbeat": ""
+    },
+    {
+      "id": "worker2",
+      "role": "runner",
+      "status": "online",
+      "last_heartbeat": ""
+    }
+  ]
+}

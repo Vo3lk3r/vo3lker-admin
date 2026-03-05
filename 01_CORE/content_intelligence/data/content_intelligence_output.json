@@ -1,0 +1,252 @@
+{
+  "status": "ok",
+  "generated_at_utc": "2026-03-05T18:19:25.237030+00:00",
+  "scanned_items": 3,
+  "viral_analysis": {
+    "average_viral_score": 0.26,
+    "top_content": [
+      {
+        "title": "I Automated My Entire Morning in 7 Days",
+        "platform": "youtube",
+        "viral_score": 0.2695
+      },
+      {
+        "title": "3 Prompts That Replaced My Team's Status Meetings",
+        "platform": "tiktok",
+        "viral_score": 0.2658
+      },
+      {
+        "title": "The Operator Stack Behind a One-Person AI Company",
+        "platform": "linkedin",
+        "viral_score": 0.2446
+      }
+    ],
+    "all_scores": [
+      {
+        "title": "I Automated My Entire Morning in 7 Days",
+        "platform": "youtube",
+        "viral_score": 0.2695
+      },
+      {
+        "title": "3 Prompts That Replaced My Team's Status Meetings",
+        "platform": "tiktok",
+        "viral_score": 0.2658
+      },
+      {
+        "title": "The Operator Stack Behind a One-Person AI Company",
+        "platform": "linkedin",
+        "viral_score": 0.2446
+      }
+    ]
+  },
+  "topic_discovery": {
+    "top_topics": [
+      {
+        "topic": "day",
+        "mentions": 3
+      },
+      {
+        "topic": "one",
+        "mentions": 3
+      },
+      {
+        "topic": "prompt",
+        "mentions": 3
+      },
+      {
+        "topic": "morning",
+        "mentions": 2
+      },
+      {
+        "topic": "run",
+        "mentions": 2
+      },
+      {
+        "topic": "three",
+        "mentions": 2
+      },
+      {
+        "topic": "meetings",
+        "mentions": 2
+      },
+      {
+        "topic": "two",
+        "mentions": 2
+      },
+      {
+        "topic": "stack",
+        "mentions": 2
+      },
+      {
+        "topic": "automated",
+        "mentions": 1
+      }
+    ],
+    "topic_count": 52
+  },
+  "hook_intelligence": {
+    "recommended_hook_style": "bold_claim",
+    "style_distribution": {
+      "personal_story": 1,
+      "bold_claim": 2
+    },
+    "top_hooks": [
+      {
+        "hook": "This killed two hours of weekly meetings instantly.",
+        "style": "bold_claim",
+        "hook_strength": 0.0113
+      },
+      {
+        "hook": "I let an AI run my morning schedule for a week.",
+        "style": "personal_story",
+        "hook_strength": 0.007
+      },
+      {
+        "hook": "A solo founder can now run a multi-function operating system.",
+        "style": "bold_claim",
+        "hook_strength": 0.0041
+      }
+    ]
+  },
+  "performance_tracking": {
+    "summary": {
+      "total_views": 1405000,
+      "total_likes": 92800,
+      "total_comments": 6190,
+      "total_shares": 13460,
+      "engagement_rate": 0.08,
+      "average_retention": 0.7527
+    }
+  },
+  "format_optimization": {
+    "best_platform": "tiktok",
+    "recommended_duration": "20-35s",
+    "platform_rankings": [
+      {
+        "platform": "tiktok",
+        "score": 586450.0
+      },
+      {
+        "platform": "youtube",
+        "score": 257350.0
+      },
+      {
+        "platform": "linkedin",
+        "score": 51740.0
+      }
+    ],
+    "inputs_used": {
+      "performance_summary": {
+        "total_views": 1405000,
+        "total_likes": 92800,
+        "total_comments": 6190,
+        "total_shares": 13460,
+        "engagement_rate": 0.08,
+        "average_retention": 0.7527
+      },
+      "viral_average": 0.26
+    }
+  },
+  "script_generation": {
+    "topic": "day",
+    "platform": "tiktok",
+    "hook_style": "bold_claim",
+    "structure": {
+      "format": "short",
+      "sections": [
+        {
+          "name": "hook",
+          "duration_seconds": 5,
+          "goal": "Create urgency around day"
+        },
+        {
+          "name": "problem",
+          "duration_seconds": 8,
+          "goal": "Show current pain clearly"
+        },
+        {
+          "name": "solution",
+          "duration_seconds": 20,
+          "goal": "Deliver fast framework"
+        },
+        {
+          "name": "proof",
+          "duration_seconds": 12,
+          "goal": "Provide measurable outcome"
+        },
+        {
+          "name": "cta",
+          "duration_seconds": 5,
+          "goal": "Tell viewer next action"
+        }
+      ]
+    },
+    "script_lines": [
+      "day will replace how builders execute in the next 12 months.",
+      "Most teams are still shipping with outdated loops around day.",
+      "I will break down the exact framework and where it compounds.",
+      "Steal this process and run it for seven days before changing anything."
+    ]
+  },
+  "title_intelligence": {
+    "titles": [
+      "day: The Operating System Playbook",
+      "I Scaled Faster Using day",
+      "Stop Wasting Time: day in 7 Days",
+      "How Elite Builders Use day",
+      "day Blueprint for High-Output Teams"
+    ]
+  },
+  "thumbnail_intelligence": {
+    "concepts": [
+      {
+        "concept": "Before vs After Dashboard",
+        "visual": "Split-screen showing old workflow vs day control center",
+        "text_overlay": "OLD WAY / NEW STACK"
+      },
+      {
+        "concept": "Operator Command Moment",
+        "visual": "Close shot of terminal + metrics spike",
+        "text_overlay": "DAY LIVE"
+      },
+      {
+        "concept": "Performance Jump",
+        "visual": "Graph trending up with time saved callout",
+        "text_overlay": "+3X OUTPUT"
+      }
+    ]
+  },
+  "experiment_engine": {
+    "platform": "tiktok",
+    "experiments": [
+      {
+        "name": "Title A/B",
+        "hypothesis": "Problem-first titles increase click-through for day",
+        "variants": [
+          "day: The Operating System Playbook",
+          "I Scaled Faster Using day"
+        ],
+        "success_metric": "ctr"
+      },
+      {
+        "name": "Thumbnail Concept A/B",
+        "hypothesis": "Operator-action visuals increase conversion from impression to view",
+        "variants": [
+          "Before vs After Dashboard",
+          "Operator Command Moment"
+        ],
+        "success_metric": "view_rate"
+      },
+      {
+        "name": "Format Length Test",
+        "hypothesis": "Short format retains more viewers on discovery-heavy channels",
+        "variants": [
+          "short",
+          "long"
+        ],
+        "success_metric": "average_retention"
+      }
+    ],
+    "execution_window_days": 7
+  }
+}

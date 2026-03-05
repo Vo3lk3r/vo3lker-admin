@@ -1,0 +1,11 @@
+{
+  "actions": [
+    "healthcheck",
+    "log_rotate",
+    "backup",
+    "system_scan",
+    "trust_report",
+    "start_dashboard",
+    "stop_dashboard"
+  ]
+}

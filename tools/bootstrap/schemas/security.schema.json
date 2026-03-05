@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at_utc", "ssh", "private_key_candidates_outside_ssh", "private_key_candidate_count", "env_files", "env_file_count", "note"],
+  "properties": {
+    "generated_at_utc": { "type": "string" },
+    "ssh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exists", "path", "owner", "access_count", "access"],
+      "properties": {
+        "exists": { "type": "boolean" },
+        "path": { "type": "string" },
+        "owner": { "type": ["string", "null"] },
+        "access_count": { "type": "integer" },
+        "access": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["identity", "rights", "type", "inherited"],
+            "properties": {
+              "identity": { "type": "string" },
+              "rights": { "type": "string" },
+              "type": { "type": "string" },
+              "inherited": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "private_key_candidates_outside_ssh": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["FullName", "Length", "LastWriteTime"],
+        "properties": {
+          "FullName": { "type": "string" },
+          "Length": { "type": "integer" },
+          "LastWriteTime": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "private_key_candidate_count": { "type": "integer" },
+    "env_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["FullName", "Length", "LastWriteTime"],
+        "properties": {
+          "FullName": { "type": "string" },
+          "Length": { "type": "integer" },
+          "LastWriteTime": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "env_file_count": { "type": "integer" },
+    "note": { "type": "string" }
+  }
+}

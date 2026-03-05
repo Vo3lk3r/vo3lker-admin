@@ -1,0 +1,19 @@
+{
+  "allowed_modules": [
+    "dashboard",
+    "runner",
+    "autopilot",
+    "repair"
+  ],
+  "last_commands": [
+    {
+      "ok": true,
+      "module": "runner",
+      "action": "start",
+      "mode": "virtual",
+      "message": "Command accepted (no script mapping required).",
+      "time": "2026-03-04T23:58:30+01:00"
+    }
+  ],
+  "updated_at": "2026-03-04T23:58:30+01:00"
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "93ad90abdd33ce43",
+    "agent": "agk_43b0a08f0c",
+    "text": "tool=search status=ok",
+    "metadata": {
+      "status": "ok"
+    },
+    "vector_hint": "26d86ade2c6489c12191f605beec5816",
+    "created_at": "2026-03-05T12:13:00.466848+00:00"
+  },
+  {
+    "id": "e125854c9c350bf7",
+    "agent": "agk_43b0a08f0c",
+    "text": "tool=sandbox status=failed",
+    "metadata": {
+      "status": "failed"
+    },
+    "vector_hint": "8a05ad55d5035f9479de89751fddaf07",
+    "created_at": "2026-03-05T12:13:00.468213+00:00"
+  }
+]

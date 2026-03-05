@@ -1,0 +1,16 @@
+[
+  {
+    "id": "content_327c3fda87ce",
+    "url": "https://example.com",
+    "status": "fallback",
+    "content": "fallback content for https://example.com: <urlopen error [WinError 10013] Der Zugriff auf einen Socket war aufgrund der Zugriffsrechte des Sockets unzul\u00e4ssig>",
+    "scanned_at": "2026-03-05T16:07:54.502487+00:00"
+  },
+  {
+    "id": "content_df3f5d90a11a",
+    "url": "https://www.iana.org/domains/reserved",
+    "status": "fallback",
+    "content": "fallback content for https://www.iana.org/domains/reserved: <urlopen error [WinError 10013] Der Zugriff auf einen Socket war aufgrund der Zugriffsrechte des Sockets unzul\u00e4ssig>",
+    "scanned_at": "2026-03-05T16:07:54.548933+00:00"
+  }
+]

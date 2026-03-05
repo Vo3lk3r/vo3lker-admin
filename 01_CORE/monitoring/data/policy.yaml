@@ -1,0 +1,11 @@
+sandbox_root: C:\Users\volke\Vo3lk3r
+network_default: off
+allow_destructive: false
+trust:
+  autopilot_min: 0.70
+  network_min: 0.85
+  destructive_min: 0.95
+actions_allowlist: [healthcheck, repo_guardian_preflight, repo_guardian_staged, backup_snapshot, dashboard_stop, dashboard_start, patch_apply]
+destructive:
+  requires_token: true
+  allow_paths: [C:\Users\volke\Vo3lk3r\05_BACKUP]

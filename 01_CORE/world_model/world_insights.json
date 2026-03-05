@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-03-04T23:50:17+01:00",
+  "findings": [],
+  "improvements": [],
+  "decisions_feed": [
+    {
+      "target": "System Brain",
+      "action": "sync_world_context",
+      "priority": 2,
+      "reason": "Refresh Brain context from latest world model."
+    }
+  ]
+}

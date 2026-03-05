@@ -1,0 +1,6 @@
+{
+  "agent_name": "verifier_agent",
+  "purpose": "verify outputs and policy compliance",
+  "tools": ["analysis", "validation"],
+  "permissions": {"network": "off", "sandbox": "workspace", "destructive": "approval_required"}
+}

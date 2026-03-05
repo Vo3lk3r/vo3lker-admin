@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vo3lk3r Workspace Healthcheck Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "workspace",
+    "run_id",
+    "run_dir",
+    "checks",
+    "disk",
+    "tools",
+    "openssh",
+    "system",
+    "summary",
+    "exit_code_policy"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "generated_at": { "type": "string" },
+    "workspace": { "type": "string" },
+    "run_id": { "type": "string" },
+    "run_dir": { "type": "string" },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "status", "message"],
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["pass", "warn", "fail", "unknown"] },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "disk": { "type": "object" },
+    "tools": { "type": "object" },
+    "openssh": { "type": "object" },
+    "system": { "type": "object" },
+    "summary": {
+      "type": "object",
+      "required": ["pass", "warn", "fail", "exit_code"],
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "warn": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "exit_code": { "type": "integer", "enum": [0, 1, 2] }
+      }
+    },
+    "exit_code_policy": {
+      "type": "object",
+      "required": ["pass", "warning", "failure"],
+      "properties": {
+        "pass": { "type": "integer" },
+        "warning": { "type": "integer" },
+        "failure": { "type": "integer" }
+      }
+    }
+  }
+}

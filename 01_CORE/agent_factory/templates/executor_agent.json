@@ -1,0 +1,10 @@
+{
+  "agent_id": "executor_agent",
+  "name": "Executor Agent",
+  "role": "executor",
+  "purpose": "Execute queued safe actions",
+  "allowed_actions": ["healthcheck", "backup", "system_scan", "trust_report"],
+  "risk_ceiling": "med",
+  "entrypoint": "agent.py",
+  "version": "1.0"
+}

@@ -1,0 +1,76 @@
+[
+  {
+    "time": "2026-03-05T00:06:32.181268+00:00",
+    "count": 6,
+    "threshold": 3,
+    "window_minutes": 10,
+    "actions_executed": [
+      {
+        "action": "enable_quarantine",
+        "result": {
+          "ok": true,
+          "quarantine_enabled": true,
+          "quarantine_reason": "incident_threshold_exceeded"
+        }
+      },
+      {
+        "action": "create_incident_ticket",
+        "ticket_id": "TCK-0004"
+      },
+      {
+        "action": "write_alert_log",
+        "result": "logged"
+      }
+    ],
+    "recent_violations": [
+      {
+        "time": "2026-03-04T23:56:40.906886+00:00",
+        "decision": "block",
+        "reason": "action_not_allowlisted",
+        "action": "delete_world"
+      },
+      {
+        "time": "2026-03-04T23:56:40.905638+00:00",
+        "source": "autopilot",
+        "action": "delete_world",
+        "params": {
+          "path": "C:\\Users\\volke\\Vo3lk3r",
+          "network": false,
+          "destructive": false,
+          "write_mb": 0.0,
+          "command": ""
+        },
+        "decision": "block",
+        "reason": "action_not_allowlisted"
+      },
+      {
+        "time": "2026-03-04T23:59:01.451100+00:00",
+        "decision": "block",
+        "reason": "quarantine_action_blocked",
+        "action": "log_rotate",
+        "quarantine_reason": "stability_first"
+      },
+      {
+        "time": "2026-03-04T23:59:01.451706+00:00",
+        "decision": "block",
+        "reason": "quarantine_destructive_blocked",
+        "action": "backup",
+        "quarantine_reason": "stability_first"
+      },
+      {
+        "time": "2026-03-04T23:59:07.011351+00:00",
+        "decision": "block",
+        "reason": "quarantine_action_blocked",
+        "action": "log_rotate",
+        "quarantine_reason": "stability_first"
+      },
+      {
+        "time": "2026-03-04T23:59:16.913820+00:00",
+        "decision": "block",
+        "reason": "quarantine_action_blocked",
+        "action": "log_rotate",
+        "quarantine_reason": "stability_first"
+      }
+    ]
+  }
+]

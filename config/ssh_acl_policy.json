@@ -1,0 +1,4 @@
+{
+  "max_acl_entries": 10,
+  "recommended_identities": ["SYSTEM", "Administrators", "volke"]
+}

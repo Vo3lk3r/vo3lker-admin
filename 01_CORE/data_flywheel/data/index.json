@@ -1,0 +1,14 @@
+{
+  "latest": {
+    "timestamp": "2026-03-05T16:04:32.416766+00:00",
+    "cpu_count": 24,
+    "queue_items": 2,
+    "log_files": 326,
+    "python_modules": 430,
+    "core_dirs": 75,
+    "signal_quality": "high"
+  },
+  "by_day": {
+    "2026-03-05": 2
+  }
+}

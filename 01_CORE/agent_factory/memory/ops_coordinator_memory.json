@@ -1,0 +1,9 @@
+{
+  "agent": "ops_coordinator",
+  "short_term": [],
+  "long_term": {
+    "facts": [],
+    "preferences": [],
+    "history": []
+  }
+}

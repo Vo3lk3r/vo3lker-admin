@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VO3LK3R Autopilot Task",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "task_id",
+    "created_at",
+    "source",
+    "task_type",
+    "title",
+    "payload",
+    "risk_level",
+    "requires_approval",
+    "status",
+    "verification",
+    "log_targets"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "healthcheck",
+        "repo_guardian_preflight",
+        "dashboard_start",
+        "self_test",
+        "queue_worker_once",
+        "system_scan",
+        "status_snapshot",
+        "workflow_evidence",
+        "ticket_evidence",
+        "incident_evidence",
+        "backup",
+        "unknown"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "payload": {
+      "type": "object"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "destructive"
+      ]
+    },
+    "requires_approval": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "planned",
+        "running",
+        "done",
+        "failed",
+        "blocked",
+        "approval_required"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "command_success",
+            "healthcheck_report",
+            "repo_guardian_report",
+            "dashboard_http",
+            "runner_self_test",
+            "log_append",
+            "state_engine_report",
+            "status_snapshot",
+            "workflow_evidence",
+            "ticket_evidence",
+            "incident_evidence"
+          ]
+        }
+      }
+    },
+    "log_targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

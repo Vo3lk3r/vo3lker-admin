@@ -1,0 +1,9 @@
+.pkpi-panel {
+  border: 1px solid #2b3d60;
+  border-radius: 10px;
+  background: #17233a;
+}
+
+#pipelineKpiState {
+  min-height: 220px;
+}

@@ -1,0 +1,22 @@
+{
+  "agent deployment reliability": {
+    "query": "agent deployment reliability",
+    "top_matches": [
+      {
+        "doc_id": "doc_20260305_160245_301611",
+        "score": 0.308607,
+        "metadata": {
+          "source": "seed"
+        }
+      },
+      {
+        "doc_id": "doc_20260305_160245_300851",
+        "score": 0.166667,
+        "metadata": {
+          "source": "seed"
+        }
+      }
+    ],
+    "summary": "VO3LK3R AI OS prioritizes reliability, traceability, and safe automation across operations modules. | Agent factory now supports blueprint generation, code generation, deployment, and evolution pipeline."
+  }
+}

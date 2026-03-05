@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-03-05T00:00:00Z",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "servers": [
+    {
+      "name": "filesystem_mcp",
+      "status": "enabled",
+      "category": "core",
+      "tools": ["read_file", "list_files", "write_file"]
+    },
+    {
+      "name": "github_mcp",
+      "status": "enabled",
+      "category": "core",
+      "tools": ["github", "repo", "issue"]
+    },
+    {
+      "name": "search_mcp",
+      "status": "enabled",
+      "category": "web",
+      "tools": ["search", "web_search"]
+    },
+    {
+      "name": "playwright_mcp",
+      "status": "enabled",
+      "category": "web",
+      "tools": ["browser", "navigate", "screenshot"]
+    },
+    {
+      "name": "qdrant_mcp",
+      "status": "enabled",
+      "category": "data",
+      "tools": ["vector_query", "vector_upsert"]
+    },
+    {
+      "name": "supabase_mcp",
+      "status": "enabled",
+      "category": "data",
+      "tools": ["db_query", "auth", "storage"]
+    },
+    {
+      "name": "sandbox_mcp",
+      "status": "enabled",
+      "category": "execution",
+      "tools": ["run_code", "sandbox_exec"]
+    }
+  ],
+  "tool_routes": {
+    "search": "search_mcp",
+    "read_file": "filesystem_mcp",
+    "browser": "playwright_mcp",
+    "vector_query": "qdrant_mcp"
+  }
+}

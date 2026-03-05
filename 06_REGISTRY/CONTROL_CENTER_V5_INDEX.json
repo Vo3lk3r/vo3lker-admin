@@ -1,0 +1,31 @@
+{
+  "version": "v5",
+  "generated_at": "2026-03-04T22:31:48.5932916+01:00",
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "entries": [
+    {
+      "name": "Startmenue",
+      "script": "01_CORE/ops/vo3lkr.ps1",
+      "befehl": "pwsh -NoProfile -ExecutionPolicy Bypass -File .\\\\01_CORE\\\\ops\\\\vo3lkr.ps1",
+      "zweck": "Startet das deutsche Terminal-Menue"
+    },
+    {
+      "name": "Governance Gate",
+      "script": "01_CORE/ops/vo3lkr_governance_gate.ps1",
+      "befehl": "pwsh -NoProfile -ExecutionPolicy Bypass -File .\\\\01_CORE\\\\ops\\\\vo3lkr_governance_gate.ps1 -Action snapshot_dryrun",
+      "zweck": "Prueft Root/Policy/Token vor Aktionen"
+    },
+    {
+      "name": "Dashboard Builder",
+      "script": "01_CORE/control_center_v5/build_dashboard.ps1",
+      "befehl": "pwsh -NoProfile -ExecutionPolicy Bypass -File .\\\\01_CORE\\\\control_center_v5\\\\build_dashboard.ps1",
+      "zweck": "Erzeugt Dashboard-JSON und Runs-JSON"
+    },
+    {
+      "name": "Dashboard HTML",
+      "script": "01_CORE/control_center_v5/dashboard.html",
+      "befehl": "start .\\\\01_CORE\\\\control_center_v5\\\\dashboard.html",
+      "zweck": "Lokale Visualisierung fuer Logs, Backups und Trust"
+    }
+  ]
+}

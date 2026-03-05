@@ -1,0 +1,639 @@
+{
+  "vision": {
+    "generated_at": "2026-03-05T16:19:38.210223+00:00",
+    "ideas": [
+      {
+        "id": "idea_001",
+        "name": "AI Ops Control Layer",
+        "fit_score": 0.86
+      },
+      {
+        "id": "idea_002",
+        "name": "Autonomous Revenue Copilot",
+        "fit_score": 0.81
+      },
+      {
+        "id": "idea_003",
+        "name": "Knowledge-to-Execution Platform",
+        "fit_score": 0.88
+      }
+    ],
+    "selected_idea": {
+      "id": "idea_003",
+      "name": "Knowledge-to-Execution Platform",
+      "fit_score": 0.88
+    }
+  },
+  "market": {
+    "raw": {
+      "timestamp": "2026-03-05T16:06:06.449656+00:00",
+      "market_volume_index": 62,
+      "competition_index": 41,
+      "demand_proxy_index": 35,
+      "price_pressure_index": 47
+    },
+    "trends": {
+      "trend": "stable",
+      "momentum_score": 28.05
+    },
+    "demand": {
+      "demand_index": 35,
+      "demand_tier": "low"
+    },
+    "pricing": {
+      "price_pressure_index": 47,
+      "pricing_action": "decrease"
+    },
+    "signal": {
+      "composite_score": 25.05,
+      "signal": "bearish"
+    },
+    "opportunities": {
+      "count": 1,
+      "items": [
+        "maintain baseline optimization"
+      ]
+    },
+    "insights": {
+      "generated_at": "2026-03-05T16:06:06.450576+00:00",
+      "narrative": "Trend=stable, demand=low, competition=low, pricing=decrease, signal=bearish.",
+      "opportunities": [
+        "maintain baseline optimization"
+      ],
+      "priority": "normal"
+    }
+  },
+  "content": {
+    "engagement": {
+      "average_engagement_score": 1.0,
+      "per_item_scores": [
+        1,
+        1
+      ]
+    },
+    "topics": {
+      "topics": [
+        {
+          "topic": "fallback",
+          "count": 2
+        },
+        {
+          "topic": "content",
+          "count": 2
+        },
+        {
+          "topic": "urlopen",
+          "count": 2
+        },
+        {
+          "topic": "error",
+          "count": 2
+        },
+        {
+          "topic": "winerror",
+          "count": 2
+        },
+        {
+          "topic": "zugriff",
+          "count": 2
+        },
+        {
+          "topic": "einen",
+          "count": 2
+        },
+        {
+          "topic": "socket",
+          "count": 2
+        },
+        {
+          "topic": "aufgrund",
+          "count": 2
+        },
+        {
+          "topic": "zugriffsrechte",
+          "count": 2
+        },
+        {
+          "topic": "sockets",
+          "count": 2
+        },
+        {
+          "topic": "unzul",
+          "count": 2
+        }
+      ]
+    },
+    "trends": {
+      "direction": "flat",
+      "rising_topics": [
+        "fallback",
+        "content",
+        "urlopen",
+        "error",
+        "winerror"
+      ],
+      "momentum": 1.0
+    },
+    "formats": {
+      "formats": {
+        "long_form": 0,
+        "short_form": 2,
+        "listicle_like": 0
+      },
+      "dominant_format": "short_form"
+    },
+    "hooks": {
+      "hook_score_average": 4.0,
+      "per_item_hook_scores": [
+        4,
+        4
+      ]
+    },
+    "audiences": {
+      "primary_audience": "operators",
+      "topic_focus": [
+        "fallback",
+        "content",
+        "urlopen"
+      ]
+    },
+    "gaps": {
+      "gap_count": 6,
+      "missing_topics": [
+        "agents",
+        "automation",
+        "reliability",
+        "security",
+        "strategy",
+        "telemetry"
+      ]
+    },
+    "briefs": {
+      "generated_at": "2026-03-05T16:07:54.550839+00:00",
+      "briefs": [
+        {
+          "title": "Agents Playbook For operators",
+          "hook": "What breaks first when agents is ignored?",
+          "format": "short_form"
+        },
+        {
+          "title": "Automation Playbook For operators",
+          "hook": "What breaks first when automation is ignored?",
+          "format": "short_form"
+        },
+        {
+          "title": "Reliability Playbook For operators",
+          "hook": "What breaks first when reliability is ignored?",
+          "format": "short_form"
+        },
+        {
+          "title": "Security Playbook For operators",
+          "hook": "What breaks first when security is ignored?",
+          "format": "short_form"
+        },
+        {
+          "title": "Strategy Playbook For operators",
+          "hook": "What breaks first when strategy is ignored?",
+          "format": "short_form"
+        }
+      ]
+    }
+  },
+  "distribution": {
+    "channels": {
+      "channels": [
+        {
+          "name": "blog",
+          "enabled": true,
+          "priority": 1
+        },
+        {
+          "name": "linkedin",
+          "enabled": true,
+          "priority": 2
+        },
+        {
+          "name": "x",
+          "enabled": true,
+          "priority": 3
+        },
+        {
+          "name": "newsletter",
+          "enabled": true,
+          "priority": 2
+        }
+      ],
+      "active_count": 4
+    },
+    "schedule": {
+      "count": 4,
+      "slots": [
+        {
+          "channel": "blog",
+          "scheduled_at": "2026-03-05T16:24:31.976911+00:00"
+        },
+        {
+          "channel": "linkedin",
+          "scheduled_at": "2026-03-05T16:39:31.976911+00:00"
+        },
+        {
+          "channel": "newsletter",
+          "scheduled_at": "2026-03-05T16:54:31.976911+00:00"
+        },
+        {
+          "channel": "x",
+          "scheduled_at": "2026-03-05T17:09:31.976911+00:00"
+        }
+      ]
+    },
+    "uploads": {
+      "queued_uploads": 4,
+      "uploads": [
+        {
+          "channel": "blog",
+          "scheduled_at": "2026-03-05T16:24:31.976911+00:00",
+          "status": "queued",
+          "payload_size": 145,
+          "seo_slug": "vo3lk3r-ai-os-weekly-update"
+        },
+        {
+          "channel": "linkedin",
+          "scheduled_at": "2026-03-05T16:39:31.976911+00:00",
+          "status": "queued",
+          "payload_size": 174,
+          "seo_slug": "vo3lk3r-ai-os-weekly-update"
+        },
+        {
+          "channel": "newsletter",
+          "scheduled_at": "2026-03-05T16:54:31.976911+00:00",
+          "status": "queued",
+          "payload_size": 145,
+          "seo_slug": "vo3lk3r-ai-os-weekly-update"
+        },
+        {
+          "channel": "x",
+          "scheduled_at": "2026-03-05T17:09:31.976911+00:00",
+          "status": "queued",
+          "payload_size": 174,
+          "seo_slug": "vo3lk3r-ai-os-weekly-update"
+        }
+      ]
+    },
+    "cross_posts": {
+      "cross_posts": [
+        {
+          "origin": "blog",
+          "targets": [
+            "linkedin",
+            "x"
+          ],
+          "status": "ready"
+        },
+        {
+          "origin": "linkedin",
+          "targets": [
+            "blog"
+          ],
+          "status": "ready"
+        },
+        {
+          "origin": "newsletter",
+          "targets": [
+            "blog"
+          ],
+          "status": "ready"
+        },
+        {
+          "origin": "x",
+          "targets": [
+            "blog"
+          ],
+          "status": "ready"
+        }
+      ],
+      "count": 4
+    },
+    "amplification": {
+      "amplification_actions": 5,
+      "plays": [
+        {
+          "channel": "linkedin",
+          "action": "boost",
+          "origin": "blog"
+        },
+        {
+          "channel": "x",
+          "action": "boost",
+          "origin": "blog"
+        },
+        {
+          "channel": "blog",
+          "action": "boost",
+          "origin": "linkedin"
+        },
+        {
+          "channel": "blog",
+          "action": "boost",
+          "origin": "newsletter"
+        },
+        {
+          "channel": "blog",
+          "action": "boost",
+          "origin": "x"
+        }
+      ]
+    },
+    "routing": {
+      "routes": [
+        {
+          "channel": "linkedin",
+          "funnel": "acquisition_funnel",
+          "status": "routed"
+        },
+        {
+          "channel": "x",
+          "funnel": "acquisition_funnel",
+          "status": "routed"
+        },
+        {
+          "channel": "blog",
+          "funnel": "education_funnel",
+          "status": "routed"
+        },
+        {
+          "channel": "blog",
+          "funnel": "education_funnel",
+          "status": "routed"
+        },
+        {
+          "channel": "blog",
+          "funnel": "education_funnel",
+          "status": "routed"
+        }
+      ],
+      "count": 5
+    },
+    "analytics": {
+      "queued_uploads": 4,
+      "routed_actions": 5,
+      "boost_actions": 5,
+      "throughput_score": 4.6,
+      "health": "good"
+    }
+  },
+  "growth": {
+    "traffic": {
+      "total_sessions": 4200,
+      "sources": {
+        "organic": 2100,
+        "paid": 1400,
+        "direct": 700
+      },
+      "bounce_rate": 49.5,
+      "traffic_quality": "medium"
+    },
+    "conversions": {
+      "signups": 250,
+      "purchases": 70,
+      "signup_rate": 5.95,
+      "purchase_rate": 1.67
+    },
+    "funnel": {
+      "top_source": "organic",
+      "bottleneck": "activation",
+      "funnel_health": "watch"
+    },
+    "experiments": {
+      "count": 2,
+      "experiments": [
+        "onboarding sequence test",
+        "activation checklist test"
+      ]
+    },
+    "viral": {
+      "k_factor": 0.138,
+      "loop_state": "active"
+    },
+    "retention": {
+      "retention_30d": 33.0,
+      "retention_action": "optimize onboarding milestones"
+    },
+    "monetization": {
+      "arpu": 42.5,
+      "monetization_move": "hold"
+    },
+    "audiences": {
+      "segments": [
+        "seo_intent_users",
+        "high_intent_signups",
+        "checkout_dropoff_users"
+      ],
+      "count": 3
+    },
+    "campaigns": {
+      "campaigns": [
+        {
+          "segment": "seo_intent_users",
+          "campaign": "seo_intent_users_campaign",
+          "linked_experiment": "onboarding sequence test"
+        },
+        {
+          "segment": "high_intent_signups",
+          "campaign": "high_intent_signups_campaign",
+          "linked_experiment": "onboarding sequence test"
+        },
+        {
+          "segment": "checkout_dropoff_users",
+          "campaign": "checkout_dropoff_users_campaign",
+          "linked_experiment": "onboarding sequence test"
+        }
+      ],
+      "count": 3
+    },
+    "analytics": {
+      "growth_score": 72.8,
+      "arpu": 42.5,
+      "traffic_quality": "medium",
+      "retention_30d": 33.0
+    },
+    "optimizer": {
+      "priority": "normal",
+      "actions": [
+        "address_activation",
+        "onboarding sequence test",
+        "activation checklist test",
+        "optimize onboarding milestones",
+        "hold"
+      ]
+    }
+  },
+  "revenue": {
+    "offers": {
+      "offers": [
+        {
+          "id": "starter",
+          "name": "Starter",
+          "base_price": 39.0,
+          "type": "subscription"
+        },
+        {
+          "id": "scale",
+          "name": "Scale",
+          "base_price": 89.0,
+          "type": "subscription"
+        },
+        {
+          "id": "ops_kit",
+          "name": "Ops Kit",
+          "base_price": 24.0,
+          "type": "digital_product"
+        }
+      ],
+      "count": 3
+    },
+    "pricing": {
+      "offers": [
+        {
+          "id": "starter",
+          "name": "Starter",
+          "base_price": 39.0,
+          "type": "subscription",
+          "final_price": 39.0
+        },
+        {
+          "id": "scale",
+          "name": "Scale",
+          "base_price": 89.0,
+          "type": "subscription",
+          "final_price": 89.0
+        },
+        {
+          "id": "ops_kit",
+          "name": "Ops Kit",
+          "base_price": 24.0,
+          "type": "digital_product",
+          "final_price": 24.0
+        }
+      ],
+      "demand_factor": 1.03
+    },
+    "funnels": {
+      "funnels": [
+        {
+          "offer_id": "starter",
+          "funnel": "webinar_checkout",
+          "status": "active"
+        },
+        {
+          "offer_id": "scale",
+          "funnel": "webinar_checkout",
+          "status": "active"
+        },
+        {
+          "offer_id": "ops_kit",
+          "funnel": "lead_checkout",
+          "status": "active"
+        }
+      ],
+      "count": 3
+    },
+    "products": {
+      "products": [
+        {
+          "sku": "ai_ops_pack",
+          "name": "AI Ops Pack",
+          "unit_cost": 9.0
+        },
+        {
+          "sku": "growth_playbook",
+          "name": "Growth Playbook",
+          "unit_cost": 5.0
+        },
+        {
+          "sku": "exec_templates",
+          "name": "Execution Templates",
+          "unit_cost": 4.0
+        }
+      ],
+      "count": 3
+    },
+    "checkout": {
+      "orders": 430,
+      "successful_orders": 404,
+      "gross_revenue": 25856.0
+    },
+    "conversions": {
+      "conversion_rate": 93.95,
+      "action": "maintain",
+      "funnel_count": 3
+    },
+    "affiliate": {
+      "affiliate_gross": 5248.0,
+      "affiliate_commission": 1102.08,
+      "affiliate_net": 4145.92
+    },
+    "upsells": {
+      "upsell_orders": 80,
+      "upsell_revenue": 2320.0,
+      "take_rate": 0.2
+    },
+    "subscriptions": {
+      "active_subscriptions": 720,
+      "new_subscriptions": 110,
+      "churn_rate": 0.033,
+      "net_growth": 87
+    },
+    "traffic": {
+      "visitors": 21000,
+      "avg_offer_price": 50.67,
+      "value_per_visitor": 1.126
+    },
+    "retention": {
+      "retention_30d": 37.0,
+      "retention_action": "improve onboarding and education"
+    },
+    "customers": {
+      "active_customers": 2900,
+      "customer_health": "strong"
+    },
+    "revenue": {
+      "total_revenue": 32321.92,
+      "checkout_revenue": 25856.0,
+      "mrr_proxy": 24480.0
+    },
+    "profit": {
+      "profit": 27141.92,
+      "margin_percent": 83.97,
+      "action": "scale"
+    }
+  },
+  "economy": {
+    "revenue_total": 32321.92,
+    "profit_value": 27141.92,
+    "profit_efficiency_percent": 83.97,
+    "growth_score": 72.8
+  },
+  "flywheel": {
+    "status": "ok",
+    "learning_rate": 0.09,
+    "refresh_interval_minutes": 32,
+    "last_action": "stabilized"
+  },
+  "strategy": {
+    "focus": "stabilize",
+    "priorities": [
+      "reduce risk and improve process quality",
+      "double down on Knowledge-to-Execution Platform",
+      "tighten distribution and conversion loops",
+      "increase retention-driven monetization"
+    ],
+    "current_growth_score": 72.8,
+    "current_revenue_total": 32321.92
+  },
+  "governor": {
+    "risk_level": "medium",
+    "approved_next_cycle": true,
+    "governance_note": "focus=stabilize flywheel=ok"
+  },
+  "cycle_timestamp": "2026-03-05T16:19:38.210886+00:00"
+}

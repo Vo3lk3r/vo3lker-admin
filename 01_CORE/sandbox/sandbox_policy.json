@@ -1,0 +1,44 @@
+{
+  "root": "C:\\Users\\volke\\Vo3lk3r",
+  "default_deny": true,
+  "allowed_command_regex": [
+    "(?i)^Get-Content$",
+    "(?i)^Set-Content$",
+    "(?i)^Add-Content$",
+    "(?i)^New-Item$",
+    "(?i)^Get-ChildItem$",
+    "(?i)^Test-Path$",
+    "(?i)^pwsh$",
+    "(?i)^python$",
+    "(?i)^py$",
+    "(?i)^rg$"
+  ],
+  "blocked_path_prefixes": [
+    "C:\\Windows\\",
+    "C:\\Program Files\\",
+    "C:\\Program Files (x86)\\",
+    "C:\\Users\\",
+    "HKLM:\\",
+    "HKCU:\\",
+    "HKEY_"
+  ],
+  "network": {
+    "default_off": true,
+    "token_prefix": "NETWORK_OK:"
+  },
+  "destructive": {
+    "default_off": true,
+    "approval_token": "APPROVE_DESTRUCTIVE_STEP",
+    "command_regex": "(?i)(remove-item|\\bdel\\b|\\brd\\b|rmdir|rename-item|move-item|format-volume|clear-content|erase\\b|attrib\\s+[-+]r)",
+    "allowlist": [
+      {
+        "command_regex": "(?i)^Remove-Item$",
+        "path_regex": "^C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\sandbox_temp\\\\.*"
+      },
+      {
+        "command_regex": "(?i)^Move-Item$",
+        "path_regex": "^C:\\\\Users\\\\volke\\\\Vo3lk3r\\\\04_OUTPUT\\\\sandbox_temp\\\\.*"
+      }
+    ]
+  }
+}

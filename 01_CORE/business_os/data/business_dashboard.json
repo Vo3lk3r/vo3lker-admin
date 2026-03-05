@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-03-05T16:15:21.581833+00:00",
+  "mission": "Build a resilient AI-native business operating system.",
+  "ready_strategy_feeds": 5,
+  "critical_modules_online": 5,
+  "process_health": "good",
+  "performance_score": 84.7,
+  "risk_level": "low",
+  "analytics": {
+    "performance": {
+      "growth_score": 72.8,
+      "distribution_throughput": 4.6,
+      "revenue_total": 30279.88,
+      "business_performance_score": 84.7
+    },
+    "automation_executed": 1,
+    "resource_allocation": {
+      "automation_budget_share": 0.31,
+      "growth_budget_share": 0.4,
+      "reserve_budget_share": 0.29
+    },
+    "health": "good"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "workspace_root": "C:\\Users\\volke\\Vo3lk3r",
+  "interval_seconds": 20,
+  "timeout_seconds": 5,
+  "port_file": "01_CORE\\monitoring\\logs\\port.txt",
+  "ensure_dashboard_script": "01_CORE\\monitoring\\scripts\\ensure_dashboard.ps1",
+  "log_file": "01_CORE\\monitoring\\logs\\recovery.log",
+  "checks": [
+    {
+      "service": "dashboard_api",
+      "path": "/api/status"
+    },
+    {
+      "service": "runner",
+      "path": "/api/runners"
+    },
+    {
+      "service": "queue_worker",
+      "path": "/api/queue"
+    }
+  ]
+}

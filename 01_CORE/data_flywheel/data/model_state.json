@@ -1,0 +1,5 @@
+{
+  "learning_rate": 0.09,
+  "refresh_interval_minutes": 32,
+  "last_action": "stabilized"
+}

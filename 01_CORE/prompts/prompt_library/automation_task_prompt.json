@@ -1,0 +1,8 @@
+{
+  "name": "automation_task_prompt",
+  "purpose": "Generate safe automation tasks with policy-aware payload.",
+  "input": {
+    "queue_size": 7
+  },
+  "template": "Generate a low-risk task for system stability with network=false and destructive=false."
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "meta_governor",
+    "role": "planner_guard_orchestrator",
+    "state": "ready"
+  },
+  {
+    "id": "codex_runner",
+    "role": "execution",
+    "state": "ready"
+  },
+  {
+    "id": "automation_runner",
+    "role": "execution",
+    "state": "ready"
+  },
+  {
+    "id": "patch_engine_runner",
+    "role": "patch",
+    "state": "ready"
+  },
+  {
+    "id": "repo_guardian_runner",
+    "role": "guard",
+    "state": "ready"
+  }
+]

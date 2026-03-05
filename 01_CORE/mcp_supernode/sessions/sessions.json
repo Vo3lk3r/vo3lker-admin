@@ -1,0 +1,62 @@
+{
+  "planner:test": {
+    "session_id": "planner:test",
+    "agent": "planner",
+    "created_at": "2026-03-05T12:04:35.775930+00:00",
+    "updated_at": "2026-03-05T12:04:35.776155+00:00",
+    "tokens_used": 4,
+    "context": {
+      "foo": "bar"
+    }
+  },
+  "planner:http": {
+    "session_id": "planner:http",
+    "agent": "planner",
+    "created_at": "2026-03-05T12:05:21.278542+00:00",
+    "updated_at": "2026-03-05T12:05:21.279474+00:00",
+    "tokens_used": 11,
+    "context": {
+      "last_tool": "search",
+      "last_server": "search",
+      "last_status": "accepted"
+    }
+  },
+  "planner:default": {
+    "session_id": "planner:default",
+    "agent": "planner",
+    "created_at": "2026-03-05T12:05:21.371948+00:00",
+    "updated_at": "2026-03-05T12:05:21.372867+00:00",
+    "tokens_used": 24,
+    "context": {
+      "last_tool": "read_file",
+      "last_status": "blocked",
+      "block_reason": "system_path_blocked"
+    }
+  },
+  "agt_c4ccf15836:runtime": {
+    "session_id": "agt_c4ccf15836:runtime",
+    "agent": "agt_c4ccf15836",
+    "created_at": "2026-03-05T12:10:23.955772+00:00",
+    "updated_at": "2026-03-05T12:10:23.957946+00:00",
+    "tokens_used": 13,
+    "context": {
+      "source": "agent_runtime",
+      "last_tool": "search",
+      "last_server": "search",
+      "last_status": "accepted"
+    }
+  },
+  "agk_43b0a08f0c:kernel": {
+    "session_id": "agk_43b0a08f0c:kernel",
+    "agent": "agk_43b0a08f0c",
+    "created_at": "2026-03-05T12:13:00.463060+00:00",
+    "updated_at": "2026-03-05T12:13:00.464481+00:00",
+    "tokens_used": 13,
+    "context": {
+      "source": "agent_kernel",
+      "last_tool": "search",
+      "last_server": "search",
+      "last_status": "accepted"
+    }
+  }
+}

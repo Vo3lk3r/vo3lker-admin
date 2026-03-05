@@ -1,0 +1,24 @@
+{
+  "projects": [
+    {
+      "id": "vo3lkr_ai_os",
+      "name": "VO3LK3R AI OS",
+      "goals": [
+        "autonomous system",
+        "automation platform",
+        "safe operations"
+      ],
+      "tasks": [
+        "maintain control center",
+        "stabilize runner execution",
+        "improve trust telemetry"
+      ],
+      "dependencies": [
+        "system_graph",
+        "trust_engine",
+        "runner_system"
+      ],
+      "progress": 0.68
+    }
+  ]
+}

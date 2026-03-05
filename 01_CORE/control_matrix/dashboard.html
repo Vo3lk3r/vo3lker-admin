@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VO3LK3R Control Matrix</title>
+  <link rel="stylesheet" href="/static/guardian_tab.css">
+  <link rel="stylesheet" href="/static/agent_factory_tab.css">
+  <link rel="stylesheet" href="/static/agent_activity_tab.css">
+  <link rel="stylesheet" href="/static/agent_output_viewer.css">
+  <link rel="stylesheet" href="/static/agent_kpi_tab.css">
+  <link rel="stylesheet" href="/static/pipeline_kpi_tab.css">
+  <link rel="stylesheet" href="/static/content_factory_tab.css">
+  <link rel="stylesheet" href="/static/run_topics_tab.css">
+  <link rel="stylesheet" href="/static/restore_tab.css">
+  <style>
+    :root {
+      --bg: #06110b;
+      --panel: #0d1d14;
+      --line: #1f4531;
+      --text: #d5f2df;
+      --muted: #8cb5a1;
+      --accent: #39d98a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Segoe UI Variable Text", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, #123222, var(--bg) 55%);
+    }
+    header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    #updated { color: var(--muted); font-size: 12px; }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 0 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .tab-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    main {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 180px;
+    }
+    h2 { margin: 0 0 10px 0; font-size: 15px; color: var(--accent); }
+    .cc-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .cc-btn {
+      border: 1px solid var(--line);
+      background: #143322;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .cc-btn:hover { border-color: var(--accent); }
+    .cc-input, .cc-select {
+      border: 1px solid var(--line);
+      background: #0a1711;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      min-width: 200px;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VO3LK3R Control Matrix</h1>
+    <div id="updated">refreshing...</div>
+  </header>
+  <nav>
+    <button class="tab-btn active" data-tab="overviewTab">Overview</button>
+    <button class="tab-btn" data-tab="systemTab">System</button>
+    <button class="tab-btn" data-tab="runnerTab">Runners</button>
+    <button class="tab-btn" data-tab="queueTab">Queue</button>
+    <button class="tab-btn" data-tab="recoveryTab">Recovery</button>
+    <button class="tab-btn" data-tab="factoryTab">Factory</button>
+    <button class="tab-btn" data-tab="guardianTab">Guardian</button>
+    <button class="tab-btn" data-tab="agentFactoryTab">Agent Factory</button>
+    <button class="tab-btn" data-tab="agentActivityTab">Agent Activity</button>
+    <button class="tab-btn" data-tab="agentOutputsTab">Agent Outputs</button>
+    <button class="tab-btn" data-tab="agentKpiTab">Agent KPIs</button>
+    <button class="tab-btn" data-tab="pipelineKpiTab">Pipeline KPI</button>
+    <button class="tab-btn" data-tab="contentFactoryTab">Content Factory</button>
+    <button class="tab-btn" data-tab="runTopicsTab">Run Topics</button>
+    <button class="tab-btn" data-tab="restoreTab">Restore</button>
+  </nav>
+
+  <div id="overviewTab" class="tab-page active">
+    <main>
+      <section>
+        <h2>System Status</h2>
+        <pre id="systemStatus">loading...</pre>
+      </section>
+      <section>
+        <h2>Agents</h2>
+        <pre id="agents">loading...</pre>
+      </section>
+      <section>
+        <h2>Tickets</h2>
+        <pre id="tickets">loading...</pre>
+      </section>
+      <section>
+        <h2>Workflow Activity</h2>
+        <pre id="workflowActivity">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="systemTab" class="tab-page">
+    <main>
+      <section>
+        <h2>System Metrics</h2>
+        <pre id="sysMetrics">loading...</pre>
+      </section>
+      <section>
+        <h2>Logs Panel</h2>
+        <div class="cc-row">
+          <select id="sysLogName" class="cc-select">
+            <option value="server">server.log</option>
+            <option value="runner">runner.log</option>
+            <option value="self_heal">self_heal.log</option>
+            <option value="recovery">recovery.log</option>
+          </select>
+          <input id="sysLogLines" class="cc-input" type="number" min="20" max="1000" value="150">
+          <button id="sysLogRefreshBtn" class="cc-btn">Refresh Log</button>
+        </div>
+        <pre id="sysLogPanel">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="runnerTab" class="tab-page">
+    <main>
+      <section>
+        <h2>Runner Controls</h2>
+        <div class="cc-row">
+          <button id="runnerStartBtn" class="cc-btn">Start</button>
+          <button id="runnerStopBtn" class="cc-btn">Stop</button>
+          <button id="runnerStatusBtn" class="cc-btn">Status</button>
+        </div>
+        <pre id="runnerActionResult">ready</pre>
+      </section>
+      <section>
+        <h2>Runner Status</h2>
+        <pre id="runnerStatusPanel">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="queueTab" class="tab-page">
+    <main>
+      <section>
+        <h2>Queue Jobs</h2>
+        <div class="cc-row">
+          <button id="queueRefreshBtn" class="cc-btn">Refresh Jobs</button>
+          <button id="queueRunWorkerBtn" class="cc-btn">Run Worker</button>
+        </div>
+        <pre id="queueActionResult">ready</pre>
+      </section>
+      <section>
+        <h2>Queue Data</h2>
+        <pre id="queueJobsPanel">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="recoveryTab" class="tab-page">
+    <main>
+      <section>
+        <h2>Recovery Actions</h2>
+        <div class="cc-row">
+          <button id="recoveryRestartDashboardBtn" class="cc-btn">Restart Dashboard</button>
+          <button id="recoveryRestartRunnersBtn" class="cc-btn">Restart Runners</button>
+          <button id="recoveryRefreshBtn" class="cc-btn">Refresh</button>
+        </div>
+        <pre id="recoveryActionResult">ready</pre>
+      </section>
+      <section>
+        <h2>Recovery Status</h2>
+        <pre id="recoveryStatusPanel">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="factoryTab" class="tab-page">
+    <main>
+      <section>
+        <h2>Factory Topic Run</h2>
+        <div class="cc-row">
+          <input id="factoryTopicInput" class="cc-input" type="text" placeholder="AI BUSINESS LAB">
+          <button id="factoryRunBtn" class="cc-btn">Run Topic</button>
+          <button id="factoryRefreshBtn" class="cc-btn">Refresh</button>
+        </div>
+        <pre id="factoryActionResult">ready</pre>
+      </section>
+      <section>
+        <h2>Factory Last Run</h2>
+        <pre id="factoryLastRunPanel">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="guardianTab" class="tab-page">
+    <main>
+      <section class="guardian-panel">
+        <h2>Guardian Status</h2>
+        <div id="guardianStatusBadge" class="guardian-badge">UNKNOWN</div>
+        <pre id="guardianStatus">loading...</pre>
+        <div class="guardian-actions">
+          <button id="quarantineOnBtn" class="guardian-btn">Quarantine ON</button>
+          <button id="quarantineOffBtn" class="guardian-btn">Quarantine OFF</button>
+        </div>
+      </section>
+      <section class="guardian-panel">
+        <h2>Allowlist</h2>
+        <pre id="guardianAllowlist">loading...</pre>
+      </section>
+      <section class="guardian-panel">
+        <h2>Violations (Last 20)</h2>
+        <pre id="guardianViolations">loading...</pre>
+      </section>
+      <section class="guardian-panel">
+        <h2>Recent Audit Events</h2>
+        <pre id="guardianAudit">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="agentFactoryTab" class="tab-page">
+    <main>
+      <section class="af-panel af-status">
+        <h2>Factory Controls</h2>
+        <div class="af-guardian-row">
+          <span>Guardian Quarantine:</span>
+          <span id="afGuardianBadge" class="af-badge unknown">UNKNOWN</span>
+        </div>
+        <div class="af-controls">
+          <label for="afBuildRequestId">Build Request ID</label>
+          <input id="afBuildRequestId" type="text" placeholder="REQ-YYYYMMDD-0001">
+          <button id="afBuildBtn" class="af-btn">Build</button>
+        </div>
+        <div class="af-controls">
+          <label for="afAgentId">Agent ID (Deploy/Stop)</label>
+          <input id="afAgentId" type="text" placeholder="agent_id">
+          <button id="afDeployBtn" class="af-btn">Deploy</button>
+          <button id="afStopBtn" class="af-btn">Stop</button>
+        </div>
+        <div class="af-controls">
+          <button id="afRefreshBtn" class="af-btn">Refresh</button>
+        </div>
+        <pre id="afActionResult">ready</pre>
+      </section>
+
+      <section class="af-panel">
+        <h2>Requests</h2>
+        <div class="af-table-wrap">
+          <table class="af-table" id="afRequestsTable">
+            <thead>
+              <tr>
+                <th>request_id</th>
+                <th>agent_name</th>
+                <th>role</th>
+                <th>status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="af-panel">
+        <h2>Registry</h2>
+        <div class="af-table-wrap">
+          <table class="af-table" id="afRegistryTable">
+            <thead>
+              <tr>
+                <th>agent_id</th>
+                <th>role</th>
+                <th>status</th>
+                <th>version</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="agentActivityTab" class="tab-page">
+    <main>
+      <section class="aa-panel aa-controls">
+        <h2>Activity Controls</h2>
+        <div class="aa-row">
+          <label for="aaAgentSelect">Agent</label>
+          <select id="aaAgentSelect"></select>
+          <label for="aaSearch">Search</label>
+          <input id="aaSearch" type="text" placeholder="event, level, text">
+          <button id="aaRefreshBtn" class="aa-btn">Refresh</button>
+        </div>
+        <div class="aa-badges">
+          <span id="aaWarnBadge" class="aa-badge warn">WARN 0</span>
+          <span id="aaErrorBadge" class="aa-badge error">ERROR 0</span>
+        </div>
+      </section>
+      <section class="aa-panel">
+        <h2>Live Activity</h2>
+        <pre id="aaLogViewer">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="agentOutputsTab" class="tab-page">
+    <main>
+      <section class="aov-panel aov-controls">
+        <h2>Output Controls</h2>
+        <div class="aov-row">
+          <label for="aovAgentSelect">Agent</label>
+          <select id="aovAgentSelect"></select>
+          <button id="aovRefreshBtn" class="aov-btn">Refresh</button>
+        </div>
+      </section>
+      <section class="aov-panel">
+        <h2>Files</h2>
+        <div id="aovFileList" class="aov-file-list"></div>
+      </section>
+      <section class="aov-panel aov-preview">
+        <h2>Preview</h2>
+        <div class="aov-row">
+          <label for="aovSearch">Search</label>
+          <input id="aovSearch" type="text" placeholder="Find text in preview">
+        </div>
+        <pre id="aovPreview">Select a file to preview.</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="agentKpiTab" class="tab-page">
+    <main>
+      <section class="kpi-panel kpi-summary">
+        <h2>Agent KPI Board</h2>
+        <pre id="kpiGeneratedAt">loading...</pre>
+      </section>
+      <section class="kpi-panel">
+        <h2>Per-Agent KPIs</h2>
+        <div class="kpi-table-wrap">
+          <table class="kpi-table" id="kpiTable">
+            <thead>
+              <tr>
+                <th>agent_id</th>
+                <th>status</th>
+                <th>outputs/day</th>
+                <th>errors/day</th>
+                <th>last_active</th>
+                <th>uptime</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="pipelineKpiTab" class="tab-page">
+    <main>
+      <section class="pkpi-panel">
+        <h2>Pipeline KPI</h2>
+        <pre id="pipelineKpiState">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="contentFactoryTab" class="tab-page">
+    <main>
+      <section class="cf-panel cf-controls">
+        <h2>Factory Run</h2>
+        <div class="cf-row">
+          <label for="cfTopicInput">Topic</label>
+          <input id="cfTopicInput" type="text" placeholder="AI Creator System">
+          <button id="cfRunBtn" class="cf-btn">Run</button>
+        </div>
+        <pre id="cfRunStatus">ready</pre>
+      </section>
+      <section class="cf-panel">
+        <h2>Last Run</h2>
+        <pre id="cfLastRun">loading...</pre>
+      </section>
+      <section class="cf-panel">
+        <h2>KPI</h2>
+        <pre id="cfKpi">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="runTopicsTab" class="tab-page">
+    <main>
+      <section class="rt-panel rt-controls">
+        <h2>Fixed Topics</h2>
+        <pre id="rtTopics">loading...</pre>
+        <div class="rt-row">
+          <button id="rtStartBtn" class="rt-btn">Start</button>
+          <button id="rtStopBtn" class="rt-btn rt-btn-danger">Stop</button>
+          <span id="rtRunId" class="rt-run-id"></span>
+        </div>
+      </section>
+      <section class="rt-panel">
+        <h2>Live Progress</h2>
+        <pre id="rtStatus">waiting...</pre>
+        <pre id="rtLogViewer">no run started</pre>
+      </section>
+      <section class="rt-panel">
+        <h2>Results</h2>
+        <pre id="rtResults">loading...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="restoreTab" class="tab-page">
+    <main>
+      <section class="rst-panel rst-controls">
+        <h2>Restore Controls</h2>
+        <div class="rst-row">
+          <button id="rstRefreshBtn" class="rst-btn">Refresh Backups</button>
+          <button id="rstRestoreBtn" class="rst-btn danger">Restore Selected</button>
+        </div>
+        <pre id="rstStatus">ready</pre>
+      </section>
+      <section class="rst-panel">
+        <h2>Backups</h2>
+        <div id="rstBackupList" class="rst-list"></div>
+      </section>
+      <section class="rst-panel">
+        <h2>Last Restore Result</h2>
+        <pre id="rstLastResult">loading...</pre>
+      </section>
+    </main>
+  </div>
+  <script src="/telemetry_client.js"></script>
+  <script src="/static/guardian_tab.js"></script>
+  <script src="/static/agent_factory_tab.js"></script>
+  <script src="/static/agent_activity_tab.js"></script>
+  <script src="/static/agent_output_viewer.js"></script>
+  <script src="/static/agent_kpi_tab.js"></script>
+  <script src="/static/pipeline_kpi_tab.js"></script>
+  <script src="/static/content_factory_tab.js"></script>
+  <script src="/static/run_topics_tab.js"></script>
+  <script src="/static/restore_tab.js"></script>
+  <script src="/static/system_tab.js"></script>
+  <script src="/static/runner_tab.js"></script>
+  <script src="/static/queue_tab.js"></script>
+  <script src="/static/recovery_tab.js"></script>
+  <script src="/static/factory_tab.js"></script>
+</body>
+</html>

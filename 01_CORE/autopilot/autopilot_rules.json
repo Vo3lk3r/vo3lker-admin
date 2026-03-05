@@ -1,0 +1,44 @@
+{
+  "interval_seconds": 20,
+  "dashboard_timeout_seconds": 4,
+  "idle_minutes": 5,
+  "error_scan_tail_lines": 200,
+  "error_patterns": [
+    " error ",
+    "exception",
+    "traceback",
+    "failed",
+    "connection refused",
+    "not found"
+  ],
+  "topics_default": [
+    "AI BUSINESS LAB",
+    "DIGITAL MONEY MAP",
+    "HIDDEN HISTORY"
+  ],
+  "cooldowns_seconds": {
+    "queue_worker": 60,
+    "recovery": 90,
+    "factory": 900,
+    "repair": 600
+  },
+  "paths": {
+    "port_file": "01_CORE\\monitoring\\logs\\port.txt",
+    "queue_file": "01_CORE\\queue\\queue.json",
+    "queue_worker_script": "01_CORE\\monitoring\\scripts\\queue_worker.ps1",
+    "recovery_script": "05_SCRIPTS\\vo3lkr_recovery.ps1",
+    "factory_script": "05_SCRIPTS\\vo3lkr_content_factory.ps1",
+    "repair_script": "01_CORE\\repair\\self_repair_engine.py"
+  },
+  "idle_logs": [
+    "01_CORE\\monitoring\\logs\\server.log",
+    "01_CORE\\monitoring\\logs\\runner.log",
+    "01_CORE\\monitoring\\logs\\queue.log"
+  ],
+  "error_logs": [
+    "01_CORE\\monitoring\\logs\\server.log",
+    "01_CORE\\monitoring\\logs\\runner.log",
+    "01_CORE\\monitoring\\logs\\self_heal.log",
+    "01_CORE\\monitoring\\logs\\recovery.log"
+  ]
+}
