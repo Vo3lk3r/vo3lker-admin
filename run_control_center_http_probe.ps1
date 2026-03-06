@@ -7,6 +7,8 @@ Set-StrictMode -Version Latest
 $workspace = $PSScriptRoot
 $logsDir = Join-Path $workspace "01_CORE\monitoring\logs"
 $portFile = Join-Path $logsDir "port.txt"
+$serverErrLog = Join-Path $logsDir "server.err.log"
+$runtimeLog = Join-Path $logsDir "control_center_runtime.log"
 if (-not (Test-Path -LiteralPath $portFile -PathType Leaf)) {
   throw "Port-Datei fehlt: $portFile"
 }
@@ -23,6 +25,22 @@ $targets = @(
   "/api/dashboard",
   "/api/control-center"
 )
+
+function Get-RecentLogTail {
+  param(
+    [string]$Path,
+    [int]$Lines = 30
+  )
+
+  if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+    return @()
+  }
+  try {
+    return @(Get-Content -LiteralPath $Path -Tail $Lines -ErrorAction Stop)
+  } catch {
+    return @()
+  }
+}
 
 $results = foreach ($path in $targets) {
   $uri = "http://127.0.0.1:$port$path"
@@ -42,12 +60,35 @@ $results = foreach ($path in $targets) {
   }
 }
 
-$overall = if (@($results | Where-Object { -not $_.ok }).Count -gt 0) { "warn" } else { "ok" }
+$allHttpOk = @($results | Where-Object { -not $_.ok }).Count -eq 0
+$runtimeTail = Get-RecentLogTail -Path $runtimeLog
+$serverErrTail = Get-RecentLogTail -Path $serverErrLog
+$fallbackReason = $null
+$fallbackStatus = "warn"
+
+if (-not $allHttpOk) {
+  if (@($serverErrTail | Where-Object { $_ -match "pydantic-core version .* incompatible" }).Count -gt 0) {
+    $fallbackReason = "runtime_dependency_mismatch"
+    $fallbackStatus = "warn"
+  } elseif (@($runtimeTail | Where-Object { $_ -match "app_startup" }).Count -gt 0) {
+    $fallbackReason = "runtime_started_but_http_unreachable"
+    $fallbackStatus = "warn"
+  }
+}
+
+$overall = if ($allHttpOk) { "ok" } else { $fallbackStatus }
 [pscustomobject]@{
   workspace = $workspace
   port = $port
   overall_status = $overall
   checks = $results
+  fallback = [pscustomobject]@{
+    reason = $fallbackReason
+    runtime_log_seen = (@($runtimeTail).Count -gt 0)
+    server_err_seen = (@($serverErrTail).Count -gt 0)
+    runtime_tail = $runtimeTail
+    server_err_tail = $serverErrTail
+  }
 } | ConvertTo-Json -Depth 10
 
 if ($overall -eq "warn") { exit 1 }

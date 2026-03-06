@@ -91,6 +91,27 @@ async function loadAgents() {
   }
 }
 
+async function loadControlCenter() {
+  const out = document.getElementById('control-center-output');
+  if (!out) return;
+  try {
+    const data = await fetchJson('/api/control-center');
+    const manifest = data.manifest || {};
+    const latest = data.latest || {};
+    out.textContent = JSON.stringify({
+      component: manifest.component || null,
+      host: manifest.primary_server?.host || null,
+      port: manifest.primary_server?.port || null,
+      api_modules: (manifest.api_modules || []).length,
+      runtime_ops: (manifest.runtime_ops || []).length,
+      latest_status: latest.overall_status || null,
+      latest_checked_at: latest.updated_at_utc || null,
+    }, null, 2);
+  } catch (e) {
+    out.textContent = `Fehler: ${e.message}`;
+  }
+}
+
 async function loadPatches() {
   const out = document.getElementById('patches-output');
   try {
@@ -125,7 +146,7 @@ async function runAction(actionId) {
       body: JSON.stringify({ id: actionId, args: {}, approval_token: '' }),
     });
     document.getElementById('system-output').textContent = JSON.stringify(result, null, 2);
-    await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadTrust()]);
+    await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadTrust(), loadControlCenter()]);
   } catch (e) {
     document.getElementById('system-output').textContent = `Actionfehler: ${e.message}`;
   }
@@ -146,8 +167,9 @@ function wireUi() {
 
 async function init() {
   wireUi();
-  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents()]);
+  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents(), loadControlCenter()]);
   setInterval(loadStatus, state.refreshMs);
+  setInterval(loadControlCenter, state.refreshMs * 2);
 }
 
 init();
