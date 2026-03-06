@@ -1,0 +1,20 @@
+schema_version: "1.0.0"
+runner_pack_root: "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1"
+data_root: "01_CORE/command_bus/data"
+files:
+  queue: "current_queue.json"
+  history: "command_history.jsonl"
+  latest: "latest.json"
+defaults:
+  mode: "B"
+  requested_by: "operator"
+guardrails:
+  require_workspace_tasks: true
+  allow_network: false
+  destructive: "approval_required"
+hygiene:
+  report_root_preference:
+    - "04_OUTPUT/output/task_logs/command_bus_hygiene"
+    - "output/task_logs/command_bus_hygiene"
+  retain_recent_entries: 50
+  archive_candidate_min_age_days: 7

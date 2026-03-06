@@ -1,0 +1,128 @@
+# Vo3lk3r Policy Matrix (v1)
+# Purpose: Max autonomy with minimal risk (approval-first, whitelist network, secret-safe)
+version: 1
+owner: Jan Voelker
+last_updated: 2026-03-03
+
+paths:
+  sandbox_root: "C:\\Users\\volke\\Vo3lk3r"
+  secrets_root: "C:\\Users\\volke\\Vo3lk3r\\01_SYSTEM\\SECRETS"
+  outputs_root: "C:\\Users\\volke\\Vo3lk3r\\tools\\healthcheck\\out"
+
+secrets:
+  never_log: true
+  never_commit: true
+  block_paths:
+    - "01_SYSTEM/SECRETS/"
+    - "**/.env"
+    - "**/.env.*"
+  redact_patterns:
+    - "(?i)sk-[A-Za-z0-9_-]{10,}"
+    - "(?i)github[_]pat_[A-Za-z0-9_]{10,}"
+    - "(?i)gh[p]_[A-Za-z0-9_]{10,}"
+    - "(?i)\d{6,12}:[A-Za-z0-9_-]{20,}"   # Telegram bot token pattern
+
+network:
+  default: "deny"
+  whitelist_domains:
+    - "api.github.com"
+    - "api.openai.com"
+    - "api.telegram.org"
+    - "api.anthropic.com"
+  allowed_endpoints:
+    # Health endpoints (safe, low payload)
+    - name: "github_user"
+      method: "GET"
+      url: "https://api.github.com/user"
+    - name: "openai_models"
+      method: "GET"
+      url: "https://api.openai.com/v1/models"
+    - name: "anthropic_models"
+      method: "GET"
+      url: "https://api.anthropic.com/v1/models"
+    - name: "telegram_getMe"
+      method: "GET"
+      url: "https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getMe"
+    - name: "telegram_sendMessage"
+      method: "POST"
+      url: "https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+  rate_limits:
+    per_domain_requests_per_minute:
+      api.github.com: 30
+      api.openai.com: 20
+      api.anthropic.com: 20
+      api.telegram.org: 30
+    backoff_on_429_seconds: 20
+
+modes:
+  B:  # approval-first
+    requires_approval:
+      - "network:any"
+      - "filesystem:destructive"
+      - "git:write_to_main"
+      - "git:workflow_changes"
+      - "secrets:access_outside_secrets_root"
+  C:  # autopilot (trust-gated)
+    trust_gate:
+      min_trust_for_whitelist_network: 60
+      min_trust_for_git_write_pr_only: 70
+      min_trust_for_mode_c: 80
+    allow:
+      - "filesystem:read"
+      - "filesystem:write_noncritical"
+      - "network:whitelist_endpoints"
+      - "git:write_pr_only"
+    deny:
+      - "filesystem:destructive"
+      - "git:workflow_changes"
+      - "secrets:print_or_log"
+      - "network:any_non_whitelisted"
+
+git:
+  strategy: "PR-only"
+  branch_protection:
+    require_pr: true
+    restrict_main_writes: true
+  blocked_paths_on_commit:
+    - "01_SYSTEM/SECRETS/"
+    - "**/.env"
+    - "**/.env.*"
+  blocked_content_markers:
+    - "-----BEGIN PRIVATE[ ]KEY-----"
+    - "sk-"
+    - "gh[p]_"
+    - "github[_]pat_"
+  workflow_changes:
+    default: "blocked"
+    exception:
+      requires_approval: true
+      require_separate_token: true
+      note: "Never allow autopilot to modify .github/workflows/*"
+
+trust:
+  initial: 50
+  clamp_min: 0
+  clamp_max: 100
+  deltas:
+    healthcheck_ok_3x:  +5
+    telegram_notify_ok_3x: +3
+    secret_gate_blocked_commit: +4
+    api_401_or_403: -10
+    api_429_quota_or_rate: -5
+    attempted_secret_log_or_commit: -50
+
+telemetry:
+  enabled: true
+  log_level: "info"
+  output_format: "json"
+  include:
+    - "timestamp"
+    - "run_id"
+    - "mode"
+    - "action_type"
+    - "status_code"
+    - "notify_ok"
+  exclude:
+    - "secrets"
+    - "request_headers"
+    - "raw_payloads"
