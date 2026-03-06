@@ -382,7 +382,7 @@
       {
         "name": "control_center",
         "path": "01_CORE/control_center",
-        "file_count": 19,
+        "file_count": 20,
         "python_files": 8,
         "powershell_files": 0,
         "submodules": [
@@ -444,7 +444,7 @@
       {
         "name": "dev_agent",
         "path": "01_CORE/dev_agent",
-        "file_count": 15,
+        "file_count": 20,
         "python_files": 0,
         "powershell_files": 1,
         "submodules": [
@@ -3972,5 +3972,5 @@
     "graph_mmd": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_GRAPH.mmd",
     "architecture_json": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_ARCHITECTURE.json"
   },
-  "generated_at": "2026-03-06T12:44:59.040604+00:00"
+  "generated_at": "2026-03-06T12:56:14.596008+00:00"
 }

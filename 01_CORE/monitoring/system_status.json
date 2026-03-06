@@ -12,7 +12,7 @@
     "used_gb": 470.01,
     "free_gb": 1407.83
   },
-  "TIME": "2026-03-06T12:45:00.5443159Z",
+  "TIME": "2026-03-06T12:56:16.0628239Z",
   "observability": {
     "sync_status": "ok",
     "observed_system_status": "ok",
@@ -24,9 +24,9 @@
       "skipped": 8,
       "unknown": 1
     },
-    "findings_total": 2,
+    "findings_total": 1,
     "dashboard_running": false,
     "dashboard_url": null,
-    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260306_124500\\report.json"
+    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260306_125616\\report.json"
   }
 }

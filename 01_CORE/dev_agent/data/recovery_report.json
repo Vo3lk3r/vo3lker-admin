@@ -1,14 +1,63 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-03-06T12:52:21.3429757Z",
+  "updated_at_utc": "2026-03-06T12:56:47.9830833Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "selected_steps": [
-    "control_center_manifest"
+    "system_map",
+    "agent_registry",
+    "state_engine",
+    "observability",
+    "control_center_manifest",
+    "healthcheck",
+    "dashboard_start",
+    "dev_agent_status"
   ],
   "steps": [
     {
+      "id": "system_map",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\05_SCRIPTS\\vo3lkr_map.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "agent_registry",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_agent_registry.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "state_engine",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_state_engine.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "observability",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_observability.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
       "id": "control_center_manifest",
       "script": "C:\\Users\\volke\\Vo3lk3r\\run_control_center_manifest.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "healthcheck",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_healthcheck_hardened.ps1",
+      "exit_code": 1,
+      "status": "warn"
+    },
+    {
+      "id": "dashboard_start",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\monitoring\\scripts\\start_dashboard.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "dev_agent_status",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_dev_agent_status.ps1",
       "exit_code": 0,
       "status": "ok"
     },
