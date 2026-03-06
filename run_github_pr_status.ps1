@@ -58,6 +58,32 @@ function Write-JsonFile {
   $Payload | ConvertTo-Json -Depth $Depth | Set-Content -LiteralPath $Path -Encoding UTF8
 }
 
+function Resolve-GitHubToken {
+  $candidates = @(
+    @{ scope = "Process"; name = "GITHUB_TOKEN" },
+    @{ scope = "Process"; name = "GH_TOKEN" },
+    @{ scope = "User"; name = "GITHUB_TOKEN" },
+    @{ scope = "User"; name = "GH_TOKEN" },
+    @{ scope = "Machine"; name = "GITHUB_TOKEN" },
+    @{ scope = "Machine"; name = "GH_TOKEN" }
+  )
+
+  foreach ($candidate in $candidates) {
+    $value = [Environment]::GetEnvironmentVariable($candidate.name, $candidate.scope)
+    if (-not [string]::IsNullOrWhiteSpace($value)) {
+      return [pscustomobject]@{
+        token = [string]$value
+        source = "{0}:{1}" -f $candidate.scope, $candidate.name
+      }
+    }
+  }
+
+  return [pscustomobject]@{
+    token = ""
+    source = "missing"
+  }
+}
+
 function Invoke-Git {
   param(
     [Parameter(Mandatory = $true)]
@@ -409,9 +435,12 @@ if (-not $repoInfo) {
   $apiChecks.Add((New-ApiCheck -Name "remote_origin" -Status "PASS" -Message "Origin remote resolved to GitHub owner/repo.")) | Out-Null
 }
 
-$token = [string]$env:GITHUB_TOKEN
+$tokenInfo = Resolve-GitHubToken
+$token = [string]$tokenInfo.token
 if ([string]::IsNullOrWhiteSpace($token)) {
-  $apiChecks.Add((New-ApiCheck -Name "github_token" -Status "BLOCK" -Message "GITHUB_TOKEN is not present in the current process environment.")) | Out-Null
+  $apiChecks.Add((New-ApiCheck -Name "github_token" -Status "BLOCK" -Message "Neither GITHUB_TOKEN nor GH_TOKEN is available in process, user, or machine environment.")) | Out-Null
+} else {
+  $apiChecks.Add((New-ApiCheck -Name "github_token" -Status "PASS" -Message "GitHub token resolved from $($tokenInfo.source).")) | Out-Null
 }
 
 $repoApi = $null
@@ -511,6 +540,7 @@ $payload = [pscustomobject]@{
   repo = if ($repoInfo) { $repoInfo.repo } else { $null }
   branch = $branch
   head_sha = $headSha
+  token_source = [string]$tokenInfo.source
   release_gate_status = $releaseGateStatus
   pr = [pscustomobject]@{
     exists = [bool]$pr

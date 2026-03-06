@@ -102,7 +102,7 @@ Fuer eine explizite Draft-PR-Erstellung:
 pwsh -File .\run_github_pr_prep.ps1 -CreateDraftPr
 ```
 
-Der Lauf erwartet `GITHUB_TOKEN` in der aktuellen Session und schreibt:
+Der Lauf erwartet `GITHUB_TOKEN` oder `GH_TOKEN` in Process-, User- oder Machine-Environment und schreibt:
 
 - `01_CORE\dev_agent\data\github_pr_latest.json`
 - `01_CORE\dev_agent\data\github_pr_report.md`
@@ -131,7 +131,7 @@ Optional gezielt fuer eine PR-Nummer:
 pwsh -File .\run_github_pr_status.ps1 -PrNumber 123
 ```
 
-Der Lauf erwartet `GITHUB_TOKEN` in der aktuellen Session und schreibt:
+Der Lauf erwartet `GITHUB_TOKEN` oder `GH_TOKEN` in Process-, User- oder Machine-Environment und schreibt:
 
 - `01_CORE\dev_agent\data\github_pr_status_latest.json`
 - `01_CORE\dev_agent\data\github_pr_status_report.md`
