@@ -33,6 +33,54 @@ Recommended order:
 5. sync state again
 6. review results
 
+## Betriebsfreigabe
+
+Fuer eine kanonische lokale Betriebsfreigabe auf einem normalen Windows-Host:
+
+```powershell
+pwsh -File .\run_dev_agent_release_gate.ps1
+```
+
+Optional mit sauberem Dashboard-Stop am Ende:
+
+```powershell
+pwsh -File .\run_dev_agent_release_gate.ps1 -StopDashboardAfterCheck
+```
+
+Bei restriktiver Execution Policy:
+
+```powershell
+.\run_dev_agent_release_gate.cmd
+```
+
+Der Freigabe-Lauf fuehrt in fester Reihenfolge aus:
+
+1. Control-Center-Manifest pruefen
+2. Dashboard starten
+3. HTTP-Endpunkte pruefen
+4. Healthcheck ausfuehren
+5. Repo Guardian `preflight` ausfuehren
+6. Runner Self-Test ausfuehren
+7. Observability synchronisieren
+8. Dev-Agent-Status aktualisieren
+
+Ergebnisartefakte:
+
+- `01_CORE\dev_agent\data\release_gate_latest.json`
+- `01_CORE\dev_agent\data\release_gate_report.json`
+- `01_CORE\dev_agent\data\release_gate_report.md`
+
+Die Reports enthalten zusaetzlich:
+
+- `dashboard_stopped`
+- `next_action`
+
+Statusmodell:
+
+- `PASS`: alle Pflichtschritte erfolgreich
+- `WARN`: nur nicht-blockierende Warnungen, zum Beispiel Healthcheck-Warnungen oder `workspace_not_clean`
+- `BLOCK`: echter Laufzeit-, Guard- oder Self-Test-Fehler
+
 ## Command Reference
 
 ### Refresh State

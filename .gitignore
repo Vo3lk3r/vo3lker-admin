@@ -34,8 +34,10 @@ telemetry/
 01_CORE/trust/trust.json
 01_CORE/runners/runners.json
 01_CORE/monitoring/logs/
+01_CORE/monitoring/system_status.json
 01_CORE/state_engine/data/
 01_CORE/observability/data/
+01_CORE/dev_agent/data/
 01_CORE/memory/
 01_CORE/patchsets/
 01_CORE/system_map/system_map.json

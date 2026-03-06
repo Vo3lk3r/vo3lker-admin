@@ -86,7 +86,8 @@ $runId = "dev_agent_status_" + (Get-Date).ToUniversalTime().ToString("yyyyMMdd_H
 $statusPath = Join-Path $dataRoot "dev_agent_status.json"
 $latestPath = Join-Path $dataRoot "latest.json"
 $historyPath = Join-Path $dataRoot "history.jsonl"
- $verifyLatestPath = Join-Path $dataRoot "verify_latest.json"
+$verifyLatestPath = Join-Path $dataRoot "verify_latest.json"
+$releaseGateLatestPath = Join-Path $dataRoot "release_gate_latest.json"
 
 $systemMapPath = Join-Path $Workspace "01_CORE\system_map\out\SYSTEM_MAP.json"
 $systemMapFeedPath = Join-Path $Workspace "01_CORE\strategy\system_map_feed.json"
@@ -102,6 +103,7 @@ $currentState = Read-JsonFile -Path $currentStatePath
 $observabilityLatest = Read-JsonFile -Path $observabilityLatestPath
 $systemMap = Read-JsonFile -Path $systemMapPath
 $verifyLatest = Read-JsonFile -Path $verifyLatestPath
+$releaseGateLatest = Read-JsonFile -Path $releaseGateLatestPath
 $controlCenterManifest = Read-JsonFile -Path $controlCenterManifestPath
 
 $artifacts = [pscustomobject]@{
@@ -139,6 +141,11 @@ $artifacts = [pscustomobject]@{
     path = $verifyLatestPath
     check = Test-ArtifactFresh -Path $verifyLatestPath
     overall_status = if ($verifyLatest) { $verifyLatest.overall_status } else { $null }
+  }
+  release_gate = [pscustomobject]@{
+    path = $releaseGateLatestPath
+    check = Test-ArtifactFresh -Path $releaseGateLatestPath
+    overall_status = if ($releaseGateLatest) { $releaseGateLatest.status } else { $null }
   }
   control_menu = [pscustomobject]@{
     path = $controlMenuPath

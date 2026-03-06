@@ -62,8 +62,35 @@ $dataRoot = Join-Path $Workspace "01_CORE\dev_agent\data"
 $commitPlan = Read-JsonFile -Path (Join-Path $dataRoot "commit_plan.json")
 $verifyLatest = Read-JsonFile -Path (Join-Path $dataRoot "verify_latest.json")
 $statusLatest = Read-JsonFile -Path (Join-Path $dataRoot "latest.json")
+$releaseGateLatest = Read-JsonFile -Path (Join-Path $dataRoot "release_gate_latest.json")
 $reportJson = Join-Path $dataRoot "release_prep.json"
 $reportMd = Join-Path $dataRoot "release_prep.md"
+
+$releaseGateStatus = if ($releaseGateLatest) { [string]$releaseGateLatest.status } else { "unknown" }
+$releaseGateNextAction = if ($releaseGateLatest -and $releaseGateLatest.next_action) { [string]$releaseGateLatest.next_action } else { "Run .\\run_dev_agent_release_gate.ps1 before final staging or release preparation." }
+$branchName = if ($commitPlan) { $commitPlan.branch_name } else { "<branch>" }
+$commitMessage = if ($commitPlan) { $commitPlan.commit_message } else { "<message>" }
+$nextSteps = New-Object System.Collections.Generic.List[string]
+
+if ($releaseGateStatus -eq "BLOCK") {
+  $nextSteps.Add("1. Release gate block aufloesen: $releaseGateNextAction") | Out-Null
+  $nextSteps.Add("2. Danach .\\run_dev_agent_release_gate.ps1 erneut ausfuehren.") | Out-Null
+  $nextSteps.Add("3. Erst nach erfolgreichem Gate Branch/Commit vorbereiten.") | Out-Null
+} else {
+  if ($releaseGateStatus -eq "WARN") {
+    $nextSteps.Add("1. Gate-Warnungen bewusst bewerten: $releaseGateNextAction") | Out-Null
+  } else {
+    $nextSteps.Add("1. Branch anlegen oder wechseln: git checkout -b $branchName") | Out-Null
+  }
+  if ($releaseGateStatus -eq "PASS") {
+    $nextSteps.Add("2. Freigegebene Dateien stagen: .\\run_dev_agent_stage_apply.ps1") | Out-Null
+    $nextSteps.Add("3. Commit erstellen: git commit -m ""$commitMessage""") | Out-Null
+  } else {
+    $nextSteps.Add("2. Branch anlegen oder wechseln: git checkout -b $branchName") | Out-Null
+    $nextSteps.Add("3. Freigegebene Dateien stagen: .\\run_dev_agent_stage_apply.ps1") | Out-Null
+    $nextSteps.Add("4. Commit erstellen: git commit -m ""$commitMessage""") | Out-Null
+  }
+}
 
 $payload = [pscustomobject]@{
   schema_version = "1.0.0"
@@ -73,11 +100,9 @@ $payload = [pscustomobject]@{
   commit_message = if ($commitPlan) { $commitPlan.commit_message } else { $null }
   verify_status = if ($verifyLatest) { $verifyLatest.overall_status } else { "unknown" }
   dev_agent_status = if ($statusLatest) { $statusLatest.status } else { "unknown" }
-  next_steps = @(
-    "1. Branch anlegen oder wechseln: git checkout -b " + $(if ($commitPlan) { $commitPlan.branch_name } else { "<branch>" }),
-    "2. Freigegebene Dateien stagen: .\\run_dev_agent_stage_apply.ps1",
-    "3. Commit erstellen: git commit -m """ + $(if ($commitPlan) { $commitPlan.commit_message } else { "<message>" }) + """"
-  )
+  release_gate_status = $releaseGateStatus
+  release_gate_next_action = $releaseGateNextAction
+  next_steps = @($nextSteps)
 }
 
 $md = @(
@@ -87,6 +112,8 @@ $md = @(
   "- commit_message: $($payload.commit_message)",
   "- verify_status: $($payload.verify_status)",
   "- dev_agent_status: $($payload.dev_agent_status)",
+  "- release_gate_status: $($payload.release_gate_status)",
+  "- release_gate_next_action: $($payload.release_gate_next_action)",
   "",
   "## Naechste Schritte",
   ""

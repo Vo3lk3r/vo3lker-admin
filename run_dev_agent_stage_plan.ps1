@@ -50,18 +50,26 @@ function Read-JsonFile {
 
 $Workspace = Resolve-WorkspaceRoot -RequestedRoot $Workspace
 $planPath = Join-Path $Workspace "01_CORE\dev_agent\data\commit_plan.json"
+$releaseGatePath = Join-Path $Workspace "01_CORE\dev_agent\data\release_gate_latest.json"
 $outPath = Join-Path $Workspace "01_CORE\dev_agent\data\stage_plan.ps1"
 $plan = Read-JsonFile -Path $planPath
 if (-not $plan) {
   throw "Missing commit plan: $planPath"
 }
+$releaseGate = Read-JsonFile -Path $releaseGatePath
+$releaseGateStatus = if ($releaseGate) { [string]$releaseGate.status } else { "unknown" }
+$releaseGateNextAction = if ($releaseGate -and $releaseGate.next_action) { [string]$releaseGate.next_action } else { "Run .\\run_dev_agent_release_gate.ps1 before applying the stage plan." }
+$escapedWorkspace = $Workspace.Replace("'", "''")
 
 $lines = @(
   "[CmdletBinding()]",
   "param()",
   "",
   '$ErrorActionPreference = "Stop"',
-  '$root = "' + $Workspace + '"',
+  "",
+  "# release_gate_status: $releaseGateStatus",
+  "# release_gate_next_action: $releaseGateNextAction",
+  "`$root = '$escapedWorkspace'",
   'Push-Location $root',
   "try {"
 )
@@ -83,6 +91,8 @@ Set-Content -LiteralPath $outPath -Encoding UTF8 -Value ($lines -join "`n")
   workspace = $Workspace
   stage_plan = $outPath
   include_count = @($plan.include).Count
+  release_gate_status = $releaseGateStatus
+  release_gate_next_action = $releaseGateNextAction
 } | ConvertTo-Json -Depth 10
 
 exit 0
