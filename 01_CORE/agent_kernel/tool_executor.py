@@ -51,6 +51,15 @@ class ToolExecutor:
         return datetime.now(timezone.utc).isoformat()
 
     def _run_local_tool(self, tool: str, args: dict[str, Any]) -> dict[str, Any] | None:
+        if tool in {"search", "playwright", "qdrant", "vector_query"}:
+            return {
+                "ok": False,
+                "status": "gateway_required",
+                "tool": tool,
+                "mode": "no_local_fallback",
+                "reason": f"{tool}_not_locally_supported",
+            }
+
         if tool == "sandbox":
             return {
                 "ok": False,

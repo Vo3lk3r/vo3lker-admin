@@ -45,9 +45,11 @@ Diese Tools bleiben aktuell gateway-abhaengig:
 - `qdrant`
 - `vector_query`
 
-Ohne Gateway endet der Lauf sauber mit:
+Im aktuellen `agent_kernel` gibt es fuer diese Tools bewusst keinen lokalen Fallback.
+Das Ergebnis ist deshalb explizit:
 
-- `status = gateway_unavailable`
+- `status = gateway_required`
+- `reason = <tool>_not_locally_supported`
 
 ## Sensitive Tools
 
