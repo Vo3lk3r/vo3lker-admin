@@ -2,6 +2,18 @@
 
 Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit System-Mapping, Task-Generierung, Self-Repair und Cluster-Basisbetrieb innerhalb der Sandbox `C:\Users\volke\Vo3lk3r`.
 
+## Dokumentation
+
+- Docs Index: `docs/INDEX.md`
+- Workspace-Map: `docs/WORKSPACE_MAP.md`
+  Operator-facing folder, script, runner, and agent map.
+- Workspace-Map JSON: `docs/workspace_map.json`
+
+## Operator Notes
+
+- For workspace health checks on Windows hosts with restrictive execution policy, prefer `.\run_healthcheck_hardened.cmd`.
+- The healthcheck now falls back to native Windows APIs when CIM access is blocked, so disk, memory, uptime, and schema validation still complete without degrading the run unless a real check fails.
+
 ## Neue Module
 
 - `01_CORE/system_map/system_map_engine.py`

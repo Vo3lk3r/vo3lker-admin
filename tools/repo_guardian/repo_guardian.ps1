@@ -132,12 +132,12 @@ else {
         Add-Finding -Severity 'blocked' -Rule 'git_staged_list_failed' -Path '.' -Message 'Staged Dateiliste konnte nicht gelesen werden.'
     }
     else {
-        $stagedFiles = Convert-FromNullTerminated -Text $stagedNameRes.Output
+        $stagedFiles = @(Convert-FromNullTerminated -Text $stagedNameRes.Output)
     }
 
     $addedRes = Invoke-Git -Args @('diff', '--cached', '--diff-filter=A', '--name-only', '-z')
     if ($addedRes.Success) {
-        $stagedAddedFiles = Convert-FromNullTerminated -Text $addedRes.Output
+        $stagedAddedFiles = @(Convert-FromNullTerminated -Text $addedRes.Output)
     }
 }
 

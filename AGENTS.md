@@ -33,6 +33,8 @@ Run commands from repo root unless stated otherwise.
 
 - `powershell -File .\run_healthcheck_hardened.ps1`
   Executes full workspace health checks and writes reports under `output\task_logs\healthcheck\`.
+- `.\run_healthcheck_hardened.cmd`
+  Recommended on Windows PowerShell hosts with restrictive execution policy; launches the hardened healthcheck via `-ExecutionPolicy Bypass`.
 - `pwsh -File .\tools\repo_guardian\repo_guardian.ps1 -Mode preflight`
   Scans repository state for secrets, risky staged changes, and guard issues.
 - `pwsh -File .\01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1\scripts\bootstrap.ps1`
@@ -67,6 +69,9 @@ Minimum validation before opening a PR:
 1. `run_healthcheck_hardened.ps1`
 2. `repo_guardian.ps1 -Mode preflight`
 3. Runner `self_test.ps1`
+
+Operator note:
+- On hosts where `powershell -File` is blocked by execution policy, use `run_healthcheck_hardened.cmd` or invoke PowerShell with `-ExecutionPolicy Bypass`.
 
 If your change touches execution flow, also run:
 - `run_latest_safe.ps1 -NoPreflight` (optional fast pass after a full verified run)

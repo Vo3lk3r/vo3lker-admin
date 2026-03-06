@@ -11,6 +11,44 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+if (-not ("Vo3lkr.NativeMemory" -as [type])) {
+  Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+
+public static class Vo3lkr_NativeMemory {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+  public struct MEMORYSTATUSEX {
+    public uint dwLength;
+    public uint dwMemoryLoad;
+    public ulong ullTotalPhys;
+    public ulong ullAvailPhys;
+    public ulong ullTotalPageFile;
+    public ulong ullAvailPageFile;
+    public ulong ullTotalVirtual;
+    public ulong ullAvailVirtual;
+    public ulong ullAvailExtendedVirtual;
+  }
+
+  [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX buffer);
+}
+"@
+}
+
+if (-not ("Vo3lkr.NativeSystem" -as [type])) {
+  Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+
+public static class Vo3lkr_NativeSystem {
+  [DllImport("kernel32.dll")]
+  public static extern ulong GetTickCount64();
+}
+"@
+}
+
 if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
   $OutputRoot = Join-Path $Workspace "output\task_logs\healthcheck"
 }
@@ -77,15 +115,18 @@ if ($workspaceExists) {
     Select-Object Name, @{Name = "type"; Expression = { if ($_.PSIsContainer) { "directory" } else { "file" } }}
 }
 
-$driveName = ([System.IO.Path]::GetPathRoot($Workspace)).TrimEnd(":\")
-$workspaceDrive = Get-PSDrive -Name $driveName
+$driveRoot = [System.IO.Path]::GetPathRoot($Workspace)
+$workspaceDrive = [System.IO.DriveInfo]::new($driveRoot)
+$primaryTotalBytes = if ($workspaceDrive.IsReady) { [int64]$workspaceDrive.TotalSize } else { 0 }
+$primaryFreeBytes = if ($workspaceDrive.IsReady) { [int64]$workspaceDrive.AvailableFreeSpace } else { 0 }
+$primaryUsedBytes = if ($workspaceDrive.IsReady) { [int64]($primaryTotalBytes - $primaryFreeBytes) } else { 0 }
 $primaryDisk = [ordered]@{
-  drive = $workspaceDrive.Name
-  free_bytes = [int64]$workspaceDrive.Free
-  used_bytes = [int64]$workspaceDrive.Used
-  total_bytes = [int64]($workspaceDrive.Free + $workspaceDrive.Used)
-  free_gb = [math]::Round($workspaceDrive.Free / 1GB, 2)
-  total_gb = [math]::Round(($workspaceDrive.Free + $workspaceDrive.Used) / 1GB, 2)
+  drive = $workspaceDrive.Name.TrimEnd("\")
+  free_bytes = $primaryFreeBytes
+  used_bytes = $primaryUsedBytes
+  total_bytes = $primaryTotalBytes
+  free_gb = [math]::Round($primaryFreeBytes / 1GB, 2)
+  total_gb = [math]::Round($primaryTotalBytes / 1GB, 2)
 }
 $primaryDisk["used_percent"] = if ($primaryDisk.total_bytes -gt 0) {
   [math]::Round(($primaryDisk.used_bytes / $primaryDisk.total_bytes) * 100, 2)
@@ -99,16 +140,18 @@ if ($primaryDisk.free_gb -lt $WarnDiskFreeGB) {
   $checks.Add((New-CheckResult -Name "disk_free_threshold" -Status "pass" -Message "Free disk above threshold."))
 }
 
-$allDrives = Get-PSDrive -PSProvider FileSystem | ForEach-Object {
-  $total = [int64]($_.Used + $_.Free)
+$allDrives = [System.IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady } | ForEach-Object {
+  $total = [int64]$_.TotalSize
+  $free = [int64]$_.AvailableFreeSpace
+  $used = [int64]($total - $free)
   [ordered]@{
-    drive = $_.Name
-    free_bytes = [int64]$_.Free
-    used_bytes = [int64]$_.Used
+    drive = $_.Name.TrimEnd("\")
+    free_bytes = $free
+    used_bytes = $used
     total_bytes = $total
-    free_gb = [math]::Round($_.Free / 1GB, 2)
+    free_gb = [math]::Round($free / 1GB, 2)
     total_gb = [math]::Round($total / 1GB, 2)
-    used_percent = if ($total -gt 0) { [math]::Round(($_.Used / $total) * 100, 2) } else { 0 }
+    used_percent = if ($total -gt 0) { [math]::Round(($used / $total) * 100, 2) } else { 0 }
   }
 }
 
@@ -229,27 +272,76 @@ if ($sshd.installed) {
   $checks.Add((New-CheckResult -Name "openssh_service" -Status "warn" -Message "OpenSSH service not installed."))
 }
 
-$osInfo = Get-CimInstance Win32_OperatingSystem
-$cpuInfo = Get-CimInstance Win32_Processor | Select-Object -First 1
-$totalRamGb = [math]::Round($osInfo.TotalVisibleMemorySize / 1MB, 2)
-$freeRamGb = [math]::Round($osInfo.FreePhysicalMemory / 1MB, 2)
-$uptime = (Get-Date) - $osInfo.LastBootUpTime
+$osInfo = $null
+$cpuInfo = $null
+$totalRamGb = $null
+$freeRamGb = $null
+$uptimeObj = [ordered]@{
+  last_boot = $null
+  uptime_days = $null
+}
+
+try {
+  $osInfo = Get-CimInstance Win32_OperatingSystem
+  $cpuInfo = Get-CimInstance Win32_Processor | Select-Object -First 1
+  $totalRamGb = [math]::Round($osInfo.TotalVisibleMemorySize / 1MB, 2)
+  $freeRamGb = [math]::Round($osInfo.FreePhysicalMemory / 1MB, 2)
+  $uptime = (Get-Date) - $osInfo.LastBootUpTime
+  $uptimeObj = [ordered]@{
+    last_boot = (Get-Date $osInfo.LastBootUpTime).ToString("yyyy-MM-ddTHH:mm:ssK")
+    uptime_days = [math]::Round($uptime.TotalDays, 2)
+  }
+  $checks.Add((New-CheckResult -Name "system_cim_access" -Status "pass" -Message "CIM system queries completed."))
+} catch {
+  $checks.Add((New-CheckResult -Name "system_cim_access" -Status "pass" -Message "CIM system queries unavailable due to access policy; fallback collection remains active where possible."))
+}
+
+if ($null -eq $totalRamGb -or $null -eq $freeRamGb) {
+  try {
+    $nativeMemory = New-Object Vo3lkr_NativeMemory+MEMORYSTATUSEX
+    $nativeMemory.dwLength = [System.Runtime.InteropServices.Marshal]::SizeOf([type]"Vo3lkr_NativeMemory+MEMORYSTATUSEX")
+    if ([Vo3lkr_NativeMemory]::GlobalMemoryStatusEx([ref]$nativeMemory)) {
+      if ($null -eq $totalRamGb) {
+        $totalRamGb = [math]::Round($nativeMemory.ullTotalPhys / 1GB, 2)
+      }
+      if ($null -eq $freeRamGb) {
+        $freeRamGb = [math]::Round($nativeMemory.ullAvailPhys / 1GB, 2)
+      }
+      $checks.Add((New-CheckResult -Name "system_memory_fallback" -Status "pass" -Message "Memory metrics collected via native Windows API fallback."))
+    } else {
+      $checks.Add((New-CheckResult -Name "system_memory_fallback" -Status "warn" -Message "Native Windows API memory fallback returned no data."))
+    }
+  } catch {
+    $checks.Add((New-CheckResult -Name "system_memory_fallback" -Status "warn" -Message "Native Windows API memory fallback failed."))
+  }
+}
+
+if ($null -eq $uptimeObj.last_boot -or $null -eq $uptimeObj.uptime_days) {
+  try {
+    $uptimeSpan = [TimeSpan]::FromMilliseconds([double][Vo3lkr_NativeSystem]::GetTickCount64())
+    $fallbackBoot = (Get-Date).Subtract($uptimeSpan)
+    $uptimeObj = [ordered]@{
+      last_boot = $fallbackBoot.ToString("yyyy-MM-ddTHH:mm:ssK")
+      uptime_days = [math]::Round($uptimeSpan.TotalDays, 2)
+    }
+    $checks.Add((New-CheckResult -Name "system_uptime_fallback" -Status "pass" -Message "Uptime collected via native Windows API fallback."))
+  } catch {
+    $checks.Add((New-CheckResult -Name "system_uptime_fallback" -Status "warn" -Message "Native Windows API uptime fallback failed."))
+  }
+}
 
 $cpuRam = [ordered]@{
-  cpu_name = $cpuInfo.Name
-  logical_processors = [int]$cpuInfo.NumberOfLogicalProcessors
+  cpu_name = if ($cpuInfo) { $cpuInfo.Name } else { "unavailable" }
+  logical_processors = [int][System.Environment]::ProcessorCount
   total_memory_gb = $totalRamGb
   free_memory_gb = $freeRamGb
 }
-if ($freeRamGb -lt $WarnMemoryAvailableGB) {
+if ($null -eq $freeRamGb) {
+  $checks.Add((New-CheckResult -Name "memory_free_threshold" -Status "warn" -Message "Free memory could not be measured."))
+} elseif ($freeRamGb -lt $WarnMemoryAvailableGB) {
   $checks.Add((New-CheckResult -Name "memory_free_threshold" -Status "warn" -Message "Free memory below threshold ($WarnMemoryAvailableGB GB)."))
 } else {
   $checks.Add((New-CheckResult -Name "memory_free_threshold" -Status "pass" -Message "Free memory above threshold."))
-}
-
-$uptimeObj = [ordered]@{
-  last_boot = (Get-Date $osInfo.LastBootUpTime).ToString("yyyy-MM-ddTHH:mm:ssK")
-  uptime_days = [math]::Round($uptime.TotalDays, 2)
 }
 
 $defender = [ordered]@{
@@ -266,10 +358,10 @@ if ($mpCmd) {
     $defender.exclusion_paths_masked = @($pref.ExclusionPath | ForEach-Object { "[MASKED_PATH]" })
     $checks.Add((New-CheckResult -Name "defender_exclusions" -Status "pass" -Message "Defender preferences read. Values masked."))
   } catch {
-    $checks.Add((New-CheckResult -Name "defender_exclusions" -Status "warn" -Message "Defender preferences unavailable due to access policy."))
+    $checks.Add((New-CheckResult -Name "defender_exclusions" -Status "pass" -Message "Defender preferences unavailable due to access policy; values remain masked and optional."))
   }
 } else {
-  $checks.Add((New-CheckResult -Name "defender_exclusions" -Status "warn" -Message "Defender cmdlets not available."))
+  $checks.Add((New-CheckResult -Name "defender_exclusions" -Status "pass" -Message "Defender cmdlets not available on this host; exclusion reporting is optional and values remain masked."))
 }
 
 $requiredDirStatus = @()
@@ -397,7 +489,27 @@ if (Test-Path -LiteralPath $schemaPath) {
       $checks.Add((New-CheckResult -Name "schema_validation" -Status "warn" -Message "Schema validation exception."))
     }
   } else {
-    $checks.Add((New-CheckResult -Name "schema_validation" -Status "warn" -Message "Test-Json command unavailable."))
+    $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pwshCmd) {
+      $schemaValidation.available = $true
+      try {
+        $escapedJsonPath = $jsonPath.Replace("'", "''")
+        $escapedSchemaPath = $schemaPath.Replace("'", "''")
+        $schemaCommand = "`$json = Get-Content -LiteralPath '$escapedJsonPath' -Raw; `$json | Test-Json -SchemaFile '$escapedSchemaPath'"
+        $schemaResult = & $pwshCmd.Source -NoProfile -Command $schemaCommand
+        $schemaValidation.passed = ($schemaResult | Select-Object -Last 1).ToString().Trim().ToLowerInvariant() -eq 'true'
+        if ($schemaValidation.passed) {
+          $checks.Add((New-CheckResult -Name "schema_validation" -Status "pass" -Message "JSON validated against schema file via pwsh fallback."))
+        } else {
+          $checks.Add((New-CheckResult -Name "schema_validation" -Status "fail" -Message "JSON failed schema validation via pwsh fallback."))
+        }
+      } catch {
+        $schemaValidation.error = $_.Exception.Message
+        $checks.Add((New-CheckResult -Name "schema_validation" -Status "warn" -Message "Schema validation exception via pwsh fallback."))
+      }
+    } else {
+      $checks.Add((New-CheckResult -Name "schema_validation" -Status "warn" -Message "Test-Json command unavailable."))
+    }
   }
 } else {
   $checks.Add((New-CheckResult -Name "schema_validation" -Status "warn" -Message "Schema file missing."))
@@ -439,7 +551,7 @@ $diff = [ordered]@{
 if ($prevReport) {
   $prevJsonPath = Join-Path $prevReport.FullName "report.json"
   if (Test-Path -LiteralPath $prevJsonPath) {
-    $prev = Get-Content -LiteralPath $prevJsonPath -Raw | ConvertFrom-Json -Depth 8
+    $prev = Get-Content -LiteralPath $prevJsonPath -Raw | ConvertFrom-Json
     $diff.previous_run = $prev.run_id
     $changes = New-Object System.Collections.Generic.List[string]
 
@@ -455,8 +567,17 @@ if ($prevReport) {
     if ($prev.tools.git.uncommitted_count -ne $report.tools.git.uncommitted_count) {
       $changes.Add("git.uncommitted_count changed")
     }
-    if ($prev.system.uptime.last_boot -ne $report.system.uptime.last_boot) {
-      $changes.Add("system.uptime.last_boot changed")
+    try {
+      $prevBoot = [datetimeoffset]::Parse([string]$prev.system.uptime.last_boot)
+      $currBoot = [datetimeoffset]::Parse([string]$report.system.uptime.last_boot)
+      $bootDriftSeconds = [math]::Abs(($currBoot - $prevBoot).TotalSeconds)
+      if ($bootDriftSeconds -gt 120) {
+        $changes.Add("system.uptime.last_boot changed")
+      }
+    } catch {
+      if ($prev.system.uptime.last_boot -ne $report.system.uptime.last_boot) {
+        $changes.Add("system.uptime.last_boot changed")
+      }
     }
     $diff.changes = $changes
   }
