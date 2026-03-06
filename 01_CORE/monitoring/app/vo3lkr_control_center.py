@@ -84,6 +84,7 @@ CONTROL_CENTER_MANIFEST_FILE = CONTROL_CENTER_DIR / "control_center_manifest.jso
 CONTROL_CENTER_MANIFEST_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_manifest_latest.json"
 DEV_AGENT_RECOVERY_LATEST_FILE = DEV_AGENT_DATA_DIR / "recovery_latest.json"
 DEV_AGENT_VERIFY_LATEST_FILE = DEV_AGENT_DATA_DIR / "verify_latest.json"
+DEV_AGENT_PROBE_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_probe_latest.json"
 AGENT_FACTORY_DIR = ROOT / "01_CORE" / "agent_factory"
 AGENT_TEMPLATES_DIR = ROOT / "01_CORE" / "agent_templates"
 AGENT_REGISTRY_DIR = ROOT / "01_CORE" / "agent_registry"
@@ -151,6 +152,18 @@ ACTION_ALLOWLIST: dict[str, dict[str, Any]] = {
     },
     "stop_dashboard": {
         "script": ROOT / "01_CORE" / "monitoring" / "scripts" / "stop_dashboard.ps1",
+        "destructive": False,
+    },
+    "control_center_manifest": {
+        "script": ROOT / "run_control_center_manifest.ps1",
+        "destructive": False,
+    },
+    "dev_agent_recover": {
+        "script": ROOT / "run_dev_agent_recover.ps1",
+        "destructive": False,
+    },
+    "control_center_probe": {
+        "script": ROOT / "run_control_center_http_probe.ps1",
         "destructive": False,
     },
 }
@@ -1000,6 +1013,7 @@ def api_control_center() -> dict[str, Any]:
     latest = _read_json(CONTROL_CENTER_MANIFEST_LATEST_FILE, {})
     recovery = _read_json(DEV_AGENT_RECOVERY_LATEST_FILE, {})
     verify = _read_json(DEV_AGENT_VERIFY_LATEST_FILE, {})
+    probe = _read_json(DEV_AGENT_PROBE_LATEST_FILE, {})
     if not isinstance(manifest, dict):
         manifest = {}
     if not isinstance(latest, dict):
@@ -1008,11 +1022,14 @@ def api_control_center() -> dict[str, Any]:
         recovery = {}
     if not isinstance(verify, dict):
         verify = {}
+    if not isinstance(probe, dict):
+        probe = {}
     return {
         "manifest": manifest,
         "latest": latest,
         "recovery": recovery,
         "verify": verify,
+        "probe": probe,
     }
 
 

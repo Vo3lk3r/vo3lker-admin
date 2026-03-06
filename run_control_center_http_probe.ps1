@@ -9,6 +9,8 @@ $logsDir = Join-Path $workspace "01_CORE\monitoring\logs"
 $portFile = Join-Path $logsDir "port.txt"
 $serverErrLog = Join-Path $logsDir "server.err.log"
 $runtimeLog = Join-Path $logsDir "control_center_runtime.log"
+$dataRoot = Join-Path $workspace "01_CORE\dev_agent\data"
+$latestPath = Join-Path $dataRoot "control_center_probe_latest.json"
 if (-not (Test-Path -LiteralPath $portFile -PathType Leaf)) {
   throw "Port-Datei fehlt: $portFile"
 }
@@ -72,6 +74,15 @@ function Get-DependencyMismatchDetail {
   return $null
 }
 
+function Write-JsonFile {
+  param([string]$Path, $Payload, [int]$Depth = 20)
+  $parent = Split-Path -Parent $Path
+  if (-not (Test-Path -LiteralPath $parent)) {
+    New-Item -ItemType Directory -Force -Path $parent | Out-Null
+  }
+  $Payload | ConvertTo-Json -Depth $Depth | Set-Content -LiteralPath $Path -Encoding UTF8
+}
+
 $results = foreach ($path in $targets) {
   $uri = "http://127.0.0.1:$port$path"
   try {
@@ -109,7 +120,8 @@ if (-not $allHttpOk) {
 }
 
 $overall = if ($allHttpOk) { "ok" } else { $fallbackStatus }
-[pscustomobject]@{
+$payload = [pscustomobject]@{
+  updated_at_utc = (Get-Date).ToUniversalTime().ToString("o")
   workspace = $workspace
   port = $port
   overall_status = $overall
@@ -122,7 +134,10 @@ $overall = if ($allHttpOk) { "ok" } else { $fallbackStatus }
     runtime_tail = $runtimeTail
     server_err_tail = $serverErrTail
   }
-} | ConvertTo-Json -Depth 10
+}
+
+Write-JsonFile -Path $latestPath -Payload $payload -Depth 10
+$payload | ConvertTo-Json -Depth 10
 
 if ($overall -eq "warn") { exit 1 }
 exit 0

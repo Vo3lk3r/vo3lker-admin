@@ -116,7 +116,8 @@ async function loadControlCenter() {
     const latest = data.latest || {};
     const recovery = data.recovery || {};
     const verify = data.verify || {};
-    const probeStatus = recovery.steps?.find?.((step) => step.id === 'dashboard_probe')?.status || null;
+    const probe = data.probe || {};
+    const probeStatus = probe.overall_status || recovery.steps?.find?.((step) => step.id === 'dashboard_probe')?.status || null;
     setChip('chip-manifest', 'Manifest', latest.overall_status || null);
     setChip('chip-recovery', 'Recovery', recovery.overall_status || verify.overall_status || null);
     setChip('chip-probe', 'Probe', probeStatus);
@@ -131,6 +132,8 @@ async function loadControlCenter() {
       recovery_status: recovery.overall_status || null,
       verify_status: verify.overall_status || null,
       probe_status: probeStatus,
+      probe_reason: probe.fallback?.reason || null,
+      probe_dependency_mismatch: probe.fallback?.dependency_mismatch || null,
     }, null, 2);
   } catch (e) {
     out.textContent = `Fehler: ${e.message}`;
@@ -191,6 +194,9 @@ function wireUi() {
   document.getElementById('create-task').addEventListener('click', createTask);
   document.getElementById('action-queue-worker').addEventListener('click', () => runAction('queue_worker_once'));
   document.getElementById('action-healthcheck').addEventListener('click', () => runAction('healthcheck'));
+  document.getElementById('action-manifest').addEventListener('click', () => runAction('control_center_manifest'));
+  document.getElementById('action-recovery').addEventListener('click', () => runAction('dev_agent_recover'));
+  document.getElementById('action-probe').addEventListener('click', () => runAction('control_center_probe'));
 }
 
 async function init() {
