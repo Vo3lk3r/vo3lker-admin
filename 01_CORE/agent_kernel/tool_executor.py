@@ -6,14 +6,13 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
-
 try:
+    from .root_config import ROOT
     from .policy_engine import PolicyEngine
 except ImportError:
+    from root_config import ROOT
     from policy_engine import PolicyEngine
 
 try:

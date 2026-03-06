@@ -4,11 +4,11 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from .root_config import ROOT
     from .security_guard import SecurityGuard
 except ImportError:
+    from root_config import ROOT
     from security_guard import SecurityGuard
-
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
 DEFAULT_APPROVAL_TOKEN = "APPROVE_DESTRUCTIVE_STEP"
 
 

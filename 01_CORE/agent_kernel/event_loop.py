@@ -1,21 +1,20 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 try:
     from .agent_lifecycle import AgentLifecycle
     from .memory_controller import MemoryController
     from .observability_engine import ObservabilityEngine
+    from .root_config import ROOT
     from .tool_executor import ToolExecutor
 except ImportError:
     from agent_lifecycle import AgentLifecycle
     from memory_controller import MemoryController
     from observability_engine import ObservabilityEngine
+    from root_config import ROOT
     from tool_executor import ToolExecutor
-
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
 
 
 class AgentKernelEventLoop:

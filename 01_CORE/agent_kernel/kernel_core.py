@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 try:
     from .agent_lifecycle import AgentLifecycle
     from .event_loop import AgentKernelEventLoop
     from .observability_engine import ObservabilityEngine
+    from .root_config import ROOT
 except ImportError:
     from agent_lifecycle import AgentLifecycle
     from event_loop import AgentKernelEventLoop
     from observability_engine import ObservabilityEngine
-
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
+    from root_config import ROOT
 
 
 class AgentKernel:

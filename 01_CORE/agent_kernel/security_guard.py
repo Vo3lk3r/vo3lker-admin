@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Any
 
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
+try:
+    from .root_config import ROOT
+except ImportError:
+    from root_config import ROOT
 
 
 class SecurityGuard:

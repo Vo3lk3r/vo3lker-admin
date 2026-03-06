@@ -4,10 +4,12 @@ import hashlib
 import json
 from collections import deque
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
+try:
+    from .root_config import ROOT
+except ImportError:
+    from root_config import ROOT
 
 
 def _now() -> str:
