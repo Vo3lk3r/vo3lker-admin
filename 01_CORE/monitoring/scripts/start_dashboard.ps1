@@ -10,10 +10,12 @@ $RepoRoot = Split-Path -Parent (Split-Path -Parent $MonitoringRoot)
 $AppDir = Join-Path $MonitoringRoot "app"
 $TelemetryServer = Join-Path $MonitoringRoot "telemetry_server.py"
 $TelemetryEntryPoint = Join-Path $MonitoringRoot "run_telemetry_server.py"
+$ControlCenterEntryPoint = Join-Path $AppDir "run_control_center.py"
 $RuntimeHelper = Join-Path $ScriptDir "control_center_runtime.ps1"
 $LogsDir = Join-Path $MonitoringRoot "logs"
 $PidFile = Join-Path $LogsDir "server.pid"
 $PortFile = Join-Path $LogsDir "port.txt"
+$MaintenanceFile = Join-Path $LogsDir "dashboard.maintenance"
 $ServerLog = Join-Path $LogsDir "server.log"
 $ServerErrLog = Join-Path $LogsDir "server.err.log"
 
@@ -26,6 +28,13 @@ if (-not (Test-Path $ServerErrLog)) { New-Item -ItemType File -Path $ServerErrLo
 function Write-ServerLog {
   param([string]$Message)
   Add-Content -Path $ServerLog -Value "$(Get-Date -Format o) [start_dashboard] $Message"
+}
+
+function Clear-MaintenanceWindow {
+  if (Test-Path $MaintenanceFile) {
+    Remove-Item $MaintenanceFile -Force -ErrorAction SilentlyContinue
+    Write-ServerLog "maintenance_window_cleared"
+  }
 }
 
 function Resolve-PythonLauncher {
@@ -74,9 +83,9 @@ function Resolve-DashboardBackend {
   if ($runtime.IsProvisioned -and $probe.Healthy) {
     return [pscustomobject]@{
       Name = "fastapi_uvicorn"
-      Launcher = $runtime.Launcher
+      Launcher = $TelemetryLauncherSpec
       WorkingDirectory = $AppDir
-      Arguments = @() + $runtime.Launcher.Prefix + @("-m", "uvicorn", "vo3lkr_control_center:app", "--host", "127.0.0.1", "--port")
+      Arguments = @() + $TelemetryLauncherSpec.Prefix + @($ControlCenterEntryPoint, "--host", "127.0.0.1", "--port")
       Probe = $probe
     }
   }
@@ -238,8 +247,8 @@ function Start-Once {
     return $false
   }
 
-  # Stabilization: endpoint must stay reachable briefly.
-  for ($i = 0; $i -lt 4; $i++) {
+  # Stabilization: endpoint must stay reachable beyond the initial warm-up.
+  for ($i = 0; $i -lt 12; $i++) {
     Start-Sleep -Seconds 1
     if (-not (Wait-Endpoint200 -Url "http://127.0.0.1:$Port/api/status" -Attempts 2 -SleepMs 300)) {
       try { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue } catch {}
@@ -250,13 +259,16 @@ function Start-Once {
 
   $resolvedPid = Resolve-ListeningPid -Port $Port
   if ($resolvedPid) {
+    Set-Content -Path $PortFile -Value $Port -Encoding UTF8
     Set-Content -Path $PidFile -Value $resolvedPid -Encoding UTF8
     Write-ServerLog "startup_ok pid=$resolvedPid launcher_pid=$($proc.Id) port=$Port"
     "Dashboard gestartet. PID=$resolvedPid, Port=$Port"
     return $true
   }
 
-  if (Get-Process -Id $proc.Id -ErrorAction SilentlyContinue) {
+  $finalStatusOk = Wait-Endpoint200 -Url "http://127.0.0.1:$Port/api/status" -Attempts 2 -SleepMs 300
+  if ($finalStatusOk -and (Get-Process -Id $proc.Id -ErrorAction SilentlyContinue)) {
+    Set-Content -Path $PortFile -Value $Port -Encoding UTF8
     Set-Content -Path $PidFile -Value $proc.Id -Encoding UTF8
     Write-ServerLog "startup_ok pid=$($proc.Id) port=$Port pid_resolution=fallback"
     "Dashboard gestartet. PID=$($proc.Id), Port=$Port"
@@ -281,6 +293,7 @@ try {
   $telemetryLauncher = Resolve-PythonLauncher -RepoRoot $RepoRoot
   $backend = Resolve-DashboardBackend -RepoRoot $RepoRoot -TelemetryLauncherSpec $telemetryLauncher
   Write-ServerLog "selected_backend=$($backend.Name) reason=$($backend.Probe.Reason)"
+  Clear-MaintenanceWindow
   if (Stop-PreviousPid) {
     "Dashboard bereits aktiv. Kein Neustart notwendig."
     exit 0

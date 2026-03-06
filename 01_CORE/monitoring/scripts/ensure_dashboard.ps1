@@ -8,6 +8,7 @@ $LogsDir = Join-Path $MonitoringRoot "logs"
 $PidFile = Join-Path $LogsDir "server.pid"
 $PortFile = Join-Path $LogsDir "port.txt"
 $SelfHealLog = Join-Path $LogsDir "self_heal.log"
+$MaintenanceFile = Join-Path $LogsDir "dashboard.maintenance"
 $StartScript = Join-Path $MonitoringRoot "scripts\start_dashboard.ps1"
 
 New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
@@ -16,6 +17,26 @@ if (-not (Test-Path $SelfHealLog)) { New-Item -ItemType File -Path $SelfHealLog 
 function Write-SelfHealLog {
   param([string]$Message)
   Add-Content -Path $SelfHealLog -Value "$(Get-Date -Format o) $Message"
+}
+
+function Test-MaintenanceSuppressed {
+  if (-not (Test-Path $MaintenanceFile)) {
+    return $false
+  }
+
+  try {
+    $untilRaw = (Get-Content $MaintenanceFile -ErrorAction SilentlyContinue | Select-Object -First 1).Trim()
+    $until = [datetimeoffset]::Parse($untilRaw)
+    if ($until -gt [datetimeoffset]::UtcNow) {
+      Write-SelfHealLog "maintenance_active until=$($until.ToString('o')) action=skip"
+      return $true
+    }
+  } catch {
+    Write-SelfHealLog "maintenance_marker_invalid action=remove"
+  }
+
+  Remove-Item $MaintenanceFile -Force -ErrorAction SilentlyContinue
+  return $false
 }
 
 function Get-DashboardPort {
@@ -124,6 +145,10 @@ try {
   $hasLock = $mutex.WaitOne(0)
   if (-not $hasLock) {
     Write-SelfHealLog "ensure_lock_busy lock=$lockName action=skip"
+    exit 0
+  }
+
+  if (Test-MaintenanceSuppressed) {
     exit 0
   }
 
