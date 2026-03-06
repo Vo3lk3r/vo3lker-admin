@@ -3,9 +3,11 @@ from __future__ import annotations
 import json
 import os
 import sys
+import socket
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 from typing import Any
 
 try:
@@ -52,6 +54,29 @@ class ToolExecutor:
 
     def _timestamp(self) -> str:
         return datetime.now(timezone.utc).isoformat()
+
+    def _gateway_reachable(self) -> bool:
+        try:
+            parsed = urlparse(self.gateway_url)
+            host = parsed.hostname
+            port = parsed.port
+            if not host or not port:
+                return False
+            with socket.create_connection((host, port), timeout=1.5):
+                return True
+        except OSError:
+            return False
+
+    def capabilities(self) -> dict[str, Any]:
+        return {
+            "timestamp": self._timestamp(),
+            "root": str(self.root),
+            "gateway_url": self.gateway_url,
+            "gateway_reachable": self._gateway_reachable(),
+            "local_tools": sorted(self.LOCAL_TOOLS),
+            "gateway_tools": sorted(self.GATEWAY_TOOLS),
+            "allowlist": sorted(self.allowlist),
+        }
 
     def _run_local_tool(self, tool: str, args: dict[str, Any]) -> dict[str, Any] | None:
         if tool in self.GATEWAY_TOOLS - {"sandbox"}:

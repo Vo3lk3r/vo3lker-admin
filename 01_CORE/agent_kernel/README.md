@@ -23,6 +23,23 @@ Erwartung:
 - der Kernel fuehrt `read_file` gegen `README.md` aus
 - das Ergebnis endet lokal mit `mode=local_fallback`
 
+## Capability Report
+
+Von Repository-Root:
+
+```powershell
+python .\01_CORE\agent_kernel\kernel_core.py --capabilities
+```
+
+Der Report zeigt kompakt:
+
+- `root`
+- `gateway_url`
+- `gateway_reachable`
+- `local_tools`
+- `gateway_tools`
+- `allowlist`
+
 ## Lokal Verfuegbare Tools
 
 Local Profile:

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import argparse
+import json
+from pathlib import Path
 from typing import Any
 
 try:
@@ -53,9 +56,20 @@ class AgentKernel:
             "recent_logs": self.obs.recent(50),
         }
 
+    def capabilities(self) -> dict[str, Any]:
+        return self.loop.tools.capabilities()
+
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Run a minimal local agent-kernel smoke test or print capabilities.")
+    parser.add_argument("--capabilities", action="store_true", help="Print kernel capability and gateway health report.")
+    args = parser.parse_args()
+
     kernel = AgentKernel()
+    if args.capabilities:
+        print(json.dumps(kernel.capabilities(), ensure_ascii=True, indent=2))
+        return 0
+
     agent = kernel.create_agent("kernel_default", "planner")
     kernel.start_agent(agent["agent_id"])
     result = kernel.run_cycle(agent["agent_id"], "read_file", {"path": "README.md"})
