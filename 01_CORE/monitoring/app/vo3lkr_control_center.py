@@ -85,6 +85,7 @@ CONTROL_CENTER_MANIFEST_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_manif
 DEV_AGENT_RECOVERY_LATEST_FILE = DEV_AGENT_DATA_DIR / "recovery_latest.json"
 DEV_AGENT_VERIFY_LATEST_FILE = DEV_AGENT_DATA_DIR / "verify_latest.json"
 DEV_AGENT_PROBE_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_probe_latest.json"
+KEY_HEALTH_OUT_DIR = ROOT / "tools" / "healthcheck" / "out"
 AGENT_FACTORY_DIR = ROOT / "01_CORE" / "agent_factory"
 AGENT_TEMPLATES_DIR = ROOT / "01_CORE" / "agent_templates"
 AGENT_REGISTRY_DIR = ROOT / "01_CORE" / "agent_registry"
@@ -164,6 +165,10 @@ ACTION_ALLOWLIST: dict[str, dict[str, Any]] = {
     },
     "control_center_probe": {
         "script": ROOT / "run_control_center_http_probe.ps1",
+        "destructive": False,
+    },
+    "key_health": {
+        "script": ROOT / "run_key_health.ps1",
         "destructive": False,
     },
 }
@@ -1031,6 +1036,14 @@ def api_control_center() -> dict[str, Any]:
     recovery = _read_json(DEV_AGENT_RECOVERY_LATEST_FILE, {})
     verify = _read_json(DEV_AGENT_VERIFY_LATEST_FILE, {})
     probe = _read_json(DEV_AGENT_PROBE_LATEST_FILE, {})
+    key_health = {}
+    try:
+        latest_key_health = sorted(KEY_HEALTH_OUT_DIR.glob("key_health_*.json"))[-1]
+        key_health = _read_json(latest_key_health, {})
+        if isinstance(key_health, dict):
+            key_health["report_path"] = str(latest_key_health)
+    except Exception:
+        key_health = {}
     if not isinstance(manifest, dict):
         manifest = {}
     if not isinstance(latest, dict):
@@ -1041,13 +1054,29 @@ def api_control_center() -> dict[str, Any]:
         verify = {}
     if not isinstance(probe, dict):
         probe = {}
+    if not isinstance(key_health, dict):
+        key_health = {}
     return {
         "manifest": manifest,
         "latest": latest,
         "recovery": recovery,
         "verify": verify,
         "probe": probe,
+        "key_health": key_health,
     }
+
+
+@app.get("/api/key-health/latest")
+def api_key_health_latest() -> dict[str, Any]:
+    try:
+        latest_key_health = sorted(KEY_HEALTH_OUT_DIR.glob("key_health_*.json"))[-1]
+    except Exception:
+        raise HTTPException(status_code=404, detail="key_health_report_not_found")
+    payload = _read_json(latest_key_health, {})
+    if not isinstance(payload, dict):
+        payload = {}
+    payload["report_path"] = str(latest_key_health)
+    return payload
 
 
 @app.get("/api/queue")

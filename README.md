@@ -24,6 +24,10 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 - Fuer echtes Staging der freigegebenen Dateien `.\run_dev_agent_stage_apply.ps1` verwenden.
 - Fuer einen kompakten Release-Vorbereitungsreport `.\run_dev_agent_release_prep.ps1` verwenden.
 - Fuer einen vorbereiteten Push-Plan ohne Netzwerknutzung `.\run_dev_agent_push_plan.ps1` verwenden.
+- Fuer das sichere Laden von `GITHUB_TOKEN`, `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID` in die aktuelle Session `.\run_load_secret_env.ps1` verwenden.
+- Bei restriktiver Execution Policy fuer das sichere Laden `.\run_load_secret_env.cmd` verwenden.
+- Fuer den echten API-Key-Funktionstest `.\run_key_health.ps1` verwenden.
+- Bei restriktiver Execution Policy fuer den API-Key-Funktionstest `.\run_key_health.cmd` verwenden.
 - Fuer einen sicheren Recovery-Lauf bei Verify-Auffaelligkeiten `.\run_dev_agent_recover.ps1` verwenden.
 - Fuer die Manifest-Pruefung des Control Centers `.\run_control_center_manifest.ps1` verwenden.
 - Fuer den taeglichen Workspace-Lauf mit Report-Ablage `.\run_dev_agent_daily.ps1` verwenden.
@@ -38,6 +42,8 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 - `git_uncommitted` remains an intentional warning. It reflects real repo state and is not auto-suppressed or auto-fixed by the healthcheck.
 - The monitoring dashboard now uses an isolated Control-Center runtime under `01_CORE\monitoring\.runtime\control_center\` and records lifecycle/PID diagnostics in `01_CORE\monitoring\logs\control_center_runtime.log`.
 - In Codex CLI or similar job-scoped shells, a dashboard process may still be terminated externally after `app_startup`; treat a normal verification run outside that shell as the authoritative persistence check.
+- Der Key-Health-Check gegen die geschuetzte `.env` wurde am 2026-03-06 erfolgreich bestaetigt: GitHub `200`, OpenAI `200`, Telegram `200`.
+- Das Monitoring-Control-Center zeigt den aktuellen Key-Health-Status jetzt direkt in `/api/control-center` und in der UI als `Keys`-Chip.
 
 ## Neue Module
 

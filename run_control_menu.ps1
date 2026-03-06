@@ -55,6 +55,8 @@ function Get-MenuEntries {
     [pscustomobject]@{ Key = "19"; Group = "Foundation"; Label = "Control-Center-Manifest pruefen"; Script = ".\run_control_center_manifest.ps1"; Args = @(); StatusKey = "control_center_manifest" },
     [pscustomobject]@{ Key = "20"; Group = "Foundation"; Label = "Dev-Agent Recovery"; Script = ".\run_dev_agent_recover.ps1"; Args = @(); StatusKey = "recover" },
     [pscustomobject]@{ Key = "21"; Group = "Foundation"; Label = "Push-Plan erzeugen"; Script = ".\run_dev_agent_push_plan.ps1"; Args = @(); StatusKey = "push_plan" },
+    [pscustomobject]@{ Key = "22"; Group = "Foundation"; Label = "Secret-Env in Session laden"; Script = ".\run_load_secret_env.ps1"; Args = @(); StatusKey = "secret_env_loader" },
+    [pscustomobject]@{ Key = "23"; Group = "Control"; Label = "Key-Health pruefen"; Script = ".\run_key_health.ps1"; Args = @(); StatusKey = "key_health" },
     [pscustomobject]@{ Key = "6"; Group = "Control"; Label = "System-Orchestrator starten"; Script = ".\run_system.ps1"; Args = @("-DryRun"); StatusKey = "state_engine" },
     [pscustomobject]@{ Key = "7"; Group = "Control"; Label = "Healthcheck hardened"; Script = ".\run_healthcheck_hardened.ps1"; Args = @(); StatusKey = "healthcheck" },
     [pscustomobject]@{ Key = "8"; Group = "Control"; Label = "State Engine sync"; Script = ".\run_state_engine.ps1"; Args = @(); StatusKey = "state_engine" },
@@ -95,6 +97,8 @@ function Get-LatestTimestamps {
     control_center_manifest = "01_CORE\control_center\control_center_manifest.json"
     recover = "01_CORE\dev_agent\data\recovery_latest.json"
     push_plan = "01_CORE\dev_agent\data\push_plan.json"
+    secret_env_loader = "run_load_secret_env.ps1"
+    key_health = "tools\healthcheck\out"
     daily = "04_OUTPUT\output\dev_agent"
     healthcheck = "run_healthcheck_hardened.ps1"
     command_bus = "01_CORE\command_bus\data\latest.json"
@@ -108,6 +112,11 @@ function Get-LatestTimestamps {
         $latestDaily = Get-ChildItem -LiteralPath $path -Directory -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if ($latestDaily) {
           $map[$key] = $latestDaily.LastWriteTime.ToString("yyyy-MM-dd HH:mm")
+        }
+      } elseif ($key -eq "key_health") {
+        $latestKeyHealth = Get-LatestKeyHealthReportPath
+        if ($latestKeyHealth) {
+          $map[$key] = (Get-Item -LiteralPath $latestKeyHealth).LastWriteTime.ToString("yyyy-MM-dd HH:mm")
         }
       } else {
         $map[$key] = (Get-Item -LiteralPath $path).LastWriteTime.ToString("yyyy-MM-dd HH:mm")
@@ -149,6 +158,18 @@ function Get-LatestHealthcheckReportPath {
   return $null
 }
 
+function Get-LatestKeyHealthReportPath {
+  $keyHealthRoot = Join-Path $script:WorkspaceRoot "tools\healthcheck\out"
+  if (-not (Test-Path -LiteralPath $keyHealthRoot -PathType Container)) {
+    return $null
+  }
+  $latestKeyHealth = Get-ChildItem -LiteralPath $keyHealthRoot -Filter "key_health_*.json" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if ($latestKeyHealth) {
+    return $latestKeyHealth.FullName
+  }
+  return $null
+}
+
 function Get-MenuStatusMap {
   $statusMap = @{}
   $devStatus = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\dev_agent_status.json")
@@ -162,6 +183,7 @@ function Get-MenuStatusMap {
   $controlCenterManifest = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\control_center\control_center_manifest.json")
   $recoverLatest = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\recovery_latest.json")
   $pushPlan = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\push_plan.json")
+  $keyHealthRoot = Join-Path $script:WorkspaceRoot "tools\healthcheck\out"
 
   if ($devStatus -and $devStatus.artifacts) {
     foreach ($name in $devStatus.artifacts.PSObject.Properties.Name) {
@@ -194,6 +216,20 @@ function Get-MenuStatusMap {
   }
   if ($pushPlan) {
     $statusMap["push_plan"] = "ok"
+  }
+  if (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_load_secret_env.ps1") -PathType Leaf) {
+    $statusMap["secret_env_loader"] = "ok"
+  }
+  if (Test-Path -LiteralPath $keyHealthRoot -PathType Container) {
+    $latestKeyHealth = Get-ChildItem -LiteralPath $keyHealthRoot -Filter "key_health_*.json" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($latestKeyHealth) {
+      $keyHealth = Read-JsonFile -Path $latestKeyHealth.FullName
+      if ($keyHealth -and $keyHealth.ok -eq $true) {
+        $statusMap["key_health"] = "ok"
+      } elseif ($keyHealth) {
+        $statusMap["key_health"] = "warn"
+      }
+    }
   }
   $dailyRoot = Join-Path $script:WorkspaceRoot "04_OUTPUT\output\dev_agent"
   if (Test-Path -LiteralPath $dailyRoot -PathType Container) {
@@ -272,7 +308,7 @@ function Show-Menu {
   Write-Host " VO3LK3R Hauptskript-Kontrollmenue" -ForegroundColor Cyan
   Write-Host "===============================================" -ForegroundColor Cyan
 
-  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [h]=Healthcheck" -ForegroundColor DarkGray
+  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck" -ForegroundColor DarkGray
   Write-Host ""
 
   foreach ($group in @($Entries.Group | Select-Object -Unique)) {
@@ -289,6 +325,11 @@ function Show-Menu {
   $latestHealthcheckReport = Get-LatestHealthcheckReportPath
   if ($latestHealthcheckReport) {
     Write-Host ("Neuester Healthcheck-Report: {0}" -f $latestHealthcheckReport) -ForegroundColor DarkGray
+    Write-Host ""
+  }
+  $latestKeyHealthReport = Get-LatestKeyHealthReportPath
+  if ($latestKeyHealthReport) {
+    Write-Host ("Neuester Key-Health-Report: {0}" -f $latestKeyHealthReport) -ForegroundColor DarkGray
     Write-Host ""
   }
   Write-Host "0) Beenden"
@@ -312,8 +353,43 @@ function Resolve-ShortcutKey {
     "m" { return "19" }
     "x" { return "20" }
     "u" { return "21" }
+    "e" { return "22" }
+    "k" { return "23" }
     default { return $Choice }
   }
+}
+
+function Get-MenuResultSummary {
+  param([pscustomobject]$Entry, [string[]]$Output)
+
+  $lines = @($Output | Where-Object { $_ -ne $null } | ForEach-Object { $_.ToString() })
+  $summary = [ordered]@{}
+
+  switch ($Entry.StatusKey) {
+    "secret_env_loader" {
+      foreach ($line in $lines) {
+        if ($line -match 'Loaded\s+(\d+)\/(\d+)\s+keys') {
+          $summary["loaded_count"] = [int]$matches[1]
+          $summary["requested_count"] = [int]$matches[2]
+          break
+        }
+      }
+    }
+    "key_health" {
+      foreach ($line in $lines) {
+        if ($line -match 'OK=(True|False)\s+GH=([-\d]+)\s+OA=([-\d]+)\s+TG=([-\d]+)') {
+          $summary["ok"] = ($matches[1] -eq "True")
+          $summary["github_status"] = [int]$matches[2]
+          $summary["openai_status"] = [int]$matches[3]
+          $summary["telegram_status"] = [int]$matches[4]
+        } elseif ($line -match '^Report:\s+(.+)$') {
+          $summary["report_path"] = $matches[1].Trim()
+        }
+      }
+    }
+  }
+
+  return [pscustomobject]$summary
 }
 
 function Invoke-MenuEntry {
@@ -339,6 +415,7 @@ function Invoke-MenuEntry {
     script = $scriptPath
     started_at_utc = $started
     exit_code = $exitCode
+    summary = (Get-MenuResultSummary -Entry $Entry -Output @($output))
     output = @($output | ForEach-Object { $_.ToString() })
   }
 }
@@ -377,6 +454,7 @@ if ($Json) {
     status = Get-MenuStatusMap
     timestamps = Get-LatestTimestamps
     latest_healthcheck_report = Get-LatestHealthcheckReportPath
+    latest_key_health_report = Get-LatestKeyHealthReportPath
   } | ConvertTo-Json -Depth 20
   exit 0
 }

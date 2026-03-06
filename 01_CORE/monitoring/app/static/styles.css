@@ -127,6 +127,10 @@ canvas {
   font-size: 0.78rem;
 }
 
+.chip-button {
+  cursor: pointer;
+}
+
 .chip-ok {
   border-color: var(--accent);
   color: var(--accent);
@@ -135,6 +139,11 @@ canvas {
 .chip-warn {
   border-color: #d0b24a;
   color: #ffe18a;
+}
+
+.chip-fail {
+  border-color: #cf5a5a;
+  color: #ff9e9e;
 }
 
 .chip-neutral {

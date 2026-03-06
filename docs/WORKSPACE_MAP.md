@@ -113,6 +113,10 @@ Typical bounded system flow:
   Generates a local push plan with branch, recent commits, and suggested push commands without using the network.
 - `run_dev_agent_recover.ps1`
   Runs a safe recovery sequence for failed or warning foundation checks and refreshes verify/status artifacts.
+- `run_load_secret_env.ps1`
+  Loads `GITHUB_TOKEN`, `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` from the protected `.env` into the current PowerShell process.
+- `run_key_health.ps1`
+  Runs the real external credential health check for GitHub, OpenAI, and Telegram and writes a JSON report under `tools\healthcheck\out`.
 - `run_dev_agent_daily.ps1`
   Runs the daily dev-agent routine and stores a run manifest under `04_OUTPUT\output\dev_agent`.
 - `run_dev_agent_status.ps1`
@@ -144,8 +148,22 @@ Execution-policy fallback:
 
 - `run_control_menu.cmd`
   Starts the main script control menu via `-ExecutionPolicy Bypass`.
+- `run_key_health.cmd`
+  Starts the key-health root wrapper via `-ExecutionPolicy Bypass`.
 - `run_vo3lkr_menu.cmd`
   Starts the same terminal menu via `-ExecutionPolicy Bypass`.
+
+## Secret And Key Operations
+
+- Protected secret source:
+  `01_SYSTEM\SECRETS\clean\.env`
+- Root loader:
+  `run_load_secret_env.ps1`
+- Root health check:
+  `run_key_health.ps1`
+- Control-Center integration:
+  `/api/control-center` now includes `key_health`
+  and the monitoring UI shows a `Keys` status chip plus a `Run Key Health` action.
 
 ## Runner And Autopilot Surface
 
