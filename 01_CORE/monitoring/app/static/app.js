@@ -15,6 +15,22 @@ function setText(id, value) {
   if (el) el.textContent = value;
 }
 
+function setChip(id, label, status) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = `${label}: ${status ?? '-'}`;
+  el.className = 'chip';
+  if (status === 'ok' || status === 'pass') {
+    el.classList.add('chip-ok');
+    return;
+  }
+  if (status === 'warn') {
+    el.classList.add('chip-warn');
+    return;
+  }
+  el.classList.add('chip-neutral');
+}
+
 function activateTab(tab) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('main .panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
@@ -98,6 +114,12 @@ async function loadControlCenter() {
     const data = await fetchJson('/api/control-center');
     const manifest = data.manifest || {};
     const latest = data.latest || {};
+    const recovery = data.recovery || {};
+    const verify = data.verify || {};
+    const probeStatus = recovery.steps?.find?.((step) => step.id === 'dashboard_probe')?.status || null;
+    setChip('chip-manifest', 'Manifest', latest.overall_status || null);
+    setChip('chip-recovery', 'Recovery', recovery.overall_status || verify.overall_status || null);
+    setChip('chip-probe', 'Probe', probeStatus);
     out.textContent = JSON.stringify({
       component: manifest.component || null,
       host: manifest.primary_server?.host || null,
@@ -106,9 +128,15 @@ async function loadControlCenter() {
       runtime_ops: (manifest.runtime_ops || []).length,
       latest_status: latest.overall_status || null,
       latest_checked_at: latest.updated_at_utc || null,
+      recovery_status: recovery.overall_status || null,
+      verify_status: verify.overall_status || null,
+      probe_status: probeStatus,
     }, null, 2);
   } catch (e) {
     out.textContent = `Fehler: ${e.message}`;
+    setChip('chip-manifest', 'Manifest', 'n/a');
+    setChip('chip-recovery', 'Recovery', 'n/a');
+    setChip('chip-probe', 'Probe', 'n/a');
   }
 }
 

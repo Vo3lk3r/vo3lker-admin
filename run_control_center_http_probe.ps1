@@ -42,6 +42,36 @@ function Get-RecentLogTail {
   }
 }
 
+function Get-LogLines {
+  param([string]$Path)
+
+  if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+    return @()
+  }
+  try {
+    return @(Get-Content -LiteralPath $Path -ErrorAction Stop)
+  } catch {
+    return @()
+  }
+}
+
+function Get-DependencyMismatchDetail {
+  param([string[]]$Lines)
+
+  foreach ($line in @($Lines)) {
+    if ($line -match "installed pydantic-core version \(([^)]+)\) is incompatible .* requires ([0-9.]+)") {
+      return [pscustomobject]@{
+        detected = $true
+        type = "pydantic_core_mismatch"
+        installed = $matches[1]
+        required = $matches[2]
+      }
+    }
+  }
+
+  return $null
+}
+
 $results = foreach ($path in $targets) {
   $uri = "http://127.0.0.1:$port$path"
   try {
@@ -62,12 +92,14 @@ $results = foreach ($path in $targets) {
 
 $allHttpOk = @($results | Where-Object { -not $_.ok }).Count -eq 0
 $runtimeTail = Get-RecentLogTail -Path $runtimeLog
-$serverErrTail = Get-RecentLogTail -Path $serverErrLog
+$serverErrTail = Get-RecentLogTail -Path $serverErrLog -Lines 120
+$serverErrAll = Get-LogLines -Path $serverErrLog
+$dependencyMismatch = Get-DependencyMismatchDetail -Lines $serverErrAll
 $fallbackReason = $null
 $fallbackStatus = "warn"
 
 if (-not $allHttpOk) {
-  if (@($serverErrTail | Where-Object { $_ -match "pydantic-core version .* incompatible" }).Count -gt 0) {
+  if ($dependencyMismatch) {
     $fallbackReason = "runtime_dependency_mismatch"
     $fallbackStatus = "warn"
   } elseif (@($runtimeTail | Where-Object { $_ -match "app_startup" }).Count -gt 0) {
@@ -86,6 +118,7 @@ $overall = if ($allHttpOk) { "ok" } else { $fallbackStatus }
     reason = $fallbackReason
     runtime_log_seen = (@($runtimeTail).Count -gt 0)
     server_err_seen = (@($serverErrTail).Count -gt 0)
+    dependency_mismatch = $dependencyMismatch
     runtime_tail = $runtimeTail
     server_err_tail = $serverErrTail
   }

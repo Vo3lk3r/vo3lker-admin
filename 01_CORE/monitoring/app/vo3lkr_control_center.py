@@ -82,6 +82,8 @@ DEV_AGENT_DATA_DIR = DEV_AGENT_DIR / "data"
 CONTROL_CENTER_DIR = ROOT / "01_CORE" / "control_center"
 CONTROL_CENTER_MANIFEST_FILE = CONTROL_CENTER_DIR / "control_center_manifest.json"
 CONTROL_CENTER_MANIFEST_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_manifest_latest.json"
+DEV_AGENT_RECOVERY_LATEST_FILE = DEV_AGENT_DATA_DIR / "recovery_latest.json"
+DEV_AGENT_VERIFY_LATEST_FILE = DEV_AGENT_DATA_DIR / "verify_latest.json"
 AGENT_FACTORY_DIR = ROOT / "01_CORE" / "agent_factory"
 AGENT_TEMPLATES_DIR = ROOT / "01_CORE" / "agent_templates"
 AGENT_REGISTRY_DIR = ROOT / "01_CORE" / "agent_registry"
@@ -996,13 +998,21 @@ def api_status() -> dict[str, Any]:
 def api_control_center() -> dict[str, Any]:
     manifest = _read_json(CONTROL_CENTER_MANIFEST_FILE, {})
     latest = _read_json(CONTROL_CENTER_MANIFEST_LATEST_FILE, {})
+    recovery = _read_json(DEV_AGENT_RECOVERY_LATEST_FILE, {})
+    verify = _read_json(DEV_AGENT_VERIFY_LATEST_FILE, {})
     if not isinstance(manifest, dict):
         manifest = {}
     if not isinstance(latest, dict):
         latest = {}
+    if not isinstance(recovery, dict):
+        recovery = {}
+    if not isinstance(verify, dict):
+        verify = {}
     return {
         "manifest": manifest,
         "latest": latest,
+        "recovery": recovery,
+        "verify": verify,
     }
 
 

@@ -110,6 +110,38 @@ canvas {
   margin: 8px 0;
 }
 
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: #082215;
+  font-size: 0.78rem;
+}
+
+.chip-ok {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip-warn {
+  border-color: #d0b24a;
+  color: #ffe18a;
+}
+
+.chip-neutral {
+  border-color: var(--border);
+  color: var(--text);
+}
+
 label {
   display: flex;
   flex-direction: column;
