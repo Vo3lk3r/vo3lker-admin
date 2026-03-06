@@ -272,6 +272,7 @@ function renderProbeDetails(report) {
 
 function renderRuntimeStatus(runtime) {
   const status = runtime?.listener_active ? 'ok' : 'warn';
+  const hint = runtime?.status_hint || '-';
   return `
     <div class="probe-head">
       <span class="chip chip-${status}">${escapeHtml(status)}</span>
@@ -281,6 +282,7 @@ function renderRuntimeStatus(runtime) {
       <span class="timeline-pill">listener_pid ${escapeHtml(runtime?.listener_pid ?? '-')}</span>
       <span class="timeline-pill">match ${escapeHtml(runtime?.pid_matches_listener ?? '-')}</span>
       <span class="timeline-pill">diagnose ${escapeHtml(runtime?.diagnose_status ?? '-')}</span>
+      <span class="timeline-pill">hint ${escapeHtml(hint)}</span>
     </div>
     <div class="timeline-run">${escapeHtml(runtime?.last_diagnose_report ?? '-')}</div>
   `;
@@ -377,6 +379,7 @@ async function loadControlCenter() {
     const probe = data.probe || {};
     const runtime = data.runtime || {};
     const diagnose = data.diagnose || {};
+    const healthSummary = data.health_summary || {};
     const keyHealth = data.key_health || {};
     const probeStatus = probe.overall_status || recovery.steps?.find?.((step) => step.id === 'dashboard_probe')?.status || null;
     const keyHealthStatus = keyHealth.ok === true ? 'ok' : (Object.keys(keyHealth).length ? 'warn' : 'fail');
@@ -405,6 +408,9 @@ async function loadControlCenter() {
       runtime_port: runtime.port ?? null,
       runtime_listener_active: runtime.listener_active ?? null,
       runtime_diagnose_status: diagnose.overall_status ?? runtime.diagnose_status ?? null,
+      runtime_last_startup: runtime.last_startup_event ?? null,
+      runtime_last_diagnose: runtime.last_diagnose_at_utc ?? null,
+      health_summary: healthSummary,
       key_health_ok: keyHealth.ok ?? null,
       key_health_github: keyHealth.status?.github ?? null,
       key_health_openai: keyHealth.status?.openai ?? null,
@@ -418,6 +424,10 @@ async function loadControlCenter() {
     if (runtimeOut) {
       runtimeOut.innerHTML = renderRuntimeStatus(runtime);
     }
+    const runtimeMeta = document.getElementById('runtime-status-meta');
+    if (runtimeMeta) {
+      runtimeMeta.textContent = `Runtime: startup=${runtime.last_startup_event || '-'} | diagnose=${runtime.last_diagnose_at_utc || '-'} | keys=${keyHealth.mode || 'latest_report'} | summary=${healthSummary.overall_status || '-'}`;
+    }
     if (reportOut) {
       reportOut.textContent = JSON.stringify({
         manifest_latest_path: 'via /api/manifest/latest',
@@ -429,6 +439,9 @@ async function loadControlCenter() {
         recovery_report_json: data.recovery?.report_json_path || 'C:\\Users\\volke\\Vo3lk3r\\01_CORE\\dev_agent\\data\\recovery_report.json',
         healthcheck_report: 'via /api/healthcheck/latest',
         key_health_report: keyHealth.report_path ?? null,
+        key_health_mode: keyHealth.mode ?? null,
+        key_health_reason: keyHealth.reason ?? null,
+        health_summary: healthSummary,
       }, null, 2);
     }
   } catch (e) {
@@ -444,6 +457,10 @@ async function loadControlCenter() {
     }
     if (runtimeOut) {
       runtimeOut.textContent = `Runtime-Status Fehler: ${e.message}`;
+    }
+    const runtimeMeta = document.getElementById('runtime-status-meta');
+    if (runtimeMeta) {
+      runtimeMeta.textContent = `Runtime: Fehler`;
     }
     if (reportOut) {
       reportOut.textContent = `Report-Center Fehler: ${e.message}`;
@@ -621,6 +638,7 @@ function wireUi() {
   document.getElementById('action-recovery').addEventListener('click', () => runAction('dev_agent_recover'));
   document.getElementById('action-probe').addEventListener('click', () => runAction('control_center_probe'));
   document.getElementById('action-diagnose').addEventListener('click', () => runAction('control_center_diagnose'));
+  document.getElementById('action-stabilize').addEventListener('click', () => runAction('control_center_stabilize'));
   document.getElementById('action-key-health').addEventListener('click', () => runAction('key_health'));
   document.getElementById('chip-manifest').addEventListener('click', showLatestManifestReport);
   document.getElementById('chip-recovery').addEventListener('click', showLatestRecoveryReport);

@@ -180,6 +180,10 @@ ACTION_ALLOWLIST: dict[str, dict[str, Any]] = {
         "script": ROOT / "run_control_center_diagnose.ps1",
         "destructive": False,
     },
+    "control_center_stabilize": {
+        "script": ROOT / "run_control_center_stabilize.ps1",
+        "destructive": False,
+    },
     "key_health": {
         "script": ROOT / "run_key_health.ps1",
         "destructive": False,
@@ -894,6 +898,13 @@ def _control_center_runtime_status() -> dict[str, Any]:
     if not isinstance(diagnose, dict):
         diagnose = {}
     diagnose_runtime = diagnose.get("runtime", {}) if isinstance(diagnose.get("runtime"), dict) else {}
+    runtime_tail = _read_tail(RUNTIME_LOG_FILE, 8)
+    server_err_tail = _read_tail(LOGS_DIR / "server.err.log", 8)
+    last_startup = ""
+    for line in reversed(runtime_tail):
+        if '"event": "app_startup"' in line:
+            last_startup = line
+            break
     return {
         "pid": _read_pid(),
         "port": port,
@@ -901,9 +912,46 @@ def _control_center_runtime_status() -> dict[str, Any]:
         "listener_pid": diagnose_runtime.get("listener_pid"),
         "pid_matches_listener": diagnose_runtime.get("pid_matches_listener"),
         "diagnose_status": diagnose.get("overall_status"),
+        "last_diagnose_at_utc": diagnose.get("updated_at_utc"),
+        "last_startup_event": last_startup,
+        "status_hint": (
+            "listener_active"
+            if _listener_active(port)
+            else ("pid_mismatch" if diagnose_runtime.get("pid_matches_listener") is False else "listener_missing")
+        ),
         "last_diagnose_report": str(CONTROL_CENTER_DIAGNOSE_LATEST_FILE) if CONTROL_CENTER_DIAGNOSE_LATEST_FILE.exists() else None,
-        "runtime_log_tail": _read_tail(RUNTIME_LOG_FILE, 8),
-        "server_err_tail": _read_tail(LOGS_DIR / "server.err.log", 8),
+        "runtime_log_tail": runtime_tail,
+        "server_err_tail": server_err_tail,
+    }
+
+
+def _control_center_health_summary(
+    runtime: dict[str, Any],
+    probe: dict[str, Any],
+    verify: dict[str, Any],
+    recovery: dict[str, Any],
+    key_health: dict[str, Any],
+) -> dict[str, Any]:
+    key_mode = str(key_health.get("mode", "") or "latest_report")
+    checks = {
+        "runtime": "ok" if runtime.get("listener_active") else "warn",
+        "probe": str(probe.get("overall_status") or "warn"),
+        "verify": str(verify.get("overall_status") or "warn"),
+        "recovery": str(recovery.get("overall_status") or "warn"),
+        "keys": "ok" if key_health.get("ok") is True else ("warn" if key_health else "fail"),
+    }
+    overall = "ok"
+    if any(value == "fail" for value in checks.values()):
+        overall = "fail"
+    elif any(value not in {"ok", "pass"} for value in checks.values()):
+        overall = "warn"
+    return {
+        "overall_status": overall,
+        "checks": checks,
+        "key_health_mode": key_mode,
+        "key_health_reason": key_health.get("reason"),
+        "runtime_hint": runtime.get("status_hint"),
+        "last_diagnose_at_utc": runtime.get("last_diagnose_at_utc"),
     }
 
 
@@ -1137,15 +1185,18 @@ def api_control_center() -> dict[str, Any]:
         diagnose = {}
     if not isinstance(key_health, dict):
         key_health = {}
+    runtime = _control_center_runtime_status()
+    health_summary = _control_center_health_summary(runtime, probe, verify, recovery, key_health)
     return {
         "manifest": manifest,
         "latest": latest,
         "recovery": recovery,
         "verify": verify,
         "probe": probe,
-        "runtime": _control_center_runtime_status(),
+        "runtime": runtime,
         "diagnose": diagnose,
         "key_health": key_health,
+        "health_summary": health_summary,
     }
 
 

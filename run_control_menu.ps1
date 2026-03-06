@@ -60,6 +60,7 @@ function Get-MenuEntries {
     [pscustomobject]@{ Key = "24"; Group = "Control"; Label = "Control-Center Refresh"; Script = ".\run_control_center_refresh.ps1"; Args = @(); StatusKey = "control_center_refresh" },
     [pscustomobject]@{ Key = "25"; Group = "Control"; Label = "Control-Center UX-Refresh"; Script = ".\run_control_center_ux_refresh.ps1"; Args = @(); StatusKey = "control_center_ux_refresh" },
     [pscustomobject]@{ Key = "26"; Group = "Control"; Label = "Control-Center Diagnose"; Script = ".\run_control_center_diagnose.ps1"; Args = @(); StatusKey = "control_center_diagnose" },
+    [pscustomobject]@{ Key = "27"; Group = "Control"; Label = "Control-Center Stabilize"; Script = ".\run_control_center_stabilize.ps1"; Args = @(); StatusKey = "control_center_stabilize" },
     [pscustomobject]@{ Key = "6"; Group = "Control"; Label = "System-Orchestrator starten"; Script = ".\run_system.ps1"; Args = @("-DryRun"); StatusKey = "state_engine" },
     [pscustomobject]@{ Key = "7"; Group = "Control"; Label = "Healthcheck hardened"; Script = ".\run_healthcheck_hardened.ps1"; Args = @(); StatusKey = "healthcheck" },
     [pscustomobject]@{ Key = "8"; Group = "Control"; Label = "State Engine sync"; Script = ".\run_state_engine.ps1"; Args = @(); StatusKey = "state_engine" },
@@ -105,6 +106,7 @@ function Get-LatestTimestamps {
     control_center_refresh = "run_control_center_refresh.ps1"
     control_center_ux_refresh = "run_control_center_ux_refresh.ps1"
     control_center_diagnose = "01_CORE\dev_agent\data\control_center_diagnose_latest.json"
+    control_center_stabilize = "run_control_center_stabilize.ps1"
     daily = "04_OUTPUT\output\dev_agent"
     healthcheck = "run_healthcheck_hardened.ps1"
     command_bus = "01_CORE\command_bus\data\latest.json"
@@ -262,6 +264,9 @@ function Get-MenuStatusMap {
   } elseif (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_control_center_diagnose.ps1") -PathType Leaf) {
     $statusMap["control_center_diagnose"] = "ok"
   }
+  if (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_control_center_stabilize.ps1") -PathType Leaf) {
+    $statusMap["control_center_stabilize"] = "ok"
+  }
   if (Test-Path -LiteralPath $keyHealthRoot -PathType Container) {
     $latestKeyHealth = Get-ChildItem -LiteralPath $keyHealthRoot -Filter "key_health_*.json" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($latestKeyHealth) {
@@ -350,7 +355,7 @@ function Show-Menu {
   Write-Host " VO3LK3R Hauptskript-Kontrollmenue" -ForegroundColor Cyan
   Write-Host "===============================================" -ForegroundColor Cyan
 
-  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck  [f]=Refresh  [y]=UX-Refresh  [z]=Diagnose" -ForegroundColor DarkGray
+  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck  [f]=Refresh  [y]=UX-Refresh  [z]=Diagnose  [q]=Stabilize" -ForegroundColor DarkGray
   Write-Host ""
 
   foreach ($group in @($Entries.Group | Select-Object -Unique)) {
@@ -415,6 +420,7 @@ function Resolve-ShortcutKey {
     "f" { return "24" }
     "y" { return "25" }
     "z" { return "26" }
+    "q" { return "27" }
     default { return $Choice }
   }
 }
@@ -487,6 +493,21 @@ function Get-MenuResultSummary {
           $summary["pid_matches_listener"] = [System.Convert]::ToBoolean($matches[3])
         } elseif ($line -match '^Report:\s+(.+)$') {
           $summary["report_path"] = $matches[1].Trim()
+        }
+      }
+    }
+    "control_center_stabilize" {
+      foreach ($line in $lines) {
+        if ($line -match '^overall_status=(.+)$') {
+          $summary["overall_status"] = $matches[1].Trim()
+        } elseif ($line -match '^\[(OK|WARN)\]\s+(.+)$') {
+          if (-not $summary.Contains("steps")) {
+            $summary["steps"] = @()
+          }
+          $summary["steps"] += [pscustomobject]@{
+            status = $matches[1].ToLowerInvariant()
+            label = $matches[2].Trim()
+          }
         }
       }
     }

@@ -31,6 +31,8 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Dashboard zeigt jetzt auch einen Runtime-Statusblock fuer PID, Port und Listener-Zustand
 - Neue Root-Diagnose fuer das Control Center plus Menue-Eintrag und Dashboard-Action
 - Key-Health nutzt bei Secret-Zugriffsproblemen jetzt einen sicheren Latest-Report-Fallback
+- Neuer Stabilize-Runner kombiniert `ensure`, `diagnose`, `refresh` und `ux-refresh`
+- Dashboard zeigt jetzt `health_summary` und markiert Key-Health als `live` oder `cached_report`
 
 ## Validierung
 
