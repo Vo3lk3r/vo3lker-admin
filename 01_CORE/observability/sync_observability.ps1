@@ -115,6 +115,39 @@ function Get-DashboardStatus {
   $serverPid = $null
   $running = $false
 
+  function Test-DashboardEndpoint {
+    param([int]$CandidatePort)
+    if ($CandidatePort -le 0) { return $false }
+    try {
+      $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$CandidatePort/api/status" -TimeoutSec 3
+      return ($resp.StatusCode -eq 200)
+    } catch {
+      return $false
+    }
+  }
+
+  function Resolve-ListeningPortForPid {
+    param([int]$Pid)
+    if ($Pid -le 0) { return $null }
+    try {
+      $conn = Get-NetTCPConnection -LocalAddress 127.0.0.1 -State Listen -OwningProcess $Pid -ErrorAction Stop |
+        Select-Object -First 1
+      if ($conn -and $conn.LocalPort -gt 0) { return [int]$conn.LocalPort }
+    } catch {
+    }
+    try {
+      $line = netstat -ano -p tcp |
+        Select-String -Pattern "127\.0\.0\.1:(\d+)\s+LISTENING\s+$Pid\s*$" |
+        Select-Object -First 1
+      if ($line -and $line.Matches.Count -gt 0) {
+        $candidate = [int]$line.Matches[0].Groups[1].Value
+        if ($candidate -gt 0) { return $candidate }
+      }
+    } catch {
+    }
+    return $null
+  }
+
   if (Test-Path -LiteralPath $portPath -PathType Leaf) {
     $rawPort = (Get-Content -LiteralPath $portPath -Raw).Trim()
     if ($rawPort -match '^\d+$') {
@@ -134,7 +167,19 @@ function Get-DashboardStatus {
     }
   }
 
-  $status = if ($running) { "ok" } elseif ($port -or $serverPid) { "warn" } else { "warn" }
+  if (($null -eq $port) -and $serverPid) {
+    $port = Resolve-ListeningPortForPid -Pid $serverPid
+  }
+
+  $endpointHealthy = $false
+  if ($port) {
+    $endpointHealthy = Test-DashboardEndpoint -CandidatePort $port
+    if ($endpointHealthy) {
+      $running = $true
+    }
+  }
+
+  $status = if ($endpointHealthy) { "ok" } elseif ($port -or $serverPid) { "warn" } else { "warn" }
   $dashboardUrl = if ($port) { "http://127.0.0.1:$port/dashboard.html" } else { $null }
   $apiStatusUrl = if ($port) { "http://127.0.0.1:$port/api/status" } else { $null }
   return [pscustomobject]@{
