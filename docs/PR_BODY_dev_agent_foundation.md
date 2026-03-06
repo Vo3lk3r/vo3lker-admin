@@ -17,6 +17,9 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Root-Starter fuer Secret-Env-Laden und Key-Health hinzugefuegt
 - Monitoring-UI um klickbare `Keys`- und `Healthcheck`-Statuschips erweitert
 - Control-Center-API um Key-Health- und aktuellen Healthcheck-Report erweitert
+- Report-Center um direkte `Manifest`, `Probe`, `Verify`, `Recovery`, `Healthcheck` und `Keys`-Zugaenge erweitert
+- Dashboard um `RUN HISTORY` mit Dev-Agent-Laufhistorie erweitert
+- Root-Refresh fuer das Control Center hinzugefuegt
 
 ## Validierung
 

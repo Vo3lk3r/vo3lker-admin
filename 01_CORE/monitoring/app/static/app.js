@@ -101,6 +101,46 @@ async function showLatestProbeReport() {
   }
 }
 
+function formatProbeSummary(report) {
+  const summary = report?.summary || {};
+  const fallback = report?.fallback || {};
+  return JSON.stringify({
+    overall_status: report?.overall_status ?? null,
+    total_checks: summary.total ?? null,
+    ok_checks: summary.ok ?? null,
+    failed_checks: summary.failed ?? null,
+    failed_paths: summary.failed_paths ?? null,
+    fallback_reason: fallback.reason ?? null,
+    dependency_mismatch: fallback.dependency_mismatch ?? null,
+    report_path: report?.report_path ?? null,
+  }, null, 2);
+}
+
+function formatHistoryEntries(data) {
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  if (!entries.length) {
+    return 'Keine Laufhistorie gefunden.';
+  }
+  const lines = [];
+  lines.push(`history_path: ${data.history_path || '-'}`);
+  lines.push(`count: ${data.count || entries.length}`);
+  if (data.latest_updated_at_utc) {
+    lines.push(`latest_updated_at_utc: ${data.latest_updated_at_utc}`);
+  }
+  if (data.status_counts) {
+    lines.push(`status_counts: ${JSON.stringify(data.status_counts)}`);
+  }
+  lines.push('');
+  entries.forEach((entry, index) => {
+    lines.push(`${index + 1}. ${entry.updated_at_utc || '-'} | ${entry.status || '-'}`);
+    lines.push(`   run_id: ${entry.run_id || '-'}`);
+    lines.push(`   modules: ${entry.system_map_modules ?? '-'}, deps: ${entry.system_map_dependencies ?? '-'}, registry: ${entry.registry_total_agents ?? '-'}`);
+    lines.push(`   state: ${entry.state_overall_status ?? '-'}, component: ${entry.control_center_component ?? '-'}`);
+    lines.push('');
+  });
+  return lines.join('\n').trim();
+}
+
 function activateTab(tab) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('main .panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
@@ -211,6 +251,7 @@ async function loadControlCenter() {
       probe_status: probeStatus,
       probe_reason: probe.fallback?.reason || null,
       probe_dependency_mismatch: probe.fallback?.dependency_mismatch || null,
+      probe_failed_paths: probe.summary?.failed_paths || null,
       key_health_ok: keyHealth.ok ?? null,
       key_health_github: keyHealth.status?.github ?? null,
       key_health_openai: keyHealth.status?.openai ?? null,
@@ -220,8 +261,9 @@ async function loadControlCenter() {
     }, null, 2);
     if (reportOut) {
       reportOut.textContent = JSON.stringify({
-        manifest_latest: 'via /api/manifest/latest',
-        probe_latest: 'via /api/probe/latest',
+        manifest_latest_path: 'via /api/manifest/latest',
+        probe_latest_path: probe.report_path ?? 'via /api/probe/latest',
+        probe_reason: probe.fallback?.reason ?? null,
         verify_report_md: verify.report_md || verify.report_md_path || null,
         verify_report_json: verify.report_json || verify.report_json_path || null,
         recovery_report_json: data.recovery?.report_json_path || 'C:\\Users\\volke\\Vo3lk3r\\01_CORE\\dev_agent\\data\\recovery_report.json',
@@ -248,18 +290,49 @@ async function loadTimeline() {
   if (!out) return;
   try {
     const data = await fetchJson('/api/dev-agent/history?limit=8');
-    const entries = Array.isArray(data.entries) ? data.entries : [];
-    if (!entries.length) {
-      out.textContent = 'Keine Laufhistorie gefunden.';
-      return;
-    }
-    out.textContent = JSON.stringify({
-      history_path: data.history_path || null,
-      count: data.count || entries.length,
-      entries,
-    }, null, 2);
+    out.textContent = formatHistoryEntries(data);
   } catch (e) {
     out.textContent = `History-Fehler: ${e.message}`;
+  }
+}
+
+async function loadReportCenter(reportType = 'all') {
+  const out = document.getElementById('report-center-output');
+  if (!out) return;
+  try {
+    const loaders = {
+      manifest: () => fetchJson('/api/manifest/latest'),
+      probe: () => fetchJson('/api/probe/latest'),
+      verify: () => fetchJson('/api/verify/latest'),
+      recovery: () => fetchJson('/api/recovery/latest'),
+      healthcheck: () => fetchJson('/api/healthcheck/latest'),
+      keys: () => fetchJson('/api/key-health/latest'),
+    };
+    if (reportType !== 'all') {
+      const data = await loaders[reportType]();
+      out.textContent = reportType === 'probe' ? formatProbeSummary(data) : JSON.stringify(data, null, 2);
+      return;
+    }
+    const [manifest, probe, verify, recovery, healthcheck, keys] = await Promise.all([
+      loaders.manifest(),
+      loaders.probe(),
+      loaders.verify(),
+      loaders.recovery(),
+      loaders.healthcheck(),
+      loaders.keys(),
+    ]);
+    out.textContent = JSON.stringify({
+      manifest_path: manifest.manifest_path || null,
+      manifest_latest_path: manifest.latest_path || null,
+      probe_report_path: probe.report_path || null,
+      probe_reason: probe.fallback?.reason || null,
+      verify_report_md_path: verify.report_md_path || null,
+      recovery_report_json_path: recovery.report_json_path || null,
+      healthcheck_report_path: healthcheck.report_path || null,
+      key_health_report_path: keys.report_path || null,
+    }, null, 2);
+  } catch (e) {
+    out.textContent = `Report-Center Fehler: ${e.message}`;
   }
 }
 
@@ -297,7 +370,7 @@ async function runAction(actionId) {
       body: JSON.stringify({ id: actionId, args: {}, approval_token: '' }),
     });
     document.getElementById('system-output').textContent = JSON.stringify(result, null, 2);
-    await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadTrust(), loadControlCenter()]);
+    await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadTrust(), loadControlCenter(), loadReportCenter()]);
   } catch (e) {
     document.getElementById('system-output').textContent = `Actionfehler: ${e.message}`;
   }
@@ -311,6 +384,12 @@ function wireUi() {
   document.getElementById('refresh-patches').addEventListener('click', loadPatches);
   document.getElementById('refresh-trust').addEventListener('click', loadTrust);
   document.getElementById('refresh-agents').addEventListener('click', loadAgents);
+  document.getElementById('report-manifest').addEventListener('click', () => loadReportCenter('manifest'));
+  document.getElementById('report-probe').addEventListener('click', () => loadReportCenter('probe'));
+  document.getElementById('report-verify').addEventListener('click', () => loadReportCenter('verify'));
+  document.getElementById('report-recovery').addEventListener('click', () => loadReportCenter('recovery'));
+  document.getElementById('report-healthcheck').addEventListener('click', () => loadReportCenter('healthcheck'));
+  document.getElementById('report-keys').addEventListener('click', () => loadReportCenter('keys'));
   document.getElementById('create-task').addEventListener('click', createTask);
   document.getElementById('action-queue-worker').addEventListener('click', () => runAction('queue_worker_once'));
   document.getElementById('action-healthcheck').addEventListener('click', () => runAction('healthcheck'));
@@ -328,7 +407,7 @@ function wireUi() {
 
 async function init() {
   wireUi();
-  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents(), loadControlCenter(), loadTimeline()]);
+  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents(), loadControlCenter(), loadTimeline(), loadReportCenter()]);
   setInterval(loadStatus, state.refreshMs);
   setInterval(loadControlCenter, state.refreshMs * 2);
   setInterval(loadTimeline, state.refreshMs * 4);

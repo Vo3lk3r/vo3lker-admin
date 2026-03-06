@@ -1202,13 +1202,16 @@ def api_probe_latest() -> dict[str, Any]:
 def api_dev_agent_history(limit: int = Query(default=8, ge=1, le=25)) -> dict[str, Any]:
     rows = _read_json_lines(DEV_AGENT_HISTORY_FILE, limit)
     entries: list[dict[str, Any]] = []
+    status_counts: dict[str, int] = {}
     for row in reversed(rows):
         summary = row.get("summary") if isinstance(row.get("summary"), dict) else {}
+        status = str(row.get("status") or "unknown")
+        status_counts[status] = status_counts.get(status, 0) + 1
         entries.append(
             {
                 "run_id": row.get("run_id"),
                 "updated_at_utc": row.get("updated_at_utc"),
-                "status": row.get("status"),
+                "status": status,
                 "system_map_modules": summary.get("system_map_modules"),
                 "system_map_dependencies": summary.get("system_map_dependencies"),
                 "registry_total_agents": summary.get("registry_total_agents"),
@@ -1219,6 +1222,8 @@ def api_dev_agent_history(limit: int = Query(default=8, ge=1, le=25)) -> dict[st
     return {
         "history_path": str(DEV_AGENT_HISTORY_FILE),
         "count": len(entries),
+        "status_counts": status_counts,
+        "latest_updated_at_utc": entries[0]["updated_at_utc"] if entries else None,
         "entries": entries,
     }
 

@@ -195,3 +195,7 @@ select {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+.logbox.timeline {
+  line-height: 1.45;
+}
