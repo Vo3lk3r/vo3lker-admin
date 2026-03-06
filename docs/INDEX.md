@@ -37,6 +37,8 @@
   Safe operator workflow for queue, dispatch, and hygiene steps.
 - `operations/task_schema_v2.md`
   Task schema reference for command bus and runner flows.
+- `VALIDATION_PLAN.md`
+  Two-week execution plan with commands, expected results, and artifact checkpoints.
 
 ## Supporting Docs
 

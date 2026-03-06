@@ -5,6 +5,8 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 ## Dokumentation
 
 - Docs Index: `docs/INDEX.md`
+- Validation Plan: `docs/VALIDATION_PLAN.md`
+  Execution-oriented validation checklist for dashboard, healthcheck, guard, command bus, and observability.
 - Workspace-Map: `docs/WORKSPACE_MAP.md`
   Operator-facing folder, script, runner, and agent map.
 - Workspace-Map JSON: `docs/workspace_map.json`
