@@ -8,8 +8,11 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 
 - Root-Starter und ein zentrales PowerShell-Kontrollmenue hinzugefuegt
 - Dev-Agent-Skripte fuer Bootstrap, Status, Verify, Daily, Commit-Plan, Stage-Plan und Release-Prep hinzugefuegt
+- Recovery-, Push-Plan-, Manifest- und Probe-Skripte fuer den Dev-Agent hinzugefuegt
 - System-Map-Erzeugung gehaertet und echte Output-Dateien abgesichert
-- Dokumentation und Status-Schema fuer die neue Dev-Agent-Schicht hinzugefuegt
+- Dokumentation, Status-Schema, Push-Plan und PR-Notizen fuer die neue Dev-Agent-Schicht hinzugefuegt
+- Control-Center-Manifest als zentrale Foundation-Datei eingefuehrt
+- Monitoring- und Control-Center-API/UI um Manifest-, Recovery-, Verify- und Probe-Daten erweitert
 - Generierte Registry-, Status- und Verify-Artefakte aktualisiert
 
 ## Validierung
@@ -17,10 +20,12 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - `pwsh -File .\tools\repo_guardian\repo_guardian.ps1 -Mode preflight`
 - `pwsh -File .\01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1\scripts\self_test.ps1`
 - `.\run_dev_agent.ps1`
+- `.\run_dev_agent_recover.ps1 -ForceFull`
 - `.\run_control_menu.ps1 -Shortcut a -Json`
 - `.\run_control_menu.ps1 -Shortcut r -Json`
+- `.\run_control_center_http_probe.ps1`
 
 ## Risiko und Rollback
 
-- Hauptrest-Risiko ist nur ein `warn`, wenn ein Healthcheck bei nicht sauberem Git-Workspace laeuft
-- Rollback ist einfach ueber Ruecknahme der drei lokalen Commits auf diesem Branch moeglich
+- Hauptrest-Risiko liegt jetzt im lokalen Control-Center-Runtime-Kontext; einzelne Probes koennen ausserhalb des Recovery-Laufs in dieser Shell weiter `warn` zeigen
+- Rollback ist ueber Ruecknahme der Branch-Commits auf `chore/dev-agent-foundation` moeglich
