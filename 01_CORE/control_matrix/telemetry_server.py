@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+import uvicorn
 
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
+ROOT = Path(os.environ.get("VO3LKR_ROOT", Path(__file__).resolve().parents[2])).resolve()
 CONTROL_DIR = ROOT / "01_CORE" / "control_matrix"
 QUEUE_FILE = ROOT / "01_CORE" / "queue" / "queue.json"
 OBSERVABILITY_SUMMARY_FILE = ROOT / "01_CORE" / "observability" / "data" / "observability_summary.json"
@@ -70,3 +73,20 @@ def api_system_observability() -> dict[str, Any]:
         "agent_kernel": agent_kernel if isinstance(agent_kernel, dict) else {},
         "dashboard": dashboard if isinstance(dashboard, dict) else {},
     }
+
+
+def run(host: str = "127.0.0.1", port: int = 8788) -> None:
+    uvicorn.run(app, host=host, port=port, log_level="info")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run VO3LK3R Control Matrix telemetry server")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8788)
+    args = parser.parse_args()
+    run(host=args.host, port=args.port)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

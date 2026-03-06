@@ -69,10 +69,28 @@ Auch die `Control Matrix` zeigt im `System`-Tab jetzt eine eigene kompakte `Cont
 Die Daten werden read-only ueber `01_CORE\control_matrix\telemetry_server.py` aus
 `01_CORE\observability\data\observability_summary.json` bereitgestellt.
 
+Offizieller lokaler Startpfad fuer diesen Telemetry-Server:
+
+```powershell
+pwsh -File .\run_control_matrix_telemetry.ps1
+```
+
+Oder auf restriktiven Windows-Hosts:
+
+```powershell
+.\run_control_matrix_telemetry.cmd
+```
+
+Default-Endpunkt:
+
+- `http://127.0.0.1:8788/api/system/observability`
+- PID-Datei: `01_CORE\control_matrix\monitoring\telemetry_server.pid`
+- Logs: `01_CORE\control_matrix\monitoring\telemetry_server.log` und `telemetry_server.err.log`
+
 Fuer den normalen Host-Check der aktuellen Control-Plane-Expose reicht jetzt:
 
 ```powershell
-pwsh -File .\01_CORE\control_matrix\verify_control_plane_endpoints.ps1 -MatrixBaseUrl http://127.0.0.1:<CONTROL_MATRIX_PORT>
+pwsh -File .\01_CORE\control_matrix\verify_control_plane_endpoints.ps1 -MatrixBaseUrl http://127.0.0.1:8788
 ```
 
 Der Helper prueft:

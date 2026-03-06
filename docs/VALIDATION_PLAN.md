@@ -220,6 +220,7 @@ Expected:
 Commands:
 
 ```powershell
+pwsh -File .\run_control_matrix_telemetry.ps1
 pwsh -File .\01_CORE\control_matrix\verify_control_plane_endpoints.ps1 -MatrixBaseUrl http://127.0.0.1:<CONTROL_MATRIX_PORT>
 ```
 
@@ -236,6 +237,15 @@ Expected:
 - when `-MatrixBaseUrl` is provided:
   - `control_matrix.api_ok = true`
   - `control_matrix.has_agent_kernel = true`
+
+Default operator path:
+
+- `.\run_control_matrix_telemetry.ps1`
+- `.\run_control_matrix_telemetry.cmd`
+
+Default telemetry endpoint:
+
+- `http://127.0.0.1:8788/api/system/observability`
 
 ### 5. Run a 1-hour dashboard stability check
 
