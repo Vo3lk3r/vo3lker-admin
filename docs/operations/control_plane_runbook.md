@@ -117,6 +117,38 @@ Optionaler Schreibschritt nur mit Schalter:
 
 - Draft-PR erstellen
 
+## GitHub PR Status
+
+Fuer den aktuellen Review-, Check- und Merge-Bereitschaftsstatus eines offenen PR:
+
+```powershell
+pwsh -File .\run_github_pr_status.ps1
+```
+
+Optional gezielt fuer eine PR-Nummer:
+
+```powershell
+pwsh -File .\run_github_pr_status.ps1 -PrNumber 123
+```
+
+Der Lauf erwartet `GITHUB_TOKEN` in der aktuellen Session und schreibt:
+
+- `01_CORE\dev_agent\data\github_pr_status_latest.json`
+- `01_CORE\dev_agent\data\github_pr_status_report.md`
+
+Der Statuslauf liest:
+
+- offenen PR fuer den aktuellen Branch oder die explizite PR-Nummer
+- Review-Zustaende
+- Check Runs fuer den aktuellen Head-Commit
+- Commit-Status
+
+Statusmodell:
+
+- `PASS`: keine API-Blocker, Release Gate `PASS`, keine offenen Changes-Requested oder fehlgeschlagenen Checks
+- `WARN`: Draft-PR, offene Reviews, pending oder fehlgeschlagene Checks, Gate nicht `PASS`
+- `BLOCK`: Token-, Repo-, PR- oder Status-API-Problem
+
 ## Command Reference
 
 ### Refresh State

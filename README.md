@@ -13,8 +13,10 @@
 - On branches that do not carry the older root-level dashboard/healthcheck wrappers, the release gate stays `main`-compatible and records reduced coverage instead of failing on missing legacy entrypoints.
 - Use `.\run_github_pr_prep.ps1` for read-only GitHub PR readiness checks.
 - Use `.\run_github_pr_prep.ps1 -CreateDraftPr` only when you explicitly want to create a draft PR.
+- Use `.\run_github_pr_status.ps1` to read PR review/check status and current merge readiness from GitHub.
 - Latest release-gate status: `01_CORE\dev_agent\data\release_gate_latest.json`
 - Latest GitHub PR prep status: `01_CORE\dev_agent\data\github_pr_latest.json`
+- Latest GitHub PR status: `01_CORE\dev_agent\data\github_pr_status_latest.json`
 
 ## 🚀 Quick Start
 
