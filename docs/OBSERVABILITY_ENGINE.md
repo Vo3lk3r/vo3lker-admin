@@ -69,6 +69,19 @@ Auch die `Control Matrix` zeigt im `System`-Tab jetzt eine eigene kompakte `Cont
 Die Daten werden read-only ueber `01_CORE\control_matrix\telemetry_server.py` aus
 `01_CORE\observability\data\observability_summary.json` bereitgestellt.
 
+Fuer den normalen Host-Check der aktuellen Control-Plane-Expose reicht jetzt:
+
+```powershell
+pwsh -File .\01_CORE\control_matrix\verify_control_plane_endpoints.ps1 -MatrixBaseUrl http://127.0.0.1:<CONTROL_MATRIX_PORT>
+```
+
+Der Helper prueft:
+
+- `GET /api/dashboard`
+- `GET /api/system/observability`
+
+und bestaetigt, dass der `agent_kernel`-Block auf beiden API-Pfaden sichtbar ist.
+
 ## Healthcheck Compatibility Notes
 
 The healthcheck is allowed to report `pass` for compatibility-degraded host situations when a safe fallback keeps the metric valid.

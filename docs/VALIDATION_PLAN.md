@@ -215,6 +215,28 @@ Expected:
 
 - dashboard state in the report matches the real live state
 
+### 4a. Verify control-plane API exposure of `agent_kernel`
+
+Commands:
+
+```powershell
+pwsh -File .\01_CORE\control_matrix\verify_control_plane_endpoints.ps1 -MatrixBaseUrl http://127.0.0.1:<CONTROL_MATRIX_PORT>
+```
+
+Or, if only the dashboard endpoint is available at first:
+
+```powershell
+pwsh -File .\01_CORE\control_matrix\verify_control_plane_endpoints.ps1
+```
+
+Expected:
+
+- `dashboard.api_ok = true`
+- `dashboard.has_agent_kernel = true`
+- when `-MatrixBaseUrl` is provided:
+  - `control_matrix.api_ok = true`
+  - `control_matrix.has_agent_kernel = true`
+
 ### 5. Run a 1-hour dashboard stability check
 
 Command:
