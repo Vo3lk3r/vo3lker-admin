@@ -81,6 +81,35 @@ Statusmodell:
 - `WARN`: nur nicht-blockierende Warnungen, zum Beispiel Healthcheck-Warnungen oder `workspace_not_clean`
 - `BLOCK`: echter Laufzeit-, Guard- oder Self-Test-Fehler
 
+## GitHub PR Prep
+
+Fuer die read-only GitHub-PR-Vorbereitung auf Basis des aktuellen Branch- und Gate-Zustands:
+
+```powershell
+pwsh -File .\run_github_pr_prep.ps1
+```
+
+Fuer eine explizite Draft-PR-Erstellung:
+
+```powershell
+pwsh -File .\run_github_pr_prep.ps1 -CreateDraftPr
+```
+
+Der Lauf erwartet `GITHUB_TOKEN` in der aktuellen Session und schreibt:
+
+- `01_CORE\dev_agent\data\github_pr_latest.json`
+- `01_CORE\dev_agent\data\github_pr_report.md`
+
+Read-only Default:
+
+- Repo pruefen
+- Remote-Branch pruefen
+- offenen PR fuer den Branch suchen
+
+Optionaler Schreibschritt nur mit Schalter:
+
+- Draft-PR erstellen
+
 ## Command Reference
 
 ### Refresh State

@@ -27,6 +27,8 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 - Fuer die kanonische Betriebsfreigabe mit Manifest-, Dashboard-, Healthcheck-, Guard-, Self-Test- und Observability-Pruefung `.\run_dev_agent_release_gate.ps1` verwenden.
 - Fuer denselben Freigabe-Lauf mit sauberem Dashboard-Stop am Ende `.\run_dev_agent_release_gate.ps1 -StopDashboardAfterCheck` verwenden.
 - Bei restriktiver Execution Policy fuer die Betriebsfreigabe `.\run_dev_agent_release_gate.cmd` verwenden.
+- Fuer die GitHub-PR-Vorbereitung im Read-only-Modus `.\run_github_pr_prep.ps1` verwenden.
+- Fuer eine Draft-PR-Erstellung nur explizit `.\run_github_pr_prep.ps1 -CreateDraftPr` verwenden.
 - Fuer das sichere Laden von `GITHUB_TOKEN`, `OPENAI_API_KEY`, `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID` in die aktuelle Session `.\run_load_secret_env.ps1` verwenden.
 - Bei restriktiver Execution Policy fuer das sichere Laden `.\run_load_secret_env.cmd` verwenden.
 - Fuer den echten API-Key-Funktionstest `.\run_key_health.ps1` verwenden.
@@ -37,6 +39,7 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 - Fuer den aktuellen Aufbauzustand `.\run_dev_agent_status.ps1` verwenden.
 - Fuer den Foundation-Verify-Lauf `.\run_dev_agent_verify.ps1` verwenden.
 - Die letzte Freigabeentscheidung liegt unter `01_CORE\dev_agent\data\release_gate_latest.json` sowie `release_gate_report.md`.
+- Der letzte GitHub-PR-Prep-Status liegt unter `01_CORE\dev_agent\data\github_pr_latest.json` sowie `github_pr_report.md`.
 - Fuer das deutsche Terminal-Menue auf Root-Ebene `.\run_vo3lkr_menu.ps1` verwenden.
 - Bei restriktiver Execution Policy stattdessen `.\run_vo3lkr_menu.cmd` verwenden.
 - For workspace health checks on Windows hosts with restrictive execution policy, prefer `.\run_healthcheck_hardened.cmd`.
