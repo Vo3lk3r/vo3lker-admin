@@ -51,14 +51,22 @@ function Read-JsonFile {
 $Workspace = Resolve-WorkspaceRoot -RequestedRoot $Workspace
 $planPath = Join-Path $Workspace "01_CORE\dev_agent\data\commit_plan.json"
 $releaseGatePath = Join-Path $Workspace "01_CORE\dev_agent\data\release_gate_latest.json"
+$githubPrPrepPath = Join-Path $Workspace "01_CORE\dev_agent\data\github_pr_latest.json"
+$githubPrStatusPath = Join-Path $Workspace "01_CORE\dev_agent\data\github_pr_status_latest.json"
 $outPath = Join-Path $Workspace "01_CORE\dev_agent\data\stage_plan.ps1"
 $plan = Read-JsonFile -Path $planPath
 if (-not $plan) {
   throw "Missing commit plan: $planPath"
 }
 $releaseGate = Read-JsonFile -Path $releaseGatePath
+$githubPrPrep = Read-JsonFile -Path $githubPrPrepPath
+$githubPrStatus = Read-JsonFile -Path $githubPrStatusPath
 $releaseGateStatus = if ($releaseGate) { [string]$releaseGate.status } else { "unknown" }
 $releaseGateNextAction = if ($releaseGate -and $releaseGate.next_action) { [string]$releaseGate.next_action } else { "Run .\\run_dev_agent_release_gate.ps1 before applying the stage plan." }
+$githubPrPrepStatus = if ($githubPrPrep) { [string]$githubPrPrep.status } else { "unknown" }
+$githubPrPrepNextAction = if ($githubPrPrep -and $githubPrPrep.next_action) { [string]$githubPrPrep.next_action } else { "Run .\\run_github_pr_prep.ps1 after the branch is pushed." }
+$githubPrStatusState = if ($githubPrStatus) { [string]$githubPrStatus.status } else { "unknown" }
+$githubPrStatusNextAction = if ($githubPrStatus -and $githubPrStatus.next_action) { [string]$githubPrStatus.next_action } else { "Run .\\run_github_pr_status.ps1 when a PR exists and GitHub credentials are available." }
 $escapedWorkspace = $Workspace.Replace("'", "''")
 
 $lines = @(
@@ -69,6 +77,10 @@ $lines = @(
   "",
   "# release_gate_status: $releaseGateStatus",
   "# release_gate_next_action: $releaseGateNextAction",
+  "# github_pr_prep_status: $githubPrPrepStatus",
+  "# github_pr_prep_next_action: $githubPrPrepNextAction",
+  "# github_pr_status: $githubPrStatusState",
+  "# github_pr_status_next_action: $githubPrStatusNextAction",
   "`$root = '$escapedWorkspace'",
   'Push-Location $root',
   "try {"
