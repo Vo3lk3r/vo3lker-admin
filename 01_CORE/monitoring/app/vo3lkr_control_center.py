@@ -86,6 +86,10 @@ DEV_AGENT_RECOVERY_LATEST_FILE = DEV_AGENT_DATA_DIR / "recovery_latest.json"
 DEV_AGENT_VERIFY_LATEST_FILE = DEV_AGENT_DATA_DIR / "verify_latest.json"
 DEV_AGENT_PROBE_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_probe_latest.json"
 KEY_HEALTH_OUT_DIR = ROOT / "tools" / "healthcheck" / "out"
+HEALTHCHECK_REPORT_ROOTS = [
+    ROOT / "04_OUTPUT" / "output" / "task_logs" / "healthcheck",
+    ROOT / "output" / "task_logs" / "healthcheck",
+]
 AGENT_FACTORY_DIR = ROOT / "01_CORE" / "agent_factory"
 AGENT_TEMPLATES_DIR = ROOT / "01_CORE" / "agent_templates"
 AGENT_REGISTRY_DIR = ROOT / "01_CORE" / "agent_registry"
@@ -1077,6 +1081,35 @@ def api_key_health_latest() -> dict[str, Any]:
         payload = {}
     payload["report_path"] = str(latest_key_health)
     return payload
+
+
+def _latest_healthcheck_report_path() -> Path | None:
+    latest_dir: Path | None = None
+    for root in HEALTHCHECK_REPORT_ROOTS:
+        if not root.exists():
+            continue
+        candidates = [p for p in root.iterdir() if p.is_dir()]
+        if not candidates:
+            continue
+        candidate = sorted(candidates, key=lambda p: p.stat().st_mtime)[-1]
+        if latest_dir is None or candidate.stat().st_mtime > latest_dir.stat().st_mtime:
+            latest_dir = candidate
+    if latest_dir is None:
+        return None
+    report = latest_dir / "report.md"
+    return report if report.exists() else None
+
+
+@app.get("/api/healthcheck/latest")
+def api_healthcheck_latest() -> dict[str, Any]:
+    report_path = _latest_healthcheck_report_path()
+    if report_path is None:
+        raise HTTPException(status_code=404, detail="healthcheck_report_not_found")
+    content = report_path.read_text(encoding="utf-8", errors="replace")
+    return {
+        "report_path": str(report_path),
+        "content": content,
+    }
 
 
 @app.get("/api/queue")

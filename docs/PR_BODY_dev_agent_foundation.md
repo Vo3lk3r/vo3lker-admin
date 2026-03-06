@@ -14,6 +14,9 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Control-Center-Manifest als zentrale Foundation-Datei eingefuehrt
 - Monitoring- und Control-Center-API/UI um Manifest-, Recovery-, Verify- und Probe-Daten erweitert
 - Generierte Registry-, Status- und Verify-Artefakte aktualisiert
+- Root-Starter fuer Secret-Env-Laden und Key-Health hinzugefuegt
+- Monitoring-UI um klickbare `Keys`- und `Healthcheck`-Statuschips erweitert
+- Control-Center-API um Key-Health- und aktuellen Healthcheck-Report erweitert
 
 ## Validierung
 
