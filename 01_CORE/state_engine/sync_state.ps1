@@ -38,6 +38,33 @@ function Get-OutputBase {
   return (Join-Path $Root "output")
 }
 
+function Get-CommandBusVerificationSummary {
+  param($CommandBusQueue)
+
+  $entries = if ($CommandBusQueue -and $CommandBusQueue.entries) { @($CommandBusQueue.entries) } else { @() }
+  $verified = @($entries | Where-Object { $_.PSObject.Properties["verification"] -and $_.verification.status -eq "verified" }).Count
+  $verificationFailed = @($entries | Where-Object { $_.PSObject.Properties["verification"] -and $_.verification.status -eq "verification_failed" }).Count
+  $approvalRequired = @($entries | Where-Object { $_.status -eq "approval_required" }).Count
+  $blocked = @($entries | Where-Object { $_.status -eq "blocked" }).Count
+  $latestVerified = @(
+    $entries |
+      Where-Object { $_.PSObject.Properties["verification"] } |
+      Sort-Object updated_at_utc -Descending |
+      Select-Object -First 1
+  )[0]
+
+  return [pscustomobject]@{
+    total_entries = @($entries).Count
+    verified = $verified
+    verification_failed = $verificationFailed
+    approval_required = $approvalRequired
+    blocked = $blocked
+    latest_verification_status = if ($latestVerified) { $latestVerified.verification.status } else { "none" }
+    latest_request_id = if ($latestVerified) { $latestVerified.request_id } else { $null }
+    latest_run_id = if ($latestVerified) { $latestVerified.run_id } else { $null }
+  }
+}
+
 if (-not (Test-Path -LiteralPath $Workspace -PathType Container)) {
   throw "Workspace missing: $Workspace"
 }
@@ -64,6 +91,10 @@ $systemState = Read-JsonFile -Path $systemStatePath
 $lastRuns = Read-JsonFile -Path $lastRunsPath
 $moduleStatus = Read-JsonFile -Path $moduleStatusPath
 $latestState = Read-JsonFile -Path $latestPath
+$commandBusLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\latest.json")
+$commandBusQueue = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json")
+$agentRegistryLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\agent_registry\data\latest.json")
+$commandBusVerification = Get-CommandBusVerificationSummary -CommandBusQueue $commandBusQueue
 
 $orchestratorRunDir = if ($lastRuns -and $lastRuns.orchestrator_core) { $lastRuns.orchestrator_core.latest_run_dir } else { $null }
 $orchestratorReport = if ($lastRuns -and $lastRuns.orchestrator_core) { $lastRuns.orchestrator_core.report } else { $null }
@@ -75,10 +106,11 @@ if ($moduleStatus -and $moduleStatus.modules) {
   $moduleEntries = @($moduleStatus.modules)
 }
 
-$passCount = @($moduleEntries | Where-Object { $_.status -eq "pass" }).Count
+$passCount = @($moduleEntries | Where-Object { $_.status -in @("pass", "ok") }).Count
 $warnCount = @($moduleEntries | Where-Object { $_.status -eq "warn" }).Count
 $failCount = @($moduleEntries | Where-Object { $_.status -eq "fail" }).Count
-$unknownCount = @($moduleEntries | Where-Object { $_.status -notin @("pass", "warn", "fail") }).Count
+$skippedCount = @($moduleEntries | Where-Object { $_.status -eq "skipped" }).Count
+$unknownCount = @($moduleEntries | Where-Object { $_.status -notin @("pass", "ok", "warn", "fail", "skipped") }).Count
 
 $currentState = [pscustomobject]@{
   schema_version = "1.0.0"
@@ -95,6 +127,7 @@ $currentState = [pscustomobject]@{
     pass = $passCount
     warn = $warnCount
     fail = $failCount
+    skipped = $skippedCount
     unknown = $unknownCount
   }
   modules = $moduleEntries
@@ -102,8 +135,24 @@ $currentState = [pscustomobject]@{
     system_state = $systemStatePath
     last_runs = $lastRunsPath
     module_status = $moduleStatusPath
+    agent_registry_latest = if ($agentRegistryLatest) { $agentRegistryLatest.current_registry } else { $null }
+    command_bus_latest = if ($commandBusLatest) { $commandBusLatest.queue_file } else { $null }
     inventory_latest = if ($inventoryLatest) { $inventoryLatest.aggregate_report } else { $null }
     openai_migration_latest = if ($openAIMigrationLatest) { $openAIMigrationLatest.report_json } else { $null }
+  }
+  control_plane = [pscustomobject]@{
+    agent_registry = [pscustomobject]@{
+      available = [bool]$agentRegistryLatest
+      last_run_id = if ($agentRegistryLatest) { $agentRegistryLatest.last_run_id } else { $null }
+    }
+    command_bus = [pscustomobject]@{
+      available = [bool]$commandBusLatest
+      status = if ($commandBusLatest) { $commandBusLatest.status } else { "uninitialized" }
+      queue_depth = if ($commandBusLatest) { $commandBusLatest.queue_depth } else { 0 }
+      active_request_id = if ($commandBusLatest) { $commandBusLatest.active_request_id } else { $null }
+      last_event = if ($commandBusLatest) { $commandBusLatest.last_event } else { $null }
+      verification = $commandBusVerification
+    }
   }
 }
 

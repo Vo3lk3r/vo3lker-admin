@@ -41,6 +41,13 @@
       "enabled_by_default": true
     },
     {
+      "id": "command_bus",
+      "name": "Command Bus",
+      "path": "run_command_bus.ps1",
+      "args": [],
+      "enabled_by_default": true
+    },
+    {
       "id": "inventory",
       "name": "Inventory",
       "path": "run_inventory.ps1",

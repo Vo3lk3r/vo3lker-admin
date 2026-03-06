@@ -147,6 +147,28 @@ function Get-DashboardStatus {
   }
 }
 
+function Get-LatestCommandBusHygiene {
+  param([string]$OutputBase)
+  $base = Join-Path $OutputBase "task_logs\command_bus_hygiene"
+  if (-not (Test-Path -LiteralPath $base -PathType Container)) {
+    return $null
+  }
+  $latest = Get-ChildItem -LiteralPath $base -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if ($null -eq $latest) {
+    return $null
+  }
+  $summaryPath = Join-Path $latest.FullName "summary.json"
+  $summary = Read-JsonFile -Path $summaryPath
+  if ($null -eq $summary) {
+    return $null
+  }
+  return [pscustomobject]@{
+    path = $summaryPath
+    report = $summary
+    run_dir = $latest.FullName
+  }
+}
+
 if (-not (Test-Path -LiteralPath $Workspace -PathType Container)) {
   throw "Workspace missing: $Workspace"
 }
@@ -190,6 +212,9 @@ if ($openAILatest) {
   $openAIReport = Read-JsonFile -Path $openAILatest.report_json
 }
 $healthLatest = Get-LatestHealthcheckReport -WorkspaceRoot $Workspace
+$commandBusLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\latest.json")
+$commandBusQueue = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json")
+$commandBusHygiene = Get-LatestCommandBusHygiene -OutputBase $outputBase
 $dashboardStatus = Get-DashboardStatus -WorkspaceRoot $Workspace
 
 $missingCritical = @()
@@ -203,6 +228,7 @@ if ($null -eq $guardianReport) { $missingOptional += "repo_guardian_latest" }
 if ($null -eq $registrySummary) { $missingOptional += "agent_registry_summary" }
 if ($null -eq $inventoryAggregate) { $missingOptional += "inventory_aggregate" }
 if ($null -eq $openAIReport) { $missingOptional += "openai_report" }
+if ($null -eq $commandBusLatest) { $missingOptional += "command_bus_latest" }
 
 $syncStatus = if ($missingCritical.Count -gt 0) { "fail" } elseif ($missingOptional.Count -gt 0) { "warn" } else { "ok" }
 $observedSystemStatus = if ($currentState -and $currentState.orchestrator) { [string]$currentState.orchestrator.overall_status } else { "unknown" }
@@ -215,6 +241,9 @@ $registryCurrentPath = if ($registryLatest) { $registryLatest.current_registry }
 $inventoryAggregatePath = if ($inventoryLatest) { $inventoryLatest.aggregate_report } else { $null }
 $openAIReportPath = if ($openAILatest) { $openAILatest.report_json } else { $null }
 $healthReportPath = if ($healthLatest) { $healthLatest.path } else { $null }
+$commandBusLatestPath = Join-Path $Workspace "01_CORE\command_bus\data\latest.json"
+$commandBusQueuePath = Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json"
+$commandBusHygienePath = if ($commandBusHygiene) { $commandBusHygiene.path } else { $null }
 $orchestratorObservedStatus = if ($currentState) { [string]$currentState.orchestrator.overall_status } else { "unknown" }
 $healthcheckSummary = if ($healthReport) { $healthReport.summary } else { $null }
 $repoGuardianSummary = $null
@@ -228,6 +257,23 @@ if ($guardianReport) {
 $inventorySummary = if ($inventoryAggregate) { $inventoryAggregate.summary } else { $null }
 $inventorySectionStatus = if ($inventoryAggregate) { $inventoryAggregate.section_status } else { $null }
 $openAIMigrationSummary = if ($openAIReport) { $openAIReport.summary } else { $null }
+$commandBusVerificationSummary = if ($currentState -and $currentState.control_plane -and $currentState.control_plane.command_bus) {
+  $currentState.control_plane.command_bus.verification
+} else {
+  $null
+}
+$commandBusHygieneSummary = if ($commandBusHygiene) { $commandBusHygiene.report } else { $null }
+$commandBusQueueSummary = if ($commandBusLatest) {
+  [pscustomobject]@{
+    status = $commandBusLatest.status
+    queue_depth = $commandBusLatest.queue_depth
+    last_event = $commandBusLatest.last_event
+    counts = $commandBusLatest.counts
+    last_result = $commandBusLatest.last_result
+  }
+} else {
+  $null
+}
 $compatCpu = if ($healthReport) { [pscustomobject]@{ cores = $healthReport.system.cpu_ram.logical_processors } } else { [pscustomobject]@{ cores = $null } }
 $compatRam = if ($healthReport) {
   [pscustomobject]@{
@@ -249,17 +295,19 @@ $compatDisk = if ($healthReport) {
 }
 
 $findings = @(
-  @(Get-HealthcheckFindings -HealthReport $healthReport),
+  @(Get-HealthcheckFindings -HealthReport $healthReport)
   @(Get-GuardianFindings -GuardianReport $guardianReport)
 ) | Where-Object { $_ }
 
-$moduleCounts = [ordered]@{ total = 0; pass = 0; warn = 0; fail = 0; unknown = 0 }
+$moduleCounts = [ordered]@{ total = 0; pass = 0; warn = 0; fail = 0; skipped = 0; unknown = 0 }
 foreach ($item in @($moduleStatus.modules)) {
   $moduleCounts.total++
   switch ([string]$item.status) {
     "pass" { $moduleCounts.pass++ }
+    "ok" { $moduleCounts.pass++ }
     "warn" { $moduleCounts.warn++ }
     "fail" { $moduleCounts.fail++ }
+    "skipped" { $moduleCounts.skipped++ }
     default { $moduleCounts.unknown++ }
   }
 }
@@ -300,6 +348,9 @@ $report = [pscustomobject]@{
     healthcheck = [pscustomobject]@{ available = [bool]($null -ne $healthLatest); path = $healthReportPath }
     repo_guardian = [pscustomobject]@{ available = [bool]($null -ne $guardianReport); path = $guardianReportPath }
     agent_registry = [pscustomobject]@{ available = [bool]($null -ne $registrySummary); path = $registryCurrentPath }
+    command_bus_latest = [pscustomobject]@{ available = [bool]($null -ne $commandBusLatest); path = $commandBusLatestPath }
+    command_bus_queue = [pscustomobject]@{ available = [bool]($null -ne $commandBusQueue); path = $commandBusQueuePath }
+    command_bus_hygiene = [pscustomobject]@{ available = [bool]($null -ne $commandBusHygiene); path = $commandBusHygienePath }
     inventory = [pscustomobject]@{ available = [bool]($null -ne $inventoryAggregate); path = $inventoryAggregatePath }
     openai_migration = [pscustomobject]@{ available = [bool]($null -ne $openAIReport); path = $openAIReportPath }
   }
@@ -308,6 +359,9 @@ $report = [pscustomobject]@{
     healthcheck_summary = $healthcheckSummary
     repo_guardian_summary = $repoGuardianSummary
     agent_registry_summary = $registrySummary
+    command_bus_queue_summary = $commandBusQueueSummary
+    command_bus_verification_summary = $commandBusVerificationSummary
+    command_bus_hygiene_summary = $commandBusHygieneSummary
     inventory_summary = $inventorySummary
     inventory_section_status = $inventorySectionStatus
     openai_migration_summary = $openAIMigrationSummary
@@ -349,6 +403,21 @@ Write-JsonFile -Path $summaryJsonPath -Payload ([pscustomobject]@{
     fail = @($findings | Where-Object { $_.severity -eq "fail" }).Count
     warn = @($findings | Where-Object { $_.severity -eq "warn" }).Count
   }
+  command_bus = [pscustomobject]@{
+    queue = $commandBusQueueSummary
+    verification = $commandBusVerificationSummary
+    hygiene = if ($commandBusHygieneSummary) {
+      [pscustomobject]@{
+        legacy_entry_count = $commandBusHygieneSummary.legacy_entry_count
+        normalization_candidate_count = $commandBusHygieneSummary.normalization_candidate_count
+        backfill_applied = $commandBusHygieneSummary.backfill_applied
+        normalization_applied = $commandBusHygieneSummary.normalization_applied
+        latest_report = $commandBusHygienePath
+      }
+    } else {
+      $null
+    }
+  }
   dashboard = $dashboardStatus
 }) -Depth 15
 Write-JsonFile -Path $compatStatusPath -Payload $compatStatus -Depth 12
@@ -387,12 +456,19 @@ Write-JsonFile -Path $latestPath -Payload ([pscustomobject]@{
   "- Pass: $($moduleCounts.pass)",
   "- Warn: $($moduleCounts.warn)",
   "- Fail: $($moduleCounts.fail)",
+  "- Skipped: $($moduleCounts.skipped)",
   "- Unknown: $($moduleCounts.unknown)",
   "",
   "## Findings",
   "- Total: $(@($findings).Count)",
   "- Fail: $(@($findings | Where-Object { $_.severity -eq 'fail' }).Count)",
   "- Warn: $(@($findings | Where-Object { $_.severity -eq 'warn' }).Count)",
+  "",
+  "## Command Bus",
+  "- Queue Depth: $([string]$(if ($commandBusQueueSummary) { $commandBusQueueSummary.queue_depth } else { $null }))",
+  "- Verified: $([string]$(if ($commandBusVerificationSummary) { $commandBusVerificationSummary.verified } else { $null }))",
+  "- Verification Failed: $([string]$(if ($commandBusVerificationSummary) { $commandBusVerificationSummary.verification_failed } else { $null }))",
+  "- Legacy Entries: $([string]$(if ($commandBusHygieneSummary) { $commandBusHygieneSummary.legacy_entry_count } else { $null }))",
   "",
   "## Dashboard",
   "- Running: $([string]$dashboardStatus.running)",

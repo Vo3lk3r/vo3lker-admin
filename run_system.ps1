@@ -6,10 +6,15 @@ param(
   [switch]$SkipRepoGuardian,
   [switch]$SkipOpenAIPreflight,
   [switch]$SkipAgentRegistry,
+  [switch]$SkipCommandBus,
   [switch]$SkipInventory,
   [switch]$SkipStateEngine,
   [switch]$SkipObservability,
-  [switch]$SkipDailyRun
+  [switch]$SkipDailyRun,
+  [string]$CommandBusTask = "",
+  [ValidateSet("B", "C")][string]$CommandBusMode = "B",
+  [switch]$CommandBusDispatch,
+  [switch]$CommandBusEnqueueDispatch
 )
 
 $ErrorActionPreference = "Stop"
@@ -26,10 +31,15 @@ $invokeParams = @{
   SkipRepoGuardian = [bool]$SkipRepoGuardian
   SkipOpenAIPreflight = [bool]$SkipOpenAIPreflight
   SkipAgentRegistry = [bool]$SkipAgentRegistry
+  SkipCommandBus = [bool]$SkipCommandBus
   SkipInventory = [bool]$SkipInventory
   SkipStateEngine = [bool]$SkipStateEngine
   SkipObservability = [bool]$SkipObservability
   SkipDailyRun = [bool]$SkipDailyRun
+  CommandBusTask = $CommandBusTask
+  CommandBusMode = $CommandBusMode
+  CommandBusDispatch = [bool]$CommandBusDispatch
+  CommandBusEnqueueDispatch = [bool]$CommandBusEnqueueDispatch
 }
 
 & $scriptPath @invokeParams

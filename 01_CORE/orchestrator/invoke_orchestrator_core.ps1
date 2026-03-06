@@ -6,10 +6,15 @@ param(
   [switch]$SkipRepoGuardian,
   [switch]$SkipOpenAIPreflight,
   [switch]$SkipAgentRegistry,
+  [switch]$SkipCommandBus,
   [switch]$SkipInventory,
   [switch]$SkipStateEngine,
   [switch]$SkipObservability,
-  [switch]$SkipDailyRun
+  [switch]$SkipDailyRun,
+  [string]$CommandBusTask = "",
+  [ValidateSet("B", "C")][string]$CommandBusMode = "B",
+  [switch]$CommandBusDispatch,
+  [switch]$CommandBusEnqueueDispatch
 )
 
 $ErrorActionPreference = "Stop"
@@ -32,6 +37,7 @@ function Get-StepSkipMap {
     repo_guardian = [bool]$SkipRepoGuardian
     openai_migration = [bool]$SkipOpenAIPreflight
     agent_registry = [bool]$SkipAgentRegistry
+    command_bus = [bool]$SkipCommandBus
     inventory = [bool]$SkipInventory
     state_engine = [bool]$SkipStateEngine
     observability = [bool]$SkipObservability
@@ -64,6 +70,33 @@ function Read-JsonFile {
     return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json -Depth 30
   } catch {
     return $null
+  }
+}
+
+function Get-CommandBusVerificationSummary {
+  param($CommandBusQueue)
+
+  $entries = if ($CommandBusQueue -and $CommandBusQueue.entries) { @($CommandBusQueue.entries) } else { @() }
+  $verified = @($entries | Where-Object { $_.PSObject.Properties["verification"] -and $_.verification.status -eq "verified" }).Count
+  $verificationFailed = @($entries | Where-Object { $_.PSObject.Properties["verification"] -and $_.verification.status -eq "verification_failed" }).Count
+  $approvalRequired = @($entries | Where-Object { $_.status -eq "approval_required" }).Count
+  $blocked = @($entries | Where-Object { $_.status -eq "blocked" }).Count
+  $latestVerified = @(
+    $entries |
+      Where-Object { $_.PSObject.Properties["verification"] } |
+      Sort-Object updated_at_utc -Descending |
+      Select-Object -First 1
+  )[0]
+
+  return [pscustomobject]@{
+    total_entries = @($entries).Count
+    verified = $verified
+    verification_failed = $verificationFailed
+    approval_required = $approvalRequired
+    blocked = $blocked
+    latest_verification_status = if ($latestVerified) { $latestVerified.verification.status } else { "none" }
+    latest_request_id = if ($latestVerified) { $latestVerified.request_id } else { $null }
+    latest_run_id = if ($latestVerified) { $latestVerified.run_id } else { $null }
   }
 }
 
@@ -132,6 +165,37 @@ function Invoke-OrchestratorStep {
     duration_ms = [math]::Round(($finished - $started).TotalMilliseconds, 0)
     message = $message
   }
+}
+
+function Get-StepArgs {
+  param([pscustomobject]$Step)
+
+  $args = @($Step.args)
+  if ($Step.id -eq "command_bus") {
+    if ($CommandBusEnqueueDispatch) {
+      if ([string]::IsNullOrWhiteSpace($CommandBusTask)) {
+        throw "CommandBusEnqueueDispatch requires CommandBusTask."
+      }
+      $args = @(
+        "-Command", "enqueue-dispatch",
+        "-Task", $CommandBusTask,
+        "-Mode", $CommandBusMode,
+        "-RequestedBy", "orchestrator_core"
+      )
+    } elseif ($CommandBusDispatch) {
+      $args = @("-Command", "dispatch-next")
+    } elseif (-not [string]::IsNullOrWhiteSpace($CommandBusTask)) {
+      $args = @(
+        "-Command", "enqueue",
+        "-Task", $CommandBusTask,
+        "-Mode", $CommandBusMode,
+        "-RequestedBy", "orchestrator_core"
+      )
+    } else {
+      $args = @("-Command", "snapshot")
+    }
+  }
+  return $args
 }
 
 function Invoke-StateEngineSync {
@@ -205,7 +269,7 @@ foreach ($step in $config.steps) {
       status = "skipped"
       exit_code = 0
       path = (Join-Path $Workspace $step.path)
-      args = @($step.args)
+      args = @(Get-StepArgs -Step $step)
       started_at_utc = (Get-Date).ToUniversalTime().ToString("o")
       finished_at_utc = (Get-Date).ToUniversalTime().ToString("o")
       duration_ms = 0
@@ -215,6 +279,7 @@ foreach ($step in $config.steps) {
     continue
   }
 
+  $step.args = @(Get-StepArgs -Step $step)
   $result = Invoke-OrchestratorStep -WorkspaceRoot $Workspace -Step $step -DryRunMode:$DryRun
   $stepResults.Add($result) | Out-Null
   Add-Content -LiteralPath $logPath -Value ("[{0}] {1} status={2} exit={3}" -f ((Get-Date).ToUniversalTime().ToString("o")), $step.id, $result.status, $result.exit_code)
@@ -245,6 +310,7 @@ $healthcheckStep = @($stepArray | Where-Object { $_.id -eq "healthcheck" } | Sel
 $repoGuardianStep = @($stepArray | Where-Object { $_.id -eq "repo_guardian" } | Select-Object -First 1)[0]
 $openAIMigrationStep = @($stepArray | Where-Object { $_.id -eq "openai_migration" } | Select-Object -First 1)[0]
 $agentRegistryStep = @($stepArray | Where-Object { $_.id -eq "agent_registry" } | Select-Object -First 1)[0]
+$commandBusStep = @($stepArray | Where-Object { $_.id -eq "command_bus" } | Select-Object -First 1)[0]
 $inventoryStep = @($stepArray | Where-Object { $_.id -eq "inventory" } | Select-Object -First 1)[0]
 $stateEngineStep = @($stepArray | Where-Object { $_.id -eq "state_engine" } | Select-Object -First 1)[0]
 $observabilityStep = @($stepArray | Where-Object { $_.id -eq "observability" } | Select-Object -First 1)[0]
@@ -255,15 +321,21 @@ $registryAgentCount = if ($agentRegistry) { [int]$agentRegistry.summary.counts.t
 $inventoryLatestRun = if ($latestInventory) { $latestInventory.latest_run_dir } else { $null }
 $openAIPreflightLatestRun = if ($latestOpenAI) { $latestOpenAI.latest_run_dir } else { $null }
 $agentRegistryLatestRun = if ($agentRegistryLatest) { $agentRegistryLatest.last_run_id } else { $null }
+$commandBusLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\latest.json")
+$commandBusQueue = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json")
+$commandBusVerification = Get-CommandBusVerificationSummary -CommandBusQueue $commandBusQueue
 $observabilityLatestRun = if ($observabilityLatest) { $observabilityLatest.last_run_id } else { $null }
 $orchestratorMode = if ($DryRun) { "dry_run" } else { "apply" }
+$commandBusOperation = if ($CommandBusEnqueueDispatch) { "enqueue_dispatch" } elseif ($CommandBusDispatch) { "dispatch" } elseif (-not [string]::IsNullOrWhiteSpace($CommandBusTask)) { "enqueue" } else { "snapshot" }
 $safetyEngineStatus = if ($repoGuardianStep) { $repoGuardianStep.status } else { "unknown" }
 $observabilityEngineStatus = if ($observabilityStep) { $observabilityStep.status } elseif ($healthcheckStep) { $healthcheckStep.status } else { "unknown" }
 $agentRegistryStatus = if ($agentRegistryStep) { $agentRegistryStep.status } elseif ($agentRegistry) { $agentRegistry.registry_status } else { "unknown" }
+$commandBusStatus = if ($commandBusStep) { $commandBusStep.status } elseif ($commandBusLatest) { "pass" } else { "unknown" }
 $autopilotEngineStatus = if ($dailyRunStep) { $dailyRunStep.status } else { "unknown" }
 $memoryEngineStatus = if ($stateEngineStep) { $stateEngineStep.status } else { "planned" }
 $openAIReportPath = if ($latestOpenAI) { $latestOpenAI.report_json } else { $null }
 $agentRegistryReportPath = if ($agentRegistryLatest) { $agentRegistryLatest.current_registry } else { $null }
+$commandBusReportPath = if ($commandBusLatest) { $commandBusLatest.queue_file } else { $null }
 $observabilityReportPath = if ($observabilityLatest) { $observabilityLatest.current_observability } else { $null }
 $inventoryReportPath = if ($latestInventory) { $latestInventory.aggregate_report } else { $null }
 $openAIMigrationStatus = if ($openAIMigrationStep) { $openAIMigrationStep.status } else { "unknown" }
@@ -288,9 +360,16 @@ $report = [pscustomobject]@{
     agent_metadata_count = $agentMetadataCount
     registry_agent_count = $registryAgentCount
     agent_registry_latest = $agentRegistryLatestRun
+    command_bus_status = $commandBusStatus
+    command_bus_operation = $commandBusOperation
+    command_bus_queue_depth = if ($commandBusLatest) { $commandBusLatest.queue_depth } else { 0 }
+    command_bus_active_request_id = if ($commandBusLatest) { $commandBusLatest.active_request_id } else { $null }
     observability_latest = $observabilityLatestRun
     inventory_latest = $inventoryLatestRun
     openai_preflight_latest = $openAIPreflightLatestRun
+  }
+  verification_summary = [pscustomobject]@{
+    command_bus = $commandBusVerification
   }
 }
 
@@ -308,6 +387,7 @@ $systemState = [pscustomobject]@{
     observability_engine = $observabilityEngineStatus
     memory_engine = $memoryEngineStatus
     agent_registry = $agentRegistryStatus
+    command_bus = $commandBusStatus
     autopilot_engine = $autopilotEngineStatus
   }
 }
@@ -324,10 +404,14 @@ $lastRuns = [pscustomobject]@{
   repo_guardian = $repoGuardianStep
   openai_migration = $openAIMigrationStep
   agent_registry = $agentRegistryStep
+  command_bus = $commandBusStep
   inventory = $inventoryStep
   state_engine = $stateEngineStep
   observability = $observabilityStep
   daily_run = $dailyRunStep
+  verification_summary = [pscustomobject]@{
+    command_bus = $commandBusVerification
+  }
 }
 
 $moduleStatus = [pscustomobject]@{
@@ -338,6 +422,7 @@ $moduleStatus = [pscustomobject]@{
     [pscustomobject]@{ id = "repo_guardian"; status = $safetyEngineStatus; report = (Join-Path $Workspace "tools\repo_guardian\out\repo_guardian_preflight_latest.json") },
     [pscustomobject]@{ id = "openai_migration"; status = $openAIMigrationStatus; report = $openAIReportPath },
     [pscustomobject]@{ id = "agent_registry"; status = $agentRegistryStatus; report = $agentRegistryReportPath },
+    [pscustomobject]@{ id = "command_bus"; status = $commandBusStatus; report = $commandBusReportPath },
     [pscustomobject]@{ id = "inventory"; status = $inventoryStatus; report = $inventoryReportPath },
     [pscustomobject]@{ id = "state_engine"; status = $memoryEngineStatus; report = (Join-Path $Workspace "01_CORE\state_engine\data\current_state.json") },
     [pscustomobject]@{ id = "observability"; status = $observabilityEngineStatus; report = $observabilityReportPath },

@@ -1,10 +1,32 @@
 {
-  "CPU": {},
-  "RAM": {},
-  "DISK": {},
-  "TIME": "2026-03-05T21:33:00.615776+00:00",
-  "guardian": {
-    "status": "blocked",
-    "reason": "quarantine_action_blocked"
+  "CPU": {
+    "cores": 24
+  },
+  "RAM": {
+    "total_mb": 32113,
+    "free_mb": 16538,
+    "used_mb": 15575
+  },
+  "DISK": {
+    "total_gb": 1877.84,
+    "used_gb": 462.44,
+    "free_gb": 1415.4
+  },
+  "TIME": "2026-03-05T23:22:03.9640967Z",
+  "observability": {
+    "sync_status": "ok",
+    "observed_system_status": "ok",
+    "module_summary": {
+      "total": 10,
+      "pass": 3,
+      "warn": 0,
+      "fail": 0,
+      "skipped": 7,
+      "unknown": 0
+    },
+    "findings_total": 2,
+    "dashboard_running": false,
+    "dashboard_url": "http://127.0.0.1:8792/dashboard.html",
+    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260305_232203\\report.json"
   }
 }
