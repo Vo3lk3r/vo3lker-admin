@@ -2,6 +2,9 @@ const state = {
   refreshMs: 2000,
   timelineFilter: 'all',
   timelineLimit: 10,
+  timelineSort: 'newest',
+  timelineGroup: 'none',
+  reportMode: 'content',
 };
 
 async function fetchJson(url, options = {}) {
@@ -132,28 +135,28 @@ function formatProbeSummary(report) {
   }, null, 2);
 }
 
-function renderHistoryEntries(data) {
-  const sourceEntries = Array.isArray(data.entries) ? data.entries : [];
-  const filteredEntries = state.timelineFilter === 'all'
-    ? sourceEntries
-    : sourceEntries.filter((entry) => String(entry.status || '').toLowerCase() === state.timelineFilter);
-  const entries = filteredEntries.slice(0, state.timelineLimit);
-  if (!entries.length) {
-    return 'Keine Laufhistorie gefunden.';
+function sortHistoryEntries(entries) {
+  const rows = [...entries];
+  if (state.timelineSort === 'oldest') {
+    rows.sort((a, b) => String(a.updated_at_utc || '').localeCompare(String(b.updated_at_utc || '')));
+    return rows;
   }
-  const header = `
-    <div class="timeline-card status-${escapeHtml(Object.keys(data.status_counts || {})[0] || 'neutral')}">
-      <div class="timeline-head">
-        <span class="timeline-pill">count ${escapeHtml(entries.length)}</span>
-        <span class="timeline-pill">latest ${escapeHtml(data.latest_updated_at_utc || '-')}</span>
-        <span class="timeline-pill">filter ${escapeHtml(state.timelineFilter)}</span>
-        <span class="timeline-pill">limit ${escapeHtml(state.timelineLimit)}</span>
-        <span class="timeline-pill">status ${escapeHtml(JSON.stringify(data.status_counts || {}))}</span>
-      </div>
-      <div class="timeline-run">${escapeHtml(data.history_path || '-')}</div>
-    </div>
-  `;
-  const cards = entries.map((entry) => `
+  if (state.timelineSort === 'status') {
+    const weight = { fail: 0, warn: 1, ok: 2, pass: 2, unknown: 3 };
+    rows.sort((a, b) => {
+      const left = weight[String(a.status || 'unknown').toLowerCase()] ?? 9;
+      const right = weight[String(b.status || 'unknown').toLowerCase()] ?? 9;
+      if (left !== right) return left - right;
+      return String(b.updated_at_utc || '').localeCompare(String(a.updated_at_utc || ''));
+    });
+    return rows;
+  }
+  rows.sort((a, b) => String(b.updated_at_utc || '').localeCompare(String(a.updated_at_utc || '')));
+  return rows;
+}
+
+function renderHistoryCards(entries) {
+  return entries.map((entry) => `
     <article class="timeline-card status-${escapeHtml(entry.status || 'neutral')}">
       <div class="timeline-head">
         <span class="chip chip-${entry.status === 'ok' || entry.status === 'pass' ? 'ok' : entry.status === 'warn' ? 'warn' : entry.status === 'fail' ? 'fail' : 'neutral'}">${escapeHtml(entry.status || '-')}</span>
@@ -169,29 +172,75 @@ function renderHistoryEntries(data) {
       </div>
     </article>
   `).join('');
-  return `${header}${cards}`;
+}
+
+function renderHistoryEntries(data) {
+  const sourceEntries = Array.isArray(data.entries) ? data.entries : [];
+  const sortedEntries = sortHistoryEntries(sourceEntries);
+  const filteredEntries = state.timelineFilter === 'all'
+    ? sortedEntries
+    : sortedEntries.filter((entry) => String(entry.status || '').toLowerCase() === state.timelineFilter);
+  const entries = filteredEntries.slice(0, state.timelineLimit);
+  if (!entries.length) {
+    return 'Keine Laufhistorie gefunden.';
+  }
+  const header = `
+    <div class="timeline-card status-${escapeHtml(Object.keys(data.status_counts || {})[0] || 'neutral')}">
+      <div class="timeline-head">
+        <span class="timeline-pill">count ${escapeHtml(entries.length)}</span>
+        <span class="timeline-pill">latest ${escapeHtml(data.latest_updated_at_utc || '-')}</span>
+        <span class="timeline-pill">filter ${escapeHtml(state.timelineFilter)}</span>
+        <span class="timeline-pill">limit ${escapeHtml(state.timelineLimit)}</span>
+        <span class="timeline-pill">sort ${escapeHtml(state.timelineSort)}</span>
+        <span class="timeline-pill">group ${escapeHtml(state.timelineGroup)}</span>
+        <span class="timeline-pill">status ${escapeHtml(JSON.stringify(data.status_counts || {}))}</span>
+      </div>
+      <div class="timeline-run">${escapeHtml(data.history_path || '-')}</div>
+    </div>
+  `;
+  if (state.timelineGroup !== 'status') {
+    return `${header}${renderHistoryCards(entries)}`;
+  }
+  const grouped = new Map();
+  entries.forEach((entry) => {
+    const key = String(entry.status || 'unknown').toLowerCase();
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(entry);
+  });
+  const sections = [...grouped.entries()].map(([status, rows]) => `
+    <section class="timeline-group">
+      <h4 class="timeline-group-title">${escapeHtml(status.toUpperCase())}</h4>
+      ${renderHistoryCards(rows)}
+    </section>
+  `).join('');
+  return `${header}${sections}`;
 }
 
 function renderProbeDetails(report) {
   const summary = report?.summary || {};
   const fallback = report?.fallback || {};
   const checks = Array.isArray(report?.checks) ? report.checks : [];
-  const head = [
-    `overall_status: ${report?.overall_status ?? '-'}`,
-    `total_checks: ${summary.total ?? '-'}`,
-    `ok_checks: ${summary.ok ?? '-'}`,
-    `failed_checks: ${summary.failed ?? '-'}`,
-    `failed_paths: ${Array.isArray(summary.failed_paths) ? summary.failed_paths.join(', ') : '-'}`,
-    `fallback_reason: ${fallback.reason ?? '-'}`,
-    `dependency_mismatch: ${fallback.dependency_mismatch ? JSON.stringify(fallback.dependency_mismatch) : '-'}`,
-    `report_path: ${report?.report_path ?? '-'}`,
-    '',
-  ];
+  const head = `
+    <div class="probe-head">
+      <span class="chip chip-${report?.overall_status === 'ok' ? 'ok' : report?.overall_status === 'warn' ? 'warn' : 'fail'}">${escapeHtml(report?.overall_status ?? '-')}</span>
+      <span class="timeline-pill">total ${escapeHtml(summary.total ?? '-')}</span>
+      <span class="timeline-pill">ok ${escapeHtml(summary.ok ?? '-')}</span>
+      <span class="timeline-pill">failed ${escapeHtml(summary.failed ?? '-')}</span>
+      <span class="timeline-pill">reason ${escapeHtml(fallback.reason ?? '-')}</span>
+    </div>
+    <div class="timeline-run">${escapeHtml(report?.report_path ?? '-')}</div>
+  `;
   const rows = checks.map((check) => {
     const status = check.ok ? 'ok' : 'fail';
-    return `${check.path ?? '-'} | ${status} | ${check.status_code ?? '-'}`;
-  });
-  return [...head, 'checks:', ...rows].join('\n');
+    return `
+      <div class="probe-row">
+        <span class="probe-path">${escapeHtml(check.path ?? '-')}</span>
+        <span class="probe-status chip chip-${status === 'ok' ? 'ok' : 'fail'}">${escapeHtml(status)}</span>
+        <span class="probe-code timeline-pill">${escapeHtml(check.status_code ?? '-')}</span>
+      </div>
+    `;
+  }).join('');
+  return `${head}<div class="probe-grid">${rows}</div>`;
 }
 
 function activateTab(tab) {
@@ -314,7 +363,7 @@ async function loadControlCenter() {
       key_health_report_path: keyHealth.report_path ?? null,
     }, null, 2);
     if (probeDetailOut) {
-      probeDetailOut.textContent = renderProbeDetails(probe);
+      probeDetailOut.innerHTML = renderProbeDetails(probe);
     }
     if (reportOut) {
       reportOut.textContent = JSON.stringify({
@@ -351,6 +400,8 @@ async function loadTimeline() {
   try {
     state.timelineFilter = getSelectedValue('timeline-filter', state.timelineFilter);
     state.timelineLimit = parseInt(getSelectedValue('timeline-limit', String(state.timelineLimit)), 10) || 10;
+    state.timelineSort = getSelectedValue('timeline-sort', state.timelineSort);
+    state.timelineGroup = getSelectedValue('timeline-group', state.timelineGroup);
     const data = await fetchJson(`/api/dev-agent/history?limit=${state.timelineLimit}`);
     out.innerHTML = renderHistoryEntries(data);
   } catch (e) {
@@ -363,6 +414,7 @@ async function loadReportCenter(reportType = 'all') {
   const meta = document.getElementById('report-center-meta');
   if (!out) return;
   try {
+    state.reportMode = getSelectedValue('report-mode', state.reportMode);
     const loaders = {
       manifest: () => fetchJson('/api/manifest/latest'),
       probe: () => fetchJson('/api/probe/latest'),
@@ -371,10 +423,32 @@ async function loadReportCenter(reportType = 'all') {
       healthcheck: () => fetchJson('/api/healthcheck/latest'),
       keys: () => fetchJson('/api/key-health/latest'),
     };
+    const renderReport = (type, data) => {
+      if (state.reportMode === 'paths') {
+        switch (type) {
+          case 'manifest':
+            return JSON.stringify({ manifest_path: data.manifest_path, latest_path: data.latest_path }, null, 2);
+          case 'probe':
+            return JSON.stringify({ report_path: data.report_path, fallback_reason: data.fallback?.reason ?? null }, null, 2);
+          case 'verify':
+            return JSON.stringify({ report_json_path: data.report_json_path, report_md_path: data.report_md_path }, null, 2);
+          case 'recovery':
+            return JSON.stringify({ report_json_path: data.report_json_path }, null, 2);
+          case 'healthcheck':
+            return JSON.stringify({ report_path: data.report_path }, null, 2);
+          case 'keys':
+            return JSON.stringify({ report_path: data.report_path }, null, 2);
+        }
+      }
+      if (type === 'probe') return formatProbeSummary(data);
+      if (type === 'healthcheck') return data.content || JSON.stringify(data, null, 2);
+      if (type === 'verify') return data.report_md || JSON.stringify(data, null, 2);
+      return JSON.stringify(data, null, 2);
+    };
     if (reportType !== 'all') {
       const data = await loaders[reportType]();
-      out.textContent = reportType === 'probe' ? formatProbeSummary(data) : JSON.stringify(data, null, 2);
-      if (meta) meta.textContent = `Last Refresh: ${new Date().toISOString()} | ${reportType}`;
+      out.textContent = renderReport(reportType, data);
+      if (meta) meta.textContent = `Last Refresh: ${new Date().toISOString()} | ${reportType} | ${state.reportMode}`;
       return;
     }
     const [manifest, probe, verify, recovery, healthcheck, keys] = await Promise.all([
@@ -395,7 +469,7 @@ async function loadReportCenter(reportType = 'all') {
       healthcheck_report_path: healthcheck.report_path || null,
       key_health_report_path: keys.report_path || null,
     }, null, 2);
-    if (meta) meta.textContent = `Last Refresh: ${new Date().toISOString()} | all`;
+    if (meta) meta.textContent = `Last Refresh: ${new Date().toISOString()} | all | ${state.reportMode}`;
   } catch (e) {
     out.textContent = `Report-Center Fehler: ${e.message}`;
     if (meta) meta.textContent = `Last Refresh: Fehler`;
@@ -462,8 +536,11 @@ function wireUi() {
   document.getElementById('report-keys').addEventListener('click', () => loadReportCenter('keys'));
   document.getElementById('report-paths').addEventListener('click', showReportPaths);
   document.getElementById('report-refresh').addEventListener('click', () => loadReportCenter('all'));
+  document.getElementById('report-mode').addEventListener('change', () => loadReportCenter('all'));
   document.getElementById('timeline-filter').addEventListener('change', loadTimeline);
   document.getElementById('timeline-limit').addEventListener('change', loadTimeline);
+  document.getElementById('timeline-sort').addEventListener('change', loadTimeline);
+  document.getElementById('timeline-group').addEventListener('change', loadTimeline);
   document.getElementById('create-task').addEventListener('click', createTask);
   document.getElementById('action-queue-worker').addEventListener('click', () => runAction('queue_worker_once'));
   document.getElementById('action-healthcheck').addEventListener('click', () => runAction('healthcheck'));

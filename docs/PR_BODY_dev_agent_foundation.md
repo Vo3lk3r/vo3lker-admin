@@ -22,6 +22,9 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Root-Refresh fuer das Control Center hinzugefuegt
 - Timeline-Filter, Limit und lesbarere Probe-Details fuer Operator-UX ergaenzt
 - `.cmd`-Starter fuer den Control-Center-Refresh hinzugefuegt
+- Timeline jetzt mit Sortierung und optionaler Gruppierung nach Status
+- Report-Center jetzt mit `content`-/`paths`-Modus
+- UX-Refresh-Wrapper fuer Control-Center plus Menue-Refresh hinzugefuegt
 
 ## Validierung
 

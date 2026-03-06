@@ -419,6 +419,21 @@ function Get-MenuResultSummary {
         }
       }
     }
+    "control_center_refresh" {
+      foreach ($line in $lines) {
+        if ($line -match '^overall_status=(.+)$') {
+          $summary["overall_status"] = $matches[1].Trim()
+        } elseif ($line -match '^\[(OK|WARN)\]\s+(.+)$') {
+          if (-not $summary.Contains("steps")) {
+            $summary["steps"] = @()
+          }
+          $summary["steps"] += [pscustomobject]@{
+            status = $matches[1].ToLowerInvariant()
+            label = $matches[2].Trim()
+          }
+        }
+      }
+    }
   }
 
   return [pscustomobject]$summary

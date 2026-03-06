@@ -51,7 +51,7 @@
       <h3>CONTROL CENTER</h3>
       <pre id="control-center-output" class="logbox">Noch keine Daten.</pre>
       <h3>PROBE DETAILS</h3>
-      <pre id="probe-detail-output" class="logbox">Noch keine Probe-Details geladen.</pre>
+      <div id="probe-detail-output" class="logbox probe-grid">Noch keine Probe-Details geladen.</div>
       <h3>REPORT CENTER</h3>
       <div class="controls">
         <button id="report-manifest" class="btn btn-sm">Manifest latest</button>
@@ -62,6 +62,12 @@
         <button id="report-keys" class="btn btn-sm">Keys latest</button>
         <button id="report-paths" class="btn btn-sm">Report Paths</button>
         <button id="report-refresh" class="btn btn-sm">Refresh Reports</button>
+        <label>Mode
+          <select id="report-mode">
+            <option value="content" selected>content</option>
+            <option value="paths">paths</option>
+          </select>
+        </label>
       </div>
       <p id="report-center-meta" class="meta-line">Last Refresh: -</p>
       <pre id="report-center-output" class="logbox">Noch keine Reports geladen.</pre>
@@ -81,6 +87,19 @@
             <option value="5">5</option>
             <option value="10" selected>10</option>
             <option value="20">20</option>
+          </select>
+        </label>
+        <label>Sort
+          <select id="timeline-sort">
+            <option value="newest" selected>newest</option>
+            <option value="oldest">oldest</option>
+            <option value="status">status</option>
+          </select>
+        </label>
+        <label>Group
+          <select id="timeline-group">
+            <option value="none" selected>none</option>
+            <option value="status">status</option>
           </select>
         </label>
       </div>
