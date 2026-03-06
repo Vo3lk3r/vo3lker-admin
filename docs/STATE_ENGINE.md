@@ -32,6 +32,18 @@ The state engine also projects Phase 1 control-plane pointers when available:
 - latest command bus queue pointer
 - command bus queue depth
 - active command request ID
+- command bus verification summary
+
+## Compatibility Notes
+
+The state engine can receive upstream module statuses that are compatibility-aware rather than strictly environment-perfect.
+
+Examples:
+
+- healthcheck-derived control-plane data may be sourced from native Windows fallbacks when CIM is blocked
+- command-bus state may be present even when other optional modules are skipped
+
+The state snapshot should therefore be read as operational truth, not as a guarantee that every underlying host capability was directly available.
 
 ## Expected Use
 1. Run orchestrator core.

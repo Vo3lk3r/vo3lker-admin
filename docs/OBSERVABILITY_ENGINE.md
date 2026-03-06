@@ -8,6 +8,10 @@ Die Observability Engine ist die kanonische Sicht auf Systemzustand, Modulstatus
 pwsh -File .\run_observability.ps1
 ```
 
+Windows host note:
+
+- If local execution policy blocks direct `.ps1` entrypoints, prefer the `.cmd` launchers for healthcheck and command-bus workflows and keep observability on `pwsh`.
+
 ## Quellen
 
 - `01_CORE\state_engine\data\current_state.json`
@@ -64,3 +68,15 @@ Auch die `Control Matrix` zeigt im `System`-Tab jetzt eine eigene kompakte `Cont
 
 Die Daten werden read-only ueber `01_CORE\control_matrix\telemetry_server.py` aus
 `01_CORE\observability\data\observability_summary.json` bereitgestellt.
+
+## Healthcheck Compatibility Notes
+
+The healthcheck is allowed to report `pass` for compatibility-degraded host situations when a safe fallback keeps the metric valid.
+
+Examples:
+
+- blocked CIM access can still yield valid memory and uptime data through native Windows APIs
+- missing local `Test-Json` support can still yield valid schema checks through `pwsh`
+- blocked Defender preference reads remain non-fatal because exclusion reporting is optional and masked
+
+By contrast, `git_uncommitted` remains a `warn` result because it reflects live repository state, not host compatibility.
