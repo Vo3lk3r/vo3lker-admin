@@ -35,6 +35,15 @@ function setChip(id, label, status) {
   el.classList.add('chip-neutral');
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 async function showLatestKeyHealthReport() {
   const out = document.getElementById('system-output');
   if (!out) return;
@@ -116,29 +125,57 @@ function formatProbeSummary(report) {
   }, null, 2);
 }
 
-function formatHistoryEntries(data) {
+function renderHistoryEntries(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   if (!entries.length) {
     return 'Keine Laufhistorie gefunden.';
   }
-  const lines = [];
-  lines.push(`history_path: ${data.history_path || '-'}`);
-  lines.push(`count: ${data.count || entries.length}`);
-  if (data.latest_updated_at_utc) {
-    lines.push(`latest_updated_at_utc: ${data.latest_updated_at_utc}`);
-  }
-  if (data.status_counts) {
-    lines.push(`status_counts: ${JSON.stringify(data.status_counts)}`);
-  }
-  lines.push('');
-  entries.forEach((entry, index) => {
-    lines.push(`${index + 1}. ${entry.updated_at_utc || '-'} | ${entry.status || '-'}`);
-    lines.push(`   run_id: ${entry.run_id || '-'}`);
-    lines.push(`   modules: ${entry.system_map_modules ?? '-'}, deps: ${entry.system_map_dependencies ?? '-'}, registry: ${entry.registry_total_agents ?? '-'}`);
-    lines.push(`   state: ${entry.state_overall_status ?? '-'}, component: ${entry.control_center_component ?? '-'}`);
-    lines.push('');
-  });
-  return lines.join('\n').trim();
+  const header = `
+    <div class="timeline-card status-${escapeHtml(Object.keys(data.status_counts || {})[0] || 'neutral')}">
+      <div class="timeline-head">
+        <span class="timeline-pill">count ${escapeHtml(data.count || entries.length)}</span>
+        <span class="timeline-pill">latest ${escapeHtml(data.latest_updated_at_utc || '-')}</span>
+        <span class="timeline-pill">status ${escapeHtml(JSON.stringify(data.status_counts || {}))}</span>
+      </div>
+      <div class="timeline-run">${escapeHtml(data.history_path || '-')}</div>
+    </div>
+  `;
+  const cards = entries.map((entry) => `
+    <article class="timeline-card status-${escapeHtml(entry.status || 'neutral')}">
+      <div class="timeline-head">
+        <span class="chip chip-${entry.status === 'ok' || entry.status === 'pass' ? 'ok' : entry.status === 'warn' ? 'warn' : entry.status === 'fail' ? 'fail' : 'neutral'}">${escapeHtml(entry.status || '-')}</span>
+        <span class="timeline-time">${escapeHtml(entry.updated_at_utc || '-')}</span>
+      </div>
+      <div class="timeline-run">${escapeHtml(entry.run_id || '-')}</div>
+      <div class="timeline-metrics">
+        <span class="timeline-pill">modules ${escapeHtml(entry.system_map_modules ?? '-')}</span>
+        <span class="timeline-pill">deps ${escapeHtml(entry.system_map_dependencies ?? '-')}</span>
+        <span class="timeline-pill">registry ${escapeHtml(entry.registry_total_agents ?? '-')}</span>
+        <span class="timeline-pill">state ${escapeHtml(entry.state_overall_status ?? '-')}</span>
+        <span class="timeline-pill">component ${escapeHtml(entry.control_center_component ?? '-')}</span>
+      </div>
+    </article>
+  `).join('');
+  return `${header}${cards}`;
+}
+
+function renderProbeDetails(report) {
+  const summary = report?.summary || {};
+  const fallback = report?.fallback || {};
+  const checks = Array.isArray(report?.checks) ? report.checks : [];
+  return JSON.stringify({
+    overall_status: report?.overall_status ?? null,
+    total_checks: summary.total ?? null,
+    ok_checks: summary.ok ?? null,
+    failed_checks: summary.failed ?? null,
+    failed_paths: summary.failed_paths ?? null,
+    fallback_reason: fallback.reason ?? null,
+    dependency_mismatch: fallback.dependency_mismatch ?? null,
+    server_err_seen: fallback.server_err_seen ?? null,
+    runtime_log_seen: fallback.runtime_log_seen ?? null,
+    checks,
+    report_path: report?.report_path ?? null,
+  }, null, 2);
 }
 
 function activateTab(tab) {
@@ -220,6 +257,7 @@ async function loadAgents() {
 async function loadControlCenter() {
   const out = document.getElementById('control-center-output');
   const reportOut = document.getElementById('report-center-output');
+  const probeDetailOut = document.getElementById('probe-detail-output');
   if (!out) return;
   try {
     const data = await fetchJson('/api/control-center');
@@ -259,6 +297,9 @@ async function loadControlCenter() {
       key_health_ts: keyHealth.ts ?? null,
       key_health_report_path: keyHealth.report_path ?? null,
     }, null, 2);
+    if (probeDetailOut) {
+      probeDetailOut.textContent = renderProbeDetails(probe);
+    }
     if (reportOut) {
       reportOut.textContent = JSON.stringify({
         manifest_latest_path: 'via /api/manifest/latest',
@@ -279,6 +320,9 @@ async function loadControlCenter() {
     setChip('chip-probe', 'Probe', 'n/a');
     setChip('chip-healthcheck', 'Healthcheck', 'fail');
     setChip('chip-key-health', 'Keys', 'fail');
+    if (probeDetailOut) {
+      probeDetailOut.textContent = `Probe-Details Fehler: ${e.message}`;
+    }
     if (reportOut) {
       reportOut.textContent = `Report-Center Fehler: ${e.message}`;
     }
@@ -290,7 +334,7 @@ async function loadTimeline() {
   if (!out) return;
   try {
     const data = await fetchJson('/api/dev-agent/history?limit=8');
-    out.textContent = formatHistoryEntries(data);
+    out.innerHTML = renderHistoryEntries(data);
   } catch (e) {
     out.textContent = `History-Fehler: ${e.message}`;
   }

@@ -199,3 +199,62 @@ select {
 .logbox.timeline {
   line-height: 1.45;
 }
+
+.timeline-board {
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent-soft);
+  border-radius: 8px;
+  padding: 10px;
+  background: #05150e;
+}
+
+.timeline-card.status-ok,
+.timeline-card.status-pass {
+  border-left-color: var(--accent);
+}
+
+.timeline-card.status-warn {
+  border-left-color: #d0b24a;
+}
+
+.timeline-card.status-fail {
+  border-left-color: #cf5a5a;
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.timeline-time {
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+
+.timeline-run {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.timeline-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.timeline-pill {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #082215;
+}
