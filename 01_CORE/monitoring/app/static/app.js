@@ -1,5 +1,7 @@
 const state = {
   refreshMs: 2000,
+  timelineSearch: '',
+  timelineDate: 'all',
   timelineFilter: 'all',
   timelineLimit: 10,
   timelineSort: 'newest',
@@ -155,6 +157,25 @@ function sortHistoryEntries(entries) {
   return rows;
 }
 
+function matchesDateFilter(entry) {
+  if (state.timelineDate === 'all') return true;
+  const raw = String(entry.updated_at_utc || '');
+  if (!raw) return false;
+  const ts = new Date(raw);
+  if (Number.isNaN(ts.getTime())) return false;
+  const now = new Date();
+  if (state.timelineDate === 'today') {
+    return ts.toDateString() === now.toDateString();
+  }
+  if (state.timelineDate === '24h') {
+    return (now.getTime() - ts.getTime()) <= 24 * 60 * 60 * 1000;
+  }
+  if (state.timelineDate === '7d') {
+    return (now.getTime() - ts.getTime()) <= 7 * 24 * 60 * 60 * 1000;
+  }
+  return true;
+}
+
 function renderHistoryCards(entries) {
   return entries.map((entry) => `
     <article class="timeline-card status-${escapeHtml(entry.status || 'neutral')}">
@@ -177,9 +198,13 @@ function renderHistoryCards(entries) {
 function renderHistoryEntries(data) {
   const sourceEntries = Array.isArray(data.entries) ? data.entries : [];
   const sortedEntries = sortHistoryEntries(sourceEntries);
-  const filteredEntries = state.timelineFilter === 'all'
-    ? sortedEntries
-    : sortedEntries.filter((entry) => String(entry.status || '').toLowerCase() === state.timelineFilter);
+  const filteredEntries = sortedEntries.filter((entry) => {
+    const haystack = `${entry.run_id || ''} ${entry.updated_at_utc || ''} ${entry.status || ''} ${entry.control_center_component || ''}`.toLowerCase();
+    const matchesSearch = !state.timelineSearch || haystack.includes(state.timelineSearch);
+    const matchesStatus = state.timelineFilter === 'all' || String(entry.status || '').toLowerCase() === state.timelineFilter;
+    const matchesDate = matchesDateFilter(entry);
+    return matchesSearch && matchesStatus && matchesDate;
+  });
   const entries = filteredEntries.slice(0, state.timelineLimit);
   if (!entries.length) {
     return 'Keine Laufhistorie gefunden.';
@@ -189,6 +214,8 @@ function renderHistoryEntries(data) {
       <div class="timeline-head">
         <span class="timeline-pill">count ${escapeHtml(entries.length)}</span>
         <span class="timeline-pill">latest ${escapeHtml(data.latest_updated_at_utc || '-')}</span>
+        <span class="timeline-pill">search ${escapeHtml(state.timelineSearch || '-')}</span>
+        <span class="timeline-pill">date ${escapeHtml(state.timelineDate)}</span>
         <span class="timeline-pill">filter ${escapeHtml(state.timelineFilter)}</span>
         <span class="timeline-pill">limit ${escapeHtml(state.timelineLimit)}</span>
         <span class="timeline-pill">sort ${escapeHtml(state.timelineSort)}</span>
@@ -398,6 +425,8 @@ async function loadTimeline() {
   const out = document.getElementById('timeline-output');
   if (!out) return;
   try {
+    state.timelineSearch = String(getSelectedValue('timeline-search', state.timelineSearch)).trim().toLowerCase();
+    state.timelineDate = getSelectedValue('timeline-date', state.timelineDate);
     state.timelineFilter = getSelectedValue('timeline-filter', state.timelineFilter);
     state.timelineLimit = parseInt(getSelectedValue('timeline-limit', String(state.timelineLimit)), 10) || 10;
     state.timelineSort = getSelectedValue('timeline-sort', state.timelineSort);
@@ -412,6 +441,7 @@ async function loadTimeline() {
 async function loadReportCenter(reportType = 'all') {
   const out = document.getElementById('report-center-output');
   const meta = document.getElementById('report-center-meta');
+  const statusBlock = document.getElementById('report-status-block');
   if (!out) return;
   try {
     state.reportMode = getSelectedValue('report-mode', state.reportMode);
@@ -459,6 +489,16 @@ async function loadReportCenter(reportType = 'all') {
       loaders.healthcheck(),
       loaders.keys(),
     ]);
+    if (statusBlock) {
+      statusBlock.innerHTML = `
+        <span class="chip chip-${manifest.latest?.overall_status === 'ok' ? 'ok' : 'warn'}">Manifest ${escapeHtml(manifest.latest?.overall_status ?? 'n/a')}</span>
+        <span class="chip chip-${probe.overall_status === 'ok' ? 'ok' : probe.overall_status === 'warn' ? 'warn' : 'fail'}">Probe ${escapeHtml(probe.overall_status ?? 'n/a')}</span>
+        <span class="chip chip-${verify.latest?.overall_status === 'pass' ? 'ok' : 'warn'}">Verify ${escapeHtml(verify.latest?.overall_status ?? 'n/a')}</span>
+        <span class="chip chip-${recovery.latest?.overall_status === 'ok' ? 'ok' : 'warn'}">Recovery ${escapeHtml(recovery.latest?.overall_status ?? 'n/a')}</span>
+        <span class="chip chip-${healthcheck.report_path ? 'ok' : 'warn'}">Healthcheck ${escapeHtml(healthcheck.report_path ? 'ready' : 'n/a')}</span>
+        <span class="chip chip-${keys.ok === true ? 'ok' : 'warn'}">Keys ${escapeHtml(keys.ok === true ? 'ok' : 'warn')}</span>
+      `;
+    }
     out.textContent = JSON.stringify({
       manifest_path: manifest.manifest_path || null,
       manifest_latest_path: manifest.latest_path || null,
@@ -473,6 +513,7 @@ async function loadReportCenter(reportType = 'all') {
   } catch (e) {
     out.textContent = `Report-Center Fehler: ${e.message}`;
     if (meta) meta.textContent = `Last Refresh: Fehler`;
+    if (statusBlock) statusBlock.textContent = `Statusblock Fehler: ${e.message}`;
   }
 }
 
@@ -537,6 +578,8 @@ function wireUi() {
   document.getElementById('report-paths').addEventListener('click', showReportPaths);
   document.getElementById('report-refresh').addEventListener('click', () => loadReportCenter('all'));
   document.getElementById('report-mode').addEventListener('change', () => loadReportCenter('all'));
+  document.getElementById('timeline-search').addEventListener('input', loadTimeline);
+  document.getElementById('timeline-date').addEventListener('change', loadTimeline);
   document.getElementById('timeline-filter').addEventListener('change', loadTimeline);
   document.getElementById('timeline-limit').addEventListener('change', loadTimeline);
   document.getElementById('timeline-sort').addEventListener('change', loadTimeline);

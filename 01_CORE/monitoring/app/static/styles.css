@@ -30,6 +30,13 @@ body {
   font-size: 0.8rem;
 }
 
+.status-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;

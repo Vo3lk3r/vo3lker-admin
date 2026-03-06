@@ -53,6 +53,7 @@
       <h3>PROBE DETAILS</h3>
       <div id="probe-detail-output" class="logbox probe-grid">Noch keine Probe-Details geladen.</div>
       <h3>REPORT CENTER</h3>
+      <div id="report-status-block" class="status-block">Noch kein Report-Status.</div>
       <div class="controls">
         <button id="report-manifest" class="btn btn-sm">Manifest latest</button>
         <button id="report-probe" class="btn btn-sm">Probe latest</button>
@@ -73,6 +74,17 @@
       <pre id="report-center-output" class="logbox">Noch keine Reports geladen.</pre>
       <h3>RUN HISTORY</h3>
       <div class="controls">
+        <label>Search
+          <input id="timeline-search" type="text" value="" placeholder="run_id oder Text" />
+        </label>
+        <label>Date
+          <select id="timeline-date">
+            <option value="all" selected>all</option>
+            <option value="today">today</option>
+            <option value="24h">24h</option>
+            <option value="7d">7d</option>
+          </select>
+        </label>
         <label>Filter
           <select id="timeline-filter">
             <option value="all">all</option>

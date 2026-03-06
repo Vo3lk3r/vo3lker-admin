@@ -25,6 +25,9 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Timeline jetzt mit Sortierung und optionaler Gruppierung nach Status
 - Report-Center jetzt mit `content`-/`paths`-Modus
 - UX-Refresh-Wrapper fuer Control-Center plus Menue-Refresh hinzugefuegt
+- Timeline jetzt auch mit Suche und Datumsfiltern fuer letzte Laeufe
+- Report-Center zeigt jetzt einen kompakten Statusblock fuer die letzten Reports
+- Eigener `.cmd`-Starter fuer den UX-Refresh hinzugefuegt
 
 ## Validierung
 

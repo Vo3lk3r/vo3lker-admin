@@ -58,6 +58,7 @@ function Get-MenuEntries {
     [pscustomobject]@{ Key = "22"; Group = "Foundation"; Label = "Secret-Env in Session laden"; Script = ".\run_load_secret_env.ps1"; Args = @(); StatusKey = "secret_env_loader" },
     [pscustomobject]@{ Key = "23"; Group = "Control"; Label = "Key-Health pruefen"; Script = ".\run_key_health.ps1"; Args = @(); StatusKey = "key_health" },
     [pscustomobject]@{ Key = "24"; Group = "Control"; Label = "Control-Center Refresh"; Script = ".\run_control_center_refresh.ps1"; Args = @(); StatusKey = "control_center_refresh" },
+    [pscustomobject]@{ Key = "25"; Group = "Control"; Label = "Control-Center UX-Refresh"; Script = ".\run_control_center_ux_refresh.ps1"; Args = @(); StatusKey = "control_center_ux_refresh" },
     [pscustomobject]@{ Key = "6"; Group = "Control"; Label = "System-Orchestrator starten"; Script = ".\run_system.ps1"; Args = @("-DryRun"); StatusKey = "state_engine" },
     [pscustomobject]@{ Key = "7"; Group = "Control"; Label = "Healthcheck hardened"; Script = ".\run_healthcheck_hardened.ps1"; Args = @(); StatusKey = "healthcheck" },
     [pscustomobject]@{ Key = "8"; Group = "Control"; Label = "State Engine sync"; Script = ".\run_state_engine.ps1"; Args = @(); StatusKey = "state_engine" },
@@ -101,6 +102,7 @@ function Get-LatestTimestamps {
     secret_env_loader = "run_load_secret_env.ps1"
     key_health = "tools\healthcheck\out"
     control_center_refresh = "run_control_center_refresh.ps1"
+    control_center_ux_refresh = "run_control_center_ux_refresh.ps1"
     daily = "04_OUTPUT\output\dev_agent"
     healthcheck = "run_healthcheck_hardened.ps1"
     command_bus = "01_CORE\command_bus\data\latest.json"
@@ -241,6 +243,9 @@ function Get-MenuStatusMap {
   if (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_control_center_refresh.ps1") -PathType Leaf) {
     $statusMap["control_center_refresh"] = "ok"
   }
+  if (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_control_center_ux_refresh.ps1") -PathType Leaf) {
+    $statusMap["control_center_ux_refresh"] = "ok"
+  }
   if (Test-Path -LiteralPath $keyHealthRoot -PathType Container) {
     $latestKeyHealth = Get-ChildItem -LiteralPath $keyHealthRoot -Filter "key_health_*.json" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($latestKeyHealth) {
@@ -329,7 +334,7 @@ function Show-Menu {
   Write-Host " VO3LK3R Hauptskript-Kontrollmenue" -ForegroundColor Cyan
   Write-Host "===============================================" -ForegroundColor Cyan
 
-  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck  [f]=Refresh" -ForegroundColor DarkGray
+  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck  [f]=Refresh  [y]=UX-Refresh" -ForegroundColor DarkGray
   Write-Host ""
 
   foreach ($group in @($Entries.Group | Select-Object -Unique)) {
@@ -387,6 +392,7 @@ function Resolve-ShortcutKey {
     "e" { return "22" }
     "k" { return "23" }
     "f" { return "24" }
+    "y" { return "25" }
     default { return $Choice }
   }
 }
@@ -420,6 +426,21 @@ function Get-MenuResultSummary {
       }
     }
     "control_center_refresh" {
+      foreach ($line in $lines) {
+        if ($line -match '^overall_status=(.+)$') {
+          $summary["overall_status"] = $matches[1].Trim()
+        } elseif ($line -match '^\[(OK|WARN)\]\s+(.+)$') {
+          if (-not $summary.Contains("steps")) {
+            $summary["steps"] = @()
+          }
+          $summary["steps"] += [pscustomobject]@{
+            status = $matches[1].ToLowerInvariant()
+            label = $matches[2].Trim()
+          }
+        }
+      }
+    }
+    "control_center_ux_refresh" {
       foreach ($line in $lines) {
         if ($line -match '^overall_status=(.+)$') {
           $summary["overall_status"] = $matches[1].Trim()
