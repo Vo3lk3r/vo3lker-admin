@@ -19,13 +19,7 @@
 
 ### Installation (pip)
 ```powershell
-# Install from wheel (recommended)
 pip install https://github.com/Vo3lk3r/vo3lker-admin/releases/download/v0.5.0/vo3lkr-0.5.0-py3-none-any.whl
-
-# Or install from source (development)
-git clone https://github.com/Vo3lk3r/vo3lker-admin.git
-cd vo3lker-admin/vo3lkr-setup-check
-pip install -e .
 ```
 
 ### Usage (CLI)
@@ -54,38 +48,9 @@ Templates live in:
 
 ## 📚 Documentation
 
-### Phases 6D-8: Performance Governance Framework
-
 **👉 START HERE**: [Documentation Index](docs/phase7_8/DOCUMENTATION_INDEX.md)
 
-- **For Executives**: [FINAL_MERGE_ASSESSMENT.md](docs/phase7_8/FINAL_MERGE_ASSESSMENT.md)
-- **For Developers**: [QUICK_REFERENCE_Phase7_Phase8.md](docs/phase7_8/QUICK_REFERENCE_Phase7_Phase8.md)
-- **For Architects**: [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md)
-- **Detailed Comparison**: [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](docs/phase7_8/IST_ZUSTAND_vs_ROADMAP_MATRIX.md)
-
-### Prerequisites (Development Setup)
-- Python 3.12+
-- PowerShell 7+
-- Git
-
-### Setup (Development)
-```powershell
-git clone https://github.com/Vo3lk3r/vo3lker-admin.git
-cd vo3lker-admin/vo3lkr-setup-check
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e .[dev,eval]
-pytest -q
-```
-
-## 📋 Commands
-
-### Verify Workflow (9-Step Quality Gate)
-```powershell
-pwsh ./vo3lkr.ps1 verify
-```
-
-### Autopilot (Full Pipeline)
-```powershell
-pwsh ./vo3lkr.ps1 autopilot -Verify -Statepack
-```
+- [FINAL_MERGE_ASSESSMENT.md](docs/phase7_8/FINAL_MERGE_ASSESSMENT.md)
+- [QUICK_REFERENCE_Phase7_Phase8.md](docs/phase7_8/QUICK_REFERENCE_Phase7_Phase8.md)
+- [PERFORMANCE_GOVERNANCE.md](docs/PERFORMANCE_GOVERNANCE.md)
+- [IST_ZUSTAND_vs_ROADMAP_MATRIX.md](docs/phase7_8/IST_ZUSTAND_vs_ROADMAP_MATRIX.md)
