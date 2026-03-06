@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "dev_agent_verify_20260306_124502",
-  "generated_at_utc": "2026-03-06T12:45:02.9556203Z",
+  "run_id": "dev_agent_verify_20260306_125220",
+  "generated_at_utc": "2026-03-06T12:52:20.6367228Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "overall_status": "pass",
   "counts": {
-    "pass": 7,
+    "pass": 8,
     "warn": 0,
     "fail": 0
   },
@@ -68,11 +68,24 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:45:03.2915141Z",
+      "last_write_time_utc": "2026-03-06T12:52:20.9780978Z",
       "message": "dev_agent_status_ok",
       "details": {
         "status": "pass",
         "message": "dev_agent_status_ok"
+      }
+    },
+    {
+      "name": "control_center_manifest",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\control_center\\control_center_manifest.json",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:47:57.8544226Z",
+      "message": "control_center_port=8181",
+      "details": {
+        "status": "pass",
+        "message": "control_center_port=8181"
       }
     },
     {
@@ -81,7 +94,7 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:39:12.2035383Z",
+      "last_write_time_utc": "2026-03-06T12:52:06.8661634Z",
       "message": "artifact_present_and_fresh",
       "details": null
     },

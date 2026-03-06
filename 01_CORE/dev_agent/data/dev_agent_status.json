@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "dev_agent_status_20260306_124503",
-  "updated_at_utc": "2026-03-06T12:45:03.6270533Z",
+  "run_id": "dev_agent_status_20260306_125221",
+  "updated_at_utc": "2026-03-06T12:52:21.3109699Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "status": "ok",
   "summary": {
@@ -9,7 +9,8 @@
     "system_map_dependencies": 201,
     "registry_total_agents": 18,
     "state_overall_status": "ok",
-    "observability_last_run_id": "obs_20260306_124500"
+    "observability_last_run_id": "obs_20260306_124500",
+    "control_center_component": "vo3lkr_control_center"
   },
   "artifacts": {
     "system_map": {
@@ -63,7 +64,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T12:45:03.2915141Z"
+        "last_write_time_utc": "2026-03-06T12:52:20.9780978Z"
       }
     },
     "verify": {
@@ -71,7 +72,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T12:45:03.3270198Z"
+        "last_write_time_utc": "2026-03-06T12:52:21.0131220Z"
       },
       "overall_status": "pass"
     },
@@ -80,7 +81,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T12:39:12.2035383Z"
+        "last_write_time_utc": "2026-03-06T12:52:06.8661634Z"
       }
     },
     "bootstrap_runner": {
@@ -90,6 +91,16 @@
         "fresh": true,
         "last_write_time_utc": "2026-03-06T12:14:27.1809363Z"
       }
+    },
+    "control_center_manifest": {
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\control_center\\control_center_manifest.json",
+      "check": {
+        "exists": true,
+        "fresh": true,
+        "last_write_time_utc": "2026-03-06T12:47:57.8544226Z"
+      },
+      "component": "vo3lkr_control_center",
+      "server_port": 8181
     }
   }
 }

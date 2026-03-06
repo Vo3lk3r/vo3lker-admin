@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at_utc": "2026-03-06T12:52:21.3429757Z",
+  "workspace": "C:\\Users\\volke\\Vo3lk3r",
+  "selected_steps": [
+    "control_center_manifest"
+  ],
+  "steps": [
+    {
+      "id": "control_center_manifest",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_control_center_manifest.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "verify",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_dev_agent_verify.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "id": "status",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_dev_agent_status.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    }
+  ],
+  "verify_overall_status": "pass",
+  "overall_status": "ok"
+}
