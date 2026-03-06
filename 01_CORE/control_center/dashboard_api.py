@@ -20,6 +20,15 @@ def _read_json(path: Path) -> dict | None:
     return None
 
 
+def get_control_center_payload(workspace_root: Path) -> dict:
+  manifest = _read_json(workspace_root / "01_CORE" / "control_center" / "control_center_manifest.json")
+  latest = _read_json(workspace_root / "01_CORE" / "dev_agent" / "data" / "control_center_manifest_latest.json")
+  return {
+    "manifest": manifest or {},
+    "latest": latest or {},
+  }
+
+
 def get_dashboard_payload(workspace_root: Path, dashboard_log: Path) -> dict:
   metrics = collect_metrics(workspace_root, dashboard_log)
   agents = get_agent_status(workspace_root)
@@ -29,8 +38,7 @@ def get_dashboard_payload(workspace_root: Path, dashboard_log: Path) -> dict:
   economy = get_economy_metrics(workspace_root)
   strategy = get_strategy(workspace_root)
   observability = _read_json(workspace_root / "01_CORE" / "observability" / "data" / "observability_summary.json")
-  control_center_manifest = _read_json(workspace_root / "01_CORE" / "control_center" / "control_center_manifest.json")
-  control_center_latest = _read_json(workspace_root / "01_CORE" / "dev_agent" / "data" / "control_center_manifest_latest.json")
+  control_center = get_control_center_payload(workspace_root)
 
   return {
     "status": "ok",
@@ -42,9 +50,6 @@ def get_dashboard_payload(workspace_root: Path, dashboard_log: Path) -> dict:
     "economy": economy,
     "strategy": strategy,
     "observability": observability or {},
-    "control_center": {
-      "manifest": control_center_manifest or {},
-      "latest": control_center_latest or {},
-    },
+    "control_center": control_center,
     "logs": logs,
   }

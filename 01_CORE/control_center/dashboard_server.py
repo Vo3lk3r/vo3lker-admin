@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from agent_status_api import get_agent_status
-from dashboard_api import get_dashboard_payload
+from dashboard_api import get_control_center_payload, get_dashboard_payload
 from economy_api import get_economy_metrics
 from logs_api import append_dashboard_log, get_logs
 from metrics_api import collect_metrics
@@ -60,6 +60,8 @@ class DashboardRequestHandler(BaseHTTPRequestHandler):
       if path == "/api/dashboard":
         append_dashboard_log(LOG_PATH, "dashboard payload requested")
         return self._send_json(get_dashboard_payload(WORKSPACE_ROOT, LOG_PATH))
+      if path == "/api/control-center":
+        return self._send_json(get_control_center_payload(WORKSPACE_ROOT))
       if path == "/api/metrics":
         return self._send_json(collect_metrics(WORKSPACE_ROOT, LOG_PATH))
       if path == "/api/agents":

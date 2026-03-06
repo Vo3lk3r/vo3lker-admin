@@ -77,6 +77,11 @@ CONTROL_MATRIX_STATUS_FILE = CONTROL_MATRIX_DIR / "system_status.json"
 CONTROL_MATRIX_AGENTS_FILE = CONTROL_MATRIX_DIR / "agent_monitor.json"
 CONTROL_MATRIX_ACTIVITY_FILE = CONTROL_MATRIX_DIR / "activity_stream.json"
 CONTROL_MATRIX_ALERTS_FILE = CONTROL_MATRIX_DIR / "alerts.json"
+DEV_AGENT_DIR = ROOT / "01_CORE" / "dev_agent"
+DEV_AGENT_DATA_DIR = DEV_AGENT_DIR / "data"
+CONTROL_CENTER_DIR = ROOT / "01_CORE" / "control_center"
+CONTROL_CENTER_MANIFEST_FILE = CONTROL_CENTER_DIR / "control_center_manifest.json"
+CONTROL_CENTER_MANIFEST_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_manifest_latest.json"
 AGENT_FACTORY_DIR = ROOT / "01_CORE" / "agent_factory"
 AGENT_TEMPLATES_DIR = ROOT / "01_CORE" / "agent_templates"
 AGENT_REGISTRY_DIR = ROOT / "01_CORE" / "agent_registry"
@@ -984,6 +989,20 @@ def api_status() -> dict[str, Any]:
         "disk_percent": disk,
         "psutil": has_psutil,
         "queue_size": len(queue) if isinstance(queue, list) else 0,
+    }
+
+
+@app.get("/api/control-center")
+def api_control_center() -> dict[str, Any]:
+    manifest = _read_json(CONTROL_CENTER_MANIFEST_FILE, {})
+    latest = _read_json(CONTROL_CENTER_MANIFEST_LATEST_FILE, {})
+    if not isinstance(manifest, dict):
+        manifest = {}
+    if not isinstance(latest, dict):
+        latest = {}
+    return {
+        "manifest": manifest,
+        "latest": latest,
     }
 
 

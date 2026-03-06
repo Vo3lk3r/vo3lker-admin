@@ -42,6 +42,10 @@ function render(data) {
   const verification = commandBus.verification || {};
   const hygiene = commandBus.hygiene || {};
   const queue = commandBus.queue || {};
+  const controlCenter = data.control_center || {};
+  const manifest = controlCenter.manifest || {};
+  const manifestServer = manifest.primary_server || {};
+  const manifestLatest = controlCenter.latest || {};
   byId("status").textContent = `Online @ ${new Date().toLocaleTimeString()}`;
   byId("cpuCount").textContent = `${sys.cpu_count} cores`;
   byId("memUsage").textContent = `${sys.memory.used_percent}% (${fmtBytes(sys.memory.used_bytes)} / ${fmtBytes(sys.memory.total_bytes)})`;
@@ -88,6 +92,15 @@ function render(data) {
     agent_kernel_gateway_reachable: agentKernel.gateway_reachable,
     agent_kernel_local_tools: agentKernel.local_tools || [],
     agent_kernel_gateway_tools: agentKernel.gateway_tools || [],
+  }, null, 2);
+  byId("controlCenterBlock").textContent = JSON.stringify({
+    component: manifest.component || null,
+    host: manifestServer.host || null,
+    port: manifestServer.port || null,
+    api_modules: (manifest.api_modules || []).length,
+    runtime_ops: (manifest.runtime_ops || []).length,
+    manifest_status: manifestLatest.overall_status || null,
+    manifest_checked_at: manifestLatest.updated_at_utc || null,
   }, null, 2);
   byId("errorCount").textContent = `${data.logs.errors}`;
   byId("logBlock").textContent = data.logs.lines.join("\n");

@@ -109,12 +109,14 @@ $stepMap = @{
   control_center_manifest = [pscustomobject]@{ script = "run_control_center_manifest.ps1"; args = @(); skip_workspace = $false }
   bootstrap_runner = [pscustomobject]@{ script = "run_dev_agent_bootstrap.ps1"; args = @(); skip_workspace = $false }
   healthcheck = [pscustomobject]@{ script = "run_healthcheck_hardened.ps1"; args = @(); skip_workspace = $true }
+  dashboard_stop = [pscustomobject]@{ script = "01_CORE\monitoring\scripts\stop_dashboard.ps1"; args = @(); skip_workspace = $true }
   dashboard_start = [pscustomobject]@{ script = "01_CORE\monitoring\scripts\start_dashboard.ps1"; args = @(); skip_workspace = $true }
+  dashboard_probe = [pscustomobject]@{ script = "run_control_center_http_probe.ps1"; args = @(); skip_workspace = $true }
 }
 
 $selectedSteps = New-Object System.Collections.Generic.List[string]
 if ($ForceFull) {
-  foreach ($name in @("system_map", "agent_registry", "state_engine", "observability", "control_center_manifest", "healthcheck", "dashboard_start", "dev_agent_status")) {
+  foreach ($name in @("system_map", "agent_registry", "state_engine", "observability", "control_center_manifest", "healthcheck", "dashboard_stop", "dashboard_start", "dashboard_probe", "dev_agent_status")) {
     $selectedSteps.Add($name) | Out-Null
   }
 } elseif ($verify -and $verify.checks) {
@@ -131,6 +133,9 @@ if ($selectedSteps.Count -eq 0) {
 
 if (-not $selectedSteps.Contains("healthcheck")) {
   $selectedSteps.Add("healthcheck") | Out-Null
+}
+if (-not $selectedSteps.Contains("dashboard_probe")) {
+  $selectedSteps.Add("dashboard_probe") | Out-Null
 }
 
 $results = New-Object System.Collections.Generic.List[object]
