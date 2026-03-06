@@ -11,19 +11,49 @@ param(
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
-$scriptPath = Join-Path $Workspace "01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1\scripts\command_bus.ps1"
-if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
-  throw "Missing command bus script: $scriptPath"
+$packRoot = Join-Path $Workspace "01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1"
+if (-not (Test-Path -LiteralPath $packRoot -PathType Container)) {
+  throw "Missing runner pack root: $packRoot"
 }
 
-$invokeParams = @{
-  Command = $Command
-  WorkspaceRoot = $Workspace
-  Task = $Task
-  Mode = $Mode
-  RequestedBy = $RequestedBy
-  Note = $Note
+$pythonExe = $null
+if (-not [string]::IsNullOrWhiteSpace($env:VO3LKR_PYTHON) -and (Test-Path $env:VO3LKR_PYTHON)) {
+  $pythonExe = $env:VO3LKR_PYTHON
+} else {
+  $winVenv = Join-Path $packRoot ".venv\Scripts\python.exe"
+  $posixVenv = Join-Path $packRoot ".venv\bin\python.exe"
+  if (Test-Path $winVenv) { $pythonExe = $winVenv }
+  elseif (Test-Path $posixVenv) { $pythonExe = $posixVenv }
+  else {
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $py) { throw "Python not found. Provide VO3LKR_PYTHON or create .venv via scripts\\bootstrap.ps1." }
+    $pythonExe = "python"
+  }
 }
 
-& $scriptPath @invokeParams
-exit $LASTEXITCODE
+$argsList = @("-m", "command_bus", "--workspace-root", $Workspace, $Command)
+if ($Command -in @("enqueue", "enqueue-dispatch")) {
+  if ([string]::IsNullOrWhiteSpace($Task)) {
+    throw "Task is required for enqueue."
+  }
+  $argsList += @("--task", $Task, "--mode", $Mode, "--requested-by", $RequestedBy)
+  if (-not [string]::IsNullOrWhiteSpace($Note)) {
+    $argsList += @("--note", $Note)
+  }
+}
+
+Push-Location $packRoot
+$pythonPathParts = @(
+  (Join-Path $Workspace "01_CORE"),
+  $packRoot
+)
+$pythonPathParts += @($env:PYTHONPATH) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+$previousPythonPath = $env:PYTHONPATH
+$env:PYTHONPATH = ($pythonPathParts -join [IO.Path]::PathSeparator)
+try {
+  & $pythonExe @argsList
+  exit $LASTEXITCODE
+} finally {
+  $env:PYTHONPATH = $previousPythonPath
+  Pop-Location
+}
