@@ -21,12 +21,20 @@ class SystemScanner:
     self.root = Path(root).resolve()
     self.core_path = self.root / "01_CORE"
 
+  def _iter_files(self, module_dir: Path):
+    for item in module_dir.rglob("*"):
+      try:
+        if item.is_file():
+          yield item
+      except OSError:
+        continue
+
   def scan_modules(self) -> list[ModuleRecord]:
     if not self.core_path.exists():
       return []
     modules: list[ModuleRecord] = []
     for module_dir in sorted([x for x in self.core_path.iterdir() if x.is_dir()], key=lambda x: x.name.lower()):
-      files = [x for x in module_dir.rglob("*") if x.is_file()]
+      files = list(self._iter_files(module_dir))
       py_files = [x for x in files if x.suffix.lower() == ".py"]
       ps_files = [x for x in files if x.suffix.lower() == ".ps1"]
       submodules = sorted(

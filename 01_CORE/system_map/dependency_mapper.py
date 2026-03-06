@@ -12,7 +12,10 @@ def map_dependencies(modules: list[dict], root: Path) -> dict:
     if not m_path.exists():
       continue
     for py in m_path.rglob("*.py"):
-      text = py.read_text(encoding="utf-8", errors="ignore").lower()
+      try:
+        text = py.read_text(encoding="utf-8", errors="ignore").lower()
+      except OSError:
+        continue
       for low_name, canonical in module_names.items():
         if canonical == m_name:
           continue

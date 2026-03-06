@@ -9,6 +9,7 @@ Es werden **keine** Aufgaben automatisch registriert, solange Sie `install_tasks
 - `VO3LK3R-Agent-Violation-Watch`
 - `VO3LK3R-Incident-Watch`
 - `VO3LK3R-Daily-Report`
+- `VO3LK3R-Dev-Agent-Daily` (optional ueber separates Install-Skript)
 
 ## Trigger
 
@@ -25,6 +26,12 @@ Mit optionalen hoechsten Rechten:
 
 ```powershell
 pwsh -NoProfile -ExecutionPolicy Bypass -File .\05_SCRIPTS\tasks\install_tasks.ps1 -RunWithHighestPrivileges
+```
+
+Separate Dev-Agent-Tagesaufgabe installieren:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\05_SCRIPTS\tasks\install_dev_agent_daily_task.ps1
 ```
 
 Aufgaben anzeigen:

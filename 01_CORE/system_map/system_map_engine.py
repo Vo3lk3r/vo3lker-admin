@@ -26,6 +26,38 @@ def _log(message: str) -> None:
     handle.write(f"{dt.datetime.now(dt.UTC).isoformat()} {message}\n")
 
 
+def _render_markdown(payload: dict) -> str:
+  scan = payload.get("scan", {})
+  modules = scan.get("modules", [])
+  analysis = payload.get("analysis", {})
+  lines = [
+    "# VO3LK3R System Map",
+    "",
+    f"- generated_at: `{payload.get('generated_at', '')}`",
+    f"- workspace_root: `{WORKSPACE_ROOT}`",
+    f"- module_count: `{scan.get('count', 0)}`",
+    f"- dependency_count: `{payload.get('dependencies', {}).get('count', 0)}`",
+    f"- complexity: `{analysis.get('complexity', 'unknown')}`",
+    "",
+    "| module | path | files | python | powershell | tags |",
+    "|---|---|---:|---:|---:|---|",
+  ]
+  for module in modules:
+    tags = ", ".join(module.get("tags", [])) or "-"
+    lines.append(
+      "| {name} | `{path}` | {files} | {py} | {ps} | {tags} |".format(
+        name=module.get("name", ""),
+        path=module.get("path", ""),
+        files=module.get("file_count", 0),
+        py=module.get("python_files", 0),
+        ps=module.get("powershell_files", 0),
+        tags=tags,
+      )
+    )
+  lines.append("")
+  return "\n".join(lines)
+
+
 def run_system_map_engine() -> dict:
   _log("system map run started")
   scan = scan_system_modules(WORKSPACE_ROOT)
@@ -54,6 +86,15 @@ def run_system_map_engine() -> dict:
   out_json = BASE_DIR / "out" / "SYSTEM_MAP_ENGINE.json"
   out_json.parent.mkdir(parents=True, exist_ok=True)
   out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+  out_map_json = BASE_DIR / "out" / "SYSTEM_MAP.json"
+  out_map_md = BASE_DIR / "out" / "SYSTEM_MAP.md"
+  out_map_mmd = BASE_DIR / "out" / "SYSTEM_MAP.mmd"
+  out_map_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+  out_map_md.write_text(_render_markdown(payload), encoding="utf-8")
+
+  graph_mmd_path = Path(exports["graph_mmd"])
+  if graph_mmd_path.exists():
+    out_map_mmd.write_text(graph_mmd_path.read_text(encoding="utf-8"), encoding="utf-8")
 
   strategy_feed = WORKSPACE_ROOT / "01_CORE" / "strategy" / "system_map_feed.json"
   strategy_feed.parent.mkdir(parents=True, exist_ok=True)

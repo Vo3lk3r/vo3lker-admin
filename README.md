@@ -13,6 +13,21 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 
 ## Operator Notes
 
+- Fuer das Hauptskript-Kontrollmenue `.\run_control_menu.ps1` verwenden.
+- Bei restriktiver Execution Policy fuer das Hauptskript-Kontrollmenue `.\run_control_menu.cmd` verwenden.
+- Fuer den kombinierten Grundaufbau `.\run_dev_agent_bootstrap.ps1` verwenden.
+- Fuer den kompletten Standardlauf `.\run_dev_agent.ps1` verwenden.
+- Bei restriktiver Execution Policy fuer den kompletten Standardlauf `.\run_dev_agent.cmd` verwenden.
+- Fuer die sichere Commit-Vorbereitung `.\run_dev_agent_commit_prep.ps1` verwenden.
+- Fuer einen konkreten Branch- und Commit-Vorschlag `.\run_dev_agent_commit_plan.ps1` verwenden.
+- Fuer ein sicheres `git add`-Vorschlagsskript `.\run_dev_agent_stage_plan.ps1` verwenden.
+- Fuer echtes Staging der freigegebenen Dateien `.\run_dev_agent_stage_apply.ps1` verwenden.
+- Fuer einen kompakten Release-Vorbereitungsreport `.\run_dev_agent_release_prep.ps1` verwenden.
+- Fuer den taeglichen Workspace-Lauf mit Report-Ablage `.\run_dev_agent_daily.ps1` verwenden.
+- Fuer den aktuellen Aufbauzustand `.\run_dev_agent_status.ps1` verwenden.
+- Fuer den Foundation-Verify-Lauf `.\run_dev_agent_verify.ps1` verwenden.
+- Fuer das deutsche Terminal-Menue auf Root-Ebene `.\run_vo3lkr_menu.ps1` verwenden.
+- Bei restriktiver Execution Policy stattdessen `.\run_vo3lkr_menu.cmd` verwenden.
 - For workspace health checks on Windows hosts with restrictive execution policy, prefer `.\run_healthcheck_hardened.cmd`.
 - For command bus operations on the same host class, prefer `.\run_command_bus.cmd` and `.\run_command_bus_hygiene.cmd`.
 - For Control Matrix telemetry on the same host class, prefer `.\run_control_matrix_telemetry.cmd` or `.\run_control_matrix_telemetry.ps1`.

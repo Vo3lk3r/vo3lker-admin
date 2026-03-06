@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "dev_agent_verify_20260306_123632",
+  "generated_at_utc": "2026-03-06T12:36:33.0341377Z",
+  "workspace": "C:\\Users\\volke\\Vo3lk3r",
+  "overall_status": "pass",
+  "counts": {
+    "pass": 7,
+    "warn": 0,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "system_map",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_MAP.json",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:36:29.1424904Z",
+      "message": "modules=92",
+      "details": {
+        "status": "pass",
+        "message": "modules=92"
+      }
+    },
+    {
+      "name": "agent_registry",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\agent_registry\\data\\registry_summary.json",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:36:29.7466889Z",
+      "message": "agents=18",
+      "details": {
+        "status": "pass",
+        "message": "agents=18"
+      }
+    },
+    {
+      "name": "state_engine",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\state_engine\\data\\current_state.json",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:36:30.1085200Z",
+      "message": "state_ok",
+      "details": {
+        "status": "pass",
+        "message": "state_ok"
+      }
+    },
+    {
+      "name": "observability",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\observability\\data\\latest.json",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:36:32.3433122Z",
+      "message": "last_run_id=obs_20260306_123630",
+      "details": {
+        "status": "pass",
+        "message": "last_run_id=obs_20260306_123630"
+      }
+    },
+    {
+      "name": "dev_agent_status",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\dev_agent\\data\\dev_agent_status.json",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:36:33.3710725Z",
+      "message": "dev_agent_status_ok",
+      "details": {
+        "status": "pass",
+        "message": "dev_agent_status_ok"
+      }
+    },
+    {
+      "name": "control_menu",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_control_menu.ps1",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:36:16.4697805Z",
+      "message": "artifact_present_and_fresh",
+      "details": null
+    },
+    {
+      "name": "bootstrap_runner",
+      "path": "C:\\Users\\volke\\Vo3lk3r\\run_dev_agent_bootstrap.ps1",
+      "status": "pass",
+      "exists": true,
+      "fresh": true,
+      "last_write_time_utc": "2026-03-06T12:14:27.1809363Z",
+      "message": "artifact_present_and_fresh",
+      "details": null
+    }
+  ]
+}

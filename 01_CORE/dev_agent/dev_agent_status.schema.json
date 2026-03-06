@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VO3LK3R Dev Agent Status",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "updated_at_utc",
+    "workspace",
+    "status",
+    "summary",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "run_id": { "type": "string" },
+    "updated_at_utc": { "type": "string" },
+    "workspace": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "stale", "degraded"]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "system_map_modules",
+        "system_map_dependencies",
+        "registry_total_agents",
+        "state_overall_status",
+        "observability_last_run_id"
+      ],
+      "properties": {
+        "system_map_modules": { "type": ["integer", "null"] },
+        "system_map_dependencies": { "type": ["integer", "null"] },
+        "registry_total_agents": { "type": ["integer", "null"] },
+        "state_overall_status": { "type": ["string", "null"] },
+        "observability_last_run_id": { "type": ["string", "null"] }
+      }
+    },
+    "artifacts": {
+      "type": "object"
+    }
+  }
+}

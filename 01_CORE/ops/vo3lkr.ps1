@@ -1,4 +1,6 @@
-param()
+param(
+  [switch]$SmokeTest
+)
 
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -8,5 +10,9 @@ if (-not (Test-Path -LiteralPath $menu)) {
   throw "Menu-Skript fehlt: $menu"
 }
 
-& pwsh -NoProfile -ExecutionPolicy Bypass -File $menu
+if ($SmokeTest) {
+  & pwsh -NoProfile -ExecutionPolicy Bypass -File $menu -SmokeTest
+} else {
+  & pwsh -NoProfile -ExecutionPolicy Bypass -File $menu
+}
 exit $LASTEXITCODE

@@ -91,6 +91,32 @@ Typical bounded system flow:
 
 ## Root Entry Scripts
 
+- `run_control_menu.ps1`
+  Root-level control menu for the main PowerShell entry scripts.
+- `run_dev_agent_bootstrap.ps1`
+  Runs the dev-agent foundation refresh for system map, agent registry, state, observability, and status.
+- `run_dev_agent.ps1`
+  Runs the default dev-agent sequence: bootstrap, verify, and final status refresh.
+- `run_dev_agent.cmd`
+  Starts the same default dev-agent sequence via `-ExecutionPolicy Bypass`.
+- `run_dev_agent_commit_prep.ps1`
+  Builds a safe commit-preparation report and separates source/docs from generated artifacts.
+- `run_dev_agent_commit_plan.ps1`
+  Generates a concrete branch and commit proposal from the commit-prep report.
+- `run_dev_agent_stage_plan.ps1`
+  Generates a safe `git add` proposal script from the commit plan.
+- `run_dev_agent_stage_apply.ps1`
+  Applies staging only for files allowed by the current commit plan.
+- `run_dev_agent_release_prep.ps1`
+  Generates a compact release-preparation report with branch, commit, and next steps.
+- `run_dev_agent_daily.ps1`
+  Runs the daily dev-agent routine and stores a run manifest under `04_OUTPUT\output\dev_agent`.
+- `run_dev_agent_status.ps1`
+  Writes the current self-building dev-agent status SSOT.
+- `run_dev_agent_verify.ps1`
+  Verifies the dev-agent foundation and writes pass/warn/fail reports.
+- `run_vo3lkr_menu.ps1`
+  Root-level launcher for the German terminal menu in `01_CORE\ops`.
 - `run_system.ps1`
   Main orchestrator entry point.
 - `run_agent_registry.ps1`
@@ -107,6 +133,13 @@ Typical bounded system flow:
   Hardened health and workspace diagnostics.
 - `run_inventory.ps1`
   Inventory and section status generation.
+
+Execution-policy fallback:
+
+- `run_control_menu.cmd`
+  Starts the main script control menu via `-ExecutionPolicy Bypass`.
+- `run_vo3lkr_menu.cmd`
+  Starts the same terminal menu via `-ExecutionPolicy Bypass`.
 
 ## Runner And Autopilot Surface
 

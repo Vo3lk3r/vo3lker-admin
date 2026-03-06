@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at_utc": "2026-03-06T12:40:57.3195574Z",
+  "workspace": "C:\\Users\\volke\\Vo3lk3r",
+  "counts": {
+    "total": 43,
+    "source": 22,
+    "docs": 16,
+    "generated": 5
+  },
+  "recommended_commit": {
+    "scope": "dev-agent-foundation",
+    "include": [
+      "01_CORE/dev_agent/README.md",
+      "01_CORE/dev_agent/data/commit_plan.json",
+      "01_CORE/dev_agent/data/commit_plan.md",
+      "01_CORE/dev_agent/data/commit_prep.json",
+      "01_CORE/dev_agent/data/commit_prep.md",
+      "01_CORE/dev_agent/data/dev_agent_status.json",
+      "01_CORE/dev_agent/data/latest.json",
+      "01_CORE/dev_agent/data/release_prep.json",
+      "01_CORE/dev_agent/data/release_prep.md",
+      "01_CORE/dev_agent/data/stage_plan.ps1",
+      "01_CORE/dev_agent/data/verify_latest.json",
+      "01_CORE/dev_agent/data/verify_report.json",
+      "01_CORE/dev_agent/data/verify_report.md",
+      "01_CORE/dev_agent/dev_agent_status.schema.json",
+      "01_CORE/ops/vo3lkr.ps1",
+      "01_CORE/ops/vo3lkr_menu.ps1",
+      "01_CORE/system_map/dependency_mapper.py",
+      "01_CORE/system_map/system_map_engine.py",
+      "01_CORE/system_map/system_scanner.py",
+      "05_SCRIPTS/tasks/README_DE.md",
+      "05_SCRIPTS/tasks/install_dev_agent_daily_task.ps1",
+      "README.md",
+      "docs/WORKSPACE_MAP.md",
+      "run_control_menu.cmd",
+      "run_control_menu.ps1",
+      "run_dev_agent.cmd",
+      "run_dev_agent.ps1",
+      "run_dev_agent_bootstrap.ps1",
+      "run_dev_agent_commit_prep.ps1",
+      "run_dev_agent_daily.ps1",
+      "run_dev_agent_status.ps1",
+      "run_dev_agent_verify.ps1",
+      "run_vo3lkr_menu.cmd",
+      "run_vo3lkr_menu.ps1",
+      "run_dev_agent_commit_plan.ps1",
+      "run_dev_agent_release_prep.ps1",
+      "run_dev_agent_stage_apply.ps1",
+      "run_dev_agent_stage_plan.ps1"
+    ],
+    "defer_generated": [
+      "01_CORE/agent_registry/data/current_registry.json",
+      "01_CORE/agent_registry/data/latest.json",
+      "01_CORE/agent_registry/data/registry_summary.json",
+      "01_CORE/monitoring/system_status.json",
+      "01_CORE/strategy/system_map_feed.json"
+    ]
+  },
+  "changes": [
+    {
+      "git_status": " M",
+      "path": "01_CORE/agent_registry/data/current_registry.json",
+      "category": "generated"
+    },
+    {
+      "git_status": " M",
+      "path": "01_CORE/agent_registry/data/latest.json",
+      "category": "generated"
+    },
+    {
+      "git_status": " M",
+      "path": "01_CORE/agent_registry/data/registry_summary.json",
+      "category": "generated"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/README.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "AM",
+      "path": "01_CORE/dev_agent/data/commit_plan.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/commit_plan.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "AM",
+      "path": "01_CORE/dev_agent/data/commit_prep.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "AM",
+      "path": "01_CORE/dev_agent/data/commit_prep.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/dev_agent_status.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/latest.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/release_prep.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/release_prep.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/stage_plan.ps1",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/verify_latest.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/verify_report.json",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/data/verify_report.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "01_CORE/dev_agent/dev_agent_status.schema.json",
+      "category": "docs"
+    },
+    {
+      "git_status": " M",
+      "path": "01_CORE/monitoring/system_status.json",
+      "category": "generated"
+    },
+    {
+      "git_status": "M ",
+      "path": "01_CORE/ops/vo3lkr.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "M ",
+      "path": "01_CORE/ops/vo3lkr_menu.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": " M",
+      "path": "01_CORE/strategy/system_map_feed.json",
+      "category": "generated"
+    },
+    {
+      "git_status": "M ",
+      "path": "01_CORE/system_map/dependency_mapper.py",
+      "category": "source"
+    },
+    {
+      "git_status": "M ",
+      "path": "01_CORE/system_map/system_map_engine.py",
+      "category": "source"
+    },
+    {
+      "git_status": "M ",
+      "path": "01_CORE/system_map/system_scanner.py",
+      "category": "source"
+    },
+    {
+      "git_status": "M ",
+      "path": "05_SCRIPTS/tasks/README_DE.md",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "05_SCRIPTS/tasks/install_dev_agent_daily_task.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "M ",
+      "path": "README.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "M ",
+      "path": "docs/WORKSPACE_MAP.md",
+      "category": "docs"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_control_menu.cmd",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_control_menu.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent.cmd",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent_bootstrap.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent_commit_prep.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent_daily.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent_status.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_dev_agent_verify.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_vo3lkr_menu.cmd",
+      "category": "source"
+    },
+    {
+      "git_status": "A ",
+      "path": "run_vo3lkr_menu.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "??",
+      "path": "run_dev_agent_commit_plan.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "??",
+      "path": "run_dev_agent_release_prep.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "??",
+      "path": "run_dev_agent_stage_apply.ps1",
+      "category": "source"
+    },
+    {
+      "git_status": "??",
+      "path": "run_dev_agent_stage_plan.ps1",
+      "category": "source"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 param(
-  [string]$Root = "C:\Users\volke\Vo3lk3r"
+  [string]$Root = "C:\Users\volke\Vo3lk3r",
+  [switch]$SmokeTest
 )
 
 $ErrorActionPreference = "Stop"
@@ -7,6 +8,22 @@ $ErrorActionPreference = "Stop"
 function Resolve-FullPath {
   param([Parameter(Mandatory = $true)][string]$Path)
   return [System.IO.Path]::GetFullPath($Path).TrimEnd('\\')
+}
+
+function Test-InteractiveConsole {
+  try {
+    if ($null -eq $Host -or $null -eq $Host.UI -or $null -eq $Host.UI.RawUI) {
+      return $false
+    }
+    if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected -or [Console]::IsErrorRedirected) {
+      return $false
+    }
+    $null = $Host.UI.RawUI.CursorPosition
+    return $true
+  }
+  catch {
+    return $false
+  }
 }
 
 $rootFull = Resolve-FullPath -Path $Root
@@ -80,8 +97,7 @@ function Run-Action {
   }
 }
 
-while ($true) {
-  Clear-Host
+function Show-Menu {
   Write-Host "===============================================" -ForegroundColor Green
   Write-Host " VO3LK3R AI Control Center v5 (Terminal-Menue)" -ForegroundColor Green
   Write-Host "===============================================" -ForegroundColor Green
@@ -98,6 +114,19 @@ while ($true) {
   Write-Host "11) Netzwerk-Token-Gate testen"
   Write-Host "0) Beenden"
   Write-Host ""
+}
+
+if ($SmokeTest) {
+  Show-Menu
+  Write-Host "SmokeTest erfolgreich." -ForegroundColor Green
+  exit 0
+}
+
+while ($true) {
+  if (Test-InteractiveConsole) {
+    Clear-Host
+  }
+  Show-Menu
 
   $choice = Read-Host "Bitte Auswahl eingeben"
 
