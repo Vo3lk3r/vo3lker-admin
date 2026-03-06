@@ -165,6 +165,7 @@ function Get-ActionHint {
     "state_engine" { return "State Engine neu synchronisieren: .\\run_state_engine.ps1" }
     "observability" { return "Observability neu synchronisieren: .\\run_observability.ps1" }
     "dev_agent_status" { return "Dev-Agent-Status neu schreiben: .\\run_dev_agent_status.ps1" }
+    "control_center_manifest" { return "Manifest pruefen: .\\run_control_center_manifest.ps1" }
     "control_menu" { return "Kontrollmenue-Skript pruefen: .\\run_control_menu.ps1 -SmokeTest" }
     "bootstrap_runner" { return "Foundation neu aufbauen: .\\run_dev_agent_bootstrap.ps1" }
     default {
@@ -235,6 +236,14 @@ $checks = @(
         return [pscustomobject]@{ status = "pass"; message = "dev_agent_status_ok" }
       }
       return [pscustomobject]@{ status = "warn"; message = "dev_agent_status_not_ok" }
+    }),
+  (Test-Artifact -Name "control_center_manifest" -Path (Join-Path $Workspace "01_CORE\control_center\control_center_manifest.json") -MaxAgeHours (24 * 365 * 10) -Evaluate {
+      param($Path)
+      $json = Read-JsonFile -Path $Path
+      if ($json -and $json.component -and $json.primary_server -and $json.primary_server.port) {
+        return [pscustomobject]@{ status = "pass"; message = ("control_center_port=" + $json.primary_server.port) }
+      }
+      return [pscustomobject]@{ status = "fail"; message = "control_center_manifest_invalid" }
     }),
   (Test-Artifact -Name "control_menu" -Path (Join-Path $Workspace "run_control_menu.ps1") -MaxAgeHours (24 * 365 * 10)),
   (Test-Artifact -Name "bootstrap_runner" -Path (Join-Path $Workspace "run_dev_agent_bootstrap.ps1") -MaxAgeHours (24 * 365 * 10))

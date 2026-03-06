@@ -95,12 +95,14 @@ $currentStatePath = Join-Path $Workspace "01_CORE\state_engine\data\current_stat
 $observabilityLatestPath = Join-Path $Workspace "01_CORE\observability\data\latest.json"
 $controlMenuPath = Join-Path $Workspace "run_control_menu.ps1"
 $bootstrapPath = Join-Path $Workspace "run_dev_agent_bootstrap.ps1"
+$controlCenterManifestPath = Join-Path $Workspace "01_CORE\control_center\control_center_manifest.json"
 
 $registrySummary = Read-JsonFile -Path $registrySummaryPath
 $currentState = Read-JsonFile -Path $currentStatePath
 $observabilityLatest = Read-JsonFile -Path $observabilityLatestPath
 $systemMap = Read-JsonFile -Path $systemMapPath
 $verifyLatest = Read-JsonFile -Path $verifyLatestPath
+$controlCenterManifest = Read-JsonFile -Path $controlCenterManifestPath
 
 $artifacts = [pscustomobject]@{
   system_map = [pscustomobject]@{
@@ -146,6 +148,12 @@ $artifacts = [pscustomobject]@{
     path = $bootstrapPath
     check = Test-ArtifactFresh -Path $bootstrapPath -MaxAgeHours (24 * 365 * 10)
   }
+  control_center_manifest = [pscustomobject]@{
+    path = $controlCenterManifestPath
+    check = Test-ArtifactFresh -Path $controlCenterManifestPath -MaxAgeHours (24 * 365 * 10)
+    component = if ($controlCenterManifest) { $controlCenterManifest.component } else { $null }
+    server_port = if ($controlCenterManifest -and $controlCenterManifest.primary_server) { $controlCenterManifest.primary_server.port } else { $null }
+  }
 }
 
 $allChecks = @(
@@ -157,7 +165,8 @@ $allChecks = @(
   $artifacts.dev_agent_status.check,
   $artifacts.verify.check,
   $artifacts.control_menu.check,
-  $artifacts.bootstrap_runner.check
+  $artifacts.bootstrap_runner.check,
+  $artifacts.control_center_manifest.check
 )
 
 $status = if (@($allChecks | Where-Object { -not $_.exists }).Count -gt 0) {
@@ -180,6 +189,7 @@ $payload = [pscustomobject]@{
     registry_total_agents = $artifacts.agent_registry.total_agents
     state_overall_status = $artifacts.state_engine.overall_status
     observability_last_run_id = $artifacts.observability.last_run_id
+    control_center_component = $artifacts.control_center_manifest.component
   }
   artifacts = $artifacts
 }

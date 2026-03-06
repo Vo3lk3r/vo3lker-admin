@@ -52,6 +52,9 @@ function Get-MenuEntries {
     [pscustomobject]@{ Key = "16"; Group = "Foundation"; Label = "Stage-Plan erzeugen"; Script = ".\run_dev_agent_stage_plan.ps1"; Args = @(); StatusKey = "stage_plan" },
     [pscustomobject]@{ Key = "17"; Group = "Foundation"; Label = "Stage-Plan anwenden"; Script = ".\run_dev_agent_stage_apply.ps1"; Args = @(); StatusKey = "stage_apply" },
     [pscustomobject]@{ Key = "18"; Group = "Foundation"; Label = "Release-Prep-Report"; Script = ".\run_dev_agent_release_prep.ps1"; Args = @(); StatusKey = "release_prep" },
+    [pscustomobject]@{ Key = "19"; Group = "Foundation"; Label = "Control-Center-Manifest pruefen"; Script = ".\run_control_center_manifest.ps1"; Args = @(); StatusKey = "control_center_manifest" },
+    [pscustomobject]@{ Key = "20"; Group = "Foundation"; Label = "Dev-Agent Recovery"; Script = ".\run_dev_agent_recover.ps1"; Args = @(); StatusKey = "recover" },
+    [pscustomobject]@{ Key = "21"; Group = "Foundation"; Label = "Push-Plan erzeugen"; Script = ".\run_dev_agent_push_plan.ps1"; Args = @(); StatusKey = "push_plan" },
     [pscustomobject]@{ Key = "6"; Group = "Control"; Label = "System-Orchestrator starten"; Script = ".\run_system.ps1"; Args = @("-DryRun"); StatusKey = "state_engine" },
     [pscustomobject]@{ Key = "7"; Group = "Control"; Label = "Healthcheck hardened"; Script = ".\run_healthcheck_hardened.ps1"; Args = @(); StatusKey = "healthcheck" },
     [pscustomobject]@{ Key = "8"; Group = "Control"; Label = "State Engine sync"; Script = ".\run_state_engine.ps1"; Args = @(); StatusKey = "state_engine" },
@@ -89,6 +92,9 @@ function Get-LatestTimestamps {
     commit_plan = "01_CORE\dev_agent\data\commit_plan.json"
     stage_plan = "01_CORE\dev_agent\data\stage_plan.ps1"
     release_prep = "01_CORE\dev_agent\data\release_prep.json"
+    control_center_manifest = "01_CORE\control_center\control_center_manifest.json"
+    recover = "01_CORE\dev_agent\data\recovery_latest.json"
+    push_plan = "01_CORE\dev_agent\data\push_plan.json"
     daily = "04_OUTPUT\output\dev_agent"
     healthcheck = "run_healthcheck_hardened.ps1"
     command_bus = "01_CORE\command_bus\data\latest.json"
@@ -153,6 +159,9 @@ function Get-MenuStatusMap {
   $commitPlan = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\commit_plan.json")
   $stagePlanPath = Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\stage_plan.ps1"
   $releasePrep = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\release_prep.json")
+  $controlCenterManifest = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\control_center\control_center_manifest.json")
+  $recoverLatest = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\recovery_latest.json")
+  $pushPlan = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\push_plan.json")
 
   if ($devStatus -and $devStatus.artifacts) {
     foreach ($name in $devStatus.artifacts.PSObject.Properties.Name) {
@@ -176,6 +185,15 @@ function Get-MenuStatusMap {
   }
   if ($releasePrep) {
     $statusMap["release_prep"] = "ok"
+  }
+  if ($controlCenterManifest) {
+    $statusMap["control_center_manifest"] = if ($controlCenterManifest.component -and $controlCenterManifest.primary_server) { "ok" } else { "warn" }
+  }
+  if ($recoverLatest) {
+    $statusMap["recover"] = [string]$recoverLatest.overall_status
+  }
+  if ($pushPlan) {
+    $statusMap["push_plan"] = "ok"
   }
   $dailyRoot = Join-Path $script:WorkspaceRoot "04_OUTPUT\output\dev_agent"
   if (Test-Path -LiteralPath $dailyRoot -PathType Container) {
@@ -254,7 +272,7 @@ function Show-Menu {
   Write-Host " VO3LK3R Hauptskript-Kontrollmenue" -ForegroundColor Cyan
   Write-Host "===============================================" -ForegroundColor Cyan
 
-  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [h]=Healthcheck" -ForegroundColor DarkGray
+  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [h]=Healthcheck" -ForegroundColor DarkGray
   Write-Host ""
 
   foreach ($group in @($Entries.Group | Select-Object -Unique)) {
@@ -291,6 +309,9 @@ function Resolve-ShortcutKey {
     "g" { return "16" }
     "a" { return "17" }
     "r" { return "18" }
+    "m" { return "19" }
+    "x" { return "20" }
+    "u" { return "21" }
     default { return $Choice }
   }
 }

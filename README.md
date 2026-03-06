@@ -23,6 +23,9 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 - Fuer ein sicheres `git add`-Vorschlagsskript `.\run_dev_agent_stage_plan.ps1` verwenden.
 - Fuer echtes Staging der freigegebenen Dateien `.\run_dev_agent_stage_apply.ps1` verwenden.
 - Fuer einen kompakten Release-Vorbereitungsreport `.\run_dev_agent_release_prep.ps1` verwenden.
+- Fuer einen vorbereiteten Push-Plan ohne Netzwerknutzung `.\run_dev_agent_push_plan.ps1` verwenden.
+- Fuer einen sicheren Recovery-Lauf bei Verify-Auffaelligkeiten `.\run_dev_agent_recover.ps1` verwenden.
+- Fuer die Manifest-Pruefung des Control Centers `.\run_control_center_manifest.ps1` verwenden.
 - Fuer den taeglichen Workspace-Lauf mit Report-Ablage `.\run_dev_agent_daily.ps1` verwenden.
 - Fuer den aktuellen Aufbauzustand `.\run_dev_agent_status.ps1` verwenden.
 - Fuer den Foundation-Verify-Lauf `.\run_dev_agent_verify.ps1` verwenden.

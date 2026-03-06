@@ -109,12 +109,18 @@ Typical bounded system flow:
   Applies staging only for files allowed by the current commit plan.
 - `run_dev_agent_release_prep.ps1`
   Generates a compact release-preparation report with branch, commit, and next steps.
+- `run_dev_agent_push_plan.ps1`
+  Generates a local push plan with branch, recent commits, and suggested push commands without using the network.
+- `run_dev_agent_recover.ps1`
+  Runs a safe recovery sequence for failed or warning foundation checks and refreshes verify/status artifacts.
 - `run_dev_agent_daily.ps1`
   Runs the daily dev-agent routine and stores a run manifest under `04_OUTPUT\output\dev_agent`.
 - `run_dev_agent_status.ps1`
   Writes the current self-building dev-agent status SSOT.
 - `run_dev_agent_verify.ps1`
   Verifies the dev-agent foundation and writes pass/warn/fail reports.
+- `run_control_center_manifest.ps1`
+  Validates the Control Center manifest and writes a small status artifact for the dev-agent layer.
 - `run_vo3lkr_menu.ps1`
   Root-level launcher for the German terminal menu in `01_CORE\ops`.
 - `run_system.ps1`
