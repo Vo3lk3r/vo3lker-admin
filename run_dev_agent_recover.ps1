@@ -62,7 +62,9 @@ function Invoke-Step {
   param(
     [string]$WorkspaceRoot,
     [string]$Id,
-    [string]$ScriptRelativePath
+    [string]$ScriptRelativePath,
+    [string[]]$Arguments = @(),
+    [switch]$SkipWorkspaceArgument
   )
 
   $scriptPath = Join-Path $WorkspaceRoot $ScriptRelativePath
@@ -75,7 +77,15 @@ function Invoke-Step {
     }
   }
 
-  & pwsh -NoProfile -ExecutionPolicy Bypass -File $scriptPath -Workspace $WorkspaceRoot | Out-Null
+  $argList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $scriptPath)
+  if (-not $SkipWorkspaceArgument) {
+    $argList += @("-Workspace", $WorkspaceRoot)
+  }
+  if ($Arguments) {
+    $argList += $Arguments
+  }
+
+  & pwsh @argList | Out-Null
   $exitCode = if ($null -ne $LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
   return [pscustomobject]@{
     id = $Id
@@ -91,18 +101,20 @@ $verifyPath = Join-Path $dataRoot "verify_report.json"
 $verify = Read-JsonFile -Path $verifyPath
 
 $stepMap = @{
-  system_map = "05_SCRIPTS\vo3lkr_map.ps1"
-  agent_registry = "run_agent_registry.ps1"
-  state_engine = "run_state_engine.ps1"
-  observability = "run_observability.ps1"
-  dev_agent_status = "run_dev_agent_status.ps1"
-  control_center_manifest = "run_control_center_manifest.ps1"
-  bootstrap_runner = "run_dev_agent_bootstrap.ps1"
+  system_map = [pscustomobject]@{ script = "05_SCRIPTS\vo3lkr_map.ps1"; args = @(); skip_workspace = $false }
+  agent_registry = [pscustomobject]@{ script = "run_agent_registry.ps1"; args = @(); skip_workspace = $false }
+  state_engine = [pscustomobject]@{ script = "run_state_engine.ps1"; args = @(); skip_workspace = $false }
+  observability = [pscustomobject]@{ script = "run_observability.ps1"; args = @(); skip_workspace = $false }
+  dev_agent_status = [pscustomobject]@{ script = "run_dev_agent_status.ps1"; args = @(); skip_workspace = $false }
+  control_center_manifest = [pscustomobject]@{ script = "run_control_center_manifest.ps1"; args = @(); skip_workspace = $false }
+  bootstrap_runner = [pscustomobject]@{ script = "run_dev_agent_bootstrap.ps1"; args = @(); skip_workspace = $false }
+  healthcheck = [pscustomobject]@{ script = "run_healthcheck_hardened.ps1"; args = @(); skip_workspace = $true }
+  dashboard_start = [pscustomobject]@{ script = "01_CORE\monitoring\scripts\start_dashboard.ps1"; args = @(); skip_workspace = $true }
 }
 
 $selectedSteps = New-Object System.Collections.Generic.List[string]
 if ($ForceFull) {
-  foreach ($name in @("system_map", "agent_registry", "state_engine", "observability", "control_center_manifest", "dev_agent_status")) {
+  foreach ($name in @("system_map", "agent_registry", "state_engine", "observability", "control_center_manifest", "healthcheck", "dashboard_start", "dev_agent_status")) {
     $selectedSteps.Add($name) | Out-Null
   }
 } elseif ($verify -and $verify.checks) {
@@ -117,9 +129,14 @@ if ($selectedSteps.Count -eq 0) {
   $selectedSteps.Add("control_center_manifest") | Out-Null
 }
 
+if (-not $selectedSteps.Contains("healthcheck")) {
+  $selectedSteps.Add("healthcheck") | Out-Null
+}
+
 $results = New-Object System.Collections.Generic.List[object]
 foreach ($step in $selectedSteps) {
-  $results.Add((Invoke-Step -WorkspaceRoot $Workspace -Id $step -ScriptRelativePath $stepMap[$step])) | Out-Null
+  $definition = $stepMap[$step]
+  $results.Add((Invoke-Step -WorkspaceRoot $Workspace -Id $step -ScriptRelativePath $definition.script -Arguments $definition.args -SkipWorkspaceArgument:$definition.skip_workspace)) | Out-Null
 }
 
 $verifyResult = Invoke-Step -WorkspaceRoot $Workspace -Id "verify" -ScriptRelativePath "run_dev_agent_verify.ps1"
