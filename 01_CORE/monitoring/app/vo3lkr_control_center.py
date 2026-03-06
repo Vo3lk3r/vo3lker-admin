@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
+import os
 import re
 import socket
 import subprocess
@@ -100,6 +101,7 @@ CIV_SCOREBOARD_FILE = CIV_DIR / "incentives" / "scoreboard.json"
 LOGS_DIR = MONITORING_DIR / "logs"
 PORT_FILE = LOGS_DIR / "port.txt"
 COMMAND_LOG_FILE = LOGS_DIR / "command_log.json"
+RUNTIME_LOG_FILE = LOGS_DIR / "control_center_runtime.log"
 TELEMETRY_LOGS_DIR = ROOT / "telemetry" / "logs"
 
 LOG_ALLOWLIST = {
@@ -160,6 +162,30 @@ if _resolved_static_dir.parent != _resolved_app_dir or _resolved_static_dir.name
 
 app = FastAPI(title="Vo3lk3r AI OS Builder v7", version="7.0.0")
 app.mount("/static", StaticFiles(directory=str(_resolved_static_dir)), name="static")
+
+
+@app.on_event("startup")
+async def _on_startup() -> None:
+    _log_runtime_event("app_startup", pid=os.getpid())
+
+
+@app.on_event("shutdown")
+async def _on_shutdown() -> None:
+    _log_runtime_event("app_shutdown", pid=os.getpid())
+
+
+@app.exception_handler(Exception)
+async def _handle_unexpected_exception(request: Request, exc: Exception) -> JSONResponse:
+    _log_runtime_event(
+        "request_exception",
+        pid=os.getpid(),
+        method=request.method,
+        path=str(request.url.path),
+        error_type=type(exc).__name__,
+        error=str(exc),
+    )
+    logger.exception("Unhandled request exception path=%s", request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "internal_server_error"})
 
 if str(CONTROL_MATRIX_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_MATRIX_DIR))
@@ -234,6 +260,17 @@ class CivWorkflowRunRequest(BaseModel):
 
 def _now() -> str:
     return dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def _log_runtime_event(event: str, **fields: Any) -> None:
+    payload = {"ts": _now(), "event": event}
+    payload.update(fields)
+    try:
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        with RUNTIME_LOG_FILE.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, ensure_ascii=True) + "\n")
+    except Exception as exc:
+        logger.warning("runtime_log_write_failed event=%s error=%s", event, exc)
 
 
 def _resolve_under_root(path: Path) -> Path:

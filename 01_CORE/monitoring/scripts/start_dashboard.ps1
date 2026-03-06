@@ -18,6 +18,7 @@ $PortFile = Join-Path $LogsDir "port.txt"
 $MaintenanceFile = Join-Path $LogsDir "dashboard.maintenance"
 $ServerLog = Join-Path $LogsDir "server.log"
 $ServerErrLog = Join-Path $LogsDir "server.err.log"
+$RuntimeLog = Join-Path $LogsDir "control_center_runtime.log"
 
 . $RuntimeHelper
 
@@ -83,9 +84,9 @@ function Resolve-DashboardBackend {
   if ($runtime.IsProvisioned -and $probe.Healthy) {
     return [pscustomobject]@{
       Name = "fastapi_uvicorn"
-      Launcher = $TelemetryLauncherSpec
+      Launcher = $runtime.Launcher
       WorkingDirectory = $AppDir
-      Arguments = @() + $TelemetryLauncherSpec.Prefix + @($ControlCenterEntryPoint, "--host", "127.0.0.1", "--port")
+      Arguments = @() + $runtime.Launcher.Prefix + @($ControlCenterEntryPoint, "--host", "127.0.0.1", "--port")
       Probe = $probe
     }
   }
@@ -178,6 +179,41 @@ function Resolve-ListeningPid {
     } catch {
     }
     Start-Sleep -Milliseconds $SleepMs
+  }
+
+  return $null
+}
+
+function Resolve-UvicornPidFromLog {
+  try {
+    $line = Get-Content -LiteralPath $ServerErrLog -Tail 40 -ErrorAction Stop |
+      Select-String -Pattern "Started server process \[(\d+)\]" |
+      Select-Object -Last 1
+    if ($line -and $line.Matches.Count -gt 0) {
+      $pid = [int]$line.Matches[0].Groups[1].Value
+      if ($pid -gt 0) { return $pid }
+    }
+  } catch {
+  }
+
+  return $null
+}
+
+function Resolve-AppStartupPidFromRuntimeLog {
+  try {
+    $lines = Get-Content -LiteralPath $RuntimeLog -Tail 40 -ErrorAction Stop
+    for ($i = @($lines).Count - 1; $i -ge 0; $i--) {
+      $text = [string]@($lines)[$i]
+      if ($text -notmatch '"event"\s*:\s*"app_startup"') { continue }
+      try {
+        $payload = $text | ConvertFrom-Json -ErrorAction Stop
+        if ($payload.pid -as [int] -and [int]$payload.pid -gt 0) {
+          return [int]$payload.pid
+        }
+      } catch {
+      }
+    }
+  } catch {
   }
 
   return $null
@@ -288,6 +324,30 @@ function Start-Once {
     Write-ServerLog "startup_ok pid=$resolvedPid launcher_pid=$($proc.Id) port=$Port"
     "Dashboard gestartet. PID=$resolvedPid, Port=$Port"
     return $true
+  }
+
+  $runtimePid = Resolve-AppStartupPidFromRuntimeLog
+  if ($runtimePid) {
+    $runtimeProc = Get-Process -Id $runtimePid -ErrorAction SilentlyContinue
+    if ($runtimeProc) {
+      Set-Content -Path $PortFile -Value $Port -Encoding UTF8
+      Set-Content -Path $PidFile -Value $runtimePid -Encoding UTF8
+      Write-ServerLog "startup_ok pid=$runtimePid launcher_pid=$($proc.Id) port=$Port pid_resolution=runtime_log"
+      "Dashboard gestartet. PID=$runtimePid, Port=$Port"
+      return $true
+    }
+  }
+
+  $uvicornPid = Resolve-UvicornPidFromLog
+  if ($uvicornPid) {
+    $uvicornProc = Get-Process -Id $uvicornPid -ErrorAction SilentlyContinue
+    if ($uvicornProc) {
+      Set-Content -Path $PortFile -Value $Port -Encoding UTF8
+      Set-Content -Path $PidFile -Value $uvicornPid -Encoding UTF8
+      Write-ServerLog "startup_ok pid=$uvicornPid launcher_pid=$($proc.Id) port=$Port pid_resolution=uvicorn_log"
+      "Dashboard gestartet. PID=$uvicornPid, Port=$Port"
+      return $true
+    }
   }
 
   $finalStatusOk = Wait-Endpoint200 -Url "http://127.0.0.1:$Port/api/status" -Attempts 2 -SleepMs 300

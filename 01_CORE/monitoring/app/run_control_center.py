@@ -5,9 +5,13 @@ import atexit
 import os
 from pathlib import Path
 import sys
+import threading
+import traceback
 from datetime import datetime, timezone
 
 import uvicorn
+
+LOGS_DIR = Path(__file__).resolve().parents[1] / "logs"
 
 
 def _now() -> str:
@@ -15,10 +19,27 @@ def _now() -> str:
 
 
 def _log(message: str) -> None:
-    logs_dir = Path(__file__).resolve().parents[1] / "logs"
-    logs_dir.mkdir(parents=True, exist_ok=True)
-    with (logs_dir / "control_center_runtime.log").open("a", encoding="utf-8") as handle:
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    with (LOGS_DIR / "control_center_runtime.log").open("a", encoding="utf-8") as handle:
         handle.write(f"{_now()} {message}\n")
+
+
+def _install_excepthooks() -> None:
+    def _excepthook(exc_type, exc, tb) -> None:
+        summary = "".join(traceback.format_exception(exc_type, exc, tb)).strip()
+        _log(f"sys_excepthook type={exc_type.__name__} detail={summary}")
+        sys.__excepthook__(exc_type, exc, tb)
+
+    def _thread_excepthook(args: threading.ExceptHookArgs) -> None:
+        summary = "".join(traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback)).strip()
+        _log(
+            "thread_excepthook "
+            f"thread={getattr(args.thread, 'name', 'unknown')} "
+            f"type={args.exc_type.__name__} detail={summary}"
+        )
+
+    sys.excepthook = _excepthook
+    threading.excepthook = _thread_excepthook
 
 
 def main() -> None:
@@ -37,6 +58,7 @@ def main() -> None:
     sys.path.insert(0, str(core_root))
     sys.path.insert(0, str(repo_root))
 
+    _install_excepthooks()
     atexit.register(_log, f"atexit pid={os.getpid()}")
     _log(f"startup pid={os.getpid()} host={args.host} port={args.port}")
 
