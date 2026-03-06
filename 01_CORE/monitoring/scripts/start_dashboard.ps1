@@ -183,6 +183,30 @@ function Resolve-ListeningPid {
   return $null
 }
 
+function Test-AcceptableFallbackProcess {
+  param(
+    [Parameter(Mandatory = $true)]
+    [System.Diagnostics.Process]$Process
+  )
+
+  $acceptableNames = @("python", "python3", "py")
+  if ($acceptableNames -contains $Process.ProcessName.ToLowerInvariant()) {
+    return $true
+  }
+
+  $path = ""
+  try {
+    $path = [string]$Process.Path
+  } catch {
+  }
+
+  if ($path -and (($path -match "\\python(?:3(?:\.\d+)?)?\.exe$") -or ($path -match "\\py\.exe$"))) {
+    return $true
+  }
+
+  return $false
+}
+
 function Stop-PreviousPid {
   if (-not (Test-Path $PidFile)) { return $false }
   $oldPidRaw = (Get-Content $PidFile -ErrorAction SilentlyContinue).Trim()
@@ -267,15 +291,20 @@ function Start-Once {
   }
 
   $finalStatusOk = Wait-Endpoint200 -Url "http://127.0.0.1:$Port/api/status" -Attempts 2 -SleepMs 300
-  if ($finalStatusOk -and (Get-Process -Id $proc.Id -ErrorAction SilentlyContinue)) {
+  $fallbackProc = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
+  if ($finalStatusOk -and $fallbackProc -and (Test-AcceptableFallbackProcess -Process $fallbackProc)) {
     Set-Content -Path $PortFile -Value $Port -Encoding UTF8
     Set-Content -Path $PidFile -Value $proc.Id -Encoding UTF8
-    Write-ServerLog "startup_ok pid=$($proc.Id) port=$Port pid_resolution=fallback"
+    Write-ServerLog "startup_ok pid=$($proc.Id) port=$Port pid_resolution=fallback process_name=$($fallbackProc.ProcessName)"
     "Dashboard gestartet. PID=$($proc.Id), Port=$Port"
     return $true
   }
 
-  Write-ServerLog "startup_failed pid=$($proc.Id) port=$Port reason=no_listener_pid"
+  if ($finalStatusOk -and $fallbackProc) {
+    Write-ServerLog "startup_failed pid=$($proc.Id) port=$Port reason=untrusted_fallback_process process_name=$($fallbackProc.ProcessName)"
+  } else {
+    Write-ServerLog "startup_failed pid=$($proc.Id) port=$Port reason=no_listener_pid"
+  }
   return $false
 }
 
