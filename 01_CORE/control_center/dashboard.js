@@ -38,6 +38,7 @@ function render(data) {
   const sys = data.metrics.system;
   const obs = data.observability || {};
   const commandBus = obs.command_bus || {};
+  const agentKernel = obs.agent_kernel || {};
   const verification = commandBus.verification || {};
   const hygiene = commandBus.hygiene || {};
   const queue = commandBus.queue || {};
@@ -82,6 +83,11 @@ function render(data) {
     legacy_entry_count: hygiene.legacy_entry_count,
     normalization_candidate_count: hygiene.normalization_candidate_count,
     latest_hygiene_report: hygiene.latest_report,
+    agent_kernel_available: !!obs.agent_kernel,
+    agent_kernel_root: agentKernel.root || null,
+    agent_kernel_gateway_reachable: agentKernel.gateway_reachable,
+    agent_kernel_local_tools: agentKernel.local_tools || [],
+    agent_kernel_gateway_tools: agentKernel.gateway_tools || [],
   }, null, 2);
   byId("errorCount").textContent = `${data.logs.errors}`;
   byId("logBlock").textContent = data.logs.lines.join("\n");

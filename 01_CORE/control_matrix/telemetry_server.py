@@ -58,6 +58,7 @@ def api_system_observability() -> dict[str, Any]:
     if not isinstance(data, dict):
         return {}
     command_bus = data.get("command_bus")
+    agent_kernel = data.get("agent_kernel")
     module_summary = data.get("module_summary")
     dashboard = data.get("dashboard")
     return {
@@ -66,5 +67,6 @@ def api_system_observability() -> dict[str, Any]:
         "observed_system_status": data.get("observed_system_status"),
         "module_summary": module_summary if isinstance(module_summary, dict) else {},
         "command_bus": command_bus if isinstance(command_bus, dict) else {},
+        "agent_kernel": agent_kernel if isinstance(agent_kernel, dict) else {},
         "dashboard": dashboard if isinstance(dashboard, dict) else {},
     }
