@@ -105,6 +105,56 @@
       font-size: 12px;
       line-height: 1.4;
     }
+    .cp-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .cp-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cp-badge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      line-height: 1;
+      background: #102218;
+      color: var(--text);
+    }
+    .cp-badge.ok {
+      border-color: #2ea66b;
+      color: #7bf0b4;
+    }
+    .cp-badge.warn {
+      border-color: #c38c22;
+      color: #ffd071;
+    }
+    .cp-badge.fail {
+      border-color: #bb4a4a;
+      color: #ff9d9d;
+    }
+    .cp-meta {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cp-meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .cp-detail-toggle {
+      align-self: start;
+    }
+    .cp-detail-toggle[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cp-detail-hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -156,6 +206,15 @@
       <section>
         <h2>System Metrics</h2>
         <pre id="sysMetrics">loading...</pre>
+      </section>
+      <section>
+        <h2>Control Plane</h2>
+        <div class="cp-stack">
+          <div id="sysControlPlaneBadges" class="cp-badges">loading...</div>
+          <div id="sysControlPlaneMeta" class="cp-meta"></div>
+          <button id="sysControlPlaneToggle" class="cc-btn cp-detail-toggle" type="button" aria-expanded="false">Show Raw Detail</button>
+          <pre id="sysControlPlane" class="cp-detail-hidden">loading...</pre>
+        </div>
       </section>
       <section>
         <h2>Logs Panel</h2>

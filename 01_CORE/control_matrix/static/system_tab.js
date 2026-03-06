@@ -14,9 +14,71 @@ function sysWrite(id, payload) {
   node.textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
 }
 
+function sysSetHtml(id, html) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  node.innerHTML = html;
+}
+
+function sysBadgeState(value, fallbackWarn = false) {
+  if (typeof value !== "number") {
+    return fallbackWarn ? "warn" : "ok";
+  }
+  if (value > 0) return "warn";
+  return "ok";
+}
+
+function sysBuildBadge(label, value, state) {
+  return `<span class="cp-badge ${state}">${label}: ${value}</span>`;
+}
+
+function sysSetExpandedState(expanded) {
+  const toggle = document.getElementById("sysControlPlaneToggle");
+  const detail = document.getElementById("sysControlPlane");
+  if (!toggle || !detail) return;
+  toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+  toggle.textContent = expanded ? "Hide Raw Detail" : "Show Raw Detail";
+  detail.classList.toggle("cp-detail-hidden", !expanded);
+}
+
 async function sysRefreshMetrics() {
-  const status = await sysFetchJson("/api/status", { error: "status_unavailable" });
+  const status = await sysFetchJson("/api/system/status", { error: "status_unavailable" });
   sysWrite("sysMetrics", status);
+}
+
+async function sysRefreshControlPlane() {
+  const observability = await sysFetchJson("/api/system/observability", { error: "observability_unavailable" });
+  const commandBus = observability && typeof observability === "object" ? observability.command_bus : null;
+  const payload = {
+    generated_at_utc: observability.generated_at_utc || null,
+    sync_status: observability.sync_status || "unknown",
+    observed_system_status: observability.observed_system_status || "unknown",
+    module_summary: observability.module_summary || {},
+    queue: commandBus && typeof commandBus === "object" ? commandBus.queue || {} : {},
+    verification: commandBus && typeof commandBus === "object" ? commandBus.verification || {} : {},
+    hygiene: commandBus && typeof commandBus === "object" ? commandBus.hygiene || {} : {},
+  };
+  const verification = payload.verification || {};
+  const queue = payload.queue || {};
+  const hygiene = payload.hygiene || {};
+  const moduleSummary = payload.module_summary || {};
+  const badgeHtml = [
+    sysBuildBadge("System", payload.observed_system_status || "unknown", payload.observed_system_status === "ok" ? "ok" : "warn"),
+    sysBuildBadge("Queue", queue.queue_depth ?? "n/a", Number(queue.queue_depth || 0) > 0 ? "warn" : "ok"),
+    sysBuildBadge("Verified", verification.verified ?? 0, "ok"),
+    sysBuildBadge("Blocked", verification.blocked ?? 0, sysBadgeState(verification.blocked)),
+    sysBuildBadge("Approval", verification.approval_required ?? 0, sysBadgeState(verification.approval_required)),
+    sysBuildBadge("Legacy", hygiene.legacy_entry_count ?? 0, sysBadgeState(hygiene.legacy_entry_count)),
+  ].join("");
+  const metaHtml = [
+    `<div><strong>Latest verification:</strong> ${verification.latest_verification_status || "unknown"}</div>`,
+    `<div><strong>Last queue event:</strong> ${queue.last_event || "unknown"}</div>`,
+    `<div><strong>Modules:</strong> pass ${moduleSummary.pass ?? 0}, skipped ${moduleSummary.skipped ?? 0}, unknown ${moduleSummary.unknown ?? 0}</div>`,
+    `<div><strong>Normalization applied:</strong> ${hygiene.normalization_applied ? "yes" : "no"}</div>`,
+  ].join("");
+  sysSetHtml("sysControlPlaneBadges", badgeHtml);
+  sysSetHtml("sysControlPlaneMeta", metaHtml);
+  sysWrite("sysControlPlane", payload);
 }
 
 async function sysRefreshLogPanel() {
@@ -34,16 +96,27 @@ async function sysRefreshLogPanel() {
 }
 
 async function sysRefreshAll() {
-  await Promise.all([sysRefreshMetrics(), sysRefreshLogPanel()]);
+  await Promise.all([sysRefreshMetrics(), sysRefreshControlPlane(), sysRefreshLogPanel()]);
 }
 
 (function initSystemTab() {
   const btn = document.getElementById("sysLogRefreshBtn");
+  const controlPlaneToggle = document.getElementById("sysControlPlaneToggle");
   if (btn) {
     btn.addEventListener("click", async () => {
       await sysRefreshLogPanel();
     });
   }
+  if (controlPlaneToggle) {
+    sysSetExpandedState(false);
+    controlPlaneToggle.addEventListener("click", () => {
+      const expanded = controlPlaneToggle.getAttribute("aria-expanded") === "true";
+      sysSetExpandedState(!expanded);
+    });
+  }
   sysRefreshAll();
-  setInterval(sysRefreshMetrics, 5000);
+  setInterval(() => {
+    sysRefreshMetrics();
+    sysRefreshControlPlane();
+  }, 5000);
 })();

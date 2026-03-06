@@ -36,6 +36,11 @@ async function fetchDashboard() {
 
 function render(data) {
   const sys = data.metrics.system;
+  const obs = data.observability || {};
+  const commandBus = obs.command_bus || {};
+  const verification = commandBus.verification || {};
+  const hygiene = commandBus.hygiene || {};
+  const queue = commandBus.queue || {};
   byId("status").textContent = `Online @ ${new Date().toLocaleTimeString()}`;
   byId("cpuCount").textContent = `${sys.cpu_count} cores`;
   byId("memUsage").textContent = `${sys.memory.used_percent}% (${fmtBytes(sys.memory.used_bytes)} / ${fmtBytes(sys.memory.total_bytes)})`;
@@ -45,6 +50,7 @@ function render(data) {
   byId("llmUsage").textContent = `${data.usage.llm_calls_total} calls`;
   byId("economyScore").textContent = `${data.economy.efficiency_score}`;
   byId("strategyCount").textContent = `${data.strategy.active_strategies}`;
+  byId("verifiedRuns").textContent = `${verification.verified ?? 0} verified`;
 
   fillRows(
     "agentRows",
@@ -66,6 +72,17 @@ function render(data) {
 
   byId("economyBlock").textContent = JSON.stringify(data.economy, null, 2);
   byId("strategyBlock").textContent = JSON.stringify(data.strategy, null, 2);
+  byId("controlPlaneBlock").textContent = JSON.stringify({
+    sync_status: obs.sync_status,
+    observed_system_status: obs.observed_system_status,
+    queue_depth: queue.queue_depth,
+    last_event: queue.last_event,
+    verified: verification.verified,
+    verification_failed: verification.verification_failed,
+    legacy_entry_count: hygiene.legacy_entry_count,
+    normalization_candidate_count: hygiene.normalization_candidate_count,
+    latest_hygiene_report: hygiene.latest_report,
+  }, null, 2);
   byId("errorCount").textContent = `${data.logs.errors}`;
   byId("logBlock").textContent = data.logs.lines.join("\n");
 }
