@@ -54,7 +54,11 @@ Ohne Gateway endet der Lauf sauber mit:
 - `sandbox`
 
 `sandbox` ist weiter policy-sensitiv und benoetigt im Guard-Pfad einen Approve-Token.
-Ohne passende lokale oder Gateway-Anbindung ist es nicht als normaler Standalone-Smoke-Test gedacht.
+Im aktuellen `agent_kernel` gibt es dafuer bewusst keinen lokalen Fallback.
+Das Ergebnis ist deshalb explizit:
+
+- `status = gateway_required`
+- `reason = sandbox_not_locally_supported`
 
 ## Root Resolution
 

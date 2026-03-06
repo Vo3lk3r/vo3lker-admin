@@ -51,6 +51,15 @@ class ToolExecutor:
         return datetime.now(timezone.utc).isoformat()
 
     def _run_local_tool(self, tool: str, args: dict[str, Any]) -> dict[str, Any] | None:
+        if tool == "sandbox":
+            return {
+                "ok": False,
+                "status": "gateway_required",
+                "tool": tool,
+                "mode": "no_local_fallback",
+                "reason": "sandbox_not_locally_supported",
+            }
+
         if tool == "read_file":
             if manage_filesystem is None:
                 return {"ok": False, "status": "local_tool_unavailable", "reason": "filesystem_tool_missing"}
