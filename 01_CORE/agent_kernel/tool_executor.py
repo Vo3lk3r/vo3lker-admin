@@ -13,6 +13,17 @@ try:
 except ImportError:
     from policy_engine import PolicyEngine
 
+try:
+    from ..tool_execution.browser_tool import run_browser_tool
+    from ..tool_execution.filesystem_tool import manage_filesystem
+except ImportError:
+    try:
+        from tool_execution.browser_tool import run_browser_tool
+        from tool_execution.filesystem_tool import manage_filesystem
+    except ImportError:
+        run_browser_tool = None
+        manage_filesystem = None
+
 ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
 
 
@@ -29,13 +40,70 @@ class ToolExecutor:
         self.policy = PolicyEngine(self.root)
         self.allowlist = {"filesystem", "search", "playwright", "qdrant", "sandbox", "read_file", "browser", "vector_query"}
 
+    def _timestamp(self) -> str:
+        return datetime.now(timezone.utc).isoformat()
+
+    def _run_local_tool(self, tool: str, args: dict[str, Any]) -> dict[str, Any] | None:
+        if tool == "read_file":
+            if manage_filesystem is None:
+                return {"ok": False, "status": "local_tool_unavailable", "reason": "filesystem_tool_missing"}
+            path = str(args.get("path") or args.get("file") or args.get("filepath") or "").strip()
+            if not path:
+                return {"ok": False, "status": "invalid_args", "reason": "missing_path"}
+            result = manage_filesystem(self.root, "read", path)
+            return {
+                "ok": bool(result.get("ok")),
+                "status": "ok" if result.get("ok") else "failed",
+                "tool": tool,
+                "mode": "local_fallback",
+                "result": result,
+            }
+
+        if tool == "filesystem":
+            if manage_filesystem is None:
+                return {"ok": False, "status": "local_tool_unavailable", "reason": "filesystem_tool_missing"}
+            action = str(args.get("action", "")).strip()
+            path = str(args.get("path") or "").strip()
+            if not action or not path:
+                return {"ok": False, "status": "invalid_args", "reason": "missing_action_or_path"}
+            result = manage_filesystem(self.root, action, path, str(args.get("content", "")))
+            return {
+                "ok": bool(result.get("ok")),
+                "status": "ok" if result.get("ok") else "failed",
+                "tool": tool,
+                "mode": "local_fallback",
+                "result": result,
+            }
+
+        if tool == "browser":
+            if run_browser_tool is None:
+                return {"ok": False, "status": "local_tool_unavailable", "reason": "browser_tool_missing"}
+            url = str(args.get("url", "")).strip()
+            if not url:
+                return {"ok": False, "status": "invalid_args", "reason": "missing_url"}
+            result = run_browser_tool(url)
+            return {
+                "ok": bool(result.get("ok")),
+                "status": "ok" if result.get("ok") else "failed",
+                "tool": tool,
+                "mode": "local_fallback",
+                "result": result,
+            }
+
+        return None
+
     def execute(self, agent: str, tool: str, args: dict[str, Any], approval_token: str = "") -> dict[str, Any]:
         if tool not in self.allowlist:
-            return {"ok": False, "timestamp": datetime.now(timezone.utc).isoformat(), "status": "blocked", "reason": "tool_not_allowlisted"}
+            return {"ok": False, "timestamp": self._timestamp(), "status": "blocked", "reason": "tool_not_allowlisted"}
 
         allowed, reason = self.policy.validate_tool_usage(tool, args, approval_token)
         if not allowed:
-            return {"ok": False, "timestamp": datetime.now(timezone.utc).isoformat(), "status": "blocked", "reason": reason}
+            return {"ok": False, "timestamp": self._timestamp(), "status": "blocked", "reason": reason}
+
+        local_result = self._run_local_tool(tool, args)
+        if local_result is not None:
+            local_result["timestamp"] = self._timestamp()
+            return local_result
 
         body = {
             "agent": agent,
@@ -58,7 +126,7 @@ class ToolExecutor:
             reason = getattr(exc, "reason", exc)
             return {
                 "ok": False,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": self._timestamp(),
                 "status": "gateway_unavailable",
                 "reason": str(reason),
                 "gateway_url": self.gateway_url,
