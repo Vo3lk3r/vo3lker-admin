@@ -89,6 +89,7 @@ DEV_AGENT_RECOVERY_REPORT_FILE = DEV_AGENT_DATA_DIR / "recovery_report.json"
 DEV_AGENT_VERIFY_REPORT_JSON_FILE = DEV_AGENT_DATA_DIR / "verify_report.json"
 DEV_AGENT_VERIFY_REPORT_MD_FILE = DEV_AGENT_DATA_DIR / "verify_report.md"
 DEV_AGENT_HISTORY_FILE = DEV_AGENT_DATA_DIR / "history.jsonl"
+CONTROL_CENTER_DIAGNOSE_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_diagnose_latest.json"
 KEY_HEALTH_OUT_DIR = ROOT / "tools" / "healthcheck" / "out"
 HEALTHCHECK_REPORT_ROOTS = [
     ROOT / "04_OUTPUT" / "output" / "task_logs" / "healthcheck",
@@ -173,6 +174,10 @@ ACTION_ALLOWLIST: dict[str, dict[str, Any]] = {
     },
     "control_center_probe": {
         "script": ROOT / "run_control_center_http_probe.ps1",
+        "destructive": False,
+    },
+    "control_center_diagnose": {
+        "script": ROOT / "run_control_center_diagnose.ps1",
         "destructive": False,
     },
     "key_health": {
@@ -859,6 +864,49 @@ def _read_port() -> int:
         return 8787
 
 
+def _read_pid() -> int | None:
+    try:
+        pid_path = LOGS_DIR / "server.pid"
+        raw = pid_path.read_text(encoding="utf-8").strip()
+        return int(raw) if raw.isdigit() else None
+    except Exception:
+        return None
+
+
+def _read_tail(path: Path, limit: int = 20) -> list[str]:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").splitlines()[-limit:]
+    except Exception:
+        return []
+
+
+def _listener_active(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=1.5):
+            return True
+    except OSError:
+        return False
+
+
+def _control_center_runtime_status() -> dict[str, Any]:
+    port = _read_port()
+    diagnose = _read_json(CONTROL_CENTER_DIAGNOSE_LATEST_FILE, {})
+    if not isinstance(diagnose, dict):
+        diagnose = {}
+    diagnose_runtime = diagnose.get("runtime", {}) if isinstance(diagnose.get("runtime"), dict) else {}
+    return {
+        "pid": _read_pid(),
+        "port": port,
+        "listener_active": _listener_active(port),
+        "listener_pid": diagnose_runtime.get("listener_pid"),
+        "pid_matches_listener": diagnose_runtime.get("pid_matches_listener"),
+        "diagnose_status": diagnose.get("overall_status"),
+        "last_diagnose_report": str(CONTROL_CENTER_DIAGNOSE_LATEST_FILE) if CONTROL_CENTER_DIAGNOSE_LATEST_FILE.exists() else None,
+        "runtime_log_tail": _read_tail(RUNTIME_LOG_FILE, 8),
+        "server_err_tail": _read_tail(LOGS_DIR / "server.err.log", 8),
+    }
+
+
 def _sanitize(text: str, limit: int = 4000) -> str:
     cleaned = re.sub(
         r"(?im)\\b(api[_-]?key|token|password|secret|authorization)\\b\\s*[:=]\\s*([^\\s\"']+)",
@@ -1066,6 +1114,7 @@ def api_control_center() -> dict[str, Any]:
     recovery = _read_json(DEV_AGENT_RECOVERY_LATEST_FILE, {})
     verify = _read_json(DEV_AGENT_VERIFY_LATEST_FILE, {})
     probe = _read_json(DEV_AGENT_PROBE_LATEST_FILE, {})
+    diagnose = _read_json(CONTROL_CENTER_DIAGNOSE_LATEST_FILE, {})
     key_health = {}
     try:
         latest_key_health = sorted(KEY_HEALTH_OUT_DIR.glob("key_health_*.json"))[-1]
@@ -1084,6 +1133,8 @@ def api_control_center() -> dict[str, Any]:
         verify = {}
     if not isinstance(probe, dict):
         probe = {}
+    if not isinstance(diagnose, dict):
+        diagnose = {}
     if not isinstance(key_health, dict):
         key_health = {}
     return {
@@ -1092,6 +1143,8 @@ def api_control_center() -> dict[str, Any]:
         "recovery": recovery,
         "verify": verify,
         "probe": probe,
+        "runtime": _control_center_runtime_status(),
+        "diagnose": diagnose,
         "key_health": key_health,
     }
 
@@ -1107,6 +1160,11 @@ def api_key_health_latest() -> dict[str, Any]:
         payload = {}
     payload["report_path"] = str(latest_key_health)
     return payload
+
+
+@app.get("/api/control-center/runtime")
+def api_control_center_runtime() -> dict[str, Any]:
+    return _control_center_runtime_status()
 
 
 def _latest_healthcheck_report_path() -> Path | None:

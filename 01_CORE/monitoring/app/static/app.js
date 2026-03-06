@@ -270,6 +270,22 @@ function renderProbeDetails(report) {
   return `${head}<div class="probe-grid">${rows}</div>`;
 }
 
+function renderRuntimeStatus(runtime) {
+  const status = runtime?.listener_active ? 'ok' : 'warn';
+  return `
+    <div class="probe-head">
+      <span class="chip chip-${status}">${escapeHtml(status)}</span>
+      <span class="timeline-pill">pid ${escapeHtml(runtime?.pid ?? '-')}</span>
+      <span class="timeline-pill">port ${escapeHtml(runtime?.port ?? '-')}</span>
+      <span class="timeline-pill">listener ${escapeHtml(runtime?.listener_active ?? false)}</span>
+      <span class="timeline-pill">listener_pid ${escapeHtml(runtime?.listener_pid ?? '-')}</span>
+      <span class="timeline-pill">match ${escapeHtml(runtime?.pid_matches_listener ?? '-')}</span>
+      <span class="timeline-pill">diagnose ${escapeHtml(runtime?.diagnose_status ?? '-')}</span>
+    </div>
+    <div class="timeline-run">${escapeHtml(runtime?.last_diagnose_report ?? '-')}</div>
+  `;
+}
+
 function activateTab(tab) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('main .panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
@@ -350,6 +366,7 @@ async function loadControlCenter() {
   const out = document.getElementById('control-center-output');
   const reportOut = document.getElementById('report-center-output');
   const probeDetailOut = document.getElementById('probe-detail-output');
+  const runtimeOut = document.getElementById('runtime-status-output');
   if (!out) return;
   try {
     const data = await fetchJson('/api/control-center');
@@ -358,6 +375,8 @@ async function loadControlCenter() {
     const recovery = data.recovery || {};
     const verify = data.verify || {};
     const probe = data.probe || {};
+    const runtime = data.runtime || {};
+    const diagnose = data.diagnose || {};
     const keyHealth = data.key_health || {};
     const probeStatus = probe.overall_status || recovery.steps?.find?.((step) => step.id === 'dashboard_probe')?.status || null;
     const keyHealthStatus = keyHealth.ok === true ? 'ok' : (Object.keys(keyHealth).length ? 'warn' : 'fail');
@@ -382,6 +401,10 @@ async function loadControlCenter() {
       probe_reason: probe.fallback?.reason || null,
       probe_dependency_mismatch: probe.fallback?.dependency_mismatch || null,
       probe_failed_paths: probe.summary?.failed_paths || null,
+      runtime_pid: runtime.pid ?? null,
+      runtime_port: runtime.port ?? null,
+      runtime_listener_active: runtime.listener_active ?? null,
+      runtime_diagnose_status: diagnose.overall_status ?? runtime.diagnose_status ?? null,
       key_health_ok: keyHealth.ok ?? null,
       key_health_github: keyHealth.status?.github ?? null,
       key_health_openai: keyHealth.status?.openai ?? null,
@@ -392,10 +415,14 @@ async function loadControlCenter() {
     if (probeDetailOut) {
       probeDetailOut.innerHTML = renderProbeDetails(probe);
     }
+    if (runtimeOut) {
+      runtimeOut.innerHTML = renderRuntimeStatus(runtime);
+    }
     if (reportOut) {
       reportOut.textContent = JSON.stringify({
         manifest_latest_path: 'via /api/manifest/latest',
         probe_latest_path: probe.report_path ?? 'via /api/probe/latest',
+        diagnose_latest_path: runtime.last_diagnose_report ?? null,
         probe_reason: probe.fallback?.reason ?? null,
         verify_report_md: verify.report_md || verify.report_md_path || null,
         verify_report_json: verify.report_json || verify.report_json_path || null,
@@ -414,6 +441,9 @@ async function loadControlCenter() {
     setChip('chip-key-health', 'Keys', 'fail');
     if (probeDetailOut) {
       probeDetailOut.textContent = `Probe-Details Fehler: ${e.message}`;
+    }
+    if (runtimeOut) {
+      runtimeOut.textContent = `Runtime-Status Fehler: ${e.message}`;
     }
     if (reportOut) {
       reportOut.textContent = `Report-Center Fehler: ${e.message}`;
@@ -590,6 +620,7 @@ function wireUi() {
   document.getElementById('action-manifest').addEventListener('click', () => runAction('control_center_manifest'));
   document.getElementById('action-recovery').addEventListener('click', () => runAction('dev_agent_recover'));
   document.getElementById('action-probe').addEventListener('click', () => runAction('control_center_probe'));
+  document.getElementById('action-diagnose').addEventListener('click', () => runAction('control_center_diagnose'));
   document.getElementById('action-key-health').addEventListener('click', () => runAction('key_health'));
   document.getElementById('chip-manifest').addEventListener('click', showLatestManifestReport);
   document.getElementById('chip-recovery').addEventListener('click', showLatestRecoveryReport);

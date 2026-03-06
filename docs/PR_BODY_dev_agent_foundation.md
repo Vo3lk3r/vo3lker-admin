@@ -28,6 +28,9 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Timeline jetzt auch mit Suche und Datumsfiltern fuer letzte Laeufe
 - Report-Center zeigt jetzt einen kompakten Statusblock fuer die letzten Reports
 - Eigener `.cmd`-Starter fuer den UX-Refresh hinzugefuegt
+- Dashboard zeigt jetzt auch einen Runtime-Statusblock fuer PID, Port und Listener-Zustand
+- Neue Root-Diagnose fuer das Control Center plus Menue-Eintrag und Dashboard-Action
+- Key-Health nutzt bei Secret-Zugriffsproblemen jetzt einen sicheren Latest-Report-Fallback
 
 ## Validierung
 

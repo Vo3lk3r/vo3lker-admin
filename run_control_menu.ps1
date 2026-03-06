@@ -59,6 +59,7 @@ function Get-MenuEntries {
     [pscustomobject]@{ Key = "23"; Group = "Control"; Label = "Key-Health pruefen"; Script = ".\run_key_health.ps1"; Args = @(); StatusKey = "key_health" },
     [pscustomobject]@{ Key = "24"; Group = "Control"; Label = "Control-Center Refresh"; Script = ".\run_control_center_refresh.ps1"; Args = @(); StatusKey = "control_center_refresh" },
     [pscustomobject]@{ Key = "25"; Group = "Control"; Label = "Control-Center UX-Refresh"; Script = ".\run_control_center_ux_refresh.ps1"; Args = @(); StatusKey = "control_center_ux_refresh" },
+    [pscustomobject]@{ Key = "26"; Group = "Control"; Label = "Control-Center Diagnose"; Script = ".\run_control_center_diagnose.ps1"; Args = @(); StatusKey = "control_center_diagnose" },
     [pscustomobject]@{ Key = "6"; Group = "Control"; Label = "System-Orchestrator starten"; Script = ".\run_system.ps1"; Args = @("-DryRun"); StatusKey = "state_engine" },
     [pscustomobject]@{ Key = "7"; Group = "Control"; Label = "Healthcheck hardened"; Script = ".\run_healthcheck_hardened.ps1"; Args = @(); StatusKey = "healthcheck" },
     [pscustomobject]@{ Key = "8"; Group = "Control"; Label = "State Engine sync"; Script = ".\run_state_engine.ps1"; Args = @(); StatusKey = "state_engine" },
@@ -103,6 +104,7 @@ function Get-LatestTimestamps {
     key_health = "tools\healthcheck\out"
     control_center_refresh = "run_control_center_refresh.ps1"
     control_center_ux_refresh = "run_control_center_ux_refresh.ps1"
+    control_center_diagnose = "01_CORE\dev_agent\data\control_center_diagnose_latest.json"
     daily = "04_OUTPUT\output\dev_agent"
     healthcheck = "run_healthcheck_hardened.ps1"
     command_bus = "01_CORE\command_bus\data\latest.json"
@@ -190,6 +192,14 @@ function Get-LatestProbeReportPath {
   return $null
 }
 
+function Get-LatestDiagnoseReportPath {
+  $path = Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\control_center_diagnose_latest.json"
+  if (Test-Path -LiteralPath $path -PathType Leaf) {
+    return $path
+  }
+  return $null
+}
+
 function Get-MenuStatusMap {
   $statusMap = @{}
   $devStatus = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\dev_agent_status.json")
@@ -245,6 +255,12 @@ function Get-MenuStatusMap {
   }
   if (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_control_center_ux_refresh.ps1") -PathType Leaf) {
     $statusMap["control_center_ux_refresh"] = "ok"
+  }
+  $diagnoseLatest = Read-JsonFile -Path (Join-Path $script:WorkspaceRoot "01_CORE\dev_agent\data\control_center_diagnose_latest.json")
+  if ($diagnoseLatest) {
+    $statusMap["control_center_diagnose"] = [string]$diagnoseLatest.overall_status
+  } elseif (Test-Path -LiteralPath (Join-Path $script:WorkspaceRoot "run_control_center_diagnose.ps1") -PathType Leaf) {
+    $statusMap["control_center_diagnose"] = "ok"
   }
   if (Test-Path -LiteralPath $keyHealthRoot -PathType Container) {
     $latestKeyHealth = Get-ChildItem -LiteralPath $keyHealthRoot -Filter "key_health_*.json" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -334,7 +350,7 @@ function Show-Menu {
   Write-Host " VO3LK3R Hauptskript-Kontrollmenue" -ForegroundColor Cyan
   Write-Host "===============================================" -ForegroundColor Cyan
 
-  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck  [f]=Refresh  [y]=UX-Refresh" -ForegroundColor DarkGray
+  Write-Host "Kurzbefehle: [b]=Bootstrap  [v]=Verify  [s]=Status  [c]=Commit-Prep  [d]=Daily  [p]=Commit-Plan  [g]=Stage-Plan  [a]=Stage-Apply  [r]=Release-Prep  [m]=Manifest  [x]=Recovery  [u]=Push-Plan  [e]=Env-Load  [k]=Key-Health  [h]=Healthcheck  [f]=Refresh  [y]=UX-Refresh  [z]=Diagnose" -ForegroundColor DarkGray
   Write-Host ""
 
   foreach ($group in @($Entries.Group | Select-Object -Unique)) {
@@ -368,6 +384,11 @@ function Show-Menu {
     Write-Host ("Neuester Probe-Report: {0}" -f $latestProbeReport) -ForegroundColor DarkGray
     Write-Host ""
   }
+  $latestDiagnoseReport = Get-LatestDiagnoseReportPath
+  if ($latestDiagnoseReport) {
+    Write-Host ("Neuester Diagnose-Report: {0}" -f $latestDiagnoseReport) -ForegroundColor DarkGray
+    Write-Host ""
+  }
   Write-Host "0) Beenden"
   Write-Host ""
 }
@@ -393,6 +414,7 @@ function Resolve-ShortcutKey {
     "k" { return "23" }
     "f" { return "24" }
     "y" { return "25" }
+    "z" { return "26" }
     default { return $Choice }
   }
 }
@@ -455,6 +477,19 @@ function Get-MenuResultSummary {
         }
       }
     }
+    "control_center_diagnose" {
+      foreach ($line in $lines) {
+        if ($line -match '^overall_status=(.+)$') {
+          $summary["overall_status"] = $matches[1].Trim()
+        } elseif ($line -match '^listener_active=(.+)\s+listener_pid=([-\d]+)\s+pid_matches_listener=(.+)$') {
+          $summary["listener_active"] = [System.Convert]::ToBoolean($matches[1])
+          $summary["listener_pid"] = [int]$matches[2]
+          $summary["pid_matches_listener"] = [System.Convert]::ToBoolean($matches[3])
+        } elseif ($line -match '^Report:\s+(.+)$') {
+          $summary["report_path"] = $matches[1].Trim()
+        }
+      }
+    }
   }
 
   return [pscustomobject]$summary
@@ -508,6 +543,7 @@ if ($Json) {
       timestamps = Get-LatestTimestamps
       latest_manifest_report = Get-LatestManifestReportPath
       latest_probe_report = Get-LatestProbeReportPath
+      latest_diagnose_report = Get-LatestDiagnoseReportPath
     } | ConvertTo-Json -Depth 20
     exit 0
   }
@@ -527,6 +563,7 @@ if ($Json) {
     latest_key_health_report = Get-LatestKeyHealthReportPath
     latest_manifest_report = Get-LatestManifestReportPath
     latest_probe_report = Get-LatestProbeReportPath
+    latest_diagnose_report = Get-LatestDiagnoseReportPath
   } | ConvertTo-Json -Depth 20
   exit 0
 }
