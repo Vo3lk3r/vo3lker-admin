@@ -59,7 +59,7 @@ def main() -> int:
     kernel = AgentKernel()
     agent = kernel.create_agent("kernel_default", "planner")
     kernel.start_agent(agent["agent_id"])
-    result = kernel.run_cycle(agent["agent_id"], "search", {"query": "vo3lkr kernel"})
+    result = kernel.run_cycle(agent["agent_id"], "read_file", {"path": "README.md"})
     print(result)
     return 0
 

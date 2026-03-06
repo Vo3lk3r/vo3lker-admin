@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
 
 try:
     from .policy_engine import PolicyEngine
@@ -21,10 +24,15 @@ except ImportError:
         from tool_execution.browser_tool import run_browser_tool
         from tool_execution.filesystem_tool import manage_filesystem
     except ImportError:
-        run_browser_tool = None
-        manage_filesystem = None
-
-ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
+        tool_execution_root = ROOT / "01_CORE" / "tool_execution"
+        if str(tool_execution_root) not in sys.path:
+            sys.path.insert(0, str(tool_execution_root))
+        try:
+            from browser_tool import run_browser_tool
+            from filesystem_tool import manage_filesystem
+        except ImportError:
+            run_browser_tool = None
+            manage_filesystem = None
 
 
 class ToolExecutor:
