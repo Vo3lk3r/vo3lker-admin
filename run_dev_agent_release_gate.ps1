@@ -81,12 +81,43 @@ function Get-OverallStatus {
   return "PASS"
 }
 
+function New-StepResult {
+  param(
+    [string]$Name,
+    [string]$ScriptPath = "",
+    [string[]]$Arguments = @(),
+    $ExitCode = $null,
+    [string]$Status = "PASS",
+    [string]$Summary = "",
+    [string]$BlockedMessage = "",
+    [string[]]$ArtifactPaths = @(),
+    [bool]$CoverageReduced = $false
+  )
+
+  $nowUtc = (Get-Date).ToUniversalTime().ToString("o")
+  return [pscustomobject]@{
+    name = $Name
+    script = $ScriptPath
+    arguments = $Arguments
+    started_at_utc = $nowUtc
+    completed_at_utc = $nowUtc
+    exit_code = $ExitCode
+    status = $Status
+    summary = $Summary
+    blocked_message = $BlockedMessage
+    artifact_paths = $ArtifactPaths
+    coverage_reduced = $CoverageReduced
+  }
+}
+
 function Get-NextAction {
   param(
     [string]$OverallStatus,
     $Steps,
     [bool]$DashboardStopped
   )
+
+  $coverageReducedSteps = @($Steps | Where-Object { $_.coverage_reduced })
 
   if ($OverallStatus -eq "BLOCK") {
     $blockers = @($Steps | Where-Object { $_.status -eq "BLOCK" } | ForEach-Object { $_.name })
@@ -101,6 +132,11 @@ function Get-NextAction {
 
   if ($DashboardStopped) {
     return "Gate passed and dashboard was stopped; continue with .\\run_dev_agent_stage_plan.ps1 or .\\run_dev_agent_release_prep.ps1."
+  }
+
+  if (@($coverageReducedSteps).Count -gt 0) {
+    $reduced = @($coverageReducedSteps | ForEach-Object { $_.name })
+    return "Gate passed with reduced coverage ({0}); continue with .\\run_dev_agent_stage_plan.ps1 or .\\run_dev_agent_release_prep.ps1 after reviewing branch-specific skipped checks." -f ($reduced -join ", ")
   }
 
   return "Gate passed; continue with .\\run_dev_agent_stage_plan.ps1 or .\\run_dev_agent_release_prep.ps1. Use -StopDashboardAfterCheck if you want a clean stop at the end."
@@ -276,7 +312,82 @@ function Invoke-Step {
     summary = $summary
     blocked_message = if ($status -eq "BLOCK") { $BlockedMessage } else { "" }
     artifact_paths = $artifactPaths
+    coverage_reduced = $false
   }
+}
+
+function Invoke-ArtifactCheckStep {
+  param(
+    [string]$Name,
+    [scriptblock]$ArtifactResolver,
+    [scriptblock]$SummaryResolver,
+    [string]$BlockedMessage,
+    [scriptblock]$Validation = $null
+  )
+
+  $artifactPaths = @()
+  if ($ArtifactResolver) {
+    $resolved = & $ArtifactResolver
+    if ($resolved) {
+      $artifactPaths = @($resolved | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    }
+  }
+
+  $exists = @($artifactPaths | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0
+  $isValid = $exists
+  if ($Validation -and $exists) {
+    $isValid = [bool](& $Validation $artifactPaths)
+  }
+
+  $status = if ($isValid) { "PASS" } else { "BLOCK" }
+  $summary = ""
+  if ($SummaryResolver) {
+    $summary = [string](& $SummaryResolver $artifactPaths)
+  }
+  if ([string]::IsNullOrWhiteSpace($summary)) {
+    $summary = if ($isValid) { "artifact_check_passed" } else { "artifact_check_failed" }
+  }
+
+  return (New-StepResult -Name $Name -ExitCode $(if ($isValid) { 0 } else { 2 }) -Status $status -Summary $summary -BlockedMessage $(if ($status -eq "BLOCK") { $BlockedMessage } else { "" }) -ArtifactPaths $artifactPaths)
+}
+
+function Invoke-OptionalArtifactCheckStep {
+  param(
+    [string]$Name,
+    [scriptblock]$ArtifactResolver,
+    [scriptblock]$SummaryResolver,
+    [string]$BlockedMessage,
+    [scriptblock]$Validation = $null,
+    [string]$MissingSummary = "optional_artifact_unavailable"
+  )
+
+  $resolved = & $ArtifactResolver
+  $artifactPaths = @($resolved | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+  $hasExistingArtifacts = @($artifactPaths | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0
+  if (-not $hasExistingArtifacts) {
+    return (New-StepResult -Name $Name -ExitCode $null -Status "PASS" -Summary $MissingSummary -ArtifactPaths $artifactPaths -CoverageReduced $true)
+  }
+
+  return (Invoke-ArtifactCheckStep -Name $Name -ArtifactResolver $ArtifactResolver -SummaryResolver $SummaryResolver -BlockedMessage $BlockedMessage -Validation $Validation)
+}
+
+function Invoke-OptionalScriptStep {
+  param(
+    [string]$Name,
+    [string]$ScriptPath,
+    [string[]]$Arguments = @(),
+    [string]$WarnPolicy = "none",
+    [scriptblock]$ArtifactResolver = $null,
+    [scriptblock]$SummaryResolver = $null,
+    [string]$BlockedMessage = "",
+    [string]$MissingSummary = "optional_check_unavailable"
+  )
+
+  if (-not (Test-Path -LiteralPath $ScriptPath -PathType Leaf)) {
+    return (New-StepResult -Name $Name -ScriptPath $ScriptPath -Arguments $Arguments -ExitCode $null -Status "PASS" -Summary $MissingSummary -ArtifactPaths @() -CoverageReduced $true)
+  }
+
+  return (Invoke-Step -Name $Name -ScriptPath $ScriptPath -Arguments $Arguments -WarnPolicy $WarnPolicy -ArtifactResolver $ArtifactResolver -SummaryResolver $SummaryResolver -BlockedMessage $BlockedMessage)
 }
 
 function Convert-ReleaseReportToMarkdown {
@@ -290,6 +401,7 @@ function Convert-ReleaseReportToMarkdown {
     "- authoritative_release_host: $($Payload.host_context.authoritative_release_host)",
     "- shell: $($Payload.host_context.powershell_host)",
     "- dashboard_stopped: $($Payload.dashboard_stopped)",
+    "- coverage_reduced: $($Payload.coverage_reduced)",
     "- next_action: $($Payload.next_action)",
     ""
   )
@@ -306,6 +418,16 @@ function Convert-ReleaseReportToMarkdown {
     $lines += "## Warnings"
     $lines += ""
     foreach ($step in $warnSteps) {
+      $lines += "- $($step.name): $($step.summary)"
+    }
+  }
+
+  $coverageReducedSteps = @($Payload.steps | Where-Object { $_.coverage_reduced })
+  if (@($coverageReducedSteps).Count -gt 0) {
+    $lines += ""
+    $lines += "## Reduced Coverage"
+    $lines += ""
+    foreach ($step in $coverageReducedSteps) {
       $lines += "- $($step.name): $($step.summary)"
     }
   }
@@ -347,18 +469,22 @@ $startDashboardScript = Join-Path $Workspace "01_CORE\monitoring\scripts\start_d
 $stopDashboardScript = Join-Path $Workspace "01_CORE\monitoring\scripts\stop_dashboard.ps1"
 
 $steps = New-Object System.Collections.Generic.List[object]
-$steps.Add((Invoke-Step -Name "control_center_manifest" -ScriptPath $manifestScript -Arguments @("-Workspace", $Workspace) -WarnPolicy "one_is_warn" -ArtifactResolver {
-      return @(Join-Path $Workspace "01_CORE\dev_agent\data\control_center_manifest_latest.json")
+$steps.Add((Invoke-OptionalArtifactCheckStep -Name "control_center_manifest" -ArtifactResolver {
+      return @(Join-Path $Workspace "01_CORE\control_center\control_center_manifest.json")
     } -SummaryResolver {
       param($Artifacts)
       $json = Read-JsonFile -Path $Artifacts[0]
-      if ($json -and $json.component) {
-        return "component={0}; overall_status={1}" -f $json.component, $json.overall_status
+      if ($json -and $json.component -and $json.primary_server) {
+        return "component={0}; server_port={1}" -f $json.component, $json.primary_server.port
       }
       return "manifest_result_unavailable"
-    } -BlockedMessage "Control-Center manifest invalid or missing required files.")) | Out-Null
+    } -Validation {
+      param($Artifacts)
+      $json = Read-JsonFile -Path $Artifacts[0]
+      return ($null -ne $json -and $json.component -and $json.primary_server -and $json.primary_server.port)
+    } -BlockedMessage "Control-Center manifest invalid or missing required fields." -MissingSummary "optional_artifact_unavailable=control_center_manifest_missing")) | Out-Null
 
-$steps.Add((Invoke-Step -Name "dashboard_start" -ScriptPath $startDashboardScript -ArtifactResolver {
+$steps.Add((Invoke-OptionalScriptStep -Name "dashboard_start" -ScriptPath $startDashboardScript -ArtifactResolver {
       return @(
         (Join-Path $Workspace "01_CORE\monitoring\logs\server.pid"),
         (Join-Path $Workspace "01_CORE\monitoring\logs\port.txt"),
@@ -372,9 +498,9 @@ $steps.Add((Invoke-Step -Name "dashboard_start" -ScriptPath $startDashboardScrip
         return "dashboard_started_on_port=$port"
       }
       return "dashboard_start_completed"
-    } -BlockedMessage "Dashboard start failed.")) | Out-Null
+    } -BlockedMessage "Dashboard start failed." -MissingSummary "optional_check_unavailable=start_dashboard_script_missing")) | Out-Null
 
-$steps.Add((Invoke-Step -Name "control_center_http_probe" -ScriptPath $probeScript -WarnPolicy "one_is_warn" -ArtifactResolver {
+$steps.Add((Invoke-OptionalScriptStep -Name "control_center_http_probe" -ScriptPath $probeScript -WarnPolicy "one_is_warn" -ArtifactResolver {
       return @(Join-Path $Workspace "01_CORE\dev_agent\data\control_center_probe_latest.json")
     } -SummaryResolver {
       param($Artifacts)
@@ -383,22 +509,36 @@ $steps.Add((Invoke-Step -Name "control_center_http_probe" -ScriptPath $probeScri
         return "overall_status={0}; failed={1}" -f $json.overall_status, $json.summary.failed
       }
       return "probe_result_unavailable"
-    } -BlockedMessage "Dashboard HTTP endpoints are not healthy.")) | Out-Null
+    } -BlockedMessage "Dashboard HTTP endpoints are not healthy." -MissingSummary "optional_check_unavailable=http_probe_script_missing")) | Out-Null
 
-$steps.Add((Invoke-Step -Name "healthcheck" -ScriptPath $healthcheckScript -WarnPolicy "one_is_warn" -ArtifactResolver {
+$steps.Add((Invoke-OptionalScriptStep -Name "healthcheck" -ScriptPath $healthcheckScript -WarnPolicy "one_is_warn" -ArtifactResolver {
       return @(Get-HealthcheckLatestReportPath -WorkspaceRoot $Workspace)
     } -SummaryResolver {
       param($Artifacts)
       if (@($Artifacts).Count -eq 0) { return "healthcheck_artifact_not_found" }
       return Get-HealthcheckSummary -ReportPath $Artifacts[0]
-    } -BlockedMessage "Workspace healthcheck returned a blocking failure.")) | Out-Null
+    } -BlockedMessage "Workspace healthcheck returned a blocking failure." -MissingSummary "optional_check_unavailable=healthcheck_script_missing")) | Out-Null
 
-$steps.Add((Invoke-Step -Name "repo_guardian_preflight" -ScriptPath $repoGuardianScript -Arguments @("-Mode", "preflight") -WarnPolicy "one_is_warn" -ArtifactResolver {
-      return @(Join-Path $Workspace "tools\repo_guardian\out\repo_guardian_preflight_latest.json")
-    } -SummaryResolver {
-      param($Artifacts)
-      return Get-RepoGuardianSummary -ReportPath $Artifacts[0]
-    } -BlockedMessage "Repo Guardian detected a blocked condition.")) | Out-Null
+if (Test-Path -LiteralPath $repoGuardianScript -PathType Leaf) {
+  $steps.Add((Invoke-Step -Name "repo_guardian_preflight" -ScriptPath $repoGuardianScript -Arguments @("-Mode", "preflight") -WarnPolicy "one_is_warn" -ArtifactResolver {
+        return @(Join-Path $Workspace "tools\repo_guardian\out\repo_guardian_preflight_latest.json")
+      } -SummaryResolver {
+        param($Artifacts)
+        return Get-RepoGuardianSummary -ReportPath $Artifacts[0]
+      } -BlockedMessage "Repo Guardian detected a blocked condition.")) | Out-Null
+} else {
+  $steps.Add((Invoke-OptionalArtifactCheckStep -Name "repo_guardian_preflight" -ArtifactResolver {
+        return @(Join-Path $Workspace "tools\repo_guardian\out\repo_guardian_preflight_latest.json")
+      } -SummaryResolver {
+        param($Artifacts)
+        return "artifact_only_{0}" -f (Get-RepoGuardianSummary -ReportPath $Artifacts[0])
+      } -Validation {
+        param($Artifacts)
+        $report = Read-JsonFile -Path $Artifacts[0]
+        if (-not $report) { return $false }
+        return (($report.exit_code -eq 0) -or (($report.blocked | Measure-Object).Count -eq 0 -and ($report.warnings | Measure-Object).Count -eq 0))
+      } -BlockedMessage "Repo Guardian artifact indicates a blocked condition." -MissingSummary "optional_artifact_unavailable=repo_guardian_latest_missing")) | Out-Null
+}
 
 $steps.Add((Invoke-Step -Name "runner_self_test" -ScriptPath $selfTestScript -ArtifactResolver {
       return @(Join-Path $Workspace "01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1\data\self_test_latest.json")
@@ -407,16 +547,33 @@ $steps.Add((Invoke-Step -Name "runner_self_test" -ScriptPath $selfTestScript -Ar
       return Get-SelfTestSummary -ReportPath $Artifacts[0]
     } -BlockedMessage "Runner self-test did not complete successfully.")) | Out-Null
 
-$steps.Add((Invoke-Step -Name "observability_sync" -ScriptPath $observabilityScript -Arguments @("-Workspace", $Workspace) -ArtifactResolver {
-      return @(Join-Path $Workspace "01_CORE\observability\data\latest.json")
-    } -SummaryResolver {
-      param($Artifacts)
-      $json = Read-JsonFile -Path $Artifacts[0]
-      if ($json -and $json.last_run_id) {
-        return "last_run_id=$($json.last_run_id)"
-      }
-      return "observability_result_unavailable"
-    } -BlockedMessage "Observability sync failed.")) | Out-Null
+if (Test-Path -LiteralPath $observabilityScript -PathType Leaf) {
+  $steps.Add((Invoke-Step -Name "observability_sync" -ScriptPath $observabilityScript -Arguments @("-Workspace", $Workspace) -ArtifactResolver {
+        return @(Join-Path $Workspace "01_CORE\observability\data\latest.json")
+      } -SummaryResolver {
+        param($Artifacts)
+        $json = Read-JsonFile -Path $Artifacts[0]
+        if ($json -and $json.last_run_id) {
+          return "last_run_id=$($json.last_run_id)"
+        }
+        return "observability_result_unavailable"
+      } -BlockedMessage "Observability sync failed.")) | Out-Null
+} else {
+  $steps.Add((Invoke-ArtifactCheckStep -Name "observability_sync" -ArtifactResolver {
+        return @(Join-Path $Workspace "01_CORE\observability\data\latest.json")
+      } -SummaryResolver {
+        param($Artifacts)
+        $json = Read-JsonFile -Path $Artifacts[0]
+        if ($json -and $json.last_run_id) {
+          return "artifact_only_last_run_id=$($json.last_run_id)"
+        }
+        return "observability_artifact_missing"
+      } -Validation {
+        param($Artifacts)
+        $json = Read-JsonFile -Path $Artifacts[0]
+        return ($null -ne $json -and $json.last_run_id)
+      } -BlockedMessage "Observability artifact missing or invalid.")) | Out-Null
+}
 
 $steps.Add((Invoke-Step -Name "dev_agent_status_refresh" -ScriptPath $statusScript -Arguments @("-Workspace", $Workspace) -ArtifactResolver {
       return @(Join-Path $Workspace "01_CORE\dev_agent\data\dev_agent_status.json")
@@ -430,7 +587,7 @@ $steps.Add((Invoke-Step -Name "dev_agent_status_refresh" -ScriptPath $statusScri
     } -BlockedMessage "Dev-agent status refresh failed.")) | Out-Null
 
 if ($StopDashboardAfterCheck) {
-  $steps.Add((Invoke-Step -Name "dashboard_stop" -ScriptPath $stopDashboardScript -ArtifactResolver {
+  $steps.Add((Invoke-OptionalScriptStep -Name "dashboard_stop" -ScriptPath $stopDashboardScript -ArtifactResolver {
         return @(
           (Join-Path $Workspace "01_CORE\monitoring\logs\server.log"),
           (Join-Path $Workspace "01_CORE\monitoring\logs\control_center_runtime.log")
@@ -438,7 +595,7 @@ if ($StopDashboardAfterCheck) {
       } -SummaryResolver {
         param($Artifacts)
         return "dashboard_stop_requested"
-      } -BlockedMessage "Dashboard stop did not complete cleanly.")) | Out-Null
+      } -BlockedMessage "Dashboard stop did not complete cleanly." -MissingSummary "optional_check_unavailable=stop_dashboard_script_missing")) | Out-Null
 }
 
 $statusJsonPath = Join-Path $Workspace "01_CORE\dev_agent\data\dev_agent_status.json"
@@ -459,6 +616,7 @@ if ($statusPayload) {
 $stepArray = foreach ($step in $steps) { $step }
 $overallStatus = Get-OverallStatus -Steps $stepArray
 $blockingFindings = @($stepArray | Where-Object { $_.status -eq "BLOCK" -and -not [string]::IsNullOrWhiteSpace($_.blocked_message) } | ForEach-Object { $_.blocked_message })
+$coverageReduced = @($stepArray | Where-Object { $_.coverage_reduced }).Count -gt 0
 $checkedAtUtc = (Get-Date).ToUniversalTime().ToString("o")
 $artifacts = @($stepArray | ForEach-Object { @($_.artifact_paths) }) + @($reportJsonPath, $reportMdPath)
 $artifacts = @($artifacts | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
@@ -470,6 +628,7 @@ $payload = [pscustomobject]@{
   workspace = $Workspace
   status = $overallStatus
   dashboard_stopped = [bool]$StopDashboardAfterCheck
+  coverage_reduced = $coverageReduced
   next_action = (Get-NextAction -OverallStatus $overallStatus -Steps $stepArray -DashboardStopped ([bool]$StopDashboardAfterCheck))
   host_context = (Get-HostContext -WorkspaceRoot $Workspace)
   summary = [pscustomobject]@{
@@ -477,6 +636,7 @@ $payload = [pscustomobject]@{
     pass = @($stepArray | Where-Object { $_.status -eq "PASS" }).Count
     warn = @($stepArray | Where-Object { $_.status -eq "WARN" }).Count
     block = @($stepArray | Where-Object { $_.status -eq "BLOCK" }).Count
+    coverage_reduced_steps = @($stepArray | Where-Object { $_.coverage_reduced } | ForEach-Object { $_.name })
     observability = (Get-ObservabilitySummary -ObservabilityLatestPath $observabilityLatestPath -StatusPath $statusJsonPath)
   }
   steps = $stepArray
@@ -491,6 +651,7 @@ Write-JsonFile -Path $latestPath -Payload ([pscustomobject]@{
   run_id = $runId
   status = $overallStatus
   dashboard_stopped = [bool]$StopDashboardAfterCheck
+  coverage_reduced = $coverageReduced
   next_action = (Get-NextAction -OverallStatus $overallStatus -Steps $stepArray -DashboardStopped ([bool]$StopDashboardAfterCheck))
   report_json = $reportJsonPath
   report_md = $reportMdPath

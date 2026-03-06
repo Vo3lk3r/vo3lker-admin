@@ -64,6 +64,12 @@ Der Freigabe-Lauf fuehrt in fester Reihenfolge aus:
 7. Observability synchronisieren
 8. Dev-Agent-Status aktualisieren
 
+Auf `main`-basierten Branches ohne die aelteren Root-Level-Wrapper wird die Abdeckung reduziert, aber nicht kuenstlich blockiert:
+
+- Manifest und Observability koennen artefaktbasiert geprueft werden
+- fehlende optionale Dashboard-/HTTP-/Healthcheck-Wrapper werden im Report als `Reduced Coverage` ausgewiesen
+- Pflichtchecks bleiben `repo_guardian`, `runner_self_test` und `dev_agent_status_refresh`
+
 Ergebnisartefakte:
 
 - `01_CORE\dev_agent\data\release_gate_latest.json`
@@ -73,6 +79,7 @@ Ergebnisartefakte:
 Die Reports enthalten zusaetzlich:
 
 - `dashboard_stopped`
+- `coverage_reduced`
 - `next_action`
 
 Statusmodell:

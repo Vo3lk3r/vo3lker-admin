@@ -10,6 +10,7 @@
 ## Operator Workflows
 - Use `.\run_dev_agent_release_gate.ps1` for the canonical local release gate.
 - Use `.\run_dev_agent_release_gate.ps1 -StopDashboardAfterCheck` to stop the dashboard cleanly after the gate run.
+- On branches that do not carry the older root-level dashboard/healthcheck wrappers, the release gate stays `main`-compatible and records reduced coverage instead of failing on missing legacy entrypoints.
 - Use `.\run_github_pr_prep.ps1` for read-only GitHub PR readiness checks.
 - Use `.\run_github_pr_prep.ps1 -CreateDraftPr` only when you explicitly want to create a draft PR.
 - Latest release-gate status: `01_CORE\dev_agent\data\release_gate_latest.json`

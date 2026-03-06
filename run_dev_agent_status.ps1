@@ -106,6 +106,14 @@ $verifyLatest = Read-JsonFile -Path $verifyLatestPath
 $releaseGateLatest = Read-JsonFile -Path $releaseGateLatestPath
 $controlCenterManifest = Read-JsonFile -Path $controlCenterManifestPath
 
+$requiredArtifactNames = @(
+  "system_map",
+  "state_engine",
+  "observability",
+  "dev_agent_status",
+  "verify"
+)
+
 $artifacts = [pscustomobject]@{
   system_map = [pscustomobject]@{
     path = $systemMapPath
@@ -116,69 +124,83 @@ $artifacts = [pscustomobject]@{
   system_map_feed = [pscustomobject]@{
     path = $systemMapFeedPath
     check = Test-ArtifactFresh -Path $systemMapFeedPath
+    required = $false
   }
   agent_registry = [pscustomobject]@{
     path = $registrySummaryPath
     check = Test-ArtifactFresh -Path $registrySummaryPath
+    required = $false
     total_agents = if ($registrySummary) { $registrySummary.counts.total } else { $null }
     status = if ($registrySummary) { $registrySummary.status } else { "missing" }
   }
   state_engine = [pscustomobject]@{
     path = $currentStatePath
     check = Test-ArtifactFresh -Path $currentStatePath
+    required = $true
     overall_status = if ($currentState) { $currentState.orchestrator.overall_status } else { $null }
   }
   observability = [pscustomobject]@{
     path = $observabilityLatestPath
     check = Test-ArtifactFresh -Path $observabilityLatestPath
+    required = $true
     last_run_id = if ($observabilityLatest) { $observabilityLatest.last_run_id } else { $null }
   }
   dev_agent_status = [pscustomobject]@{
     path = $statusPath
     check = Test-ArtifactFresh -Path $statusPath
+    required = $true
   }
   verify = [pscustomobject]@{
     path = $verifyLatestPath
     check = Test-ArtifactFresh -Path $verifyLatestPath
+    required = $true
     overall_status = if ($verifyLatest) { $verifyLatest.overall_status } else { $null }
   }
   release_gate = [pscustomobject]@{
     path = $releaseGateLatestPath
     check = Test-ArtifactFresh -Path $releaseGateLatestPath
+    required = $false
     overall_status = if ($releaseGateLatest) { $releaseGateLatest.status } else { $null }
   }
   control_menu = [pscustomobject]@{
     path = $controlMenuPath
     check = Test-ArtifactFresh -Path $controlMenuPath -MaxAgeHours (24 * 365 * 10)
+    required = $false
   }
   bootstrap_runner = [pscustomobject]@{
     path = $bootstrapPath
     check = Test-ArtifactFresh -Path $bootstrapPath -MaxAgeHours (24 * 365 * 10)
+    required = $false
   }
   control_center_manifest = [pscustomobject]@{
     path = $controlCenterManifestPath
     check = Test-ArtifactFresh -Path $controlCenterManifestPath -MaxAgeHours (24 * 365 * 10)
+    required = $false
     component = if ($controlCenterManifest) { $controlCenterManifest.component } else { $null }
     server_port = if ($controlCenterManifest -and $controlCenterManifest.primary_server) { $controlCenterManifest.primary_server.port } else { $null }
   }
 }
 
-$allChecks = @(
+$requiredChecks = @(
   $artifacts.system_map.check,
-  $artifacts.system_map_feed.check,
-  $artifacts.agent_registry.check,
   $artifacts.state_engine.check,
   $artifacts.observability.check,
   $artifacts.dev_agent_status.check,
-  $artifacts.verify.check,
-  $artifacts.control_menu.check,
-  $artifacts.bootstrap_runner.check,
-  $artifacts.control_center_manifest.check
+  $artifacts.verify.check
 )
 
-$status = if (@($allChecks | Where-Object { -not $_.exists }).Count -gt 0) {
+$optionalMissing = @(
+  if (-not $artifacts.system_map_feed.check.exists) { "system_map_feed" }
+  if (-not $artifacts.agent_registry.check.exists) { "agent_registry" }
+  if (-not $artifacts.release_gate.check.exists) { "release_gate" }
+  if (-not $artifacts.control_menu.check.exists) { "control_menu" }
+  if (-not $artifacts.bootstrap_runner.check.exists) { "bootstrap_runner" }
+  if (-not $artifacts.control_center_manifest.check.exists) { "control_center_manifest" }
+)
+
+$status = if (@($requiredChecks | Where-Object { -not $_.exists }).Count -gt 0) {
   "degraded"
-} elseif (@($allChecks | Where-Object { -not $_.fresh }).Count -gt 0) {
+} elseif (@($requiredChecks | Where-Object { -not $_.fresh }).Count -gt 0) {
   "stale"
 } else {
   "ok"
@@ -190,6 +212,7 @@ $payload = [pscustomobject]@{
   updated_at_utc = (Get-Date).ToUniversalTime().ToString("o")
   workspace = $Workspace
   status = $status
+  coverage_reduced = @($optionalMissing).Count -gt 0
   summary = [pscustomobject]@{
     system_map_modules = $artifacts.system_map.module_count
     system_map_dependencies = $artifacts.system_map.dependency_count
@@ -197,6 +220,7 @@ $payload = [pscustomobject]@{
     state_overall_status = $artifacts.state_engine.overall_status
     observability_last_run_id = $artifacts.observability.last_run_id
     control_center_component = $artifacts.control_center_manifest.component
+    optional_missing = $optionalMissing
   }
   artifacts = $artifacts
 }
