@@ -20,6 +20,8 @@ Der Workspace hatte keine einheitliche Foundation fuer einen selbstaufbauenden D
 - Report-Center um direkte `Manifest`, `Probe`, `Verify`, `Recovery`, `Healthcheck` und `Keys`-Zugaenge erweitert
 - Dashboard um `RUN HISTORY` mit Dev-Agent-Laufhistorie erweitert
 - Root-Refresh fuer das Control Center hinzugefuegt
+- Timeline-Filter, Limit und lesbarere Probe-Details fuer Operator-UX ergaenzt
+- `.cmd`-Starter fuer den Control-Center-Refresh hinzugefuegt
 
 ## Validierung
 

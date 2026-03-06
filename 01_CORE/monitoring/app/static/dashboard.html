@@ -60,9 +60,30 @@
         <button id="report-recovery" class="btn btn-sm">Recovery latest</button>
         <button id="report-healthcheck" class="btn btn-sm">Healthcheck latest</button>
         <button id="report-keys" class="btn btn-sm">Keys latest</button>
+        <button id="report-paths" class="btn btn-sm">Report Paths</button>
+        <button id="report-refresh" class="btn btn-sm">Refresh Reports</button>
       </div>
+      <p id="report-center-meta" class="meta-line">Last Refresh: -</p>
       <pre id="report-center-output" class="logbox">Noch keine Reports geladen.</pre>
       <h3>RUN HISTORY</h3>
+      <div class="controls">
+        <label>Filter
+          <select id="timeline-filter">
+            <option value="all">all</option>
+            <option value="ok">ok</option>
+            <option value="warn">warn</option>
+            <option value="fail">fail</option>
+            <option value="pass">pass</option>
+          </select>
+        </label>
+        <label>Limit
+          <select id="timeline-limit">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+      </div>
       <div id="timeline-output" class="timeline-board">Noch keine Laufhistorie geladen.</div>
     </section>
 

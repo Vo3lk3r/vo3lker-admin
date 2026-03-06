@@ -24,6 +24,12 @@ body {
 
 .header h1 { margin: 0; letter-spacing: 0.07em; font-size: 1.1rem; }
 
+.meta-line {
+  margin: 6px 0 10px;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -257,4 +263,27 @@ select {
   border-radius: 999px;
   padding: 2px 8px;
   background: #082215;
+}
+
+.probe-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.probe-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(31, 95, 59, 0.45);
+}
+
+.probe-path {
+  color: var(--accent);
+  min-width: 140px;
+}
+
+.probe-status {
+  min-width: 90px;
 }

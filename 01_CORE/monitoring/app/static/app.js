@@ -1,5 +1,7 @@
 const state = {
   refreshMs: 2000,
+  timelineFilter: 'all',
+  timelineLimit: 10,
 };
 
 async function fetchJson(url, options = {}) {
@@ -13,6 +15,11 @@ async function fetchJson(url, options = {}) {
 function setText(id, value) {
   const el = document.getElementById(id);
   if (el) el.textContent = value;
+}
+
+function getSelectedValue(id, fallback) {
+  const el = document.getElementById(id);
+  return el ? el.value : fallback;
 }
 
 function setChip(id, label, status) {
@@ -126,15 +133,21 @@ function formatProbeSummary(report) {
 }
 
 function renderHistoryEntries(data) {
-  const entries = Array.isArray(data.entries) ? data.entries : [];
+  const sourceEntries = Array.isArray(data.entries) ? data.entries : [];
+  const filteredEntries = state.timelineFilter === 'all'
+    ? sourceEntries
+    : sourceEntries.filter((entry) => String(entry.status || '').toLowerCase() === state.timelineFilter);
+  const entries = filteredEntries.slice(0, state.timelineLimit);
   if (!entries.length) {
     return 'Keine Laufhistorie gefunden.';
   }
   const header = `
     <div class="timeline-card status-${escapeHtml(Object.keys(data.status_counts || {})[0] || 'neutral')}">
       <div class="timeline-head">
-        <span class="timeline-pill">count ${escapeHtml(data.count || entries.length)}</span>
+        <span class="timeline-pill">count ${escapeHtml(entries.length)}</span>
         <span class="timeline-pill">latest ${escapeHtml(data.latest_updated_at_utc || '-')}</span>
+        <span class="timeline-pill">filter ${escapeHtml(state.timelineFilter)}</span>
+        <span class="timeline-pill">limit ${escapeHtml(state.timelineLimit)}</span>
         <span class="timeline-pill">status ${escapeHtml(JSON.stringify(data.status_counts || {}))}</span>
       </div>
       <div class="timeline-run">${escapeHtml(data.history_path || '-')}</div>
@@ -163,19 +176,22 @@ function renderProbeDetails(report) {
   const summary = report?.summary || {};
   const fallback = report?.fallback || {};
   const checks = Array.isArray(report?.checks) ? report.checks : [];
-  return JSON.stringify({
-    overall_status: report?.overall_status ?? null,
-    total_checks: summary.total ?? null,
-    ok_checks: summary.ok ?? null,
-    failed_checks: summary.failed ?? null,
-    failed_paths: summary.failed_paths ?? null,
-    fallback_reason: fallback.reason ?? null,
-    dependency_mismatch: fallback.dependency_mismatch ?? null,
-    server_err_seen: fallback.server_err_seen ?? null,
-    runtime_log_seen: fallback.runtime_log_seen ?? null,
-    checks,
-    report_path: report?.report_path ?? null,
-  }, null, 2);
+  const head = [
+    `overall_status: ${report?.overall_status ?? '-'}`,
+    `total_checks: ${summary.total ?? '-'}`,
+    `ok_checks: ${summary.ok ?? '-'}`,
+    `failed_checks: ${summary.failed ?? '-'}`,
+    `failed_paths: ${Array.isArray(summary.failed_paths) ? summary.failed_paths.join(', ') : '-'}`,
+    `fallback_reason: ${fallback.reason ?? '-'}`,
+    `dependency_mismatch: ${fallback.dependency_mismatch ? JSON.stringify(fallback.dependency_mismatch) : '-'}`,
+    `report_path: ${report?.report_path ?? '-'}`,
+    '',
+  ];
+  const rows = checks.map((check) => {
+    const status = check.ok ? 'ok' : 'fail';
+    return `${check.path ?? '-'} | ${status} | ${check.status_code ?? '-'}`;
+  });
+  return [...head, 'checks:', ...rows].join('\n');
 }
 
 function activateTab(tab) {
@@ -333,7 +349,9 @@ async function loadTimeline() {
   const out = document.getElementById('timeline-output');
   if (!out) return;
   try {
-    const data = await fetchJson('/api/dev-agent/history?limit=8');
+    state.timelineFilter = getSelectedValue('timeline-filter', state.timelineFilter);
+    state.timelineLimit = parseInt(getSelectedValue('timeline-limit', String(state.timelineLimit)), 10) || 10;
+    const data = await fetchJson(`/api/dev-agent/history?limit=${state.timelineLimit}`);
     out.innerHTML = renderHistoryEntries(data);
   } catch (e) {
     out.textContent = `History-Fehler: ${e.message}`;
@@ -342,6 +360,7 @@ async function loadTimeline() {
 
 async function loadReportCenter(reportType = 'all') {
   const out = document.getElementById('report-center-output');
+  const meta = document.getElementById('report-center-meta');
   if (!out) return;
   try {
     const loaders = {
@@ -355,6 +374,7 @@ async function loadReportCenter(reportType = 'all') {
     if (reportType !== 'all') {
       const data = await loaders[reportType]();
       out.textContent = reportType === 'probe' ? formatProbeSummary(data) : JSON.stringify(data, null, 2);
+      if (meta) meta.textContent = `Last Refresh: ${new Date().toISOString()} | ${reportType}`;
       return;
     }
     const [manifest, probe, verify, recovery, healthcheck, keys] = await Promise.all([
@@ -375,9 +395,15 @@ async function loadReportCenter(reportType = 'all') {
       healthcheck_report_path: healthcheck.report_path || null,
       key_health_report_path: keys.report_path || null,
     }, null, 2);
+    if (meta) meta.textContent = `Last Refresh: ${new Date().toISOString()} | all`;
   } catch (e) {
     out.textContent = `Report-Center Fehler: ${e.message}`;
+    if (meta) meta.textContent = `Last Refresh: Fehler`;
   }
+}
+
+async function showReportPaths() {
+  await loadReportCenter('all');
 }
 
 async function loadPatches() {
@@ -434,6 +460,10 @@ function wireUi() {
   document.getElementById('report-recovery').addEventListener('click', () => loadReportCenter('recovery'));
   document.getElementById('report-healthcheck').addEventListener('click', () => loadReportCenter('healthcheck'));
   document.getElementById('report-keys').addEventListener('click', () => loadReportCenter('keys'));
+  document.getElementById('report-paths').addEventListener('click', showReportPaths);
+  document.getElementById('report-refresh').addEventListener('click', () => loadReportCenter('all'));
+  document.getElementById('timeline-filter').addEventListener('change', loadTimeline);
+  document.getElementById('timeline-limit').addEventListener('change', loadTimeline);
   document.getElementById('create-task').addEventListener('click', createTask);
   document.getElementById('action-queue-worker').addEventListener('click', () => runAction('queue_worker_once'));
   document.getElementById('action-healthcheck').addEventListener('click', () => runAction('healthcheck'));
