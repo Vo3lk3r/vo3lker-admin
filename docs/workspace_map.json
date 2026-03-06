@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0.0",
+  "generated_from": [
+    "docs/INDEX.md",
+    "docs/WORKSPACE_MAP.md",
+    "01_CORE/agent_registry/data/registry_summary.json",
+    "01_CORE/state_engine/data/current_state.json",
+    "01_CORE/system_map/system_map.json"
+  ],
+  "related_docs": [
+    "docs/INDEX.md",
+    "docs/WORKSPACE_MAP.md"
+  ],
+  "workspace": {
+    "root": "C:\\Users\\volke\\Vo3lk3r",
+    "folders": [
+      {
+        "path": "01_CORE",
+        "purpose": "Core system modules, orchestration, runners, agents, observability, and business engines"
+      },
+      {
+        "path": "01_SYSTEM",
+        "purpose": "System-level configuration and local platform assets"
+      },
+      {
+        "path": "02_PROJECTS",
+        "purpose": "Project-specific workspaces and initiatives"
+      },
+      {
+        "path": "03_ARCHIVE",
+        "purpose": "Historical snapshots"
+      },
+      {
+        "path": "03_DOCS",
+        "purpose": "Older documentation set"
+      },
+      {
+        "path": "04_OUTPUT",
+        "purpose": "Primary generated reports, inventories, and task logs"
+      },
+      {
+        "path": "05_BACKUP",
+        "purpose": "Backup artifacts and restoration material"
+      },
+      {
+        "path": "05_SCRIPTS",
+        "purpose": "Operational PowerShell command surface"
+      },
+      {
+        "path": "06_REGISTRY",
+        "purpose": "Additional registry-related assets"
+      },
+      {
+        "path": "agents",
+        "purpose": "Root-level placeholder area for agents"
+      },
+      {
+        "path": "config",
+        "purpose": "Shared configuration files"
+      },
+      {
+        "path": "docs",
+        "purpose": "Current operator-facing documentation"
+      },
+      {
+        "path": "output",
+        "purpose": "Fallback generated output location"
+      },
+      {
+        "path": "telemetry",
+        "purpose": "Telemetry artifacts"
+      },
+      {
+        "path": "tools",
+        "purpose": "Health, guard, and workspace utility tooling"
+      }
+    ]
+  },
+  "control_plane": {
+    "modules": [
+      {
+        "path": "01_CORE/orchestrator",
+        "purpose": "Main coordinated system run layer"
+      },
+      {
+        "path": "01_CORE/state_engine",
+        "purpose": "Current system snapshot, state history, and module summary"
+      },
+      {
+        "path": "01_CORE/agent_registry",
+        "purpose": "Canonical agent inventory and registry summaries"
+      },
+      {
+        "path": "01_CORE/command_bus",
+        "purpose": "Safe task request queue and dispatch lifecycle"
+      },
+      {
+        "path": "01_CORE/observability",
+        "purpose": "Consolidated observability summaries and reports"
+      },
+      {
+        "path": "01_CORE/monitoring",
+        "purpose": "Dashboard and monitoring support"
+      },
+      {
+        "path": "01_CORE/control_center",
+        "purpose": "Control Center dashboard and API surface"
+      },
+      {
+        "path": "01_CORE/control_matrix",
+        "purpose": "Control Matrix operator UI"
+      }
+    ],
+    "snapshot": {
+      "agent_registry_available": true,
+      "command_bus_available": true,
+      "command_bus_status": "idle",
+      "command_bus_queue_depth": 0
+    }
+  },
+  "root_entry_scripts": [
+    "run_system.ps1",
+    "run_agent_registry.ps1",
+    "run_state_engine.ps1",
+    "run_command_bus.ps1",
+    "run_command_bus_hygiene.ps1",
+    "run_observability.ps1",
+    "run_healthcheck_hardened.ps1",
+    "run_inventory.ps1"
+  ],
+  "runner_surface": {
+    "paths": [
+      "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1",
+      "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/scripts",
+      "01_CORE/runners",
+      "01_CORE/autopilot",
+      "01_CORE/queue"
+    ],
+    "runners": [
+      {
+        "id": "automation_runner",
+        "entrypoint": "01_CORE/runners/automation_runner.ps1",
+        "role": "runner",
+        "purpose": "system runner endpoint",
+        "integration": [
+          "orchestrator_core",
+          "daily_run"
+        ]
+      },
+      {
+        "id": "codex_runner",
+        "entrypoint": "01_CORE/runners/codex_runner.ps1",
+        "role": "runner",
+        "purpose": "system runner endpoint",
+        "integration": [
+          "orchestrator_core",
+          "daily_run"
+        ]
+      },
+      {
+        "id": "patch_engine_runner",
+        "entrypoint": "01_CORE/runners/patch_engine_runner.ps1",
+        "role": "runner",
+        "purpose": "system runner endpoint",
+        "integration": [
+          "orchestrator_core",
+          "daily_run"
+        ]
+      },
+      {
+        "id": "repo_guardian_runner",
+        "entrypoint": "01_CORE/runners/repo_guardian_runner.ps1",
+        "role": "runner",
+        "purpose": "system runner endpoint",
+        "integration": [
+          "orchestrator_core",
+          "daily_run"
+        ]
+      }
+    ]
+  },
+  "agents": {
+    "primary_path": "01_CORE/agents",
+    "concrete_agents": [
+      {
+        "id": "planner_agent",
+        "source": "01_CORE/agents/planner_agent/agent.json",
+        "entrypoint": "01_CORE/agents/planner_agent/agent.py",
+        "role": "planner",
+        "purpose": "Plan and prioritize safe operations",
+        "capabilities": [
+          "healthcheck",
+          "backup",
+          "system_scan",
+          "trust_report"
+        ]
+      },
+      {
+        "id": "api_verifier_agent",
+        "source": "01_CORE/agents/api_verifier_agent/agent.json",
+        "entrypoint": "01_CORE/agents/api_verifier_agent/agent.py",
+        "role": "verifier",
+        "purpose": "API flow build+deploy test",
+        "capabilities": [
+          "healthcheck",
+          "backup"
+        ]
+      },
+      {
+        "id": "youtube_trend_agent",
+        "source": "01_CORE/agents/youtube_trend_agent.json",
+        "entrypoint": "01_CORE/agents/youtube_trend_agent.py",
+        "role": "analysis template agent",
+        "purpose": "analyze youtube trends",
+        "capabilities": [
+          "analysis",
+          "reporting"
+        ],
+        "governance": [
+          "prime_directive",
+          "reality_engine",
+          "meta_governor"
+        ]
+      }
+    ],
+    "ecosystem_modules": [
+      "agent_factory",
+      "agent_kernel",
+      "agent_runtime",
+      "agent_brain",
+      "agent_templates",
+      "agent_tests"
+    ],
+    "registry_counts": {
+      "total": 18,
+      "runtime_agents": 3,
+      "template_agents": 5,
+      "pack_roles": 5,
+      "runners": 4,
+      "factory_agents": 1
+    }
+  },
+  "business_modules": [
+    "01_CORE/content_factory",
+    "01_CORE/economy_engine",
+    "01_CORE/revenue_engine",
+    "01_CORE/business_os",
+    "01_CORE/pipelines"
+  ],
+  "artifacts": [
+    "docs/INDEX.md",
+    "01_CORE/system_map/system_map.json",
+    "04_OUTPUT/output/inventory/latest.json",
+    "01_CORE/agent_registry/data/registry_summary.json",
+    "01_CORE/state_engine/data/current_state.json"
+  ]
+}

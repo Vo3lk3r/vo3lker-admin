@@ -5,6 +5,15 @@ VO3LK3R runs as a Windows-local autonomous AI workspace inside `C:\Users\volke\V
 
 The orchestrator core is the official system entry point for coordinated health, guard, registry, inventory, and runner execution.
 
+Related navigation:
+
+- `docs/INDEX.md`
+  Main navigation page for architecture, operations, and supporting docs.
+- `docs/WORKSPACE_MAP.md`
+  Operator-facing folder, script, runner, and agent map.
+- `docs/workspace_map.json`
+  Machine-readable workspace index for tooling and structured lookup.
+
 ## Primary Flow
 Every system run follows:
 
@@ -20,6 +29,7 @@ Every system run follows:
 - `run_healthcheck_hardened.ps1`: observability baseline
 - `run_observability.ps1`: consolidated observability sync
 - `run_agent_registry.ps1`: canonical agent registry sync
+- `run_command_bus.ps1`: queue and dispatch entry point for safe task requests
 - `run_inventory.ps1`: inventory and section status
 - `run_openai_migration_preflight.ps1`: model migration drift check
 
@@ -28,6 +38,7 @@ Every system run follows:
 - `SAFETY ENGINE`: `tools\repo_guardian`, policy scripts, repo hooks
 - `OBSERVABILITY ENGINE`: `tools\healthcheck`, inventory reports, doctor reports
 - `STATE ENGINE`: `01_CORE\state_engine`
+- `COMMAND BUS`: `01_CORE\command_bus`, `01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1\vo3lkr_runner\command_bus.py`
 - `OBSERVABILITY ENGINE`: `01_CORE\observability`, `01_CORE\monitoring`
 - `AGENT REGISTRY`: `01_CORE\agent_registry`
 - `AUTOPILOT ENGINE`: `01_CORE\vo3lkr_runner_pack_BC_telemetry_trust_v1`
@@ -47,6 +58,17 @@ The orchestrator core updates:
 - `01_CORE\state_engine\data\module_status.json`
 
 These files are the lightweight SSOT for current system status until deeper engine integration is completed.
+
+The state engine also reads the latest command bus snapshot when available:
+
+- `01_CORE\command_bus\data\latest.json`
+
+The orchestrator can run the command bus in three bounded modes:
+
+- snapshot only
+- enqueue one specific task
+- dispatch one queued task
+- enqueue and dispatch one specific task
 
 The observability layer also maintains:
 

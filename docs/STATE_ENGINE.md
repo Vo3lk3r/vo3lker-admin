@@ -24,6 +24,15 @@ It consolidates orchestrator, module, and latest-run pointers into stable machin
 - `state_history.jsonl`: append-only condensed history
 - `latest.json`: pointers for consumers
 
+## Control Plane Integration
+
+The state engine also projects Phase 1 control-plane pointers when available:
+
+- latest agent registry pointer
+- latest command bus queue pointer
+- command bus queue depth
+- active command request ID
+
 ## Expected Use
 1. Run orchestrator core.
 2. Sync state engine.
