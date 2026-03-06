@@ -10,6 +10,7 @@ $PortFile = Join-Path $LogsDir "port.txt"
 $MaintenanceFile = Join-Path $LogsDir "dashboard.maintenance"
 $ServerLog = Join-Path $LogsDir "server.log"
 $ServerErrLog = Join-Path $LogsDir "server.err.log"
+$RuntimeLog = Join-Path $LogsDir "control_center_runtime.log"
 
 New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
 if (-not (Test-Path $ServerLog)) { New-Item -ItemType File -Path $ServerLog | Out-Null }
@@ -74,6 +75,30 @@ function Resolve-UvicornPidFromLog {
   return $null
 }
 
+function Resolve-AppStartupPidFromRuntimeLog {
+  if (-not (Test-Path $RuntimeLog)) {
+    return $null
+  }
+
+  try {
+    $lines = Get-Content -LiteralPath $RuntimeLog -Tail 40 -ErrorAction Stop
+    for ($i = @($lines).Count - 1; $i -ge 0; $i--) {
+      $text = [string]@($lines)[$i]
+      if ($text -notmatch '"event"\s*:\s*"app_startup"') { continue }
+      try {
+        $payload = $text | ConvertFrom-Json -ErrorAction Stop
+        if ($payload.pid -as [int] -and [int]$payload.pid -gt 0) {
+          return [int]$payload.pid
+        }
+      } catch {
+      }
+    }
+  } catch {
+  }
+
+  return $null
+}
+
 function Wait-EndpointDown {
   param(
     [int]$Port,
@@ -108,16 +133,25 @@ function Wait-EndpointDown {
 
 $portRaw = if (Test-Path $PortFile) { (Get-Content $PortFile -ErrorAction SilentlyContinue).Trim() } else { "" }
 $targetPort = if ($portRaw -match "^\d+$") { [int]$portRaw } else { 0 }
+$runtimePid = Resolve-AppStartupPidFromRuntimeLog
 $uvicornPid = Resolve-UvicornPidFromLog
 $pidRaw = if (Test-Path $PidFile) { (Get-Content $PidFile -ErrorAction SilentlyContinue).Trim() } else { "" }
 $targetPid = $null
 
 Set-MaintenanceWindow
 
+if ($runtimePid) {
+  $runtimeProc = Get-Process -Id $runtimePid -ErrorAction SilentlyContinue
+  Write-ServerLog "runtime_pid_candidate=$runtimePid alive=$([bool]$runtimeProc)"
+  if ($runtimeProc) {
+    $targetPid = $runtimePid
+  }
+}
+
 if ($uvicornPid) {
   $uvicornProc = Get-Process -Id $uvicornPid -ErrorAction SilentlyContinue
   Write-ServerLog "uvicorn_pid_candidate=$uvicornPid alive=$([bool]$uvicornProc)"
-  if ($uvicornProc) {
+  if (($null -eq $targetPid) -and $uvicornProc) {
     $targetPid = $uvicornPid
   }
 }
@@ -151,6 +185,9 @@ if ($proc) {
   $listenerPid = $null
   if ($targetPort -gt 0) {
     $listenerPid = Resolve-ListeningPid -Port $targetPort
+    if (-not $listenerPid) {
+      $listenerPid = Resolve-AppStartupPidFromRuntimeLog
+    }
     if (-not $listenerPid) {
       $listenerPid = Resolve-UvicornPidFromLog
     }
