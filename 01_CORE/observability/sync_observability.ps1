@@ -214,6 +214,54 @@ function Get-LatestCommandBusHygiene {
   }
 }
 
+function Get-AgentKernelCapabilities {
+  param([string]$WorkspaceRoot)
+  $scriptPath = Join-Path $WorkspaceRoot "01_CORE\agent_kernel\kernel_core.py"
+  if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
+    return [pscustomobject]@{
+      available = $false
+      path = $scriptPath
+      report = $null
+      error = "kernel_core_missing"
+    }
+  }
+
+  try {
+    $raw = & python $scriptPath --capabilities 2>&1
+    $exitCode = if ($null -ne $LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
+    if ($exitCode -ne 0) {
+      return [pscustomobject]@{
+        available = $false
+        path = $scriptPath
+        report = $null
+        error = ("capabilities_exit_{0}" -f $exitCode)
+      }
+    }
+    $report = ($raw | Out-String).Trim() | ConvertFrom-Json -Depth 20
+    if ($null -eq $report) {
+      return [pscustomobject]@{
+        available = $false
+        path = $scriptPath
+        report = $null
+        error = "capabilities_empty"
+      }
+    }
+    return [pscustomobject]@{
+      available = $true
+      path = $scriptPath
+      report = $report
+      error = $null
+    }
+  } catch {
+    return [pscustomobject]@{
+      available = $false
+      path = $scriptPath
+      report = $null
+      error = $_.Exception.Message
+    }
+  }
+}
+
 if (-not (Test-Path -LiteralPath $Workspace -PathType Container)) {
   throw "Workspace missing: $Workspace"
 }
@@ -260,6 +308,7 @@ $healthLatest = Get-LatestHealthcheckReport -WorkspaceRoot $Workspace
 $commandBusLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\latest.json")
 $commandBusQueue = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json")
 $commandBusHygiene = Get-LatestCommandBusHygiene -OutputBase $outputBase
+$agentKernelCapabilities = Get-AgentKernelCapabilities -WorkspaceRoot $Workspace
 $dashboardStatus = Get-DashboardStatus -WorkspaceRoot $Workspace
 
 $missingCritical = @()
@@ -274,6 +323,7 @@ if ($null -eq $registrySummary) { $missingOptional += "agent_registry_summary" }
 if ($null -eq $inventoryAggregate) { $missingOptional += "inventory_aggregate" }
 if ($null -eq $openAIReport) { $missingOptional += "openai_report" }
 if ($null -eq $commandBusLatest) { $missingOptional += "command_bus_latest" }
+if (-not $agentKernelCapabilities.available) { $missingOptional += "agent_kernel_capabilities" }
 
 $syncStatus = if ($missingCritical.Count -gt 0) { "fail" } elseif ($missingOptional.Count -gt 0) { "warn" } else { "ok" }
 $observedSystemStatus = if ($currentState -and $currentState.orchestrator) { [string]$currentState.orchestrator.overall_status } else { "unknown" }
@@ -289,6 +339,7 @@ $healthReportPath = if ($healthLatest) { $healthLatest.path } else { $null }
 $commandBusLatestPath = Join-Path $Workspace "01_CORE\command_bus\data\latest.json"
 $commandBusQueuePath = Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json"
 $commandBusHygienePath = if ($commandBusHygiene) { $commandBusHygiene.path } else { $null }
+$agentKernelCapabilitiesPath = $agentKernelCapabilities.path
 $orchestratorObservedStatus = if ($currentState) { [string]$currentState.orchestrator.overall_status } else { "unknown" }
 $healthcheckSummary = if ($healthReport) { $healthReport.summary } else { $null }
 $repoGuardianSummary = $null
@@ -308,6 +359,17 @@ $commandBusVerificationSummary = if ($currentState -and $currentState.control_pl
   $null
 }
 $commandBusHygieneSummary = if ($commandBusHygiene) { $commandBusHygiene.report } else { $null }
+$agentKernelSummary = if ($agentKernelCapabilities.available) {
+  [pscustomobject]@{
+    root = $agentKernelCapabilities.report.root
+    gateway_url = $agentKernelCapabilities.report.gateway_url
+    gateway_reachable = $agentKernelCapabilities.report.gateway_reachable
+    local_tools = $agentKernelCapabilities.report.local_tools
+    gateway_tools = $agentKernelCapabilities.report.gateway_tools
+  }
+} else {
+  $null
+}
 $commandBusQueueSummary = if ($commandBusLatest) {
   [pscustomobject]@{
     status = $commandBusLatest.status
@@ -396,6 +458,11 @@ $report = [pscustomobject]@{
     command_bus_latest = [pscustomobject]@{ available = [bool]($null -ne $commandBusLatest); path = $commandBusLatestPath }
     command_bus_queue = [pscustomobject]@{ available = [bool]($null -ne $commandBusQueue); path = $commandBusQueuePath }
     command_bus_hygiene = [pscustomobject]@{ available = [bool]($null -ne $commandBusHygiene); path = $commandBusHygienePath }
+    agent_kernel_capabilities = [pscustomobject]@{
+      available = [bool]$agentKernelCapabilities.available
+      path = $agentKernelCapabilitiesPath
+      error = $agentKernelCapabilities.error
+    }
     inventory = [pscustomobject]@{ available = [bool]($null -ne $inventoryAggregate); path = $inventoryAggregatePath }
     openai_migration = [pscustomobject]@{ available = [bool]($null -ne $openAIReport); path = $openAIReportPath }
   }
@@ -407,6 +474,7 @@ $report = [pscustomobject]@{
     command_bus_queue_summary = $commandBusQueueSummary
     command_bus_verification_summary = $commandBusVerificationSummary
     command_bus_hygiene_summary = $commandBusHygieneSummary
+    agent_kernel_capabilities = $agentKernelSummary
     inventory_summary = $inventorySummary
     inventory_section_status = $inventorySectionStatus
     openai_migration_summary = $openAIMigrationSummary
@@ -463,6 +531,7 @@ Write-JsonFile -Path $summaryJsonPath -Payload ([pscustomobject]@{
       $null
     }
   }
+  agent_kernel = $agentKernelSummary
   dashboard = $dashboardStatus
 }) -Depth 15
 Write-JsonFile -Path $compatStatusPath -Payload $compatStatus -Depth 12
@@ -518,7 +587,13 @@ Write-JsonFile -Path $latestPath -Payload ([pscustomobject]@{
   "## Dashboard",
   "- Running: $([string]$dashboardStatus.running)",
   "- Port: $([string]$dashboardStatus.port)",
-  "- URL: $([string]$dashboardStatus.dashboard_url)"
+  "- URL: $([string]$dashboardStatus.dashboard_url)",
+  "",
+  "## Agent Kernel",
+  "- Capabilities Available: $([string]$agentKernelCapabilities.available)",
+  "- Gateway Reachable: $([string]$(if ($agentKernelSummary) { $agentKernelSummary.gateway_reachable } else { $null }))",
+  "- Local Tools: $([string]$(if ($agentKernelSummary) { (@($agentKernelSummary.local_tools) -join ', ') } else { $null }))",
+  "- Gateway Tools: $([string]$(if ($agentKernelSummary) { (@($agentKernelSummary.gateway_tools) -join ', ') } else { $null }))"
 ) | Set-Content -LiteralPath $summaryPath -Encoding UTF8
 
 if ($syncStatus -eq "fail") { exit 2 }
