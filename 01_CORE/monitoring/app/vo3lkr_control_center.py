@@ -88,6 +88,7 @@ DEV_AGENT_PROBE_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_probe_latest.
 DEV_AGENT_RECOVERY_REPORT_FILE = DEV_AGENT_DATA_DIR / "recovery_report.json"
 DEV_AGENT_VERIFY_REPORT_JSON_FILE = DEV_AGENT_DATA_DIR / "verify_report.json"
 DEV_AGENT_VERIFY_REPORT_MD_FILE = DEV_AGENT_DATA_DIR / "verify_report.md"
+DEV_AGENT_HISTORY_FILE = DEV_AGENT_DATA_DIR / "history.jsonl"
 KEY_HEALTH_OUT_DIR = ROOT / "tools" / "healthcheck" / "out"
 HEALTHCHECK_REPORT_ROOTS = [
     ROOT / "04_OUTPUT" / "output" / "task_logs" / "healthcheck",
@@ -801,6 +802,28 @@ def _read_json(path: Path, default: Any) -> Any:
         return default
 
 
+def _read_json_lines(path: Path, limit: int = 10) -> list[dict[str, Any]]:
+    if limit <= 0 or not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            lines = handle.readlines()
+    except Exception:
+        return []
+    for raw_line in lines[-limit:]:
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            payload = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(payload, dict):
+            rows.append(payload)
+    return rows
+
+
 def _write_json(path: Path, value: Any) -> None:
     _resolve_under_root(path)
     path.write_text(json.dumps(value, ensure_ascii=True, indent=2), encoding="utf-8")
@@ -1147,6 +1170,56 @@ def api_recovery_latest() -> dict[str, Any]:
         "latest": latest,
         "report_json_path": str(DEV_AGENT_RECOVERY_REPORT_FILE),
         "report_json": report_json,
+    }
+
+
+@app.get("/api/manifest/latest")
+def api_manifest_latest() -> dict[str, Any]:
+    manifest = _read_json(CONTROL_CENTER_MANIFEST_FILE, {})
+    latest = _read_json(CONTROL_CENTER_MANIFEST_LATEST_FILE, {})
+    if not isinstance(manifest, dict):
+        manifest = {}
+    if not isinstance(latest, dict):
+        latest = {}
+    return {
+        "manifest_path": str(CONTROL_CENTER_MANIFEST_FILE),
+        "latest_path": str(CONTROL_CENTER_MANIFEST_LATEST_FILE),
+        "manifest": manifest,
+        "latest": latest,
+    }
+
+
+@app.get("/api/probe/latest")
+def api_probe_latest() -> dict[str, Any]:
+    payload = _read_json(DEV_AGENT_PROBE_LATEST_FILE, {})
+    if not isinstance(payload, dict):
+        payload = {}
+    payload["report_path"] = str(DEV_AGENT_PROBE_LATEST_FILE)
+    return payload
+
+
+@app.get("/api/dev-agent/history")
+def api_dev_agent_history(limit: int = Query(default=8, ge=1, le=25)) -> dict[str, Any]:
+    rows = _read_json_lines(DEV_AGENT_HISTORY_FILE, limit)
+    entries: list[dict[str, Any]] = []
+    for row in reversed(rows):
+        summary = row.get("summary") if isinstance(row.get("summary"), dict) else {}
+        entries.append(
+            {
+                "run_id": row.get("run_id"),
+                "updated_at_utc": row.get("updated_at_utc"),
+                "status": row.get("status"),
+                "system_map_modules": summary.get("system_map_modules"),
+                "system_map_dependencies": summary.get("system_map_dependencies"),
+                "registry_total_agents": summary.get("registry_total_agents"),
+                "state_overall_status": summary.get("state_overall_status"),
+                "control_center_component": summary.get("control_center_component"),
+            }
+        )
+    return {
+        "history_path": str(DEV_AGENT_HISTORY_FILE),
+        "count": len(entries),
+        "entries": entries,
     }
 
 

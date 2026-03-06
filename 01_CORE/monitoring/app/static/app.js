@@ -79,6 +79,28 @@ async function showLatestRecoveryReport() {
   }
 }
 
+async function showLatestManifestReport() {
+  const out = document.getElementById('system-output');
+  if (!out) return;
+  try {
+    const report = await fetchJson('/api/manifest/latest');
+    out.textContent = JSON.stringify(report, null, 2);
+  } catch (e) {
+    out.textContent = `Manifest-Report Fehler: ${e.message}`;
+  }
+}
+
+async function showLatestProbeReport() {
+  const out = document.getElementById('system-output');
+  if (!out) return;
+  try {
+    const report = await fetchJson('/api/probe/latest');
+    out.textContent = JSON.stringify(report, null, 2);
+  } catch (e) {
+    out.textContent = `Probe-Report Fehler: ${e.message}`;
+  }
+}
+
 function activateTab(tab) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('main .panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
@@ -198,6 +220,8 @@ async function loadControlCenter() {
     }, null, 2);
     if (reportOut) {
       reportOut.textContent = JSON.stringify({
+        manifest_latest: 'via /api/manifest/latest',
+        probe_latest: 'via /api/probe/latest',
         verify_report_md: verify.report_md || verify.report_md_path || null,
         verify_report_json: verify.report_json || verify.report_json_path || null,
         recovery_report_json: data.recovery?.report_json_path || 'C:\\Users\\volke\\Vo3lk3r\\01_CORE\\dev_agent\\data\\recovery_report.json',
@@ -216,6 +240,26 @@ async function loadControlCenter() {
     if (reportOut) {
       reportOut.textContent = `Report-Center Fehler: ${e.message}`;
     }
+  }
+}
+
+async function loadTimeline() {
+  const out = document.getElementById('timeline-output');
+  if (!out) return;
+  try {
+    const data = await fetchJson('/api/dev-agent/history?limit=8');
+    const entries = Array.isArray(data.entries) ? data.entries : [];
+    if (!entries.length) {
+      out.textContent = 'Keine Laufhistorie gefunden.';
+      return;
+    }
+    out.textContent = JSON.stringify({
+      history_path: data.history_path || null,
+      count: data.count || entries.length,
+      entries,
+    }, null, 2);
+  } catch (e) {
+    out.textContent = `History-Fehler: ${e.message}`;
   }
 }
 
@@ -274,17 +318,20 @@ function wireUi() {
   document.getElementById('action-recovery').addEventListener('click', () => runAction('dev_agent_recover'));
   document.getElementById('action-probe').addEventListener('click', () => runAction('control_center_probe'));
   document.getElementById('action-key-health').addEventListener('click', () => runAction('key_health'));
+  document.getElementById('chip-manifest').addEventListener('click', showLatestManifestReport);
   document.getElementById('chip-recovery').addEventListener('click', showLatestRecoveryReport);
   document.getElementById('chip-verify').addEventListener('click', showLatestVerifyReport);
+  document.getElementById('chip-probe').addEventListener('click', showLatestProbeReport);
   document.getElementById('chip-healthcheck').addEventListener('click', showLatestHealthcheckReport);
   document.getElementById('chip-key-health').addEventListener('click', showLatestKeyHealthReport);
 }
 
 async function init() {
   wireUi();
-  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents(), loadControlCenter()]);
+  await Promise.all([loadStatus(), loadQueue(), loadRunners(), loadPatches(), loadTrust(), loadAgents(), loadControlCenter(), loadTimeline()]);
   setInterval(loadStatus, state.refreshMs);
   setInterval(loadControlCenter, state.refreshMs * 2);
+  setInterval(loadTimeline, state.refreshMs * 4);
 }
 
 init();
