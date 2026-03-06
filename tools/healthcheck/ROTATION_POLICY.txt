@@ -1,0 +1,12 @@
+Healthcheck Log Rotation Policy
+
+Mode: report-only by default (no delete).
+Retention: 30 days.
+Candidates: generated each run in rotation_candidates.json.
+Deletion: blocked unless explicit approval token is provided.
+Required token: APPROVE_DELETE:healthcheck_log_rotation
+
+Recommended manual process:
+1) Review rotation_candidates.json in latest run.
+2) Confirm with explicit token.
+3) Perform archival or deletion in a separate approved action.

@@ -57,6 +57,12 @@ telemetry/
 01_CORE/agent_factory/deploy/auto_kill_on_error_state.json
 01_CORE/agent_factory/deploy/auto_stop_state.json
 01_CORE/acp_protocol/logs/
+01_CORE/command_bus/data/
+01_CORE/command_bus/*.log
+01_CORE/agent_kernel/*.log
+01_CORE/agent_kernel/logs/
+01_CORE/agent_kernel/memory/
+01_CORE/agent_kernel/lifecycle/agents.json
 
 # Runtime process / event files
 *.pid
