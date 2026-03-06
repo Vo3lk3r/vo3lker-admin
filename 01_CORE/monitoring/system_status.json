@@ -4,15 +4,15 @@
   },
   "RAM": {
     "total_mb": 32113,
-    "free_mb": 15985,
-    "used_mb": 16128
+    "free_mb": 15974,
+    "used_mb": 16138
   },
   "DISK": {
     "total_gb": 1877.84,
     "used_gb": 470.03,
     "free_gb": 1407.81
   },
-  "TIME": "2026-03-06T13:02:36.3209545Z",
+  "TIME": "2026-03-06T13:28:36.4897678Z",
   "observability": {
     "sync_status": "ok",
     "observed_system_status": "ok",
@@ -27,6 +27,6 @@
     "findings_total": 1,
     "dashboard_running": false,
     "dashboard_url": "http://127.0.0.1:8787/dashboard.html",
-    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260306_130236\\report.json"
+    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260306_132836\\report.json"
   }
 }

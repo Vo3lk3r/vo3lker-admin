@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "dev_agent_status_20260306_130318",
-  "updated_at_utc": "2026-03-06T13:03:18.2645267Z",
+  "run_id": "dev_agent_status_20260306_132918",
+  "updated_at_utc": "2026-03-06T13:29:18.8683080Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "status": "ok",
   "summary": {
@@ -9,7 +9,7 @@
     "system_map_dependencies": 201,
     "registry_total_agents": 18,
     "state_overall_status": "ok",
-    "observability_last_run_id": "obs_20260306_130236",
+    "observability_last_run_id": "obs_20260306_132836",
     "control_center_component": "vo3lkr_control_center"
   },
   "artifacts": {
@@ -18,7 +18,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:02:34.8604481Z"
+        "last_write_time_utc": "2026-03-06T13:28:34.9689021Z"
       },
       "module_count": 92,
       "dependency_count": 201
@@ -28,7 +28,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:02:34.8629483Z"
+        "last_write_time_utc": "2026-03-06T13:28:34.9709053Z"
       }
     },
     "agent_registry": {
@@ -36,7 +36,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:02:35.4540110Z"
+        "last_write_time_utc": "2026-03-06T13:28:35.5935009Z"
       },
       "total_agents": 18,
       "status": "ok"
@@ -46,7 +46,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:02:35.8108234Z"
+        "last_write_time_utc": "2026-03-06T13:28:35.9837008Z"
       },
       "overall_status": "ok"
     },
@@ -55,16 +55,16 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:02:40.1526021Z"
+        "last_write_time_utc": "2026-03-06T13:28:40.3245387Z"
       },
-      "last_run_id": "obs_20260306_130236"
+      "last_run_id": "obs_20260306_132836"
     },
     "dev_agent_status": {
       "path": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\dev_agent\\data\\dev_agent_status.json",
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:03:17.9890209Z"
+        "last_write_time_utc": "2026-03-06T13:29:18.5983489Z"
       }
     },
     "verify": {
@@ -72,7 +72,7 @@
       "check": {
         "exists": true,
         "fresh": true,
-        "last_write_time_utc": "2026-03-06T13:03:18.0255418Z"
+        "last_write_time_utc": "2026-03-06T13:29:18.6330074Z"
       },
       "overall_status": "pass"
     },

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-03-06T13:03:18.2977549Z",
+  "updated_at_utc": "2026-03-06T13:29:18.9032668Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "selected_steps": [
     "system_map",
@@ -66,8 +66,8 @@
     {
       "id": "dashboard_probe",
       "script": "C:\\Users\\volke\\Vo3lk3r\\run_control_center_http_probe.ps1",
-      "exit_code": 1,
-      "status": "warn"
+      "exit_code": 0,
+      "status": "ok"
     },
     {
       "id": "dev_agent_status",

@@ -1,8 +1,19 @@
 {
-  "updated_at_utc": "2026-03-06T13:17:20.5026331Z",
+  "updated_at_utc": "2026-03-06T13:29:33.3833682Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "port": 8787,
   "overall_status": "warn",
+  "summary": {
+    "total": 4,
+    "ok": 0,
+    "failed": 4,
+    "failed_paths": [
+      "/api/status",
+      "/dashboard.html",
+      "/api/dashboard",
+      "/api/control-center"
+    ]
+  },
   "checks": [
     {
       "path": "/api/status",
@@ -31,16 +42,6 @@
     "server_err_seen": true,
     "dependency_mismatch": null,
     "runtime_tail": [
-      "{\"ts\": \"2026-03-06T02:48:44+01:00\", \"event\": \"app_startup\", \"pid\": 60760}",
-      "2026-03-06T01:49:54.452590+00:00 startup pid=49024 host=127.0.0.1 port=8787",
-      "{\"ts\": \"2026-03-06T02:49:54+01:00\", \"event\": \"app_startup\", \"pid\": 49024}",
-      "2026-03-06T01:50:38.476437+00:00 startup pid=57124 host=127.0.0.1 port=8787",
-      "{\"ts\": \"2026-03-06T02:50:38+01:00\", \"event\": \"app_startup\", \"pid\": 57124}",
-      "2026-03-06T01:53:22.820775+00:00 startup pid=65444 host=127.0.0.1 port=8787",
-      "2026-03-06T01:53:22.825064+00:00 detached_child_spawned parent_pid=65444 child_pid=66344 host=127.0.0.1 port=8787",
-      "2026-03-06T01:53:22.827994+00:00 atexit pid=65444",
-      "2026-03-06T01:53:22.969489+00:00 startup pid=63804 host=127.0.0.1 port=8787",
-      "{\"ts\": \"2026-03-06T02:53:23+01:00\", \"event\": \"app_startup\", \"pid\": 63804}",
       "2026-03-06T02:02:15.907069+00:00 startup pid=49084 host=127.0.0.1 port=8787",
       "2026-03-06T02:02:15.911215+00:00 detached_child_spawned parent_pid=49084 child_pid=68184 host=127.0.0.1 port=8787",
       "2026-03-06T02:02:15.913510+00:00 atexit pid=49084",
@@ -60,10 +61,20 @@
       "2026-03-06T13:02:50.931908+00:00 detached_child_spawned parent_pid=106196 child_pid=99792 host=127.0.0.1 port=8787",
       "2026-03-06T13:02:50.934688+00:00 atexit pid=106196",
       "2026-03-06T13:02:51.075573+00:00 startup pid=109004 host=127.0.0.1 port=8787",
-      "{\"ts\": \"2026-03-06T14:02:51+01:00\", \"event\": \"app_startup\", \"pid\": 109004}"
+      "{\"ts\": \"2026-03-06T14:02:51+01:00\", \"event\": \"app_startup\", \"pid\": 109004}",
+      "2026-03-06T13:25:55.718901+00:00 startup pid=109028 host=127.0.0.1 port=8787",
+      "2026-03-06T13:25:55.723138+00:00 detached_child_spawned parent_pid=109028 child_pid=106596 host=127.0.0.1 port=8787",
+      "2026-03-06T13:25:55.726553+00:00 atexit pid=109028",
+      "2026-03-06T13:25:55.878735+00:00 startup pid=109748 host=127.0.0.1 port=8787",
+      "{\"ts\": \"2026-03-06T14:25:56+01:00\", \"event\": \"app_startup\", \"pid\": 109748}",
+      "2026-03-06T13:28:51.284417+00:00 startup pid=110308 host=127.0.0.1 port=8787",
+      "2026-03-06T13:28:51.288629+00:00 detached_child_spawned parent_pid=110308 child_pid=108020 host=127.0.0.1 port=8787",
+      "2026-03-06T13:28:51.292297+00:00 atexit pid=110308",
+      "2026-03-06T13:28:51.442422+00:00 startup pid=3288 host=127.0.0.1 port=8787",
+      "{\"ts\": \"2026-03-06T14:28:51+01:00\", \"event\": \"app_startup\", \"pid\": 3288}"
     ],
     "server_err_tail": [
-      "INFO:     Started server process [109004]",
+      "INFO:     Started server process [3288]",
       "INFO:     Waiting for application startup.",
       "INFO:     Application startup complete.",
       "INFO:     Uvicorn running on http://127.0.0.1:8787 (Press CTRL+C to quit)"
