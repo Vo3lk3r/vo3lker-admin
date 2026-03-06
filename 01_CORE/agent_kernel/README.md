@@ -25,6 +25,8 @@ Erwartung:
 
 ## Lokal Verfuegbare Tools
 
+Local Profile:
+
 Diese Tools funktionieren aktuell ohne laufenden MCP-Gateway:
 
 - `read_file`
@@ -37,6 +39,8 @@ Hinweise:
 - `browser` arbeitet im lokalen Safe-Preview-Modus und oeffnet keinen GUI-Browser
 
 ## Gateway-Erforderliche Tools
+
+Gateway Profile:
 
 Diese Tools bleiben aktuell gateway-abhaengig:
 
@@ -61,6 +65,23 @@ Das Ergebnis ist deshalb explizit:
 
 - `status = gateway_required`
 - `reason = sandbox_not_locally_supported`
+
+## Capability Model
+
+Der aktuelle `agent_kernel` unterscheidet explizit zwei Tool-Profile:
+
+- `LOCAL_TOOLS`
+  - `read_file`
+  - `filesystem`
+  - `browser`
+- `GATEWAY_TOOLS`
+  - `search`
+  - `playwright`
+  - `qdrant`
+  - `vector_query`
+  - `sandbox`
+
+Die effektive Allowlist ist die Union aus beiden Profilen.
 
 ## Root Resolution
 

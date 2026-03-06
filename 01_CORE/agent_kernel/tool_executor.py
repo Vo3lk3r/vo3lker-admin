@@ -36,6 +36,9 @@ except ImportError:
 
 class ToolExecutor:
     DEFAULT_GATEWAY_URL = "http://127.0.0.1:8797/api/mcp/run"
+    LOCAL_TOOLS = frozenset({"read_file", "filesystem", "browser"})
+    GATEWAY_TOOLS = frozenset({"search", "playwright", "qdrant", "vector_query", "sandbox"})
+    ALLOWLIST = LOCAL_TOOLS | GATEWAY_TOOLS
 
     def __init__(
         self,
@@ -45,13 +48,13 @@ class ToolExecutor:
         self.root = root.resolve()
         self.gateway_url = gateway_url or os.environ.get("VO3LKR_AGENT_KERNEL_GATEWAY", self.DEFAULT_GATEWAY_URL)
         self.policy = PolicyEngine(self.root)
-        self.allowlist = {"filesystem", "search", "playwright", "qdrant", "sandbox", "read_file", "browser", "vector_query"}
+        self.allowlist = set(self.ALLOWLIST)
 
     def _timestamp(self) -> str:
         return datetime.now(timezone.utc).isoformat()
 
     def _run_local_tool(self, tool: str, args: dict[str, Any]) -> dict[str, Any] | None:
-        if tool in {"search", "playwright", "qdrant", "vector_query"}:
+        if tool in self.GATEWAY_TOOLS - {"sandbox"}:
             return {
                 "ok": False,
                 "status": "gateway_required",
