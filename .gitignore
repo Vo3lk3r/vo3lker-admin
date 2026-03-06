@@ -90,6 +90,7 @@ coverage/
 # archives + scan artifacts
 *.zip
 *.7z
+*.dmg
 *.part*
 *.tsv
 .github/vo3lkr_full_repo_scan_pack*/
@@ -145,6 +146,9 @@ sandbox/tmp/*
 !sandbox/experiments/.gitkeep
 !sandbox/tmp/.gitkeep
 state/*.local.*
+*.pid
+*.flag
+*.jsonl
 
 # secrets hygiene
 .env
