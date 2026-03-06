@@ -57,6 +57,28 @@ async function showLatestHealthcheckReport() {
   }
 }
 
+async function showLatestVerifyReport() {
+  const out = document.getElementById('system-output');
+  if (!out) return;
+  try {
+    const report = await fetchJson('/api/verify/latest');
+    out.textContent = report.report_md || JSON.stringify(report.report_json || report, null, 2);
+  } catch (e) {
+    out.textContent = `Verify-Report Fehler: ${e.message}`;
+  }
+}
+
+async function showLatestRecoveryReport() {
+  const out = document.getElementById('system-output');
+  if (!out) return;
+  try {
+    const report = await fetchJson('/api/recovery/latest');
+    out.textContent = JSON.stringify(report.report_json || report, null, 2);
+  } catch (e) {
+    out.textContent = `Recovery-Report Fehler: ${e.message}`;
+  }
+}
+
 function activateTab(tab) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('main .panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
@@ -135,6 +157,7 @@ async function loadAgents() {
 
 async function loadControlCenter() {
   const out = document.getElementById('control-center-output');
+  const reportOut = document.getElementById('report-center-output');
   if (!out) return;
   try {
     const data = await fetchJson('/api/control-center');
@@ -149,6 +172,7 @@ async function loadControlCenter() {
     const healthcheckStatus = recovery.steps?.find?.((step) => step.id === 'healthcheck')?.status || 'n/a';
     setChip('chip-manifest', 'Manifest', latest.overall_status || null);
     setChip('chip-recovery', 'Recovery', recovery.overall_status || verify.overall_status || null);
+    setChip('chip-verify', 'Verify', verify.overall_status || null);
     setChip('chip-probe', 'Probe', probeStatus);
     setChip('chip-healthcheck', 'Healthcheck', healthcheckStatus);
     setChip('chip-key-health', 'Keys', keyHealthStatus);
@@ -172,13 +196,26 @@ async function loadControlCenter() {
       key_health_ts: keyHealth.ts ?? null,
       key_health_report_path: keyHealth.report_path ?? null,
     }, null, 2);
+    if (reportOut) {
+      reportOut.textContent = JSON.stringify({
+        verify_report_md: verify.report_md || verify.report_md_path || null,
+        verify_report_json: verify.report_json || verify.report_json_path || null,
+        recovery_report_json: data.recovery?.report_json_path || 'C:\\Users\\volke\\Vo3lk3r\\01_CORE\\dev_agent\\data\\recovery_report.json',
+        healthcheck_report: 'via /api/healthcheck/latest',
+        key_health_report: keyHealth.report_path ?? null,
+      }, null, 2);
+    }
   } catch (e) {
     out.textContent = `Fehler: ${e.message}`;
     setChip('chip-manifest', 'Manifest', 'n/a');
     setChip('chip-recovery', 'Recovery', 'n/a');
+    setChip('chip-verify', 'Verify', 'fail');
     setChip('chip-probe', 'Probe', 'n/a');
     setChip('chip-healthcheck', 'Healthcheck', 'fail');
     setChip('chip-key-health', 'Keys', 'fail');
+    if (reportOut) {
+      reportOut.textContent = `Report-Center Fehler: ${e.message}`;
+    }
   }
 }
 
@@ -237,6 +274,8 @@ function wireUi() {
   document.getElementById('action-recovery').addEventListener('click', () => runAction('dev_agent_recover'));
   document.getElementById('action-probe').addEventListener('click', () => runAction('control_center_probe'));
   document.getElementById('action-key-health').addEventListener('click', () => runAction('key_health'));
+  document.getElementById('chip-recovery').addEventListener('click', showLatestRecoveryReport);
+  document.getElementById('chip-verify').addEventListener('click', showLatestVerifyReport);
   document.getElementById('chip-healthcheck').addEventListener('click', showLatestHealthcheckReport);
   document.getElementById('chip-key-health').addEventListener('click', showLatestKeyHealthReport);
 }

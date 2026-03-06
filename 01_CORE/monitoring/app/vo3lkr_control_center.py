@@ -85,6 +85,9 @@ CONTROL_CENTER_MANIFEST_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_manif
 DEV_AGENT_RECOVERY_LATEST_FILE = DEV_AGENT_DATA_DIR / "recovery_latest.json"
 DEV_AGENT_VERIFY_LATEST_FILE = DEV_AGENT_DATA_DIR / "verify_latest.json"
 DEV_AGENT_PROBE_LATEST_FILE = DEV_AGENT_DATA_DIR / "control_center_probe_latest.json"
+DEV_AGENT_RECOVERY_REPORT_FILE = DEV_AGENT_DATA_DIR / "recovery_report.json"
+DEV_AGENT_VERIFY_REPORT_JSON_FILE = DEV_AGENT_DATA_DIR / "verify_report.json"
+DEV_AGENT_VERIFY_REPORT_MD_FILE = DEV_AGENT_DATA_DIR / "verify_report.md"
 KEY_HEALTH_OUT_DIR = ROOT / "tools" / "healthcheck" / "out"
 HEALTHCHECK_REPORT_ROOTS = [
     ROOT / "04_OUTPUT" / "output" / "task_logs" / "healthcheck",
@@ -1109,6 +1112,41 @@ def api_healthcheck_latest() -> dict[str, Any]:
     return {
         "report_path": str(report_path),
         "content": content,
+    }
+
+
+@app.get("/api/verify/latest")
+def api_verify_latest() -> dict[str, Any]:
+    latest = _read_json(DEV_AGENT_VERIFY_LATEST_FILE, {})
+    if not isinstance(latest, dict):
+        latest = {}
+    report_json = _read_json(DEV_AGENT_VERIFY_REPORT_JSON_FILE, {})
+    if not isinstance(report_json, dict):
+        report_json = {}
+    report_md = ""
+    if DEV_AGENT_VERIFY_REPORT_MD_FILE.exists():
+        report_md = DEV_AGENT_VERIFY_REPORT_MD_FILE.read_text(encoding="utf-8", errors="replace")
+    return {
+        "latest": latest,
+        "report_json_path": str(DEV_AGENT_VERIFY_REPORT_JSON_FILE),
+        "report_md_path": str(DEV_AGENT_VERIFY_REPORT_MD_FILE),
+        "report_json": report_json,
+        "report_md": report_md,
+    }
+
+
+@app.get("/api/recovery/latest")
+def api_recovery_latest() -> dict[str, Any]:
+    latest = _read_json(DEV_AGENT_RECOVERY_LATEST_FILE, {})
+    if not isinstance(latest, dict):
+        latest = {}
+    report_json = _read_json(DEV_AGENT_RECOVERY_REPORT_FILE, {})
+    if not isinstance(report_json, dict):
+        report_json = {}
+    return {
+        "latest": latest,
+        "report_json_path": str(DEV_AGENT_RECOVERY_REPORT_FILE),
+        "report_json": report_json,
     }
 
 
