@@ -232,6 +232,21 @@ function Get-PrBody {
   return ($lines -join "`n")
 }
 
+function Get-BaseBranchCandidates {
+  param($RepoApiContent)
+
+  $candidates = New-Object System.Collections.Generic.List[string]
+  if ($RepoApiContent -and $RepoApiContent.default_branch) {
+    $candidates.Add([string]$RepoApiContent.default_branch) | Out-Null
+  }
+  foreach ($fallback in @("master", "main")) {
+    if (-not $candidates.Contains($fallback)) {
+      $candidates.Add($fallback) | Out-Null
+    }
+  }
+  return @($candidates)
+}
+
 function Get-OverallStatus {
   param(
     $ApiChecks,
@@ -401,22 +416,37 @@ if ($repoApi -and $repoApi.ok -and -not [string]::IsNullOrWhiteSpace($branch)) {
 
 $createdPr = $null
 if ($CreateDraftPr -and $releaseGateStatus -eq "PASS" -and -not $existingPr -and @($apiChecks | Where-Object { $_.status -eq "BLOCK" }).Count -eq 0) {
-  $defaultBranch = if ($repoApi.content -and $repoApi.content.default_branch) { [string]$repoApi.content.default_branch } else { "main" }
   $title = Get-DefaultPrTitle -Branch $branch -ReleasePrep $releasePrep
   $body = Get-PrBody -Branch $branch -RemoteUrl $remoteUrl -ReleaseGate $releaseGate -ReleasePrep $releasePrep -HeadSha (($shaRes.output -join "").Trim())
-  $createdPrApi = Invoke-GitHubApi -Method "POST" -Path "/repos/$($repoInfo.owner)/$($repoInfo.repo)/pulls" -Token $token -Body @{
-    title = $title
-    head = $branch
-    base = $defaultBranch
-    body = $body
-    draft = $true
+  $headRef = "$($repoInfo.owner):$branch"
+  $baseCandidates = Get-BaseBranchCandidates -RepoApiContent $repoApi.content
+  $lastCreateError = $null
+  $attemptedBases = New-Object System.Collections.Generic.List[string]
+
+  foreach ($baseBranch in $baseCandidates) {
+    $attemptedBases.Add($baseBranch) | Out-Null
+    $createdPrApi = Invoke-GitHubApi -Method "POST" -Path "/repos/$($repoInfo.owner)/$($repoInfo.repo)/pulls" -Token $token -Body @{
+      title = $title
+      head = $headRef
+      base = $baseBranch
+      body = $body
+      draft = $true
+    }
+
+    if ($createdPrApi.ok) {
+      $apiChecks.Add((New-ApiCheck -Name "create_draft_pr" -Status "PASS" -Message "Draft PR created against base '$baseBranch'." -Path "/repos/$($repoInfo.owner)/$($repoInfo.repo)/pulls" -HttpStatus $createdPrApi.status_code)) | Out-Null
+      $createdPr = $createdPrApi.content
+      break
+    }
+
+    $lastCreateError = $createdPrApi
   }
 
-  if ($createdPrApi.ok) {
-    $apiChecks.Add((New-ApiCheck -Name "create_draft_pr" -Status "PASS" -Message "Draft PR created." -Path "/repos/$($repoInfo.owner)/$($repoInfo.repo)/pulls" -HttpStatus $createdPrApi.status_code)) | Out-Null
-    $createdPr = $createdPrApi.content
-  } else {
-    $apiChecks.Add((New-ApiCheck -Name "create_draft_pr" -Status "BLOCK" -Message $createdPrApi.error -Path "/repos/$($repoInfo.owner)/$($repoInfo.repo)/pulls" -HttpStatus $createdPrApi.status_code)) | Out-Null
+  if (-not $createdPr) {
+    $message = if ($lastCreateError) { $lastCreateError.error } else { "Draft PR creation failed." }
+    $message = "{0} Tried base branches: {1}." -f $message, (@($attemptedBases) -join ", ")
+    $statusCode = if ($lastCreateError) { $lastCreateError.status_code } else { 0 }
+    $apiChecks.Add((New-ApiCheck -Name "create_draft_pr" -Status "BLOCK" -Message $message -Path "/repos/$($repoInfo.owner)/$($repoInfo.repo)/pulls" -HttpStatus $statusCode)) | Out-Null
   }
 }
 
