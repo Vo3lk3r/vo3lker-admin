@@ -242,6 +242,8 @@ Default operator path:
 
 - `.\run_control_matrix_telemetry.ps1`
 - `.\run_control_matrix_telemetry.cmd`
+- `.\status_control_matrix_telemetry.ps1`
+- `.\stop_control_matrix_telemetry.ps1`
 
 Default telemetry endpoint:
 

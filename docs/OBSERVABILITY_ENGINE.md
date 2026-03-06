@@ -87,6 +87,13 @@ Default-Endpunkt:
 - PID-Datei: `01_CORE\control_matrix\monitoring\telemetry_server.pid`
 - Logs: `01_CORE\control_matrix\monitoring\telemetry_server.log` und `telemetry_server.err.log`
 
+Lifecycle-Hilfen:
+
+```powershell
+pwsh -File .\status_control_matrix_telemetry.ps1
+pwsh -File .\stop_control_matrix_telemetry.ps1
+```
+
 Fuer den normalen Host-Check der aktuellen Control-Plane-Expose reicht jetzt:
 
 ```powershell
