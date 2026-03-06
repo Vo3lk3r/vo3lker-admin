@@ -1,6 +1,71 @@
 # local/editor
 .vscode/
 
+# vo3lkr healthcheck/runtime ignores
+output/
+output/task_logs/
+output/task_logs/healthcheck/
+01_SYSTEM/SECRETS/
+tools/**/out/
+**/out/
+_INBOX/
+02_PROJECTS/
+VO3LK3R_META_CORE_PACK/
+vo3lkr_runner_pack_*/
+vo3lkr_runner_hotfix_*/
+01_CORE/monitoring/.runtime/
+
+# Python generated
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Runtime / generated data
+telemetry/
+04_OUTPUT/
+05_BACKUP/
+03_ARCHIVE/
+*.log
+*.msix
+
+# Queue / trust runtime state (not source)
+01_CORE/queue/queue.json
+01_CORE/trust/trust.json
+01_CORE/runners/runners.json
+01_CORE/monitoring/logs/
+01_CORE/monitoring/system_status.json
+01_CORE/state_engine/data/
+01_CORE/observability/data/
+01_CORE/dev_agent/data/
+01_CORE/memory/
+01_CORE/patchsets/
+01_CORE/system_map/system_map.json
+01_CORE/system_map/system_architecture.json
+01_CORE/system_map/system_audit.json
+01_CORE/governor/improvement_plan.json
+01_CORE/governor/architecture_status.json
+01_CORE/agent_brain/brain_logs/
+01_CORE/agent_brain/goal_engine/
+01_CORE/agent_brain/memory_system/
+01_CORE/agent_brain/planning_engine/
+01_CORE/agent_brain/reasoning_engine/
+01_CORE/agent_brain/reflection_engine/
+01_CORE/agent_brain/tool_intelligence/
+01_CORE/agent_brain/world_model/
+01_CORE/agent_brain/agent_coordination/
+01_CORE/agent_factory/factory.log
+01_CORE/agent_factory/activity.json
+01_CORE/agent_factory/deploy/auto_kill_on_error_state.json
+01_CORE/agent_factory/deploy/auto_stop_state.json
+01_CORE/acp_protocol/logs/
+01_CORE/command_bus/data/
+01_CORE/command_bus/*.log
+01_CORE/agent_kernel/*.log
+01_CORE/agent_kernel/logs/
+01_CORE/agent_kernel/memory/
+01_CORE/agent_kernel/lifecycle/agents.json
+
 # local artifacts
 _artifacts_*/
 _artifacts_eval_nightly/
@@ -11,13 +76,11 @@ vo3lkr.egg-info/
 # local packs (keep private/local)
 VO3LK3R_YOUTUBE_API_STARTERPACK_v1.1/
 # generated outputs / reports / artifacts
-reports/           # pipeline and test reports (never commit real data)
+reports/
 out/
-output/
 exports/
 backup/
 eval_out*/
-eval/results/      # evaluation results (never commit real data)
 eval/6a_*/
 eval/test_results*/
 coverage.xml
@@ -27,6 +90,7 @@ coverage/
 # archives + scan artifacts
 *.zip
 *.7z
+*.dmg
 *.part*
 *.tsv
 .github/vo3lkr_full_repo_scan_pack*/
@@ -43,7 +107,6 @@ venv/
 node_modules/
 dist/
 build/
-coverage/
 
 # runtime logs / registers
 01_SYSTEM/registers/*.csv
@@ -53,7 +116,6 @@ data/
 
 # local development artifacts / workspaces
 docs/_local/
-_artifacts_*/      # local artifacts, never commit
 
 # accidental boolean marker files
 /True
@@ -84,8 +146,11 @@ sandbox/tmp/*
 !sandbox/experiments/.gitkeep
 !sandbox/tmp/.gitkeep
 state/*.local.*
+*.pid
+*.flag
+*.jsonl
 
-# --- VO3LK3R secrets hygiene ---
+# secrets hygiene
 .env
 .env.*
 *.kdbx
