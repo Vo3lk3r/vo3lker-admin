@@ -12,6 +12,7 @@ ALLOWED_TASK_TYPES = {
     "self_test",
     "queue_worker_once",
     "system_scan",
+    "backup",
     "status_snapshot",
     "workflow_evidence",
     "ticket_evidence",

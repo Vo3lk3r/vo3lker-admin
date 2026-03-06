@@ -101,6 +101,20 @@ ACTION_MAP: dict[str, dict[str, Any]] = {
         "cwd": str(ROOT),
         "expected_exit_codes": [0],
     },
+    "backup": {
+        "runner_id": "automation_runner",
+        "command": [
+            "pwsh",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(ROOT / "05_SCRIPTS" / "vo3lkr_backup.ps1"),
+            "-Once",
+        ],
+        "cwd": str(ROOT),
+        "expected_exit_codes": [0],
+    },
     "status_snapshot": {
         "runner_id": "automation_runner",
         "handler": "status_snapshot",

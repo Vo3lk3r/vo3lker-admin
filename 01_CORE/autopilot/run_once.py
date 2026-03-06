@@ -88,6 +88,7 @@ def _verification_mode(task_type: str) -> str:
         "self_test": "runner_self_test",
         "queue_worker_once": "log_append",
         "system_scan": "state_engine_report",
+        "backup": "backup_report",
         "status_snapshot": "status_snapshot",
         "workflow_evidence": "workflow_evidence",
         "ticket_evidence": "ticket_evidence",

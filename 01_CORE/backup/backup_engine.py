@@ -91,6 +91,7 @@ def create_backup() -> dict[str, Any]:
     zip_path = destination / f"backup_{timestamp}.zip"
 
     file_count = 0
+    skipped_files: list[dict[str, str]] = []
     with ZipFile(zip_path, mode="w", compression=ZIP_DEFLATED) as archive:
         for item in source.rglob("*"):
             if not item.is_file():
@@ -98,8 +99,13 @@ def create_backup() -> dict[str, Any]:
             if _is_excluded(source, item):
                 continue
             arcname = str(item.relative_to(source)).replace("\\", "/")
-            archive.write(item, arcname=arcname)
-            file_count += 1
+            try:
+                archive.write(item, arcname=arcname)
+                file_count += 1
+            except PermissionError as exc:
+                skipped_files.append({"path": str(item), "reason": "permission_denied", "detail": str(exc)})
+            except OSError as exc:
+                skipped_files.append({"path": str(item), "reason": "os_error", "detail": str(exc)})
 
     result = {
         "time": _now_iso8601(),
@@ -108,6 +114,7 @@ def create_backup() -> dict[str, Any]:
         "backup_file": str(zip_path),
         "status": "success",
         "files": file_count,
+        "skipped_files": skipped_files,
     }
     _append_json_log(result)
     _append_text_log("backup_created", result)

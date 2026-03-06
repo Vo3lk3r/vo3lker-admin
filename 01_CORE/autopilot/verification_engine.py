@@ -10,6 +10,7 @@ PORT_FILE = ROOT / "01_CORE" / "monitoring" / "logs" / "port.txt"
 STATE_ENGINE_CURRENT = ROOT / "01_CORE" / "state_engine" / "data" / "current_state.json"
 TICKETS_FILE = ROOT / "01_CORE" / "civilization" / "tickets" / "tickets.json"
 WORKFLOWS_FILE = ROOT / "01_CORE" / "civilization" / "workflows" / "workflows.json"
+BACKUP_LOG_FILE = ROOT / "01_CORE" / "monitoring" / "logs" / "backup.log"
 
 
 def _http_200(url: str) -> tuple[bool, int]:
@@ -99,6 +100,18 @@ def verify_task(task: dict, execution: dict) -> dict:
             "exit_code": exit_code,
             "current_state": str(STATE_ENGINE_CURRENT),
             "current_state_exists": state_exists,
+        }
+
+    if task_type == "backup":
+        tail = BACKUP_LOG_FILE.read_text(encoding="utf-8", errors="replace")[-4000:] if BACKUP_LOG_FILE.exists() else ""
+        backup_logged = "backup_created" in tail and "backup_script_run" in tail
+        return {
+            "ok": exit_code == 0 and backup_logged,
+            "mode": "backup_report",
+            "exit_code": exit_code,
+            "backup_log": str(BACKUP_LOG_FILE),
+            "backup_log_exists": BACKUP_LOG_FILE.exists(),
+            "backup_logged": backup_logged,
         }
 
     if task_type == "status_snapshot":

@@ -96,6 +96,7 @@
             "runner_self_test",
             "log_append",
             "state_engine_report",
+            "backup_report",
             "status_snapshot",
             "workflow_evidence",
             "ticket_evidence",
