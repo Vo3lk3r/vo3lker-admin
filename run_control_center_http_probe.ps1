@@ -125,6 +125,12 @@ $payload = [pscustomobject]@{
   workspace = $workspace
   port = $port
   overall_status = $overall
+  summary = [pscustomobject]@{
+    total = @($results).Count
+    ok = @($results | Where-Object { $_.ok }).Count
+    failed = @($results | Where-Object { -not $_.ok }).Count
+    failed_paths = @($results | Where-Object { -not $_.ok } | ForEach-Object { $_.path })
+  }
   checks = $results
   fallback = [pscustomobject]@{
     reason = $fallbackReason

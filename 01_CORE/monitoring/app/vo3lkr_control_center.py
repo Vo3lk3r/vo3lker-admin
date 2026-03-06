@@ -1007,6 +1007,23 @@ def api_status() -> dict[str, Any]:
     }
 
 
+@app.get("/api/dashboard")
+def api_dashboard() -> dict[str, Any]:
+    status = api_status()
+    queue = api_queue()
+    runners = api_runners()
+    trust = api_trust()
+    control_center = api_control_center()
+    return {
+        "status": "ok",
+        "system": status,
+        "queue": queue,
+        "runners": runners,
+        "trust": trust,
+        "control_center": control_center,
+    }
+
+
 @app.get("/api/control-center")
 def api_control_center() -> dict[str, Any]:
     manifest = _read_json(CONTROL_CENTER_MANIFEST_FILE, {})
