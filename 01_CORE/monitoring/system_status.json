@@ -4,29 +4,29 @@
   },
   "RAM": {
     "total_mb": 32113,
-    "free_mb": 16538,
-    "used_mb": 15575
+    "free_mb": 14326,
+    "used_mb": 17787
   },
   "DISK": {
     "total_gb": 1877.84,
-    "used_gb": 462.44,
-    "free_gb": 1415.4
+    "used_gb": 470.01,
+    "free_gb": 1407.83
   },
-  "TIME": "2026-03-05T23:22:03.9640967Z",
+  "TIME": "2026-03-06T12:45:00.5443159Z",
   "observability": {
     "sync_status": "ok",
     "observed_system_status": "ok",
     "module_summary": {
       "total": 10,
-      "pass": 3,
+      "pass": 1,
       "warn": 0,
       "fail": 0,
-      "skipped": 7,
-      "unknown": 0
+      "skipped": 8,
+      "unknown": 1
     },
     "findings_total": 2,
     "dashboard_running": false,
-    "dashboard_url": "http://127.0.0.1:8792/dashboard.html",
-    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260305_232203\\report.json"
+    "dashboard_url": null,
+    "latest_report": "C:\\Users\\volke\\Vo3lk3r\\04_OUTPUT\\output\\system_reports\\observability\\obs_20260306_124500\\report.json"
   }
 }

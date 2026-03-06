@@ -86,8 +86,8 @@
       {
         "name": "agent_kernel",
         "path": "01_CORE/agent_kernel",
-        "file_count": 22,
-        "python_files": 8,
+        "file_count": 27,
+        "python_files": 10,
         "powershell_files": 0,
         "submodules": [
           "01_CORE/agent_kernel/__pycache__",
@@ -108,10 +108,13 @@
       {
         "name": "agent_registry",
         "path": "01_CORE/agent_registry",
-        "file_count": 9,
-        "python_files": 5,
-        "powershell_files": 0,
-        "submodules": [],
+        "file_count": 36,
+        "python_files": 14,
+        "powershell_files": 1,
+        "submodules": [
+          "01_CORE/agent_registry/__pycache__",
+          "01_CORE/agent_registry/data"
+        ],
         "tags": [
           "agents"
         ]
@@ -233,18 +236,19 @@
       {
         "name": "autopilot",
         "path": "01_CORE/autopilot",
-        "file_count": 28,
-        "python_files": 12,
+        "file_count": 55,
+        "python_files": 24,
         "powershell_files": 0,
         "submodules": [
-          "01_CORE/autopilot/__pycache__"
+          "01_CORE/autopilot/__pycache__",
+          "01_CORE/autopilot/data"
         ],
         "tags": []
       },
       {
         "name": "backup",
         "path": "01_CORE/backup",
-        "file_count": 7,
+        "file_count": 8,
         "python_files": 3,
         "powershell_files": 0,
         "submodules": [
@@ -309,6 +313,18 @@
         "tags": []
       },
       {
+        "name": "command_bus",
+        "path": "01_CORE/command_bus",
+        "file_count": 44,
+        "python_files": 13,
+        "powershell_files": 1,
+        "submodules": [
+          "01_CORE/command_bus/__pycache__",
+          "01_CORE/command_bus/data"
+        ],
+        "tags": []
+      },
+      {
         "name": "command_language",
         "path": "01_CORE/command_language",
         "file_count": 18,
@@ -328,20 +344,21 @@
       {
         "name": "content_factory",
         "path": "01_CORE/content_factory",
-        "file_count": 12,
-        "python_files": 4,
+        "file_count": 42,
+        "python_files": 14,
         "powershell_files": 0,
         "submodules": [
           "01_CORE/content_factory/__pycache__",
-          "01_CORE/content_factory/logs"
+          "01_CORE/content_factory/logs",
+          "01_CORE/content_factory/output"
         ],
         "tags": []
       },
       {
         "name": "content_intelligence",
         "path": "01_CORE/content_intelligence",
-        "file_count": 21,
-        "python_files": 10,
+        "file_count": 42,
+        "python_files": 20,
         "powershell_files": 0,
         "submodules": [
           "01_CORE/content_intelligence/__pycache__",
@@ -387,9 +404,9 @@
       {
         "name": "control_matrix",
         "path": "01_CORE/control_matrix",
-        "file_count": 36,
+        "file_count": 39,
         "python_files": 3,
-        "powershell_files": 0,
+        "powershell_files": 1,
         "submodules": [
           "01_CORE/control_matrix/__pycache__",
           "01_CORE/control_matrix/activity_stream",
@@ -425,6 +442,19 @@
         "tags": []
       },
       {
+        "name": "dev_agent",
+        "path": "01_CORE/dev_agent",
+        "file_count": 15,
+        "python_files": 0,
+        "powershell_files": 1,
+        "submodules": [
+          "01_CORE/dev_agent/data"
+        ],
+        "tags": [
+          "agents"
+        ]
+      },
+      {
         "name": "distribution",
         "path": "01_CORE/distribution",
         "file_count": 21,
@@ -454,6 +484,39 @@
         "python_files": 10,
         "powershell_files": 0,
         "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "economy_engine",
+        "path": "01_CORE/economy_engine",
+        "file_count": 23,
+        "python_files": 11,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/economy_engine/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "event_bus",
+        "path": "01_CORE/event_bus",
+        "file_count": 22,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/event_bus/__pycache__"
+        ],
+        "tags": []
+      },
+      {
+        "name": "governance",
+        "path": "01_CORE/governance",
+        "file_count": 23,
+        "python_files": 11,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/governance/__pycache__"
+        ],
         "tags": []
       },
       {
@@ -548,8 +611,8 @@
       {
         "name": "market_intelligence",
         "path": "01_CORE/market_intelligence",
-        "file_count": 22,
-        "python_files": 10,
+        "file_count": 41,
+        "python_files": 19,
         "powershell_files": 0,
         "submodules": [
           "01_CORE/market_intelligence/__pycache__",
@@ -605,11 +668,12 @@
       {
         "name": "memory",
         "path": "01_CORE/memory",
-        "file_count": 27,
-        "python_files": 8,
+        "file_count": 43,
+        "python_files": 15,
         "powershell_files": 0,
         "submodules": [
-          "01_CORE/memory/__pycache__"
+          "01_CORE/memory/__pycache__",
+          "01_CORE/memory/data"
         ],
         "tags": [
           "memory"
@@ -661,13 +725,15 @@
       {
         "name": "monitoring",
         "path": "01_CORE/monitoring",
-        "file_count": 133,
-        "python_files": 2,
-        "powershell_files": 18,
+        "file_count": 930,
+        "python_files": 343,
+        "powershell_files": 20,
         "submodules": [
+          "01_CORE/monitoring/.runtime",
           "01_CORE/monitoring/__pycache__",
           "01_CORE/monitoring/app",
           "01_CORE/monitoring/data",
+          "01_CORE/monitoring/deps",
           "01_CORE/monitoring/logs",
           "01_CORE/monitoring/scripts"
         ],
@@ -678,10 +744,13 @@
       {
         "name": "observability",
         "path": "01_CORE/observability",
-        "file_count": 9,
-        "python_files": 8,
-        "powershell_files": 0,
-        "submodules": [],
+        "file_count": 33,
+        "python_files": 15,
+        "powershell_files": 1,
+        "submodules": [
+          "01_CORE/observability/__pycache__",
+          "01_CORE/observability/data"
+        ],
         "tags": []
       },
       {
@@ -699,9 +768,9 @@
       {
         "name": "orchestrator",
         "path": "01_CORE/orchestrator",
-        "file_count": 67,
+        "file_count": 70,
         "python_files": 30,
-        "powershell_files": 0,
+        "powershell_files": 1,
         "submodules": [
           "01_CORE/orchestrator/__pycache__",
           "01_CORE/orchestrator/agent_selector",
@@ -828,6 +897,17 @@
         "tags": []
       },
       {
+        "name": "query_bus",
+        "path": "01_CORE/query_bus",
+        "file_count": 21,
+        "python_files": 10,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/query_bus/__pycache__"
+        ],
+        "tags": []
+      },
+      {
         "name": "queue",
         "path": "01_CORE/queue",
         "file_count": 4,
@@ -928,10 +1008,13 @@
       {
         "name": "sandbox",
         "path": "01_CORE/sandbox",
-        "file_count": 5,
-        "python_files": 0,
+        "file_count": 23,
+        "python_files": 8,
         "powershell_files": 3,
-        "submodules": [],
+        "submodules": [
+          "01_CORE/sandbox/__pycache__",
+          "01_CORE/sandbox/data"
+        ],
         "tags": []
       },
       {
@@ -966,12 +1049,35 @@
         ]
       },
       {
+        "name": "state_engine",
+        "path": "01_CORE/state_engine",
+        "file_count": 31,
+        "python_files": 10,
+        "powershell_files": 1,
+        "submodules": [
+          "01_CORE/state_engine/__pycache__",
+          "01_CORE/state_engine/data"
+        ],
+        "tags": []
+      },
+      {
         "name": "strategy",
         "path": "01_CORE/strategy",
-        "file_count": 20,
+        "file_count": 27,
         "python_files": 10,
         "powershell_files": 0,
         "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "strategy_engine",
+        "path": "01_CORE/strategy_engine",
+        "file_count": 23,
+        "python_files": 11,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/strategy_engine/__pycache__"
+        ],
         "tags": []
       },
       {
@@ -995,7 +1101,7 @@
       {
         "name": "system_map",
         "path": "01_CORE/system_map",
-        "file_count": 40,
+        "file_count": 44,
         "python_files": 15,
         "powershell_files": 0,
         "submodules": [
@@ -1012,6 +1118,18 @@
         "python_files": 6,
         "powershell_files": 0,
         "submodules": [],
+        "tags": []
+      },
+      {
+        "name": "tool_execution",
+        "path": "01_CORE/tool_execution",
+        "file_count": 23,
+        "python_files": 11,
+        "powershell_files": 0,
+        "submodules": [
+          "01_CORE/tool_execution/__pycache__",
+          "01_CORE/tool_execution/data"
+        ],
         "tags": []
       },
       {
@@ -1037,9 +1155,9 @@
       {
         "name": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
         "path": "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1",
-        "file_count": 350,
-        "python_files": 28,
-        "powershell_files": 21,
+        "file_count": 358,
+        "python_files": 30,
+        "powershell_files": 22,
         "submodules": [
           "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/.venv",
           "01_CORE/vo3lkr_runner_pack_BC_telemetry_trust_v1/01_core",
@@ -1104,7 +1222,7 @@
         "tags": []
       }
     ],
-    "count": 83
+    "count": 92
   },
   "dependencies": {
     "dependencies": [
@@ -1189,8 +1307,8 @@
         "type": "import_hint"
       },
       {
-        "from": "agent_registry",
-        "to": "agents",
+        "from": "agent_kernel",
+        "to": "tool_execution",
         "type": "import_hint"
       },
       {
@@ -1285,7 +1403,17 @@
       },
       {
         "from": "autonomy",
+        "to": "strategy_engine",
+        "type": "import_hint"
+      },
+      {
+        "from": "autonomy",
         "to": "ops",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "workflow",
         "type": "import_hint"
       },
       {
@@ -1311,6 +1439,31 @@
       {
         "from": "autopilot",
         "to": "task_queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "backup",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "state_engine",
+        "type": "import_hint"
+      },
+      {
+        "from": "autopilot",
+        "to": "trust",
         "type": "import_hint"
       },
       {
@@ -1340,6 +1493,11 @@
       },
       {
         "from": "civilization",
+        "to": "governance",
+        "type": "import_hint"
+      },
+      {
+        "from": "civilization",
         "to": "queue",
         "type": "import_hint"
       },
@@ -1351,6 +1509,11 @@
       {
         "from": "civilization",
         "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "command_bus",
+        "to": "tools",
         "type": "import_hint"
       },
       {
@@ -1375,7 +1538,22 @@
       },
       {
         "from": "content_factory",
+        "to": "scripts",
+        "type": "import_hint"
+      },
+      {
+        "from": "content_factory",
         "to": "orchestrator",
+        "type": "import_hint"
+      },
+      {
+        "from": "content_intelligence",
+        "to": "aos",
+        "type": "import_hint"
+      },
+      {
+        "from": "content_intelligence",
+        "to": "planner",
         "type": "import_hint"
       },
       {
@@ -1416,6 +1594,21 @@
       {
         "from": "doctor",
         "to": "runners",
+        "type": "import_hint"
+      },
+      {
+        "from": "economy_engine",
+        "to": "economy",
+        "type": "import_hint"
+      },
+      {
+        "from": "event_bus",
+        "to": "queue",
+        "type": "import_hint"
+      },
+      {
+        "from": "governance",
+        "to": "trust",
         "type": "import_hint"
       },
       {
@@ -1499,8 +1692,28 @@
         "type": "import_hint"
       },
       {
+        "from": "market_intelligence",
+        "to": "scoring",
+        "type": "import_hint"
+      },
+      {
         "from": "mcp_supernode",
         "to": "context",
+        "type": "import_hint"
+      },
+      {
+        "from": "memory",
+        "to": "agents",
+        "type": "import_hint"
+      },
+      {
+        "from": "memory",
+        "to": "monitoring",
+        "type": "import_hint"
+      },
+      {
+        "from": "memory",
+        "to": "ops",
         "type": "import_hint"
       },
       {
@@ -1556,6 +1769,11 @@
       {
         "from": "monitoring",
         "to": "guardian",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "observability",
         "type": "import_hint"
       },
       {
@@ -1630,6 +1848,11 @@
       },
       {
         "from": "monitoring",
+        "to": "governance",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
         "to": "memory",
         "type": "import_hint"
       },
@@ -1656,6 +1879,46 @@
       {
         "from": "monitoring",
         "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "tools",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "context",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "prompts",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "writing",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "scripts",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "release",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "ops",
+        "type": "import_hint"
+      },
+      {
+        "from": "monitoring",
+        "to": "distribution",
         "type": "import_hint"
       },
       {
@@ -1785,6 +2048,11 @@
       },
       {
         "from": "reality_engine",
+        "to": "strategy_engine",
+        "type": "import_hint"
+      },
+      {
+        "from": "reality_engine",
         "to": "trust",
         "type": "import_hint"
       },
@@ -1834,6 +2102,26 @@
         "type": "import_hint"
       },
       {
+        "from": "sandbox",
+        "to": "orchestrator",
+        "type": "import_hint"
+      },
+      {
+        "from": "strategy_engine",
+        "to": "memory",
+        "type": "import_hint"
+      },
+      {
+        "from": "strategy_engine",
+        "to": "planner",
+        "type": "import_hint"
+      },
+      {
+        "from": "strategy_engine",
+        "to": "strategy",
+        "type": "import_hint"
+      },
+      {
         "from": "system_consciousness",
         "to": "decisions",
         "type": "import_hint"
@@ -1879,8 +2167,23 @@
         "type": "import_hint"
       },
       {
+        "from": "tool_execution",
+        "to": "tools",
+        "type": "import_hint"
+      },
+      {
         "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
         "to": "trust",
+        "type": "import_hint"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "command_bus",
+        "type": "import_hint"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "queue",
         "type": "import_hint"
       },
       {
@@ -1910,6 +2213,11 @@
       },
       {
         "from": "world_model",
+        "to": "state_engine",
+        "type": "import_hint"
+      },
+      {
+        "from": "world_model",
         "to": "queue",
         "type": "import_hint"
       },
@@ -1924,7 +2232,7 @@
         "type": "import_hint"
       }
     ],
-    "count": 163
+    "count": 201
   },
   "architecture": {
     "layers": {
@@ -1977,13 +2285,18 @@
         "brain",
         "civilization",
         "cluster",
+        "command_bus",
         "command_language",
         "context",
         "control_matrix",
         "data_flywheel",
         "decisions",
+        "dev_agent",
         "doctor",
         "economy",
+        "economy_engine",
+        "event_bus",
+        "governance",
         "incident",
         "learning",
         "mcp",
@@ -2002,6 +2315,7 @@
         "prompt_registry",
         "prompts",
         "publishing",
+        "query_bus",
         "queue",
         "reality_engine",
         "reasoning",
@@ -2013,29 +2327,40 @@
         "sandbox",
         "scoring",
         "scripts",
+        "state_engine",
         "strategy",
+        "strategy_engine",
         "system_consciousness",
         "task_queue",
+        "tool_execution",
         "tools",
         "workflow",
         "world_model",
         "writing"
       ]
     },
-    "dependency_count": 163
+    "dependency_count": 201
   },
   "workflows": {
     "nodes": [
+      "economy_engine",
       "growth_engine",
       "orchestrator",
       "planner",
       "queue",
       "reality_engine",
       "revenue_engine",
+      "state_engine",
+      "strategy_engine",
       "task_queue",
       "workflow"
     ],
     "edges": [
+      {
+        "from": "economy_engine",
+        "to": "growth_engine",
+        "type": "sequence"
+      },
       {
         "from": "growth_engine",
         "to": "orchestrator",
@@ -2063,6 +2388,16 @@
       },
       {
         "from": "revenue_engine",
+        "to": "state_engine",
+        "type": "sequence"
+      },
+      {
+        "from": "state_engine",
+        "to": "strategy_engine",
+        "type": "sequence"
+      },
+      {
+        "from": "strategy_engine",
         "to": "task_queue",
         "type": "sequence"
       },
@@ -2110,9 +2445,13 @@
       {
         "module": "agents",
         "path": "01_CORE/agents"
+      },
+      {
+        "module": "dev_agent",
+        "path": "01_CORE/dev_agent"
       }
     ],
-    "count": 9
+    "count": 10
   },
   "data_flows": {
     "flows": [
@@ -2125,6 +2464,11 @@
         "from": "content_factory",
         "to": "distribution",
         "payload": "insights"
+      },
+      {
+        "from": "economy_engine",
+        "to": "growth_engine",
+        "payload": "workflow_step"
       },
       {
         "from": "growth_engine",
@@ -2144,11 +2488,6 @@
       {
         "from": "queue",
         "to": "reality_engine",
-        "payload": "workflow_step"
-      },
-      {
-        "from": "reality_engine",
-        "to": "revenue_engine",
         "payload": "workflow_step"
       }
     ],
@@ -2237,6 +2576,10 @@
         "type": "module"
       },
       {
+        "id": "command_bus",
+        "type": "module"
+      },
+      {
         "id": "command_language",
         "type": "module"
       },
@@ -2273,6 +2616,10 @@
         "type": "module"
       },
       {
+        "id": "dev_agent",
+        "type": "module"
+      },
+      {
         "id": "distribution",
         "type": "module"
       },
@@ -2282,6 +2629,18 @@
       },
       {
         "id": "economy",
+        "type": "module"
+      },
+      {
+        "id": "economy_engine",
+        "type": "module"
+      },
+      {
+        "id": "event_bus",
+        "type": "module"
+      },
+      {
+        "id": "governance",
         "type": "module"
       },
       {
@@ -2397,6 +2756,10 @@
         "type": "module"
       },
       {
+        "id": "query_bus",
+        "type": "module"
+      },
+      {
         "id": "queue",
         "type": "module"
       },
@@ -2449,7 +2812,15 @@
         "type": "module"
       },
       {
+        "id": "state_engine",
+        "type": "module"
+      },
+      {
         "id": "strategy",
+        "type": "module"
+      },
+      {
+        "id": "strategy_engine",
         "type": "module"
       },
       {
@@ -2462,6 +2833,10 @@
       },
       {
         "id": "task_queue",
+        "type": "module"
+      },
+      {
+        "id": "tool_execution",
         "type": "module"
       },
       {
@@ -2571,8 +2946,8 @@
         "type": "dependency"
       },
       {
-        "from": "agent_registry",
-        "to": "agents",
+        "from": "agent_kernel",
+        "to": "tool_execution",
         "type": "dependency"
       },
       {
@@ -2667,7 +3042,17 @@
       },
       {
         "from": "autonomy",
+        "to": "strategy_engine",
+        "type": "dependency"
+      },
+      {
+        "from": "autonomy",
         "to": "ops",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "workflow",
         "type": "dependency"
       },
       {
@@ -2693,6 +3078,31 @@
       {
         "from": "autopilot",
         "to": "task_queue",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "backup",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "state_engine",
+        "type": "dependency"
+      },
+      {
+        "from": "autopilot",
+        "to": "trust",
         "type": "dependency"
       },
       {
@@ -2722,6 +3132,11 @@
       },
       {
         "from": "civilization",
+        "to": "governance",
+        "type": "dependency"
+      },
+      {
+        "from": "civilization",
         "to": "queue",
         "type": "dependency"
       },
@@ -2733,6 +3148,11 @@
       {
         "from": "civilization",
         "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "command_bus",
+        "to": "tools",
         "type": "dependency"
       },
       {
@@ -2757,7 +3177,22 @@
       },
       {
         "from": "content_factory",
+        "to": "scripts",
+        "type": "dependency"
+      },
+      {
+        "from": "content_factory",
         "to": "orchestrator",
+        "type": "dependency"
+      },
+      {
+        "from": "content_intelligence",
+        "to": "aos",
+        "type": "dependency"
+      },
+      {
+        "from": "content_intelligence",
+        "to": "planner",
         "type": "dependency"
       },
       {
@@ -2798,6 +3233,21 @@
       {
         "from": "doctor",
         "to": "runners",
+        "type": "dependency"
+      },
+      {
+        "from": "economy_engine",
+        "to": "economy",
+        "type": "dependency"
+      },
+      {
+        "from": "event_bus",
+        "to": "queue",
+        "type": "dependency"
+      },
+      {
+        "from": "governance",
+        "to": "trust",
         "type": "dependency"
       },
       {
@@ -2881,8 +3331,28 @@
         "type": "dependency"
       },
       {
+        "from": "market_intelligence",
+        "to": "scoring",
+        "type": "dependency"
+      },
+      {
         "from": "mcp_supernode",
         "to": "context",
+        "type": "dependency"
+      },
+      {
+        "from": "memory",
+        "to": "agents",
+        "type": "dependency"
+      },
+      {
+        "from": "memory",
+        "to": "monitoring",
+        "type": "dependency"
+      },
+      {
+        "from": "memory",
+        "to": "ops",
         "type": "dependency"
       },
       {
@@ -2938,6 +3408,11 @@
       {
         "from": "monitoring",
         "to": "guardian",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "observability",
         "type": "dependency"
       },
       {
@@ -3012,6 +3487,11 @@
       },
       {
         "from": "monitoring",
+        "to": "governance",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
         "to": "memory",
         "type": "dependency"
       },
@@ -3038,6 +3518,46 @@
       {
         "from": "monitoring",
         "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "tools",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "context",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "prompts",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "writing",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "scripts",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "release",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "ops",
+        "type": "dependency"
+      },
+      {
+        "from": "monitoring",
+        "to": "distribution",
         "type": "dependency"
       },
       {
@@ -3167,6 +3687,11 @@
       },
       {
         "from": "reality_engine",
+        "to": "strategy_engine",
+        "type": "dependency"
+      },
+      {
+        "from": "reality_engine",
         "to": "trust",
         "type": "dependency"
       },
@@ -3216,6 +3741,26 @@
         "type": "dependency"
       },
       {
+        "from": "sandbox",
+        "to": "orchestrator",
+        "type": "dependency"
+      },
+      {
+        "from": "strategy_engine",
+        "to": "memory",
+        "type": "dependency"
+      },
+      {
+        "from": "strategy_engine",
+        "to": "planner",
+        "type": "dependency"
+      },
+      {
+        "from": "strategy_engine",
+        "to": "strategy",
+        "type": "dependency"
+      },
+      {
         "from": "system_consciousness",
         "to": "decisions",
         "type": "dependency"
@@ -3261,8 +3806,23 @@
         "type": "dependency"
       },
       {
+        "from": "tool_execution",
+        "to": "tools",
+        "type": "dependency"
+      },
+      {
         "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
         "to": "trust",
+        "type": "dependency"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "command_bus",
+        "type": "dependency"
+      },
+      {
+        "from": "vo3lkr_runner_pack_BC_telemetry_trust_v1",
+        "to": "queue",
         "type": "dependency"
       },
       {
@@ -3292,6 +3852,11 @@
       },
       {
         "from": "world_model",
+        "to": "state_engine",
+        "type": "dependency"
+      },
+      {
+        "from": "world_model",
         "to": "queue",
         "type": "dependency"
       },
@@ -3304,6 +3869,11 @@
         "from": "world_model",
         "to": "trust",
         "type": "dependency"
+      },
+      {
+        "from": "economy_engine",
+        "to": "growth_engine",
+        "type": "workflow"
       },
       {
         "from": "growth_engine",
@@ -3332,6 +3902,16 @@
       },
       {
         "from": "revenue_engine",
+        "to": "state_engine",
+        "type": "workflow"
+      },
+      {
+        "from": "state_engine",
+        "to": "strategy_engine",
+        "type": "workflow"
+      },
+      {
+        "from": "strategy_engine",
         "to": "task_queue",
         "type": "workflow"
       },
@@ -3349,6 +3929,11 @@
         "from": "content_factory",
         "to": "distribution",
         "type": "data:insights"
+      },
+      {
+        "from": "economy_engine",
+        "to": "growth_engine",
+        "type": "data:workflow_step"
       },
       {
         "from": "growth_engine",
@@ -3369,22 +3954,17 @@
         "from": "queue",
         "to": "reality_engine",
         "type": "data:workflow_step"
-      },
-      {
-        "from": "reality_engine",
-        "to": "revenue_engine",
-        "type": "data:workflow_step"
       }
     ],
-    "node_count": 83,
-    "edge_count": 177
+    "node_count": 92,
+    "edge_count": 218
   },
   "analysis": {
-    "module_count": 83,
-    "dependency_count": 163,
-    "graph_edges": 177,
-    "agent_modules": 9,
-    "dependency_density": 1.96,
+    "module_count": 92,
+    "dependency_count": 201,
+    "graph_edges": 218,
+    "agent_modules": 10,
+    "dependency_density": 2.18,
     "complexity": "medium"
   },
   "exports": {
@@ -3392,5 +3972,5 @@
     "graph_mmd": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_GRAPH.mmd",
     "architecture_json": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\system_map\\out\\SYSTEM_ARCHITECTURE.json"
   },
-  "generated_at": "2026-03-05T16:24:32.394728+00:00"
+  "generated_at": "2026-03-06T12:44:59.040604+00:00"
 }
