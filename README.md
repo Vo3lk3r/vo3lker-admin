@@ -15,6 +15,8 @@ Diese Repository-Version enthaelt die produktive Autopilot-Erweiterung mit Syste
 - For command bus operations on the same host class, prefer `.\run_command_bus.cmd` and `.\run_command_bus_hygiene.cmd`.
 - The healthcheck now falls back to native Windows APIs when CIM access is blocked, so disk, memory, uptime, and schema validation still complete without degrading the run unless a real check fails.
 - `git_uncommitted` remains an intentional warning. It reflects real repo state and is not auto-suppressed or auto-fixed by the healthcheck.
+- The monitoring dashboard now uses an isolated Control-Center runtime under `01_CORE\monitoring\.runtime\control_center\` and records lifecycle/PID diagnostics in `01_CORE\monitoring\logs\control_center_runtime.log`.
+- In Codex CLI or similar job-scoped shells, a dashboard process may still be terminated externally after `app_startup`; treat a normal verification run outside that shell as the authoritative persistence check.
 
 ## Neue Module
 
