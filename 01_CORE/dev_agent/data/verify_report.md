@@ -1,6 +1,6 @@
 # VO3LK3R Dev-Agent Verify Report
 
-- generated_at_utc: 2026-03-06T12:56:47.3300706Z
+- generated_at_utc: 2026-03-06T13:03:17.6629673Z
 - workspace: C:\Users\volke\Vo3lk3r
 - overall_status: pass
 
@@ -9,7 +9,7 @@
 | system_map | pass | True | modules=92 |
 | agent_registry | pass | True | agents=18 |
 | state_engine | pass | True | state_ok |
-| observability | pass | True | last_run_id=obs_20260306_125616 |
+| observability | pass | True | last_run_id=obs_20260306_130236 |
 | dev_agent_status | pass | True | dev_agent_status_ok |
 | control_center_manifest | pass | True | control_center_port=8181 |
 | control_menu | pass | True | artifact_present_and_fresh |

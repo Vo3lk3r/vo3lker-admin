@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-03-06T12:56:15.1002065Z",
+  "generated_at_utc": "2026-03-06T13:02:35.3631364Z",
   "registry_status": "ok",
   "summary": {
     "schema_version": "1.0.0",
-    "generated_at_utc": "2026-03-06T12:56:15.1002065Z",
+    "generated_at_utc": "2026-03-06T13:02:35.3631364Z",
     "workspace": "C:\\Users\\volke\\Vo3lk3r",
     "status": "ok",
     "counts": {
@@ -66,12 +66,12 @@
       ],
       "metadata": {
         "test_passed": true,
-        "version": 2,
         "installed_skills": [
           "vo3lkr-control-center-ops",
           "vo3lkr-trust-guard"
         ],
-        "created_at": "2026-03-05T17:00:34.590322+01:00"
+        "created_at": "2026-03-05T17:00:34.590322+01:00",
+        "version": 2
       }
     },
     {
@@ -414,8 +414,8 @@
         "monitoring"
       ],
       "metadata": {
-        "generated_at": "2026-03-05T01:21:02.886868+01:00",
-        "version": "1.0"
+        "version": "1.0",
+        "generated_at": "2026-03-05T01:21:02.886868+01:00"
       }
     },
     {
@@ -454,8 +454,8 @@
         "monitoring"
       ],
       "metadata": {
-        "generated_at": "2026-03-05T01:16:23.043376+01:00",
-        "version": "1.0"
+        "version": "1.0",
+        "generated_at": "2026-03-05T01:16:23.043376+01:00"
       }
     },
     {

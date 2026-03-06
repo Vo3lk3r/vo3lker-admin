@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "run_id": "dev_agent_verify_20260306_125647",
-  "generated_at_utc": "2026-03-06T12:56:47.3300706Z",
+  "run_id": "dev_agent_verify_20260306_130317",
+  "generated_at_utc": "2026-03-06T13:03:17.6629673Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "overall_status": "pass",
   "counts": {
@@ -16,7 +16,7 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:56:14.5969387Z",
+      "last_write_time_utc": "2026-03-06T13:02:34.8604481Z",
       "message": "modules=92",
       "details": {
         "status": "pass",
@@ -29,7 +29,7 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:56:15.1952920Z",
+      "last_write_time_utc": "2026-03-06T13:02:35.4540110Z",
       "message": "agents=18",
       "details": {
         "status": "pass",
@@ -42,7 +42,7 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:56:15.5471805Z",
+      "last_write_time_utc": "2026-03-06T13:02:35.8108234Z",
       "message": "state_ok",
       "details": {
         "status": "pass",
@@ -55,11 +55,11 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:56:17.7767491Z",
-      "message": "last_run_id=obs_20260306_125616",
+      "last_write_time_utc": "2026-03-06T13:02:40.1526021Z",
+      "message": "last_run_id=obs_20260306_130236",
       "details": {
         "status": "pass",
-        "message": "last_run_id=obs_20260306_125616"
+        "message": "last_run_id=obs_20260306_130236"
       }
     },
     {
@@ -68,7 +68,7 @@
       "status": "pass",
       "exists": true,
       "fresh": true,
-      "last_write_time_utc": "2026-03-06T12:56:47.6568313Z",
+      "last_write_time_utc": "2026-03-06T13:03:17.9890209Z",
       "message": "dev_agent_status_ok",
       "details": {
         "status": "pass",

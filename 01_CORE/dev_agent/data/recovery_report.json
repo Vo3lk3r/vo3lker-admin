@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-03-06T12:56:47.9830833Z",
+  "updated_at_utc": "2026-03-06T13:03:18.2977549Z",
   "workspace": "C:\\Users\\volke\\Vo3lk3r",
   "selected_steps": [
     "system_map",
@@ -9,7 +9,9 @@
     "observability",
     "control_center_manifest",
     "healthcheck",
+    "dashboard_stop",
     "dashboard_start",
+    "dashboard_probe",
     "dev_agent_status"
   ],
   "steps": [
@@ -50,10 +52,22 @@
       "status": "warn"
     },
     {
+      "id": "dashboard_stop",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\monitoring\\scripts\\stop_dashboard.ps1",
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
       "id": "dashboard_start",
       "script": "C:\\Users\\volke\\Vo3lk3r\\01_CORE\\monitoring\\scripts\\start_dashboard.ps1",
       "exit_code": 0,
       "status": "ok"
+    },
+    {
+      "id": "dashboard_probe",
+      "script": "C:\\Users\\volke\\Vo3lk3r\\run_control_center_http_probe.ps1",
+      "exit_code": 1,
+      "status": "warn"
     },
     {
       "id": "dev_agent_status",
