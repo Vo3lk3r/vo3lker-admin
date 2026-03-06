@@ -38,6 +38,28 @@ function Get-OutputBase {
   return (Join-Path $Root "output")
 }
 
+function Resolve-WorkspaceScopedPath {
+  param(
+    [string]$WorkspaceRoot,
+    [string]$PreferredPath,
+    [string]$FallbackPath
+  )
+
+  if (-not [string]::IsNullOrWhiteSpace($PreferredPath)) {
+    try {
+      $resolvedPreferred = [System.IO.Path]::GetFullPath($PreferredPath)
+      $resolvedWorkspace = [System.IO.Path]::GetFullPath($WorkspaceRoot)
+      if ($resolvedPreferred.StartsWith($resolvedWorkspace, [System.StringComparison]::OrdinalIgnoreCase)) {
+        return $resolvedPreferred
+      }
+    } catch {
+      # ignore malformed paths and fall back to workspace-local path
+    }
+  }
+
+  return [System.IO.Path]::GetFullPath($FallbackPath)
+}
+
 function Get-CommandBusVerificationSummary {
   param($CommandBusQueue)
 
@@ -91,10 +113,15 @@ $systemState = Read-JsonFile -Path $systemStatePath
 $lastRuns = Read-JsonFile -Path $lastRunsPath
 $moduleStatus = Read-JsonFile -Path $moduleStatusPath
 $latestState = Read-JsonFile -Path $latestPath
-$commandBusLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\latest.json")
-$commandBusQueue = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json")
+$commandBusLatestPath = Join-Path $Workspace "01_CORE\command_bus\data\latest.json"
+$commandBusQueuePath = Join-Path $Workspace "01_CORE\command_bus\data\current_queue.json"
+$commandBusHistoryPath = Join-Path $Workspace "01_CORE\command_bus\data\command_history.jsonl"
+$commandBusLatest = Read-JsonFile -Path $commandBusLatestPath
+$commandBusQueue = Read-JsonFile -Path $commandBusQueuePath
 $agentRegistryLatest = Read-JsonFile -Path (Join-Path $Workspace "01_CORE\agent_registry\data\latest.json")
 $commandBusVerification = Get-CommandBusVerificationSummary -CommandBusQueue $commandBusQueue
+$commandBusQueuePointer = Resolve-WorkspaceScopedPath -WorkspaceRoot $Workspace -PreferredPath $(if ($commandBusLatest) { $commandBusLatest.queue_file } else { $null }) -FallbackPath $commandBusQueuePath
+$commandBusHistoryPointer = Resolve-WorkspaceScopedPath -WorkspaceRoot $Workspace -PreferredPath $(if ($commandBusLatest) { $commandBusLatest.history_file } else { $null }) -FallbackPath $commandBusHistoryPath
 
 $orchestratorRunDir = if ($lastRuns -and $lastRuns.orchestrator_core) { $lastRuns.orchestrator_core.latest_run_dir } else { $null }
 $orchestratorReport = if ($lastRuns -and $lastRuns.orchestrator_core) { $lastRuns.orchestrator_core.report } else { $null }
@@ -136,7 +163,8 @@ $currentState = [pscustomobject]@{
     last_runs = $lastRunsPath
     module_status = $moduleStatusPath
     agent_registry_latest = if ($agentRegistryLatest) { $agentRegistryLatest.current_registry } else { $null }
-    command_bus_latest = if ($commandBusLatest) { $commandBusLatest.queue_file } else { $null }
+    command_bus_latest = $commandBusQueuePointer
+    command_bus_history = $commandBusHistoryPointer
     inventory_latest = if ($inventoryLatest) { $inventoryLatest.aggregate_report } else { $null }
     openai_migration_latest = if ($openAIMigrationLatest) { $openAIMigrationLatest.report_json } else { $null }
   }
