@@ -4,6 +4,7 @@ import argparse
 import atexit
 import os
 from pathlib import Path
+import subprocess
 import sys
 import threading
 import traceback
@@ -12,6 +13,8 @@ from datetime import datetime, timezone
 import uvicorn
 
 LOGS_DIR = Path(__file__).resolve().parents[1] / "logs"
+SERVER_STDOUT_LOG = LOGS_DIR / "server.log"
+SERVER_STDERR_LOG = LOGS_DIR / "server.err.log"
 
 
 def _now() -> str:
@@ -42,10 +45,35 @@ def _install_excepthooks() -> None:
     threading.excepthook = _thread_excepthook
 
 
+def _spawn_detached(host: str, port: int) -> int:
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    creationflags = 0
+    for flag_name in ("DETACHED_PROCESS", "CREATE_NEW_PROCESS_GROUP", "CREATE_NO_WINDOW"):
+        creationflags |= int(getattr(subprocess, flag_name, 0))
+
+    command = [sys.executable, str(Path(__file__).resolve()), "--serve", "--host", host, "--port", str(port)]
+    with SERVER_STDOUT_LOG.open("a", encoding="utf-8") as stdout_handle, SERVER_STDERR_LOG.open(
+        "a", encoding="utf-8"
+    ) as stderr_handle:
+        child = subprocess.Popen(
+            command,
+            cwd=str(Path(__file__).resolve().parent),
+            stdout=stdout_handle,
+            stderr=stderr_handle,
+            stdin=subprocess.DEVNULL,
+            close_fds=True,
+            creationflags=creationflags,
+        )
+    _log(f"detached_child_spawned parent_pid={os.getpid()} child_pid={child.pid} host={host} port={port}")
+    return int(child.pid)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run VO3LK3R control center")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--detach", action="store_true")
+    parser.add_argument("--serve", action="store_true")
     args = parser.parse_args()
 
     app_dir = Path(__file__).resolve().parent
@@ -61,6 +89,11 @@ def main() -> None:
     _install_excepthooks()
     atexit.register(_log, f"atexit pid={os.getpid()}")
     _log(f"startup pid={os.getpid()} host={args.host} port={args.port}")
+
+    if args.detach and not args.serve:
+        child_pid = _spawn_detached(args.host, args.port)
+        print(child_pid)
+        return
 
     from vo3lkr_control_center import app
 

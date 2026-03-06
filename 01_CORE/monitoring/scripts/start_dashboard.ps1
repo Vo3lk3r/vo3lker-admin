@@ -86,7 +86,7 @@ function Resolve-DashboardBackend {
       Name = "fastapi_uvicorn"
       Launcher = $runtime.Launcher
       WorkingDirectory = $AppDir
-      Arguments = @() + $runtime.Launcher.Prefix + @($ControlCenterEntryPoint, "--host", "127.0.0.1", "--port")
+      Arguments = @() + $runtime.Launcher.Prefix + @($ControlCenterEntryPoint, "--detach", "--host", "127.0.0.1", "--port")
       Probe = $probe
     }
   }
