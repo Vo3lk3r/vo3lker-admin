@@ -23,6 +23,8 @@
   Observability summaries, dashboard compatibility, and control-plane visibility.
 - `AGENT_REGISTRY.md`
   Canonical agent inventory and registry flow.
+- `..\01_CORE\agent_kernel\README.md`
+  Local agent-kernel runtime, smoke test, and tool availability boundaries.
 - `MODULE_MAP.md`
   Focused module-level map.
 

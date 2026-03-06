@@ -187,6 +187,12 @@ Broader agent ecosystem modules present in `01_CORE`:
 - `agent_templates`
 - `agent_tests`
 
+Agent-kernel note:
+
+- local smoke test: `python .\01_CORE\agent_kernel\kernel_core.py`
+- local-only tools: `read_file`, `filesystem`, `browser`
+- gateway-required tools: `search`, `playwright`, `qdrant`, `vector_query`
+
 Registry summary snapshot:
 
 - `total = 18`
