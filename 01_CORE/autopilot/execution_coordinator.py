@@ -166,11 +166,53 @@ def _update_runner_state(runner_id: str, state: str, last_result: str, runners_p
     _write_json(runners_path, rows)
 
 
+def _nested_payload_map(task_payload: dict[str, Any]) -> dict[str, Any]:
+    nested_task = task_payload.get("task", {}) if isinstance(task_payload.get("task", {}), dict) else {}
+    nested_payload = nested_task.get("payload", {}) if isinstance(nested_task.get("payload", {}), dict) else {}
+    inner_payload = nested_payload.get("payload", {}) if isinstance(nested_payload.get("payload", {}), dict) else {}
+    return {
+        "task": nested_task,
+        "payload": nested_payload,
+        "inner_payload": inner_payload,
+    }
+
+
+def _extract_workflow_id(task_payload: dict[str, Any]) -> str:
+    nested = _nested_payload_map(task_payload)
+    candidates = [
+        task_payload.get("workflow_id", ""),
+        nested["task"].get("workflow_id", ""),
+        nested["payload"].get("workflow_id", ""),
+        nested["inner_payload"].get("workflow_id", ""),
+    ]
+    for value in candidates:
+        workflow_id = str(value).strip()
+        if workflow_id:
+            return workflow_id
+    return ""
+
+
+def _extract_ticket_id(task_payload: dict[str, Any]) -> str:
+    nested = _nested_payload_map(task_payload)
+    candidates = [
+        task_payload.get("ticket_id", ""),
+        nested["task"].get("ticket_id", ""),
+        nested["payload"].get("ticket_id", ""),
+        nested["inner_payload"].get("ticket_id", ""),
+    ]
+    for value in candidates:
+        ticket_id = str(value).strip()
+        if ticket_id:
+            return ticket_id
+    return ""
+
+
 def _run_internal_handler(handler: str, task: dict[str, Any]) -> dict[str, Any]:
     payload = task.get("payload", {})
     if not isinstance(payload, dict):
         payload = {}
-    nested_task = payload.get("task", {}) if isinstance(payload.get("task", {}), dict) else {}
+    nested = _nested_payload_map(payload)
+    nested_task = nested["task"]
 
     if handler == "status_snapshot":
         state_exists = STATE_ENGINE_CURRENT.exists()
@@ -184,7 +226,7 @@ def _run_internal_handler(handler: str, task: dict[str, Any]) -> dict[str, Any]:
         return result
 
     if handler == "workflow_evidence":
-        workflow_id = str(nested_task.get("payload", {}).get("workflow_id", payload.get("workflow_id", ""))).strip()
+        workflow_id = _extract_workflow_id(payload)
         workflows = _read_json(WORKFLOWS_FILE, {"workflows": []})
         workflow_exists = any(str(row.get("id", "")) == workflow_id for row in workflows.get("workflows", []) if isinstance(row, dict))
         workflow_log_tail = WORKFLOW_LOG_FILE.read_text(encoding="utf-8", errors="replace")[-4000:] if WORKFLOW_LOG_FILE.exists() else ""
@@ -196,7 +238,7 @@ def _run_internal_handler(handler: str, task: dict[str, Any]) -> dict[str, Any]:
         }
 
     if handler == "ticket_evidence":
-        ticket_id = str(payload.get("ticket_id", nested_task.get("payload", {}).get("ticket_id", ""))).strip()
+        ticket_id = _extract_ticket_id(payload)
         tickets = _read_json(TICKETS_FILE, [])
         ticket = next((row for row in tickets if isinstance(row, dict) and str(row.get("id", "")) == ticket_id), None)
         return {

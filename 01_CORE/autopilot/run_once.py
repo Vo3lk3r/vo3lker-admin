@@ -123,7 +123,10 @@ def normalize_task(raw_task: dict[str, Any]) -> dict[str, Any]:
         log_targets.append(str(ROOT / "01_CORE" / "monitoring" / "logs" / "server.log"))
     elif task_type in {"system_scan", "status_snapshot"}:
         log_targets.append(str(ROOT / "01_CORE" / "state_engine" / "data" / "current_state.json"))
-    elif task_type in {"workflow_evidence", "ticket_evidence", "incident_evidence"}:
+    elif task_type == "workflow_evidence":
+        log_targets.append(str(ROOT / "01_CORE" / "civilization" / "workflows" / "workflows.json"))
+        log_targets.append(str(ROOT / "01_CORE" / "monitoring" / "logs" / "workflow.log"))
+    elif task_type in {"ticket_evidence", "incident_evidence"}:
         log_targets.append(str(ROOT / "01_CORE" / "civilization" / "tickets" / "tickets.json"))
 
     return {
