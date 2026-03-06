@@ -3,7 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from security_guard import SecurityGuard
+try:
+    from .security_guard import SecurityGuard
+except ImportError:
+    from security_guard import SecurityGuard
 
 ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
 DEFAULT_APPROVAL_TOKEN = "APPROVE_DESTRUCTIVE_STEP"

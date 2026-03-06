@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from typing import Any, Callable, List
 
-from command_handler import CommandRequest
+try:
+    from .command_handler import CommandRequest
+except ImportError:
+    from command_handler import CommandRequest
 
 
 NextCallable = Callable[[CommandRequest], Any]

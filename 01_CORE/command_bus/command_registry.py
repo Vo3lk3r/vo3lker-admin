@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from typing import Dict, Iterable
 
-from command_handler import CommandHandler
+try:
+    from .command_handler import CommandHandler
+except ImportError:
+    from command_handler import CommandHandler
 
 
 class CommandRegistry:

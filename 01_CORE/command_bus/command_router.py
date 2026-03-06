@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from typing import Callable, Dict, Optional, Tuple
 
-from command_handler import CommandHandler, CommandRequest
-from command_registry import CommandRegistry
+try:
+    from .command_handler import CommandHandler, CommandRequest
+    from .command_registry import CommandRegistry
+except ImportError:
+    from command_handler import CommandHandler, CommandRequest
+    from command_registry import CommandRegistry
 
 
 CommandValidator = Callable[[CommandRequest], bool]

@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from typing import Optional
 
-from command_handler import CommandRequest
-from queue_manager import QueueManager
+try:
+    from .command_handler import CommandRequest
+    from .queue_manager import QueueManager
+except ImportError:
+    from command_handler import CommandRequest
+    from queue_manager import QueueManager
 
 
 class PriorityScheduler:

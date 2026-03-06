@@ -3,7 +3,10 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from command_handler import CommandRequest, CommandResult
+try:
+    from .command_handler import CommandRequest, CommandResult
+except ImportError:
+    from command_handler import CommandRequest, CommandResult
 
 
 class ErrorHandler:

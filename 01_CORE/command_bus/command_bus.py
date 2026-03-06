@@ -4,15 +4,26 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional, Union
 
-from command_handler import CommandRequest, CommandResult
-from command_registry import CommandRegistry
-from command_router import CommandRouter, CommandValidator
-from error_handler import ErrorHandler
-from event_bridge import EventBridge
-from message_dispatcher import MessageDispatcher
-from middleware_pipeline import MiddlewareCallable, MiddlewarePipeline
-from priority_scheduler import PriorityScheduler
-from queue_manager import QueueManager
+try:
+    from .command_handler import CommandRequest, CommandResult
+    from .command_registry import CommandRegistry
+    from .command_router import CommandRouter, CommandValidator
+    from .error_handler import ErrorHandler
+    from .event_bridge import EventBridge
+    from .message_dispatcher import MessageDispatcher
+    from .middleware_pipeline import MiddlewareCallable, MiddlewarePipeline
+    from .priority_scheduler import PriorityScheduler
+    from .queue_manager import QueueManager
+except ImportError:
+    from command_handler import CommandRequest, CommandResult
+    from command_registry import CommandRegistry
+    from command_router import CommandRouter, CommandValidator
+    from error_handler import ErrorHandler
+    from event_bridge import EventBridge
+    from message_dispatcher import MessageDispatcher
+    from middleware_pipeline import MiddlewareCallable, MiddlewarePipeline
+    from priority_scheduler import PriorityScheduler
+    from queue_manager import QueueManager
 
 
 class CommandBus:

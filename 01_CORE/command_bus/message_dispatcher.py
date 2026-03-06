@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from command_handler import CommandHandler, CommandRequest
-from middleware_pipeline import MiddlewarePipeline
+try:
+    from .command_handler import CommandHandler, CommandRequest
+    from .middleware_pipeline import MiddlewarePipeline
+except ImportError:
+    from command_handler import CommandHandler, CommandRequest
+    from middleware_pipeline import MiddlewarePipeline
 
 
 class MessageDispatcher:

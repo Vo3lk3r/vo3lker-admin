@@ -3,9 +3,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from agent_lifecycle import AgentLifecycle
-from event_loop import AgentKernelEventLoop
-from observability_engine import ObservabilityEngine
+try:
+    from .agent_lifecycle import AgentLifecycle
+    from .event_loop import AgentKernelEventLoop
+    from .observability_engine import ObservabilityEngine
+except ImportError:
+    from agent_lifecycle import AgentLifecycle
+    from event_loop import AgentKernelEventLoop
+    from observability_engine import ObservabilityEngine
 
 ROOT = Path(r"C:\Users\volke\Vo3lk3r").resolve()
 

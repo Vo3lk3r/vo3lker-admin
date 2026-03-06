@@ -4,7 +4,10 @@ import heapq
 import itertools
 from typing import List, Optional, Tuple
 
-from command_handler import CommandRequest
+try:
+    from .command_handler import CommandRequest
+except ImportError:
+    from command_handler import CommandRequest
 
 
 class QueueManager:
