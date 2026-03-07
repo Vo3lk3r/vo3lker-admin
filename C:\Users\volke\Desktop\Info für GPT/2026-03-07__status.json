@@ -1,0 +1,58 @@
+{
+  "zeit": "2026-03-07T03:13:21",
+  "modus": "plan",
+  "aktion": "plan",
+  "ergebnis": "blockiert",
+  "risiko": "HIGH",
+  "naechste_schritte": [
+    "scan ausführen und Treffer beheben.",
+    "plan ausführen und Blocker prüfen.",
+    "run-once erneut starten."
+  ],
+  "autopilot_on": true,
+  "autocommit_on": true,
+  "autopush_on": true,
+  "repo": "/home/runner/work/vo3lker-admin/vo3lker-admin",
+  "git": {
+    "branch": "copilot/fix-205559576-1038656679-e96036d4-cc29-435b-a27e-784dcf209c96",
+    "origin": "https://github.com/Vo3lk3r/vo3lker-admin",
+    "fetch_ok": true,
+    "ahead": 0,
+    "behind": 0
+  },
+  "planung": {
+    "safe_candidates": [],
+    "blocker": [
+      "Dateien außerhalb der Allowlist vorhanden",
+      "Untracked außerhalb Allowlist vorhanden"
+    ]
+  },
+  "patch_proposal": null,
+  "entries": [
+    {
+      "x": "?",
+      "y": "?",
+      "path": "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
+      "line": "?? \"C:\\\\Users\\\\volke\\\\Desktop\\\\Info für GPT/2026-03-07__report.md\""
+    },
+    {
+      "x": "?",
+      "y": "?",
+      "path": "C://Users//volke//Desktop//Info für GPT/2026-03-07__status.json",
+      "line": "?? \"C:\\\\Users\\\\volke\\\\Desktop\\\\Info für GPT/2026-03-07__status.json\""
+    }
+  ],
+  "allowed_candidates": [],
+  "outside_allowlist": [
+    "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
+    "C://Users//volke//Desktop//Info für GPT/2026-03-07__status.json"
+  ],
+  "denied_matches": [],
+  "oversized": [],
+  "untracked_outside": [
+    "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
+    "C://Users//volke//Desktop//Info für GPT/2026-03-07__status.json"
+  ],
+  "write_protected_changes": [],
+  "secret_findings": []
+}
