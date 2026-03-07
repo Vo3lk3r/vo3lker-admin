@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "active_profiles": [],
+  "promotions": [],
+  "deprecations": [],
+  "archives": [
+    {
+      "name": "legacy_profile_v1",
+      "sunset_date": "2026-02-01",
+      "archived_on": "2026-02-10",
+      "reason": "sunset completed",
+      "decision_id": ""
+    }
+  ]
+}

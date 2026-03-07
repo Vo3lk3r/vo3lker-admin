@@ -1,0 +1,14 @@
+{
+  "schema_version": "2.0",
+  "state_version": 3,
+  "state": {
+    "compliance": {
+      "status": "success"
+    }
+  },
+  "conflict_resolution": {
+    "policy": "last_writer_wins",
+    "conflicts": [],
+    "resolved_count": 2
+  }
+}
