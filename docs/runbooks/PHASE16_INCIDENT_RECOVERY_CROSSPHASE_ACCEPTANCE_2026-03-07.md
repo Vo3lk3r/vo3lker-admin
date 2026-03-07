@@ -6,7 +6,7 @@ Kriterium: Phase-16 P16-05
 
 ## Ziel
 
-- Incident-Recovery-Programm auf Cross-Phase-Szenarien (phase16/phase16) ausbauen.
+- Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen.
 
 ## Umsetzung
 
@@ -14,7 +14,7 @@ Kriterium: Phase-16 P16-05
 - `tools/phase16_incident_recovery_crossphase_program.py`
 - Merkmale:
   - deterministische monatliche Szenario-Rotation
-  - `phase_scope` fuer phase16/phase16
+  - `phase_scope` fuer Phase15/Phase16
   - Recovery-Step + Verification-Check Matrix
   - strict fail bei Szenario-Fehlern
 

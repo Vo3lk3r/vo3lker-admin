@@ -6,7 +6,7 @@ Scope: Phase-16 P16-05
 
 ## Ziel
 
-- Incident-Recovery-Programm auf Cross-Phase-Szenarien (phase16/phase16) ausbauen.
+- Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen.
 
 ## Szenario-Katalog
 

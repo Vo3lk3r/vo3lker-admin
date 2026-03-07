@@ -13,14 +13,14 @@ Kriterium: Phase-16 P16-03
 1. Neues Dashboard-Tool:
 - `tools/phase16_governance_dashboard.py`
 - Aggregiert Signale aus:
-  - `docs/runbooks/PHASE16_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json`
-  - `docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
-  - `docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
+  - `docs/runbooks/PHASE15_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json`
+  - `docs/runbooks/PHASE15_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
+  - `docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-07.json`
   - `docs/runbooks/PHASE16_ENTRY_GATE_SNAPSHOT_2026-03-01.json`
-  - `docs/runbooks/PHASE16_MIDTERM_READINESS_REVIEW_2026-03-01.json`
+  - `docs/runbooks/PHASE15_MIDTERM_READINESS_REVIEW_2026-03-01.json`
 - Liefert:
   - `overall_status`
-  - `phase16_reference` + `phase16` Rollup
+  - `phase15_reference` + `phase16` Rollup
   - Phase-16 Signalstatus inkl. Quellen und Details
 
 2. Testabdeckung:

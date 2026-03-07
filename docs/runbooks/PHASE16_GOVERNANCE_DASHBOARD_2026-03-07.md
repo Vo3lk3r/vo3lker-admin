@@ -37,9 +37,9 @@ Scope: Phase-16 P16-03
 
 - `tools/phase16_governance_dashboard.py`
 - `tests/test_phase16_governance_dashboard.py`
-- `docs/runbooks/PHASE16_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json`
-- `docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
-- `docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
+- `docs/runbooks/PHASE15_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json`
+- `docs/runbooks/PHASE15_KPI_TARGETS_SNAPSHOT_2026-03-01.json`
+- `docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-07.json`
 - `docs/runbooks/PHASE16_ENTRY_GATE_SNAPSHOT_2026-03-01.json`
 
 
