@@ -133,6 +133,48 @@ def approve_task(task_id: int, db: Session = Depends(get_db)):
     return crud.update_task_status(db, task_id, status="open")
 
 
+@app.get("/profile/", response_model=schemas.UserProfile)
+def get_profile(db: Session = Depends(get_db)):
+    """Return the current user profile with task statistics."""
+    total_tasks = db.query(models.Task).count()
+    open_tasks = db.query(models.Task).filter(models.Task.status == "open").count()
+    completed_tasks = db.query(models.Task).filter(models.Task.status == "completed").count()
+
+    # Resolve active agent count from config
+    active_agents = 0
+    try:
+        config_path = Path(__file__).parents[2] / "meta_governor_config.yaml"
+        if config_path.exists():
+            with open(config_path, encoding="utf-8") as f:
+                config = yaml.safe_load(f)
+            agents: set[str] = set()
+            for _cat, agent_list in config.get("routing", {}).get("map", {}).items():
+                agents.update(agent_list)
+            agents.update(config.get("routing", {}).get("fallback", []))
+            active_agents = len(agents)
+    except Exception as e:
+        logger.warning("failed_to_load_agent_config", error=str(e))
+
+    # Profile data is read from environment variables when available, with
+    # sensible defaults for local/single-user deployments.
+    username = os.getenv("VO3LKR_PROFILE_USERNAME", "vo3lkr-admin")
+    email = os.getenv("VO3LKR_PROFILE_EMAIL", "admin@vo3lkr.local")
+    role = os.getenv("VO3LKR_PROFILE_ROLE", "Administrator")
+
+    return schemas.UserProfile(
+        username=username,
+        email=email,
+        role=role,
+        last_login=datetime.now().isoformat(),
+        stats=schemas.UserProfileStats(
+            total_tasks=total_tasks,
+            open_tasks=open_tasks,
+            completed_tasks=completed_tasks,
+            active_agents=active_agents,
+        ),
+    )
+
+
 @app.get("/tasks/{task_id}", response_model=schemas.Task)
 def read_task(task_id: int, db: Session = Depends(get_db)):
     db_task = crud.get_task(db, task_id=task_id)
