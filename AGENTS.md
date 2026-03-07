@@ -6,6 +6,65 @@ Das vo3lkr-Projekt ist ein **Automation Orchestrator** mit Multi-Agent-Architekt
 
 ## 🤖 Agent-Übersicht
 
+### 0. **VO3LK3R AI OPERATOR** (`src/agents/implementations.py` → `AIOperatorAgent`) 🚀
+
+**Rolle**: Einheitlicher Einstiegspunkt – automatisches Routing zu spezialisierten Agenten
+
+**Capabilities**:
+- Empfängt beliebige natürlichsprachige Anfragen (Deutsch/Englisch)
+- Klassifiziert die Anfrage anhand von Keyword-Signalen in eine Domänenkategorie
+  (`BEHOERDEN`, `FINANZEN`, `TECH`, `CONTENT`, `SALES`, `GENERAL`)
+- Delegiert automatisch an den passenden Spezialagenten
+- Gibt das Agent-Ergebnis mit Routing-Metadaten zurück
+  (`category`, `agent`, `confidence`)
+
+**Routing-Logik**:
+```
+Request → _classify_request() → Kategorie + Confidence
+          ↓
+          BEHOERDEN → LegalNavigatorAgent
+          FINANZEN  → FinanceControllerAgent
+          TECH      → DevOpsEngineerAgent
+          CONTENT   → ContentProducerAgent
+          SALES     → FunnelBuilderAgent
+          GENERAL   → GeneralistAgent (Fallback)
+```
+
+**MCP Tool**: `run_ai_operator(request, context_json?)` – unified entry point
+
+**Tests**: `tests/test_ai_operator.py` (17 Tests: Klassifizierung + Routing)
+
+---
+
+### 0b. **AgentDispatcher** (`src/agents/dispatcher.py`) 🔀
+
+**Rolle**: Meta-Governor-gestütztes End-to-End-Routing zu konkreten Agenten
+
+**Capabilities**:
+- Klassifiziert Anfragen via `meta_governor_runner.classify()`
+- Berechnet Risiko-Scores und prüft Gate-Bedingungen
+- Löst logische Agentennamen (z.B. `LEGAL_NAVIGATOR`) zu konkreten Klassen auf
+- Orchestriert Ausführung via `AgentOrchestrator`
+- Gibt `DispatchResult` mit vollständigem Workflow-Ergebnis zurück
+
+**Usage**:
+```python
+dispatcher = AgentDispatcher()
+result = await dispatcher.dispatch({
+    "case_id": "CASE-001",
+    "request": "Jobcenter Widerspruch einlegen, Frist 2 Wochen",
+    "flags": {"deadline_present": True},
+})
+# result.category       → "BEHOERDEN"
+# result.gate_required  → True
+# result.agents_run     → ["LEGAL_NAVIGATOR"]
+# result.workflow_result.success → True
+```
+
+**Tests**: `tests/test_agents/test_dispatcher.py` (16 Tests: Registry, Routing, Gate, Sync-Wrapper)
+
+---
+
 ### 1. **Autopilot Agent** (`src/automation.py`)
 **Rolle**: Hauptorchestrierung aller Automation-Tasks
 

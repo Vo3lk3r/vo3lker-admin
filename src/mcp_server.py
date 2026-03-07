@@ -20,6 +20,7 @@ except ImportError as e:
 
 from src.agents import (
     AgentConfig,
+    AIOperatorAgent,
     ContentProducerAgent,
     DevOpsEngineerAgent,
     FinanceControllerAgent,
@@ -179,6 +180,25 @@ async def consult_generalist(request: str, context_json: str | None = None) -> s
     ctx = await _parse_context(context_json)
     ctx["meta_config"] = META_CONFIG
     return await _run_agent(GeneralistAgent, "generalist", "GENERALIST", request, context=ctx)
+
+
+@mcp.tool()
+async def run_ai_operator(request: str, context_json: str | None = None) -> str:
+    """
+    VO3LK3R AI OPERATOR — unified entry point for all requests.
+
+    Automatically classifies the natural-language request into a domain
+    category (BEHOERDEN, FINANZEN, TECH, CONTENT, SALES, or GENERAL) and
+    delegates execution to the appropriate specialized agent.  Returns the
+    agent result enriched with routing metadata (category, agent name,
+    confidence score).
+
+    Use this tool when you do not know which specialist to invoke, or when
+    you want the system to decide autonomously.
+    """
+    ctx = await _parse_context(context_json)
+    ctx["meta_config"] = META_CONFIG
+    return await _run_agent(AIOperatorAgent, "ai_operator", "AI_OPERATOR", request, context=ctx)
 
 
 if __name__ == "__main__":
