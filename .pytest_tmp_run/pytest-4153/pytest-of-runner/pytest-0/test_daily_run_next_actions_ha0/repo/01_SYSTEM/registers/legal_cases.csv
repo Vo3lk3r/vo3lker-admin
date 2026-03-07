@@ -1,2 +1,0 @@
-id,created_at,status,title,priority,deadline,authority,aktenzeichen,doc_type,artifact_path,extra_paths,source
-case_301c5ad6,2026-01-22T13:32:25,open,Widerspruch Jobcenter,normal,2026-02-01,Jobcenter,12345/6789,Widerspruch,C:\Users\volke\Vo3lk3r\02_PROJECTS\vo3lkr-setup-check\output\test_email_01\test_email_01_artifact.pdf,,email

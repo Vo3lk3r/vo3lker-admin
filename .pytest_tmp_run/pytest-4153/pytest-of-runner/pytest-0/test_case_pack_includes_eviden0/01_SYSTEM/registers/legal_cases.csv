@@ -1,2 +1,0 @@
-id,authority,aktenzeichen,deadline,doc_type,artifact_path,status
-TEST-001,Test Authority,2024-001,2025-12-31,letter,/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4153/pytest-of-runner/pytest-0/test_case_pack_includes_eviden0/evidence,ready
