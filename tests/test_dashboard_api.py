@@ -2,6 +2,9 @@ import sys
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("fastapi", reason="fastapi not installed; skipping dashboard API tests")
+
 from fastapi.testclient import TestClient
 
 # Add project root to path

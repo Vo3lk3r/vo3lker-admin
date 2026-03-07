@@ -55,6 +55,7 @@ def sample_dataset(tmp_path):
 
 
 def test_evaluation_flow(sample_dataset, tmp_path):
+    pytest.importorskip("azure", reason="azure-ai-evaluation not installed; skipping evaluation flow test")
     output_dir = tmp_path / "output"
     output_dir.mkdir()
 

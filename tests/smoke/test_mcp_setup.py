@@ -18,6 +18,7 @@ async def test_agent_instantiation():
 
 def test_mcp_server_import():
     """Verify that MCP server module can be imported."""
+    pytest.importorskip("mcp", reason="mcp package not installed; skipping MCP server import test")
     try:
         from src import mcp_server
 

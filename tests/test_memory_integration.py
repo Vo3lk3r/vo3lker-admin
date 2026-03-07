@@ -2,6 +2,8 @@ import asyncio
 
 import pytest
 
+pytest.importorskip("chromadb", reason="chromadb not installed; skipping memory integration tests")
+
 from src.agents.base import Agent, AgentConfig
 from src.memory.vector_store import VectorMemory
 

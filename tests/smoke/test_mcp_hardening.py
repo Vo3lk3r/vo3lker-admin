@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+pytest.importorskip("mcp", reason="mcp package not installed; skipping MCP hardening tests")
+
 from src.mcp_server import MAX_REQUEST_LENGTH, consult_finance, consult_legal
 
 

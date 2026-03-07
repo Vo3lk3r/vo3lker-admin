@@ -1,10 +1,14 @@
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
+
+# These tests rely on a Windows batch file; skip on non-Windows platforms
+pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows-only tests (require .bat file)")
 
 
 def _repo_root() -> Path:
