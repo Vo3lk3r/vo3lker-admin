@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-03-07T03:12:27",
+  "target": {
+    "path": "registers/legal_cases.csv",
+    "sha256": "9130ac091e1e19c5fd11406c201ac964c387b966d4148d9919b807f068db9b45",
+    "bytes": 384
+  },
+  "artifacts": [
+    {
+      "path": "test_msg_artifact.pdf",
+      "sha256": "40f7c0d121eae5c773fa8a2c2698d5051b697ab879a81974b2ac291ebd65937b",
+      "bytes": 439
+    }
+  ],
+  "context": {
+    "connector": "email",
+    "message_id": "test_msg",
+    "domain": "LEGAL",
+    "action": "NEW",
+    "meta": null,
+    "tags": [
+      "LEGAL",
+      "HIGH_PRIORITY"
+    ],
+    "header": {
+      "FROM": "test@example.com",
+      "SUBJECT": "Test Case 123"
+    },
+    "body_sha256": "1b36a72ddaaca045d1af264b2d617f038b3d29e9ccddca1c7cd66823ad477711",
+    "attachments": []
+  }
+}

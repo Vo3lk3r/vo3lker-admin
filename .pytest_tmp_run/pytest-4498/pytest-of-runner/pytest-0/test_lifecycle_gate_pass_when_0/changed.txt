@@ -1,0 +1,2 @@
+eval/profiles/compliance_gate_v1.json
+eval/profiles/lifecycle_registry.json

@@ -1,0 +1,26 @@
+{
+  "generated_at_utc": "2026-03-07T03:13:09.881629+00:00",
+  "profile": "phase5_default",
+  "status": "FAIL",
+  "violation_count": 2,
+  "violations": [
+    "DURATION_BUDGET_EXCEEDED:compliance",
+    "REQUIRED_AGENT_MISSING:content_build"
+  ],
+  "checks": [
+    {
+      "agent": "compliance",
+      "status": "fail",
+      "duration_seconds": 11.0,
+      "duration_budget_seconds": 10.0,
+      "retries_used": 0,
+      "retry_budget": 1,
+      "reason": "duration 11.00s > budget 10.00s"
+    },
+    {
+      "agent": "content_build",
+      "status": "fail",
+      "reason": "required agent missing in metrics"
+    }
+  ]
+}

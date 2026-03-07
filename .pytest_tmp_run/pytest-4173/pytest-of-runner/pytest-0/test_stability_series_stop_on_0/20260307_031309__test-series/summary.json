@@ -1,0 +1,32 @@
+{
+  "status": "FAIL",
+  "started_utc": "2026-03-07T03:13:09+00:00",
+  "finished_utc": "2026-03-07T03:13:09+00:00",
+  "label": "test-series",
+  "runs_requested": 3,
+  "runs_executed": 1,
+  "pass_count": 0,
+  "fail_count": 1,
+  "pass_rate_percent": 0.0,
+  "min_pass_rate_percent": 100.0,
+  "expected_exit_code": 0,
+  "meets_threshold": false,
+  "stop_on_failure": true,
+  "cwd": "/home/runner/work/vo3lker-admin/vo3lker-admin",
+  "command": [
+    "/usr/bin/python",
+    "-c",
+    "import sys; sys.exit(1)"
+  ],
+  "run_dir": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4173/pytest-of-runner/pytest-0/test_stability_series_stop_on_0/20260307_031309__test-series",
+  "runs": [
+    {
+      "run": 1,
+      "status": "fail",
+      "exit_code": 1,
+      "duration_s": 0.019,
+      "stdout_log": "run_001.stdout.log",
+      "stderr_log": "run_001.stderr.log"
+    }
+  ]
+}

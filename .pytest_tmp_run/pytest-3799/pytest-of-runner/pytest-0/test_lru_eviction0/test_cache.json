@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "entries": {
+    "{\"mtime_ns\": 1772853147465257264, \"path\": \"/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-3799/pytest-of-runner/pytest-0/test_lru_eviction0/file_5.txt\", \"size\": 18}": "fe51026edda2829c95061420572a9c2f89a406658254d9ecafd6ba0a93bf2e75",
+    "{\"mtime_ns\": 1772853147465431548, \"path\": \"/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-3799/pytest-of-runner/pytest-0/test_lru_eviction0/file_6.txt\", \"size\": 18}": "dfe9de706ba477004a346b652ac73fddca409ea58cd3b26ff01fb7c67ac65630",
+    "{\"mtime_ns\": 1772853147465599000, \"path\": \"/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-3799/pytest-of-runner/pytest-0/test_lru_eviction0/file_7.txt\", \"size\": 18}": "6ba0510bf099eafda36f12351909fa78927b9ed81ce4d922d71f36d41ed0e784",
+    "{\"mtime_ns\": 1772853147465791428, \"path\": \"/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-3799/pytest-of-runner/pytest-0/test_lru_eviction0/file_8.txt\", \"size\": 18}": "624427cda264e61d5599ba7b1cbb19657e781991d8d2f413c91e4675f58f66a7",
+    "{\"mtime_ns\": 1772853147465958829, \"path\": \"/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-3799/pytest-of-runner/pytest-0/test_lru_eviction0/file_9.txt\", \"size\": 18}": "b94f73b04cb28b11a3d48d9b1010df764ce6de51483441650daae485e279f7e8"
+  },
+  "stats": {
+    "hits": 0,
+    "misses": 10,
+    "hit_rate": 0.0
+  }
+}
