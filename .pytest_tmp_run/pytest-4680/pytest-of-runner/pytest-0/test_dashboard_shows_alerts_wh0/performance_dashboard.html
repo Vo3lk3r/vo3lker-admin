@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vo3lkr Performance Trends</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header h1 {
+            color: #2d3748;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .header .subtitle {
+            color: #718096;
+            font-size: 16px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .stat-card .label {
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .stat-card .value {
+            color: #2d3748;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .stat-card .sub {
+            color: #a0aec0;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .chart-container h2 {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        .alert {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Performance Trends Dashboard</h1>
+            <div class="subtitle">
+                vo3lkr pipeline performance metrics • Last 10 runs
+                • Generated: 2026-03-07 03:13:27
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Current Verify Time</div>
+                <div class="value">18.00s</div>
+                <div class="sub">Budget: 15s CI</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">7-Day Average</div>
+                <div class="value">10.80s</div>
+                <div class="sub">Target: 10s local</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Hashing Ratio</div>
+                <div class="value">70.0%</div>
+                <div class="sub">Budget: ≤40%, Warning: >60%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Cache Hit Rate</div>
+                <div class="value">60.0%</div>
+                <div class="sub">Target: ≥70%</div>
+            </div>
+        </div>
+        <div>
+            
+            <div class="alert" style="border-left: 4px solid #dc3545">
+                <strong>P95 Regression</strong>: Verify time 18.00s is 50% above 7-day avg (10.80s)
+            </div>
+            
+            <div class="alert" style="border-left: 4px solid #ffc107">
+                <strong>Hashing Ratio</strong>: Hashing takes 70.0% of verify time (warning: &gt;60%)
+            </div>
+            
+            <div class="alert" style="border-left: 4px solid #ffc107">
+                <strong>Cache Hit Rate</strong>: Cache hit rate 60.0% below 70% target
+            </div>
+            
+        </div>
+        <div class="chart-container">
+            <h2>Verify Runtime Trend (30-day)</h2>
+            <div id="verify-chart"></div>
+        </div>
+        <div class="chart-container">
+            <h2>Hashing Ratio Trend</h2>
+            <div id="hashing-chart"></div>
+        </div>
+        <div class="chart-container">
+            <h2>Cache Hit Rate Trend</h2>
+            <div id="cache-chart"></div>
+        </div>
+        <!-- Phase 8.3-8.4: New Evaluation Charts -->
+        <div class="chart-container" id="eval-chart" style="display: none;">
+            <h2>⏱️ Evaluator Total Time Trend (Phase 8.3)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Measures total evaluation runtime including all custom evaluators</p>
+        </div>
+        <div class="chart-container" id="violations-chart" style="display: none;">
+            <h2>⚠️ Governance Violations Timeline (Phase 8.4)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Tracks when performance governance rules trigger (P95 regression, hashing ratio, cache hit rate)</p>
+        </div>
+        <div class="chart-container" id="passrate-chart" style="display: none;">
+            <h2>✅ Evaluation Pass Rate Trend (Phase 8.4)</h2>
+            <p style="font-size: 12px; color: #718096; margin: 10px 0;">Percentage of evaluation test scenarios passing</p>
+        </div>
+
+        
+
+        <div class="footer">
+            vo3lkr performance governance • Measure → Trigger → Optimize
+        </div>
+    </div>
+    <script>
+        // Verify runtime chart
+        const verifyData = [
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 18.0],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Verify Time',
+                line: { color: '#667eea', width: 2 },
+                marker: { size: 6 }
+            },
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: Array(10).fill(15.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'CI Budget (15s)',
+                line: { color: '#dc3545', width: 2, dash: 'dash' }
+            },
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: Array(10).fill(10.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Local Target (10s)',
+                line: { color: '#28a745', width: 2, dash: 'dot' }
+            }
+        ];
+
+        const verifyLayout = {
+            yaxis: { title: 'Seconds' },
+            showlegend: true,
+            legend: { x: 0, y: 1.1, orientation: 'h' },
+            margin: { t: 30, b: 50, l: 60, r: 30 }
+        };
+
+        Plotly.newPlot('verify-chart', verifyData, verifyLayout, {responsive: true});
+
+        // Hashing ratio chart
+        const hashingData = [
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: [35.0, 35.0, 35.0, 35.0, 35.0, 35.0, 35.0, 35.0, 35.0, 70.0],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Hashing Ratio',
+                line: { color: '#764ba2', width: 2 },
+                marker: { size: 6 }
+            },
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: Array(10).fill(40.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Budget (40%)',
+                line: { color: '#28a745', width: 2, dash: 'dash' }
+            },
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: Array(10).fill(60.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Warning (60%)',
+                line: { color: '#ffc107', width: 2, dash: 'dot' }
+            }
+        ];
+
+        const hashingLayout = {
+            yaxis: { title: 'Percent' },
+            showlegend: true,
+            legend: { x: 0, y: 1.1, orientation: 'h' },
+            margin: { t: 30, b: 50, l: 60, r: 30 }
+        };
+
+        Plotly.newPlot('hashing-chart', hashingData, hashingLayout, {responsive: true});
+
+        // Cache hit rate chart
+        const cacheData = [
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: [75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 60.0],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Cache Hit Rate',
+                line: { color: '#17a2b8', width: 2 },
+                marker: { size: 6 },
+                fill: 'tozeroy',
+                fillcolor: 'rgba(23, 162, 184, 0.1)'
+            },
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: Array(10).fill(70.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Target (70%)',
+                line: { color: '#28a745', width: 2, dash: 'dash' }
+            }
+        ];
+
+        const cacheLayout = {
+            yaxis: { title: 'Percent', range: [0, 100] },
+            showlegend: true,
+            legend: { x: 0, y: 1.1, orientation: 'h' },
+            margin: { t: 30, b: 50, l: 60, r: 30 }
+        };
+
+        Plotly.newPlot('cache-chart', cacheData, cacheLayout, {responsive: true});
+
+        // Phase 8.3-8.4: Evaluator Durations Trend Chart (if data present)
+        const evalTraces = [];
+        const evalTotalSeconds = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+
+        // Use provided traces first (stacked bar), fallback to total line if no detail
+        if (evalTraces.length > 0) {
+             // Fix x-axis (it was passed as raw list in Python loop but needs to be the JS array here)
+             // Actually, in the Python loop I assigned "x": timestamps which is a list of strings.
+             // But js_timestamps is already escaped JSON string of that list.
+             // Let's just fix the x-axis for each trace on the client side to match the other charts
+             const timestamps = ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"];
+             evalTraces.forEach(trace => trace.x = timestamps);
+
+            const evalLayout = {
+                title: 'Evaluator Duration Breakdown (Stacked)',
+                yaxis: { title: 'Seconds' },
+                barmode: 'stack',
+                showlegend: true,
+                legend: { x: 0, y: 1.1, orientation: 'h' },
+                margin: { t: 30, b: 50, l: 60, r: 30 }
+            };
+
+            const evalDiv = document.getElementById('eval-chart');
+            if (evalDiv) {
+                Plotly.newPlot('eval-chart', evalTraces, evalLayout, {responsive: true});
+                evalDiv.style.display = 'block';
+            }
+        } else if (evalTotalSeconds.some(x => x > 0)) {
+            // Fallback to total time line chart
+            const evalDiv = document.getElementById('eval-chart');
+            if (evalDiv) {
+                Plotly.newPlot('eval-chart', [{
+                    x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                    y: evalTotalSeconds,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    name: 'Eval Time',
+                    line: { color: "#e83e8c" }
+                }], {
+                    title: 'Evaluator Total Runtime',
+                    yaxis: { title: 'Seconds' },
+                    margin: { t: 30, b: 50, l: 60, r: 30 }
+                }, {responsive: true});
+                evalDiv.style.display = 'block';
+            }
+        }
+
+        // Phase 8.4: Governance Violations Timeline (if data present)
+        const violations = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        if (violations.some(x => x > 0)) {
+            const violationsData = [{
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: violations,
+                type: 'bar',
+                name: 'Violations',
+                marker: { color: violations.map(v => v > 0 ? '#dc3545' : '#28a745') }
+            }];
+
+            const violationsLayout = {
+                title: 'Governance Violations Timeline (Phase 8.4)',
+                yaxis: { title: 'Violation Count' },
+                showlegend: false,
+                margin: { t: 30, b: 50, l: 60, r: 30 }
+            };
+
+            const violationsDiv = document.getElementById('violations-chart');
+            if (violationsDiv) {
+                Plotly.newPlot('violations-chart', violationsData, violationsLayout, {responsive: true});
+                violationsDiv.style.display = 'block';
+            }
+        }
+
+        // Phase 8.4: Eval Pass Rates Trend (if data present)
+        const passRates = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        if (passRates.some(x => x > 0)) {
+            const passRateData = [{
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: passRates,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Eval Pass Rate',
+                line: { color: '#28a745', width: 2 },
+                marker: { size: 6 },
+                fill: 'tozeroy',
+                fillcolor: 'rgba(40, 167, 69, 0.1)'
+            },
+            {
+                x: ["2026-02-26 03:13", "2026-02-27 03:13", "2026-02-28 03:13", "2026-03-01 03:13", "2026-03-02 03:13", "2026-03-03 03:13", "2026-03-04 03:13", "2026-03-05 03:13", "2026-03-06 03:13", "2026-03-07 03:13"],
+                y: Array(10).fill(80.0),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Target (80%)',
+                line: { color: '#007bff', width: 2, dash: 'dash' }
+            }];
+
+            const passRateLayout = {
+                title: 'Evaluation Pass Rate Trend (Phase 8.4)',
+                yaxis: { title: 'Percent', range: [0, 100] },
+                showlegend: true,
+                legend: { x: 0, y: 1.1, orientation: 'h' },
+                margin: { t: 30, b: 50, l: 60, r: 30 }
+            };
+
+            const passRateDiv = document.getElementById('passrate-chart');
+            if (passRateDiv) {
+                Plotly.newPlot('passrate-chart', passRateData, passRateLayout, {responsive: true});
+                passRateDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

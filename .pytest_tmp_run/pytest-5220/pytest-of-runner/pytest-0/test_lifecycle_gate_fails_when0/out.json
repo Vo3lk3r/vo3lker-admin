@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-03-07T03:14:55.626631+00:00",
+  "schema_version": "1.0",
+  "gate": "phase7_eval_profile_lifecycle",
+  "today": "2026-03-07",
+  "valid": false,
+  "error_count": 1,
+  "warn_count": 0,
+  "findings": [
+    {
+      "code": "registry_not_updated",
+      "message": "profile changes detected without lifecycle registry update",
+      "severity": "error"
+    }
+  ],
+  "stats": {
+    "changed_paths": 1,
+    "profile_changes": 1,
+    "registry_changed": false,
+    "active_profiles_count": 1,
+    "deprecations_count": 0,
+    "promotions_count": 0
+  }
+}

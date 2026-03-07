@@ -1,0 +1,11 @@
+{
+  "name": "compliance_gate_v2",
+  "include_evaluators": [
+    "data_integrity",
+    "completion_rate"
+  ],
+  "required_status": {
+    "data_integrity": "pass",
+    "completion_rate": "pass_or_partial"
+  }
+}

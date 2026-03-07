@@ -1,0 +1,11 @@
+{
+  "timestamp_utc": "2026-03-07T03:13:27.136522+00:00",
+  "schema_version": "1.0",
+  "gate": "phase6_eval_profile_impact",
+  "base_ref": null,
+  "changed_files_count": 0,
+  "profiles_checked": 0,
+  "valid": true,
+  "errors": [],
+  "impacts": []
+}

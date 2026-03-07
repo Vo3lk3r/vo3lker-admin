@@ -1,0 +1,11 @@
+
+gates:
+  hard_categories:
+    - BEHOERDEN
+  thresholds:
+    legal: 6
+
+routing:
+  map:
+    TECH: [DEVOPS]
+  fallback: [GENERALIST]
