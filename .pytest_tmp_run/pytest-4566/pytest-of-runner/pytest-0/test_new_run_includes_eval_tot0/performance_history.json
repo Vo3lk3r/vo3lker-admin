@@ -1,0 +1,17 @@
+{
+  "runs": [
+    {
+      "timestamp": "2024-12-17T10:30:00",
+      "verify_total_seconds": 13.2,
+      "hashing_ratio_percent": 48.0,
+      "cache_hit_rate": 75.0,
+      "eval_total_seconds": 2.34,
+      "evaluator_durations": {
+        "step_accuracy": 0.45,
+        "data_integrity": 0.38,
+        "completion_rate": 0.41,
+        "semantic_quality": 1.1
+      }
+    }
+  ]
+}

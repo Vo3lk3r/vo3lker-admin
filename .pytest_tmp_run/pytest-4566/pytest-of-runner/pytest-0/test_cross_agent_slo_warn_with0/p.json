@@ -1,0 +1,15 @@
+{
+  "thresholds": {
+    "duration_utilization_warn": 0.9,
+    "duration_utilization_critical": 1.0,
+    "retry_utilization_warn": 0.8,
+    "retry_utilization_critical": 1.0
+  },
+  "owners": {
+    "autopilot": {
+      "owner": "Ops Autopilot",
+      "primary_channel": "ops-autopilot",
+      "escalation_channel": "incident-sev1"
+    }
+  }
+}

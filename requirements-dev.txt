@@ -1,7 +1,7 @@
 # Development / test dependencies (keine Runtime-Abhaengigkeiten)
-pytest>=8,<9
-pytest-cov>=4.0,<5
-pytest-asyncio>=0.21,<1
+pytest>=8,<10
+pytest-cov>=4.0,<6
+pytest-asyncio>=0.21
 opentelemetry-api>=1.20.0
 opentelemetry-sdk>=1.20.0
 opentelemetry-exporter-otlp>=0.41b0
