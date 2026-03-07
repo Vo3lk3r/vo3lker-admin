@@ -1,6 +1,0 @@
-{
-  "name": "compliance_gate_v1",
-  "include_evaluators": [
-    "data_integrity"
-  ]
-}

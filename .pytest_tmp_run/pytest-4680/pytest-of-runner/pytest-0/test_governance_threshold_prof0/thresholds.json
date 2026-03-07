@@ -1,1 +1,0 @@
-{"profiles": {"tight": {"p95_regression_multiplier": 1.3, "hashing_ratio_max": 0.2, "cache_hit_rate_min": 0.9}}}
