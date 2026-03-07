@@ -64,7 +64,11 @@ def load_yaml_like(path: Path) -> dict[str, Any]:
                 if not inner:
                     parent[key] = []
                 else:
-                    parent[key] = [item.strip() for item in inner.split(",") if item.strip()]
+                    parent[key] = [
+                        item.strip().strip('"\'')
+                        for item in inner.split(",")
+                        if item.strip()
+                    ]
             else:
                 try:
                     parent[key] = int(val)
