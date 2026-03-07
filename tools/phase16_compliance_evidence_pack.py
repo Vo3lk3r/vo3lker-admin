@@ -142,7 +142,7 @@ def render_md(report: dict[str, Any], out_zip: Path) -> str:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Build phase15 release-readiness compliance evidence pack.")
+    p = argparse.ArgumentParser(description="Build phase16 release-readiness compliance evidence pack.")
     p.add_argument("--repo-root", default=".")
     p.add_argument("--out-zip", default="reports/phase16/compliance_evidence_pack_latest.zip")
     p.add_argument("--out-json", default="reports/phase16/compliance_evidence_pack_latest.json")

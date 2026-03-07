@@ -6,16 +6,16 @@ Phase: 16 (ACTIVE)
 
 ## Top 10 (Phase 16 Execution)
 
-1. P16-01: Phase-16 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
-2. P16-02: Phase-16 KPI-Targets aus Phase-15-Baselines ableiten und freigeben.
-3. P16-03: Governance-Dashboard um Phase-16 Signale und Trend-Vergleiche erweitern.
-4. P16-04: Risiko-Register-Automation um Phase-16-Exit-Indikatoren erweitern.
-5. P16-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen.
-6. P16-06: Eval-Lifecycle-Gate fuer Phase 16 auf Exit-Kandidaten absichern.
-7. P16-07: Cross-Agent-SLO-Burnrate auf Phase-16-SLO-Ziele nachziehen.
-8. P16-08: Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausrichten.
-9. P16-09: Phase-16 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
-10. P16-10: Phase-16 Exit- und Phase-17 Entry-Gate formal definieren.
+1. P16-01: Phase-16 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅ (`tools/phase16_governance_dashboard.py`)
+2. P16-02: Phase-16 KPI-Targets aus Phase-15-Baselines ableiten und freigeben. ✅ (`tools/phase16_kpi_target_derivation.py`)
+3. P16-03: Governance-Dashboard um Phase-16 Signale und Trend-Vergleiche erweitern. ✅ (`tools/phase16_governance_dashboard.py`)
+4. P16-04: Risiko-Register-Automation um Phase-16-Exit-Indikatoren erweitern. ✅ (`tools/phase16_risk_register_automation.py`)
+5. P16-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen. ✅ (`tools/phase16_incident_recovery_crossphase_program.py`)
+6. P16-06: Eval-Lifecycle-Gate fuer Phase 16 auf Exit-Kandidaten absichern. ✅ (`tools/phase16_eval_profile_lifecycle_gate.py`)
+7. P16-07: Cross-Agent-SLO-Burnrate auf Phase-16-SLO-Ziele nachziehen. ✅ (`tools/phase16_cross_agent_slo_burnrate_tracking.py`)
+8. P16-08: Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausrichten. ✅ (`tools/phase16_compliance_evidence_pack.py`)
+9. P16-09: Phase-16 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅ (`tools/phase16_midterm_readiness_review.py`)
+10. P16-10: Phase-16 Exit- und Phase-17 Entry-Gate formal definieren. ✅ (`tools/phase16_exit_phase17_entry_gate.py`)
 
 ## Entry/Exit Gates
 
