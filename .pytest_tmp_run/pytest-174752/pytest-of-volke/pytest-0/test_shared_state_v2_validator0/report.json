@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-03-07T01:51:11.777401+00:00",
+  "input_path": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-174752/pytest-of-volke/pytest-0/test_shared_state_v2_validator0/shared_state.json",
+  "normalized_path": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-174752/pytest-of-volke/pytest-0/test_shared_state_v2_validator0/normalized.json",
+  "schema_version": "2.0",
+  "detected_format": "v2",
+  "migrated": false,
+  "valid": true,
+  "errors": []
+}

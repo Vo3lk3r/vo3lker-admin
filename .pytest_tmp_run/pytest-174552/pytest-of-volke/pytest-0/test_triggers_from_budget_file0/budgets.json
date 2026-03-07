@@ -1,0 +1,1 @@
+{"governance_triggers": {"p95_regression_threshold_percent": 25.0, "hashing_ratio_warning_percent": 40.0, "cache_hit_rate_warning_percent": 85.0}}

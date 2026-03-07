@@ -1,0 +1,26 @@
+{
+  "timestamp_utc": "2026-03-07T01:44:21.223961+00:00",
+  "schema_version": "1.0",
+  "gate": "phase10_eval_profile_lifecycle",
+  "today": "2026-03-07",
+  "valid": false,
+  "error_count": 1,
+  "warn_count": 0,
+  "findings": [
+    {
+      "code": "missing_exit_candidates",
+      "message": "phase10 lifecycle registry requires at least one exit candidate",
+      "severity": "error"
+    }
+  ],
+  "stats": {
+    "changed_paths": 1,
+    "profile_changes": 0,
+    "registry_changed": true,
+    "active_profiles_count": 1,
+    "exit_candidates_count": 0,
+    "deprecations_count": 0,
+    "promotions_count": 0,
+    "archives_count": 0
+  }
+}

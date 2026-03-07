@@ -1,0 +1,26 @@
+{
+  "generated_at_utc": "2026-03-07T01:46:25.447368+00:00",
+  "schema_version": "1.0",
+  "gate": "phase7_cross_agent_slo_tracking",
+  "status": "pass",
+  "agent_count": 1,
+  "critical_count": 0,
+  "warn_count": 0,
+  "error_count": 0,
+  "findings": [],
+  "agents": [
+    {
+      "agent": "autopilot",
+      "owner": "Ops Autopilot",
+      "duration_utilization": 0.6666666666666666,
+      "retry_utilization": 0.0,
+      "duration_level": "ok",
+      "retry_level": "ok",
+      "trend_level": "ok",
+      "overall_level": "ok",
+      "primary_channel": "ops-autopilot",
+      "escalation_channel": "incident-sev1"
+    }
+  ],
+  "escalations": []
+}

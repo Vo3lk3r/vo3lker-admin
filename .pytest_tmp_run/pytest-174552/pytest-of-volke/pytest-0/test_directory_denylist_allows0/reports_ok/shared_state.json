@@ -1,0 +1,12 @@
+{
+  "autopilot": {
+    "input_path": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-174552\\pytest-of-volke\\pytest-0\\test_directory_denylist_allows0\\data",
+    "output_dir": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-174552\\pytest-of-volke\\pytest-0\\test_directory_denylist_allows0\\reports_ok",
+    "status": "completed",
+    "start_time": "2026-03-07T02:49:45.364463",
+    "files_total": 1,
+    "files_skipped": 0,
+    "files_processed": 1,
+    "end_time": "2026-03-07T02:49:45.366211"
+  }
+}

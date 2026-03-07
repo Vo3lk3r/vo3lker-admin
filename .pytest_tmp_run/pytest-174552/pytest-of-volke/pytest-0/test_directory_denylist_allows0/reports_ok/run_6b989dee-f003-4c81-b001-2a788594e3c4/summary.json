@@ -1,0 +1,27 @@
+{
+  "run_id": "6b989dee-f003-4c81-b001-2a788594e3c4",
+  "vo3lkr_version": "1.1.0",
+  "timestamp_start_iso": "2026-03-07T02:49:45.364143",
+  "timestamp_end_iso": "2026-03-07T02:49:45.367299",
+  "duration_seconds": 0.003,
+  "exit_code": 0,
+  "status": "SUCCESS",
+  "environment": {
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "user": "volke"
+  },
+  "metrics": {
+    "input_files": 1,
+    "processed_files": 1,
+    "modules_executed": [
+      "automation"
+    ]
+  },
+  "config_snapshot": {
+    "input": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-174552\\pytest-of-volke\\pytest-0\\test_directory_denylist_allows0\\data",
+    "output": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-174552\\pytest-of-volke\\pytest-0\\test_directory_denylist_allows0\\reports_ok",
+    "dry_run": false,
+    "zip_enabled": null
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-03-07T02:46:05.314467",
+  "case_id": "INTEG-001",
+  "inputs": {
+    "ssot_root": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-160668\\pytest-of-volke\\pytest-0\\test_evidence_bundle_creation_0\\01_SYSTEM",
+    "registry": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-160668\\pytest-of-volke\\pytest-0\\test_evidence_bundle_creation_0\\01_SYSTEM\\registers\\legal_cases.csv",
+    "registry_row": {
+      "id": "INTEG-001",
+      "authority": "Finanzamt",
+      "aktenzeichen": "FA-2024-X",
+      "deadline": "2025-12-31",
+      "doc_type": "report",
+      "artifact_path": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-160668\\pytest-of-volke\\pytest-0\\test_evidence_bundle_creation_0\\raw_evidence",
+      "status": "ready"
+    }
+  },
+  "selection": {
+    "artifact_path": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-160668\\pytest-of-volke\\pytest-0\\test_evidence_bundle_creation_0\\raw_evidence",
+    "outbox_case_dirs": [],
+    "extra_paths": [],
+    "include_statepack": false,
+    "pdf": false
+  },
+  "outputs": {
+    "casepack_root": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-160668\\pytest-of-volke\\pytest-0\\test_evidence_bundle_creation_0\\output\\casepacks\\INTEG-001",
+    "export_zip": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-160668\\pytest-of-volke\\pytest-0\\test_evidence_bundle_creation_0\\output\\casepacks\\INTEG-001\\99_EXPORT\\CASEPACK_INTEG-001_2026-03-07_024605.zip"
+  },
+  "hashes": {
+    "00_INDEX/CASEPACK_INDEX.md": "5756ee20071b40e2c964f100c5ef48b754b81aaee079a9d8d4ba184225bb846c",
+    "00_INDEX/FILE_INVENTORY.csv": "9f9fc92d81a5ce357141ba680a1c4911153951958d5c48aebe3a642b2eb62c78",
+    "01_LETTER/anschreiben_email.txt": "0f51a336887e13ce3aa87a376b037d248641a76929eccfaec2ef6fa37b41159d",
+    "02_ATTACHMENTS/A001_invoice.pdf": "834e3c86d9c911a3e6e58c3062755230ca28962c787534a1620d8f160517bd00",
+    "02_ATTACHMENTS/A002_log.txt": "4ba85adf413c06efc10f713767759bc80076b694810b10b9c70dac4e42b0bb46"
+  }
+}

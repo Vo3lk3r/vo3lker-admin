@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-03-07T01:44:22+00:00",
+  "finished_utc": "2026-03-07T01:44:22+00:00",
+  "label": "test-series",
+  "runs_requested": 2,
+  "runs_executed": 2,
+  "pass_count": 2,
+  "fail_count": 0,
+  "pass_rate_percent": 100.0,
+  "min_pass_rate_percent": 100.0,
+  "expected_exit_code": 0,
+  "meets_threshold": true,
+  "stop_on_failure": false,
+  "cwd": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14",
+  "command": [
+    "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.venv\\Scripts\\python.exe",
+    "-c",
+    "print('ok')"
+  ],
+  "run_dir": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-167952\\pytest-of-volke\\pytest-0\\test_stability_series_success0\\20260307_014422__test-series",
+  "runs": [
+    {
+      "run": 1,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.163,
+      "stdout_log": "run_001.stdout.log",
+      "stderr_log": "run_001.stderr.log"
+    },
+    {
+      "run": 2,
+      "status": "pass",
+      "exit_code": 0,
+      "duration_s": 0.16,
+      "stdout_log": "run_002.stdout.log",
+      "stderr_log": "run_002.stderr.log"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1",
+  "generated_at": "2026-03-07T02:51:10.031740",
+  "metrics": {
+    "verify_total_seconds": 5.0,
+    "hashing_seconds": 4.0,
+    "files_hashed_count": 0,
+    "cache_hit_rate": 0.0,
+    "eval_seconds": 0.0,
+    "tests_seconds": 0.0,
+    "audit_seconds": 0.0,
+    "evaluator_durations": {},
+    "hashing_ratio_percent": 80.0,
+    "files_per_second": 0.0
+  },
+  "governance": {
+    "triggers_violated": [
+      "HASHING_RATIO_HIGH"
+    ],
+    "recommendations": [
+      "Hashing takes 80.0% of verify time (threshold: 10.0%). Consider: better denylist, hash cache optimization, or parallel hashing."
+    ],
+    "optimize_now": true
+  }
+}

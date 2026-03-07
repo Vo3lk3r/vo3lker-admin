@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-03-07T01:44:22.989478+00:00",
+  "schema_version": "1.0",
+  "gate": "phase7_eval_profile_lifecycle",
+  "today": "2026-03-01",
+  "valid": false,
+  "error_count": 1,
+  "warn_count": 0,
+  "findings": [
+    {
+      "code": "invalid_sunset_window",
+      "message": "deprecation for legacy_profile_v1 has sunset outside allowed window (670 days)",
+      "severity": "error"
+    }
+  ],
+  "stats": {
+    "changed_paths": 1,
+    "profile_changes": 0,
+    "registry_changed": true,
+    "active_profiles_count": 0,
+    "deprecations_count": 1,
+    "promotions_count": 0
+  }
+}

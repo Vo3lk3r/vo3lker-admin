@@ -1,0 +1,16 @@
+{
+  "context": {
+    "attachments": [
+      "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-167952\\pytest-of-volke\\pytest-0\\test_parse_attachments_from_re0\\a.txt",
+      {
+        "path": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-167952\\pytest-of-volke\\pytest-0\\test_parse_attachments_from_re0\\b.txt"
+      },
+      {
+        "path_rel": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-167952\\pytest-of-volke\\pytest-0\\test_parse_attachments_from_re0\\a.txt"
+      },
+      {
+        "file": "b.txt"
+      }
+    ]
+  }
+}

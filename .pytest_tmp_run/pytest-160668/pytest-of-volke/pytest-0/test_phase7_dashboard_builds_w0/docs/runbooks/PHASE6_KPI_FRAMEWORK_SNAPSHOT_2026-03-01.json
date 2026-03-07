@@ -1,0 +1,16 @@
+{
+  "kpis": [
+    {
+      "name": "reliability_success_rate",
+      "target": 0.98
+    },
+    {
+      "name": "throughput_daily_verifies",
+      "target": 20
+    },
+    {
+      "name": "mttr_minutes",
+      "target_max": 30
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2026-03-07T02:49:32.467244",
+  "runs": [
+    {
+      "timestamp": "2026-03-07T02:49:32.456111",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.456398",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.456688",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.457169",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.457512",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.457897",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.458200",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.458500",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.458943",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.459352",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.459823",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.460190",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.460525",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.460864",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.461467",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.461906",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.462289",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.462670",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.463062",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.463412",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.463772",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.464111",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.464522",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.464883",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.465420",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.465805",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.466157",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.466530",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.466887",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    },
+    {
+      "timestamp": "2026-03-07T02:49:32.467239",
+      "metrics": {
+        "verify_total_seconds": 0.0,
+        "hashing_seconds": 0.0,
+        "files_hashed_count": 0,
+        "cache_hit_rate": 0.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 0.0,
+        "files_per_second": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+dest_rel,bytes,sha256,source_path,description
+01_LETTER/anschreiben_email.txt,242,0f51a336887e13ce3aa87a376b037d248641a76929eccfaec2ef6fa37b41159d,,letter
+02_ATTACHMENTS/A001_invoice.pdf,24,834e3c86d9c911a3e6e58c3062755230ca28962c787534a1620d8f160517bd00,C:\Users\volke\Vo3lk3r.worktrees\copilot-worktree-2026-03-07T00-33-14\.pytest_tmp_run\pytest-174552\pytest-of-volke\pytest-0\test_evidence_bundle_creation_0\raw_evidence\invoice.pdf,attachment
+02_ATTACHMENTS/A002_log.txt,24,4ba85adf413c06efc10f713767759bc80076b694810b10b9c70dac4e42b0bb46,C:\Users\volke\Vo3lk3r.worktrees\copilot-worktree-2026-03-07T00-33-14\.pytest_tmp_run\pytest-174552\pytest-of-volke\pytest-0\test_evidence_bundle_creation_0\raw_evidence\log.txt,attachment
