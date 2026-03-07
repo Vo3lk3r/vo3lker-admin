@@ -1,0 +1,92 @@
+{
+  "generated_at_utc": "2026-03-07T03:13:14.190343+00:00",
+  "schema_version": "1.0",
+  "gate": "phase8_exit_phase9_entry",
+  "overall_decision": "NO_GO",
+  "check_count": 13,
+  "blocking_fail_count": 1,
+  "risk_fail_count": 0,
+  "checks": [
+    {
+      "check": "P8-01 kickoff acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_KICKOFF_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-02 KPI targets acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_KPI_TARGETS_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-03 governance dashboard acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-04 risk register automation acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-05 incident recovery crossphase acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-06 eval profile lifecycle acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-07 cross-agent SLO burnrate acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-08 compliance evidence pack acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P8-09 midterm readiness acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "Phase-9 entry criteria document",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE9_ENTRY_CRITERIA_2026-03-01.md"
+    },
+    {
+      "check": "Decision ledger contains Phase-8 midterm decision",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "governance/decisions.jsonl",
+      "required_decision_id": "DEC-2026-03-01-051"
+    },
+    {
+      "check": "Risk register has no open HIGH risks",
+      "status": "fail",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE8_RISK_REGISTER_2026-03-01.md",
+      "open_high_detected": true
+    },
+    {
+      "check": "Midterm readiness decision is not NO_GO",
+      "status": "pass",
+      "severity": "risk",
+      "path": "docs/runbooks/PHASE8_MIDTERM_READINESS_REVIEW_2026-03-01.json",
+      "midterm_decision": "GO_WITH_RISKS"
+    }
+  ]
+}

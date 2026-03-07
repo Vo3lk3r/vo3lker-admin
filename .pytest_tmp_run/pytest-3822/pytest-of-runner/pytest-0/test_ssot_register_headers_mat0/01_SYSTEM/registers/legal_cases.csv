@@ -1,0 +1,3 @@
+id,authority,aktenzeichen,deadline,doc_type,status,created_at
+CASE-001,Authority 1,2024-001,2025-12-31,letter,open,2025-01-01T00:00:00
+CASE-002,Authority 2,2024-002,2025-12-15,email,ready,2025-01-02T00:00:00

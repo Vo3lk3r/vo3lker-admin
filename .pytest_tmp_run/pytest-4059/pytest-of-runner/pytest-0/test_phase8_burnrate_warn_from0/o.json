@@ -1,0 +1,42 @@
+{
+  "generated_at_utc": "2026-03-07T03:13:14.171310+00:00",
+  "schema_version": "1.0",
+  "gate": "phase8_cross_agent_slo_burnrate_tracking",
+  "status": "warn",
+  "agent_count": 1,
+  "critical_count": 0,
+  "warn_count": 1,
+  "error_count": 0,
+  "findings": [],
+  "agents": [
+    {
+      "agent": "autopilot",
+      "owner": "Ops Autopilot",
+      "duration_utilization": 0.7555555555555555,
+      "retry_utilization": 0.0,
+      "duration_level": "ok",
+      "retry_level": "ok",
+      "trend_level": "warn",
+      "burn_rate": 0.95,
+      "burn_rate_source": "utilization_proxy_plus_trend",
+      "burn_level": "warn",
+      "overall_level": "warn",
+      "primary_channel": "ops-autopilot",
+      "escalation_channel": "incident-sev1"
+    }
+  ],
+  "escalations": [
+    {
+      "agent": "autopilot",
+      "owner": "Ops Autopilot",
+      "level": "warn",
+      "route": "ops-autopilot",
+      "reason": [
+        "duration=ok",
+        "retry=ok",
+        "trend=warn",
+        "burn=warn"
+      ]
+    }
+  ]
+}
