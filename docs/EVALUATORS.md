@@ -166,12 +166,13 @@ if result["completion_rate"] < 0.7:
 - **Completeness (60%)**: All expected outputs present, no critical errors
 - **Clarity (40%)**: Clear status messages, actionable error messages
 
-**AI Backend** (Optional):
-- Azure OpenAI (Claude Sonnet 4) if credentials set
-- Fallback: Code-based heuristics (exit code + status checks)
+**AI Backend** (Optional, deprecated):
+- Azure OpenAI was previously supported but is no longer required
+- Fallback: Code-based heuristics (exit code + status checks) — always active
 
-**Configuration**:
+**Configuration** (optional, no longer required):
 ```bash
+# Azure credentials are optional; semantic evaluator uses fallback heuristics if absent
 export AZURE_OPENAI_ENDPOINT="https://your-endpoint.openai.azure.com/"
 export AZURE_OPENAI_API_KEY="your-api-key"
 export AZURE_OPENAI_DEPLOYMENT="claude-sonnet-4"
@@ -419,8 +420,8 @@ pytest tests/test_determinism.py -v
 - **Fix**: Ensure `status` is exactly `"pass"`, `"partial"`, or `"fail"`
 
 **Issue**: Semantic evaluator always returns fallback heuristics
-- **Cause**: Azure OpenAI credentials missing or invalid
-- **Fix**: Set `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` environment variables
+- **Cause**: Azure OpenAI credentials missing — this is now expected behaviour
+- **Note**: Azure subscription is no longer required; fallback heuristics are the primary scoring method
 
 **Issue**: CI workflow times out during type checking
 - **Cause**: `mypy` analyzing too many files
