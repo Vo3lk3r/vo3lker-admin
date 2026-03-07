@@ -1,7 +1,0 @@
-{
-  "name": "compliance_gate_v2",
-  "include_evaluators": [
-    "data_integrity",
-    "completion_rate"
-  ]
-}
