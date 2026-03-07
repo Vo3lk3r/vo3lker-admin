@@ -1,0 +1,2 @@
+id,authority,aktenzeichen,deadline,doc_type,created_at,artifact_path,extra_paths,status,title
+CASE123,Test Authority,A-0001,,letter,,C:\Users\volke\Vo3lk3r.worktrees\copilot-worktree-2026-03-07T00-33-14\.pytest_tmp_run\pytest-171536\test_case_pack_build_minimal_s0\artifacts\CASE123,C:\Users\volke\Vo3lk3r.worktrees\copilot-worktree-2026-03-07T00-33-14\.pytest_tmp_run\pytest-171536\test_case_pack_build_minimal_s0\attachments,open,Test Case

@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "2026-03-07T01:05:30.637679+00:00",
+  "schema_version": "1.0",
+  "gate": "phase11_risk_register_automation",
+  "source_risk_register": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-170944/test_phase11_risk_register_aut2/docs/runbooks/PHASE10_RISK_REGISTER_2026-03-01.md",
+  "today": "2026-03-01",
+  "overall_status": "fail",
+  "signals": {
+    "risk_table_parsing": {
+      "status": "pass",
+      "details": {
+        "risk_count": 1
+      }
+    },
+    "triage_consistency": {
+      "status": "pass",
+      "details": {
+        "mismatch_count": 0,
+        "mismatches": []
+      }
+    },
+    "aging_alerts": {
+      "status": "pass",
+      "details": {
+        "warn_count": 0,
+        "critical_count": 0,
+        "alerts": []
+      }
+    },
+    "exit_indicators": {
+      "status": "fail",
+      "details": {
+        "open_high_count": 1,
+        "open_high_without_exception_count": 1,
+        "owner_unassigned_open_count": 0,
+        "overdue_open_count": 0,
+        "missing_target_open_count": 0,
+        "exception_token": "[EXCEPTION_APPROVED]"
+      }
+    }
+  },
+  "normalized_risks": [
+    {
+      "id": "R-201",
+      "impact": "High",
+      "likelihood": "High",
+      "actual_priority": "HIGH",
+      "expected_priority": "HIGH",
+      "status": "Open",
+      "owner": "Ops",
+      "target_date": "2026-03-20",
+      "due_in_days": 19,
+      "exception_approved": false
+    }
+  ]
+}

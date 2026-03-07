@@ -1,0 +1,13 @@
+{
+  "phases": {
+    "phase4": {
+      "status": "pass"
+    },
+    "phase5": {
+      "status": "pass"
+    },
+    "phase6": {
+      "status": "fail"
+    }
+  }
+}

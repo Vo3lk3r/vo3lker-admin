@@ -36,3 +36,25 @@ os.environ["TEMP"] = str(PYTEST_TMP_ROOT)
 os.environ["TMP"] = str(PYTEST_TMP_ROOT)
 os.environ["TMPDIR"] = str(PYTEST_TMP_ROOT)
 tempfile.tempdir = str(PYTEST_TMP_ROOT)
+
+# Skip tests for optional heavy dependencies that may not be installed or
+# have compatibility issues with the current Python version.
+collect_ignore_glob: list[str] = []
+
+try:
+    import chromadb  # noqa: F401
+except Exception:
+    collect_ignore_glob.append("tests/test_memory_integration.py")
+
+try:
+    import mcp  # noqa: F401
+    from mcp.server.fastmcp import FastMCP  # noqa: F401
+except Exception:
+    collect_ignore_glob.append("tests/smoke/test_mcp_hardening.py")
+
+try:
+    import prometheus_fastapi_instrumentator  # noqa: F401
+    import sqlalchemy  # noqa: F401
+except Exception:
+    collect_ignore_glob.append("tests/test_dashboard_api.py")
+

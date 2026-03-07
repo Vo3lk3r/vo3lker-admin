@@ -1,0 +1,77 @@
+{
+  "timestamp_utc": "2026-03-07T01:08:41.499917+00:00",
+  "schema_version": "1.0",
+  "dashboard": "phase10_governance_trend",
+  "overall_status": "partial",
+  "phases": {
+    "phase9_reference": {
+      "status": "partial"
+    },
+    "phase10": {
+      "status": "partial",
+      "signals": {
+        "entry_gate": {
+          "status": "pass",
+          "source": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-158628/test_phase10_dashboard_builds_0/docs/runbooks/PHASE10_ENTRY_GATE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "overall_decision": "GO"
+          }
+        },
+        "kpi_targets_approved": {
+          "status": "pass",
+          "source": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-158628/test_phase10_dashboard_builds_0/docs/runbooks/PHASE10_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "framework_version": "phase10_kpi_v1",
+            "kpi_count": 3
+          }
+        },
+        "kpi_delta_vs_phase9": {
+          "status": "pass",
+          "source": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-158628/test_phase10_dashboard_builds_0/docs/runbooks/PHASE10_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "comparisons": [
+              {
+                "kpi": "reliability_success_rate",
+                "phase9_target": 0.993,
+                "phase10_target": 0.995,
+                "delta": 0.002,
+                "stricter_or_equal": true
+              },
+              {
+                "kpi": "throughput_daily_verifies",
+                "phase9_target": 25,
+                "phase10_target": 26,
+                "delta": 1.0,
+                "stricter_or_equal": true
+              },
+              {
+                "kpi": "mttr_minutes",
+                "phase9_target_max": 22,
+                "phase10_target_max": 20,
+                "delta": -2.0,
+                "stricter_or_equal": true
+              }
+            ],
+            "status": "pass"
+          }
+        },
+        "phase9_reference_dashboard": {
+          "status": "partial",
+          "source": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-158628/test_phase10_dashboard_builds_0/docs/runbooks/PHASE9_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "overall_status": "partial"
+          }
+        },
+        "phase9_midterm_reference": {
+          "status": "partial",
+          "source": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-158628/test_phase10_dashboard_builds_0/docs/runbooks/PHASE9_MIDTERM_READINESS_REVIEW_2026-03-01.json",
+          "details": {
+            "overall_decision": "GO_WITH_RISKS",
+            "risk_count": 2,
+            "blocking_fail_count": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "generated_at_utc": "2026-03-07T01:03:21.169335+00:00",
+  "status": "FAIL",
+  "fail_count": 2,
+  "steps": [
+    {
+      "step": "prepare_state",
+      "status": "ok",
+      "details": {
+        "state_file": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-171536\\test_runtime_resilience_drill_1\\work\\runtime_state.json",
+        "backup_hash": "ab64b441106fd0a8126060bef31784278d44824f0ac40c078a9465b3f2e5eb9c"
+      }
+    },
+    {
+      "step": "inject_fault",
+      "status": "ok",
+      "details": {
+        "corruption": "invalid_json"
+      }
+    },
+    {
+      "step": "detect_fault",
+      "status": "ok",
+      "details": {
+        "detected": true
+      }
+    },
+    {
+      "step": "recover_from_backup",
+      "status": "fail",
+      "reason": "injected_failure",
+      "details": {}
+    },
+    {
+      "step": "verify_recovered_state",
+      "status": "fail",
+      "reason": "hash_mismatch",
+      "details": {
+        "restored_hash": "e01ed1793d40aea0af5e127897cd59b6f2d87ea2a9328c908958d38b24e21040",
+        "backup_hash": "ab64b441106fd0a8126060bef31784278d44824f0ac40c078a9465b3f2e5eb9c"
+      }
+    }
+  ],
+  "work_dir": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-171536\\test_runtime_resilience_drill_1\\work"
+}

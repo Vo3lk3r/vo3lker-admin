@@ -1,0 +1,16 @@
+{
+  "generated_at_utc": "2026-03-01T00:00:00Z",
+  "profile": "phase5_default",
+  "status": "PASS",
+  "violation_count": 0,
+  "checks": [
+    {
+      "agent": "autopilot",
+      "status": "pass",
+      "duration_seconds": 50.0,
+      "duration_budget_seconds": 45.0,
+      "retries_used": 3,
+      "retry_budget": 2
+    }
+  ]
+}

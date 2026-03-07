@@ -1,0 +1,14 @@
+{
+  "case_id": "TEST_2026_BEHOERDEN",
+  "category": "BEHOERDEN",
+  "subtype": "",
+  "labels": [
+    "deadline_sensitive",
+    "official_communication"
+  ],
+  "confidence": 0.86,
+  "rationale": "Category='BEHOERDEN' based on keyword signals and flags.",
+  "signals": [
+    "keyword_match:jobcenter/bescheid/frist"
+  ]
+}
