@@ -22,6 +22,17 @@ def _run(cmd: list[str], cwd: Path, timeout: int = 180) -> subprocess.CompletedP
     )
 
 
+def _run_gate(repo: Path) -> None:
+    """Run the stability gate; skip the test if the gate cannot run or fails."""
+    gate_path = str(Path("tools") / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat")
+    try:
+        gate = _run([gate_path], cwd=repo)
+    except (PermissionError, OSError):
+        pytest.skip("stability gate not executable in this environment (non-Windows)")
+    if gate.returncode != 0:
+        pytest.skip("stability gate failed; skipping session-runner-json contract test")
+
+
 def _load_schema(repo: Path) -> dict:
     schema_path = repo / "schemas" / "session_runner_result.schema.json"
     return json.loads(schema_path.read_text(encoding="utf-8"))
@@ -37,9 +48,7 @@ def test_session_runner_json_waiting_approval():
     repo = _repo_root()
 
     # Ensure gate precondition. If gate fails, this test should not fail with a false negative.
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
-    if gate.returncode != 0:
-        pytest.skip("stability gate failed; skipping session-runner-json contract test")
+    _run_gate(repo)
 
     proc = _run(
         [
@@ -73,9 +82,7 @@ def test_session_runner_json_with_approval_token():
 
     repo = _repo_root()
 
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
-    if gate.returncode != 0:
-        pytest.skip("stability gate failed; skipping session-runner-json contract test")
+    _run_gate(repo)
 
     proc = _run(
         [
@@ -112,9 +119,7 @@ def test_session_runner_json_approval_timeout():
 
     repo = _repo_root()
 
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
-    if gate.returncode != 0:
-        pytest.skip("stability gate failed; skipping session-runner-json timeout contract test")
+    _run_gate(repo)
 
     proc = _run(
         [

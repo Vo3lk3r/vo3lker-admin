@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+pytest.importorskip("azure.ai.evaluation", reason="azure-ai-evaluation not installed; skipping evaluation tests")
+
 from eval.runner import generate_summary_report, run_evaluation
 
 
