@@ -2,7 +2,9 @@ import json
 
 import pytest
 
-from src.mcp_server import MAX_REQUEST_LENGTH, consult_finance, consult_legal
+pytest.importorskip("mcp", reason="mcp package not installed")
+
+from src.mcp_server import MAX_REQUEST_LENGTH, consult_finance, consult_legal  # noqa: E402
 
 
 @pytest.mark.asyncio

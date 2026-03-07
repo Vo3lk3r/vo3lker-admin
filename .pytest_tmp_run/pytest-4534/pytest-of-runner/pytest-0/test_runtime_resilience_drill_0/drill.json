@@ -1,0 +1,42 @@
+{
+  "generated_at_utc": "2026-03-07T03:17:13.252352+00:00",
+  "status": "PASS",
+  "fail_count": 0,
+  "steps": [
+    {
+      "step": "prepare_state",
+      "status": "ok",
+      "details": {
+        "state_file": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4534/pytest-of-runner/pytest-0/test_runtime_resilience_drill_0/work/runtime_state.json",
+        "backup_hash": "c445439804bd0d078b0ff672d0ccffa42431b2004c311356949b4726000f898b"
+      }
+    },
+    {
+      "step": "inject_fault",
+      "status": "ok",
+      "details": {
+        "corruption": "invalid_json"
+      }
+    },
+    {
+      "step": "detect_fault",
+      "status": "ok",
+      "details": {
+        "detected": true
+      }
+    },
+    {
+      "step": "recover_from_backup",
+      "status": "ok",
+      "details": {}
+    },
+    {
+      "step": "verify_recovered_state",
+      "status": "ok",
+      "details": {
+        "state_version": 1
+      }
+    }
+  ],
+  "work_dir": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4534/pytest-of-runner/pytest-0/test_runtime_resilience_drill_0/work"
+}

@@ -1,0 +1,1 @@
+{"schema_version": "1.0", "profiles": {"phase5_default": {"required_agents": ["compliance", "content_build"], "agents": {"compliance": {"max_duration_seconds": 10.0, "max_retries": 1}, "content_build": {"max_duration_seconds": 20.0, "max_retries": 1}}}}}

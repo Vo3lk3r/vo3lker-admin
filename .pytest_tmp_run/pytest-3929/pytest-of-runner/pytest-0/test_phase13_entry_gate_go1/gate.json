@@ -1,0 +1,92 @@
+{
+  "generated_at_utc": "2026-03-07T03:12:51.690125+00:00",
+  "schema_version": "1.0",
+  "gate": "phase13_exit_phase14_entry",
+  "overall_decision": "GO",
+  "check_count": 13,
+  "blocking_fail_count": 0,
+  "risk_fail_count": 0,
+  "checks": [
+    {
+      "check": "P13-01 kickoff acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_KICKOFF_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-02 KPI targets acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_KPI_TARGETS_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-03 governance dashboard acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_GOVERNANCE_DASHBOARD_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-04 risk register automation acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_RISK_REGISTER_AUTOMATION_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-05 incident recovery crossphase acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_INCIDENT_RECOVERY_CROSSPHASE_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-06 eval profile lifecycle acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_EVAL_PROFILE_LIFECYCLE_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-07 cross-agent SLO burnrate acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_CROSS_AGENT_SLO_BURNRATE_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-08 compliance evidence pack acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "P13-09 midterm readiness acceptance",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_MIDTERM_READINESS_ACCEPTANCE_2026-03-01.md"
+    },
+    {
+      "check": "Phase-14 entry criteria document",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE14_ENTRY_CRITERIA_2026-03-01.md"
+    },
+    {
+      "check": "Decision ledger contains Phase-13 midterm decision",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "governance/decisions.jsonl",
+      "required_decision_id": "DEC-2026-03-01-106"
+    },
+    {
+      "check": "Risk register has no open HIGH risks",
+      "status": "pass",
+      "severity": "blocking",
+      "path": "docs/runbooks/PHASE13_RISK_REGISTER_2026-03-01.md",
+      "open_high_detected": false
+    },
+    {
+      "check": "Midterm readiness decision is not NO_GO",
+      "status": "pass",
+      "severity": "risk",
+      "path": "docs/runbooks/PHASE13_MIDTERM_READINESS_REVIEW_2026-03-01.json",
+      "midterm_decision": "GO_WITH_RISKS"
+    }
+  ]
+}

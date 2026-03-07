@@ -1,0 +1,10 @@
+{
+  "status": "baseline",
+  "framework_version": "phase6_kpi_v1",
+  "kpis": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

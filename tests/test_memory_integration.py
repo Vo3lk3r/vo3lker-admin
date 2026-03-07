@@ -2,8 +2,10 @@ import asyncio
 
 import pytest
 
-from src.agents.base import Agent, AgentConfig
-from src.memory.vector_store import VectorMemory
+pytest.importorskip("chromadb", reason="chromadb not installed")
+
+from src.agents.base import Agent, AgentConfig  # noqa: E402
+from src.memory.vector_store import VectorMemory  # noqa: E402
 
 
 # Mock Agent Implementation

@@ -1,0 +1,9 @@
+{
+  "name": "release_readiness_v1",
+  "include_evaluators": [
+    "data_integrity"
+  ],
+  "required_status": {
+    "data_integrity": "pass"
+  }
+}

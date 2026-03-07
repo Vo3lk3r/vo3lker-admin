@@ -2,7 +2,9 @@ import json
 
 import pytest
 
-from eval.runner import generate_summary_report, run_evaluation
+pytest.importorskip("azure.ai.evaluation", reason="azure-ai-evaluation not installed")
+
+from eval.runner import generate_summary_report, run_evaluation  # noqa: E402
 
 
 @pytest.fixture

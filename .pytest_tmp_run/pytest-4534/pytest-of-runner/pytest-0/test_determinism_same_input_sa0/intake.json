@@ -1,0 +1,1 @@
+{"case_id": "TEST_2026_BEHOERDEN", "timestamp": "2026-01-09T12:00:00Z", "request": "Jobcenter Anhörung Bescheid Frist beachten", "context": "Ich habe einen Widerspruch zum Jobcenter", "assets": ["doc1.pdf", "doc2.pdf"], "flags": {"deadline_present": true, "legal_document": true}}

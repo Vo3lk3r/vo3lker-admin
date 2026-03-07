@@ -2,7 +2,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+
+fastapi = pytest.importorskip("fastapi", reason="fastapi not installed")
+from fastapi.testclient import TestClient  # noqa: E402
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parents[1]))

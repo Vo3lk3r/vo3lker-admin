@@ -1,0 +1,65 @@
+{
+  "generated_at_utc": "2026-03-07T03:13:12.769018+00:00",
+  "schema_version": "1.0",
+  "gate": "phase6_midterm_readiness_review",
+  "overall_decision": "GO_WITH_RISKS",
+  "check_count": 9,
+  "blocking_fail_count": 0,
+  "risk_count": 2,
+  "checks": [
+    {
+      "check": "Phase6 governance dashboard present",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "dashboard snapshot loaded"
+    },
+    {
+      "check": "Phase5 rollup status pass",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "phase5=pass"
+    },
+    {
+      "check": "Phase6 rollup status pass",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "phase6=pass"
+    },
+    {
+      "check": "Phase4 rollup is not fail",
+      "status": "pass",
+      "severity": "risk",
+      "detail": "phase4=partial"
+    },
+    {
+      "check": "Runtime resilience status pass",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "runtime=PASS"
+    },
+    {
+      "check": "Shared-state v2 contract valid",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "shared_state_valid=True"
+    },
+    {
+      "check": "Performance trend has no critical alerts",
+      "status": "pass",
+      "severity": "risk",
+      "detail": "trend_status=warn"
+    },
+    {
+      "check": "Operator escalation runbook exists",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "phase6 operator escalation runbook present"
+    },
+    {
+      "check": "Decision ledger contains P6-07 operator decision",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "expected decision id present"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "timestamp_utc": "2026-03-07T03:13:13.075762+00:00",
+  "schema_version": "1.0",
+  "dashboard": "phase9_governance_trend",
+  "overall_status": "fail",
+  "phases": {
+    "phase8_reference": {
+      "status": "partial"
+    },
+    "phase9": {
+      "status": "fail",
+      "signals": {
+        "entry_gate": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4162/pytest-of-runner/pytest-0/test_phase9_dashboard_strict_f0/docs/runbooks/PHASE9_ENTRY_GATE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "overall_decision": "GO"
+          }
+        },
+        "kpi_targets_approved": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4162/pytest-of-runner/pytest-0/test_phase9_dashboard_strict_f0/docs/runbooks/PHASE9_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "framework_version": "phase9_kpi_v1",
+            "kpi_count": 3
+          }
+        },
+        "kpi_delta_vs_phase8": {
+          "status": "fail",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4162/pytest-of-runner/pytest-0/test_phase9_dashboard_strict_f0/docs/runbooks/PHASE9_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "comparisons": [
+              {
+                "kpi": "reliability_success_rate",
+                "phase8_target": 0.99,
+                "phase9_target": 0.98,
+                "delta": -0.01,
+                "stricter_or_equal": false
+              },
+              {
+                "kpi": "throughput_daily_verifies",
+                "phase8_target": 24,
+                "phase9_target": 25,
+                "delta": 1.0,
+                "stricter_or_equal": true
+              },
+              {
+                "kpi": "mttr_minutes",
+                "phase8_target_max": 24,
+                "phase9_target_max": 22,
+                "delta": -2.0,
+                "stricter_or_equal": true
+              }
+            ],
+            "status": "fail"
+          }
+        },
+        "phase8_reference_dashboard": {
+          "status": "partial",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4162/pytest-of-runner/pytest-0/test_phase9_dashboard_strict_f0/docs/runbooks/PHASE8_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "overall_status": "partial"
+          }
+        },
+        "phase8_midterm_reference": {
+          "status": "partial",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4162/pytest-of-runner/pytest-0/test_phase9_dashboard_strict_f0/docs/runbooks/PHASE8_MIDTERM_READINESS_REVIEW_2026-03-01.json",
+          "details": {
+            "overall_decision": "GO_WITH_RISKS",
+            "risk_count": 2,
+            "blocking_fail_count": 0
+          }
+        }
+      }
+    }
+  }
+}
