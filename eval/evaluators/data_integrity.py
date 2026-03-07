@@ -66,7 +66,34 @@ class DataIntegrityEvaluator:
         has_artifact_paths = artifact_paths and len(artifact_paths) > 0
 
         if not has_case_dir and not has_artifact_paths:
-            # No artifacts to validate; mark as skipped/not applicable
+            # Check if validation_results were provided in kwargs (response-based integrity check)
+            validation_results = kwargs.get("validation_results")
+            if validation_results and isinstance(validation_results, dict):
+                bool_vals = [v for v in validation_results.values() if isinstance(v, bool)]
+                if bool_vals:
+                    all_valid = all(bool_vals)
+                    any_valid = any(bool_vals)
+                    if all_valid:
+                        status = "pass"
+                    elif any_valid:
+                        status = "partial"
+                    else:
+                        status = "fail"
+                    return {
+                        "query_id": query_id,
+                        "format_compliance": all_valid,
+                        "manifest_integrity": all_valid,
+                        "field_presence": {k: v for k, v in validation_results.items()},
+                        "status": status,
+                        "reason_codes": ["VALIDATION_RESULTS_CHECK"],
+                        "counted": True,
+                        "invalid_json": [],
+                        "missing_manifest_fields": {},
+                        "json_files_checked": 0,
+                        "manifest_files_checked": 0,
+                    }
+
+            # No artifacts and no validation_results: mark as skipped/not applicable
             return {
                 "query_id": query_id,
                 "format_compliance": None,

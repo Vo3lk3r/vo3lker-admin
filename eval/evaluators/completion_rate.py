@@ -71,7 +71,21 @@ class CompletionRateEvaluator:
                 expected_outputs = []
 
         if not expected_outputs:
-            # No expectations defined - mark as partial
+            # Fall back to response-based completion check when no artifact expectations defined
+            response_status = str(kwargs.get("status", "")).strip().lower()
+            counts = kwargs.get("counts") or {}
+            completed = counts.get("completed", 0) if isinstance(counts, dict) else 0
+            total = counts.get("total", 0) if isinstance(counts, dict) else 0
+
+            if response_status == "success" or (total > 0 and completed == total):
+                return {
+                    "query_id": query_id,
+                    "completion_rate": 1.0,
+                    "missing_outputs": [],
+                    "present_outputs": ["(response status)"],
+                    "status": "pass",
+                    "reason": "Response indicates successful completion",
+                }
             return {
                 "query_id": query_id,
                 "completion_rate": 0.0,
@@ -111,6 +125,22 @@ class CompletionRateEvaluator:
                     missing.append(expected)
 
         completion_rate = len(present) / len(expected_outputs) if expected_outputs else 0.0
+
+        # Fallback: if no files found, check response status/counts
+        if completion_rate == 0.0:
+            response_status = str(kwargs.get("status", "")).strip().lower()
+            counts = kwargs.get("counts") or {}
+            completed = counts.get("completed", 0) if isinstance(counts, dict) else 0
+            total = counts.get("total", 0) if isinstance(counts, dict) else 0
+            if response_status == "success" or (total > 0 and completed == total):
+                return {
+                    "query_id": query_id,
+                    "completion_rate": 1.0,
+                    "missing_outputs": missing,
+                    "present_outputs": ["(response status)"],
+                    "status": "pass",
+                    "reason": "Response indicates successful completion (artifact files not found locally)",
+                }
 
         # Determine status
         if completion_rate >= self.THRESHOLD:

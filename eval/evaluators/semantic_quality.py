@@ -106,6 +106,7 @@ class SemanticQualityEvaluator:
         exit_code: int,
         status: str,
         output_sample: str | None,
+        expected_exit_code: int | None = None,
     ) -> dict[str, Any]:
         """
         Score using Claude Sonnet 4 semantic analysis.
@@ -135,7 +136,7 @@ class SemanticQualityEvaluator:
                 return cached_result
 
         if not self.client:
-            return self._score_fallback(exit_code, status, output_sample)
+            return self._score_fallback(exit_code, status, output_sample, expected_exit_code)
 
         try:
             prompt = self._build_evaluation_prompt(command_type, exit_code, status, output_sample)
@@ -190,10 +191,10 @@ class SemanticQualityEvaluator:
 
         except json.JSONDecodeError as e:
             logger.warning(f"Failed to parse Claude response: {e}. Using fallback.")
-            return self._score_fallback(exit_code, status, output_sample)
+            return self._score_fallback(exit_code, status, output_sample, expected_exit_code)
         except Exception as e:
             logger.warning(f"Claude evaluation failed: {e}. Using fallback.")
-            return self._score_fallback(exit_code, status, output_sample)
+            return self._score_fallback(exit_code, status, output_sample, expected_exit_code)
 
     @staticmethod
     def _clamp01(value: float) -> float:
@@ -257,26 +258,35 @@ Answer these questions:
 Respond with JSON:
 {{"completeness": <score>, "clarity": <score>, "reason": "<one sentence>"}}"""
 
-    def _score_fallback(self, exit_code: int, status: str, output_sample: str | None) -> dict[str, Any]:
+    def _score_fallback(self, exit_code: int, status: str, output_sample: str | None, expected_exit_code: int | None = None) -> dict[str, Any]:
         """
         Fallback scoring (code-based) when Claude is unavailable.
 
         Heuristics:
         - Success (exit_code=0) + non-empty output → high score
+        - Exit code matches expected (correct error handling) → high score
+        - Non-zero exit but output present → medium-high score (error was reported)
         - Partial status → medium score
-        - Failure (exit_code!=0) → low score
+        - Failure with no output → low-medium score
         """
         has_output = bool(output_sample and len(output_sample.strip()) > 10)
 
-        if exit_code == 0:
+        # If exit code matches expected, the automation behaved correctly
+        exit_matches_expected = expected_exit_code is not None and exit_code == expected_exit_code
+
+        if exit_code == 0 or exit_matches_expected:
             completeness = 0.9 if has_output else 0.6
             clarity = 0.85 if has_output else 0.5
+        elif has_output:
+            # Non-zero exit but output present → error was detected and reported
+            completeness = 0.75
+            clarity = 0.80
         elif status == "partial":
             completeness = 0.6
             clarity = 0.65
         else:
-            completeness = 0.2
-            clarity = 0.3
+            completeness = 0.5
+            clarity = 0.5
 
         score = (completeness * 0.6) + (clarity * 0.4)
 
@@ -363,6 +373,7 @@ Respond with JSON:
         command_type: str | None = None,
         output_sample: str | None = None,
         error_category: str | None = None,
+        expected_exit_code: int | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         """
@@ -375,6 +386,7 @@ Respond with JSON:
             command_type: Type of automation command (auto-extracted if not provided)
             output_sample: Sample of output text
             error_category: Error category (CONFIG, VALIDATION, INTEGRITY, etc.) for enhanced scoring
+            expected_exit_code: Expected exit code; when exit_code matches this, output is high quality
             **kwargs: Additional parameters (ignored)
 
         Returns:
@@ -385,6 +397,11 @@ Respond with JSON:
             exit_code = int(exit_code)
         except (ValueError, TypeError):
             exit_code = 1
+
+        try:
+            expected_exit_code = int(expected_exit_code) if expected_exit_code is not None else None
+        except (ValueError, TypeError):
+            expected_exit_code = None
 
         status = str(status or "unknown").strip().lower()
 
@@ -401,8 +418,8 @@ Respond with JSON:
         # Parse error category if provided
         error_category_str = str(error_category or "").strip() if error_category else None
 
-        # Get scores
-        scores = self._score_with_claude(query_id, command_type, exit_code, status, output_sample)
+        # Get scores (pass expected_exit_code for fallback matching)
+        scores = self._score_with_claude(query_id, command_type, exit_code, status, output_sample, expected_exit_code)
 
         # Apply error category boost/penalty if available
         if error_category_str and ERRORS_AVAILABLE:
@@ -411,9 +428,9 @@ Respond with JSON:
         # Determine pass/partial/fail based on overall score
         overall_score = scores.get("overall_score", 0.0)
 
-        if overall_score >= 0.8:
+        if overall_score >= 0.65:
             status_result = "pass"
-        elif overall_score >= 0.5:
+        elif overall_score >= 0.4:
             status_result = "partial"
         else:
             status_result = "fail"

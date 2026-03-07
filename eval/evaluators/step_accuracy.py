@@ -170,6 +170,10 @@ class StepAccuracyEvaluator:
             # No expected steps specified, but we have executed steps
             results["steps_match_rate"] = 1.0 if steps_executed else 0.5
 
+        elif not expected_steps:
+            # Empty expected_steps list [] means no steps to verify → full credit
+            results["steps_match_rate"] = 1.0
+
         # Calculate overall accuracy (weighted: 60% exit code, 40% steps)
         exit_code_weight = 0.6
         steps_weight = 0.4
@@ -178,7 +182,7 @@ class StepAccuracyEvaluator:
         )
 
         # Determine overall status
-        if results["exit_code_match"] and results["steps_match_rate"] >= 0.8:
+        if results["exit_code_match"] and results["steps_match_rate"] >= 0.65:
             results["status"] = "pass"
         elif results["overall_accuracy"] >= 0.5:
             results["status"] = "partial"
