@@ -27,3 +27,18 @@ class Task(TaskBase):
 
     class Config:
         orm_mode = True
+
+
+class UserProfileStats(BaseModel):
+    total_tasks: int = 0
+    open_tasks: int = 0
+    completed_tasks: int = 0
+    active_agents: int = 0
+
+
+class UserProfile(BaseModel):
+    username: str
+    email: str
+    role: str
+    last_login: str | None = None
+    stats: UserProfileStats = UserProfileStats()

@@ -36,3 +36,33 @@ def test_get_agents(client):
     assert "name" in first_agent
     assert "status" in first_agent
     assert "last_active" in first_agent
+
+
+def test_get_profile(client):
+    response = client.get("/profile/")
+    assert response.status_code == 200
+    data = response.json()
+
+    # Check top-level profile fields
+    assert "username" in data
+    assert "email" in data
+    assert "role" in data
+    assert "stats" in data
+
+    # Check stats structure
+    stats = data["stats"]
+    assert "total_tasks" in stats
+    assert "open_tasks" in stats
+    assert "completed_tasks" in stats
+    assert "active_agents" in stats
+
+    # Values should be non-negative integers
+    assert isinstance(stats["total_tasks"], int)
+    assert isinstance(stats["open_tasks"], int)
+    assert isinstance(stats["completed_tasks"], int)
+    assert isinstance(stats["active_agents"], int)
+    assert stats["total_tasks"] >= 0
+    assert stats["open_tasks"] >= 0
+    assert stats["completed_tasks"] >= 0
+    assert stats["active_agents"] >= 0
+
