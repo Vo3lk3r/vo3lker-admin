@@ -1,0 +1,67 @@
+{
+  "generated_at_utc": "2026-03-07T01:40:20.258514+00:00",
+  "schema_version": "1.0",
+  "program": "phase13_incident_recovery_crossphase_monthly",
+  "today": "2026-03-01",
+  "scenario": {
+    "id": "SCN-P13-CROSSPHASE-GATE-ROLLBACK",
+    "title": "Gate regression rollback during phase13 exit preparation",
+    "severity": "SEV3",
+    "phase_scope": [
+      "phase12",
+      "phase13"
+    ],
+    "recovery_steps": [
+      "Detect regression in phase13 governance/risk gate stack",
+      "Pin unstable policy profile and suspend risky rollouts",
+      "Rollback latest gate-affecting change set",
+      "Re-run cross-phase gate checks under stabilization window"
+    ],
+    "verification_checks": [
+      "governance_gate_pass",
+      "risk_exit_indicators_green",
+      "phase13_exit_readiness_recovered"
+    ]
+  },
+  "status": "PASS",
+  "fail_count": 0,
+  "recovery_steps": [
+    {
+      "id": "recovery_step_01",
+      "status": "ok",
+      "detail": "Detect regression in phase13 governance/risk gate stack"
+    },
+    {
+      "id": "recovery_step_02",
+      "status": "ok",
+      "detail": "Pin unstable policy profile and suspend risky rollouts"
+    },
+    {
+      "id": "recovery_step_03",
+      "status": "ok",
+      "detail": "Rollback latest gate-affecting change set"
+    },
+    {
+      "id": "recovery_step_04",
+      "status": "ok",
+      "detail": "Re-run cross-phase gate checks under stabilization window"
+    }
+  ],
+  "verification": [
+    {
+      "id": "verify_01",
+      "status": "ok",
+      "check": "governance_gate_pass"
+    },
+    {
+      "id": "verify_02",
+      "status": "ok",
+      "check": "risk_exit_indicators_green"
+    },
+    {
+      "id": "verify_03",
+      "status": "ok",
+      "check": "phase13_exit_readiness_recovered"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-03-07T01:38:02.920985+00:00",
+  "schema_version": "1.0",
+  "gate": "phase7_midterm_readiness_review",
+  "overall_decision": "GO_WITH_RISKS",
+  "check_count": 7,
+  "blocking_fail_count": 0,
+  "risk_count": 2,
+  "checks": [
+    {
+      "check": "Phase7 governance snapshot available",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "governance snapshot loaded"
+    },
+    {
+      "check": "Phase7 governance not fail",
+      "status": "pass",
+      "severity": "risk",
+      "detail": "overall_status=partial"
+    },
+    {
+      "check": "Risk automation status pass",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "risk_automation=pass"
+    },
+    {
+      "check": "Incident recovery monthly pass",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "incident_status=PASS"
+    },
+    {
+      "check": "Eval profile lifecycle valid",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "lifecycle_valid=True"
+    },
+    {
+      "check": "Cross-agent slo not fail",
+      "status": "pass",
+      "severity": "risk",
+      "detail": "slo_status=warn"
+    },
+    {
+      "check": "Decision ledger contains P7-07 decision",
+      "status": "pass",
+      "severity": "blocking",
+      "detail": "expected decision id present"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "generated_at_utc": "2026-03-07T01:38:03.121364+00:00",
+  "schema_version": "1.0",
+  "gate": "phase8_risk_register_automation",
+  "source_risk_register": "C:/Users/volke/Vo3lk3r.worktrees/copilot-worktree-2026-03-07T00-33-14/.pytest_tmp_run/pytest-164608/test_phase8_risk_register_auto1/docs/runbooks/PHASE7_RISK_REGISTER_2026-03-01.md",
+  "today": "2026-03-01",
+  "overall_status": "fail",
+  "signals": {
+    "risk_table_parsing": {
+      "status": "pass",
+      "details": {
+        "risk_count": 1
+      }
+    },
+    "triage_consistency": {
+      "status": "fail",
+      "details": {
+        "mismatch_count": 1,
+        "mismatches": [
+          {
+            "id": "R-101",
+            "expected_priority": "HIGH",
+            "actual_priority": "MED",
+            "impact": "High",
+            "likelihood": "High"
+          }
+        ]
+      }
+    },
+    "aging_alerts": {
+      "status": "pass",
+      "details": {
+        "warn_count": 0,
+        "critical_count": 0,
+        "alerts": []
+      }
+    }
+  },
+  "normalized_risks": [
+    {
+      "id": "R-101",
+      "impact": "High",
+      "likelihood": "High",
+      "actual_priority": "MED",
+      "expected_priority": "HIGH",
+      "status": "Open",
+      "target_date": "2026-03-20",
+      "due_in_days": 19
+    }
+  ]
+}

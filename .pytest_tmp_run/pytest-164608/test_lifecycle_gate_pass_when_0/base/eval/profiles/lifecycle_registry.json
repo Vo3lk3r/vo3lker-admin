@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "active_profiles": [
+    {
+      "name": "compliance_gate_v1",
+      "state": "stable"
+    }
+  ],
+  "promotions": [],
+  "deprecations": []
+}

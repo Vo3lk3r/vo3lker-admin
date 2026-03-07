@@ -1,0 +1,42 @@
+{
+  "generated_at_utc": "2026-03-07T01:38:02.685527+00:00",
+  "status": "PASS",
+  "fail_count": 0,
+  "steps": [
+    {
+      "step": "prepare_state",
+      "status": "ok",
+      "details": {
+        "state_file": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-164608\\test_runtime_resilience_drill_0\\work\\runtime_state.json",
+        "backup_hash": "47fa86f004cd812c6efc143b01296990b7c11893e0270d177d8b55a01bcbea97"
+      }
+    },
+    {
+      "step": "inject_fault",
+      "status": "ok",
+      "details": {
+        "corruption": "invalid_json"
+      }
+    },
+    {
+      "step": "detect_fault",
+      "status": "ok",
+      "details": {
+        "detected": true
+      }
+    },
+    {
+      "step": "recover_from_backup",
+      "status": "ok",
+      "details": {}
+    },
+    {
+      "step": "verify_recovered_state",
+      "status": "ok",
+      "details": {
+        "state_version": 1
+      }
+    }
+  ],
+  "work_dir": "C:\\Users\\volke\\Vo3lk3r.worktrees\\copilot-worktree-2026-03-07T00-33-14\\.pytest_tmp_run\\pytest-164608\\test_runtime_resilience_drill_0\\work"
+}

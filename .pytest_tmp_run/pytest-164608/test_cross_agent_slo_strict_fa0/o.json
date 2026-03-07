@@ -1,0 +1,32 @@
+{
+  "generated_at_utc": "2026-03-07T01:38:02.754274+00:00",
+  "schema_version": "1.0",
+  "gate": "phase7_cross_agent_slo_tracking",
+  "status": "fail",
+  "agent_count": 1,
+  "critical_count": 0,
+  "warn_count": 0,
+  "error_count": 1,
+  "findings": [
+    {
+      "code": "missing_owner_mapping",
+      "severity": "error",
+      "message": "missing owner mapping for agent content_build"
+    }
+  ],
+  "agents": [
+    {
+      "agent": "content_build",
+      "owner": "",
+      "duration_utilization": 0.6666666666666666,
+      "retry_utilization": 0.0,
+      "duration_level": "ok",
+      "retry_level": "ok",
+      "trend_level": "ok",
+      "overall_level": "ok",
+      "primary_channel": "",
+      "escalation_channel": ""
+    }
+  ],
+  "escalations": []
+}
