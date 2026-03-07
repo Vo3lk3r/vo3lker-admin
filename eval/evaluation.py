@@ -79,6 +79,10 @@ def run_evaluation(output_dir: Path | str = None, verbose: bool = False) -> int:
 
     # Import runner after environment validation
     try:
+        import sys as _sys
+        _repo_root = str(Path(__file__).parent.parent)
+        if _repo_root not in _sys.path:
+            _sys.path.insert(0, _repo_root)
         # Use relative import when running from eval directory
         try:
             from runner import main as run_evaluator
