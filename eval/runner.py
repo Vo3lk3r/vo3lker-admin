@@ -144,7 +144,7 @@ def save_jsonl(data: list[dict], path: Path) -> None:
 
 def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) -> dict:
     """
-    Run evaluation using custom evaluators.
+    Run evaluation using custom evaluators (native, no Azure SDK required).
 
     Args:
         dataset_path: Path to JSONL dataset
@@ -157,9 +157,6 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     logger.info("Starting evaluation run")
 
     try:
-        from azure.ai.evaluation import evaluate
-
-        # Try relative import first, then absolute
         try:
             from evaluators import (
                 CompletionRateEvaluator,
@@ -180,7 +177,6 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
             )
     except ImportError as e:
         logger.error(f"Failed to import evaluation modules: {e}")
-        logger.error("Install dependencies: pip install -r eval/requirements_eval.txt")
         raise
 
     # Initialize evaluators
@@ -192,7 +188,6 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     performance_governance_evaluator = PerformanceGovernanceEvaluator()
     cost_governance_evaluator = CostGovernanceEvaluator()
 
-    # Configure evaluators for the evaluate() API
     evaluators = {
         "step_accuracy": step_accuracy_evaluator,
         "data_integrity": data_integrity_evaluator,
@@ -205,139 +200,98 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
     # Phase 8.1: Track evaluator durations
     evaluator_durations = {}
 
-    evaluator_config = {
+    # Wrap evaluators for timing
+    for name, evaluator in list(evaluators.items()):
+        evaluators[name] = TimingWrapper(name, evaluator, evaluator_durations)
+
+    # Column mappings: translate dataset field names to evaluator keyword args
+    _COLUMN_MAPS: dict[str, dict[str, str]] = {
         "step_accuracy": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "expected_exit_code": "${data.expected_exit_code}",
-                "expected_steps": "${data.expected_steps}",
-                "actual_exit_code": "${data.exit_code}",
-                "steps_executed": "${data.steps_executed}",
-            }
-        },
-        "data_integrity": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "file_to_check": "${data.file_to_check}",
-                "schema_file": "${data.schema_file}",
-                "validation_rules": "${data.validation_rules}",
-                "validation_results": "${data.validation_results}",
-            }
-        },
-        "completion_rate": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "status": "${data.status}",
-                "exit_code": "${data.exit_code}",
-                "counts": "${data.counts}",
-                "steps_executed": "${data.steps_executed}",
-                "artifacts": "${data.artifacts}",
-            }
+            "actual_exit_code": "exit_code",
         },
         "semantic_quality": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                "exit_code": "${data.exit_code}",
-                "status": "${data.status}",
-                "output_sample": "${data.description}",
-            }
-        },
-        "performance_governance": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-            }
-        },
-        "cost_governance": {
-            "column_mapping": {
-                "query_id": "${data.query_id}",
-                # token_usage is optional; evaluator handles None
-                "token_usage": "${data.token_usage}",
-            }
+            "output_sample": "description",
         },
     }
 
-    # Wrap evaluators for timing
-    for name, evaluator in evaluators.items():
-        evaluators[name] = TimingWrapper(name, evaluator, evaluator_durations)
+    def _map_record(name: str, record: dict) -> dict:
+        """Apply column mapping for an evaluator."""
+        mapping = _COLUMN_MAPS.get(name, {})
+        if not mapping:
+            return record
+        mapped = dict(record)
+        for ev_key, data_key in mapping.items():
+            if ev_key not in mapped and data_key in mapped:
+                mapped[ev_key] = mapped[data_key]
+        return mapped
+
+    # Load dataset
+    rows_input = []
+    with open(dataset_path) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                rows_input.append(json.loads(line))
 
     # Run evaluation
-    logger.info("Running evaluate() API")
+    logger.info("Running native evaluation loop")
     output_path = output_dir / "evaluation_results.json"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Phase 8.1: Measure evaluation run timing
     eval_start_time = time.perf_counter()
+    rows_output = []
 
-    try:
-        # Do NOT pass output_path - Azure SDK has JSON serialization issues with NaT
-        result = evaluate(
-            data=str(dataset_path),
-            evaluators=evaluators,
-            evaluator_config=evaluator_config,
-        )
-
-        # Phase 8.1: Calculate total evaluation time
-        eval_end_time = time.perf_counter()
-        eval_total_seconds = eval_end_time - eval_start_time
-
-        logger.info("Evaluation completed successfully")
-        logger.info(f"Evaluation duration: {eval_total_seconds:.2f}s")
-        logger.info(f"Results saved to {output_path}")
-
-        # Clean NaN/NaT values from result before returning
-        # (Azure SDK may return pandas objects with NaT values)
-        def clean_nat_values(obj):
-            """Recursively replace NaN/NaT with None for JSON compatibility."""
-            if isinstance(obj, dict):
-                return {k: clean_nat_values(v) for k, v in obj.items()}
-            elif isinstance(obj, list):
-                return [clean_nat_values(v) for v in obj]
-            elif hasattr(obj, "__class__"):
-                class_name = str(obj.__class__)
-                if "NaTType" in class_name or "NaT" in class_name:
-                    return None
-                elif "Timestamp" in class_name:
-                    return obj.isoformat()
-                elif "DataFrame" in class_name:
-                    # Convert DataFrame to dict without NaT
-                    return obj.fillna("").to_dict(orient="records")
+    for record in rows_input:
+        row_result = {"inputs": record, "outputs": {}}
+        for name, evaluator in evaluators.items():
             try:
-                if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
-                    return None
-            except (TypeError, ValueError):
-                pass
-            return obj
+                out = evaluator(**_map_record(name, record))
+                row_result["outputs"][name] = out if isinstance(out, dict) else {"result": out}
+            except Exception as exc:
+                row_result["outputs"][name] = {"status": "fail", "reason": str(exc)}
+        # Flatten outputs to match old Azure SDK format
+        flat = dict(record)
+        for ev_name, ev_out in row_result["outputs"].items():
+            if isinstance(ev_out, dict):
+                for k, v in ev_out.items():
+                    flat[f"outputs.{ev_name}.{k}"] = v
+            else:
+                flat[f"outputs.{ev_name}"] = ev_out
+        rows_output.append(flat)
 
-        result = clean_nat_values(result)
+    eval_end_time = time.perf_counter()
+    eval_total_seconds = eval_end_time - eval_start_time
 
-        # Phase 8.1: Add evaluator timing to result
-        if isinstance(result, dict):
-            result["eval_total_seconds"] = eval_total_seconds
-            result["evaluator_durations"] = evaluator_durations
+    logger.info("Evaluation completed successfully")
+    logger.info(f"Evaluation duration: {eval_total_seconds:.2f}s")
 
-        # Phase 8.1: Write PERFORMANCE_SUMMARY.json
-        perf_summary = {
-            "schema_version": "1.1",
-            "generated_at": datetime.now().isoformat(),
-            "metrics": {
-                "eval_seconds": eval_total_seconds,
-                "evaluator_durations": evaluator_durations,
-                "verify_total_seconds": eval_total_seconds,  # Approximation for now
-            },
-        }
-        perf_summary_path = output_dir / "PERFORMANCE_SUMMARY.json"
-        with open(perf_summary_path, "w") as f:
-            json.dump(perf_summary, f, indent=2, default=str)
-        logger.info(f"Performance summary written to: {perf_summary_path}")
+    result = {
+        "rows": rows_output,
+        "eval_total_seconds": eval_total_seconds,
+        "evaluator_durations": evaluator_durations,
+    }
 
-        # Manual save since we disabled SDK auto-save
-        with open(output_path, "w") as f:
-            json.dump(result, f, indent=2, default=str)
+    # Phase 8.1: Write PERFORMANCE_SUMMARY.json
+    perf_summary = {
+        "schema_version": "1.1",
+        "generated_at": datetime.now().isoformat(),
+        "metrics": {
+            "eval_seconds": eval_total_seconds,
+            "evaluator_durations": evaluator_durations,
+            "verify_total_seconds": eval_total_seconds,
+        },
+    }
+    perf_summary_path = output_dir / "PERFORMANCE_SUMMARY.json"
+    with open(perf_summary_path, "w") as f:
+        json.dump(perf_summary, f, indent=2, default=str)
+    logger.info(f"Performance summary written to: {perf_summary_path}")
 
-        return result
-    except Exception as e:
-        logger.error(f"Evaluation failed: {e}")
-        raise
+    output_path = output_dir / "evaluation_results.json"
+    with open(output_path, "w") as f:
+        json.dump(result, f, indent=2, default=str)
+    logger.info(f"Results saved to {output_path}")
+
+    return result
 
 
 def get_semantic_mode() -> str:

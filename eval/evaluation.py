@@ -31,7 +31,7 @@ def setup_logging(verbose: bool = False) -> None:
 
 def validate_environment() -> bool:
     """Validate required packages are installed."""
-    required_packages = ["azure.ai.evaluation", "pandas", "numpy"]
+    required_packages = ["pandas", "numpy"]
     missing = []
 
     for package in required_packages:
