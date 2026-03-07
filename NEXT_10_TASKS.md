@@ -1,26 +1,44 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 16 Activation)
+Status: Active Backlog (Phase 17 Activation)
 Datum: 2026-03-07
-Phase: 16 (ACTIVE)
+Phase: 16 (COMPLETE) → 17 (NEXT)
 
-## Top 10 (Phase 16 Execution)
+## Top 10 (Phase 17 – Next)
 
-1. P16-01: Phase-16 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
-2. P16-02: Phase-16 KPI-Targets aus Phase-15-Baselines ableiten und freigeben.
-3. P16-03: Governance-Dashboard um Phase-16 Signale und Trend-Vergleiche erweitern.
-4. P16-04: Risiko-Register-Automation um Phase-16-Exit-Indikatoren erweitern.
-5. P16-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen.
-6. P16-06: Eval-Lifecycle-Gate fuer Phase 16 auf Exit-Kandidaten absichern.
-7. P16-07: Cross-Agent-SLO-Burnrate auf Phase-16-SLO-Ziele nachziehen.
-8. P16-08: Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausrichten.
-9. P16-09: Phase-16 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
-10. P16-10: Phase-16 Exit- und Phase-17 Entry-Gate formal definieren.
+1. P17-01: Phase-17 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+2. P17-02: Phase-17 KPI-Targets aus Phase-16-Baselines ableiten und freigeben.
+3. P17-03: Governance-Dashboard um Phase-17 Signale und Trend-Vergleiche erweitern.
+4. P17-04: Risiko-Register-Automation um Phase-17-Exit-Indikatoren erweitern.
+5. P17-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase16/Phase17) ausbauen.
+6. P17-06: Eval-Lifecycle-Gate fuer Phase 17 auf Exit-Kandidaten absichern.
+7. P17-07: Cross-Agent-SLO-Burnrate auf Phase-17-SLO-Ziele nachziehen.
+8. P17-08: Compliance-Evidence-Pack auf Phase-17 Release-Readiness ausrichten.
+9. P17-09: Phase-17 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P17-10: Phase-17 Exit- und Phase-18 Entry-Gate formal definieren.
 
-## Entry/Exit Gates
+## Entry/Exit Gates (Phase 17)
+
+- Entry Phase 17: Phase-16 Exit- und Phase-17 Entry-Gate (siehe `reports/phase16/phase17_entry_gate_latest.json`).
+- Exit Phase 17 (Ziel): Formales Phase-18 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+
+## Phase 16 Abschluss (Erledigt)
+
+1. P16-01: Phase-16 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
+2. P16-02: Phase-16 KPI-Targets aus Phase-15-Baselines ableiten und freigeben. ✅
+3. P16-03: Governance-Dashboard um Phase-16 Signale und Trend-Vergleiche erweitern. ✅
+4. P16-04: Risiko-Register-Automation um Phase-16-Exit-Indikatoren erweitern. ✅
+5. P16-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen. ✅
+6. P16-06: Eval-Lifecycle-Gate fuer Phase 16 auf Exit-Kandidaten absichern. ✅
+7. P16-07: Cross-Agent-SLO-Burnrate auf Phase-16-SLO-Ziele nachziehen. ✅
+8. P16-08: Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausrichten. ✅
+9. P16-09: Phase-16 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅
+10. P16-10: Phase-16 Exit- und Phase-17 Entry-Gate formal definieren. ✅
+
+## Entry/Exit Gates (Phase 16, archiviert)
 
 - Entry Phase 16: Phase-15 Exit- und Phase-16 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE15_EXIT_PHASE16_ENTRY_GATE_2026-03-01.md`)
-- Exit Phase 16 (Ziel): Formales Phase-17 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Exit Phase 16: Phase-17 Entry-Gate formal definiert. ✅ (`docs/runbooks/PHASE16_EXIT_PHASE17_ENTRY_GATE_2026-03-07.md`)
 
 ## Phase 15 Abschluss (Erledigt)
 

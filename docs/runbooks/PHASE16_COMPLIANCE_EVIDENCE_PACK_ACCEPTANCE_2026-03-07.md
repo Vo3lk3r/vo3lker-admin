@@ -1,0 +1,46 @@
+# PHASE16_COMPLIANCE_EVIDENCE_PACK_ACCEPTANCE_2026-03-07.md
+
+Status: ACCEPTED  
+Datum: 2026-03-07  
+Kriterium: Phase-16 P16-08
+
+## Ziel
+
+- Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausrichten.
+
+## Umsetzung
+
+1. Evidence-Pack Builder:
+- `tools/phase16_compliance_evidence_pack.py`
+- erstellt deterministischen ZIP-Pack inkl. Inventar/Hashes.
+
+2. Required/Optional Evidence auf Phase-16 umgestellt:
+- Phase-16 Go/Entry/KPI/Governance/Risk/Incident/Lifecycle/SLO Snapshots
+- Governance/Backlog/Status Artefakte
+
+3. Testabdeckung:
+- `tests/test_phase16_compliance_evidence_pack.py`
+- Verifiziert PASS und strict FAIL bei fehlender Pflicht-Evidenz.
+
+4. Automatisierung:
+- Quarterly Workflow: `.github/workflows/phase16-compliance-evidence-pack-quarterly.yml`
+- schreibt ZIP + Summary nach `reports/phase16/`.
+
+## Verifikation
+
+Ausgefuehrt:
+
+```powershell
+.venv\Scripts\python.exe tools/phase16_compliance_evidence_pack.py --repo-root . --out-zip reports/phase16/compliance_evidence_pack_latest.zip --out-json reports/phase16/compliance_evidence_pack_latest.json --out-md reports/phase16/compliance_evidence_pack_latest.md --strict
+.venv\Scripts\python.exe tools/phase16_compliance_evidence_pack.py --repo-root . --out-zip reports/phase16/compliance_evidence_pack_latest.zip --out-json docs/runbooks/PHASE16_COMPLIANCE_EVIDENCE_PACK_SNAPSHOT_2026-03-01.json --out-md docs/runbooks/PHASE16_COMPLIANCE_EVIDENCE_PACK_SNAPSHOT_2026-03-01.md
+.venv\Scripts\python.exe -m pytest -q tests/test_phase16_compliance_evidence_pack.py
+```
+
+Ergebnis:
+- strict run: `status=PASS`, `missing_required=0`
+- snapshot run: `status=PASS`
+- teststatus: `2 passed`
+
+## Abnahmeentscheidung
+
+- P16-08 ist umgesetzt und akzeptiert.

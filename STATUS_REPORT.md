@@ -2,8 +2,10 @@
 
 ## Phase Status
 
-**Current Phase**: **Phase 15 ACTIVE**  
-**Updated**: 2026-03-01
+**Current Phase**: **Phase 16 COMPLETE → Phase 17 NEXT**  
+**Updated**: 2026-03-07
+**Phase 16 Kickoff**: [docs/runbooks/PHASE16_KICKOFF_PLAN_2026-03-07.md](docs/runbooks/PHASE16_KICKOFF_PLAN_2026-03-07.md)
+**Phase 16 Exit Gate**: [docs/runbooks/PHASE16_EXIT_PHASE17_ENTRY_GATE_2026-03-07.md](docs/runbooks/PHASE16_EXIT_PHASE17_ENTRY_GATE_2026-03-07.md)
 **Phase 15 Activation**: [docs/runbooks/PHASE15_ACTIVATION_ACCEPTANCE_2026-03-01.md](docs/runbooks/PHASE15_ACTIVATION_ACCEPTANCE_2026-03-01.md)
 **Phase 15 Gate**: [docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md](docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md)  
 **Phase 15 Kickoff**: [docs/runbooks/PHASE15_KICKOFF_PLAN_2026-03-01.md](docs/runbooks/PHASE15_KICKOFF_PLAN_2026-03-01.md)
@@ -168,6 +170,17 @@
 - P15-08 umgesetzt: Compliance-Evidence-Pack auf Phase-15 Release-Readiness ausgerichtet.
 - P15-09 umgesetzt: Phase-15 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
 - P15-10 umgesetzt: Phase-15 Exit-/Phase-16 Entry-Gate formalisiert (aktueller Gate-Stand: GO).
+- Phase-Transition umgesetzt: Phase 16 formal aktiviert (Go/No-Go = `GO`).
+- `P16-01` umgesetzt: Phase-16 Kickoff-Plan mit Scope, Owners, Milestones und Start-Risikobild formalisiert.
+- `P16-02` umgesetzt: Phase-16 KPI-Targets aus Phase-15-Baselines abgeleitet und freigegeben.
+- `P16-03` umgesetzt: Governance-Dashboard um Phase-16 Signale und Trend-Vergleiche erweitert.
+- `P16-04` umgesetzt: Risiko-Register-Automation um Phase-16-Exit-Indikatoren erweitert.
+- `P16-05` umgesetzt: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausgebaut.
+- `P16-06` umgesetzt: Eval-Lifecycle-Gate fuer Phase 16 auf Exit-Kandidaten abgesichert.
+- `P16-07` umgesetzt: Cross-Agent-SLO-Burnrate auf Phase-16-SLO-Ziele nachgezogen.
+- `P16-08` umgesetzt: Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausgerichtet.
+- `P16-09` umgesetzt: Phase-16 Midterm-Readiness inkl. Risiko-Rebaseline operationalisiert.
+- `P16-10` umgesetzt: Phase-16 Exit-/Phase-17 Entry-Gate formal definiert.
 
 ## Executive Summary
 

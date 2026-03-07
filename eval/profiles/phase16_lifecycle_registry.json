@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "active_profiles": [
+    {
+      "name": "compliance_gate_v1",
+      "state": "stable",
+      "owner": "Eval Team",
+      "exit_candidate": true,
+      "exit_owner": "Owner Engineering",
+      "exit_readiness": "monitor",
+      "exit_evidence_path": "reports/phase16/eval_profile_lifecycle_latest.json"
+    },
+    {
+      "name": "release_readiness_v1",
+      "state": "stable",
+      "owner": "Eval Team",
+      "exit_candidate": true,
+      "exit_owner": "Owner Governance",
+      "exit_readiness": "ready",
+      "exit_decision_id": "DEC-2026-03-07-130",
+      "exit_evidence_path": "docs/runbooks/PHASE16_KPI_TARGETS_SNAPSHOT_2026-03-07.json"
+    }
+  ],
+  "promotions": [
+    {
+      "name": "compliance_gate_v1",
+      "from": "experimental",
+      "to": "stable",
+      "date": "2026-03-07",
+      "decision_id": "DEC-2026-03-07-036"
+    },
+    {
+      "name": "release_readiness_v1",
+      "from": "experimental",
+      "to": "stable",
+      "date": "2026-03-07",
+      "decision_id": "DEC-2026-03-07-036"
+    }
+  ],
+  "deprecations": [],
+  "archives": []
+}
+
+
+
+
+
+
+

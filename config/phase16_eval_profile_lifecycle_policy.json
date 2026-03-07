@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "require_registry_update_on_profile_change": true,
+  "allowed_states": [
+    "experimental",
+    "stable",
+    "deprecated",
+    "archived"
+  ],
+  "require_decision_id_for_promotions": true,
+  "require_decision_id_for_deprecations": true,
+  "require_decision_id_for_archives": true,
+  "require_archive_reason": true,
+  "require_archive_after_sunset": true,
+  "max_sunset_window_days": 120,
+  "archive_grace_days": 30,
+  "require_exit_candidates": true,
+  "require_exit_candidate_owner": true,
+  "require_exit_candidate_evidence": true,
+  "exit_candidate_allowed_states": [
+    "stable"
+  ],
+  "exit_candidate_allowed_readiness": [
+    "ready",
+    "monitor",
+    "blocked"
+  ],
+  "require_decision_id_for_ready_exit_candidates": true
+}
+
+

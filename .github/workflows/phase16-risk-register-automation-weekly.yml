@@ -1,0 +1,51 @@
+name: Phase16 Risk Register Automation Weekly
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  phase16-risk-register:
+    name: Run phase16 Risk Register Automation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run automation
+        run: |
+          python tools/phase16_risk_register_automation.py \
+            --risk-md docs/runbooks/PHASE16_RISK_REGISTER_2026-03-01.md \
+            --out-json reports/phase16/risk_register_automation_latest.json \
+            --out-md reports/phase16/risk_register_automation_latest.md \
+            --strict
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase16-risk-register-automation
+          path: |
+            reports/phase16/risk_register_automation_latest.json
+            reports/phase16/risk_register_automation_latest.md
+          if-no-files-found: ignore
+
+      - name: Commit artifacts
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/phase16/risk_register_automation_latest.json reports/phase16/risk_register_automation_latest.md
+          git commit -m "chore(phase16): update risk register automation snapshot" || echo "no changes"
+          git push
