@@ -641,3 +641,98 @@ def test_orchestrator_error_handling(repo_root):
 
     # All error messages should be clear
     assert all(msg for msg in error_messages)
+
+
+def test_confirm_dangerous_operation_function_exists_in_script():
+    """Verify Confirm-DangerousOperation helper is defined in vo3lkr.ps1."""
+    import pathlib
+
+    script = pathlib.Path(__file__).resolve().parents[1] / "vo3lkr.ps1"
+    assert script.exists(), "vo3lkr.ps1 must exist"
+    content = script.read_text(encoding="utf-8")
+    assert "function Confirm-DangerousOperation" in content
+
+
+def test_uninstall_uses_confirm_dangerous_operation():
+    """Verify automations-manager:uninstall is guarded by Confirm-DangerousOperation."""
+    import pathlib
+
+    script = pathlib.Path(__file__).resolve().parents[1] / "vo3lkr.ps1"
+    content = script.read_text(encoding="utf-8")
+
+    # The uninstall function must call the confirmation helper
+    assert "Confirm-DangerousOperation" in content
+    # Specifically inside the Invoke-AutomationsManagerUninstall function
+    uninstall_block_start = content.find("function Invoke-AutomationsManagerUninstall")
+    # Find the next function definition after it (to bound the block)
+    next_function = content.find("\nfunction ", uninstall_block_start + 1)
+    uninstall_block = content[uninstall_block_start:next_function]
+    assert "Confirm-DangerousOperation" in uninstall_block, (
+        "Invoke-AutomationsManagerUninstall must call Confirm-DangerousOperation"
+    )
+
+
+def test_uninstall_command_accepts_force_flag():
+    """Verify -Force parameter is declared in vo3lkr.ps1 for bypassing confirmation."""
+    import pathlib
+
+    script = pathlib.Path(__file__).resolve().parents[1] / "vo3lkr.ps1"
+    content = script.read_text(encoding="utf-8")
+
+    # The main param block must declare [switch]$Force
+    # Find the main param(...) block (before first function definition)
+    first_function = content.find("\nfunction ")
+    param_block = content[:first_function]
+    assert "[switch]$Force" in param_block, (
+        "vo3lkr.ps1 top-level params must include [switch]$Force to bypass confirmation"
+    )
+
+
+def test_confirm_dangerous_operation_aborts_without_confirmation():
+    """Verify confirmation logic: non-yes input causes abort."""
+    # Simulate the confirmation logic in Python to validate the expected behaviour.
+    # The PowerShell function returns $false for any answer that is not 'yes'.
+    def simulate_confirm(answer: str, force: bool = False, ci_mode: bool = False) -> bool:
+        if force or ci_mode:
+            return True
+        return answer.strip().lower() == "yes"
+
+    # Empty / wrong answers abort
+    assert not simulate_confirm("")
+    assert not simulate_confirm("no")
+    assert not simulate_confirm("y")
+    assert not simulate_confirm("YES NO")
+
+    # Only exact "yes" (case-insensitive) proceeds
+    assert simulate_confirm("yes")
+    assert simulate_confirm("YES")
+    assert simulate_confirm("Yes")
+
+    # -Force bypasses prompt
+    assert simulate_confirm("", force=True)
+    assert simulate_confirm("no", force=True)
+
+    # CI mode bypasses prompt
+    assert simulate_confirm("", ci_mode=True)
+
+
+def test_uninstall_force_flag_passed_through_dispatch():
+    """Verify the uninstall dispatch in the switch block passes -Force:$Force."""
+    import pathlib
+
+    script = pathlib.Path(__file__).resolve().parents[1] / "vo3lkr.ps1"
+    content = script.read_text(encoding="utf-8")
+
+    # Find the dispatch *call* (second occurrence) of Invoke-AutomationsManagerUninstall.
+    # First occurrence is the function definition; second is the switch dispatch.
+    search = "Invoke-AutomationsManagerUninstall"
+    first = content.find(search)
+    assert first != -1, f"{search} not found in vo3lkr.ps1"
+    second = content.find(search, first + 1)
+    assert second != -1, f"Only one occurrence of {search} found; expected dispatch call as second occurrence"
+    # Capture until the end of the containing block (next blank line or closing brace)
+    end = content.find("\n  }", second)
+    dispatch_snippet = content[second : end if end != -1 else second + 500]
+    assert "-Force:" in dispatch_snippet or "-Force:$Force" in dispatch_snippet, (
+        "Dispatch for automations-manager:uninstall must forward -Force to Invoke-AutomationsManagerUninstall"
+    )

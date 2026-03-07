@@ -60,7 +60,10 @@ param(
   [string]$Out = 'output',
   [string]$StatepackOut = 'exports',
   [string]$StatepackPrefix = 'VO3LK3R_STATEPACK',
-  [switch]$CI
+  [switch]$CI,
+
+  # Bypass interactive confirmation prompts for dangerous operations (use in CI or scripts)
+  [switch]$Force
 )
 
 $ErrorActionPreference = 'Stop'
@@ -2161,13 +2164,45 @@ function Invoke-AutomationsManagerBrokerSmoke {
   }
 }
 
+function Confirm-DangerousOperation {
+  param(
+    [Parameter(Mandatory = $true)][string]$Message,
+    [switch]$Force,
+    [switch]$CI
+  )
+
+  # Auto-confirm in CI environments (GitHub Actions sets $env:CI; caller may also pass -CI or -Force)
+  if ($Force -or $CI -or $env:CI) {
+    Write-Host "[AUTO-CONFIRM] $Message" -ForegroundColor Yellow
+    return $true
+  }
+
+  Write-Host ""
+  Write-Host "WARNING: DANGEROUS OPERATION" -ForegroundColor Red
+  Write-Host $Message -ForegroundColor Yellow
+  Write-Host ""
+  $answer = Read-Host "Type 'yes' to confirm, anything else to abort"
+  if ($answer -ieq 'yes') {
+    return $true
+  }
+
+  Write-Host "Aborted." -ForegroundColor Red
+  return $false
+}
+
 function Invoke-AutomationsManagerUninstall {
   param(
-    [Parameter(Mandatory = $true)][string]$RepoRoot
+    [Parameter(Mandatory = $true)][string]$RepoRoot,
+    [switch]$Force,
+    [switch]$CI
   )
 
   $taskName = 'Vo3lk3r AI Automations Manager (Pilot)'
   Write-Host "[RUN] Uninstall scheduled task: $taskName" -ForegroundColor Cyan
+
+  if (-not (Confirm-DangerousOperation -Message "This will permanently remove the scheduled task '$taskName'." -Force:$Force -CI:$CI)) {
+    return
+  }
 
   try {
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop
@@ -3913,7 +3948,7 @@ counts:
     Invoke-AutomationsManagerDown -RepoRoot $RepoRoot
   }
   'automations-manager:uninstall' {
-    Invoke-AutomationsManagerUninstall -RepoRoot $RepoRoot
+    Invoke-AutomationsManagerUninstall -RepoRoot $RepoRoot -Force:$Force -CI:$CI
   }
   'automations-manager:status' {
     Invoke-AutomationsManagerStatus -RepoRoot $RepoRoot
@@ -3996,7 +4031,7 @@ counts:
     Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:up-safe" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:up-active" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:down" -ForegroundColor Cyan
-    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:uninstall" -ForegroundColor Cyan
+    Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:uninstall [-Force]  # requires confirmation; -Force skips prompt" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status-admin" -ForegroundColor Cyan
     Write-Host "  pwsh ./vo3lkr.ps1 automations-manager:status-json" -ForegroundColor Cyan
