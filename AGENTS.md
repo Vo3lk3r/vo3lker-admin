@@ -6,6 +6,36 @@ Das vo3lkr-Projekt ist ein **Automation Orchestrator** mit Multi-Agent-Architekt
 
 ## 🤖 Agent-Übersicht
 
+### 0. **VO3LK3R AI OPERATOR** (`src/agents/implementations.py` → `AIOperatorAgent`) 🚀
+
+**Rolle**: Einheitlicher Einstiegspunkt – automatisches Routing zu spezialisierten Agenten
+
+**Capabilities**:
+- Empfängt beliebige natürlichsprachige Anfragen (Deutsch/Englisch)
+- Klassifiziert die Anfrage anhand von Keyword-Signalen in eine Domänenkategorie
+  (`BEHOERDEN`, `FINANZEN`, `TECH`, `CONTENT`, `SALES`, `GENERAL`)
+- Delegiert automatisch an den passenden Spezialagenten
+- Gibt das Agent-Ergebnis mit Routing-Metadaten zurück
+  (`category`, `agent`, `confidence`)
+
+**Routing-Logik**:
+```
+Request → _classify_request() → Kategorie + Confidence
+          ↓
+          BEHOERDEN → LegalNavigatorAgent
+          FINANZEN  → FinanceControllerAgent
+          TECH      → DevOpsEngineerAgent
+          CONTENT   → ContentProducerAgent
+          SALES     → FunnelBuilderAgent
+          GENERAL   → GeneralistAgent (Fallback)
+```
+
+**MCP Tool**: `run_ai_operator(request, context_json?)` – unified entry point
+
+**Tests**: `tests/test_ai_operator.py` (17 Tests: Klassifizierung + Routing)
+
+---
+
 ### 1. **Autopilot Agent** (`src/automation.py`)
 **Rolle**: Hauptorchestrierung aller Automation-Tasks
 

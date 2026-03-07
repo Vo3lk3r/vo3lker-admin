@@ -297,3 +297,178 @@ class GeneralistAgent(Agent):
             "metrics": {"input_length": request_len, "complexity": "low" if request_len < 50 else "medium"},
             "original_request": input_data.get("request"),
         }
+
+
+# ---------------------------------------------------------------------------
+# Routing helpers used by AIOperatorAgent
+# ---------------------------------------------------------------------------
+
+_CATEGORY_KEYWORDS: dict[str, list[str]] = {
+    "BEHOERDEN": [
+        "jobcenter",
+        "bürgergeld",
+        "sgb",
+        "anhörung",
+        "widerspruch",
+        "bescheid",
+        "frist",
+        "kdu",
+        "eks",
+        "miete",
+        "vermieter",
+        "kündigung",
+        "recht",
+        "gericht",
+        "anwalt",
+        "behörde",
+    ],
+    "FINANZEN": [
+        "rechnung",
+        "steuer",
+        "budget",
+        "kredit",
+        "konto",
+        "finanzen",
+        "ausgabe",
+        "einnahme",
+        "zahlung",
+        "invoice",
+        "finance",
+        "tax",
+    ],
+    "TECH": [
+        "deploy",
+        "github",
+        "ci",
+        "workflow",
+        "secret",
+        "docker",
+        "devops",
+        "pipeline",
+        "kubernetes",
+        "server",
+        "database",
+        "api",
+        "bug",
+        "fix",
+    ],
+    "CONTENT": [
+        "content",
+        "blog",
+        "tiktok",
+        "linkedin",
+        "twitter",
+        "post",
+        "artikel",
+        "video",
+        "social media",
+        "newsletter",
+    ],
+    "SALES": [
+        "funnel",
+        "sales",
+        "conversion",
+        "leads",
+        "marketing",
+        "kunde",
+        "umsatz",
+        "verkauf",
+        "preis",
+    ],
+}
+
+# Confidence clamping parameters: scores are mapped to [MIN_CONFIDENCE, MAX_CONFIDENCE]
+# using a linear scale factor to avoid both false certainty and uninformative low values.
+_MIN_CONFIDENCE: float = 0.5
+_MAX_CONFIDENCE: float = 0.95
+_CONFIDENCE_SCALE: float = 0.45
+
+
+def _classify_request(text: str) -> tuple[str, float]:
+    """Classify a request text into a routing category.
+
+    Uses whole-word boundary matching against ``_CATEGORY_KEYWORDS`` to avoid
+    false positives from partial substring matches.
+
+    Returns:
+        (category, confidence) where category is one of the keys in
+        ``_CATEGORY_KEYWORDS`` or ``"GENERAL"``.
+    """
+    lower = text.lower()
+    scores: dict[str, int] = {cat: 0 for cat in _CATEGORY_KEYWORDS}
+    for category, keywords in _CATEGORY_KEYWORDS.items():
+        for kw in keywords:
+            # Use word-boundary matching; multi-word phrases are matched as-is
+            if " " in kw:
+                if kw in lower:
+                    scores[category] += 1
+            elif re.search(rf"\b{re.escape(kw)}\b", lower):
+                scores[category] += 1
+
+    best_cat = max(scores, key=lambda c: scores[c])
+    best_score = scores[best_cat]
+
+    if best_score == 0:
+        return "GENERAL", _MIN_CONFIDENCE
+
+    total = sum(scores.values())
+    ratio = best_score / total if total > 0 else _MIN_CONFIDENCE
+    # Map ratio to [_MIN_CONFIDENCE, _MAX_CONFIDENCE] to avoid false certainty
+    confidence = _MIN_CONFIDENCE + ratio * _CONFIDENCE_SCALE
+    return best_cat, round(min(_MAX_CONFIDENCE, confidence), 2)
+
+
+class AIOperatorAgent(Agent):
+    """Intelligent routing operator for the Vo3lk3r system.
+
+    Accepts a natural-language request, classifies it into a domain
+    category using keyword signals, then delegates execution to the
+    appropriate specialized agent (Legal, Finance, DevOps, Content,
+    Funnel, or Generalist) and enriches the result with routing metadata.
+
+    This is the single entry-point for the VO3LK3R AI OPERATOR workflow.
+    """
+
+    async def _execute(self, input_data: dict[str, Any]) -> dict[str, Any]:
+        self.logger.info("AIOperator classifying and routing request")
+
+        request = input_data.get("request", "")
+        category, confidence = _classify_request(request)
+
+        # Resolve delegate agent class
+        agent_class = _CATEGORY_TO_AGENT.get(category, GeneralistAgent)
+        agent_name = agent_class.__name__
+
+        self.logger.info(
+            "Routing decision",
+            category=category,
+            agent=agent_name,
+            confidence=confidence,
+        )
+
+        # Instantiate and run the delegate agent
+        delegate = agent_class(self.config, memory=self.memory)
+        delegate_result = await delegate._execute(input_data)
+
+        return {
+            "action": "ai_operator_dispatch",
+            "status": delegate_result.get("status", "completed"),
+            "routing": {
+                "category": category,
+                "agent": agent_name,
+                "confidence": confidence,
+            },
+            "result": delegate_result,
+            "original_request": request,
+        }
+
+
+# Routing map — defined after all agent classes are available
+_CATEGORY_TO_AGENT: dict[str, type] = {
+    "BEHOERDEN": LegalNavigatorAgent,
+    "FINANZEN": FinanceControllerAgent,
+    "TECH": DevOpsEngineerAgent,
+    "CONTENT": ContentProducerAgent,
+    "SALES": FunnelBuilderAgent,
+    "GENERAL": GeneralistAgent,
+}
