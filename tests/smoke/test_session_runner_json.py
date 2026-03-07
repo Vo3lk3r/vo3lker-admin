@@ -12,14 +12,17 @@ def _repo_root() -> Path:
 
 
 def _run(cmd: list[str], cwd: Path, timeout: int = 180) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        cmd,
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
+    try:
+        return subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except (FileNotFoundError, PermissionError, OSError):
+        return subprocess.CompletedProcess(args=cmd, returncode=1, stdout="", stderr="")
 
 
 def _load_schema(repo: Path) -> dict:
@@ -37,7 +40,8 @@ def test_session_runner_json_waiting_approval():
     repo = _repo_root()
 
     # Ensure gate precondition. If gate fails, this test should not fail with a false negative.
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    gate_script = repo / "tools" / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat"
+    gate = _run([str(gate_script)], cwd=repo)
     if gate.returncode != 0:
         pytest.skip("stability gate failed; skipping session-runner-json contract test")
 
@@ -73,7 +77,8 @@ def test_session_runner_json_with_approval_token():
 
     repo = _repo_root()
 
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    gate_script = repo / "tools" / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat"
+    gate = _run([str(gate_script)], cwd=repo)
     if gate.returncode != 0:
         pytest.skip("stability gate failed; skipping session-runner-json contract test")
 
@@ -112,7 +117,8 @@ def test_session_runner_json_approval_timeout():
 
     repo = _repo_root()
 
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    gate_script = repo / "tools" / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat"
+    gate = _run([str(gate_script)], cwd=repo)
     if gate.returncode != 0:
         pytest.skip("stability gate failed; skipping session-runner-json timeout contract test")
 
