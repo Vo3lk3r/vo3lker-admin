@@ -1,0 +1,17 @@
+{
+  "framework_version": "phase10_kpi_v1",
+  "kpis": [
+    {
+      "name": "reliability_success_rate",
+      "target": 0.995
+    },
+    {
+      "name": "throughput_daily_verifies",
+      "target": 26
+    },
+    {
+      "name": "mttr_minutes",
+      "target_max": 20
+    }
+  ]
+}

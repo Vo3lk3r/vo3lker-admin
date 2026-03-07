@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "created_at": "2026-03-07T03:16:21.421407",
+  "base_path_rel": "./INTEG-001",
+  "entries": [
+    {
+      "path_rel": "00_INDEX/CASEPACK_INDEX.md",
+      "bytes": 806,
+      "sha256": "b3055fc961f504cf57c268b0960b01009d50792a50a0f8c5d857f62c67200c83",
+      "kind": "md"
+    },
+    {
+      "path_rel": "00_INDEX/FILE_INVENTORY.csv",
+      "bytes": 687,
+      "sha256": "866ddaf42070f99693b047fd5a85444e5a8dc187c0b4d78fed6ed7cebfe2a53b",
+      "kind": "csv"
+    },
+    {
+      "path_rel": "00_INDEX/casepack.manifest.json",
+      "bytes": 2111,
+      "sha256": "0480f6e53b5388db8cf2a6054a3affe95b3c90f5752582df8388421db90a6ba1",
+      "kind": "json"
+    },
+    {
+      "path_rel": "00_INDEX/casepack.manifest.sha256",
+      "bytes": 65,
+      "sha256": "a32fae53e74374ac5e8b7116552cd52f9b2162548d42be822afa5b9da2af4fab",
+      "kind": "sha256"
+    },
+    {
+      "path_rel": "01_LETTER/anschreiben_email.txt",
+      "bytes": 228,
+      "sha256": "98afeb2ebdbc2452977fd3983e9d751453cd9f5dfe5102fd66b2395e2d49f01e",
+      "kind": "txt"
+    },
+    {
+      "path_rel": "02_ATTACHMENTS/A001_invoice.pdf",
+      "bytes": 24,
+      "sha256": "834e3c86d9c911a3e6e58c3062755230ca28962c787534a1620d8f160517bd00",
+      "kind": "pdf"
+    },
+    {
+      "path_rel": "02_ATTACHMENTS/A002_log.txt",
+      "bytes": 23,
+      "sha256": "9af20177f5e589a16312403f515f154a2a9a69d31435497ae7bb83e2940ec88a",
+      "kind": "txt"
+    }
+  ]
+}

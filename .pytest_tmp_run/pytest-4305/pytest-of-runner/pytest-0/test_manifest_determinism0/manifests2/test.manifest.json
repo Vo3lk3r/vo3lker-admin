@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-03-07T03:17:01",
+  "target": {
+    "path": "test_manifest_determinism0/artifact.txt",
+    "sha256": "f10654f06f45d9db1d54371877c9c545c5fb3a85c5e1603f99fd346bd39912f6",
+    "bytes": 21
+  },
+  "artifacts": [
+    {
+      "path": "artifact.txt",
+      "sha256": "f10654f06f45d9db1d54371877c9c545c5fb3a85c5e1603f99fd346bd39912f6",
+      "bytes": 21
+    }
+  ],
+  "context": {
+    "test": "determinism"
+  }
+}

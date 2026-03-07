@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-03-07T03:17:16.656122+00:00",
+  "schema_version": "1.0",
+  "gate": "phase6_eval_profile_impact",
+  "base_ref": null,
+  "changed_files_count": 1,
+  "profiles_checked": 1,
+  "valid": false,
+  "errors": [
+    "eval/profiles/release_readiness_v1.json: version bump required for changed profile (old=1, new=1)"
+  ],
+  "impacts": [
+    {
+      "path": "eval/profiles/release_readiness_v1.json",
+      "profile_name": "release_readiness_v1",
+      "version_current": 1,
+      "version_previous": 1,
+      "changed": true,
+      "version_bumped": false,
+      "added_evaluators": [
+        "semantic_quality"
+      ],
+      "removed_evaluators": [],
+      "required_status_added": [
+        "semantic_quality"
+      ],
+      "required_status_removed": [],
+      "required_status_changed": [],
+      "errors": [
+        "version bump required for changed profile (old=1, new=1)"
+      ]
+    }
+  ]
+}
