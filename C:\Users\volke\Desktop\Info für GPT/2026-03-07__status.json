@@ -1,5 +1,5 @@
 {
-  "zeit": "2026-03-07T03:13:21",
+  "zeit": "2026-03-07T03:17:11",
   "modus": "plan",
   "aktion": "plan",
   "ergebnis": "blockiert",
@@ -21,38 +21,158 @@
     "behind": 0
   },
   "planung": {
-    "safe_candidates": [],
+    "safe_candidates": [
+      ".gitignore"
+    ],
     "blocker": [
       "Dateien außerhalb der Allowlist vorhanden",
-      "Untracked außerhalb Allowlist vorhanden"
+      "Denied-Glob Treffer vorhanden"
     ]
   },
   "patch_proposal": null,
   "entries": [
     {
-      "x": "?",
-      "y": "?",
-      "path": "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
-      "line": "?? \"C:\\\\Users\\\\volke\\\\Desktop\\\\Info für GPT/2026-03-07__report.md\""
+      "x": "M",
+      "y": " ",
+      "path": ".env",
+      "line": "M  .env"
     },
     {
-      "x": "?",
-      "y": "?",
+      "x": "M",
+      "y": " ",
+      "path": ".env.example",
+      "line": "M  .env.example"
+    },
+    {
+      "x": "M",
+      "y": " ",
+      "path": ".gitignore",
+      "line": "M  .gitignore"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_0/tools/gitguardian_autopilot/config.example.yml",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_0/tools/gitguardian_autopilot/config.example.yml"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_0/tools/gitguardian_autopilot/config.yml",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_0/tools/gitguardian_autopilot/config.yml"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_current",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_current"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/gitguardian_autopilot/config.example.yml",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/gitguardian_autopilot/config.example.yml"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/gitguardian_autopilot/config.yml",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/gitguardian_autopilot/config.yml"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/safe.txt",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/safe.txt"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scanscurrent",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scanscurrent"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targeted0/tools/gitguardian_autopilot/config.example.yml",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targeted0/tools/gitguardian_autopilot/config.example.yml"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targeted0/tools/gitguardian_autopilot/config.yml",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targeted0/tools/gitguardian_autopilot/config.yml"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targetedcurrent",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targetedcurrent"
+    },
+    {
+      "x": "D",
+      "y": " ",
+      "path": ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-current",
+      "line": "D  .pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-current"
+    },
+    {
+      "x": "M",
+      "y": "M",
+      "path": "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
+      "line": "MM \"C:\\\\Users\\\\volke\\\\Desktop\\\\Info für GPT/2026-03-07__report.md\""
+    },
+    {
+      "x": "M",
+      "y": "M",
       "path": "C://Users//volke//Desktop//Info für GPT/2026-03-07__status.json",
-      "line": "?? \"C:\\\\Users\\\\volke\\\\Desktop\\\\Info für GPT/2026-03-07__status.json\""
+      "line": "MM \"C:\\\\Users\\\\volke\\\\Desktop\\\\Info für GPT/2026-03-07__status.json\""
+    },
+    {
+      "x": "A",
+      "y": "M",
+      "path": "tests/tools/test_secret_tower.py",
+      "line": "AM tests/tools/test_secret_tower.py"
+    },
+    {
+      "x": "M",
+      "y": "M",
+      "path": "tools/secret_tower/src/healthchecks.py",
+      "line": "MM tools/secret_tower/src/healthchecks.py"
+    },
+    {
+      "x": "M",
+      "y": " ",
+      "path": "tools/secret_tower/src/scanner.py",
+      "line": "M  tools/secret_tower/src/scanner.py"
     }
   ],
-  "allowed_candidates": [],
+  "allowed_candidates": [
+    ".gitignore"
+  ],
   "outside_allowlist": [
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_0/tools/gitguardian_autopilot/config.example.yml",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_0/tools/gitguardian_autopilot/config.yml",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_denied_glob_matches_root_current",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/gitguardian_autopilot/config.example.yml",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/gitguardian_autopilot/config.yml",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scans0/tools/safe.txt",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_post_stage_findings_scanscurrent",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targeted0/tools/gitguardian_autopilot/config.example.yml",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targeted0/tools/gitguardian_autopilot/config.yml",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-0/test_unstage_files_is_targetedcurrent",
+    ".pytest_tmp_run/pytest-3804/pytest-of-runner/pytest-current",
     "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
     "C://Users//volke//Desktop//Info für GPT/2026-03-07__status.json"
   ],
-  "denied_matches": [],
+  "denied_matches": [
+    ".env",
+    ".env.example",
+    "tests/tools/test_secret_tower.py",
+    "tools/secret_tower/src/healthchecks.py",
+    "tools/secret_tower/src/scanner.py"
+  ],
   "oversized": [],
-  "untracked_outside": [
-    "C://Users//volke//Desktop//Info für GPT/2026-03-07__report.md",
-    "C://Users//volke//Desktop//Info für GPT/2026-03-07__status.json"
-  ],
+  "untracked_outside": [],
   "write_protected_changes": [],
   "secret_findings": []
 }

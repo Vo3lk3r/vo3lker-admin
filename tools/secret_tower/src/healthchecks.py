@@ -22,6 +22,7 @@ def _shape_ok(name: str, value: str) -> bool:
         "GOOGLE_API_KEY": r"^AIza[0-9A-Za-z\-_]{35}$",
         "YOUTUBE_API_KEY": r"^AIza[0-9A-Za-z\-_]{35}$",
         "YOUTUBE_CLIENT_ID": r"^[0-9]+-[A-Za-z0-9_\-]+\.apps\.googleusercontent\.com$",
+        "GITHUB_TOKEN": r"^(ghp_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,}|[0-9a-f]{40})$",
     }
     pattern = rules.get(name)
     if not pattern:
@@ -171,6 +172,47 @@ def _check_google_youtube(network_on: bool, dry_run: bool) -> dict:
     return row
 
 
+def _check_github(network_on: bool, dry_run: bool) -> dict:
+    name = "GITHUB_TOKEN"
+    val = os.getenv(name, "")
+    if not val:
+        return {"name": "github", "status": "skip", "network_used": False, "hint": "GITHUB_TOKEN nicht gesetzt"}
+
+    row = {
+        "name": "github",
+        "masked": mask_secret(val),
+        "fingerprint_sha256": sha256_fingerprint(val),
+        "shape_ok": _shape_ok(name, val),
+        "network_used": False,
+    }
+
+    if not row["shape_ok"]:
+        row.update({"status": "warn", "hint": "Format von GITHUB_TOKEN wirkt unplausibel"})
+        return row
+
+    if dry_run or not network_on:
+        row.update({"status": "ok", "hint": "Dry-Run: nur Format validiert"})
+        return row
+
+    try:
+        status, _ = _request_get(
+            "https://api.github.com/user",
+            headers={"Authorization": f"Bearer {val}", "User-Agent": "vo3lk3r-secrets-audit"},
+        )
+        row["network_used"] = True
+        if status == 200:
+            row.update({"status": "ok", "hint": "API erreichbar"})
+        else:
+            row.update({"status": "warn", "hint": f"Unerwarteter HTTP-Status: {status}"})
+    except urllib.error.HTTPError as e:
+        row["network_used"] = True
+        row.update({"status": "fail", "hint": f"HTTP-Fehler: {e.code}"})
+    except Exception as e:  # noqa: BLE001
+        row["network_used"] = True
+        row.update({"status": "warn", "hint": f"Netzwerkfehler: {type(e).__name__}"})
+    return row
+
+
 def run_health_checks(*, network_mode: str = "off") -> dict:
     network_on = network_mode.lower() == "on"
     dry_run = not network_on
@@ -179,6 +221,7 @@ def run_health_checks(*, network_mode: str = "off") -> dict:
         _check_openai(network_on=network_on, dry_run=dry_run),
         _check_google_youtube(network_on=network_on, dry_run=dry_run),
         _check_telegram(network_on=network_on, dry_run=dry_run),
+        _check_github(network_on=network_on, dry_run=dry_run),
     ]
 
     summary = {"total": len(checks), "ok": 0, "warn": 0, "fail": 0, "skip": 0}

@@ -159,6 +159,22 @@ RULES: list[Rule] = [
         confidence=0.82,
         risk="high",
     ),
+    Rule(
+        name="GitHub Personal Access Token (Classic)",
+        service_guess="github",
+        kind="api_key",
+        regex=re.compile(r"\bghp_[A-Za-z0-9]{36,}\b"),
+        confidence=0.98,
+        risk="high",
+    ),
+    Rule(
+        name="GitHub Fine-Grained Personal Access Token",
+        service_guess="github",
+        kind="api_key",
+        regex=re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+        confidence=0.99,
+        risk="high",
+    ),
 ]
 
 GENERIC_TOKEN_RE = re.compile(r"\b[A-Za-z0-9_\-+/=]{32,}\b")
