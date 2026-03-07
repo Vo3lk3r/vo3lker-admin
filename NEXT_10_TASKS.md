@@ -1,10 +1,28 @@
 # NEXT_10_TASKS.md
 
-Status: Active Backlog (Phase 15 Activation)
-Datum: 2026-03-01
-Phase: 15 (ACTIVE)
+Status: Active Backlog (Phase 16 Activation)
+Datum: 2026-03-07
+Phase: 16 (ACTIVE)
 
-## Top 10 (Phase 15 Execution)
+## Top 10 (Phase 16 Execution)
+
+1. P16-01: Phase-16 Kickoff-Plan mit Scope, Owners und Milestones formalisieren.
+2. P16-02: Phase-16 KPI-Targets aus Phase-15-Baselines ableiten und freigeben.
+3. P16-03: Governance-Dashboard um Phase-16 Signale und Trend-Vergleiche erweitern.
+4. P16-04: Risiko-Register-Automation um Phase-16-Exit-Indikatoren erweitern.
+5. P16-05: Incident-Recovery-Programm auf Cross-Phase-Szenarien (Phase15/Phase16) ausbauen.
+6. P16-06: Eval-Lifecycle-Gate fuer Phase 16 auf Exit-Kandidaten absichern.
+7. P16-07: Cross-Agent-SLO-Burnrate auf Phase-16-SLO-Ziele nachziehen.
+8. P16-08: Compliance-Evidence-Pack auf Phase-16 Release-Readiness ausrichten.
+9. P16-09: Phase-16 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren.
+10. P16-10: Phase-16 Exit- und Phase-17 Entry-Gate formal definieren.
+
+## Entry/Exit Gates
+
+- Entry Phase 16: Phase-15 Exit- und Phase-16 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE15_EXIT_PHASE16_ENTRY_GATE_2026-03-01.md`)
+- Exit Phase 16 (Ziel): Formales Phase-17 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+
+## Phase 15 Abschluss (Erledigt)
 
 1. P15-01: Phase-15 Kickoff-Plan mit Scope, Owners und Milestones formalisieren. ✅
 2. P15-02: Phase-15 KPI-Targets aus Phase-14-Baselines ableiten und freigeben. ✅
@@ -17,10 +35,10 @@ Phase: 15 (ACTIVE)
 9. P15-09: Phase-15 Midterm-Readiness inkl. Risiko-Rebaseline durchfuehren. ✅
 10. P15-10: Phase-15 Exit- und Phase-16 Entry-Gate formal definieren. ✅
 
-## Entry/Exit Gates
+## Entry/Exit Gates (Phase 15, archiviert)
 
 - Entry Phase 15: Phase-14 Exit- und Phase-15 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE15_GO_NO_GO_2026-03-01.md`)
-- Exit Phase 15 (Ziel): Formales Phase-16 Entry-Gate mit stabiler Governance-, Risk- und SLO-Lage.
+- Exit Phase 15: Phase-16 Entry-Gate `GO`. ✅ (`docs/runbooks/PHASE15_EXIT_PHASE16_ENTRY_GATE_2026-03-01.md`)
 
 ## Phase 4 Aktivierung (Go/No-Go) - Historie
 
