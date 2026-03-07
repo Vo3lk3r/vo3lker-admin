@@ -102,6 +102,7 @@ venv/
 .pytest_cache/
 .pytest_tmp/
 .pytest_tmp_*/
+.tmp_tests/
 .mypy_cache/
 .ruff_cache/
 .cache/
