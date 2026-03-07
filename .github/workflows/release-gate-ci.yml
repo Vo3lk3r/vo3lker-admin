@@ -1,0 +1,124 @@
+name: Release Gate (CI)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-gate:
+    name: Release Readiness Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build KPI snapshot (if missing)
+        run: |
+          if [ ! -f reports/kpi_snapshot_weekly.json ]; then
+            python tools/build_kpi_snapshot.py \
+              --period-start "$(date -u -d '7 days ago' +%F)" \
+              --period-end "$(date -u +%F)" \
+              --out reports/kpi_snapshot_weekly.json
+          fi
+        continue-on-error: true
+
+      - name: Run release readiness check
+        id: gate
+        run: |
+          python tools/release_readiness.py \
+            --kpi reports/kpi_snapshot_weekly.json \
+            --governance reports/governance_decision_tiers.json \
+            --security reports/security_findings_summary.json \
+            --out reports/release_readiness.json
+
+          # Print human-readable summary and expose go/no-go flag
+          python - <<'EOF'
+          import json, os, pathlib, sys
+
+          p = pathlib.Path("reports/release_readiness.json")
+          if not p.exists():
+              print("⚠️  release_readiness.json not found — check run above.")
+              sys.exit(0)
+          d = json.loads(p.read_text())
+          go = d.get("go", False)
+          icon = "✅" if go else "⚠️"
+          print(f"{icon} Release readiness: {'GO' if go else 'NO-GO'}")
+          summary = d.get("summary", {})
+          for k, v in summary.items():
+              print(f"  {k}: {v}")
+          reasons = d.get("hard_fail_reasons", [])
+          if reasons:
+              print("Hard-fail reasons:")
+              for r in reasons:
+                  print(f"  - {r}")
+
+          # Write go/no-go to GITHUB_OUTPUT for downstream steps
+          output_file = os.environ.get("GITHUB_OUTPUT", "")
+          if output_file:
+              with open(output_file, "a") as fh:
+                  fh.write(f"go={'true' if go else 'false'}\n")
+          EOF
+        continue-on-error: true
+
+      - name: Upload release readiness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-readiness-${{ github.sha }}
+          path: reports/release_readiness.json
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Annotate job summary
+        run: |
+          python - <<'EOF'
+          import json, pathlib, os
+
+          summary_path = os.environ["GITHUB_STEP_SUMMARY"]
+          p = pathlib.Path("reports/release_readiness.json")
+          if not p.exists():
+              with open(summary_path, "a") as fh:
+                  fh.write("## Release Gate\n\n_Report not available._\n")
+              exit(0)
+
+          d = json.loads(p.read_text())
+          go = d.get("go", False)
+          icon = "✅" if go else "⚠️"
+          lines = [
+              f"## Release Gate — {icon} {'GO' if go else 'NO-GO'}",
+              "",
+              "| Metric | Value |",
+              "|--------|-------|",
+          ]
+          for k, v in d.get("summary", {}).items():
+              lines.append(f"| {k} | {v} |")
+          reasons = d.get("hard_fail_reasons", [])
+          if reasons:
+              lines += ["", "**Hard-fail reasons:**"]
+              for r in reasons:
+                  lines.append(f"- `{r}`")
+          lines.append("")
+          with open(summary_path, "a") as fh:
+              fh.write("\n".join(lines))
+          EOF
+        if: always()

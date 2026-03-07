@@ -1,0 +1,76 @@
+name: Auto Draft PR
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - master
+      - develop
+
+# Prevent parallel runs for the same branch
+concurrency:
+  group: auto-draft-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-draft-pr:
+    name: Create Draft PR (if missing)
+    runs-on: ubuntu-latest
+    # Skip dependabot, renovate, and release-* branches
+    if: |
+      !startsWith(github.ref_name, 'dependabot/') &&
+      !startsWith(github.ref_name, 'renovate/') &&
+      !startsWith(github.ref_name, 'release/')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check for existing open PR
+        id: pr-check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          REPO="${{ github.repository }}"
+          COUNT=$(gh pr list \
+            --repo "$REPO" \
+            --head "$BRANCH" \
+            --state open \
+            --json number \
+            --jq 'length')
+          echo "open_count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Create draft PR
+        if: steps.pr-check.outputs.open_count == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          REPO="${{ github.repository }}"
+
+          # Derive a human-readable title from the branch name.
+          # Convention: <type>/<short-description> (e.g. "feature/add-login-page" → "Add Login Page").
+          # Numbers and special characters are preserved as-is by the awk transform.
+          RAW="${BRANCH#*/}"
+          TITLE=$(echo "$RAW" | tr '-_/' ' ' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1))substr($i,2); print}')
+
+          gh pr create \
+            --repo "$REPO" \
+            --head "$BRANCH" \
+            --base "$(gh repo view "$REPO" --json defaultBranchRef --jq '.defaultBranchRef.name')" \
+            --title "$TITLE" \
+            --body "$(printf '> 🤖 Auto-created draft PR by the **Auto Draft PR** workflow.\n\n## Summary\n\nBranch: `%s`\nTriggered by push: %s\n\n## Checklist\n- [ ] Tests passing\n- [ ] Code reviewed\n- [ ] Documentation updated' "$BRANCH" "${{ github.sha }}")" \
+            --draft
+
+          echo "✅ Draft PR created for branch '$BRANCH'."
+
+      - name: PR already exists — skipping
+        if: steps.pr-check.outputs.open_count != '0'
+        run: |
+          echo "ℹ️  An open PR already exists for branch '${{ github.ref_name }}' — no new PR created."

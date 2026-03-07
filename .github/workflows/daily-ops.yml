@@ -1,0 +1,124 @@
+name: Daily Ops
+
+on:
+  schedule:
+    # Run at 07:00 UTC every day
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Override date (YYYY-MM-DD). Defaults to today.'
+        required: false
+        default: ''
+
+# Only one daily run at a time
+concurrency:
+  group: daily-ops
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  daily-ops:
+    name: Daily Operations
+    runs-on: ubuntu-latest
+    # Only run on the default branch for scheduled runs
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Resolve report date
+        id: date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            echo "value=${{ github.event.inputs.date }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build KPI snapshot
+        run: |
+          python tools/build_kpi_snapshot.py \
+            --period-start "$(date -u -d '1 day ago' +%F)" \
+            --period-end "${{ steps.date.outputs.value }}" \
+            --out reports/kpi_snapshot_daily.json
+        continue-on-error: true
+
+      - name: Render daily scorecard
+        run: |
+          python tools/render_scorecard.py \
+            --input reports/kpi_snapshot_daily.json \
+            --out reports/daily_scorecard.md
+        continue-on-error: true
+
+      - name: Render leadership update
+        run: |
+          python tools/render_leadership_update.py \
+            --input reports/kpi_snapshot_daily.json \
+            --out reports/daily_leadership_update.md
+        continue-on-error: true
+
+      - name: Release readiness check
+        id: readiness
+        run: |
+          python tools/release_readiness.py \
+            --kpi reports/kpi_snapshot_daily.json \
+            --out reports/release_readiness_daily.json
+          cat reports/release_readiness_daily.json
+        continue-on-error: true
+
+      - name: Write daily ops summary
+        run: |
+          DATE="${{ steps.date.outputs.value }}"
+          python - <<'EOF'
+          import json, pathlib, datetime
+
+          date = "${{ steps.date.outputs.value }}"
+          out = {
+              "schema_version": "1.0.0",
+              "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "date": date,
+              "artifacts": [
+                  "reports/kpi_snapshot_daily.json",
+                  "reports/daily_scorecard.md",
+                  "reports/daily_leadership_update.md",
+                  "reports/release_readiness_daily.json",
+              ],
+          }
+          pathlib.Path("reports/daily_ops_summary.json").write_text(
+              json.dumps(out, indent=2), encoding="utf-8"
+          )
+          print("Daily ops summary written.")
+          EOF
+
+      - name: Upload daily reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-ops-${{ steps.date.outputs.value }}
+          path: |
+            reports/kpi_snapshot_daily.json
+            reports/daily_scorecard.md
+            reports/daily_leadership_update.md
+            reports/release_readiness_daily.json
+            reports/daily_ops_summary.json
+          retention-days: 30
+          if-no-files-found: warn
