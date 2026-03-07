@@ -33,6 +33,7 @@ from src.errors import (
     MissingFileError,
     wrap_exception,
 )  # noqa: E402
+from src.config import settings  # noqa: E402
 from src.evidence import sha256_file, write_manifest_for_path  # noqa: E402
 from src.legal_render import render_letter_bundle  # noqa: E402
 from src.logging_config import get_logger
@@ -70,22 +71,8 @@ def _resolve_user_path(root: Path, ssot_root: Path, path_str: str) -> Path:
 
 def _iter_files(path: Path) -> Iterable[Path]:
     """Iterate files recursively, skipping common build/output directories."""
-    # Safety: Denylist for recursive scanning
-    denylist = {
-        ".git",
-        ".venv",
-        "venv",
-        "__pycache__",
-        "reports",
-        "output",
-        "out",
-        "backup",
-        "node_modules",
-        "dist",
-        "build",
-        ".pytest_cache",
-        ".mypy_cache",
-    }
+    # Safety: use central denylist from settings (see SAFETY.md §1)
+    denylist = settings.denylist
 
     if path.is_file():
         yield path

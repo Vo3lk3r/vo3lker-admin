@@ -190,8 +190,24 @@ def load_settings() -> Settings:
         app_env=app_env,
         # MCP
         mcp_server_name=_env("MCP_SERVER_NAME", "Vo3lk3r Automation"),
-        # Denylist
-        denylist={".DS_Store", "Thumbs.db", "__pycache__", "output", "out", "backup", ".venv", ".git"},
+        # Denylist — consolidated from all safety rules (see SAFETY.md §1)
+        denylist={
+            ".DS_Store",
+            "Thumbs.db",
+            "__pycache__",
+            "output",
+            "out",
+            "backup",
+            ".venv",
+            "venv",
+            ".git",
+            "reports",
+            "node_modules",
+            "dist",
+            "build",
+            ".pytest_cache",
+            ".mypy_cache",
+        },
         denylist_ext={".pyc"},
     )
 

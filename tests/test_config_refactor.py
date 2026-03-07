@@ -10,11 +10,18 @@ from src.errors import ComplianceError
 
 
 def test_config_denylist_defaults():
-    """Verify that default denylist contains critical folders."""
+    """Verify that default denylist contains critical folders per SAFETY.md §1."""
     settings = load_settings()
     assert "output" in settings.denylist
     assert ".git" in settings.denylist
     assert ".venv" in settings.denylist
+    assert "venv" in settings.denylist
+    assert "node_modules" in settings.denylist
+    assert "dist" in settings.denylist
+    assert "build" in settings.denylist
+    assert ".pytest_cache" in settings.denylist
+    assert ".mypy_cache" in settings.denylist
+    assert "reports" in settings.denylist
     assert ".pyc" in settings.denylist_ext
 
 
