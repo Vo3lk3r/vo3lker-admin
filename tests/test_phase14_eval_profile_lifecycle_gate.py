@@ -43,8 +43,8 @@ def _new_test_root() -> Path:
 
 def _run_gate(cur: Path, rel_registry: Path, rel_policy: Path, out_json: Path, out_md: Path) -> int:
     cwd = Path.cwd()
-    abs_out_json = out_json.resolve()
-    abs_out_md = out_md.resolve()
+    absolute_out_json = out_json.resolve()
+    absolute_out_md = out_md.resolve()
     try:
         os.chdir(cur)
         rc = gate.main(
@@ -56,9 +56,9 @@ def _run_gate(cur: Path, rel_registry: Path, rel_policy: Path, out_json: Path, o
                 "--registry-path",
                 str(rel_registry),
                 "--out-json",
-                str(abs_out_json),
+                str(absolute_out_json),
                 "--out-md",
-                str(abs_out_md),
+                str(absolute_out_md),
                 "--strict",
             ]
         )

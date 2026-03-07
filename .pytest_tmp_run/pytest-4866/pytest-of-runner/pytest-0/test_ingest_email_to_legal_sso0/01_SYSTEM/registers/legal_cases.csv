@@ -1,2 +1,0 @@
-id,created_at,status,title,priority,authority,doc_type,artifact_path,source,deadline,aktenzeichen,extra_paths
-case_4d6f9bd4,2026-03-07T03:18:23,open,Test Case 123,normal,Jobcenter,Nachreichung,/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4866/pytest-of-runner/pytest-0/test_ingest_email_to_legal_sso0/data/outbox/email/test_msg/test_msg_artifact.pdf,email,,,
