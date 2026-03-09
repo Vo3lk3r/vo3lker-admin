@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-03-01T06:16:30.076363+00:00",
+  "timestamp_utc": "2026-03-09T07:18:23.843054+00:00",
   "schema_version": "1.0",
   "dashboard": "phase12_governance_trend",
   "overall_status": "partial",
@@ -12,14 +12,14 @@
       "signals": {
         "entry_gate": {
           "status": "pass",
-          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE12_ENTRY_GATE_SNAPSHOT_2026-03-01.json",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE12_ENTRY_GATE_SNAPSHOT_2026-03-01.json",
           "details": {
             "overall_decision": "GO"
           }
         },
         "kpi_targets_approved": {
           "status": "pass",
-          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE12_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE12_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
           "details": {
             "framework_version": "phase12_kpi_v1",
             "kpi_count": 4
@@ -27,7 +27,7 @@
         },
         "kpi_delta_vs_phase11": {
           "status": "pass",
-          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE12_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE12_KPI_TARGETS_SNAPSHOT_2026-03-01.json",
           "details": {
             "comparisons": [
               {
@@ -64,14 +64,14 @@
         },
         "phase11_reference_dashboard": {
           "status": "partial",
-          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE11_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE11_GOVERNANCE_DASHBOARD_SNAPSHOT_2026-03-01.json",
           "details": {
             "overall_status": "partial"
           }
         },
         "phase11_midterm_reference": {
           "status": "partial",
-          "source": "C:/Users/volke/Vo3lk3r/02_PROJECTS/vo3lkr-setup-check/docs/runbooks/PHASE11_MIDTERM_READINESS_REVIEW_2026-03-01.json",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE11_MIDTERM_READINESS_REVIEW_2026-03-01.json",
           "details": {
             "overall_decision": "GO_WITH_RISKS",
             "risk_count": 2,
