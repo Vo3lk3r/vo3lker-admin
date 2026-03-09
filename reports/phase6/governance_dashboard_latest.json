@@ -1,0 +1,101 @@
+{
+  "timestamp_utc": "2026-03-09T05:11:43.076537+00:00",
+  "schema_version": "1.0",
+  "dashboard": "phase6_governance_e2e",
+  "overall_status": "partial",
+  "phases": {
+    "phase4": {
+      "status": "partial",
+      "signals": {
+        "ops_kpi_dashboard": {
+          "status": "partial",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/reports/phase4/kpi_dashboard_latest.json",
+          "details": {
+            "overall_status_raw": "partial",
+            "generated_at_utc": "2026-03-09T05:10:13.352687+00:00"
+          }
+        }
+      }
+    },
+    "phase5": {
+      "status": "pass",
+      "signals": {
+        "eval_passrate": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE5_EVAL_PASSRATE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "pass_rate_percent": 100.0,
+            "min_pass_rate_percent": 80.0,
+            "meets_threshold": true
+          }
+        },
+        "multicontainer_trace": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE5_MULTICONTAINER_TRACE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "service_count": 4
+          }
+        },
+        "chaos_resilience": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE5_CHAOS_RESILIENCE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "scenario_count": 3,
+            "fail_count": 0
+          }
+        },
+        "agent_performance_budget": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE5_AGENT_PERFORMANCE_BUDGET_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "violation_count": 0
+          }
+        },
+        "readiness_gate": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE5_READINESS_GATE_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "fail_count": 0,
+            "check_count": 12
+          }
+        }
+      }
+    },
+    "phase6": {
+      "status": "pass",
+      "signals": {
+        "kpi_framework": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE6_KPI_FRAMEWORK_SNAPSHOT_2026-03-01.json",
+          "details": {
+            "framework_version": "phase6_kpi_v1",
+            "kpi_count": 4
+          }
+        },
+        "runtime_resilience": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE6_RUNTIME_RESILIENCE_REPORT_2026-03-01.json",
+          "details": {
+            "fail_count": 0
+          }
+        },
+        "shared_state_v2": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE6_SHARED_STATE_V2_CHECK_REPORT_2026-03-01.json",
+          "details": {
+            "valid": true,
+            "errors": []
+          }
+        },
+        "eval_profile_impact": {
+          "status": "pass",
+          "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE6_EVAL_PROFILE_IMPACT_REPORT_2026-03-01.json",
+          "details": {
+            "valid": true,
+            "errors": []
+          }
+        }
+      }
+    }
+  }
+}
