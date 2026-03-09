@@ -1,16 +1,16 @@
 # Phase7 Risk Register Automation
 
-- Generated (UTC): `2026-03-01T02:02:58.125024+00:00`
+- Generated (UTC): `2026-03-09T06:07:41.961370+00:00`
 - Source: `docs/runbooks/PHASE6_RISK_REGISTER_2026-03-01.md`
-- Today: `2026-03-01`
-- Overall Status: `pass`
+- Today: `2026-03-09`
+- Overall Status: `partial`
 
 | Signal | Status |
 |---|---|
 | risk_table_parsing | pass |
 | triage_consistency | pass |
-| aging_alerts | pass |
+| aging_alerts | partial |
 
 - Triage mismatches: `0`
-- Aging warnings: `0`
+- Aging warnings: `1`
 - Aging criticals: `0`

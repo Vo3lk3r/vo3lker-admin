@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-03-01T02:02:52.786748+00:00",
+  "generated_at_utc": "2026-03-09T06:07:41.961370+00:00",
   "schema_version": "1.0",
   "gate": "phase7_risk_register_automation",
   "source_risk_register": "docs/runbooks/PHASE6_RISK_REGISTER_2026-03-01.md",
-  "today": "2026-03-01",
-  "overall_status": "pass",
+  "today": "2026-03-09",
+  "overall_status": "partial",
   "signals": {
     "risk_table_parsing": {
       "status": "pass",
@@ -20,11 +20,18 @@
       }
     },
     "aging_alerts": {
-      "status": "pass",
+      "status": "partial",
       "details": {
-        "warn_count": 0,
+        "warn_count": 1,
         "critical_count": 0,
-        "alerts": []
+        "alerts": [
+          {
+            "id": "R-P6-MID-002",
+            "severity": "warn",
+            "type": "due_soon",
+            "detail": "due in 6 days"
+          }
+        ]
       }
     }
   },
@@ -37,7 +44,7 @@
       "expected_priority": "MED",
       "status": "Open",
       "target_date": "2026-03-22",
-      "due_in_days": 21
+      "due_in_days": 13
     },
     {
       "id": "R-P6-MID-002",
@@ -47,7 +54,7 @@
       "expected_priority": "MED",
       "status": "Open",
       "target_date": "2026-03-15",
-      "due_in_days": 14
+      "due_in_days": 6
     }
   ]
 }
