@@ -1,0 +1,31 @@
+{
+  "generated_at_utc": "2026-03-09T05:10:13.352687+00:00",
+  "kpis": {
+    "flaky_ci": {
+      "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/reports/phase4/flaky_ci_trend.jsonl",
+      "status": "unknown",
+      "flaky_pct": null,
+      "threshold_pct": 2.0
+    },
+    "recovery_drill": {
+      "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/reports/phase4/recovery_drills/20260228_231905__p4_06_acceptance/summary.json",
+      "status": "pass",
+      "fail_count": 0,
+      "dry_run": true
+    },
+    "release_preflight": {
+      "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/docs/runbooks/PHASE4_RELEASE_PREFLIGHT_2026-03-01.json",
+      "status": "pass",
+      "expected_tag": "v4.0.0-phase4-ready"
+    },
+    "traceparent_audit": {
+      "source": "",
+      "status": "unknown"
+    },
+    "shared_state_contract": {
+      "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/reports/phase4/shared_state_contract_check.json",
+      "status": "unknown"
+    }
+  },
+  "overall_status": "partial"
+}
