@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-03-01T06:49:01.226238+00:00",
+  "generated_at_utc": "2026-03-09T06:12:50.598886+00:00",
   "schema_version": "1.0",
   "gate": "phase13_risk_register_automation",
   "source_risk_register": "docs/runbooks/PHASE12_RISK_REGISTER_2026-03-01.md",
-  "today": "2026-03-01",
-  "overall_status": "pass",
+  "today": "2026-03-09",
+  "overall_status": "partial",
   "signals": {
     "risk_table_parsing": {
       "status": "pass",
@@ -20,11 +20,24 @@
       }
     },
     "aging_alerts": {
-      "status": "pass",
+      "status": "partial",
       "details": {
-        "warn_count": 0,
+        "warn_count": 2,
         "critical_count": 0,
-        "alerts": []
+        "alerts": [
+          {
+            "id": "R-P12-MID-001",
+            "severity": "warn",
+            "type": "due_soon",
+            "detail": "due in 6 days"
+          },
+          {
+            "id": "R-P12-MID-002",
+            "severity": "warn",
+            "type": "due_soon",
+            "detail": "due in 2 days"
+          }
+        ]
       }
     },
     "exit_indicators": {
@@ -49,7 +62,7 @@
       "status": "Open",
       "owner": "Ops",
       "target_date": "2026-03-15",
-      "due_in_days": 14,
+      "due_in_days": 6,
       "exception_approved": false
     },
     {
@@ -61,7 +74,7 @@
       "status": "Open",
       "owner": "Ops + Agent Owner",
       "target_date": "2026-03-11",
-      "due_in_days": 10,
+      "due_in_days": 2,
       "exception_approved": false
     }
   ]

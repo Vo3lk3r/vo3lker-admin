@@ -1,19 +1,19 @@
 # phase13 Risk Register Automation
 
-- Generated (UTC): `2026-03-01T06:49:01.226238+00:00`
+- Generated (UTC): `2026-03-09T06:12:50.598886+00:00`
 - Source: `docs/runbooks/PHASE12_RISK_REGISTER_2026-03-01.md`
-- Today: `2026-03-01`
-- Overall Status: `pass`
+- Today: `2026-03-09`
+- Overall Status: `partial`
 
 | Signal | Status |
 |---|---|
 | risk_table_parsing | pass |
 | triage_consistency | pass |
-| aging_alerts | pass |
+| aging_alerts | partial |
 | exit_indicators | pass |
 
 - Triage mismatches: `0`
-- Aging warnings: `0`
+- Aging warnings: `2`
 - Aging criticals: `0`
 - Open HIGH risks: `0`
 - Open HIGH without exception: `0`
