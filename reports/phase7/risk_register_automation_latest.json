@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-03-16T06:23:46.199583+00:00",
+  "generated_at_utc": "2026-03-23T06:14:57.639935+00:00",
   "schema_version": "1.0",
   "gate": "phase7_risk_register_automation",
   "source_risk_register": "docs/runbooks/PHASE6_RISK_REGISTER_2026-03-01.md",
-  "today": "2026-03-16",
+  "today": "2026-03-23",
   "overall_status": "partial",
   "signals": {
     "risk_table_parsing": {
@@ -28,14 +28,14 @@
           {
             "id": "R-P6-MID-001",
             "severity": "warn",
-            "type": "due_soon",
-            "detail": "due in 6 days"
+            "type": "overdue",
+            "detail": "1 days overdue"
           },
           {
             "id": "R-P6-MID-002",
             "severity": "warn",
             "type": "overdue",
-            "detail": "1 days overdue"
+            "detail": "8 days overdue"
           }
         ]
       }
@@ -50,7 +50,7 @@
       "expected_priority": "MED",
       "status": "Open",
       "target_date": "2026-03-22",
-      "due_in_days": 6
+      "due_in_days": -1
     },
     {
       "id": "R-P6-MID-002",
@@ -60,7 +60,7 @@
       "expected_priority": "MED",
       "status": "Open",
       "target_date": "2026-03-15",
-      "due_in_days": -1
+      "due_in_days": -8
     }
   ]
 }
