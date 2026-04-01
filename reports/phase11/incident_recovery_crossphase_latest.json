@@ -1,26 +1,26 @@
 {
-  "generated_at_utc": "2026-03-01T05:45:52.974626+00:00",
+  "generated_at_utc": "2026-04-01T06:57:49.105066+00:00",
   "schema_version": "1.0",
   "program": "phase11_incident_recovery_crossphase_monthly",
-  "today": "2026-03-01",
+  "today": "2026-04-01",
   "scenario": {
-    "id": "SCN-P11-CROSSPHASE-GATE-ROLLBACK",
-    "title": "Gate regression rollback during phase11 exit preparation",
-    "severity": "SEV3",
+    "id": "SCN-P11-CROSSPHASE-STATE-DRIFT",
+    "title": "Cross-phase shared-state drift between phase10 and phase11",
+    "severity": "SEV2",
     "phase_scope": [
       "phase10",
       "phase11"
     ],
     "recovery_steps": [
-      "Detect regression in phase11 governance/risk gate stack",
-      "Pin unstable policy profile and suspend risky rollouts",
-      "Rollback latest gate-affecting change set",
-      "Re-run cross-phase gate checks under stabilization window"
+      "Detect schema drift between phase10 and phase11 state artifacts",
+      "Freeze cross-phase state writers and enable read-only safety mode",
+      "Apply validated rollback snapshot for shared-state",
+      "Rehydrate phase11 services with reconciled state"
     ],
     "verification_checks": [
-      "governance_gate_pass",
-      "risk_exit_indicators_green",
-      "phase11_exit_readiness_recovered"
+      "shared_state_schema_match",
+      "state_reconciliation_complete",
+      "service_health_green"
     ]
   },
   "status": "PASS",
@@ -29,39 +29,39 @@
     {
       "id": "recovery_step_01",
       "status": "ok",
-      "detail": "Detect regression in phase11 governance/risk gate stack"
+      "detail": "Detect schema drift between phase10 and phase11 state artifacts"
     },
     {
       "id": "recovery_step_02",
       "status": "ok",
-      "detail": "Pin unstable policy profile and suspend risky rollouts"
+      "detail": "Freeze cross-phase state writers and enable read-only safety mode"
     },
     {
       "id": "recovery_step_03",
       "status": "ok",
-      "detail": "Rollback latest gate-affecting change set"
+      "detail": "Apply validated rollback snapshot for shared-state"
     },
     {
       "id": "recovery_step_04",
       "status": "ok",
-      "detail": "Re-run cross-phase gate checks under stabilization window"
+      "detail": "Rehydrate phase11 services with reconciled state"
     }
   ],
   "verification": [
     {
       "id": "verify_01",
       "status": "ok",
-      "check": "governance_gate_pass"
+      "check": "shared_state_schema_match"
     },
     {
       "id": "verify_02",
       "status": "ok",
-      "check": "risk_exit_indicators_green"
+      "check": "state_reconciliation_complete"
     },
     {
       "id": "verify_03",
       "status": "ok",
-      "check": "phase11_exit_readiness_recovered"
+      "check": "service_health_green"
     }
   ]
 }
