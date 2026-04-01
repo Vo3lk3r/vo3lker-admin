@@ -1,26 +1,26 @@
 {
-  "generated_at_utc": "2026-03-01T03:05:44.774802+00:00",
+  "generated_at_utc": "2026-04-01T06:56:33.427094+00:00",
   "schema_version": "1.0",
   "program": "phase8_incident_recovery_crossphase_monthly",
-  "today": "2026-03-01",
+  "today": "2026-04-01",
   "scenario": {
-    "id": "SCN-CROSSPHASE-GATE-REGRESSION",
-    "title": "Gate regression after cross-phase rollout",
-    "severity": "SEV3",
+    "id": "SCN-CROSSPHASE-STATE-DRIFT",
+    "title": "Cross-phase shared-state drift with controlled rollback",
+    "severity": "SEV2",
     "phase_scope": [
       "phase7",
       "phase8"
     ],
     "recovery_steps": [
-      "Detect governance gate regression in cross-phase dashboard",
-      "Apply temporary profile pinning and retry caps",
-      "Rollback latest risky policy update",
-      "Re-run entry/exit gate checks under stabilization window"
+      "Detect schema drift between phase7 and phase8 state artifacts",
+      "Freeze state writers and enable read-only safety mode",
+      "Apply validated rollback snapshot for shared-state",
+      "Rehydrate phase8 services with reconciled state"
     ],
     "verification_checks": [
-      "governance_gate_pass",
-      "retry_rate_normalized",
-      "p95_below_threshold"
+      "shared_state_schema_match",
+      "state_reconciliation_complete",
+      "service_health_green"
     ]
   },
   "status": "PASS",
@@ -29,39 +29,39 @@
     {
       "id": "recovery_step_01",
       "status": "ok",
-      "detail": "Detect governance gate regression in cross-phase dashboard"
+      "detail": "Detect schema drift between phase7 and phase8 state artifacts"
     },
     {
       "id": "recovery_step_02",
       "status": "ok",
-      "detail": "Apply temporary profile pinning and retry caps"
+      "detail": "Freeze state writers and enable read-only safety mode"
     },
     {
       "id": "recovery_step_03",
       "status": "ok",
-      "detail": "Rollback latest risky policy update"
+      "detail": "Apply validated rollback snapshot for shared-state"
     },
     {
       "id": "recovery_step_04",
       "status": "ok",
-      "detail": "Re-run entry/exit gate checks under stabilization window"
+      "detail": "Rehydrate phase8 services with reconciled state"
     }
   ],
   "verification": [
     {
       "id": "verify_01",
       "status": "ok",
-      "check": "governance_gate_pass"
+      "check": "shared_state_schema_match"
     },
     {
       "id": "verify_02",
       "status": "ok",
-      "check": "retry_rate_normalized"
+      "check": "state_reconciliation_complete"
     },
     {
       "id": "verify_03",
       "status": "ok",
-      "check": "p95_below_threshold"
+      "check": "service_health_green"
     }
   ]
 }
