@@ -1,9 +1,9 @@
 # Phase10 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-03-01T05:09:39.052846+00:00`
-- Today: `2026-03-01`
-- Scenario: `SCN-P10-CROSSPHASE-GATE-ROLLBACK` - Gate regression rollback during phase10 exit preparation
-- Severity: `SEV3`
+- Generated (UTC): `2026-04-01T06:59:03.759891+00:00`
+- Today: `2026-04-01`
+- Scenario: `SCN-P10-CROSSPHASE-STATE-DRIFT` - Cross-phase shared-state drift between phase9 and phase10
+- Severity: `SEV2`
 - Phase Scope: `phase9, phase10`
 - Status: `PASS`
 - Fail Count: `0`
@@ -12,15 +12,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect regression in phase10 governance/risk gate stack |
-| recovery_step_02 | ok | Pin unstable policy profile and suspend risky rollouts |
-| recovery_step_03 | ok | Rollback latest gate-affecting change set |
-| recovery_step_04 | ok | Re-run cross-phase gate checks under stabilization window |
+| recovery_step_01 | ok | Detect schema drift between phase9 and phase10 state artifacts |
+| recovery_step_02 | ok | Freeze cross-phase state writers and enable read-only safety mode |
+| recovery_step_03 | ok | Apply validated rollback snapshot for shared-state |
+| recovery_step_04 | ok | Rehydrate phase10 services with reconciled state |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | governance_gate_pass |
-| verify_02 | ok | risk_exit_indicators_green |
-| verify_03 | ok | phase10_exit_readiness_recovered |
+| verify_01 | ok | shared_state_schema_match |
+| verify_02 | ok | state_reconciliation_complete |
+| verify_03 | ok | service_health_green |
