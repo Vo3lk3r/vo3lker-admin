@@ -1,6 +1,6 @@
 # phase14 Governance Dashboard
 
-- Timestamp (UTC): `2026-04-13T08:22:12.310558+00:00`
+- Timestamp (UTC): `2026-04-20T08:26:58.383589+00:00`
 - Overall Status: `partial`
 
 | Phase | Status |
