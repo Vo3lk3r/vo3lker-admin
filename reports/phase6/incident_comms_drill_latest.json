@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-04-14T06:09:08.736082+00:00",
+  "generated_at_utc": "2026-04-21T05:11:29.770542+00:00",
   "incident": {
-    "incident_id": "DRILL-24383832200",
+    "incident_id": "DRILL-24705235862",
     "severity": "SEV2",
     "summary": "Weekly communication drill for operator escalation path",
     "impact": "No production impact (simulation only)",
@@ -14,9 +14,9 @@
     "status": "INVESTIGATING"
   },
   "messages": {
-    "ops_initial": "[DRILL-24383832200] SEV2 INVESTIGATING - Weekly communication drill for operator escalation path. Impact: No production impact (simulation only). ETA update in 30 min. Channels: ops-bridge, leadership-updates.",
-    "stakeholder_initial": "Incident DRILL-24383832200 (SEV2) detected. We are investigating impact: No production impact (simulation only). Next update in 30 minutes.",
-    "stakeholder_recovery": "Incident DRILL-24383832200 is RECOVERING. Mitigations are active and service stability is improving.",
-    "closure": "Incident DRILL-24383832200 RESOLVED. Post-incident review and action items will follow in the runbook."
+    "ops_initial": "[DRILL-24705235862] SEV2 INVESTIGATING - Weekly communication drill for operator escalation path. Impact: No production impact (simulation only). ETA update in 30 min. Channels: ops-bridge, leadership-updates.",
+    "stakeholder_initial": "Incident DRILL-24705235862 (SEV2) detected. We are investigating impact: No production impact (simulation only). Next update in 30 minutes.",
+    "stakeholder_recovery": "Incident DRILL-24705235862 is RECOVERING. Mitigations are active and service stability is improving.",
+    "closure": "Incident DRILL-24705235862 RESOLVED. Post-incident review and action items will follow in the runbook."
   }
 }
