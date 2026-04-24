@@ -1,0 +1,27 @@
+{
+  "run_id": "46fea588-c88e-4778-97b4-89ab72e5c41a",
+  "vo3lkr_version": "1.1.0",
+  "timestamp_start_iso": "2026-04-24T18:12:17.968921",
+  "timestamp_end_iso": "2026-04-24T18:12:17.970156",
+  "duration_seconds": 0.001,
+  "exit_code": 0,
+  "status": "SUCCESS",
+  "environment": {
+    "python_version": "3.12.3",
+    "platform": "Linux-6.17.0-1010-azure-x86_64-with-glibc2.39",
+    "user": "runner"
+  },
+  "metrics": {
+    "input_files": 1,
+    "processed_files": 1,
+    "modules_executed": [
+      "automation"
+    ]
+  },
+  "config_snapshot": {
+    "input": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4464/test_automation_determinism_tw0/input.txt",
+    "output": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4464/test_automation_determinism_tw0/run2",
+    "dry_run": false,
+    "zip_enabled": false
+  }
+}

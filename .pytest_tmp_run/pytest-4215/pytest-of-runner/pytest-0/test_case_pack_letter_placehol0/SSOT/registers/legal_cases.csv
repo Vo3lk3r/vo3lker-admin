@@ -1,0 +1,2 @@
+id,authority,aktenzeichen,deadline,doc_type,created_at,artifact_path,extra_paths,status,title
+CASE_PLACEHOLDER,Test Authority,A-0002,,letter,,/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4215/pytest-of-runner/pytest-0/test_case_pack_letter_placehol0/artifacts/CASE_PLACEHOLDER,,open,Placeholder Letter Case

@@ -1,0 +1,16 @@
+{
+  "runs": [
+    {
+      "timestamp": "2024-12-15T10:30:00",
+      "verify_total_seconds": 12.5,
+      "hashing_ratio_percent": 45.0,
+      "cache_hit_rate": 80.5
+    },
+    {
+      "timestamp": "2024-12-16T10:30:00",
+      "verify_total_seconds": 11.8,
+      "hashing_ratio_percent": 42.0,
+      "cache_hit_rate": 82.0
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "TEST_2026_BEHOERDEN",
+  "gate": true,
+  "risk": {
+    "legal": 8,
+    "financial": 0,
+    "public": 0,
+    "security": 0,
+    "operational": 0
+  },
+  "reasons": [
+    "Hard category rule: BEHOERDEN",
+    "Risk threshold hit: legal=8 >= 6"
+  ],
+  "open_questions": []
+}

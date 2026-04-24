@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-04-24T18:12:32.952006+00:00",
+  "input_path": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4464/test_shared_state_v2_validator0/shared_state.json",
+  "normalized_path": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4464/test_shared_state_v2_validator0/normalized.json",
+  "schema_version": "2.0",
+  "detected_format": "v2",
+  "migrated": false,
+  "valid": true,
+  "errors": []
+}

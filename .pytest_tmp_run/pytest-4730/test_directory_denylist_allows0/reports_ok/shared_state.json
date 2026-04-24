@@ -1,0 +1,12 @@
+{
+  "autopilot": {
+    "input_path": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4730/test_directory_denylist_allows0/data",
+    "output_dir": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4730/test_directory_denylist_allows0/reports_ok",
+    "status": "completed",
+    "start_time": "2026-04-24T18:13:01.346518",
+    "files_total": 1,
+    "files_skipped": 0,
+    "files_processed": 1,
+    "end_time": "2026-04-24T18:13:01.347261"
+  }
+}
