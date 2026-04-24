@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,8 @@ def _load_schema(repo: Path) -> dict:
 
 def test_session_runner_json_waiting_approval():
     """Runner JSON mode should return waiting_approval with exit 20 when no token is provided."""
+    if sys.platform != "win32":
+        pytest.skip("session-runner-json tests require Windows (.bat stability gate)")
     if not shutil.which("pwsh"):
         pytest.skip("pwsh not available")
     if not isinstance(Path.cwd().anchor, str) or not Path.cwd().anchor:
@@ -37,7 +40,10 @@ def test_session_runner_json_waiting_approval():
     repo = _repo_root()
 
     # Ensure gate precondition. If gate fails, this test should not fail with a false negative.
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    gate_script = repo / "tools" / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat"
+    if not gate_script.exists():
+        pytest.skip("stability gate script not available on this platform")
+    gate = _run([str(gate_script)], cwd=repo)
     if gate.returncode != 0:
         pytest.skip("stability gate failed; skipping session-runner-json contract test")
 
@@ -66,6 +72,8 @@ def test_session_runner_json_waiting_approval():
 
 def test_session_runner_json_with_approval_token():
     """Runner JSON mode should return ok with exit 0 when approval token is provided."""
+    if sys.platform != "win32":
+        pytest.skip("session-runner-json tests require Windows (.bat stability gate)")
     if not shutil.which("pwsh"):
         pytest.skip("pwsh not available")
     if not isinstance(Path.cwd().anchor, str) or not Path.cwd().anchor:
@@ -73,7 +81,10 @@ def test_session_runner_json_with_approval_token():
 
     repo = _repo_root()
 
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    gate_script = repo / "tools" / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat"
+    if not gate_script.exists():
+        pytest.skip("stability gate script not available on this platform")
+    gate = _run([str(gate_script)], cwd=repo)
     if gate.returncode != 0:
         pytest.skip("stability gate failed; skipping session-runner-json contract test")
 
@@ -105,6 +116,8 @@ def test_session_runner_json_with_approval_token():
 
 def test_session_runner_json_approval_timeout():
     """Runner JSON mode should return approval_timeout with exit 21 when wait times out."""
+    if sys.platform != "win32":
+        pytest.skip("session-runner-json tests require Windows (.bat stability gate)")
     if not shutil.which("pwsh"):
         pytest.skip("pwsh not available")
     if not isinstance(Path.cwd().anchor, str) or not Path.cwd().anchor:
@@ -112,7 +125,10 @@ def test_session_runner_json_approval_timeout():
 
     repo = _repo_root()
 
-    gate = _run(["tools\\stability_core\\run\\STABILITY_CHECK_SILENT.bat"], cwd=repo)
+    gate_script = repo / "tools" / "stability_core" / "run" / "STABILITY_CHECK_SILENT.bat"
+    if not gate_script.exists():
+        pytest.skip("stability gate script not available on this platform")
+    gate = _run([str(gate_script)], cwd=repo)
     if gate.returncode != 0:
         pytest.skip("stability gate failed; skipping session-runner-json timeout contract test")
 

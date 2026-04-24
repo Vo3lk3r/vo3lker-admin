@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-04-24T18:11:58.908134+00:00",
+  "incident": {
+    "incident_id": "INC-2026-03-01-001",
+    "severity": "SEV1",
+    "summary": "Autopilot queue backlog spike",
+    "impact": "Delayed processing for compliance reports",
+    "eta_minutes": 20,
+    "channels": [
+      "ops-bridge",
+      "leadership-updates"
+    ],
+    "status": "INVESTIGATING"
+  },
+  "messages": {
+    "ops_initial": "[INC-2026-03-01-001] SEV1 INVESTIGATING - Autopilot queue backlog spike. Impact: Delayed processing for compliance reports. ETA update in 20 min. Channels: ops-bridge, leadership-updates.",
+    "stakeholder_initial": "Incident INC-2026-03-01-001 (SEV1) detected. We are investigating impact: Delayed processing for compliance reports. Next update in 20 minutes.",
+    "stakeholder_recovery": "Incident INC-2026-03-01-001 is RECOVERING. Mitigations are active and service stability is improving.",
+    "closure": "Incident INC-2026-03-01-001 RESOLVED. Post-incident review and action items will follow in the runbook."
+  }
+}

@@ -142,6 +142,116 @@ def save_jsonl(data: list[dict], path: Path) -> None:
     logger.info(f"Saved {len(data)} records to {path}")
 
 
+def _run_evaluation_local(dataset_path: Path, output_dir: Path) -> dict:
+    """
+    Local fallback evaluation that runs all evaluators directly without the Azure SDK.
+
+    Used automatically when ``azure.ai.evaluation`` is not installed.  Produces the
+    same ``{"rows": [...]}`` structure as the Azure SDK path so that
+    ``generate_summary_report`` and callers work identically.
+    """
+    try:
+        from evaluators import (
+            CompletionRateEvaluator,
+            CostGovernanceEvaluator,
+            DataIntegrityEvaluator,
+            PerformanceGovernanceEvaluator,
+            SemanticQualityEvaluator,
+            StepAccuracyEvaluator,
+        )
+    except ImportError:
+        from eval.evaluators import (
+            CompletionRateEvaluator,
+            CostGovernanceEvaluator,
+            DataIntegrityEvaluator,
+            PerformanceGovernanceEvaluator,
+            SemanticQualityEvaluator,
+            StepAccuracyEvaluator,
+        )
+
+    evaluators_map = {
+        "step_accuracy": StepAccuracyEvaluator(),
+        "data_integrity": DataIntegrityEvaluator(),
+        "completion_rate": CompletionRateEvaluator(),
+        "semantic_quality": SemanticQualityEvaluator(),
+        "performance_governance": PerformanceGovernanceEvaluator(),
+        "cost_governance": CostGovernanceEvaluator(),
+    }
+
+    # column_mapping: param_name -> data field name (extracted from "${data.FIELD}")
+    evaluator_column_maps: dict[str, dict[str, str]] = {
+        "step_accuracy": {
+            "query_id": "query_id",
+            "expected_exit_code": "expected_exit_code",
+            "expected_steps": "expected_steps",
+            "actual_exit_code": "exit_code",
+            "steps_executed": "steps_executed",
+        },
+        "data_integrity": {
+            "query_id": "query_id",
+            "file_to_check": "file_to_check",
+            "schema_file": "schema_file",
+            "validation_rules": "validation_rules",
+            "validation_results": "validation_results",
+        },
+        "completion_rate": {
+            "query_id": "query_id",
+            "status": "status",
+            "exit_code": "exit_code",
+            "counts": "counts",
+            "steps_executed": "steps_executed",
+            "artifacts": "artifacts",
+        },
+        "semantic_quality": {
+            "query_id": "query_id",
+            "exit_code": "exit_code",
+            "status": "status",
+            "output_sample": "description",
+        },
+        "performance_governance": {
+            "query_id": "query_id",
+        },
+        "cost_governance": {
+            "query_id": "query_id",
+            "token_usage": "token_usage",
+        },
+    }
+
+    records: list[dict] = []
+    with open(dataset_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+
+    rows: list[dict] = []
+    for record in records:
+        row: dict = dict(record)
+        for ev_name, evaluator in evaluators_map.items():
+            col_map = evaluator_column_maps.get(ev_name, {})
+            kwargs: dict = {param: record.get(field) for param, field in col_map.items()}
+            try:
+                ev_result = evaluator(**kwargs)
+                if isinstance(ev_result, dict):
+                    for k, v in ev_result.items():
+                        row[f"outputs.{ev_name}.{k}"] = v
+            except Exception as exc:
+                logger.warning(f"Evaluator {ev_name} failed for {record.get('query_id')}: {exc}")
+                row[f"outputs.{ev_name}.status"] = "fail"
+                row[f"outputs.{ev_name}.error"] = str(exc)
+        rows.append(row)
+
+    result: dict = {"rows": rows}
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "evaluation_results.json"
+    with open(output_path, "w") as f:
+        json.dump(result, f, indent=2, default=str)
+
+    logger.info(f"Local evaluation completed: {len(rows)} records → {output_path}")
+    return result
+
+
 def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) -> dict:
     """
     Run evaluation using custom evaluators.
@@ -179,9 +289,8 @@ def run_evaluation(dataset_path: Path, output_dir: Path, verbose: bool = False) 
                 StepAccuracyEvaluator,
             )
     except ImportError as e:
-        logger.error(f"Failed to import evaluation modules: {e}")
-        logger.error("Install dependencies: pip install -r eval/requirements_eval.txt")
-        raise
+        logger.warning(f"azure.ai.evaluation not available ({e}); using local fallback evaluation")
+        return _run_evaluation_local(dataset_path, output_dir)
 
     # Initialize evaluators
     logger.info("Initializing evaluators")

@@ -2,6 +2,7 @@
 Vector store implementation using ChromaDB.
 """
 
+import hashlib
 import uuid
 from typing import Any
 
@@ -12,6 +13,38 @@ from chromadb.utils import embedding_functions
 from .base import MemoryInterface, MemoryItem
 
 logger = structlog.get_logger()
+
+
+class _OfflineHashEmbeddingFunction:
+    """
+    Simple offline embedding function that uses word-frequency hashing.
+
+    Does not require any external downloads or network access. Suitable as a
+    last-resort fallback when sentence_transformers and the ChromaDB default
+    embedding function are unavailable or fail.
+    """
+
+    DIMENSION = 128
+
+    def name(self) -> str:
+        return "offline_hash"
+
+    def __call__(self, input: list[str]) -> list[list[float]]:  # noqa: A002
+        result = []
+        for text in input:
+            vec = [0.0] * self.DIMENSION
+            words = (text or "").lower().split()
+            for word in words:
+                idx = int(hashlib.md5(word.encode()).hexdigest(), 16) % self.DIMENSION
+                vec[idx] += 1.0
+            norm = sum(v * v for v in vec) ** 0.5
+            if norm > 0:
+                vec = [v / norm for v in vec]
+            result.append(vec)
+        return result
+
+    def embed_query(self, input: list[str]) -> list[list[float]]:  # noqa: A002
+        return self.__call__(input)
 
 
 class VectorMemory(MemoryInterface):
@@ -48,9 +81,20 @@ class VectorMemory(MemoryInterface):
         # Note: This downloads the model on first run.
         try:
             self.embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(model_name="all-MiniLM-L6-v2")
+        except (ValueError, ImportError) as e:
+            logger.warning("sentence_transformers_unavailable", error=str(e))
+            logger.info("falling_back_to_default_embedding_function")
+            try:
+                default_ef = embedding_functions.DefaultEmbeddingFunction()
+                # Verify it works offline with a probe call before accepting it
+                default_ef(["probe"])
+                self.embedding_fn = default_ef
+            except Exception as fallback_e:
+                logger.warning("default_embedding_function_unavailable", error=str(fallback_e))
+                logger.info("falling_back_to_offline_hash_embedding_function")
+                self.embedding_fn = _OfflineHashEmbeddingFunction()
         except Exception as e:
             logger.error("failed_to_load_embedding_model", error=str(e))
-            # Fallback or raise? For now, we rely on default being available or installed.
             raise
 
         # Get or Create Collection

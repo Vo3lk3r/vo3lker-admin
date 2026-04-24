@@ -1,0 +1,8 @@
+{
+  "alerts": [
+    {
+      "agent": "autopilot",
+      "level": "warn"
+    }
+  ]
+}
