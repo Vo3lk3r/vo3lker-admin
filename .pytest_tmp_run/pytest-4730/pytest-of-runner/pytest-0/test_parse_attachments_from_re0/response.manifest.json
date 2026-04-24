@@ -1,0 +1,16 @@
+{
+  "context": {
+    "attachments": [
+      "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4730/pytest-of-runner/pytest-0/test_parse_attachments_from_re0/a.txt",
+      {
+        "path": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4730/pytest-of-runner/pytest-0/test_parse_attachments_from_re0/b.txt"
+      },
+      {
+        "path_rel": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-4730/pytest-of-runner/pytest-0/test_parse_attachments_from_re0/a.txt"
+      },
+      {
+        "file": "b.txt"
+      }
+    ]
+  }
+}

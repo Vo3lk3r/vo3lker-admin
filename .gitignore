@@ -159,3 +159,6 @@ tools/security/secrets_audit/reports/*.json
 tools/security/secrets_audit/reports/*__secrets_*.json
 tools/security/secrets_audit/reports/LATEST_SECRETS_STATUS_PATH.txt
 tools/security/secrets_audit/quarantine/
+
+# Windows desktop exports accidentally committed
+C:\Users\*/

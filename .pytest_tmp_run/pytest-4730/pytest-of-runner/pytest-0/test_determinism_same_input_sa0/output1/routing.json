@@ -1,0 +1,40 @@
+{
+  "primary_agents": [
+    "LEGAL_AGENT",
+    "EXPERT_REVIEW"
+  ],
+  "tasks": [
+    {
+      "task_id": "T001",
+      "agent": "LEGAL_AGENT",
+      "objective": "Handle category 'BEHOERDEN' end-to-end with required outputs.",
+      "inputs": [
+        "intake.json",
+        "assets/*"
+      ],
+      "expected_outputs": [
+        "draft_output",
+        "evidence_list",
+        "notes"
+      ],
+      "gate_required": true
+    },
+    {
+      "task_id": "T002",
+      "agent": "EXPERT_REVIEW",
+      "objective": "Handle category 'BEHOERDEN' end-to-end with required outputs.",
+      "inputs": [
+        "intake.json",
+        "assets/*"
+      ],
+      "expected_outputs": [
+        "draft_output",
+        "evidence_list",
+        "notes"
+      ],
+      "gate_required": true
+    }
+  ],
+  "rationale": "Agents selected by routing.map with fallback.",
+  "case_id": "TEST_2026_BEHOERDEN"
+}

@@ -1,0 +1,1 @@
+{"context": {"ssot_changes": [{"operation": "append", "target": "legal_cases.csv", "row_id": "case_001"}, {"operation": "update", "target": "deadlines.csv", "row_id": "dl_001"}]}}

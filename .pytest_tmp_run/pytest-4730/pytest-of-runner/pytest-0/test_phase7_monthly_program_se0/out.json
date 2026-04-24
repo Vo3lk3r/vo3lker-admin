@@ -1,0 +1,63 @@
+{
+  "generated_at_utc": "2026-04-24T18:38:22.596186+00:00",
+  "schema_version": "1.0",
+  "program": "phase7_incident_recovery_monthly",
+  "today": "2026-03-01",
+  "scenario": {
+    "id": "SCN-PERF-REGRESSION",
+    "title": "Latency regression with elevated retries",
+    "severity": "SEV3",
+    "recovery_steps": [
+      "Detect regression in alert feed",
+      "Apply rate-limit and retry hard caps",
+      "Rollback latest risky profile change",
+      "Confirm budget compliance over stabilization window"
+    ],
+    "verification_checks": [
+      "p95_below_threshold",
+      "retry_rate_normalized",
+      "budget_gate_pass"
+    ]
+  },
+  "status": "PASS",
+  "fail_count": 0,
+  "recovery_steps": [
+    {
+      "id": "recovery_step_01",
+      "status": "ok",
+      "detail": "Detect regression in alert feed"
+    },
+    {
+      "id": "recovery_step_02",
+      "status": "ok",
+      "detail": "Apply rate-limit and retry hard caps"
+    },
+    {
+      "id": "recovery_step_03",
+      "status": "ok",
+      "detail": "Rollback latest risky profile change"
+    },
+    {
+      "id": "recovery_step_04",
+      "status": "ok",
+      "detail": "Confirm budget compliance over stabilization window"
+    }
+  ],
+  "verification": [
+    {
+      "id": "verify_01",
+      "status": "ok",
+      "check": "p95_below_threshold"
+    },
+    {
+      "id": "verify_02",
+      "status": "ok",
+      "check": "retry_rate_normalized"
+    },
+    {
+      "id": "verify_03",
+      "status": "ok",
+      "check": "budget_gate_pass"
+    }
+  ]
+}
