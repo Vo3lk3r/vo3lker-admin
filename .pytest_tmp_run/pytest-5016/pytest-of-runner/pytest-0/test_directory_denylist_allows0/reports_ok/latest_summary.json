@@ -1,0 +1,27 @@
+{
+  "run_id": "6cb3fd8f-bdda-45db-b977-9d16c2ea8689",
+  "vo3lkr_version": "1.1.0",
+  "timestamp_start_iso": "2026-04-24T18:23:09.498085",
+  "timestamp_end_iso": "2026-04-24T18:23:09.499324",
+  "duration_seconds": 0.001,
+  "exit_code": 0,
+  "status": "SUCCESS",
+  "environment": {
+    "python_version": "3.12.3",
+    "platform": "Linux-6.17.0-1010-azure-x86_64-with-glibc2.39",
+    "user": "runner"
+  },
+  "metrics": {
+    "input_files": 1,
+    "processed_files": 1,
+    "modules_executed": [
+      "automation"
+    ]
+  },
+  "config_snapshot": {
+    "input": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-5016/pytest-of-runner/pytest-0/test_directory_denylist_allows0/data",
+    "output": "/home/runner/work/vo3lker-admin/vo3lker-admin/.pytest_tmp_run/pytest-5016/pytest-of-runner/pytest-0/test_directory_denylist_allows0/reports_ok",
+    "dry_run": false,
+    "zip_enabled": null
+  }
+}

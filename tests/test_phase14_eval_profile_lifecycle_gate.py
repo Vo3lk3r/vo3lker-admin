@@ -43,6 +43,10 @@ def _new_test_root() -> Path:
 
 def _run_gate(cur: Path, rel_registry: Path, rel_policy: Path, out_json: Path, out_md: Path) -> int:
     cwd = Path.cwd()
+    # Resolve output paths to absolute before changing directory so that
+    # gate.main() writes to the correct location regardless of the chdir below.
+    out_json_abs = out_json.resolve()
+    out_md_abs = out_md.resolve()
     try:
         os.chdir(cur)
         rc = gate.main(
@@ -54,9 +58,9 @@ def _run_gate(cur: Path, rel_registry: Path, rel_policy: Path, out_json: Path, o
                 "--registry-path",
                 str(rel_registry),
                 "--out-json",
-                str(out_json),
+                str(out_json_abs),
                 "--out-md",
-                str(out_md),
+                str(out_md_abs),
                 "--strict",
             ]
         )
@@ -94,11 +98,11 @@ def test_phase14_lifecycle_gate_pass_on_valid_registry() -> None:
     out_md = cur / "out.md"
 
     rc = _run_gate(cur, rel_registry, rel_policy, out_json, out_md)
-    shutil.rmtree(cur, ignore_errors=True)
 
     assert rc == 0
     report = json.loads(out_json.read_text(encoding="utf-8"))
     assert report["valid"] is True
+    shutil.rmtree(cur, ignore_errors=True)
 
 
 def test_phase14_lifecycle_gate_fails_without_exit_candidates() -> None:
@@ -120,11 +124,11 @@ def test_phase14_lifecycle_gate_fails_without_exit_candidates() -> None:
     out_md = cur / "out.md"
 
     rc = _run_gate(cur, rel_registry, rel_policy, out_json, out_md)
-    shutil.rmtree(cur, ignore_errors=True)
 
     assert rc == 10
     report = json.loads(out_json.read_text(encoding="utf-8"))
     assert any(f["code"] == "missing_exit_candidates" for f in report["findings"])
+    shutil.rmtree(cur, ignore_errors=True)
 
 
 def test_phase14_lifecycle_gate_fails_ready_exit_without_decision() -> None:
@@ -156,8 +160,8 @@ def test_phase14_lifecycle_gate_fails_ready_exit_without_decision() -> None:
     out_md = cur / "out.md"
 
     rc = _run_gate(cur, rel_registry, rel_policy, out_json, out_md)
-    shutil.rmtree(cur, ignore_errors=True)
 
     assert rc == 10
     report = json.loads(out_json.read_text(encoding="utf-8"))
     assert any(f["code"] == "missing_ready_exit_decision_id" for f in report["findings"])
+    shutil.rmtree(cur, ignore_errors=True)

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2026-04-24T18:23:26.022702",
+  "runs": [
+    {
+      "timestamp": "2026-04-24T18:23:26.022458",
+      "metrics": {
+        "verify_total_seconds": 12.5,
+        "hashing_seconds": 4.5,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 36.0,
+        "files_per_second": 44.4
+      }
+    },
+    {
+      "timestamp": "2026-04-24T18:23:26.022691",
+      "metrics": {
+        "verify_total_seconds": 11.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 220,
+        "cache_hit_rate": 80.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 36.4,
+        "files_per_second": 55.0
+      }
+    }
+  ]
+}

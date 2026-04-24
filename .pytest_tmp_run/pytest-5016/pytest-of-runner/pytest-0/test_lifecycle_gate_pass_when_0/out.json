@@ -1,0 +1,18 @@
+{
+  "timestamp_utc": "2026-04-24T18:23:25.995006+00:00",
+  "schema_version": "1.0",
+  "gate": "phase7_eval_profile_lifecycle",
+  "today": "2026-04-24",
+  "valid": true,
+  "error_count": 0,
+  "warn_count": 0,
+  "findings": [],
+  "stats": {
+    "changed_paths": 2,
+    "profile_changes": 1,
+    "registry_changed": true,
+    "active_profiles_count": 1,
+    "deprecations_count": 0,
+    "promotions_count": 1
+  }
+}
