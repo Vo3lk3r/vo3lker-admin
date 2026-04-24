@@ -1,0 +1,27 @@
+{
+  "generated_at_utc": "2026-04-24T18:34:09.864440+00:00",
+  "profile": "phase5_default",
+  "status": "PASS",
+  "violation_count": 0,
+  "violations": [],
+  "checks": [
+    {
+      "agent": "compliance",
+      "status": "pass",
+      "duration_seconds": 6.0,
+      "duration_budget_seconds": 10.0,
+      "retries_used": 0,
+      "retry_budget": 1,
+      "reason": ""
+    },
+    {
+      "agent": "content_build",
+      "status": "pass",
+      "duration_seconds": 18.5,
+      "duration_budget_seconds": 20.0,
+      "retries_used": 1,
+      "retry_budget": 1,
+      "reason": ""
+    }
+  ]
+}

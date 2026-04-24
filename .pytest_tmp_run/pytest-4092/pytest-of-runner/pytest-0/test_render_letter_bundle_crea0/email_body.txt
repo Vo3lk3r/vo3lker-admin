@@ -1,0 +1,9 @@
+An: Example Recipient
+Betreff: Subject Line
+
+---
+
+Body text
+
+Mit freundlichen Grüßen,
+Signer

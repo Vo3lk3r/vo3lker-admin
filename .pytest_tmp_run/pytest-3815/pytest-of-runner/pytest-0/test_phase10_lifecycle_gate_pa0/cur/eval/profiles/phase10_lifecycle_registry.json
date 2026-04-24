@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "active_profiles": [
+    {
+      "name": "release_readiness_v1",
+      "state": "stable",
+      "exit_candidate": true,
+      "exit_owner": "Owner Governance",
+      "exit_readiness": "ready",
+      "exit_decision_id": "DEC-2026-03-01-066",
+      "exit_evidence_path": "docs/runbooks/PHASE10_KPI_TARGETS_SNAPSHOT_2026-03-01.json"
+    }
+  ],
+  "promotions": [],
+  "deprecations": [],
+  "archives": []
+}

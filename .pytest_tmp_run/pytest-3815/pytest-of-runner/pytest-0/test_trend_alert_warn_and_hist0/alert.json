@@ -1,0 +1,26 @@
+{
+  "generated_at_utc": "2026-04-24T18:33:36.214637+00:00",
+  "schema_version": "1.0",
+  "gate": "phase6_agent_performance_trend_alert",
+  "status": "warn",
+  "history_points": 1,
+  "alerts": [
+    {
+      "agent": "autopilot",
+      "level": "warn",
+      "reasons": [
+        "duration_utilization=0.911"
+      ],
+      "duration_utilization": 0.9111111111111111,
+      "retry_utilization": 0.5
+    }
+  ],
+  "critical_count": 0,
+  "warn_count": 1,
+  "thresholds": {
+    "duration_utilization_warn": 0.9,
+    "duration_utilization_critical": 1.0,
+    "retry_utilization_warn": 0.8,
+    "retry_utilization_critical": 1.0
+  }
+}

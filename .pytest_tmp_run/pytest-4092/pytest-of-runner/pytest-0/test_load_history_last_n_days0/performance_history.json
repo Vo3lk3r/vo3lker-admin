@@ -1,0 +1,229 @@
+{
+  "runs": [
+    {
+      "metrics": {
+        "verify_total_seconds": 10.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 40.0,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-10T18:34:09.992917"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 10.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 38.1,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-11T18:34:09.992936"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 11.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 36.4,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-12T18:34:09.992947"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 11.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 34.8,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-13T18:34:09.992956"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 12.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 33.3,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-14T18:34:09.992962"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 12.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 32.0,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-15T18:34:09.992969"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 13.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 30.8,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-16T18:34:09.992975"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 13.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 29.6,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-17T18:34:09.992981"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 14.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 28.6,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-18T18:34:09.992987"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 14.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 27.6,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-19T18:34:09.992993"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 15.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 26.7,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-20T18:34:09.993004"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 15.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 25.8,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-21T18:34:09.993010"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 16.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 25.0,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-22T18:34:09.993016"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 16.5,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 24.2,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-23T18:34:09.993022"
+    },
+    {
+      "metrics": {
+        "verify_total_seconds": 17.0,
+        "hashing_seconds": 4.0,
+        "files_hashed_count": 200,
+        "cache_hit_rate": 75.0,
+        "eval_seconds": 0.0,
+        "tests_seconds": 0.0,
+        "audit_seconds": 0.0,
+        "evaluator_durations": {},
+        "hashing_ratio_percent": 23.5,
+        "files_per_second": 50.0
+      },
+      "timestamp": "2026-04-24T18:34:09.993028"
+    }
+  ]
+}
