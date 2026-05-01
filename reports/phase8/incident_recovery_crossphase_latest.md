@@ -1,8 +1,8 @@
 # Phase8 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-04-01T06:56:33.427094+00:00`
-- Today: `2026-04-01`
-- Scenario: `SCN-CROSSPHASE-STATE-DRIFT` - Cross-phase shared-state drift with controlled rollback
+- Generated (UTC): `2026-05-01T07:38:48.123847+00:00`
+- Today: `2026-05-01`
+- Scenario: `SCN-CROSSPHASE-DEPENDENCY-FAILOVER` - Cross-phase dependency failover and recovery
 - Severity: `SEV2`
 - Phase Scope: `phase7, phase8`
 - Status: `PASS`
@@ -12,15 +12,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect schema drift between phase7 and phase8 state artifacts |
-| recovery_step_02 | ok | Freeze state writers and enable read-only safety mode |
-| recovery_step_03 | ok | Apply validated rollback snapshot for shared-state |
-| recovery_step_04 | ok | Rehydrate phase8 services with reconciled state |
+| recovery_step_01 | ok | Detect upstream outage affecting mixed phase workloads |
+| recovery_step_02 | ok | Switch both phases to coordinated fallback provider routing |
+| recovery_step_03 | ok | Drain mixed retry queues and isolate stale jobs |
+| recovery_step_04 | ok | Restore primary dependency and normalize traffic split |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | shared_state_schema_match |
-| verify_02 | ok | state_reconciliation_complete |
-| verify_03 | ok | service_health_green |
+| verify_01 | ok | fallback_routing_active |
+| verify_02 | ok | queue_backlog_recovered |
+| verify_03 | ok | latency_within_budget |
