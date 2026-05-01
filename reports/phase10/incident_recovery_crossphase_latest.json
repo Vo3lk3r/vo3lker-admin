@@ -1,26 +1,26 @@
 {
-  "generated_at_utc": "2026-04-01T06:59:03.759891+00:00",
+  "generated_at_utc": "2026-05-01T07:40:51.817997+00:00",
   "schema_version": "1.0",
   "program": "phase10_incident_recovery_crossphase_monthly",
-  "today": "2026-04-01",
+  "today": "2026-05-01",
   "scenario": {
-    "id": "SCN-P10-CROSSPHASE-STATE-DRIFT",
-    "title": "Cross-phase shared-state drift between phase9 and phase10",
+    "id": "SCN-P10-CROSSPHASE-SLO-BURNRATE-SPIKE",
+    "title": "Cross-phase SLO burnrate spike with coordinated mitigation",
     "severity": "SEV2",
     "phase_scope": [
       "phase9",
       "phase10"
     ],
     "recovery_steps": [
-      "Detect schema drift between phase9 and phase10 state artifacts",
-      "Freeze cross-phase state writers and enable read-only safety mode",
-      "Apply validated rollback snapshot for shared-state",
-      "Rehydrate phase10 services with reconciled state"
+      "Detect burnrate spike affecting phase9 and phase10 agent chain",
+      "Activate coordinated load-shedding and retry-budget caps",
+      "Scale critical path workers and isolate noisy workloads",
+      "Restore normal traffic profile after SLO budget stabilizes"
     ],
     "verification_checks": [
-      "shared_state_schema_match",
-      "state_reconciliation_complete",
-      "service_health_green"
+      "burnrate_below_threshold",
+      "retry_budget_normalized",
+      "slo_budget_recovery_confirmed"
     ]
   },
   "status": "PASS",
@@ -29,39 +29,39 @@
     {
       "id": "recovery_step_01",
       "status": "ok",
-      "detail": "Detect schema drift between phase9 and phase10 state artifacts"
+      "detail": "Detect burnrate spike affecting phase9 and phase10 agent chain"
     },
     {
       "id": "recovery_step_02",
       "status": "ok",
-      "detail": "Freeze cross-phase state writers and enable read-only safety mode"
+      "detail": "Activate coordinated load-shedding and retry-budget caps"
     },
     {
       "id": "recovery_step_03",
       "status": "ok",
-      "detail": "Apply validated rollback snapshot for shared-state"
+      "detail": "Scale critical path workers and isolate noisy workloads"
     },
     {
       "id": "recovery_step_04",
       "status": "ok",
-      "detail": "Rehydrate phase10 services with reconciled state"
+      "detail": "Restore normal traffic profile after SLO budget stabilizes"
     }
   ],
   "verification": [
     {
       "id": "verify_01",
       "status": "ok",
-      "check": "shared_state_schema_match"
+      "check": "burnrate_below_threshold"
     },
     {
       "id": "verify_02",
       "status": "ok",
-      "check": "state_reconciliation_complete"
+      "check": "retry_budget_normalized"
     },
     {
       "id": "verify_03",
       "status": "ok",
-      "check": "service_health_green"
+      "check": "slo_budget_recovery_confirmed"
     }
   ]
 }
