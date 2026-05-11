@@ -32,7 +32,7 @@
      runs-on: ubuntu-latest
      steps:
        - name: Checkout
-         uses: actions/checkout@v4
+         uses: actions/checkout@v6
          with:
            ref: ${{ inputs.ref != '' && inputs.ref || github.sha }}
            fetch-depth: 1
@@ -93,7 +93,7 @@
      needs: [verify]
      steps:
        - name: Checkout
-         uses: actions/checkout@v4
+         uses: actions/checkout@v6
          with:
            ref: ${{ inputs.ref != '' && inputs.ref || github.sha }}
            fetch-depth: 1
