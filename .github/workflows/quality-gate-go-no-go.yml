@@ -17,7 +17,7 @@ jobs:
         run: python tools/quality_gate_go_no_go.py --quality-gate reports/quality_gate/quality_gate_result.json --branch-audit reports/branch_protection_report_hardened.json --readiness reports/release_readiness.json --security-summary reports/security_findings_summary.json --out-json reports/quality_gate_go_no_go.json --out-md reports/quality_gate_go_no_go.md || true
       - name: Upload artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quality-gate-go-no-go
           path: |

@@ -37,7 +37,7 @@ jobs:
           python tools/quality_gate.py --config config/check_rollout.json --base origin/main --head HEAD --out reports/quality_gate $STRICT_FLAG
       - name: Upload report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quality-gate-report
           path: reports/quality_gate/quality_gate_result.json

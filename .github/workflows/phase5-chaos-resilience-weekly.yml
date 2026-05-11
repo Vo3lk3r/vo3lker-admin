@@ -28,7 +28,7 @@ jobs:
           python tools/phase5_chaos_resilience_pack.py --strict
 
       - name: Upload chaos resilience artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phase5-chaos-resilience

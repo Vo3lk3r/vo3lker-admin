@@ -34,7 +34,7 @@ jobs:
           python tools/meta_governor_pr_guidance.py
 
       - name: Upload Guidance Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pr-guidance-artifacts
           path: |

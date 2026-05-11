@@ -31,7 +31,7 @@ jobs:
             echo "end=$(date -u -d 'yesterday' +%F)" >> $GITHUB_OUTPUT
           fi
       - run: pwsh ./tools/make_weekly_reports.ps1 -PeriodStart "${{ steps.period.outputs.start }}" -PeriodEnd "${{ steps.period.outputs.end }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: weekly-reports
           path: |

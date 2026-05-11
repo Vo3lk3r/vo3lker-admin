@@ -29,7 +29,7 @@ jobs:
           python tools/activate_hardened_strict.py --base origin/main --head HEAD $EXTRA
       - name: Upload outputs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hardened-strict-activation
           path: |
