@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-05-18T06:39:51.007673+00:00",
+  "generated_at_utc": "2026-05-25T06:49:09.403071+00:00",
   "schema_version": "1.0",
   "gate": "phase10_risk_register_automation",
   "source_risk_register": "docs/runbooks/PHASE9_RISK_REGISTER_2026-03-01.md",
-  "today": "2026-05-18",
+  "today": "2026-05-25",
   "overall_status": "partial",
   "signals": {
     "risk_table_parsing": {
@@ -29,13 +29,13 @@
             "id": "R-P9-MID-001",
             "severity": "warn",
             "type": "overdue",
-            "detail": "64 days overdue"
+            "detail": "71 days overdue"
           },
           {
             "id": "R-P9-MID-002",
             "severity": "warn",
             "type": "overdue",
-            "detail": "68 days overdue"
+            "detail": "75 days overdue"
           }
         ]
       }
@@ -62,7 +62,7 @@
       "status": "Open",
       "owner": "Ops",
       "target_date": "2026-03-15",
-      "due_in_days": -64,
+      "due_in_days": -71,
       "exception_approved": false
     },
     {
@@ -74,7 +74,7 @@
       "status": "Open",
       "owner": "Ops + Agent Owner",
       "target_date": "2026-03-11",
-      "due_in_days": -68,
+      "due_in_days": -75,
       "exception_approved": false
     }
   ]
