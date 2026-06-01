@@ -1,22 +1,22 @@
 {
-  "generated_at_utc": "2026-05-01T07:35:26.799797+00:00",
+  "generated_at_utc": "2026-06-01T06:52:39.456211+00:00",
   "schema_version": "1.0",
   "program": "phase7_incident_recovery_monthly",
-  "today": "2026-05-01",
+  "today": "2026-06-01",
   "scenario": {
-    "id": "SCN-DEPENDENCY-OUTAGE",
-    "title": "Critical upstream dependency outage",
-    "severity": "SEV2",
+    "id": "SCN-PERF-REGRESSION",
+    "title": "Latency regression with elevated retries",
+    "severity": "SEV3",
     "recovery_steps": [
-      "Activate fallback provider routing",
-      "Enable degraded-safe feature flags",
-      "Drain retry backlog",
-      "Revert to primary provider after stabilization"
+      "Detect regression in alert feed",
+      "Apply rate-limit and retry hard caps",
+      "Rollback latest risky profile change",
+      "Confirm budget compliance over stabilization window"
     ],
     "verification_checks": [
-      "fallback_routing_active",
-      "queue_backlog_recovered",
-      "latency_within_budget"
+      "p95_below_threshold",
+      "retry_rate_normalized",
+      "budget_gate_pass"
     ]
   },
   "status": "PASS",
@@ -25,39 +25,39 @@
     {
       "id": "recovery_step_01",
       "status": "ok",
-      "detail": "Activate fallback provider routing"
+      "detail": "Detect regression in alert feed"
     },
     {
       "id": "recovery_step_02",
       "status": "ok",
-      "detail": "Enable degraded-safe feature flags"
+      "detail": "Apply rate-limit and retry hard caps"
     },
     {
       "id": "recovery_step_03",
       "status": "ok",
-      "detail": "Drain retry backlog"
+      "detail": "Rollback latest risky profile change"
     },
     {
       "id": "recovery_step_04",
       "status": "ok",
-      "detail": "Revert to primary provider after stabilization"
+      "detail": "Confirm budget compliance over stabilization window"
     }
   ],
   "verification": [
     {
       "id": "verify_01",
       "status": "ok",
-      "check": "fallback_routing_active"
+      "check": "p95_below_threshold"
     },
     {
       "id": "verify_02",
       "status": "ok",
-      "check": "queue_backlog_recovered"
+      "check": "retry_rate_normalized"
     },
     {
       "id": "verify_03",
       "status": "ok",
-      "check": "latency_within_budget"
+      "check": "budget_gate_pass"
     }
   ]
 }
