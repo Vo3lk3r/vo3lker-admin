@@ -1,6 +1,6 @@
 # Phase7 Governance Dashboard
 
-- Timestamp (UTC): `2026-05-25T06:24:32.789357+00:00`
+- Timestamp (UTC): `2026-06-01T06:32:15.752256+00:00`
 - Overall Status: `partial`
 
 | Phase | Status |
