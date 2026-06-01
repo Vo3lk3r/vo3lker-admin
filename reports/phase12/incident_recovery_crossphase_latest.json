@@ -1,8 +1,8 @@
 {
-  "generated_at_utc": "2026-03-01T06:23:39.719368+00:00",
+  "generated_at_utc": "2026-06-01T07:19:14.921377+00:00",
   "schema_version": "1.0",
   "program": "phase12_incident_recovery_crossphase_monthly",
-  "today": "2026-03-01",
+  "today": "2026-06-01",
   "scenario": {
     "id": "SCN-P12-CROSSPHASE-GATE-ROLLBACK",
     "title": "Gate regression rollback during phase12 exit preparation",

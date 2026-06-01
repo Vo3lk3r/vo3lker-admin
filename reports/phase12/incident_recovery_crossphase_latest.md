@@ -1,7 +1,7 @@
 # Phase12 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-03-01T06:23:39.719368+00:00`
-- Today: `2026-03-01`
+- Generated (UTC): `2026-06-01T07:19:14.921377+00:00`
+- Today: `2026-06-01`
 - Scenario: `SCN-P12-CROSSPHASE-GATE-ROLLBACK` - Gate regression rollback during phase12 exit preparation
 - Severity: `SEV3`
 - Phase Scope: `phase11, phase12`
