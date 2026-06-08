@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-06-01T05:20:22.868395+00:00",
+  "generated_at_utc": "2026-06-08T05:14:51.558456+00:00",
   "kpis": {
     "flaky_ci": {
       "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/reports/phase4/flaky_ci_trend.jsonl",
