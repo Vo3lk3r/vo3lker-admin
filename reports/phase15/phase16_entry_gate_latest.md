@@ -1,6 +1,6 @@
 # Phase15 Exit / Phase16 Entry Gate Snapshot
 
-- Generated (UTC): `2026-06-05T07:34:17.992209+00:00`
+- Generated (UTC): `2026-06-12T07:42:24.226220+00:00`
 - Overall Decision: `GO`
 - Checks: `13`
 - Blocking Fails: `0`
