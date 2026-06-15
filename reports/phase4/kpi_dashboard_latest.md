@@ -1,6 +1,6 @@
 # Phase4 Ops KPI Dashboard
 
-- Generated: 2026-06-08T05:14:51.558456+00:00
+- Generated: 2026-06-15T05:25:24.050414+00:00
 - Overall status: `partial`
 
 | KPI | Status | Key Value | Source |
