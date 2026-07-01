@@ -1,9 +1,9 @@
 # Phase9 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-06-01T07:16:02.381884+00:00`
-- Today: `2026-06-01`
-- Scenario: `SCN-P9-CROSSPHASE-GATE-ROLLBACK` - Gate regression rollback during phase9 exit preparation
-- Severity: `SEV3`
+- Generated (UTC): `2026-07-01T06:57:05.704206+00:00`
+- Today: `2026-07-01`
+- Scenario: `SCN-P9-CROSSPHASE-STATE-DRIFT` - Cross-phase shared-state drift between phase8 and phase9
+- Severity: `SEV2`
 - Phase Scope: `phase8, phase9`
 - Status: `PASS`
 - Fail Count: `0`
@@ -12,15 +12,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect regression in phase9 governance/risk gate stack |
-| recovery_step_02 | ok | Pin unstable policy profile and suspend risky rollouts |
-| recovery_step_03 | ok | Rollback latest gate-affecting change set |
-| recovery_step_04 | ok | Re-run cross-phase gate checks under stabilization window |
+| recovery_step_01 | ok | Detect schema drift between phase8 and phase9 state artifacts |
+| recovery_step_02 | ok | Freeze cross-phase state writers and enable read-only safety mode |
+| recovery_step_03 | ok | Apply validated rollback snapshot for shared-state |
+| recovery_step_04 | ok | Rehydrate phase9 services with reconciled state |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | governance_gate_pass |
-| verify_02 | ok | risk_exit_indicators_green |
-| verify_03 | ok | phase9_exit_readiness_recovered |
+| verify_01 | ok | shared_state_schema_match |
+| verify_02 | ok | state_reconciliation_complete |
+| verify_03 | ok | service_health_green |
