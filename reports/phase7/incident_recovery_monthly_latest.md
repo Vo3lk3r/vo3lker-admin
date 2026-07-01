@@ -1,9 +1,9 @@
 # Phase7 Incident Recovery Monthly Program
 
-- Generated (UTC): `2026-06-01T06:52:39.456211+00:00`
-- Today: `2026-06-01`
-- Scenario: `SCN-PERF-REGRESSION` - Latency regression with elevated retries
-- Severity: `SEV3`
+- Generated (UTC): `2026-07-01T06:44:19.880311+00:00`
+- Today: `2026-07-01`
+- Scenario: `SCN-DATA-CORRUPTION` - State corruption with backup restore
+- Severity: `SEV2`
 - Status: `PASS`
 - Fail Count: `0`
 
@@ -11,15 +11,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect regression in alert feed |
-| recovery_step_02 | ok | Apply rate-limit and retry hard caps |
-| recovery_step_03 | ok | Rollback latest risky profile change |
-| recovery_step_04 | ok | Confirm budget compliance over stabilization window |
+| recovery_step_01 | ok | Detect corrupted state payload via integrity check |
+| recovery_step_02 | ok | Switch service to protected mode |
+| recovery_step_03 | ok | Restore last known good snapshot |
+| recovery_step_04 | ok | Run post-restore integrity validation |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | p95_below_threshold |
-| verify_02 | ok | retry_rate_normalized |
-| verify_03 | ok | budget_gate_pass |
+| verify_01 | ok | state_hash_match |
+| verify_02 | ok | service_health_green |
+| verify_03 | ok | error_rate_below_threshold |

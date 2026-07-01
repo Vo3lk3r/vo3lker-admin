@@ -1,22 +1,22 @@
 {
-  "generated_at_utc": "2026-06-01T06:52:39.456211+00:00",
+  "generated_at_utc": "2026-07-01T06:44:19.880311+00:00",
   "schema_version": "1.0",
   "program": "phase7_incident_recovery_monthly",
-  "today": "2026-06-01",
+  "today": "2026-07-01",
   "scenario": {
-    "id": "SCN-PERF-REGRESSION",
-    "title": "Latency regression with elevated retries",
-    "severity": "SEV3",
+    "id": "SCN-DATA-CORRUPTION",
+    "title": "State corruption with backup restore",
+    "severity": "SEV2",
     "recovery_steps": [
-      "Detect regression in alert feed",
-      "Apply rate-limit and retry hard caps",
-      "Rollback latest risky profile change",
-      "Confirm budget compliance over stabilization window"
+      "Detect corrupted state payload via integrity check",
+      "Switch service to protected mode",
+      "Restore last known good snapshot",
+      "Run post-restore integrity validation"
     ],
     "verification_checks": [
-      "p95_below_threshold",
-      "retry_rate_normalized",
-      "budget_gate_pass"
+      "state_hash_match",
+      "service_health_green",
+      "error_rate_below_threshold"
     ]
   },
   "status": "PASS",
@@ -25,39 +25,39 @@
     {
       "id": "recovery_step_01",
       "status": "ok",
-      "detail": "Detect regression in alert feed"
+      "detail": "Detect corrupted state payload via integrity check"
     },
     {
       "id": "recovery_step_02",
       "status": "ok",
-      "detail": "Apply rate-limit and retry hard caps"
+      "detail": "Switch service to protected mode"
     },
     {
       "id": "recovery_step_03",
       "status": "ok",
-      "detail": "Rollback latest risky profile change"
+      "detail": "Restore last known good snapshot"
     },
     {
       "id": "recovery_step_04",
       "status": "ok",
-      "detail": "Confirm budget compliance over stabilization window"
+      "detail": "Run post-restore integrity validation"
     }
   ],
   "verification": [
     {
       "id": "verify_01",
       "status": "ok",
-      "check": "p95_below_threshold"
+      "check": "state_hash_match"
     },
     {
       "id": "verify_02",
       "status": "ok",
-      "check": "retry_rate_normalized"
+      "check": "service_health_green"
     },
     {
       "id": "verify_03",
       "status": "ok",
-      "check": "budget_gate_pass"
+      "check": "error_rate_below_threshold"
     }
   ]
 }
