@@ -1,8 +1,8 @@
 # Phase7 Incident Recovery Monthly Program
 
-- Generated (UTC): `2026-07-01T06:44:19.880311+00:00`
-- Today: `2026-07-01`
-- Scenario: `SCN-DATA-CORRUPTION` - State corruption with backup restore
+- Generated (UTC): `2026-08-01T06:10:53.521171+00:00`
+- Today: `2026-08-01`
+- Scenario: `SCN-DEPENDENCY-OUTAGE` - Critical upstream dependency outage
 - Severity: `SEV2`
 - Status: `PASS`
 - Fail Count: `0`
@@ -11,15 +11,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect corrupted state payload via integrity check |
-| recovery_step_02 | ok | Switch service to protected mode |
-| recovery_step_03 | ok | Restore last known good snapshot |
-| recovery_step_04 | ok | Run post-restore integrity validation |
+| recovery_step_01 | ok | Activate fallback provider routing |
+| recovery_step_02 | ok | Enable degraded-safe feature flags |
+| recovery_step_03 | ok | Drain retry backlog |
+| recovery_step_04 | ok | Revert to primary provider after stabilization |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | state_hash_match |
-| verify_02 | ok | service_health_green |
-| verify_03 | ok | error_rate_below_threshold |
+| verify_01 | ok | fallback_routing_active |
+| verify_02 | ok | queue_backlog_recovered |
+| verify_03 | ok | latency_within_budget |
