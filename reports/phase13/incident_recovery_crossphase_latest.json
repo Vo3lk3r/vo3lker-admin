@@ -1,8 +1,8 @@
 {
-  "generated_at_utc": "2026-05-01T07:42:01.530886+00:00",
+  "generated_at_utc": "2026-08-01T06:22:47.590538+00:00",
   "schema_version": "1.0",
   "program": "phase13_incident_recovery_crossphase_monthly",
-  "today": "2026-05-01",
+  "today": "2026-08-01",
   "scenario": {
     "id": "SCN-P13-CROSSPHASE-SLO-BURNRATE-SPIKE",
     "title": "Cross-phase SLO burnrate spike with coordinated mitigation",

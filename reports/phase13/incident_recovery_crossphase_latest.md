@@ -1,7 +1,7 @@
 # phase13 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-05-01T07:42:01.530886+00:00`
-- Today: `2026-05-01`
+- Generated (UTC): `2026-08-01T06:22:47.590538+00:00`
+- Today: `2026-08-01`
 - Scenario: `SCN-P13-CROSSPHASE-SLO-BURNRATE-SPIKE` - Cross-phase SLO burnrate spike with coordinated mitigation
 - Severity: `SEV2`
 - Phase Scope: `phase12, phase13`
