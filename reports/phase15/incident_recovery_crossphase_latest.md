@@ -1,8 +1,8 @@
 # phase15 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-07-01T06:58:13.665323+00:00`
-- Today: `2026-07-01`
-- Scenario: `SCN-P15-CROSSPHASE-STATE-DRIFT` - Cross-phase shared-state drift between phase14 and phase15
+- Generated (UTC): `2026-08-01T06:22:27.229827+00:00`
+- Today: `2026-08-01`
+- Scenario: `SCN-P15-CROSSPHASE-SLO-BURNRATE-SPIKE` - Cross-phase SLO burnrate spike with coordinated mitigation
 - Severity: `SEV2`
 - Phase Scope: `phase14, phase15`
 - Status: `PASS`
@@ -12,15 +12,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect schema drift between phase14 and phase15 state artifacts |
-| recovery_step_02 | ok | Freeze cross-phase state writers and enable read-only safety mode |
-| recovery_step_03 | ok | Apply validated rollback snapshot for shared-state |
-| recovery_step_04 | ok | Rehydrate phase15 services with reconciled state |
+| recovery_step_01 | ok | Detect burnrate spike affecting phase14 and phase15 agent chain |
+| recovery_step_02 | ok | Activate coordinated load-shedding and retry-budget caps |
+| recovery_step_03 | ok | Scale critical path workers and isolate noisy workloads |
+| recovery_step_04 | ok | Restore normal traffic profile after SLO budget stabilizes |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | shared_state_schema_match |
-| verify_02 | ok | state_reconciliation_complete |
-| verify_03 | ok | service_health_green |
+| verify_01 | ok | burnrate_below_threshold |
+| verify_02 | ok | retry_budget_normalized |
+| verify_03 | ok | slo_budget_recovery_confirmed |
