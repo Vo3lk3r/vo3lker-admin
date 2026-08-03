@@ -1,6 +1,6 @@
 # Phase8 Governance Dashboard
 
-- Timestamp (UTC): `2026-07-27T10:04:47.918106+00:00`
+- Timestamp (UTC): `2026-08-03T10:01:12.727339+00:00`
 - Overall Status: `partial`
 
 | Phase | Status |
