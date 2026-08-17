@@ -1,8 +1,8 @@
 # Phase9 Risk Register Automation
 
-- Generated (UTC): `2026-08-10T06:42:16.254408+00:00`
+- Generated (UTC): `2026-08-17T05:50:48.466986+00:00`
 - Source: `docs/runbooks/PHASE8_RISK_REGISTER_2026-03-01.md`
-- Today: `2026-08-10`
+- Today: `2026-08-17`
 - Overall Status: `partial`
 
 | Signal | Status |
