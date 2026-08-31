@@ -1,6 +1,6 @@
 # Phase6 Governance Dashboard
 
-- Timestamp (UTC): `2026-08-24T04:29:28.848848+00:00`
+- Timestamp (UTC): `2026-08-31T10:06:14.188312+00:00`
 - Overall Status: `partial`
 
 | Phase | Status | Signal Count |
