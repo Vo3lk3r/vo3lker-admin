@@ -1,9 +1,9 @@
 # Phase9 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-08-01T06:19:57.465648+00:00`
-- Today: `2026-08-01`
-- Scenario: `SCN-P9-CROSSPHASE-SLO-BURNRATE-SPIKE` - Cross-phase SLO burnrate spike with coordinated mitigation
-- Severity: `SEV2`
+- Generated (UTC): `2026-09-01T10:21:18.519728+00:00`
+- Today: `2026-09-01`
+- Scenario: `SCN-P9-CROSSPHASE-GATE-ROLLBACK` - Gate regression rollback during phase9 exit preparation
+- Severity: `SEV3`
 - Phase Scope: `phase8, phase9`
 - Status: `PASS`
 - Fail Count: `0`
@@ -12,15 +12,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect burnrate spike affecting phase8 and phase9 agent chain |
-| recovery_step_02 | ok | Activate coordinated load-shedding and retry-budget caps |
-| recovery_step_03 | ok | Scale critical path workers and isolate noisy workloads |
-| recovery_step_04 | ok | Restore normal traffic profile after SLO budget stabilizes |
+| recovery_step_01 | ok | Detect regression in phase9 governance/risk gate stack |
+| recovery_step_02 | ok | Pin unstable policy profile and suspend risky rollouts |
+| recovery_step_03 | ok | Rollback latest gate-affecting change set |
+| recovery_step_04 | ok | Re-run cross-phase gate checks under stabilization window |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | burnrate_below_threshold |
-| verify_02 | ok | retry_budget_normalized |
-| verify_03 | ok | slo_budget_recovery_confirmed |
+| verify_01 | ok | governance_gate_pass |
+| verify_02 | ok | risk_exit_indicators_green |
+| verify_03 | ok | phase9_exit_readiness_recovered |
