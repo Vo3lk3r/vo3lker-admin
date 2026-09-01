@@ -1,26 +1,26 @@
 {
-  "generated_at_utc": "2026-08-01T06:18:47.272119+00:00",
+  "generated_at_utc": "2026-09-01T10:17:16.837844+00:00",
   "schema_version": "1.0",
   "program": "phase11_incident_recovery_crossphase_monthly",
-  "today": "2026-08-01",
+  "today": "2026-09-01",
   "scenario": {
-    "id": "SCN-P11-CROSSPHASE-SLO-BURNRATE-SPIKE",
-    "title": "Cross-phase SLO burnrate spike with coordinated mitigation",
-    "severity": "SEV2",
+    "id": "SCN-P11-CROSSPHASE-GATE-ROLLBACK",
+    "title": "Gate regression rollback during phase11 exit preparation",
+    "severity": "SEV3",
     "phase_scope": [
       "phase10",
       "phase11"
     ],
     "recovery_steps": [
-      "Detect burnrate spike affecting phase10 and phase11 agent chain",
-      "Activate coordinated load-shedding and retry-budget caps",
-      "Scale critical path workers and isolate noisy workloads",
-      "Restore normal traffic profile after SLO budget stabilizes"
+      "Detect regression in phase11 governance/risk gate stack",
+      "Pin unstable policy profile and suspend risky rollouts",
+      "Rollback latest gate-affecting change set",
+      "Re-run cross-phase gate checks under stabilization window"
     ],
     "verification_checks": [
-      "burnrate_below_threshold",
-      "retry_budget_normalized",
-      "slo_budget_recovery_confirmed"
+      "governance_gate_pass",
+      "risk_exit_indicators_green",
+      "phase11_exit_readiness_recovered"
     ]
   },
   "status": "PASS",
@@ -29,39 +29,39 @@
     {
       "id": "recovery_step_01",
       "status": "ok",
-      "detail": "Detect burnrate spike affecting phase10 and phase11 agent chain"
+      "detail": "Detect regression in phase11 governance/risk gate stack"
     },
     {
       "id": "recovery_step_02",
       "status": "ok",
-      "detail": "Activate coordinated load-shedding and retry-budget caps"
+      "detail": "Pin unstable policy profile and suspend risky rollouts"
     },
     {
       "id": "recovery_step_03",
       "status": "ok",
-      "detail": "Scale critical path workers and isolate noisy workloads"
+      "detail": "Rollback latest gate-affecting change set"
     },
     {
       "id": "recovery_step_04",
       "status": "ok",
-      "detail": "Restore normal traffic profile after SLO budget stabilizes"
+      "detail": "Re-run cross-phase gate checks under stabilization window"
     }
   ],
   "verification": [
     {
       "id": "verify_01",
       "status": "ok",
-      "check": "burnrate_below_threshold"
+      "check": "governance_gate_pass"
     },
     {
       "id": "verify_02",
       "status": "ok",
-      "check": "retry_budget_normalized"
+      "check": "risk_exit_indicators_green"
     },
     {
       "id": "verify_03",
       "status": "ok",
-      "check": "slo_budget_recovery_confirmed"
+      "check": "phase11_exit_readiness_recovered"
     }
   ]
 }
