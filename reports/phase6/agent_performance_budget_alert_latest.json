@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-09-23T09:23:33.628873+00:00",
+  "generated_at_utc": "2026-09-30T10:35:12.335523+00:00",
   "schema_version": "1.0",
   "gate": "phase6_agent_performance_trend_alert",
   "status": "warn",
-  "history_points": 29,
+  "history_points": 30,
   "alerts": [
     {
       "agent": "content_build",
