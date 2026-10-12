@@ -1,6 +1,6 @@
 # Phase11 Governance Dashboard
 
-- Timestamp (UTC): `2026-10-05T14:26:46.503257+00:00`
+- Timestamp (UTC): `2026-10-12T15:13:00.400440+00:00`
 - Overall Status: `partial`
 
 | Phase | Status |
