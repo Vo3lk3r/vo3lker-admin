@@ -1,7 +1,7 @@
 # Phase6 Incident Communication Pack
 
-- Generated (UTC): `2026-10-27T09:47:03.612967+00:00`
-- Incident ID: `DRILL-40483394391`
+- Generated (UTC): `2026-11-03T11:53:50.365190+00:00`
+- Incident ID: `DRILL-41631174893`
 - Severity: `SEV2`
 - Status: `INVESTIGATING`
 - Impact: `No production impact (simulation only)`
@@ -11,13 +11,13 @@
 ## Messages
 
 ### Ops Initial
-[DRILL-40483394391] SEV2 INVESTIGATING - Weekly communication drill for operator escalation path. Impact: No production impact (simulation only). ETA update in 30 min. Channels: ops-bridge, leadership-updates.
+[DRILL-41631174893] SEV2 INVESTIGATING - Weekly communication drill for operator escalation path. Impact: No production impact (simulation only). ETA update in 30 min. Channels: ops-bridge, leadership-updates.
 
 ### Stakeholder Initial
-Incident DRILL-40483394391 (SEV2) detected. We are investigating impact: No production impact (simulation only). Next update in 30 minutes.
+Incident DRILL-41631174893 (SEV2) detected. We are investigating impact: No production impact (simulation only). Next update in 30 minutes.
 
 ### Stakeholder Recovery
-Incident DRILL-40483394391 is RECOVERING. Mitigations are active and service stability is improving.
+Incident DRILL-41631174893 is RECOVERING. Mitigations are active and service stability is improving.
 
 ### Closure
-Incident DRILL-40483394391 RESOLVED. Post-incident review and action items will follow in the runbook.
+Incident DRILL-41631174893 RESOLVED. Post-incident review and action items will follow in the runbook.
