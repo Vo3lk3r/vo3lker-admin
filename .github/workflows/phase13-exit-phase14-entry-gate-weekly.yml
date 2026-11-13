@@ -1,4 +1,4 @@
-﻿name: Phase13 Exit / Phase14 Entry Gate Weekly
+name: Phase13 Exit / Phase14 Entry Gate Weekly
 
 on:
   schedule:
@@ -16,7 +16,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
