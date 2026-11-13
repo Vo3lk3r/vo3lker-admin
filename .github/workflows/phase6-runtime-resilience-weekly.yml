@@ -28,7 +28,7 @@ jobs:
           python tools/phase6_runtime_resilience_drill.py --strict
 
       - name: Upload runtime resilience artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phase6-runtime-resilience

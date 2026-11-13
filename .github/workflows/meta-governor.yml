@@ -80,7 +80,7 @@
            } > out/meta-governor/verify_report.txt
 
        - name: Upload verify artifact (stable name)
-         uses: actions/upload-artifact@v4
+         uses: actions/upload-artifact@v7
          with:
            name: ${{ env.ARTIFACT_VERIFY }}
            path: out/meta-governor/verify_report.txt
@@ -120,7 +120,7 @@
            echo "run:  $GITHUB_RUN_ID" >> out/meta-governor/eval_report.txt
 
        - name: Upload eval artifact (stable name)
-         uses: actions/upload-artifact@v4
+         uses: actions/upload-artifact@v7
          with:
            name: ${{ env.ARTIFACT_EVAL }}
            path: out/meta-governor/eval_report.txt
@@ -169,7 +169,7 @@
            } > out/meta-governor/decision_report.txt
 
        - name: Upload decision artifact (stable name)
-         uses: actions/upload-artifact@v4
+         uses: actions/upload-artifact@v7
          with:
            name: ${{ env.ARTIFACT_DECISION }}
            path: out/meta-governor/decision_report.txt

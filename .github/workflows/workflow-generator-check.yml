@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/workflow_generator.py --config config/phase_workflows.json --out-dir .github/workflows/generated
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: generated-phase-workflows
           path: .github/workflows/generated

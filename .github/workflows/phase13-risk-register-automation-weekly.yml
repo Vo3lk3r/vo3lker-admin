@@ -1,4 +1,4 @@
-﻿name: Phase13 Risk Register Automation Weekly
+name: Phase13 Risk Register Automation Weekly
 
 on:
   schedule:
@@ -32,7 +32,7 @@ jobs:
             --strict
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phase13-risk-register-automation

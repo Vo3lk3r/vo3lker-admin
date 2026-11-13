@@ -36,7 +36,7 @@ jobs:
             --out-md reports/phase6/incident_comms_drill_latest.md
 
       - name: Upload incident comms drill artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phase6-incident-comms-drill

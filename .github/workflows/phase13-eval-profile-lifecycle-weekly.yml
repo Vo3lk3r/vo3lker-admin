@@ -1,4 +1,4 @@
-﻿name: phase13 Eval Profile Lifecycle Weekly
+name: phase13 Eval Profile Lifecycle Weekly
 
 on:
   schedule:
@@ -40,7 +40,7 @@ jobs:
             --strict
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phase13-eval-profile-lifecycle
