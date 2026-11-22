@@ -138,13 +138,13 @@
 
      steps:
        - name: Download verify artifact
-         uses: actions/download-artifact@v4
+         uses: actions/download-artifact@v8
          with:
            name: ${{ env.ARTIFACT_VERIFY }}
            path: in/meta-governor
 
        - name: Download eval artifact
-         uses: actions/download-artifact@v4
+         uses: actions/download-artifact@v8
          with:
            name: ${{ env.ARTIFACT_EVAL }}
            path: in/meta-governor
