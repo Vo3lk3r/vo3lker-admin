@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-16T12:05:30.283332+00:00",
+  "timestamp_utc": "2026-11-23T13:41:35.200108+00:00",
   "schema_version": "1.0",
   "dashboard": "phase6_governance_e2e",
   "overall_status": "partial",
@@ -12,7 +12,7 @@
           "source": "/home/runner/work/vo3lker-admin/vo3lker-admin/reports/phase4/kpi_dashboard_latest.json",
           "details": {
             "overall_status_raw": "partial",
-            "generated_at_utc": "2026-11-16T11:59:24.628509+00:00"
+            "generated_at_utc": "2026-11-23T13:35:19.971158+00:00"
           }
         }
       }
