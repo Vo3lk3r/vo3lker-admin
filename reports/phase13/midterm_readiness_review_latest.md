@@ -1,6 +1,6 @@
 # phase13 Midterm Readiness Review
 
-- Generated (UTC): `2026-11-19T14:42:59.046878+00:00`
+- Generated (UTC): `2026-11-26T15:50:09.621884+00:00`
 - Overall Decision: `GO_WITH_RISKS`
 - Check Count: `8`
 - Blocking Fails: `0`
