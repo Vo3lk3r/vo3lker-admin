@@ -1,6 +1,6 @@
 # Phase8 Exit / Phase9 Entry Gate Snapshot
 
-- Generated (UTC): `2026-11-20T14:24:29.876764+00:00`
+- Generated (UTC): `2026-11-27T15:38:54.617047+00:00`
 - Overall Decision: `GO`
 - Checks: `13`
 - Blocking Fails: `0`
