@@ -1,6 +1,6 @@
 # Phase12 Governance Dashboard
 
-- Timestamp (UTC): `2026-11-23T18:13:59.062430+00:00`
+- Timestamp (UTC): `2026-11-30T19:17:47.135403+00:00`
 - Overall Status: `partial`
 
 | Phase | Status |
