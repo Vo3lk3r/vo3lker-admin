@@ -1,9 +1,9 @@
 # phase15 Incident Recovery Cross-Phase Program
 
-- Generated (UTC): `2026-10-01T11:44:39.142448+00:00`
-- Today: `2026-10-01`
-- Scenario: `SCN-P15-CROSSPHASE-STATE-DRIFT` - Cross-phase shared-state drift between phase14 and phase15
-- Severity: `SEV2`
+- Generated (UTC): `2026-12-02T00:10:23.012520+00:00`
+- Today: `2026-12-02`
+- Scenario: `SCN-P15-CROSSPHASE-GATE-ROLLBACK` - Gate regression rollback during phase15 exit preparation
+- Severity: `SEV3`
 - Phase Scope: `phase14, phase15`
 - Status: `PASS`
 - Fail Count: `0`
@@ -12,15 +12,15 @@
 
 | Step | Status | Detail |
 |---|---|---|
-| recovery_step_01 | ok | Detect schema drift between phase14 and phase15 state artifacts |
-| recovery_step_02 | ok | Freeze cross-phase state writers and enable read-only safety mode |
-| recovery_step_03 | ok | Apply validated rollback snapshot for shared-state |
-| recovery_step_04 | ok | Rehydrate phase15 services with reconciled state |
+| recovery_step_01 | ok | Detect regression in phase15 governance/risk gate stack |
+| recovery_step_02 | ok | Pin unstable policy profile and suspend risky rollouts |
+| recovery_step_03 | ok | Rollback latest gate-affecting change set |
+| recovery_step_04 | ok | Re-run cross-phase gate checks under stabilization window |
 
 ## Verification Checks
 
 | Check | Status | Detail |
 |---|---|---|
-| verify_01 | ok | shared_state_schema_match |
-| verify_02 | ok | state_reconciliation_complete |
-| verify_03 | ok | service_health_green |
+| verify_01 | ok | governance_gate_pass |
+| verify_02 | ok | risk_exit_indicators_green |
+| verify_03 | ok | phase15_exit_readiness_recovered |
