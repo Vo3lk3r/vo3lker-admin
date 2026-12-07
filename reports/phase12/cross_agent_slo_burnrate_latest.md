@@ -1,6 +1,6 @@
 # Phase12 Cross-Agent SLO Burnrate Tracking
 
-- Generated (UTC): `2026-11-30T17:23:59.749551+00:00`
+- Generated (UTC): `2026-12-07T17:30:06.355836+00:00`
 - Status: `warn`
 - Agent Count: `3`
 - Critical: `0`
