@@ -1,8 +1,8 @@
 # phase13 Risk Register Automation
 
-- Generated (UTC): `2026-12-14T22:54:23.563255+00:00`
+- Generated (UTC): `2026-12-21T13:12:30.433362+00:00`
 - Source: `docs/runbooks/PHASE12_RISK_REGISTER_2026-03-01.md`
-- Today: `2026-12-14`
+- Today: `2026-12-21`
 - Overall Status: `partial`
 
 | Signal | Status |
