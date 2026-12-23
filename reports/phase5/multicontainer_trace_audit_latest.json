@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-16T14:46:01.503604+00:00",
+  "generated_at_utc": "2026-12-23T10:44:00.114645+00:00",
   "services": [
     "orchestrator",
     "agent_compliance",
@@ -13,29 +13,29 @@
     "parent_chain_contiguous": true
   },
   "trace_ids": {
-    "orchestrator": "0ac1152bf7c44a1b208ffa6705f7f372",
-    "agent_compliance": "0ac1152bf7c44a1b208ffa6705f7f372",
-    "agent_content_build": "0ac1152bf7c44a1b208ffa6705f7f372",
-    "report_aggregator": "0ac1152bf7c44a1b208ffa6705f7f372"
+    "orchestrator": "13ea1ef7277d002e62cb26097e105ac6",
+    "agent_compliance": "13ea1ef7277d002e62cb26097e105ac6",
+    "agent_content_build": "13ea1ef7277d002e62cb26097e105ac6",
+    "report_aggregator": "13ea1ef7277d002e62cb26097e105ac6"
   },
   "span_ids": {
-    "orchestrator": "0478fcb3a6bfd4f5",
-    "agent_compliance": "582a5ccb3de48003",
-    "agent_content_build": "64d220629a6848ac",
-    "report_aggregator": "a206ce653b546073"
+    "orchestrator": "2be9ff2e05cf1690",
+    "agent_compliance": "2e06dd36eb2c3522",
+    "agent_content_build": "d5756ca58cc0d327",
+    "report_aggregator": "5797247d6ae41828"
   },
   "carriers": {
     "boundary_1": {
-      "traceparent": "00-0ac1152bf7c44a1b208ffa6705f7f372-0478fcb3a6bfd4f5-03"
+      "traceparent": "00-13ea1ef7277d002e62cb26097e105ac6-2be9ff2e05cf1690-03"
     },
     "boundary_2": {
-      "traceparent": "00-0ac1152bf7c44a1b208ffa6705f7f372-582a5ccb3de48003-03"
+      "traceparent": "00-13ea1ef7277d002e62cb26097e105ac6-2e06dd36eb2c3522-03"
     },
     "boundary_3": {
-      "traceparent": "00-0ac1152bf7c44a1b208ffa6705f7f372-64d220629a6848ac-03"
+      "traceparent": "00-13ea1ef7277d002e62cb26097e105ac6-d5756ca58cc0d327-03"
     },
     "boundary_4": {
-      "traceparent": "00-0ac1152bf7c44a1b208ffa6705f7f372-a206ce653b546073-03"
+      "traceparent": "00-13ea1ef7277d002e62cb26097e105ac6-5797247d6ae41828-03"
     }
   }
 }
